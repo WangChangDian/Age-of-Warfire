@@ -23,6 +23,7 @@
     "content/profiles/attack.spear.json",
     "content/profiles/attack.sword.json",
     "content/profiles/attack.tower.json",
+    "content/profiles/formation.core.box.json",
     "content/profiles/gather.basic.json",
     "content/profiles/movement.archer.json",
     "content/profiles/movement.cavalry.json",
@@ -170,6 +171,12 @@
       "media_type": "application/json"
     },
     {
+      "path": "content/profiles/formation.core.box.json",
+      "size_bytes": 332,
+      "sha256": "d8a3b3a61ededc63b14b577ee60b7a5e5e69d359c724b405284b1ea928ba4187",
+      "media_type": "application/json"
+    },
+    {
       "path": "content/profiles/gather.basic.json",
       "size_bytes": 352,
       "sha256": "53f0cfea2cdeaa6a512c820fecd602423d984ede4ef973417d910ca795e7b8a8",
@@ -177,26 +184,26 @@
     },
     {
       "path": "content/profiles/movement.archer.json",
-      "size_bytes": 443,
-      "sha256": "9ef44ca47dc3c132d979c8e4e44bb051e1a203b65da88c99f512ee90ac79d44f",
+      "size_bytes": 440,
+      "sha256": "00f273069dcfe89e30df83bdc1af4487ee0d1dc5e6cdf3f39676116d511f8928",
       "media_type": "application/json"
     },
     {
       "path": "content/profiles/movement.cavalry.json",
-      "size_bytes": 444,
-      "sha256": "a8519fade3373f6929bdbc9a95263bee33ba66d49e7a86558ca59d282ddf5e1b",
+      "size_bytes": 441,
+      "sha256": "2e8f5532420d013b78a6a15b79302cb54edb4de95edca5aaea0dc5ff39baf2ad",
       "media_type": "application/json"
     },
     {
       "path": "content/profiles/movement.infantry.json",
-      "size_bytes": 445,
-      "sha256": "0741eb8f3746e147f4ef37c6d051b42a18de34513eb08b63cc114eee00f918e4",
+      "size_bytes": 442,
+      "sha256": "f5ec8a2eb5edef2b963a00c7d980a847e4313d99ec31b73098bf4460465bdef2",
       "media_type": "application/json"
     },
     {
       "path": "content/profiles/movement.villager.json",
-      "size_bytes": 445,
-      "sha256": "5d7bc00fa05741028224bc7ae378f3fe04b7e33497b0b140d9ffc9b6ff52b45c",
+      "size_bytes": 442,
+      "sha256": "6f0bd1f72bebe851123f8664767b286c62d3a67be04a315c91ccbe1eb1fa565f",
       "media_type": "application/json"
     },
     {
@@ -284,7 +291,7 @@
       "media_type": "application/json"
     }
   ],
-  "root_hash": "sha256:8da8d6665b6a854b2714565d212ede8700737688abfba49f7b5cddb35b74d0f3",
+  "root_hash": "sha256:37fdc8424d2b81368184390d65a94b33526754a59d65698e78c945276491d812",
   "authoring_tool_version": "warfire-tools-0.1.0",
   "art_profile_version": "art.isometric_prototype.1",
   "license_manifest_ref": "license_manifest.json"

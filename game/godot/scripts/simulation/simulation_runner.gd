@@ -3,6 +3,7 @@ extends RefCounted
 
 const Q_PER_CELL := 1024
 const INVALID_CELL := Vector2i(-1, -1)
+const FormationPlanner = preload("res://scripts/simulation/formation_planner.gd")
 
 var registry: WarfireContentRegistry
 var world: WarfireWorldState
@@ -362,14 +363,28 @@ func _apply_command(command: Dictionary) -> void:
 
 func _apply_move(player_id: int, payload: Dictionary, order_type: String) -> void:
 	var target_cell := _cell_from_value(payload.get("target_cell", []))
-	for entity in _collect_owned_units(player_id, payload.get("unit_ids", [])):
-		entity.order = {"type": order_type, "target_cell": [target_cell.x, target_cell.y]}
+	var units := _collect_owned_units(player_id, payload.get("unit_ids", []))
+	if units.is_empty():
+		return
+	var formation := FormationPlanner.assign_targets(world, registry, map_state, units, target_cell)
+	var targets: Dictionary = formation.get("targets", {})
+	for entity in units:
+		var assigned_target: Vector2i = targets.get(entity.entity_id, target_cell)
+		entity.order = {"type": order_type, "target_cell": [assigned_target.x, assigned_target.y]}
 		entity.target_entity_id = 0
-		entity.path = path_service.find_path(world, entity.cell, target_cell)
+		entity.path = path_service.find_path(world, entity.cell, assigned_target)
 		entity.path_index = 0
 		entity.move_progress_q = 0
-		if entity.path.is_empty() and entity.cell != target_cell:
+		if entity.path.is_empty() and entity.cell != assigned_target:
 			world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": order_type, "reason": "PATH_UNREACHABLE", "unit_id": entity.entity_id})
+	if units.size() > 1:
+		world.record_event("FORMATION_ASSIGNED", {
+			"player_id": player_id,
+			"command_type": order_type,
+			"formation_profile_id": formation.get("formation_profile_id", ""),
+			"layout": formation.get("layout", ""),
+			"requested_target": [target_cell.x, target_cell.y],
+		})
 
 
 func _apply_attack(player_id: int, payload: Dictionary) -> void:

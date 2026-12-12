@@ -3,7 +3,7 @@
 ## 覆盖范围
 
 - Spring Boot 4.2.0 上下文启动。
-- Flyway V1–V6：控制面基线、Room Membership、地图 Catalog、Room Server Endpoint 与 4V4 Grand Frontier 地图。
+- Flyway V1–V7：控制面基线、Room Membership、地图 Catalog、Room Server Endpoint、4V4 Grand Frontier 地图与 Formation Catalog Hash 刷新。
 - PostgreSQL 与 Redis Actuator 健康检查。
 - 游客身份创建与 Redis 短期 Token 签发。
 - 未携带 Bearer 时返回 401。
@@ -47,7 +47,7 @@ cd ../..
 - Replay Catalog：参与者读取元数据 200、`downloadAvailable=false`，非参与者和无 Token 路径由鉴权/服务校验覆盖。
 - Spectator Ticket：Room `IN_MATCH` 前返回 `409`，开局后认证非成员返回 `role=SPECTATOR` 和独立短时票据；H2 集成测试通过。
 - 完整链路：Backend → Agent → Headless Server；Agent 分配端口并启动进程，Spring Boot API 票据被 Server 接受，双 PLAYER 各 15 项、SPECTATOR 20 项检查全部通过。
-- Flyway：真实 `warfire_dev` 已迁移至 V6。
+- Flyway：真实 `warfire_dev` 已迁移至 V7。
 
 ## 安全边界
 

@@ -17,6 +17,7 @@ SCHEMAS = ROOT / "game/godot/schemas/v1"
 PREFIX_SCHEMA = {
     "resource.": "resource.schema.json",
     "movement.": "movement-profile.schema.json",
+    "formation.": "formation-profile.schema.json",
     "attack.": "attack-profile.schema.json",
     "gather.": "gather-profile.schema.json",
     "production.": "production-profile.schema.json",
@@ -129,7 +130,9 @@ def validate_pack(pack_root: Path) -> list[str]:
             fail(errors, f"{owner}: missing {label} reference {reference}")
 
     for content_id, data in definitions.items():
-        if content_id.startswith("unit."):
+        if content_id.startswith("movement."):
+            require(data.get("formation_profile_id"), content_id, "formation_profile_id")
+        elif content_id.startswith("unit."):
             for field in ("attack_profile_id", "movement_profile_id"):
                 require(data.get(field), content_id, field)
             for resource_id in data.get("cost", {}):

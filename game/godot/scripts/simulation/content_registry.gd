@@ -6,6 +6,7 @@ var pack_root: String = ""
 var catalog_hash: String = ""
 var resources: Dictionary = {}
 var movement_profiles: Dictionary = {}
+var formation_profiles: Dictionary = {}
 var attack_profiles: Dictionary = {}
 var gather_profiles: Dictionary = {}
 var production_profiles: Dictionary = {}
@@ -70,6 +71,8 @@ func _store_definition(content_id: String, definition: Dictionary, errors: Array
 		resources[content_id] = definition
 	elif content_id.begins_with("movement."):
 		movement_profiles[content_id] = definition
+	elif content_id.begins_with("formation."):
+		formation_profiles[content_id] = definition
 	elif content_id.begins_with("attack."):
 		attack_profiles[content_id] = definition
 	elif content_id.begins_with("gather."):
@@ -103,6 +106,9 @@ func _validate_references(errors: Array[String]) -> void:
 		var unit: Dictionary = units[content_id]
 		_require(unit.get("attack_profile_id"), attack_profiles, content_id, "attack_profile_id", errors)
 		_require(unit.get("movement_profile_id"), movement_profiles, content_id, "movement_profile_id", errors)
+	for content_id in movement_profiles:
+		var movement: Dictionary = movement_profiles[content_id]
+		_require(movement.get("formation_profile_id"), formation_profiles, content_id, "formation_profile_id", errors)
 	for content_id in buildings:
 		var building: Dictionary = buildings[content_id]
 		var production_id = building.get("production_profile_id")

@@ -13,6 +13,7 @@
 - 时代一到时代二升级、改良工具科技和文明被动效果。
 - 主基地摧毁与队伍胜负；当前 1V1 对局支持完整结算。
 - 地图平移、双指缩放、单选、显式框选、移动、攻击、攻击移动、采集、建造、维修、小地图跳转和底部队列操作。
+- 多单位移动按 `FormationProfile` 分配稳定目标槽位；单单位命令保持精确目标，当前基础队形为 BOX。
 - 单位职业短标签、建筑名称、阵营旗帜、战斗射线和受击提示。
 
 ## 2. Simulation 基线
@@ -32,6 +33,8 @@
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_simulation_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
+  --script res://tests/run_formation_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_battle_integration_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_safe_area_tests.gd
@@ -41,9 +44,10 @@
 
 当前结果：
 
-- Schema：19 个 Schema、12 个模板、3 个负向用例通过。
-- 内容包：文件哈希、root hash、引用和地图尺寸校验通过。
+- Schema：19 个 Schema、13 个模板、3 个负向用例通过。
+- 内容包：41 个文件，文件哈希、root hash、FormationProfile 引用和地图尺寸校验通过。
 - Simulation：52 项检查通过，覆盖启动、主基地到敌方主基地可达性、采集、生产、住房、维修、科技、时代、兵营、箭塔、集结点、战斗、胜负、多检查点 Hash，以及“录制命令 → 按 Tick 重放 → 检查点 Hash 对拍”。
+- Formation：16 项检查通过，覆盖 4 单位独立槽位、稳定实体 ID 映射、命令顺序不影响分配、单单位精确目标和事件记录。
 - Battle UI/命令集成：25 项检查通过，覆盖准备界面、场景启动、初始选择、框选、小地图、资源点击、建造预览/确认、训练、回到基地、受击提示、战斗特效路径、胜利/战败原因和作战时长结算层。
 - 安全区计算：9 项检查通过，覆盖刘海横向 inset、系统手势区域、无效屏幕尺寸和空安全区回退；Battle/Replay HUD 已使用统一安全区布局。
 - local-only iOS Debug IPA 已构建、签名并安装到 iPhone 11；设备锁屏，启动和真机安全区截图未执行，不能声明真机通过。

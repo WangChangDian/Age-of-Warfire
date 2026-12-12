@@ -24,6 +24,7 @@ TEMPLATE_MAP = {
     "unit.template.json": "unit.schema.json",
     "building.template.json": "building.schema.json",
     "attack-profile.template.json": "attack-profile.schema.json",
+    "formation-profile.template.json": "formation-profile.schema.json",
     "civilization.template.json": "civilization.schema.json",
     "ability.template.json": "ability.schema.json",
     "gather-profile.template.json": "gather-profile.schema.json",

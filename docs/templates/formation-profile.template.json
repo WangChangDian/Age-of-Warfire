@@ -1,0 +1,14 @@
+{
+  "id": "formation.example.box",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "layout": "BOX",
+  "spacing_cells": 1,
+  "slot_assignment": "STABLE_ENTITY_ID",
+  "fallback_radius_cells": 4,
+  "metadata": {
+    "author": "Warfire project",
+    "license_ref": "license_manifest.json",
+    "tags": ["template", "ground"]
+  }
+}

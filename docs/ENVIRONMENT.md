@@ -181,6 +181,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - iOS 真机已安装包含 Remote 代码的 Debug IPA；本地单机模式已验证。真机首次 LAN 连接会触发 iOS 本地网络权限，等待用户点“允许”时提示会跨重装保留，因此最终安装的是不含本地网络权限描述的 local-only IPA；设备重启后当前处于锁屏状态，需用户解锁后启动 Warfire。
 - 公网服务器临时 Headless Smoke 已验证 Godot Linux 容器可启动，但云安全组未放行 UDP 高位端口，真机/本地公网 ENet 无法接入；临时容器和文件已清理。桌面双客户端和 Battle Remote QA 不受影响。
 - ENet 已显式绑定 `WARFIRE_SERVER_BIND_IP=0.0.0.0`，修复 Linux 容器只监听 UDP6 的问题。
+- 内容包当前为 41 个文件；多单位 FormationProfile 已进入 Registry/Validator，内容 Catalog Hash 更新为 `sha256:37fdc8424d2b81368184390d65a94b33526754a59d65698e78c945276491d812`。
 
 ## 7. Python / Schema
 
@@ -195,7 +196,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 实际执行结果：
 
 ```text
-SCHEMA VALIDATION PASSED: 19 schemas, 12 templates, 3 negative cases
+SCHEMA VALIDATION PASSED: 19 schemas, 13 templates, 3 negative cases
 ```
 
 ## 8. 远程开发依赖

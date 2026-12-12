@@ -10,5 +10,5 @@
   "stuck_threshold_ticks": 20,
   "repath_cooldown_ticks": 10,
   "local_avoidance_profile_id": "avoidance.core.basic",
-  "formation_profile_id": "formation.core.single"
+  "formation_profile_id": "formation.core.box"
 }
