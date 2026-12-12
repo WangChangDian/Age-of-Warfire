@@ -26,6 +26,7 @@
 - [x] iOS 真机可玩界面与中文 UI 字体子集
 - [x] 单位/建筑短标签、阵营旗帜、受击提示与战斗射线反馈
 - [x] Android 模拟器真实触控：选择农民、点击资源并完成采集交付
+- [x] P2 Headless ENet Server 基线：身份绑定命令、视野过滤快照与重连 RESYNC
 - [ ] P1 完整验收：回放一致性、全量触控验收、性能与平衡冻结
 - [ ] Spring Boot 后端骨架与 `warfire_dev` 连接
 
@@ -77,6 +78,9 @@
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --import
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_simulation_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_battle_integration_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_protocol_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_network_snapshot_tests.gd
+./tools/run_network_smoke.sh
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_ai_smoke.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --quit-after 120
 

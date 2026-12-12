@@ -62,6 +62,10 @@
 - `testing/P1_VERTICAL_SLICE.md`：第一张 1V1 地图的可玩范围、自动化测试、真机证据与剩余门禁。
 - `testing/REGRESSION_TESTS.md`：固定 Seed、状态 Hash、移动/战斗/回放及跨版本回归。
 - `testing/PERFORMANCE_BUDGET.md`：设备档位、场景基准、指标和阈值管理。
+- `testing/P2_NETWORK.md`：Headless ENet Server、命令授权、过滤快照和重连验收。
+
+### 网络协议
+- `protocol/GAME_PROTOCOL.md`：P2 协议帧、消息类型、命令白名单、快照和重连约束。
 
 ### 工程与环境
 - `ENVIRONMENT.md`：开发机、Godot/Android/iOS 工具链、远程 PostgreSQL/Redis 和未完成项。

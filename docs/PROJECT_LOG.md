@@ -58,6 +58,10 @@
 | 首次体验入口 | 启动即计时且 AI 立即推进 | 增加规则说明和“开始作战”按钮；准备期间 Tick 与 AI 暂停 |
 | 战场可读性 | 单位与建筑只有颜色/轮廓区分 | 增加职业短标签、建筑名称、主基地旗帜、箭塔射孔和战斗射线 |
 | iOS 权限描述警告 | Camera/Microphone/Photo Library 为空 | 写入非权限用途说明并修正 iOS Photo Library 键名；最终导出三项警告均消失 |
+| P2 协议基线 | 无版本化网络消息格式 | 新增 `WFP1` 帧头、协议版本、长度上限、消息/命令白名单和 10 项 Protocol 测试 |
+| P2 权威服务器 | 只有本地 Simulation | 新增独立 Headless ENet Server；客户端命令只按连接绑定玩家执行，伪造敌方单位命令被拒绝 |
+| P2 授权快照 | 尚无可发客户端状态视图 | 新增视野过滤快照，隐藏视野外敌方主基地和敌方资源/科技状态 |
+| P2 重连 | 无断线恢复链路 | 90 秒席位保留；重连重新认证后发送全量 `RESYNC_RESPONSE`，ENet Smoke 12 项通过 |
 
 ## 3. 方案调整记录
 
@@ -83,6 +87,8 @@
 | iOS uni-app x 宿主未接入 | 独立 Godot App 只能退出，不能返回 uni-app 大厅 | 保留为 P0/P1 发布前门禁，后续接入 UTS/native 生命周期桥 |
 | P1 触控未全量人工验收 | 手势组合仍可能有设备差异 | 使用 iPhone 11 逐项验收并修复 |
 | 回放 Keyframe 对拍未覆盖 | 尚不能证明完整回放一致性 | 扩展 ReplayRecorder 与命令重放测试 |
+| 手机客户端尚未接 Headless Server | 当前手机仍为本地单机模式 | 下一步将 UI 切换为 Server Snapshot 驱动并保留本地回退 |
+| 正式 Join Ticket 未接入 | Headless 仅验证开发 Token | 接入 Spring Boot 短时签名票据、nonce/exp 和内容哈希兼容校验 |
 
 ## 5. 证书与签名记录
 

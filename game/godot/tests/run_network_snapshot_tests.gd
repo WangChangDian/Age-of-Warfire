@@ -1,0 +1,60 @@
+extends SceneTree
+
+var failures: Array[String] = []
+var checks: int = 0
+
+
+func _initialize() -> void:
+	var registry := WarfireContentRegistry.new()
+	var errors := registry.load_pack("res://data/content_packs/core.base/manifest.json")
+	_check(errors.is_empty(), "content pack loads")
+	var runner := WarfireSimulationRunner.new()
+	var specs := [
+		{"player_id": 1, "team_id": 1, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team1.slot1", "team_slot": 1},
+		{"player_id": 2, "team_id": 2, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team2.slot1", "team_slot": 1},
+	]
+	errors = runner.start_match(registry, "map.warfire_crossroads", specs, 98765)
+	_check(errors.is_empty(), "match starts")
+	var view := WarfireSnapshotFilter.for_player(runner.world, registry, 1)
+	var own_ids: Dictionary = {}
+	var visible_entity_ids: Dictionary = {}
+	for entity in view.get("entities", []):
+		visible_entity_ids[int(entity.get("entity_id", 0))] = true
+		if int(entity.get("owner_id", -1)) == 1:
+			own_ids[int(entity.get("entity_id", 0))] = true
+	_check(not own_ids.is_empty(), "filtered snapshot includes own entities")
+	var own_entity_count := 0
+	for entity_id in runner.world.entity_ids_sorted():
+		var entity := runner.world.get_entity(entity_id)
+		if entity.owner_id == 1:
+			own_entity_count += 1
+	_check(own_ids.size() == own_entity_count, "filtered snapshot includes every own entity")
+	var enemy_base_visible := false
+	for entity_id in runner.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
+		var building := runner.world.get_entity(entity_id)
+		if building.owner_id == 2 and building.has_tag("tag.main_base") and visible_entity_ids.has(entity_id):
+			enemy_base_visible = true
+	_check(not enemy_base_visible, "enemy main base is hidden outside vision")
+	var enemy_player_view: Dictionary = {}
+	for player in view.get("players", []):
+		if int(player.get("player_id", 0)) == 2:
+			enemy_player_view = player
+	_check(not enemy_player_view.has("resources"), "enemy resource state is not leaked")
+	_finish()
+
+
+func _check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures.append(message)
+
+
+func _finish() -> void:
+	if failures.is_empty():
+		print("NETWORK SNAPSHOT TESTS PASSED: %d checks" % checks)
+		quit(0)
+	else:
+		print("NETWORK SNAPSHOT TESTS FAILED: %d/%d checks failed" % [failures.size(), checks])
+		for failure in failures:
+			print(" - ", failure)
+		quit(1)

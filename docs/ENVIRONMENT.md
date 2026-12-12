@@ -166,6 +166,14 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - 证据截图：`~/.warfire/smoke/android-started-final.png`、`~/.warfire/smoke/android-gather-final.png`（本机证据，不入库）。
 - 修复项：显式启用 `input_devices/pointing/emulate_mouse_from_touch=true`，确保移动端 Control/Button 接收触控。
 
+### 7.3 P2 Headless 网络基线
+
+- 启动命令：`./tools/run_network_smoke.sh`
+- 协议：`docs/protocol/GAME_PROTOCOL.md`
+- 当前通过：Protocol 10 项、Snapshot Filter 6 项、ENet Client 12 项。
+- 验证内容：内容哈希认证、连接身份绑定命令、伪造敌方单位命令拒绝、PING/PONG、推进快照、断线后 90 秒窗口重连和全量 RESYNC。
+- 测试使用本地开发 Token，不代表正式 Spring Boot 签名票据。
+
 ## 7. Python / Schema
 
 | 项目 | 当前值 |
