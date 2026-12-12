@@ -260,10 +260,11 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 | 编译目标 | Java 17（本机运行时 JDK 21.0.11） |
 | 构建 | Maven Wrapper 3.10.3 |
 | 依赖 | Web MVC、Validation、Actuator、JDBC、Flyway、PostgreSQL、Redis |
-| 测试 | `./mvnw test` 通过（1 项上下文测试） |
+| 测试 | `./mvnw test` 通过（2 项：上下文 + 游客/资料集成测试） |
 | 开发库迁移 | Flyway `V1__baseline_control_plane.sql` 已成功应用，历史版本 `1|true` |
 | 健康检查 | `/actuator/health` 总体 UP，PostgreSQL 与 Redis 均为 UP |
-| 一键验证 | `./tools/run_backend_dev_smoke.sh` |
+| 业务 API | 游客登录、Bearer 鉴权、个人资料读取/修改；令牌仅以 SHA-256 Key 存 Redis |
+| 一键验证 | `./tools/run_backend_dev_smoke.sh`（健康 + 真实游客登录/资料流） |
 
 ## 9. Git LFS 与大文件策略
 

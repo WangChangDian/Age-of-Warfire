@@ -12,6 +12,14 @@ The service intentionally does not implement unit movement, combat, resource
 changes, pathfinding, or match outcome calculation. Those remain in the Godot
 Headless Simulation.
 
+Current endpoints:
+
+- `POST /api/v1/auth/guest`
+- `GET /api/v1/profile/me`
+- `PATCH /api/v1/profile/me`
+
+The HTTP contract is tracked at `contracts/http-openapi.yaml`.
+
 ## Validation without external services
 
 ```bash

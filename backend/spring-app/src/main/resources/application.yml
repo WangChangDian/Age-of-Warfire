@@ -1,6 +1,9 @@
 spring:
   application:
     name: warfire-backend
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   datasource:
     url: jdbc:postgresql://${WARFIRE_DB_HOST}:${WARFIRE_DB_PORT:5432}/${WARFIRE_DB_NAME}
     username: ${WARFIRE_DB_USER}
@@ -47,3 +50,7 @@ info:
   app:
     name: ${spring.application.name}
     version: @project.version@
+
+warfire:
+  auth:
+    token-ttl-seconds: ${WARFIRE_AUTH_TOKEN_TTL_SECONDS:86400}

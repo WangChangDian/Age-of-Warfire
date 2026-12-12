@@ -62,6 +62,7 @@
 │       └── export_presets.cfg
 ├── docs/                             # 玩法、美术、地图、内容、Studio、测试规范
 ├── backend/spring-app/               # Spring Boot 业务控制面 + Flyway
+├── contracts/http-openapi.yaml       # REST 控制面契约
 ├── game/godot/schemas/v1/            # JSON Schema Draft 2020-12
 └── tools/                            # 内容、字体、网络与后端验证脚本
 ```
