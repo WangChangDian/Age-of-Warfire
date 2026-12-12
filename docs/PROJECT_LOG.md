@@ -1,0 +1,83 @@
+# 烽火纪元项目工作日志
+
+> 用途：记录所有任务、改动、验证结果、问题、方案调整和后续动作。
+> 规则：方案或验收标准发生变化时，必须同步更新本日志，并同步修改受影响的蓝图/规范/ADR、P0 文档和环境文档。禁止只改代码、不改方案。
+
+## 1. 工作规则
+
+- 每个任务记录：日期、目标、改动文件、验证结果、问题、方案调整、提交。
+- 架构或安全边界变化：先补 ADR，再实施。
+- 环境/证书/签名变化：同步更新 `docs/ENVIRONMENT.md` 和 `docs/BUILD_SIGNING.md`。
+- P0 验收变化：同步更新 `docs/testing/P0_NATIVE_INTEGRATION.md`。
+- 未实际执行的验证必须标记“未执行/待真机”，不得写成通过。
+
+## 2. 时间线
+
+### 2026-12-12
+
+| 事项 | 内容 | 结果 |
+|---|---|---|
+| 仓库初始化 | 将 v1.4 规范、Schema、模板提交到 Gitee | 提交 `d67dfba` |
+| 环境盘点 | Godot/HBuilderX/Xcode/Android SDK/Python/数据库 | `docs/ENVIRONMENT.md` |
+| Python | 默认 Python 升级到 3.13，`.venv` + `jsonschema`/`referencing` | Schema 校验通过 |
+| 数据库 | PostgreSQL 16.15 `warfire_dev`，Redis DB 11 | 连接通过 |
+| PostgreSQL 基线 | 由 18.7 调整为 16.15，范围 16–18 受支持主版本 | ADR-0008、蓝图更新 |
+| Godot 骨架 | `game/godot` + Boot 场景 + Android/iOS 预设 | Android APK 真机通过 |
+| uni-app x 骨架 | `apps/mobile` 蒸汽模式外壳 | HBuilderX 导入成功 |
+| Android 原生宿主 | AAR + `GodotFragment` | 全屏/触控/返回通过 |
+| iOS 导出 | Xcode 工程 + XCFramework + 设备 arm64 构建 | 通过 |
+
+### 2026-12-13
+
+| 事项 | 内容 | 结果 |
+|---|---|---|
+| iOS Profile | 新 Bundle ID `com.warfire.game`，Development Profile | 已安装并用于签名 |
+| iOS 真机 | Godot iOS 导出、IPA 签名、iPhone 11 安装启动 | PID 3607，OpenGL ES 3.0 |
+| Android UTS | `godot-runtime` 插件 + AAR + `GodotAppLauncher` | 已打通大厅 → Godot → 返回 |
+| Android 自定义基座 | HBuilderX CLI `pack --iscustom true` | `com.warfire.mobile`，44 MB |
+| Android 自动安装问题 | HyperOS 弹窗拦截 `INSTALL_FAILED_USER_RESTRICTED` | 手动 `adb install -r -d -t` 成功 |
+| Android 返回问题 | Godot Activity 结束导致 App 进程重建、首页重新 `onLaunch` | 记录为后续优化 |
+| iOS 退出入口 | iPhone 上没有退出按钮，只能关闭后台 | 已增加 P0 调试 EXIT 按钮并重新安装 iOS IPA |
+| 公钥签名材料 | 用户授权可入库 | `docs/signing/ios/` 提交 mobileprovision、cer、CSR；p12/keystore 仍在本地 `/signing/` |
+| 工作日志 | 需要记录任务与方案调整 | 新增 `docs/PROJECT_LOG.md`，AGENTS 增加第 9 条同步规则 |
+
+## 3. 方案调整记录
+
+| 日期 | 原方案 | 调整后 | 原因 |
+|---|---|---|---|
+| 2026-12-12 | PostgreSQL 18.7 | PostgreSQL 16.15，允许 16–18 | 现有服务器稳定实例；ADR-0008 |
+| 2026-12-12 | Android 优先 native-view 页内嵌入 | P0 先使用 AAR 内 `GodotAppLauncher` 全屏 Activity | 先验证“启动/返回/全屏”；native-view 作为后续优化 |
+| 2026-12-12 | iOS 模拟器验收 | iOS 真机验收 | Godot 4.8 模拟器切片架构不匹配 |
+| 2026-12-13 | 交接 iOS Profile 直接复用 | 为 `com.warfire.game` 新建 Profile | 旧 Profile 绑定 `com.fhnotary.ExistingEvidence` |
+| 2026-12-13 | Android 返回保持大厅状态 | 先接受进程重建，再优化独立进程/native-view | HyperOS 下 Godot Activity 结束导致同进程应用重启 |
+
+## 4. 已知问题与待办
+
+| 问题 | 影响 | 处理 |
+|---|---|---|
+| Android 返回时大厅重建 | 大厅状态丢失 | 给 Godot Activity 配置独立进程，或改 native-view |
+| GodotRuntime 只有 `launchGodot` | 缺少 close/pause/resume/onGameEvent | 下一轮补齐 |
+| iOS 无退出按钮 | 无法从游戏 UI 返回 | 本轮增加 P0 调试 EXIT；正式版改为原生退出/返回 |
+| Android/iOS 包名不一致 | Android `com.warfire.mobile`，iOS `com.warfire.game` | 发版前统一，需同时调整自定义基座和 Profile |
+| iOS 模拟器不可用 | 不能使用模拟器验收 | 使用 arm64 真机 |
+| 证书/私钥入库风险 | p12/keystore 泄露 | 私钥不入库；公钥证书/Profile 按授权记录 |
+
+## 5. 证书与签名记录
+
+- iOS Bundle ID：`com.warfire.game`
+- iOS Team：`TKHFWTT3L9`
+- iOS Profile：`WarfireGame_Development_iPhone11`，UUID `bc54b8df-19e6-447e-bfec-cd7832854311`
+- iOS 签名身份：`Apple Development: changdian wang (YH3Y4HRKHM)`
+- Android 自定义基座包名：`com.warfire.mobile`
+- Android keystore：交接 `test.keystore`，别名 `testalias`
+- 私钥/证书密码：本地安全存储；不写入本日志或代码
+
+> 安全说明：p12/keystore 包含私钥，不建议提交 Git；公钥证书和 Profile 可按项目负责人授权记录。当前 `signing/` 为本地目录，私钥不入库。
+
+## 6. 相关文档
+
+- `docs/ENVIRONMENT.md`
+- `docs/BUILD_SIGNING.md`
+- `docs/testing/P0_NATIVE_INTEGRATION.md`
+- `docs/adr/0008-postgresql-version-baseline.md`
+- `Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md`

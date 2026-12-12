@@ -11,7 +11,8 @@
 - [x] Android 原生宿主嵌入 Godot（AAR）
 - [x] iOS Xcode 工程与设备 arm64 构建
 - [x] iOS 真机签名、安装与启动（`com.warfire.game`）
-- [ ] iOS 触控/前后台/退出人工确认
+- [x] Godot P0 调试 EXIT 按钮
+- [ ] iOS 触控/前后台/EXIT 人工确认
 - [x] GodotRuntime UTS 插件与 Android AAR 依赖
 - [x] GodotRuntime Android 自定义基座云打包
 - [x] GodotRuntime 自定义基座真机启动/返回验证

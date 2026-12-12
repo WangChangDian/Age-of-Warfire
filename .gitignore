@@ -11,11 +11,16 @@ __pycache__/
 .env
 .env.*
 !.env.example
-signing/
+/signing/
 *.p12
 *.mobileprovision
 *.cer
 *.certSigningRequest
+
+# Public signing metadata explicitly approved for repository tracking
+!docs/signing/ios/*.mobileprovision
+!docs/signing/ios/*.cer
+!docs/signing/ios/*.certSigningRequest
 
 # IDE
 .idea/

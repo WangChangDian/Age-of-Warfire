@@ -115,7 +115,7 @@
 | 签名 Profile | `WarfireGame_Development_iPhone11`，UUID `bc54b8df-19e6-447e-bfec-cd7832854311` |
 | 设备 arm64 构建 | 成功签名并导出 `Warfire.ipa`（`com.warfire.game`） |
 | 真机安装 | 已安装到 iPhone 11，启动进程 PID 3607，日志 `Setting up an OpenGL ES 3.0 context` |
-| 待人工确认 | 触控、前后台恢复、返回/退出内存释放 |
+| 待人工确认 | 触控、前后台恢复、EXIT 按钮返回/退出内存释放 |
 
 已知限制：
 

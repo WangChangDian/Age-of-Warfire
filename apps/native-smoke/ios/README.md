@@ -69,6 +69,8 @@ game/godot/build/ios/Warfire.ipa
 game/godot/build/ios/Warfire.xcarchive
 ```
 
+Boot 场景已加入 P0 调试 `EXIT` 按钮，由 `warfire/debug_exit_button` 控制；iOS IPA 已重新安装，点击 EXIT 应结束 Godot 并返回系统/宿主。
+
 安装到 iPhone 11：
 
 ```bash

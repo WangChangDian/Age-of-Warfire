@@ -65,6 +65,7 @@
 ### 工程与环境
 - `ENVIRONMENT.md`：开发机、Godot/Android/iOS 工具链、远程 PostgreSQL/Redis 和未完成项。
 - `BUILD_SIGNING.md`：Android/iOS 构建、证书、签名和 HBuilderX CLI 云打包流程。
+- `PROJECT_LOG.md`：任务、改动、验证、问题和方案调整日志。
 
 ### 模板、决策与历史
 - `templates/`：Manifest、地图、单位、建筑、文明、技能、科技及地图任务模板。

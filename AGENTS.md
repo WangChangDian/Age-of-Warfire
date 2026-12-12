@@ -121,6 +121,7 @@
 6. 实现后运行对应 Validator、单元/模拟测试、必要的 Android/iOS 构建检查和质量门禁。
 7. 总结变更文件、通过/失败测试、未解决风险、是否修改 Schema/版本/哈希。
 8. 不得声称未实际运行的测试已通过；缺少工具或设备时标记为“未执行/待真机验证”。
+9. 方案、验收标准或环境约束发生变化时，必须同步更新受影响的蓝图/规范/ADR、`docs/testing/P0_NATIVE_INTEGRATION.md`、`docs/ENVIRONMENT.md` 和 `docs/PROJECT_LOG.md`；禁止只改代码不改方案。
 
 ## 8. 禁止事项
 

@@ -70,14 +70,16 @@
 
 ### 2.2 当前烽火纪元开发 Profile（已就绪）
 
-本地文件（`signing/` 已被 `.gitignore` 忽略，不提交）：
+公钥证书、Profile 和 CSR 按项目负责人授权复制到：
 
 ```text
-signing/ios/
+docs/signing/ios/
 ├── WarfireGame_Development_iPhone11.mobileprovision
 ├── development.cer
 └── CertificateSigningRequest.certSigningRequest
 ```
+
+私钥 p12/keystore 仍只在本地 `/signing/`，不提交 Git。
 
 Profile 信息：
 
@@ -174,4 +176,6 @@ Apple Development: changdian wang (YH3Y4HRKHM)
   - 已安装到 iPhone 11 并启动，进程 PID 3607，日志出现 `Setting up an OpenGL ES 3.0 context`
   - 触控、前后台、返回仍需人工确认
 - iOS Xcode 工程/设备 arm64 未签名构建：通过
-- iOS 真机签名：等待 Apple ID/Provisioning Profile
+- iOS 真机签名：已完成，`com.warfire.game` IPA 已签名并安装
+- Godot P0 EXIT 按钮：已加入 Boot 场景，`warfire/debug_exit_button=true` 控制显示；Android 原生宿主点击 EXIT 已验证 `Warfire exit requested` 并结束 Godot Activity；iOS IPA 已重新安装，待人工点击确认
+- 签名材料：公钥 `.cer`、`.mobileprovision`、CSR 已复制到 `docs/signing/ios/` 并允许入库；p12/keystore/私钥仍只在本地 `/signing/`，不提交
