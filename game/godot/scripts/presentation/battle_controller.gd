@@ -598,7 +598,10 @@ func _refresh_runtime() -> void:
 		wood_label.text = "木材 %d" % int(player.resources.get("resource.wood", 0))
 		gold_label.text = "黄金 %d" % int(player.resources.get("resource.gold", 0))
 		population_label.text = "人口 %d/%d" % [simulation.get_population_used(1), player.population_cap]
-		age_label.text = "第一时代" if player.age_id == "age.1" else "第二时代" if player.age_id == "age.2" else player.age_id
+		if not player.research.is_empty():
+			age_label.text = "研究 %s %dT" % [_definition_name(str(player.research.get("id", ""))), int(player.research.get("remaining_ticks", 0))]
+		else:
+			age_label.text = "第一时代" if player.age_id == "age.1" else "第二时代" if player.age_id == "age.2" else player.age_id
 	time_label.text = _format_time(float(simulation.world.tick) / TICKS_PER_SECOND)
 	battlefield.queue_redraw()
 	minimap.queue_redraw()

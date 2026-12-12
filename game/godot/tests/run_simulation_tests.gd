@@ -127,6 +127,11 @@ func _run_match_tests(runner: WarfireSimulationRunner) -> void:
 			_check(bool(train_spear.get("accepted", false)), "barracks queues spearman at age two")
 			var rally_result := runner.submit_command(1, "SET_RALLY_POINT", {"building_id": barracks.entity_id, "target_cell": [20, 20]})
 			_check(bool(rally_result.get("accepted", false)), "rally point command accepted")
+			runner.step(260)
+			var trained_spearman := _find_unit_definition(runner, 1, "unit.core.spearman")
+			_check(trained_spearman != null, "barracks trains spearman")
+			if trained_spearman != null:
+				_check(trained_spearman.cell != Vector2i(20, 20) or not trained_spearman.path.is_empty(), "trained unit receives rally movement")
 
 	var tower_cell := runner._find_free_building_anchor(base_one.cell, "building.core.tower", 8, 1)
 	if tower_cell != WarfireSimulationRunner.INVALID_CELL:
@@ -282,6 +287,14 @@ func _find_resource(runner: WarfireSimulationRunner, resource_id: String, near: 
 			best_distance = distance
 			result = entity
 	return result
+
+
+func _find_unit_definition(runner: WarfireSimulationRunner, player_id: int, definition_id: String) -> WarfireEntityState:
+	for entity_id in runner.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var entity := runner.world.get_entity(entity_id)
+		if entity.owner_id == player_id and entity.definition_id == definition_id:
+			return entity
+	return null
 
 
 func _check(condition: bool, message: String) -> void:

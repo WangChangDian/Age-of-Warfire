@@ -31,6 +31,18 @@ func _run() -> void:
 	_check(controller.ready_overlay.visible, "ready overlay is shown before battle")
 	controller._start_battle()
 	_check(not controller.ready_overlay.visible, "start button hides ready overlay")
+	controller.input_modes.set_box_select()
+	var min_point := Vector2(99999, 99999)
+	var max_point := Vector2(-99999, -99999)
+	for worker in workers:
+		var screen_position: Vector2 = controller.battlefield._screen_for_entity(worker)
+		min_point.x = minf(min_point.x, screen_position.x)
+		min_point.y = minf(min_point.y, screen_position.y)
+		max_point.x = maxf(max_point.x, screen_position.x)
+		max_point.y = maxf(max_point.y, screen_position.y)
+	controller.battlefield._emit_box_selection(Rect2(min_point - Vector2(20, 20), max_point - min_point + Vector2(40, 40)))
+	_check(controller.selected_ids.size() == workers.size(), "box selection selects all visible workers")
+	_check(controller.input_modes.is_default(), "box selection exits box mode")
 	controller._on_minimap_camera_requested(Vector2i(24, 24))
 	_check(controller.battlefield.get_camera_cell_center().distance_to(Vector2(24, 24)) < 2.0, "minimap moves camera")
 	if base == null or workers.is_empty():

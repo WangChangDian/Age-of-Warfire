@@ -475,11 +475,34 @@ func _draw_building(entity: WarfireEntityState) -> void:
 	draw_colored_polygon(_diamond(top_center, width, width * 0.48), top_color)
 	draw_polyline(PackedVector2Array([left_wall[0], left_wall[1], left_wall[2], left_wall[3], left_wall[0]]), Color(0.04, 0.05, 0.04, 0.75), 1.5)
 	draw_polyline(PackedVector2Array([right_wall[0], right_wall[1], right_wall[2], right_wall[3], right_wall[0]]), Color(0.04, 0.05, 0.04, 0.75), 1.5)
+	if entity.has_tag("tag.main_base"):
+		for offset in [-0.28, 0.0, 0.28]:
+			var merlon := top_center + Vector2(width * offset, -width * 0.08)
+			draw_rect(Rect2(merlon - Vector2(5, 10) * zoom, Vector2(10, 14) * zoom), top_color.lightened(0.12))
+		var pole_base := top_center + Vector2(width * 0.18, -width * 0.12)
+		var pole_top := pole_base + Vector2(0, -28 * zoom)
+		draw_line(pole_base, pole_top, Color(0.20, 0.16, 0.11), 2.0)
+		draw_colored_polygon(PackedVector2Array([
+			pole_top,
+			pole_top + Vector2(18, 6) * zoom,
+			pole_top + Vector2(0, 13) * zoom,
+		]), owner_color.lightened(0.20))
+	elif entity.has_tag("tag.defense"):
+		for offset in [-0.18, 0.18]:
+			draw_circle(top_center + Vector2(width * offset, -width * 0.07), 3.0 * zoom, Color(0.08, 0.09, 0.08, 0.9))
 	if not entity.complete:
 		var progress := float(entity.construction_progress_ticks) / maxf(1.0, float(entity.construction_time_ticks))
 		_draw_progress_bar(Vector2(-width * 0.5, 12), width, progress, Color(0.95, 0.65, 0.22))
 	elif entity.hp < entity.max_hp:
 		_draw_progress_bar(Vector2(-width * 0.5, 12), width, float(entity.hp) / float(entity.max_hp), Color(0.36, 0.86, 0.36))
+	var label := _building_short_label(entity)
+	if not label.is_empty() and zoom >= 0.75:
+		var font := get_theme_default_font()
+		var font_size := int(round(15.0 * zoom))
+		var label_size := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+		var label_position := Vector2(-label_size.x * 0.5, -height - 10 * zoom)
+		draw_string_outline(font, label_position, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, Color(0.03, 0.03, 0.02, 0.95), 0, 0, 0, 1.0)
+		draw_string(font, label_position, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0.96, 0.93, 0.82))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -519,6 +542,40 @@ func _draw_unit(entity: WarfireEntityState) -> void:
 		var carry_color := Color(0.95, 0.73, 0.24) if entity.gather_resource_id == "resource.gold" else Color(0.55, 0.82, 0.36) if entity.gather_resource_id == "resource.wood" else Color(0.90, 0.45, 0.30)
 		draw_circle(screen + Vector2(13, -24) * zoom, 4.0 * zoom, carry_color)
 		draw_arc(screen + Vector2(13, -24) * zoom, 4.5 * zoom, 0, TAU, 12, Color(0.95, 0.90, 0.72, 0.9), 1.2)
+	if zoom >= 0.9 and ((entity.entity_id in selection and selection.size() <= 1) or zoom >= 1.55):
+		var role_label := _unit_short_label(entity)
+		var font := get_theme_default_font()
+		var font_size := int(round(14.0 * zoom))
+		var label_size := font.get_string_size(role_label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+		var label_position := screen + Vector2(-label_size.x * 0.5, -42 * zoom)
+		draw_string_outline(font, label_position, role_label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, Color(0.03, 0.03, 0.02, 0.95), 0, 0, 0, 1.0)
+		draw_string(font, label_position, role_label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0.98, 0.94, 0.80))
+
+
+func _unit_short_label(entity: WarfireEntityState) -> String:
+	if entity.has_tag("tag.worker"):
+		return "农"
+	if entity.has_tag("tag.cavalry"):
+		return "骑"
+	if entity.has_tag("tag.anti_cavalry"):
+		return "枪"
+	if entity.has_tag("tag.ranged"):
+		return "弓"
+	if entity.has_tag("tag.melee"):
+		return "剑"
+	return "兵"
+
+
+func _building_short_label(entity: WarfireEntityState) -> String:
+	if entity.has_tag("tag.main_base"):
+		return "基地"
+	if entity.definition_id == "building.core.barracks":
+		return "兵营"
+	if entity.definition_id == "building.core.house":
+		return "住房"
+	if entity.definition_id == "building.core.tower":
+		return "箭塔"
+	return ""
 
 
 func _draw_selection_markers() -> void:
