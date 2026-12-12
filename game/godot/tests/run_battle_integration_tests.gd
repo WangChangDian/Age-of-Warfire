@@ -48,6 +48,8 @@ func _run() -> void:
 		controller._set_selection([workers[min(1, workers.size() - 1)].entity_id])
 		controller._handle_action("build", "building.core.house")
 		controller._on_ground_tapped(house_cell)
+		_check(controller.pending_build_valid, "valid build preview is shown")
+		controller._confirm_build()
 		controller.simulation.step(240)
 		_check(_find_building(controller.simulation, 1, "tag.population", "building.core.house") != null, "UI build flow completes house")
 
@@ -59,6 +61,16 @@ func _run() -> void:
 	controller._focus_home()
 	var home_camera := controller.battlefield.get_camera_cell_center()
 	_check(home_camera.distance_to(camera_before) > 0.1, "home button changes camera toward base")
+
+	var enemy_base := _find_building(controller.simulation, 2, "tag.main_base")
+	if enemy_base != null:
+		enemy_base.hp = 1
+		var attacker_id := controller.simulation.spawn_unit(1, "unit.core.swordsman", enemy_base.cell + Vector2i(3, 0))
+		controller.simulation.submit_command(1, "ATTACK", {"unit_ids": [attacker_id], "target_entity_id": enemy_base.entity_id})
+		controller.simulation.step(20)
+		controller._refresh_runtime()
+		_check(controller.match_overlay.visible, "victory overlay becomes visible")
+		_check(controller.match_result_label.text == "胜利", "victory overlay shows result")
 	_finish()
 
 

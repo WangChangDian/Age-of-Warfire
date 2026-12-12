@@ -205,6 +205,32 @@ def validate_pack(pack_root: Path) -> list[str]:
                 fail(errors, f"{content_id}: spawn out of bounds {spawn.get('spawn_id')}")
             elif grids.get("blocker") and grids["blocker"][y][x] != 0:
                 fail(errors, f"{content_id}: spawn on blocked cell {spawn.get('spawn_id')}")
+        metadata = data.get("metadata", {})
+        if metadata.get("symmetry_profile_id") == "symmetry.rotational_180":
+            width, height = size
+            for label in ("blocker", "cost"):
+                values = grids.get(label, [])
+                for y in range(height):
+                    for x in range(width):
+                        if values[y][x] != values[height - 1 - y][width - 1 - x]:
+                            fail(errors, f"{content_id}: {label} grid is not rotational-symmetric at {(x, y)}")
+                            break
+                    else:
+                        continue
+                    break
+            nodes = {node.get("resource_node_id"): node for node in data.get("resource_nodes", [])}
+            for node in nodes.values():
+                width, height = size
+                x, y = node.get("cell", (-1, -1))
+                mirror_cell = (width - 1 - x, height - 1 - y)
+                matches = [
+                    other for other in nodes.values()
+                    if tuple(other.get("cell", (-1, -1))) == mirror_cell
+                    and other.get("resource_type_id") == node.get("resource_type_id")
+                    and other.get("initial_amount") == node.get("initial_amount")
+                ]
+                if not matches:
+                    fail(errors, f"{content_id}: resource node {node.get('resource_node_id')} has no mirrored pair")
 
     for relative in manifest.get("entry_definitions", []):
         path = pack_root / relative

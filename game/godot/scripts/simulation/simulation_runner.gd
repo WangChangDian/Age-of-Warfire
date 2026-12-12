@@ -562,7 +562,7 @@ func _update_gathers() -> void:
 		if worker.order.get("type", "") != "GATHER":
 			continue
 		var resource := world.get_entity(int(worker.order.get("resource_entity_id", 0)))
-		if resource == null or resource.resource_amount <= 0:
+		if resource == null or (resource.resource_amount <= 0 and worker.order.get("phase", "") == "to_resource"):
 			worker.order.clear()
 			worker.target_entity_id = 0
 			worker.path.clear()
@@ -784,7 +784,16 @@ func _process_attack_order(attacker: WarfireEntityState, target: WarfireEntitySt
 		var damage := _calculate_damage(attacker, target, attack_profile)
 		target.hp -= damage
 		attacker.attack_cooldown_ticks = int(attack_profile.get("cooldown_ticks", 1))
-		world.record_event("DAMAGE_DEALT", {"attacker_id": attacker.entity_id, "target_id": target.entity_id, "damage": damage, "target_hp": target.hp})
+		world.record_event("DAMAGE_DEALT", {
+			"attacker_id": attacker.entity_id,
+			"target_id": target.entity_id,
+			"damage": damage,
+			"target_hp": target.hp,
+			"attacker_cell": [attacker.cell.x, attacker.cell.y],
+			"target_cell": [target.cell.x, target.cell.y],
+			"attacker_kind": int(attacker.kind),
+			"target_kind": int(target.kind),
+		})
 		if target.hp <= 0:
 			_kill_entity(target, attacker)
 			if attacker.order.get("type", "") == "ATTACK" or attacker.order.get("type", "") == "ATTACK_MOVE":

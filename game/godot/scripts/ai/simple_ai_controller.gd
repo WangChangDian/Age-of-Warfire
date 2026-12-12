@@ -8,6 +8,7 @@ var next_decision_tick: int = 20
 var decision_interval: int = 40
 var target_worker_count: int = 10
 var _resource_rotation: int = 0
+var next_attack_tick: int = 300
 
 
 func _init(runner: WarfireSimulationRunner, controlled_player_id: int, opposing_player_id: int) -> void:
@@ -144,13 +145,15 @@ func _manage_research() -> void:
 
 
 func _launch_attack() -> void:
-	if simulation.world.tick % 240 != 0:
+	if simulation.world.tick < next_attack_tick:
 		return
+	next_attack_tick = simulation.world.tick + 240
 	var enemy_base := _enemy_main_base()
 	if enemy_base == null:
 		return
 	var army := _army_units()
 	if army.size() < 5:
+		next_attack_tick = simulation.world.tick + 60
 		return
 	var unit_ids: Array[int] = []
 	for unit in army:

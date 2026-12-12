@@ -20,7 +20,7 @@ func _initialize() -> void:
 		return
 	var ai_one := WarfireSimpleAIController.new(runner, 1, 2)
 	var ai_two := WarfireSimpleAIController.new(runner, 2, 1)
-	for _tick in range(2000):
+	for _tick in range(3000):
 		ai_one.update()
 		ai_two.update()
 		runner.step(1)
@@ -42,4 +42,33 @@ func _initialize() -> void:
 		runner.world.entity_ids_sorted(WarfireEntityState.Kind.RESOURCE).size(),
 	])
 	print("AI SMOKE HASH ", WarfireSnapshotSerializer.state_hash(runner.world))
+	_print_army_debug(runner, 1)
+	_print_army_debug(runner, 2)
 	quit(0 if runner.world.match_phase == "ENDED" else 2)
+
+
+func _print_army_debug(runner: WarfireSimulationRunner, player_id: int) -> void:
+	var orders: Dictionary = {}
+	var army_count := 0
+	var min_cell := Vector2i(999, 999)
+	var max_cell := Vector2i(-999, -999)
+	for entity_id in runner.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var unit := runner.world.get_entity(entity_id)
+		if unit.owner_id != player_id or unit.has_tag("tag.worker"):
+			continue
+		army_count += 1
+		var order_type := str(unit.order.get("type", "IDLE"))
+		orders[order_type] = int(orders.get(order_type, 0)) + 1
+		min_cell.x = mini(min_cell.x, unit.cell.x)
+		min_cell.y = mini(min_cell.y, unit.cell.y)
+		max_cell.x = maxi(max_cell.x, unit.cell.x)
+		max_cell.y = maxi(max_cell.y, unit.cell.y)
+	var base: WarfireEntityState = null
+	for entity_id in runner.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
+		var building := runner.world.get_entity(entity_id)
+		if building.owner_id == player_id and building.has_tag("tag.main_base"):
+			base = building
+			break
+	print("AI ARMY player=%d count=%d orders=%s min=%s max=%s base_hp=%d" % [
+		player_id, army_count, str(orders), str(min_cell), str(max_cell), base.hp if base != null else -1
+	])

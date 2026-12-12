@@ -24,6 +24,7 @@
 - [x] 住房、兵营、箭塔、五个战斗/经济单位原型
 - [x] 时代二、改良工具、文明被动和主基地胜负
 - [x] iOS 真机可玩界面与中文 UI 字体子集
+- [x] Android 模拟器真实触控：选择农民、点击资源并完成采集交付
 - [ ] P1 完整验收：回放一致性、全量触控验收、性能与平衡冻结
 - [ ] Spring Boot 后端骨架与 `warfire_dev` 连接
 
@@ -75,6 +76,7 @@
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --import
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_simulation_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_battle_integration_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_ai_smoke.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --quit-after 120
 
 # Godot Android debug APK

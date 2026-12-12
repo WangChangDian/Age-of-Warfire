@@ -14,6 +14,10 @@ var human_player_id: int = 1
 var input_modes: WarfireInputModeController
 var projection := WarfireMapProjection.new()
 var selection: Array[int] = []
+var build_preview_cell: Vector2i = Vector2i(-1, -1)
+var build_preview_valid: bool = false
+var build_preview_footprint: Vector2i = Vector2i.ONE
+var attack_effects: Array[Dictionary] = []
 
 var camera_center: Vector2 = Vector2.ZERO
 var zoom: float = 1.3
@@ -25,6 +29,7 @@ var _press_position: Vector2 = Vector2.ZERO
 var _last_pointer: Vector2 = Vector2.ZERO
 var _drag_active: bool = false
 var _pinch_active: bool = false
+var _suppress_tap_until_release: bool = false
 var _selection_rect: Rect2 = Rect2()
 var _mouse_pointer_down: bool = false
 
@@ -54,6 +59,30 @@ func set_selection(entity_ids: Array) -> void:
 	queue_redraw()
 
 
+func set_build_preview(cell: Vector2i, valid: bool, footprint: Vector2i) -> void:
+	build_preview_cell = cell
+	build_preview_valid = valid
+	build_preview_footprint = footprint
+	queue_redraw()
+
+
+func clear_build_preview() -> void:
+	build_preview_cell = Vector2i(-1, -1)
+	build_preview_valid = false
+	build_preview_footprint = Vector2i.ONE
+	queue_redraw()
+
+
+func add_attack_effect(attacker_cell: Vector2i, target_cell: Vector2i, team_id: int) -> void:
+	attack_effects.append({
+		"from": attacker_cell,
+		"to": target_cell,
+		"team_id": team_id,
+		"life": 0.22,
+		"max_life": 0.22,
+	})
+
+
 func focus_cell(cell: Vector2i) -> void:
 	camera_center = projection.cell_to_local(Vector2(cell))
 	_clamp_camera()
@@ -76,6 +105,16 @@ func _gui_input(event: InputEvent) -> void:
 		_handle_mouse_motion(event)
 
 
+func _process(delta: float) -> void:
+	if attack_effects.is_empty():
+		return
+	for index in range(attack_effects.size() - 1, -1, -1):
+		attack_effects[index]["life"] = float(attack_effects[index].get("life", 0.0)) - delta
+		if float(attack_effects[index]["life"]) <= 0.0:
+			attack_effects.remove_at(index)
+	queue_redraw()
+
+
 func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 	_last_pointer = event.position
 	if event.pressed:
@@ -88,12 +127,18 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 			queue_redraw()
 		elif _touches.size() >= 2:
 			_pinch_active = true
+			_suppress_tap_until_release = true
 			_drag_active = false
 			_selection_rect = Rect2()
 			queue_redraw()
 		return
 	var was_pinch := _pinch_active
 	_touches.erase(event.index)
+	if _suppress_tap_until_release:
+		if _touches.is_empty():
+			_suppress_tap_until_release = false
+			_pinch_active = false
+		return
 	if was_pinch:
 		if _touches.size() < 2:
 			_pinch_active = false
@@ -228,7 +273,7 @@ func _hit_test(screen_position: Vector2) -> int:
 		var radius := UNIT_HIT_RADIUS * zoom
 		if entity.kind == WarfireEntityState.Kind.BUILDING:
 			priority = 3
-			radius = maxf(46.0, 44.0 + 10.0 * zoom)
+			radius = (72.0 if entity.has_tag("tag.main_base") else 54.0) * zoom
 		elif entity.kind == WarfireEntityState.Kind.RESOURCE:
 			priority = 2
 			radius = 28.0 * zoom
@@ -296,6 +341,7 @@ func _draw() -> void:
 		return
 	_draw_map_tiles()
 	_draw_entities()
+	_draw_attack_effects()
 	_draw_selection_markers()
 	_draw_input_overlay()
 
@@ -480,6 +526,18 @@ func _draw_selection_markers() -> void:
 		draw_arc(screen + Vector2(0, 10) * zoom, 38.0 * zoom, 0.0, TAU, 28, Color(0.98, 0.82, 0.31, 0.8), 2.0)
 
 
+func _draw_attack_effects() -> void:
+	for effect in attack_effects:
+		var from_cell: Vector2i = effect.get("from", Vector2i.ZERO)
+		var to_cell: Vector2i = effect.get("to", Vector2i.ZERO)
+		var ratio := clampf(float(effect.get("life", 0.0)) / float(effect.get("max_life", 1.0)), 0.0, 1.0)
+		var color := Color(0.48, 0.78, 1.0, ratio) if int(effect.get("team_id", 1)) == 1 else Color(1.0, 0.48, 0.36, ratio)
+		var from_screen := _screen_for_cell(from_cell) + Vector2(0, -28) * zoom
+		var to_screen := _screen_for_cell(to_cell) + Vector2(0, -10) * zoom
+		draw_line(from_screen, to_screen, color, maxf(1.0, 2.5 * ratio))
+		draw_circle(to_screen, 4.0 * zoom * ratio, Color(color.r, color.g, color.b, ratio * 0.7))
+
+
 func _draw_input_overlay() -> void:
 	if input_modes == null:
 		return
@@ -487,11 +545,17 @@ func _draw_input_overlay() -> void:
 		draw_rect(_selection_rect, Color(0.26, 0.62, 0.95, 0.16), true)
 		draw_rect(_selection_rect, Color(0.42, 0.78, 1.0, 0.85), false, 2.0)
 	elif input_modes.mode == WarfireInputModeController.Mode.BUILD_PLACEMENT:
-		var cell := _screen_to_cell(_last_pointer)
-		var ghost_center := _screen_for_cell(cell)
-		var polygon := projection.tile_polygon(ghost_center, zoom * 1.5)
-		draw_colored_polygon(polygon, Color(0.35, 0.95, 0.45, 0.22))
-		draw_polyline(PackedVector2Array([polygon[0], polygon[1], polygon[2], polygon[3], polygon[0]]), Color(0.45, 1.0, 0.55, 0.9), 2.0)
+		if build_preview_cell.x < 0:
+			return
+		var fill := Color(0.35, 0.95, 0.45, 0.25) if build_preview_valid else Color(0.95, 0.28, 0.22, 0.28)
+		var outline := Color(0.45, 1.0, 0.55, 0.95) if build_preview_valid else Color(1.0, 0.40, 0.32, 0.95)
+		for y in range(build_preview_footprint.y):
+			for x in range(build_preview_footprint.x):
+				var preview_cell := build_preview_cell + Vector2i(x, y)
+				var ghost_center := _screen_for_cell(preview_cell)
+				var polygon := projection.tile_polygon(ghost_center, zoom)
+				draw_colored_polygon(polygon, fill)
+				draw_polyline(PackedVector2Array([polygon[0], polygon[1], polygon[2], polygon[3], polygon[0]]), outline, 1.5)
 
 
 func _draw_tree(center: Vector2, scale: float) -> void:

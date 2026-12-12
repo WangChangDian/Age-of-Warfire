@@ -12,6 +12,8 @@ var battlefield: WarfireBattlefieldView
 var minimap: WarfireMinimapView
 
 var selected_ids: Array[int] = []
+var pending_build_cell: Vector2i = Vector2i(-1, -1)
+var pending_build_valid: bool = false
 var _tick_accumulator: float = 0.0
 var _last_event_index: int = 0
 var _match_end_shown: bool = false
@@ -75,8 +77,6 @@ func _process(delta: float) -> void:
 			break
 	if steps > 0:
 		_refresh_runtime()
-
-
 func _build_theme() -> void:
 	theme_font = load("res://assets/fonts/WarfireUI-Regular.ttf") as Font
 	if theme_font == null:
@@ -280,6 +280,9 @@ func _on_entity_tapped(entity_id: int, _screen_position: Vector2) -> void:
 	if entity == null:
 		return
 	match input_modes.mode:
+		WarfireInputModeController.Mode.BUILD_PLACEMENT:
+			_preview_build(entity.cell)
+			return
 		WarfireInputModeController.Mode.REPAIR_TARGET:
 			_issue_repair(entity_id)
 			return
@@ -292,7 +295,7 @@ func _on_entity_tapped(entity_id: int, _screen_position: Vector2) -> void:
 	if _selected_has_workers() and entity.kind == WarfireEntityState.Kind.RESOURCE:
 		_issue_gather(entity_id)
 		return
-	if _selected_has_usable_units() and entity.team_id != 1:
+	if _selected_has_combat_units() and entity.team_id != 1:
 		_issue_attack(entity_id)
 		return
 	if entity.owner_id == 1:
@@ -304,11 +307,13 @@ func _on_entity_tapped(entity_id: int, _screen_position: Vector2) -> void:
 func _on_ground_tapped(cell: Vector2i) -> void:
 	match input_modes.mode:
 		WarfireInputModeController.Mode.BUILD_PLACEMENT:
-			_issue_build(cell)
+			_preview_build(cell)
 		WarfireInputModeController.Mode.ATTACK_MOVE_TARGET:
 			_issue_attack_move(cell)
 		WarfireInputModeController.Mode.RALLY_TARGET:
 			_issue_rally(cell)
+		WarfireInputModeController.Mode.REPAIR_TARGET:
+			_set_status("维修模式：请点击受损的己方建筑", Color(1.0, 0.72, 0.42))
 		_:
 			if _selected_has_usable_units():
 				_issue_move(cell)
@@ -341,7 +346,7 @@ func _issue_move(cell: Vector2i) -> void:
 
 
 func _issue_attack_move(cell: Vector2i) -> void:
-	var unit_ids := _selected_unit_ids(false)
+	var unit_ids := _selected_combat_unit_ids()
 	if unit_ids.is_empty():
 		return
 	var result := simulation.submit_command(1, "ATTACK_MOVE", {"unit_ids": unit_ids, "target_cell": [cell.x, cell.y]})
@@ -351,7 +356,7 @@ func _issue_attack_move(cell: Vector2i) -> void:
 
 
 func _issue_attack(target_entity_id: int) -> void:
-	var unit_ids := _selected_unit_ids(false)
+	var unit_ids := _selected_combat_unit_ids()
 	if unit_ids.is_empty():
 		return
 	var result := simulation.submit_command(1, "ATTACK", {"unit_ids": unit_ids, "target_entity_id": target_entity_id})
@@ -366,7 +371,29 @@ func _issue_gather(target_entity_id: int) -> void:
 	_after_command(result, "采集命令已下达")
 
 
-func _issue_build(cell: Vector2i) -> void:
+func _preview_build(cell: Vector2i) -> void:
+	var worker_ids := _selected_unit_ids(true)
+	if worker_ids.is_empty() or input_modes.building_definition_id.is_empty():
+		return
+	pending_build_cell = cell
+	var definition: Dictionary = registry.buildings.get(input_modes.building_definition_id, {})
+	var affordable := _can_afford_player(1, definition.get("cost", {}))
+	pending_build_valid = affordable and simulation._can_place_building(input_modes.building_definition_id, cell, 1)
+	var footprint_value: Array = definition.get("footprint_cells", [1, 1])
+	battlefield.set_build_preview(cell, pending_build_valid, Vector2i(int(footprint_value[0]), int(footprint_value[1])))
+	if pending_build_valid:
+		_set_status("建造预览：" + _definition_name(input_modes.building_definition_id) + "，点击“确认建造”完成放置", Color(0.70, 0.95, 0.62))
+	elif not affordable:
+		_set_status("资源不足，无法建造" + _definition_name(input_modes.building_definition_id), Color(1.0, 0.55, 0.42))
+	else:
+		_set_status("此处无法放置建筑，请重新选择位置", Color(1.0, 0.55, 0.42))
+	_rebuild_actions()
+
+
+func _confirm_build() -> void:
+	if not pending_build_valid or pending_build_cell.x < 0:
+		_set_status("请先选择合法建造位置", Color(1.0, 0.72, 0.42))
+		return
 	var worker_ids := _selected_unit_ids(true)
 	if worker_ids.is_empty() or input_modes.building_definition_id.is_empty():
 		return
@@ -374,10 +401,11 @@ func _issue_build(cell: Vector2i) -> void:
 	var result := simulation.submit_command(1, "BUILD", {
 		"unit_ids": worker_ids,
 		"building_definition_id": building_id,
-		"target_cell": [cell.x, cell.y],
+		"target_cell": [pending_build_cell.x, pending_build_cell.y],
 	})
 	if bool(result.get("accepted", false)):
 		input_modes.cancel()
+		_clear_build_preview()
 		_rebuild_actions()
 	_after_command(result, "建造命令已下达")
 
@@ -458,6 +486,15 @@ func _selected_unit_ids(workers_only: bool) -> Array:
 		if workers_only and not entity.has_tag("tag.worker"):
 			continue
 		result.append(entity_id)
+	return result
+
+
+func _selected_combat_unit_ids() -> Array:
+	var result: Array[int] = []
+	for entity_id in selected_ids:
+		var entity := simulation.world.get_entity(entity_id)
+		if entity != null and entity.kind == WarfireEntityState.Kind.UNIT and entity.owner_id == 1 and not entity.has_tag("tag.worker"):
+			result.append(entity_id)
 	return result
 
 
@@ -552,6 +589,8 @@ func _rebuild_actions() -> void:
 	_add_action("停止", "stop", null, _selected_has_usable_units())
 	_add_action("全选军队", "select_army", null, true)
 	_add_action("取消", "cancel", null, not input_modes.is_default())
+	if input_modes.mode == WarfireInputModeController.Mode.BUILD_PLACEMENT:
+		_add_action("确认建造", "confirm_build", null, pending_build_valid)
 
 	if _selected_has_workers():
 		_add_action("住房\n50木", "build", "building.core.house", _is_building_unlocked("building.core.house"))
@@ -587,7 +626,9 @@ func _add_action(label: String, action: String, data: Variant, enabled: bool) ->
 
 
 func _handle_action(action: String, data: Variant) -> void:
-	input_modes.cancel()
+	if action != "confirm_build":
+		input_modes.cancel()
+		_clear_build_preview()
 	match action:
 		"box_select":
 			input_modes.set_box_select()
@@ -606,6 +647,8 @@ func _handle_action(action: String, data: Variant) -> void:
 		"build":
 			input_modes.set_build_placement(String(data))
 			_set_status("建造模式：点击地面放置" + _definition_name(String(data)), Color(0.70, 0.95, 0.62))
+		"confirm_build":
+			_confirm_build()
 		"repair":
 			input_modes.set_repair()
 			_set_status("维修模式：点击受损己方建筑", Color(0.72, 0.88, 1.0))
@@ -618,6 +661,13 @@ func _handle_action(action: String, data: Variant) -> void:
 			_research(String(data))
 	_rebuild_actions()
 	_refresh_selection_text_only()
+
+
+func _clear_build_preview() -> void:
+	pending_build_cell = Vector2i(-1, -1)
+	pending_build_valid = false
+	if battlefield != null:
+		battlefield.clear_build_preview()
 
 
 func _select_all_army() -> void:
@@ -653,18 +703,30 @@ func _collect_new_events() -> void:
 	for index in range(_last_event_index, events.size()):
 		var event: Dictionary = events[index]
 		var event_type := String(event.get("type", ""))
+		var event_player_id := int(event.get("player_id", -1))
 		if event_type == "COMMAND_REJECTED":
-			_set_status("命令失败：" + _reason_text(String(event.get("reason", ""))), Color(1.0, 0.55, 0.42))
-		elif event_type == "BUILDING_COMPLETED":
+			if event_player_id == 1:
+				_set_status("命令失败：" + _reason_text(String(event.get("reason", ""))), Color(1.0, 0.55, 0.42))
+		elif event_type == "BUILDING_COMPLETED" and event_player_id == 1:
 			_set_status("建筑完成：" + _definition_name(String(event.get("definition_id", ""))), Color(0.72, 0.92, 0.66))
-		elif event_type == "UNIT_TRAINED":
+		elif event_type == "UNIT_TRAINED" and event_player_id == 1:
 			_set_status("训练完成：" + _definition_name(String(event.get("unit_id", ""))), Color(0.72, 0.92, 0.66))
-		elif event_type == "AGE_RESEARCHED":
+		elif event_type == "AGE_RESEARCHED" and event_player_id == 1:
 			_set_status("时代升级完成", Color(0.98, 0.82, 0.38))
-		elif event_type == "TECH_RESEARCHED":
+		elif event_type == "TECH_RESEARCHED" and event_player_id == 1:
 			_set_status("科技研究完成：" + _definition_name(String(event.get("technology_id", ""))), Color(0.98, 0.82, 0.38))
 		elif event_type == "ENTITY_DIED" and int(event.get("owner_id", -1)) == 1:
 			_set_status("我方单位或建筑被摧毁", Color(1.0, 0.55, 0.42))
+		elif event_type == "DAMAGE_DEALT":
+			var from_value: Array = event.get("attacker_cell", [])
+			var to_value: Array = event.get("target_cell", [])
+			if from_value.size() == 2 and to_value.size() == 2:
+				var attacker_id := int(event.get("attacker_id", 0))
+				var attacker := simulation.world.get_entity(attacker_id)
+				var team_id := attacker.team_id if attacker != null else 1
+				battlefield.add_attack_effect(Vector2i(int(from_value[0]), int(from_value[1])), Vector2i(int(to_value[0]), int(to_value[1])), team_id)
+		elif event_type == "MATCH_END":
+			_set_status("对局结束", Color(0.98, 0.82, 0.38))
 	_last_event_index = events.size()
 
 
@@ -736,6 +798,16 @@ func _is_building_unlocked(building_id: String) -> bool:
 		if int(age.get("tier", 0)) <= current_tier and building_id in age.get("unlock_building_ids", []):
 			return true
 	return false
+
+
+func _can_afford_player(player_id: int, cost: Dictionary) -> bool:
+	var player := simulation.world.get_player(player_id)
+	if player == null:
+		return false
+	for resource_id in cost:
+		if int(player.resources.get(resource_id, 0)) < int(cost[resource_id]):
+			return false
+	return true
 
 
 func _selected_has_combat_units() -> bool:
@@ -860,9 +932,12 @@ func _capture_debug_frame() -> void:
 	var image := get_viewport().get_texture().get_image()
 	var path := "user://battle_qa.png"
 	var error := image.save_png(path)
-	print("WARFIRE_QA_CAPTURE path=%s global=%s error=%d size=%s" % [
+	print("WARFIRE_QA_CAPTURE path=%s global=%s error=%d size=%s fps=%.1f tick=%d entities=%d" % [
 		path,
 		ProjectSettings.globalize_path(path),
 		error,
 		str(image.get_size()),
+		Engine.get_frames_per_second(),
+		simulation.world.tick,
+		simulation.world.entities.size(),
 	])

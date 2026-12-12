@@ -11,5 +11,11 @@
 `UI_FONT_CHARS.txt` records the exact requested glyph set. When visible Chinese
 UI text changes, regenerate the subset and keep the OFL notice with the font.
 
+Regenerate from the repository root:
+
+```bash
+.venv/bin/python tools/build_ui_font_subset.py
+```
+
 The bundled subset avoids relying on iOS system-font availability and keeps the
 mobile package small while providing deterministic Chinese glyphs.

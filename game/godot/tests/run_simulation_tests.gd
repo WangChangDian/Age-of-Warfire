@@ -47,6 +47,10 @@ func _run_match_tests(runner: WarfireSimulationRunner) -> void:
 
 	var path := runner.path_service.find_path(runner.world, base_one.cell, Vector2i(24, 24))
 	_check(not path.is_empty(), "base-to-centre path is reachable")
+	var enemy_base_for_path := _find_building(runner, 2, "tag.main_base")
+	if enemy_base_for_path != null:
+		var attack_path := runner.path_service.find_path_to_adjacent(runner.world, base_one.cell, enemy_base_for_path.cell)
+		_check(not attack_path.is_empty(), "base-to-enemy-base attack path is reachable")
 
 	var food_before := int(player_one.resources.get("resource.food", 0))
 	var food_node := _find_resource(runner, "resource.food", workers[0].cell)
@@ -162,12 +166,34 @@ func _run_determinism_test(registry: WarfireContentRegistry) -> void:
 	if first_workers.is_empty() or second_workers.is_empty():
 		_check(false, "determinism fixtures have workers")
 		return
-	var target := [24, 24]
-	first.submit_command(1, "MOVE", {"unit_ids": [first_workers[0].entity_id], "target_cell": target})
-	second.submit_command(1, "MOVE", {"unit_ids": [second_workers[0].entity_id], "target_cell": target})
-	first.step(100)
-	second.step(100)
-	_check(WarfireSnapshotSerializer.state_hash(first.world) == WarfireSnapshotSerializer.state_hash(second.world), "same commands produce same authoritative hash")
+	var first_base := _find_building(first, 1, "tag.main_base")
+	var second_base := _find_building(second, 1, "tag.main_base")
+	if first_base == null or second_base == null:
+		_check(false, "determinism fixtures have main bases")
+		return
+	var first_food := _find_resource(first, "resource.food", first_workers[0].cell)
+	var second_food := _find_resource(second, "resource.food", second_workers[0].cell)
+	if first_food != null and second_food != null:
+		first.submit_command(1, "GATHER", {"unit_ids": [first_workers[0].entity_id], "target_entity_id": first_food.entity_id})
+		second.submit_command(1, "GATHER", {"unit_ids": [second_workers[0].entity_id], "target_entity_id": second_food.entity_id})
+	_step_and_compare(first, second, 80, "gather_checkpoint")
+	first.submit_command(1, "TRAIN_UNIT", {"building_id": first_base.entity_id, "unit_id": "unit.core.villager"})
+	second.submit_command(1, "TRAIN_UNIT", {"building_id": second_base.entity_id, "unit_id": "unit.core.villager"})
+	_step_and_compare(first, second, 60, "production_checkpoint")
+	first.submit_command(1, "MOVE", {"unit_ids": [first_workers[0].entity_id], "target_cell": [24, 24]})
+	second.submit_command(1, "MOVE", {"unit_ids": [second_workers[0].entity_id], "target_cell": [24, 24]})
+	_step_and_compare(first, second, 100, "movement_checkpoint")
+	_check(first.replay_recorder.checkpoints.size() == second.replay_recorder.checkpoints.size(), "replay checkpoint counts match")
+	for index in range(mini(first.replay_recorder.checkpoints.size(), second.replay_recorder.checkpoints.size())):
+		_check(first.replay_recorder.checkpoints[index] == second.replay_recorder.checkpoints[index], "replay checkpoint %d matches" % index)
+
+
+func _step_and_compare(first: WarfireSimulationRunner, second: WarfireSimulationRunner, ticks: int, label: String) -> void:
+	first.step(ticks)
+	second.step(ticks)
+	first.replay_recorder.record_checkpoint(first.world, label)
+	second.replay_recorder.record_checkpoint(second.world, label)
+	_check(WarfireSnapshotSerializer.state_hash(first.world) == WarfireSnapshotSerializer.state_hash(second.world), "%s authoritative hash matches" % label)
 
 
 func _find_units(runner: WarfireSimulationRunner, player_id: int, tag: String) -> Array[WarfireEntityState]:
