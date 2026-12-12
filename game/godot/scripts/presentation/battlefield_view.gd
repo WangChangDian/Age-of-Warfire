@@ -515,6 +515,10 @@ func _draw_unit(entity: WarfireEntityState) -> void:
 		draw_line(screen + Vector2(8, -6) * zoom, screen + Vector2(18, -24) * zoom, Color(0.86, 0.86, 0.78), 2.0)
 	if entity.hp < entity.max_hp:
 		_draw_progress_bar(screen + Vector2(-18, -36) * zoom, 36.0 * zoom, float(entity.hp) / float(entity.max_hp), Color(0.34, 0.84, 0.34))
+	if entity.gather_carry > 0:
+		var carry_color := Color(0.95, 0.73, 0.24) if entity.gather_resource_id == "resource.gold" else Color(0.55, 0.82, 0.36) if entity.gather_resource_id == "resource.wood" else Color(0.90, 0.45, 0.30)
+		draw_circle(screen + Vector2(13, -24) * zoom, 4.0 * zoom, carry_color)
+		draw_arc(screen + Vector2(13, -24) * zoom, 4.5 * zoom, 0, TAU, 12, Color(0.95, 0.90, 0.72, 0.9), 1.2)
 
 
 func _draw_selection_markers() -> void:

@@ -28,6 +28,9 @@ func _run() -> void:
 	_check(base != null, "human main base exists")
 	_check(workers.size() == 3, "initial workers selected by controller")
 	_check(controller.selected_ids.size() == 3, "controller owns initial selection")
+	_check(controller.ready_overlay.visible, "ready overlay is shown before battle")
+	controller._start_battle()
+	_check(not controller.ready_overlay.visible, "start button hides ready overlay")
 	controller._on_minimap_camera_requested(Vector2i(24, 24))
 	_check(controller.battlefield.get_camera_cell_center().distance_to(Vector2(24, 24)) < 2.0, "minimap moves camera")
 	if base == null or workers.is_empty():

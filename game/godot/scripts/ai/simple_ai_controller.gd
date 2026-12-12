@@ -63,6 +63,9 @@ func _train_economy() -> void:
 	var base := _main_base()
 	if base == null or not base.production_queue.is_empty():
 		return
+	var unit_definition: Dictionary = simulation.registry.units.get("unit.core.villager", {})
+	if not _can_afford(unit_definition.get("cost", {})):
+		return
 	if simulation.get_population_used(player_id) + simulation.get_reserved_population(player_id) >= simulation.world.get_player(player_id).population_cap:
 		return
 	simulation.submit_command(player_id, "TRAIN_UNIT", {"building_id": base.entity_id, "unit_id": "unit.core.villager"})
@@ -88,6 +91,9 @@ func _manage_population() -> void:
 	var worker := _any_worker()
 	if base == null or worker == null:
 		return
+	var house_definition: Dictionary = simulation.registry.buildings.get("building.core.house", {})
+	if not _can_afford(house_definition.get("cost", {})):
+		return
 	var anchor := simulation._find_free_building_anchor(base.cell, "building.core.house", 9, player_id)
 	if anchor != WarfireSimulationRunner.INVALID_CELL:
 		simulation.submit_command(player_id, "BUILD", {
@@ -107,6 +113,9 @@ func _manage_barracks() -> void:
 	var base := _main_base()
 	var worker := _any_worker()
 	if base == null or worker == null:
+		return
+	var barracks_definition: Dictionary = simulation.registry.buildings.get("building.core.barracks", {})
+	if not _can_afford(barracks_definition.get("cost", {})):
 		return
 	var anchor := simulation._find_free_building_anchor(base.cell, "building.core.barracks", 10, player_id)
 	if anchor != WarfireSimulationRunner.INVALID_CELL:
@@ -129,6 +138,9 @@ func _train_army() -> void:
 		choices = ["unit.core.spearman", "unit.core.light_cavalry", "unit.core.archer"]
 	var index := simulation.world.tick / decision_interval
 	var unit_id: String = choices[int(index) % choices.size()]
+	var unit_definition: Dictionary = simulation.registry.units.get(unit_id, {})
+	if not _can_afford(unit_definition.get("cost", {})):
+		return
 	simulation.submit_command(player_id, "TRAIN_UNIT", {"building_id": barracks.entity_id, "unit_id": unit_id})
 
 
@@ -138,9 +150,13 @@ func _manage_research() -> void:
 	if player == null or base == null or not player.research.is_empty():
 		return
 	if player.age_id == "age.1" and not player.completed_technology_ids.has("tech.core.improved_tools"):
+		if not _can_afford(simulation.registry.technologies.get("tech.core.improved_tools", {}).get("cost", {})):
+			return
 		simulation.submit_command(player_id, "RESEARCH_TECH", {"building_id": base.entity_id, "technology_id": "tech.core.improved_tools"})
 		return
 	if player.age_id == "age.1" and player.completed_technology_ids.has("tech.core.improved_tools") and _barracks() != null:
+		if not _can_afford(simulation.registry.ages.get("age.2", {}).get("upgrade_cost", {})):
+			return
 		simulation.submit_command(player_id, "RESEARCH_TECH", {"building_id": base.entity_id, "technology_id": "age.2"})
 
 
@@ -212,3 +228,13 @@ func _resource_entities(resource_id: String) -> Array[WarfireEntityState]:
 		if entity.definition_id == resource_id and entity.resource_amount > 0:
 			result.append(entity)
 	return result
+
+
+func _can_afford(cost: Dictionary) -> bool:
+	var player := simulation.world.get_player(player_id)
+	if player == null:
+		return false
+	for resource_id in cost:
+		if int(player.resources.get(resource_id, 0)) < int(cost[resource_id]):
+			return false
+	return true

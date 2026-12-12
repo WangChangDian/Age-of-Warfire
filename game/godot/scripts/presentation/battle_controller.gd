@@ -17,6 +17,7 @@ var pending_build_valid: bool = false
 var _tick_accumulator: float = 0.0
 var _last_event_index: int = 0
 var _match_end_shown: bool = false
+var simulation_started: bool = false
 
 var food_label: Label
 var wood_label: Label
@@ -27,6 +28,7 @@ var time_label: Label
 var status_label: Label
 var selection_label: Label
 var action_bar: HBoxContainer
+var ready_overlay: ColorRect
 var match_overlay: ColorRect
 var match_result_label: Label
 
@@ -60,11 +62,12 @@ func _ready() -> void:
 	_set_status("拖动地图平移，双指缩放。先选农民采集资源，再建兵营出兵。", Color(0.92, 0.82, 0.58))
 	_refresh_all()
 	if OS.is_debug_build() and OS.get_environment("WARFIRE_CAPTURE") == "1":
+		_start_battle()
 		call_deferred("_capture_debug_frame")
 
 
 func _process(delta: float) -> void:
-	if simulation == null or simulation.world.match_phase != "RUNNING":
+	if not simulation_started or simulation == null or simulation.world.match_phase != "RUNNING":
 		return
 	_tick_accumulator += delta
 	var steps := 0
@@ -124,6 +127,7 @@ func _build_layout() -> void:
 	_build_bottom_bar()
 	_build_selection_panel()
 	_build_match_overlay()
+	_build_ready_overlay()
 
 
 func _build_top_bar() -> void:
@@ -264,6 +268,71 @@ func _build_match_overlay() -> void:
 	restart.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	restart.pressed.connect(func() -> void: get_tree().reload_current_scene())
 	box.add_child(restart)
+
+
+func _build_ready_overlay() -> void:
+	ready_overlay = ColorRect.new()
+	ready_overlay.color = Color(0.015, 0.020, 0.016, 0.88)
+	ready_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ready_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(ready_overlay)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ready_overlay.add_child(center)
+	var panel := _panel(Color(0.065, 0.075, 0.060, 0.985), Color(0.88, 0.68, 0.30), 2)
+	panel.custom_minimum_size = Vector2(760, 460)
+	center.add_child(panel)
+	var margin := _margin_container(38, 30, 38, 28)
+	panel.add_child(margin)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	margin.add_child(box)
+	var title := _hud_label(box, "烽火纪元", Color(0.98, 0.82, 0.38))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 46)
+	var subtitle := Label.new()
+	subtitle.text = "单人标准发展战 · 1V1"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 21)
+	subtitle.add_theme_color_override("font_color", Color(0.84, 0.82, 0.72))
+	box.add_child(subtitle)
+	var line := HSeparator.new()
+	line.add_theme_constant_override("separation", 12)
+	box.add_child(line)
+	var goals := Label.new()
+	goals.text = "胜利目标：摧毁敌方主基地\n\n1  选择农民，点击食物、木材或黄金开始采集\n2  选择主基地：训练农民、研究改良工具、升级时代\n3  选择农民建造住房与兵营，再用兵营训练军队\n4  选择部队点击敌人，或用“攻击移动”向敌方推进"
+	goals.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	goals.add_theme_font_size_override("font_size", 20)
+	goals.add_theme_color_override("font_color", Color(0.91, 0.89, 0.81))
+	box.add_child(goals)
+	var controls := Label.new()
+	controls.text = "拖动地图平移  ·  双指缩放  ·  框选按钮启用拖框选择"
+	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	controls.add_theme_font_size_override("font_size", 17)
+	controls.add_theme_color_override("font_color", Color(0.67, 0.73, 0.59))
+	box.add_child(controls)
+	var start := _text_button("开始作战")
+	start.custom_minimum_size = Vector2(220, 64)
+	start.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	start.add_theme_font_size_override("font_size", 22)
+	start.pressed.connect(_start_battle)
+	box.add_child(start)
+	var exit_button := _text_button("退出游戏")
+	exit_button.custom_minimum_size = Vector2(140, 42)
+	exit_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	exit_button.add_theme_font_size_override("font_size", 16)
+	exit_button.pressed.connect(_exit_game)
+	box.add_child(exit_button)
+
+
+func _start_battle() -> void:
+	if simulation_started:
+		return
+	simulation_started = true
+	if ready_overlay != null:
+		ready_overlay.visible = false
+	_focus_home()
+	_set_status("先采集资源并建立经济。敌方 AI 已经开始行动。", Color(0.92, 0.82, 0.58))
 
 
 func _select_initial_workers() -> void:
@@ -569,7 +638,8 @@ func _refresh_selection_text_only() -> void:
 		var hp_text := "%d/%d" % [first.hp, first.max_hp]
 		var queue_text := ""
 		if not first.production_queue.is_empty():
-			queue_text = "  ·  队列 %d" % first.production_queue.size()
+			var current: Dictionary = first.production_queue[0]
+			queue_text = "  ·  队列 %d · %s %d Tick" % [first.production_queue.size(), _definition_name(String(current.get("unit_id", ""))), int(current.get("remaining_ticks", 0))]
 		selection_label.text = "%s  ·  生命 %s%s%s" % [name, hp_text, queue_text, mode_text]
 	else:
 		if first.kind == WarfireEntityState.Kind.RESOURCE:

@@ -41,7 +41,7 @@
 - Schema：19 个 Schema、12 个模板、3 个负向用例通过。
 - 内容包：文件哈希、root hash、引用和地图尺寸校验通过。
 - Simulation：45 项检查通过，覆盖启动、主基地到敌方主基地可达性、采集、生产、住房、维修、科技、时代、兵营、箭塔、战斗、胜负和多检查点确定性 Hash。
-- Battle UI/命令集成：13 项检查通过，覆盖场景启动、初始选择、小地图、资源点击、建造预览/确认、训练、回到基地、战斗特效路径和胜利结算层。
+- Battle UI/命令集成：15 项检查通过，覆盖准备界面、场景启动、初始选择、小地图、资源点击、建造预览/确认、训练、回到基地、战斗特效路径和胜利结算层。
 - AI 对 AI smoke：Tick `2539` 完成胜负结算，证明 AI 会采集、扩建、研究、生产和进攻主基地。
 - Android 模拟器真实触控：点击“选择农民”、点击食物资源点后，食物从 `300` 增加到 `440`。
 
@@ -50,16 +50,17 @@
 - 设备：iPhone 11，arm64，开发签名。
 - Godot：`4.8.stable.official.6b1d9928d`，OpenGL ES 3.0。
 - 主场景：`game/godot/scenes/game/Battle.tscn`。
-- 真机截图：`~/.warfire/smoke/ios-battle-final.png`（本机证据，不入库）。
+- 真机截图：`~/.warfire/smoke/ios-battle-final2.png`（本机证据，不入库）。
 - 中文 UI 使用项目内 Noto Sans SC OFL 子集，iOS 上不再依赖系统字体。
 
 ### Android 模拟器证据
 
 - AVD：`Resizable_Experimental`，arm64 / Android 14。
 - 横屏 `2400×1080`，OpenGL ES 3.1。
-- 真实触控截图：`~/.warfire/smoke/android-gather-final.png`（本机证据，不入库）。
+- 真实触控截图：`~/.warfire/smoke/android-started-final.png`、`~/.warfire/smoke/android-gather-final.png`（本机证据，不入库）。
 - `emulate_mouse_from_touch=true` 为移动端按钮必须配置。
 - Android 已通过真实触控验证按钮与采集；iOS 的同等触控链路仍需在最终体验时人工确认。
+- 开局说明与“开始作战”门槛已加入；阅读期间 AI 和 Tick 不推进。
 
 ## 5. 尚未完成
 

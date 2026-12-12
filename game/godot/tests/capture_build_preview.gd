@@ -12,6 +12,7 @@ func _capture() -> void:
 	for _frame in range(5):
 		await process_frame
 	var controller := scene as WarfireBattleController
+	controller._start_battle()
 	var base: WarfireEntityState = null
 	for entity_id in controller.simulation.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
 		var building := controller.simulation.world.get_entity(entity_id)

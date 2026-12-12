@@ -151,18 +151,19 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 
 - 主场景已切换为 `game/godot/scenes/game/Battle.tscn`。
 - 中文字体使用项目内 `Noto Sans SC` OFL 子集，避免依赖 iOS 系统字体。
-- iPhone 11 真机截图：`~/.warfire/smoke/ios-battle-final.png`（本机证据，不入库）。
-- 自动化验证：45 项 Simulation 检查和 13 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 Tick 2539 完成主基地胜负结算。
+- iPhone 11 真机截图：`~/.warfire/smoke/ios-battle-final2.png`（本机证据，不入库）。
+- 自动化验证：45 项 Simulation 检查和 15 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 Tick 2539 完成主基地胜负结算。
 
 ### 7.2 P1 Android 模拟器触控验证
 
 - AVD：`Resizable_Experimental`，arm64，Android 14 / api 34。
 - 主场景以横屏 OpenGL ES 3.1 启动，`GodotAppLauncher` 为前台 Activity。
 - 已实际注入触控：
+  - 点击“开始作战”进入对局；
   - 点击“选择农民”按钮；
   - 点击食物资源点下发采集；
   - 食物从 `300` 增加到 `440`。
-- 证据截图：`~/.warfire/smoke/android-gather-final.png`（本机证据，不入库）。
+- 证据截图：`~/.warfire/smoke/android-started-final.png`、`~/.warfire/smoke/android-gather-final.png`（本机证据，不入库）。
 - 修复项：显式启用 `input_devices/pointing/emulate_mouse_from_touch=true`，确保移动端 Control/Button 接收触控。
 
 ## 7. Python / Schema
