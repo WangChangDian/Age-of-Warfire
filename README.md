@@ -28,7 +28,7 @@
 - [x] Android 模拟器真实触控：选择农民、点击资源并完成采集交付
 - [x] P2 Headless ENet Server 基线：身份绑定命令、视野过滤快照与重连 RESYNC
 - [ ] P1 完整验收：回放一致性、全量触控验收、性能与平衡冻结
-- [ ] Spring Boot 后端骨架与 `warfire_dev` 连接
+- [x] Spring Boot 4.2 控制面骨架、Flyway 基线与 `warfire_dev` 连接
 
 ## 目录结构
 
@@ -61,9 +61,9 @@
 │       ├── tests/                     # Headless 与场景集成测试
 │       └── export_presets.cfg
 ├── docs/                             # 玩法、美术、地图、内容、Studio、测试规范
+├── backend/spring-app/               # Spring Boot 业务控制面 + Flyway
 ├── game/godot/schemas/v1/            # JSON Schema Draft 2020-12
-├── tools/validate_content_templates.py
-└── backend/                          # 规划中：Spring Boot 业务控制面
+└── tools/                            # 内容、字体、网络与后端验证脚本
 ```
 
 ## 常用验证
@@ -81,6 +81,7 @@
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_protocol_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_network_snapshot_tests.gd
 ./tools/run_network_smoke.sh
+./tools/run_backend_dev_smoke.sh
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_ai_smoke.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --quit-after 120
 

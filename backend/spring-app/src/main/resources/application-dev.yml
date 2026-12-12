@@ -1,0 +1,9 @@
+logging:
+  level:
+    com.warfire.backend: INFO
+    org.flywaydb: INFO
+
+management:
+  endpoint:
+    health:
+      show-details: always

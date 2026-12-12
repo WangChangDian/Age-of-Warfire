@@ -1,7 +1,7 @@
 # 烽火纪元开发环境现状
 
 > 更新时间：2026-12-13
-> 适用阶段：P0 原生集成 PoC 进行中
+> 适用阶段：P1 可玩垂直切片、P2 权威网络与控制面基线
 > 依据：`AGENTS.md`、`Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md` §1/§12/§15、`docs/testing/PERFORMANCE_BUDGET.md`
 
 ## 1. 结论
@@ -11,8 +11,8 @@
 - **Android 真机已验证**：Xiaomi 25019PNF3C（HyperOS OS4.0 / Android 17）已成功安装并启动 Godot smoke APK；随后独立的 Android 原生宿主已通过 `GodotFragment` 嵌入 Godot AAR，验证了全屏横屏、触控、前后台恢复和返回时引擎销毁。
 - **iOS 工具链已就绪**：Xcode 27.2、iOS 27.2 SDK、CocoaPods 1.17.0、真机 iPhone 11、5 个有效签名证书；iOS 导出可生成 Xcode 工程和 XCFramework，暂无工具链缺失。
 - **远程 PostgreSQL/Redis 可用**：已创建独立数据库 `warfire_dev`，Redis 使用独立 DB 11。项目基线已定为 PostgreSQL 16.15，允许范围 16–18 受支持主版本（见 ADR-0008）。
-- **工程骨架已开始**：`game/godot/` 已创建并在 Android 真机启动；`apps/mobile/` 已创建并由 HBuilderX 成功导入；`apps/native-smoke/android/` 已通过 AAR 嵌入验证。Spring Boot 后端骨架尚未创建。
-- 本文件只记录环境和当前验证状态，不代表 P0 全部通过；iOS 宿主和 uni-app x `native-view`/UTS 桥接仍未完成。
+- **工程骨架已开始**：`game/godot/`、P1 本地可玩主场景、P2 Headless ENet 基线和 `backend/spring-app/` 均已创建；Spring Boot 已连接 `warfire_dev` 并完成 Flyway 基线迁移。
+- 本文件只记录环境和当前验证状态；iOS uni-app x 正式宿主、手机客户端接入 Headless Server 和后端业务 API 仍未完成。
 
 ## 2. 开发机
 
@@ -247,9 +247,23 @@ WARFIRE_REDIS_PASSWORD
 |---|---|
 | 本机 Docker | 未安装；当前不需要 |
 | 服务器 Docker | 23.0.3（CentOS 7） |
-| 本机后端开发 | 直接连接远程 PostgreSQL/Redis，无需本地容器 |
+| 本机后端开发 | Spring Boot 4.2.0 Maven Wrapper，直接连接远程 PostgreSQL/Redis，无需本地容器 |
 
 Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端 + Git 托管平台的配套能力，单独在服务器上跑 LFS 容器不会让 Gitee 使用它。详见 §9。
+
+### 8.5 Spring Boot 控制面
+
+| 项目 | 当前值 |
+|---|---|
+| 工程 | `backend/spring-app/` |
+| 框架 | Spring Boot 4.2.0 |
+| 编译目标 | Java 17（本机运行时 JDK 21.0.11） |
+| 构建 | Maven Wrapper 3.10.3 |
+| 依赖 | Web MVC、Validation、Actuator、JDBC、Flyway、PostgreSQL、Redis |
+| 测试 | `./mvnw test` 通过（1 项上下文测试） |
+| 开发库迁移 | Flyway `V1__baseline_control_plane.sql` 已成功应用，历史版本 `1|true` |
+| 健康检查 | `/actuator/health` 总体 UP，PostgreSQL 与 Redis 均为 UP |
+| 一键验证 | `./tools/run_backend_dev_smoke.sh` |
 
 ## 9. Git LFS 与大文件策略
 
@@ -288,7 +302,7 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 - [x] 创建 uni-app x 蒸汽模式工程（`apps/mobile/`）。
 - [ ] 创建 GodotRuntime UTS 接口与 `native-view` 桥接。
 - [x] 创建 Godot `project.godot`、最小启动场景和 Android/iOS export presets（`game/godot/`）。
-- [ ] 创建 Spring Boot 后端骨架，使用 Maven Wrapper（IDEA 内置 Maven 3.9.16 可直接使用），连接 `warfire_dev`。
+- [x] 创建 Spring Boot 4.2 后端骨架，使用 Maven Wrapper，连接 `warfire_dev` 并执行 Flyway 基线。
 - [ ] 保持 PostgreSQL 16.15；同一主版本内跟进安全补丁，跨主版本升级前补 ADR、迁移演练和回归测试。
 - [ ] 决定大文件策略（Gitee 企业 LFS 或 OSS，不把大资源直接提交 Git）。
 
@@ -312,6 +326,10 @@ xcodebuild -version
 cat "$HOME/Library/Application Support/Godot/export_templates/4.8.stable/version.txt"
 
 # 远程数据库/Redis（变量来自 ~/.warfire/dev.env）
-psql -h "$WARFIRE_DB_HOST" -p "$WARFIRE_DB_PORT" -U "$WARFIRE_DB_USER" -d "$WARFIRE_DB_NAME" -c "select version();"
+"$(brew --prefix libpq)/bin/psql" -h "$WARFIRE_DB_HOST" -p "$WARFIRE_DB_PORT" -U "$WARFIRE_DB_USER" -d "$WARFIRE_DB_NAME" -c "select version();"
 redis-cli -h "$WARFIRE_REDIS_HOST" -p "$WARFIRE_REDIS_PORT" -a "$WARFIRE_REDIS_PASSWORD" -n "$WARFIRE_REDIS_DB" ping
+
+# Spring Boot
+cd backend/spring-app && ./mvnw test
+cd ../.. && ./tools/run_backend_dev_smoke.sh
 ```

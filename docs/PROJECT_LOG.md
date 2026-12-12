@@ -62,6 +62,9 @@
 | P2 权威服务器 | 只有本地 Simulation | 新增独立 Headless ENet Server；客户端命令只按连接绑定玩家执行，伪造敌方单位命令被拒绝 |
 | P2 授权快照 | 尚无可发客户端状态视图 | 新增视野过滤快照，隐藏视野外敌方主基地和敌方资源/科技状态 |
 | P2 重连 | 无断线恢复链路 | 90 秒席位保留；重连重新认证后发送全量 `RESYNC_RESPONSE`，ENet Smoke 12 项通过 |
+| Spring Boot 骨架 | 后端工程缺失 | 使用官方 Initializr 创建 Spring Boot 4.2.0 / Java 17 / Maven Wrapper 工程，`./mvnw test` 通过 |
+| 数据库基线 | 蓝图 DDL 未落地 | 新增 Flyway V1，创建 9 张控制面业务表和 v1.4 内容哈希字段，`warfire_dev` 迁移版本 `1|true` |
+| 后端连通性 | 无法验证 PostgreSQL/Redis/Actuator | `/actuator/health` 总体 UP，PostgreSQL UP、Redis UP；一键脚本 `tools/run_backend_dev_smoke.sh` |
 
 ## 3. 方案调整记录
 
@@ -89,6 +92,7 @@
 | 回放 Keyframe 对拍未覆盖 | 尚不能证明完整回放一致性 | 扩展 ReplayRecorder 与命令重放测试 |
 | 手机客户端尚未接 Headless Server | 当前手机仍为本地单机模式 | 下一步将 UI 切换为 Server Snapshot 驱动并保留本地回退 |
 | 正式 Join Ticket 未接入 | Headless 仅验证开发 Token | 接入 Spring Boot 短时签名票据、nonce/exp 和内容哈希兼容校验 |
+| 后端业务 API 尚未实现 | 当前仅有骨架、迁移和健康检查 | 下一轮补游客/账号登录、资料、房间和比赛目录 API |
 
 ## 5. 证书与签名记录
 
