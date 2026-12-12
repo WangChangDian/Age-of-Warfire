@@ -571,18 +571,35 @@ func _apply_research(player_id: int, payload: Dictionary) -> void:
 
 
 func _update_movement() -> void:
+	var occupancy := _unit_occupancy_counts()
 	for entity_id in world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
 		var entity := world.get_entity(entity_id)
+		if entity == null:
+			continue
 		if entity.path.is_empty() or entity.path_index >= entity.path.size():
 			entity.move_progress_q = 0
 			entity.pos_q = entity.cell * Q_PER_CELL
 			continue
 		entity.move_progress_q += _effective_move_speed_q(entity)
-		while entity.move_progress_q >= Q_PER_CELL and entity.path_index < entity.path.size():
-			entity.cell = entity.path[entity.path_index]
-			entity.path_index += 1
-			entity.move_progress_q -= Q_PER_CELL
+		if entity.move_progress_q < Q_PER_CELL:
+			var partial_next: Vector2i = entity.path[entity.path_index]
+			var partial_direction := partial_next - entity.cell
+			entity.pos_q = entity.cell * Q_PER_CELL + partial_direction * mini(entity.move_progress_q, Q_PER_CELL - 1)
+			continue
+		var next_cell: Vector2i = entity.path[entity.path_index]
+		var current_count := int(occupancy.get(entity.cell, 1))
+		occupancy[entity.cell] = maxi(0, current_count - 1)
+		var destination_count := int(occupancy.get(next_cell, 0))
+		var capacity := _movement_cell_capacity(entity)
+		if not map_state.is_static_walkable(next_cell) or destination_count >= capacity:
+			occupancy[entity.cell] = current_count
+			entity.move_progress_q = Q_PER_CELL - 1
 			entity.pos_q = entity.cell * Q_PER_CELL
+			continue
+		occupancy[next_cell] = destination_count + 1
+		entity.cell = next_cell
+		entity.path_index += 1
+		entity.move_progress_q -= Q_PER_CELL
 		if entity.path_index >= entity.path.size():
 			entity.path.clear()
 			entity.path_index = 0
@@ -591,8 +608,8 @@ func _update_movement() -> void:
 			if entity.order.get("type", "") == "MOVE":
 				entity.order.clear()
 		else:
-			var next_cell: Vector2i = entity.path[entity.path_index]
-			var direction := next_cell - entity.cell
+			var next_after: Vector2i = entity.path[entity.path_index]
+			var direction := next_after - entity.cell
 			entity.pos_q = entity.cell * Q_PER_CELL + direction * mini(entity.move_progress_q, Q_PER_CELL - 1)
 
 
@@ -917,6 +934,24 @@ func get_population_used(player_id: int) -> int:
 		if entity.owner_id == player_id:
 			total += 1
 	return total
+
+
+func _unit_occupancy_counts() -> Dictionary:
+	var counts: Dictionary = {}
+	for entity_id in world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var entity := world.get_entity(entity_id)
+		if entity != null:
+			counts[entity.cell] = int(counts.get(entity.cell, 0)) + 1
+	return counts
+
+
+func _movement_cell_capacity(entity: WarfireEntityState) -> int:
+	var unit_definition: Dictionary = registry.units.get(entity.definition_id, {})
+	var movement_profile: Dictionary = registry.movement_profiles.get(str(unit_definition.get("movement_profile_id", "")), {})
+	var policy := str(movement_profile.get("occupancy_policy", "EXCLUSIVE_CELL"))
+	if policy == "EXCLUSIVE_CELL":
+		return 1
+	return maxi(1, int(movement_profile.get("cell_capacity", 1)))
 
 
 func get_reserved_population(player_id: int) -> int:

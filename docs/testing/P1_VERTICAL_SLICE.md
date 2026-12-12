@@ -14,6 +14,7 @@
 - 主基地摧毁与队伍胜负；当前 1V1 对局支持完整结算。
 - 地图平移、双指缩放、单选、显式框选、移动、攻击、攻击移动、采集、建造、维修、小地图跳转和底部队列操作。
 - 多单位移动按 `FormationProfile` 分配稳定目标槽位；单单位命令保持精确目标，当前基础队形为 BOX。
+- `MovementProfile.occupancy_policy=SHARED_CELL` 时按 `cell_capacity` 做服务端占格预约；当前地面单位单格上限为 4，不再无限叠放。
 - 单位职业短标签、建筑名称、阵营旗帜、战斗射线和受击提示。
 
 ## 2. Simulation 基线
@@ -35,6 +36,8 @@
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_formation_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
+  --script res://tests/run_movement_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_battle_integration_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_safe_area_tests.gd
@@ -48,10 +51,11 @@
 - 内容包：41 个文件，文件哈希、root hash、FormationProfile 引用和地图尺寸校验通过。
 - Simulation：56 项检查通过，覆盖启动、主基地到敌方主基地可达性、采集、生产、队列取消/退款、住房、维修、科技、时代、兵营、箭塔、集结点、战斗、胜负、多检查点 Hash，以及“录制命令 → 按 Tick 重放 → 检查点 Hash 对拍”。
 - Formation：16 项检查通过，覆盖 4 单位独立槽位、稳定实体 ID 映射、命令顺序不影响分配、单单位精确目标和事件记录。
+- Movement：9 项检查通过，覆盖共享格容量 4、第五单位等待、无超容量叠放和实体总数守恒。
 - Battle UI/命令集成：29 项检查通过，覆盖准备界面、场景启动、初始选择、框选、小地图、资源点击、建造预览/确认、训练、生产取消、回到基地、受击提示、战斗特效路径、胜利/战败原因和作战时长结算层。
 - 安全区计算：9 项检查通过，覆盖刘海横向 inset、系统手势区域、无效屏幕尺寸和空安全区回退；Battle/Replay HUD 已使用统一安全区布局。
 - local-only iOS Debug IPA 已构建、签名并安装到 iPhone 11；设备锁屏，启动和真机安全区截图未执行，不能声明真机通过。
-- AI 对 AI smoke：Tick `2539` 完成胜负结算，证明 AI 会采集、扩建、研究、生产和进攻主基地。
+- AI 对 AI smoke：Tick `2695` 完成胜负结算，证明 AI 会采集、扩建、研究、生产和进攻主基地。
 - Android 模拟器真实触控：点击“选择农民”、点击食物资源点后，食物从 `300` 增加到 `440`。
 
 ## 4. iOS 真机证据
@@ -75,6 +79,6 @@
 
 - P1 全部触控手势仍需人工在 iPhone 上逐项验收。
 - 回放命令重放与关键检查点 Hash 已自动对拍；播放、暂停、倍速和 Seek UI 已实现，真机触控验收待完成。
-- 单位占格目前使用声明式共享格策略，后续需要更完整的占格预约与局部避让。
+- 基础占格预约已实现；局部避让、Navigation Revision、卡住重寻路和复杂动态障碍仍未完成。
 - 战争迷雾、完整战争时限和平衡冻结不在本轮可体验版范围内。
 - iOS uni-app x 正式宿主返回大厅仍为发布前集成项。
