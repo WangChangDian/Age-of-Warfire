@@ -164,7 +164,8 @@ Apple Development: changdian wang (YH3Y4HRKHM)
   - 点击“进入游戏”后：`com.warfire.mobile/com.godot.game.GodotAppLauncher`
   - Godot 启动场景可见（`WARFIRE` / `BOOT SCENE`）
   - 返回键回到 `UniAppActivity`
-- Android 待补：`close/pause/resume/onGameEvent`、行内 `native-view`
+  - 当前返回时 Godot Activity 结束、App 进程重建，首页重新执行 `onLaunch`；功能可用，但大厅状态不保留
+- Android 待补：`close/pause/resume/onGameEvent`、行内 `native-view`、Godot 独立进程优化无缝返回
 - 预检 warning：x86 ABI 未勾选；`com.warfire.mobile` 尚未在 DCloud 开发者中心录入，首次打包自动作为测试包名；云打包体积计费提示
 - iOS：Godot iOS 导出成功，使用 `WarfireGame_Development_iPhone11` Profile 签名并生成 IPA
   - IPA：`game/godot/build/ios/Warfire.ipa`

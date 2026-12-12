@@ -54,7 +54,7 @@
 | # | 用例 | 通过标准 |
 |---|---|---|
 | U1 | GodotRuntime 启动接口 | ✅ Android `launchGodot` 已实现并跑通；`close`/`pause`/`resume`/事件回调待补 |
-| U2 | 全屏启动与返回 | ✅ 自定义基座 `com.warfire.mobile`：大厅 → `GodotAppLauncher` → 全屏 Godot → 返回 `UniAppActivity` |
+| U2 | 全屏启动与返回 | ✅ 自定义基座 `com.warfire.mobile`：大厅 → `GodotAppLauncher` → 全屏 Godot → 返回 `UniAppActivity`；当前返回会重建 App 进程并重新执行 `onLaunch`，后续用独立进程/native-view 优化无缝返回 |
 | U2b | native-view 嵌入 | 后续方案；P0 先使用全屏 Activity 承载 |
 | U3 | 低频事件 | 启动参数、退出、比赛结束、错误事件双向可通 |
 | U4 | 高频隔离 | 单位输入/网络包不走 UTS Bridge |
@@ -76,9 +76,10 @@
 - Godot AAR 导出：已完成，产物 `game/godot/build/android/warfire.aar`（不提交 Git）。
 - Android 宿主源码：已完成，Gradle 构建成功。
 - Android 真机安装与运行：已完成，A1–A8 通过。
-- iOS 宿主：Xcode 工程生成成功，设备 arm64 未签名构建通过；签名和真机启动待配置。
+- iOS 宿主：Xcode 工程、签名 IPA、iPhone 11 安装和启动通过；触控/前后台/退出待人工确认。
 - UTS 桥接：Android 启动接口已跑通（自定义基座 `com.warfire.mobile`）；iOS 侧仍为不可用 stub。
 - Android UTS 证据：HBuilderX CLI 编译成功；`adb install` 基座成功；`GodotAppLauncher` 从 `com.warfire.mobile` 启动并带启动 extras；uiautomator 可见 `WARFIRE` / `BOOT SCENE`；返回后回到 `io.dcloud.uniappxv.UniAppActivity`。
+- iOS 证据：`com.warfire.game` 签名 IPA、Profile `bc54b8df-19e6-447e-bfec-cd7832854311`、iPhone 11 安装成功、PID 3607、日志 `Setting up an OpenGL ES 3.0 context`。
 - 未完成项不得标记为通过；模拟器不能替代真机验收。
 
 ### Android 验证证据

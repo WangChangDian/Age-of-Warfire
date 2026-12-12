@@ -40,8 +40,8 @@ af835f98787e9269af5a046edcb821a592fed372139df7b947b471a63cfc236b  ./apps/native-
 df68e47f33ff89656a98eaecdea03b15d8e701baf76775f80603b80d36086525  ./apps/native-smoke/ios/README.md
 c098a1a7404d397ff2e3d426d1aedbf0b6df5a2999ff337a3370bf7b8b2314ee  ./archive/Fenghuo_Jiyuan_Technical_Blueprint_v1.2_original.md
 2b757682cb648ed6312a37bee2caef552c6fd892fcd384b7c96a7f2fbece0a21  ./archive/Warfire_Blueprint_v1.3_source.zip
-6d31b636a03fa406455d151e55ef9188d7bd9bb0fc7448400ad9e63c84f23f15  ./docs/BUILD_SIGNING.md
-85a329aa8beb7efd9225e5ff18789d3d9817f83d45a5cb1a2f7e3c1af15bb7a9  ./docs/ENVIRONMENT.md
+b395abec822c3c5b4a1266c6b38baff06554875ab35a88f2a508f68b82778118  ./docs/BUILD_SIGNING.md
+f65fa83d8f203a92a8d2853c33d3ce12543a928a5fb87f0c61745d10484b8a9c  ./docs/ENVIRONMENT.md
 11f316c3206746fc08462f057d8bc6e3a744062fbe7dcb042a40f134ef4e785f  ./docs/INDEX.md
 c44533ab457aa5c8260f7c429af07a06b62f14dc4a714ef49a28c49acf4a5659  ./docs/adr/0001-visual-direction.md
 ff033bd183565ffbe528e833d51f54b204eba1eeea035e6e69df5679768e0398  ./docs/adr/0002-map-data-separation.md
@@ -81,7 +81,7 @@ f4d5dffa49c1c0fa2eeaf3fef98fa44a310a9e64fe840480322766399d0328d7  ./docs/templat
 98ecf0d098df6b81a95aad4ad9896d94996702a599217c2f48cc6816fd502d9f  ./docs/templates/map.template.json
 3037e759b73664b516cafcacac68e105ee0fc0aefdbd8354d5f8d2274767a5d1  ./docs/templates/technology.template.json
 f9658c6b5dc7bbad12bdd9077a87f49006d061dfa00988ded7486e797a85ab63  ./docs/templates/unit.template.json
-f70daa78875a5344767eed6aa30078fce219741c81295004eddcaf07529fc585  ./docs/testing/P0_NATIVE_INTEGRATION.md
+4731c3725ec8834b0252fbcc7cd30d44ae7ad1f103312083b04ec30f53c4c082  ./docs/testing/P0_NATIVE_INTEGRATION.md
 76c967ccfdf7e8840d17fc758f9cdf14b1332592115c109b8fb98facc67f7ab9  ./docs/testing/PERFORMANCE_BUDGET.md
 c94b92e54bc2858b92d4aa8b438cc2d62ce5c6062360cfec5c15705c49e0ac97  ./docs/testing/QUALITY_GATES.md
 e7fab6bdd2c9431ea0ffd95a6dd5877da914e1ac603e1a87db4bfb2c70662191  ./docs/testing/REGRESSION_TESTS.md
