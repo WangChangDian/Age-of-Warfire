@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warfire.invalid/schemas/v1/content-catalog.schema.json",
+  "title": "Warfire Content Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "catalog_schema_version": {
+      "const": 1
+    },
+    "game_build_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "packs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pack_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "pack_type": {
+            "enum": [
+              "map",
+              "civilization",
+              "shared_assets",
+              "visual_effects",
+              "content_bundle"
+            ]
+          },
+          "content_version": {
+            "$ref": "common.schema.json#/$defs/semver"
+          },
+          "schema_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "root_hash": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          },
+          "dependencies": {
+            "$ref": "common.schema.json#/$defs/idArray"
+          }
+        },
+        "required": [
+          "pack_id",
+          "pack_type",
+          "content_version",
+          "schema_version",
+          "root_hash",
+          "dependencies"
+        ]
+      }
+    },
+    "catalog_hash": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    }
+  },
+  "required": [
+    "catalog_schema_version",
+    "game_build_id",
+    "schema_version",
+    "packs",
+    "catalog_hash"
+  ]
+}

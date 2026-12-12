@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warfire.invalid/schemas/v1/civilization.schema.json",
+  "title": "Warfire CivilizationDefinition",
+  "type": "object",
+  "$ref": "#/$defs/civilizationDefinition",
+  "$defs": {
+    "civilizationDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "content_version": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "name_key": {
+          "$ref": "common.schema.json#/$defs/localizationKey"
+        },
+        "description_key": {
+          "$ref": "common.schema.json#/$defs/localizationKey"
+        },
+        "faction_tags": {
+          "$ref": "common.schema.json#/$defs/tagArray"
+        },
+        "starting_profile_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "unit_roster": {
+          "$ref": "common.schema.json#/$defs/idArray"
+        },
+        "building_roster": {
+          "$ref": "common.schema.json#/$defs/idArray"
+        },
+        "technology_tree_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "passive_ability_ids": {
+          "$ref": "common.schema.json#/$defs/idArray"
+        },
+        "presentation_profile_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "metadata": {
+          "$ref": "common.schema.json#/$defs/metadata"
+        }
+      },
+      "required": [
+        "id",
+        "schema_version",
+        "content_version",
+        "name_key",
+        "description_key",
+        "starting_profile_id",
+        "unit_roster",
+        "building_roster",
+        "technology_tree_id",
+        "passive_ability_ids",
+        "presentation_profile_id"
+      ]
+    }
+  }
+}

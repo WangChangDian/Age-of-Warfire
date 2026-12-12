@@ -1,0 +1,1320 @@
+# 烽火纪元（Age of Warfire）
+## 2D RTS 多人对战游戏技术设计蓝图
+
+**项目名称：** 烽火纪元  
+**英文名称：** Age of Warfire（工作名）  
+**项目标识：** warfire  
+**文档版本：** v1.2（新增文明插件化强制架构规范）  
+**基准日期：** 2026-12-12  
+**状态：** 已确认架构方向，可进入技术验证与后续开发计划编制  
+**目标平台：** Android、iOS（暂不包含 HarmonyOS）
+
+---
+
+## 0. 文档目的
+
+本文将已确认的技术选择整理为可执行的工程蓝图，供后续开发、代码评审和 Codex 执行使用。本文定义系统边界、模块职责、通信契约、数据模型、构建部署方式、关键技术验证项和验收标准；不替代后续的玩法策划案、数值表、美术规范和逐迭代任务计划。
+
+### 0.1 项目名称与标识
+
+- **中文名称：** 烽火纪元
+- **英文名称：** Age of Warfire（当前工作名）
+- **内部项目标识：** `warfire`
+- **产品定位：** 面向 Android 与 iOS 的 2D 多人即时战略（RTS）游戏，首版支持 4V4、观战与战斗回放。
+- **命名状态：** “烽火纪元”作为本项目内部正式名称使用；对外发行前仍需完成商标、应用商店名称及相关域名的查重。
+
+项目目录、文档和 Codex 任务统一使用“烽火纪元”作为中文项目名称；代码、资源路径和内部服务标识可使用小写 `warfire`。
+
+项目参考《指尖帝国》一类移动端即时战略（RTS）体验：资源采集、基地建设、单位生产、部队指挥和实时对战。只借鉴类型与通用玩法，不复制原作的美术资产、名称、地图、数值配置或受保护表达。
+
+## 1. 已确认的架构决策
+
+| 项目 | 决策 |
+|---|---|
+| 游戏类型 | 2D 即时战略 RTS |
+| 客户端应用框架 | uni-app x 蒸汽模式 |
+| 游戏引擎 | Godot 4.x；当前基线建议 Godot 4.8 Stable |
+| App 与游戏关系 | uni-app x 负责大厅及非游戏业务；开始游戏后进入全屏 GodotRuntime；游戏过程由 Godot 独立负责交互和画面 |
+| 移动平台 | Android、iOS；HarmonyOS 暂不纳入当前范围 |
+| 服务端业务框架 | Spring Boot |
+| 游戏权威服务器 | Godot Dedicated / Headless Server |
+| 实时网络 | ENet/UDP；服务端权威（Server Authoritative） |
+| 最大玩家数 | 每个房间最多 8 名玩家，2 队，每队最多 4 人（4V4） |
+| 观战 | 纳入首版架构和首版功能范围 |
+| 战斗回放 | 纳入首版架构和首版功能范围 |
+| 模拟频率 | 初始 20 Tick/s，压测后可调整 |
+| 状态同步 | 初始 10 次/s，按状态类型拆分可靠/不可靠通道 |
+| 业务数据库 | PostgreSQL，推荐 18.7 |
+| 缓存 | Redis |
+| 部署环境 | 阿里云 Linux ECS；回放文件建议使用阿里云 OSS |
+| 当前排除 | 鸿蒙适配、支付、商城、广告、订阅、公会、赛季商业化等 |
+
+### 1.1 数据库版本号纠正
+
+用户输入的“PostgreSQL 8.0.30”需要核对：PostgreSQL 官方版本记录显示 8.0 分支最终版本为 **8.0.26**，且该分支早已停止维护；官方当前版本策略显示 PostgreSQL 19.0 已于 2026-11-19 发布，PostgreSQL 18.7 仍处于支持期。考虑到 19.0 刚发布、项目更需要稳定的生产基线，本蓝图建议采用 **PostgreSQL 18.7**，并固定镜像 digest/补丁版本，定期升级同一主版本的安全补丁。
+
+如果“8.0.30”实际指其他数据库或产品版本，应在实施前重新确认；本蓝图不按 PostgreSQL 8.0.30 部署。
+
+### 1.2 Godot 版本策略
+
+Godot 4.8 Stable 于 2026-12-10 发布。新项目可用 4.8 作为基线，但由于版本刚发布且本项目有嵌入式集成要求，必须先通过 Android 与 iOS 技术验证。项目仓库固定 Godot Editor、Export Templates、Android AAR、iOS 导出模板的同一版本，禁止开发机随意升级。若 4.8 的平台集成出现阻断问题，可评估回退到仍受支持的 4.7.2，并重新跑完整兼容性测试。
+
+## 2. 产品范围与非目标
+
+### 2.1 首版必须具备
+
+1. 单机/本地测试模式：地图、农民、资源、建筑、基础兵种、移动、采集、建造和战斗闭环。
+2. 多人房间：创建、加入、离开、准备、开始，支持 2 队、每队最多 4 人。
+3. 4V4 实时对战：服务端权威模拟、命令验证、状态同步、断线重连和比赛结算。
+4. 观战：观战者只读，不得发送影响对局的操作；支持延迟公开观战和赛后完整观战数据。
+5. 回放：服务端记录对局，比赛结束后可查询、下载、播放、暂停、倍速和跳转。
+6. 基础 App：登录/游客身份、游戏大厅、房间入口、个人基础资料、战绩入口。
+7. 最小可运维能力：日志、指标、健康检查、崩溃记录、回放文件校验和备份。
+
+### 2.2 明确不做
+
+首版不实现支付、虚拟货币售卖、商城、广告、订阅、礼包、公会、赛季通行证、商业化活动。排行榜可先保留基础战绩数据结构，但不做复杂段位和赛季经济系统。
+
+文明、科技树、单人战役、地图编辑器、自定义地图、模组、排位系统和公会作为后续扩展点，不应为了“预留”而在首版实现空壳模块。
+
+## 3. 总体系统架构
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│                  uni-app x Vapor App                         │
+│  登录 / 大厅 / 房间 / 个人资料 / 战绩 / 回放列表 / 设置       │
+└──────────────────────────────┬──────────────────────────────┘
+                               │ UTS Native Bridge
+                     ┌─────────▼─────────┐
+                     │   GodotRuntime    │
+                     │  Android / iOS    │
+                     └─────────┬─────────┘
+                               │ ENet / UDP
+                     ┌─────────▼─────────┐
+                     │ Godot Game Server │
+                     │ Headless / 权威模拟│
+                     └─────────┬─────────┘
+                               │ 内部控制面
+┌──────────────────────────────▼──────────────────────────────┐
+│ Spring Boot Backend                                         │
+│ Auth / Lobby / Room / Match / Replay Catalog / Profile      │
+└─────────────┬──────────────────────┬────────────────────────┘
+              │                      │
+       ┌──────▼──────┐        ┌───────▼────────┐
+       │ PostgreSQL  │        │ Redis          │
+       │ 18.7        │        │ 房间/在线/缓存 │
+       └─────────────┘        └────────────────┘
+                                      
+              ┌───────────────────────────────────────────────┐
+              │ 阿里云 Linux ECS / Game Server Agent          │
+              │ 启停 Godot Headless 进程、分配端口、健康检查   │
+              └───────────────────────────────────────────────┘
+
+              Godot Replay Recorder ──► 阿里云 OSS
+```
+
+### 3.1 职责边界
+
+**uni-app x：** 只负责 App 外围业务和页面导航，不参与高频单位模拟，不处理游戏内每次点击、单位移动、攻击判定或画面帧更新。
+
+**Godot 客户端：** 负责所有游戏内画面、触控、地图相机、单位表现、客户端 UI、预测性视觉反馈、网络连接和回放呈现。它不是权威数据来源。
+
+**Godot Game Server：** 负责唯一可信的比赛状态，包括资源、单位、建筑、指令合法性、移动结果、攻击、伤害、胜负、观战数据和回放记录。
+
+**Spring Boot：** 负责账号、房间生命周期、匹配/房间目录、游戏服务器分配、玩家票据、比赛结果持久化、回放索引与 App 业务 API。不在 Java 中重复实现单位寻路或战斗规则。
+
+**Redis：** 只放短生命周期、高频变化的数据，例如在线状态、房间成员、服务器实例状态、重连窗口和观战延迟队列索引。权威比赛状态不以 Redis 为最终来源。
+
+**PostgreSQL：** 保存账号、资料、房间/比赛元数据、参与者、结果、地图版本和回放资产索引。不要将高频单位坐标逐帧写入关系数据库。
+
+**OSS：** 保存回放文件、地图包和其他大型静态资源。数据库只保存对象键、哈希、大小和状态。
+
+## 4. 关键运行流程
+
+### 4.1 从大厅进入比赛
+
+1. App 向 Spring Boot 登录，取得业务访问令牌。
+2. 玩家创建房间或加入房间。房间设置 2 个队伍，每队最多 4 个玩家，总玩家上限 8。
+3. Spring Boot 请求 Game Server Agent 分配 Godot Headless 实例、UDP 端口和比赛配置。
+4. Backend 为玩家签发短时、单房间、单角色连接票据（Join Ticket）。票据包含 `match_id`、`player_id`、`team_id`、`role=PLAYER`、`exp`、`nonce` 和协议版本，不包含长期业务令牌。
+5. uni-app x 调用 UTS Bridge，启动全屏 GodotRuntime，并将连接地址与 Join Ticket 交给 Godot。
+6. Godot 连接 ENet/UDP，服务器校验票据、占用席位并发送初始完整快照。
+7. 达到房间开始条件后，服务器确定随机种子、规则版本和地图版本，开始固定 Tick 模拟。
+8. 比赛结束时，服务器结算结果、关闭命令入口、完成回放封装并通知 Backend。
+9. GodotRuntime 结束后返回 uni-app x 大厅；App 拉取比赛结果和回放索引。
+
+### 4.2 断线重连
+
+玩家断线后保留席位一段可配置时间，建议初始配置为 90 秒。重连使用新签发的短时票据；客户端重新接入后，服务器发送当前权威全量快照和后续增量。重连不应复用旧 UDP 会话密钥或旧 nonce。超出宽限期后由比赛规则决定托管、退出或判负，规则需后续玩法文档确认。
+
+### 4.3 观战流程
+
+观战角色使用 `role=SPECTATOR` 的票据，服务器只开放只读状态流。公开观战建议默认延迟 60 秒，减少实时观战泄露战术的风险；后续可配置为队伍视角、管理员即时观战或赛后完整观战。观战加入时先发送对应时点的完整快照，再发送连续增量，不允许观战端调用玩家命令接口。
+
+## 5. Godot 游戏工程模块设计
+
+### 5.1 模块清单
+
+| 模块 | 核心职责 | 主要输入 | 主要输出 |
+|---|---|---|---|
+| World | 地图、地形、障碍、资源点、天气、战争迷雾 | 地图配置、世界事件 | 地形查询、可通行信息、可见性 |
+| Entity | 农民、士兵、建筑、资源、投射物、生命周期 | 实体定义、生成/销毁事件 | 实体状态、实体 ID 索引 |
+| Economy | 采集、消耗、生产、升级、科技和经济规则 | 玩家指令、Tick | 资源余额、生产队列、科技状态 |
+| Command | 命令解析、校验、排序、调度 | 网络命令 | 被接受/拒绝的命令及原因 |
+| Combat | 攻击范围、冷却、伤害、护甲、克制、技能 | 实体状态、战斗命令 | 伤害事件、死亡事件、战斗日志 |
+| AI | 电脑玩家发展、防御、军队调度、进攻 | 当前世界状态 | AI 玩家命令 |
+| Network | 房间连接、消息编解码、同步、心跳、重连 | 网络包、游戏事件 | 快照、增量、ACK、断开事件 |
+| Presentation | 动画、特效、音效、镜头、游戏内 UI | 实体视图状态、事件 | 纯表现，不回写权威状态 |
+
+### 5.2 目录建议
+
+```text
+repo/
+├── apps/
+│   └── mobile/                         # uni-app x 蒸汽模式 App
+│       ├── pages/                      # 登录、大厅、房间、个人资料、回放
+│       ├── components/
+│       ├── services/                   # REST / Lobby WebSocket
+│       └── uni_modules/godot-runtime/  # UTS 原生桥接组件
+│           ├── components/godot-view/
+│           └── utssdk/
+│               ├── interface.uts
+│               ├── app-android/
+│               └── app-ios/
+│
+├── game/
+│   └── godot/
+│       ├── project.godot
+│       ├── scenes/                     # Client scenes / UI scenes
+│       ├── scripts/
+│       │   ├── core/                   # ID、时钟、配置、事件总线
+│       │   ├── world/                  # World 模块
+│       │   ├── entity/                 # Entity 模块
+│       │   ├── economy/                # Economy 模块
+│       │   ├── command/                # Command 模块
+│       │   ├── combat/                 # Combat 模块
+│       │   ├── ai/                     # AI 模块
+│       │   ├── network/                # Network 模块
+│       │   ├── presentation/           # Presentation 模块
+│       │   ├── simulation/             # 纯逻辑模拟层，客户端/服务端共用
+│       │   ├── server/                 # Headless 入口、会话宿主
+│       │   └── replay/                 # 录制、索引、播放、Seek
+│       ├── data/                       # 兵种、建筑、地图、规则配置
+│       ├── assets/                     # 美术/音效资源
+│       ├── tests/                      # GUT 或自建测试
+│       └── export_presets.cfg
+│
+├── backend/
+│   ├── spring-app/                     # Spring Boot 模块化单体
+│   │   └── src/main/java/.../
+│   │       ├── auth/
+│   │       ├── profile/
+│   │       ├── lobby/
+│   │       ├── room/
+│   │       ├── match/
+│   │       ├── replay/
+│   │       └── infrastructure/
+│   └── game-server-agent/              # 启停/监管 Godot Headless 进程
+│
+├── contracts/
+│   ├── http-openapi.yaml               # REST 合同
+│   ├── game-protocol/                  # 网络消息 schema / 版本
+│   └── replay-format/                  # 回放文件格式说明
+│
+├── deploy/
+│   ├── docker-compose.yml
+│   ├── nginx/
+│   ├── postgres/
+│   ├── redis/
+│   └── scripts/
+│
+└── docs/
+    ├── architecture/
+    ├── gameplay/
+    ├── protocol/
+    └── operations/
+```
+
+### 5.3 关键设计原则：模拟与表现分离
+
+Godot 客户端可以用 `Node2D`、`Sprite2D`、`TileMapLayer`、动画树等节点呈现世界；但服务器模拟层不应创建每个士兵对应的完整渲染节点。
+
+建议建立纯逻辑状态结构：`WorldState`、`PlayerState`、`EntityState`、`ResourceState`、`BuildingState`。表现层使用 `entity_id -> Node2D` 的映射，将权威状态映射到画面。
+
+这样同一套 `simulation/` 规则可运行在客户端辅助表现、Headless 服务端和回放播放器中，服务端不承担渲染负担。任何客户端表现状态都不得反向成为服务器权威数据。
+
+### 5.4 类/接口边界建议
+
+| 接口/类 | 责任 | 关键方法建议 |
+|---|---|---|
+| `GameSession` | 单局生命周期入口 | `start()`, `pause_for_shutdown()`, `finish()` |
+| `SimulationRunner` | 固定 Tick 调度 | `step(tick)` |
+| `WorldState` | 世界状态容器 | `get_entity(id)`, `query_cells(...)` |
+| `EntityStore` | 实体创建、销毁、索引 | `spawn()`, `despawn()`, `get()` |
+| `CommandRouter` | 命令路由与权限检查 | `submit(command)`, `validate(command)` |
+| `OrderProcessor` | 执行已接受命令 | `apply(command, tick)` |
+| `EconomySystem` | 经济系统更新 | `tick_economy(tick)` |
+| `CombatSystem` | 攻击与伤害结算 | `resolve_combat(tick)` |
+| `PathService` | 路径与移动查询 | `find_path()`, `get_flow_field()` |
+| `SnapshotSerializer` | 全量/增量快照 | `encode_full()`, `encode_delta()` |
+| `ReplayRecorder` | 记录命令、事件和快照 | `record_command()`, `record_snapshot()` |
+| `ReplayPlayer` | 回放加载、播放和跳转 | `load()`, `play()`, `seek(tick)` |
+
+以上是接口职责而非要求 Codex 一次性生成全部实现。先定义依赖方向和数据结构，再逐模块实现。
+
+## 6. 核心模拟与 RTS 规则技术方案
+
+### 6.1 固定 Tick
+
+- 初始模拟频率：20 Tick/s，每 Tick 预算 50 ms。
+- 客户端渲染独立运行，目标 60 FPS；渲染帧率不得影响服务器游戏规则。
+- 服务器每 Tick 处理：命令队列 → 命令合法性/调度 → 移动 → 采集/生产 → 战斗 → 状态事件 → 回放记录。
+- 状态快照初始 10Hz；非关键表现数据可更低频或按需同步。
+- 服务端使用单调时钟累计时间，避免系统时间调整影响 Tick。
+
+### 6.2 地图坐标
+
+逻辑地图必须与画面投影解耦。逻辑层使用整数网格坐标 `(cell_x, cell_y)`；表现层再映射为屏幕坐标。俯视正交或等距/伪等距投影尚未最终确定，但不应因此改变寻路、占地、碰撞和资源规则的数据模型。
+
+地图资产包含：尺寸、地形层、阻挡层、装饰层、资源出生点、玩家出生区、建筑占地规则、导航成本和地图版本哈希。
+
+### 6.3 寻路与群体移动
+
+第一版：网格 A*（可用 `AStarGrid2D` 作为原型）+ 服务端占格/通行规则 + 局部避让。对同一批单位的相似目标做路径缓存。
+
+第二阶段：对大规模单位引入 Flow Field/共享路径，降低重复寻路开销；对单位编队提供队形目标点和集结点。不要为每个单位每 Tick 都重新运行 A*。
+
+建筑和资源点的占地、单位碰撞半径、动态阻挡更新必须由逻辑层统一处理。寻路计算结果只能影响移动路径，不得由客户端上传路径作为服务器最终结果。
+
+### 6.4 实体与数据驱动
+
+兵种、建筑、资源和科技定义使用版本化数据文件（初期 JSON/Resource 均可，最终由 Godot `Resource` 或导入后的静态数据统一加载）。示意：
+
+```json
+{
+  "unit_id": "archer",
+  "max_hp": 80,
+  "attack": 12,
+  "attack_range_cells": 5,
+  "move_speed": 85,
+  "attack_cooldown_ticks": 20,
+  "cost": { "food": 50, "wood": 25 }
+}
+```
+
+游戏中的实例 ID 全局唯一且不可复用；客户端仅缓存实体 ID 和展示数据。每个实体至少包含 owner、team、kind、position、health、state、order、created_tick、revision。
+
+### 6.5 命令系统
+
+首批命令类型：`MOVE`、`ATTACK`、`ATTACK_MOVE`、`GATHER`、`BUILD`、`REPAIR`、`STOP`、`PATROL`、`SET_RALLY_POINT`、`TRAIN_UNIT`、`RESEARCH_TECH`、`RETREAT`、`SET_FORMATION`。
+
+命令采用“意图”而非“结果”：玩家发送“攻击某实体”“移动到某网格”“采集某资源”；不允许客户端直接发送单位最终坐标、敌方血量、资源余额或胜负结果。
+
+每个命令必须校验：玩家身份、队伍归属、单位控制权、目标存在性、可达性、资源条件、建筑条件、冷却和频率限制。命令可拒绝，服务器返回 `reason_code`，客户端显示可读提示。
+
+### 6.6 战斗与经济
+
+战斗、采集、生产、科技和胜负判断全部在服务器固定 Tick 中执行。伤害、护甲、兵种克制、攻击距离和攻击冷却从版本化规则配置读取。客户端只表现服务器确认后的事件。
+
+关键数值建议使用整数或量化数值，尤其生命、资源、伤害、Tick、网格位置。若移动使用浮点数，应对关键状态量化，并确保回放模拟版本可复现。随机事件必须由服务端持有的种子随机数生成器驱动，记录 `rng_seed` 和模拟版本。
+
+### 6.7 战争迷雾
+
+战争迷雾的可见性是服务端规则。客户端不能获取未授权的敌方实体完整状态，否则隐藏信息只是视觉遮罩，容易通过网络包作弊。
+
+服务器对每个玩家/队伍生成授权视图：只同步当前可见实体、此前已知的记忆状态和己方完整状态。公开观战可使用全图视角，但应有延迟。回放是否提供全图、单队视角或玩家视角，由回放权限参数控制。
+
+## 7. 实时网络同步设计
+
+### 7.1 网络模型
+
+采用 Server Authoritative。Godot 客户端通过 ENet/UDP 连接 Godot Headless Server；Spring Boot 不转发每条单位状态包，只负责业务控制面。大厅通知可通过 WebSocket，游戏内实时状态不要走 Spring WebSocket 广播。
+
+### 7.2 初始网络参数
+
+| 项目 | 初始值/策略 |
+|---|---|
+| 最大玩家 | 8（4V4） |
+| 模拟 Tick | 20/s |
+| 状态快照 | 10/s |
+| 快照 | 完整快照用于首次加入/重连；平时发送差量 |
+| 命令 | 可靠、有序、带客户端序号和服务器 ACK |
+| 高频状态 | 不可靠有序，可丢弃旧快照 |
+| 事件 | 关键事件可靠发送；可重放事件带事件序号 |
+| 心跳 | 可配置，初始 2 秒间隔作为建议值 |
+| 重连窗口 | 初始建议 90 秒，可配置 |
+| 最大玩家数以外 | 观战连接独立计数，不占 8 个玩家席位 |
+
+实际 Tick、快照间隔和心跳周期必须用不同网络质量（Wi-Fi、4G/5G、高延迟、丢包）压测确定，不将初始参数视为永久常量。
+
+### 7.3 消息通道建议
+
+| 通道 | 传输语义 | 消息示例 |
+|---|---|---|
+| CONTROL | Reliable | 握手、认证、房间信息、全量快照、重连结果 |
+| COMMAND | Reliable | 移动、攻击、采集、建造、生产命令 |
+| SNAPSHOT | Unreliable Ordered | 高频状态差量、单位位置和表现状态 |
+| EVENT | Reliable | 建筑完成、单位死亡、比赛结束、重要系统事件 |
+
+具体 ENet channel 编号、TransferMode、最大包长和分包策略由协议实现统一管理；不要在不同脚本中散落魔法数字。
+
+### 7.4 统一消息信封
+
+```json
+{
+  "protocol_version": 1,
+  "message_type": "COMMAND",
+  "match_id": "uuid",
+  "sequence": 105,
+  "client_tick_hint": 920,
+  "payload": {
+    "command_id": "uuid",
+    "command_type": "ATTACK",
+    "unit_ids": [101, 102, 103],
+    "target_entity_id": 5001
+  }
+}
+```
+
+以上 JSON 仅作为逻辑协议示意。正式游戏 UDP 数据建议使用版本化二进制编解码，减少带宽和解析开销；REST/OpenAPI 可继续使用 JSON。每个消息带协议版本、类型、序号、长度和必要的比赛上下文。
+
+### 7.5 核心消息类型
+
+`HELLO`、`AUTH_RESULT`、`PLAYER_JOINED`、`SPECTATOR_JOINED`、`COMMAND`、`COMMAND_ACK`、`COMMAND_REJECTED`、`FULL_SNAPSHOT`、`STATE_DELTA`、`GAME_EVENT`、`PLAYER_STATUS`、`RESYNC_REQUEST`、`RESYNC_RESPONSE`、`PING`、`PONG`、`MATCH_START`、`MATCH_END`、`SPECTATOR_DELAY_INFO`。
+
+### 7.6 观战隔离
+
+观战连接拥有独立角色和独立权限。服务端拒绝任何观战角色的 `COMMAND` 消息。公开观战采用服务器延迟队列，初始延迟建议 60 秒；延迟数据按时间顺序发送，不允许观战端自行请求超前 Tick。比赛结束后可以开放无延迟完整回放。
+
+## 8. 观战与回放系统
+
+### 8.1 不是录屏，而是记录比赛数据
+
+回放不采用手机录屏或视频文件方案。应记录比赛数据，使用户可以切换视角、倍速播放、暂停和跳转。
+
+### 8.2 回放内容
+
+每局回放至少记录：
+
+- `match_id`、开始/结束时间、玩家与队伍列表；
+- `game_build`、`simulation_version`、`protocol_version`；
+- 地图 ID、地图版本、地图文件哈希；
+- 规则集版本/哈希、随机种子、Tick Rate；
+- 服务端接受的命令日志（带 Tick、玩家、序号）；
+- 关键游戏事件；
+- 周期性完整世界快照（建议每 15～30 秒一个，后续压测调整）；
+- 回放文件版本、分块索引、压缩算法、SHA-256 校验和。
+
+### 8.3 回放文件结构建议
+
+```text
+replay_<match_id>.rpl
+├── header.json              # 版本、地图哈希、规则哈希、随机种子
+├── index.bin                # Tick -> chunk offset / keyframe index
+├── chunks/
+│   ├── 000000.bin           # 事件与命令段
+│   ├── 000001.bin
+│   └── ...
+└── keyframes/
+    ├── 000000.state         # 周期性完整状态快照
+    └── ...
+```
+
+可将其封装为单文件或对象存储中的多个分块。具体压缩算法通过 `ReplayCodec` 抽象；先实现稳定、可校验的编码，再根据性能选 Zstandard 等压缩方案。
+
+### 8.4 回放播放和跳转
+
+1. 读取 Header 并校验客户端支持的回放格式和模拟版本。
+2. 读取目标 Tick 之前最近的 Keyframe。
+3. 从该快照恢复世界状态。
+4. 按 Tick 顺序重放命令和关键事件，直到目标 Tick。
+5. 通过 Godot Presentation 层渲染状态。
+
+回放格式版本与模拟规则版本必须独立管理。改变模拟规则时不能静默改变旧回放的含义。建议按 `simulation_version` 保留兼容策略；对不兼容旧版本，明确提示客户端需要对应回放运行时，不能伪称所有历史版本永久兼容。
+
+### 8.5 回放存储
+
+PostgreSQL 保存回放元数据；阿里云 OSS 保存实际文件。服务端先写临时文件并完成哈希校验，再上传 OSS，上传成功后标记 `READY`。如果 OSS 暂时不可用，保留本地待上传队列并重试，不能因回放上传失败回滚已结束的比赛结果。
+
+## 9. Spring Boot 后端设计
+
+### 9.1 模块划分
+
+首期采用 Spring Boot 模块化单体，避免过早拆微服务。`game-server-agent` 单独进程运行，避免公开 API 服务直接持有任意系统进程管理权限。
+
+| 模块 | 职责 |
+|---|---|
+| auth | 游客/账号登录、业务 Token、连接票据签发 |
+| profile | 昵称、头像、基础资料 |
+| lobby | 大厅、在线状态、房间列表推送 |
+| room | 房间创建、加入、退出、准备、队伍/席位分配 |
+| match | 比赛记录、比赛状态、结果入库 |
+| replay | 回放元数据、权限校验、下载签名 URL |
+| game-server-agent | 分配端口、启动/停止 Godot Headless、心跳与退出码采集 |
+| infrastructure | PostgreSQL、Redis、OSS、日志、配置和鉴权基础设施 |
+
+### 9.2 REST API 初稿
+
+| 方法 | 路径 | 用途 |
+|---|---|---|
+| POST | `/api/v1/auth/guest` | 创建/登录游客身份（首期测试入口） |
+| GET | `/api/v1/profile/me` | 获取个人资料 |
+| PATCH | `/api/v1/profile/me` | 修改基础资料 |
+| POST | `/api/v1/rooms` | 创建房间 |
+| GET | `/api/v1/rooms` | 获取可加入房间列表 |
+| GET | `/api/v1/rooms/{roomId}` | 房间详情 |
+| POST | `/api/v1/rooms/{roomId}/join` | 加入房间并获取玩家连接票据 |
+| POST | `/api/v1/rooms/{roomId}/leave` | 离开房间 |
+| POST | `/api/v1/rooms/{roomId}/ready` | 准备状态 |
+| POST | `/api/v1/rooms/{roomId}/start` | 房主开始比赛 |
+| POST | `/api/v1/matches/{matchId}/spectate` | 申请观战票据 |
+| GET | `/api/v1/matches/{matchId}` | 比赛详情与结果 |
+| GET | `/api/v1/matches/{matchId}/replay` | 回放元数据和授权下载地址 |
+| GET | `/api/v1/players/me/matches` | 我的历史比赛 |
+
+大厅可用 `/ws/lobby` 推送房间成员变化、准备状态、房间关闭和比赛开始等低频业务事件。游戏内单位状态不得通过这个 WebSocket 转发。
+
+### 9.3 游戏服务器控制面
+
+Backend 只调用内部 Agent API：
+
+- `POST /internal/v1/game-servers`：申请分配实例；
+- `POST /internal/v1/game-servers/{id}/stop`：请求优雅停止；
+- `GET /internal/v1/game-servers/{id}`：状态与资源；
+- `POST /internal/v1/matches/{id}/result`：提交已验证的比赛结果；
+- `POST /internal/v1/matches/{id}/replay-ready`：回放上传成功回调。
+
+Agent API 仅允许私网访问并做服务间认证，不对公网开放。
+
+## 10. PostgreSQL 数据模型
+
+### 10.1 核心表
+
+| 表 | 用途 | 关键字段 |
+|---|---|---|
+| `player_account` | 账号主体 | id、provider、provider_subject、status |
+| `player_profile` | 玩家资料 | player_id、nickname、avatar_key |
+| `game_map` | 地图目录 | map_id、revision、manifest、sha256 |
+| `game_room` | 房间元数据 | id、owner_id、status、map_id、max_players、team_slots |
+| `game_match` | 比赛元数据 | id、room_id、status、seed、sim_version、map_hash、started_at、ended_at |
+| `game_match_player` | 比赛参与者 | match_id、player_id、team_no、seat_no、role、status |
+| `game_match_result` | 结算数据 | match_id、player_id、team_result、stats_json |
+| `replay_asset` | 回放资产索引 | match_id、object_key、format_version、sha256、size_bytes、status |
+
+### 10.2 DDL 基线（可继续迁移细化）
+
+```sql
+CREATE TABLE player_account (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    login_provider VARCHAR(32) NOT NULL,
+    provider_subject VARCHAR(160) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (login_provider, provider_subject)
+);
+
+CREATE TABLE player_profile (
+    player_id UUID PRIMARY KEY REFERENCES player_account(id),
+    nickname VARCHAR(32) NOT NULL,
+    avatar_key TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX uq_player_profile_nickname_lower
+    ON player_profile (lower(nickname));
+
+CREATE TABLE game_map (
+    map_id VARCHAR(64) NOT NULL,
+    revision INTEGER NOT NULL,
+    title VARCHAR(120) NOT NULL,
+    manifest JSONB NOT NULL,
+    sha256 CHAR(64) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (map_id, revision)
+);
+
+CREATE TABLE game_room (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    room_code VARCHAR(16) NOT NULL UNIQUE,
+    owner_player_id UUID NOT NULL REFERENCES player_account(id),
+    status VARCHAR(20) NOT NULL,
+    map_id VARCHAR(64) NOT NULL,
+    map_revision INTEGER NOT NULL,
+    max_players SMALLINT NOT NULL DEFAULT 8 CHECK (max_players BETWEEN 2 AND 8),
+    team_count SMALLINT NOT NULL DEFAULT 2 CHECK (team_count = 2),
+    slots_per_team SMALLINT NOT NULL DEFAULT 4 CHECK (slots_per_team = 4),
+    server_instance_id VARCHAR(100),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    FOREIGN KEY (map_id, map_revision) REFERENCES game_map(map_id, revision)
+);
+CREATE INDEX idx_game_room_status_created ON game_room(status, created_at DESC);
+
+CREATE TABLE game_match (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    room_id UUID NOT NULL REFERENCES game_room(id),
+    status VARCHAR(20) NOT NULL,
+    protocol_version INTEGER NOT NULL,
+    simulation_version VARCHAR(40) NOT NULL,
+    game_build VARCHAR(80) NOT NULL,
+    map_id VARCHAR(64) NOT NULL,
+    map_revision INTEGER NOT NULL,
+    map_sha256 CHAR(64) NOT NULL,
+    ruleset_sha256 CHAR(64) NOT NULL,
+    rng_seed BIGINT NOT NULL,
+    tick_rate SMALLINT NOT NULL DEFAULT 20,
+    winner_team SMALLINT,
+    started_at TIMESTAMPTZ,
+    ended_at TIMESTAMPTZ,
+    replay_status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    FOREIGN KEY (map_id, map_revision) REFERENCES game_map(map_id, revision)
+);
+CREATE INDEX idx_game_match_started ON game_match(started_at DESC);
+
+CREATE TABLE game_match_player (
+    match_id UUID NOT NULL REFERENCES game_match(id) ON DELETE CASCADE,
+    player_id UUID NOT NULL REFERENCES player_account(id),
+    team_no SMALLINT NOT NULL CHECK (team_no IN (1, 2)),
+    seat_no SMALLINT NOT NULL CHECK (seat_no BETWEEN 1 AND 4),
+    role VARCHAR(20) NOT NULL DEFAULT 'PLAYER',
+    final_status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+    joined_at TIMESTAMPTZ,
+    disconnected_at TIMESTAMPTZ,
+    PRIMARY KEY (match_id, player_id),
+    UNIQUE (match_id, team_no, seat_no)
+);
+
+CREATE TABLE game_match_result (
+    match_id UUID NOT NULL REFERENCES game_match(id) ON DELETE CASCADE,
+    player_id UUID NOT NULL REFERENCES player_account(id),
+    team_no SMALLINT NOT NULL,
+    is_winner BOOLEAN NOT NULL,
+    stats_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (match_id, player_id)
+);
+
+CREATE TABLE replay_asset (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    match_id UUID NOT NULL UNIQUE REFERENCES game_match(id) ON DELETE CASCADE,
+    storage_provider VARCHAR(20) NOT NULL DEFAULT 'ALIYUN_OSS',
+    object_key TEXT NOT NULL,
+    format_version INTEGER NOT NULL,
+    sha256 CHAR(64) NOT NULL,
+    size_bytes BIGINT NOT NULL,
+    duration_ms BIGINT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'UPLOADING',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    ready_at TIMESTAMPTZ
+);
+```
+
+DDL 是起始基线，不是最终迁移文件。实施时需补充昵称保留策略、房间清理、审计字段、外键删除规则、数据保留策略和 Flyway/Liquibase 迁移。
+
+## 11. Redis Key 约定
+
+统一前缀：`rts:`。所有有期限的数据必须设置 TTL，避免把 Redis 当持久化主库。
+
+| Key | 内容 | TTL/策略 |
+|---|---|---|
+| `rts:player:{playerId}:session` | 玩家在线会话、设备连接信息 | 会话 TTL |
+| `rts:room:{roomId}:state` | 房间状态、当前服务器实例 | 房间生命周期 |
+| `rts:room:{roomId}:members` | 房间成员与席位 | 房间生命周期 |
+| `rts:match:{matchId}:server` | 比赛服务器地址、端口、状态 | 比赛生命周期 |
+| `rts:match:{matchId}:reconnect:{playerId}` | 重连窗口与席位令牌摘要 | 重连宽限期 |
+| `rts:match:{matchId}:spectator` | 观战连接和延迟游标 | 观战生命周期 |
+| `rts:agent:{serverId}:heartbeat` | Agent 心跳 | 短 TTL，过期即标记不健康 |
+
+玩家资产、比赛最终结果、回放索引等长期数据必须写入 PostgreSQL；比赛内实时状态保存在 Godot 游戏服务器内存中，并通过快照/回放持久化。
+
+## 12. 客户端与原生集成路线
+
+### 12.1 统一抽象
+
+在 uni-app x 侧定义统一 `GodotRuntime` 接口，至少提供：
+
+- `launch(matchConfig, ticket)`：启动全屏游戏；
+- `pause()` / `resume()`：生命周期通知；
+- `sendAppEvent(event)`：少量 App 到游戏事件；
+- `onGameEvent(callback)`：接收退出、比赛结束、错误等事件；
+- `close(reason)`：结束游戏并释放资源。
+
+游戏内的高频输入和网络包不通过 UTS Bridge 转发。Bridge 只传递启动参数、生命周期和低频业务结果。
+
+### 12.2 Android
+
+Godot 官方 Android Library 以 AAR 方式提供，并支持嵌入已有 Android 应用。官方示例使用 `GodotFragment`/`GodotHost` 管理引擎生命周期，也支持宿主与 Godot 双向通信。实现顺序：先独立 Android 原生 Demo 嵌入 Godot，再接入 uni-app x `native-view`/UTS 插件。
+
+限制必须落实：一个 Android 进程只支持一个 Godot Engine 实例；官方文档还提示自动方向/尺寸配置事件可能导致崩溃，需要固定横屏或正确处理 Activity `configChanges`。本项目游戏建议横屏运行，切入游戏时锁横屏，退出恢复 App 所需方向。
+
+### 12.3 iOS
+
+iOS 官方导出流程生成 Xcode 工程；Godot 4.8 也提供从源码构建 iOS 模板与 `apple_embedded_xcode` 工程模板的方式。将 Godot 作为 uni-app x 宿主内的全屏原生渲染视图，需要自定义 iOS 宿主控制器/视图生命周期，并与 `native-view` 的 `bindIOSView` 对接。
+
+这不是可跳过验证的普通配置步骤。必须先做 iOS 原生宿主 PoC，验证启动/销毁、前后台、音频、触控、旋转、内存释放和 App Store 构建，再确定最终桥接实现。若嵌入式方案不稳定，备用方案是由宿主以全屏原生控制器承载 Godot，而不是强行把引擎塞进普通页面层级。
+
+### 12.4 构建约束
+
+Godot Editor、Godot 导出模板、Android AAR 和 iOS XCFramework 必须同版本。所有构建通过脚本自动执行；不要把手工复制产物作为正式流程。Android 与 iOS 必须分别保留原生 smoke test 工程，以便排查 uni-app x 集成层问题。
+
+## 13. 阿里云 Linux 部署方案
+
+### 13.1 初期部署拓扑
+
+开发/测试阶段可先使用阿里云 ECS + Docker Compose 部署：
+
+- Nginx：HTTPS 入口和静态资源代理；
+- Spring Boot API：公网业务 API；
+- Game Server Agent：内网管理 Godot Headless 进程；
+- Godot Headless：按比赛启动独立进程/实例；
+- PostgreSQL 18.7；
+- Redis；
+- Replay Uploader：将回放文件上传 OSS。
+
+稳定性和并发量验证后，优先将 PostgreSQL、Redis 迁移到阿里云托管服务，游戏服务器继续部署在 ECS。回放和地图大文件存 OSS，不长期堆放在 ECS 系统盘。
+
+### 13.2 端口与网络安全组
+
+- TCP 443：公开 API/大厅 HTTPS；
+- UDP 游戏端口范围：只对客户端开放，按 Agent 动态分配；
+- WebSocket 大厅复用 HTTPS 入口；
+- PostgreSQL 默认 5432、Redis 默认 6379：仅私网访问，不开放公网；
+- Agent 控制接口：仅私网访问；
+- SSH：限制来源 IP，禁止密码登录，使用密钥并启用最小权限账号。
+
+生产环境必须使用 TLS，业务访问令牌与游戏 Join Ticket 分离。Join Ticket 短时有效、绑定 Match/Player/Role/Nonce。游戏 UDP 包需考虑身份验证、重放保护、速率限制和完整性校验；正式上线前评估 AEAD/DTLS 或等效安全封装，不能把 CRC 当作安全机制。
+
+### 13.3 进程与资源隔离
+
+每个比赛建议由一个 Godot Headless 进程承载，便于崩溃隔离、日志归档和单房间重启。Agent 负责分配端口、生成只读配置、启动进程、采集退出码和 CPU/内存指标，并在比赛正常结束后清理。
+
+不要让对公网 API 进程直接接受任意命令行参数来执行系统命令。Agent 必须校验房间配置，限制可执行文件路径、参数白名单、进程数量和资源配额。
+
+### 13.4 备份
+
+PostgreSQL 定期备份并测试恢复；Redis 按其缓存定位可重建；OSS 配置版本/生命周期策略；回放上传后校验 SHA-256。至少每季度做一次恢复演练。
+
+## 14. 性能、可观测性与测试标准
+
+### 14.1 初始性能验收目标（可在压测后调整）
+
+| 维度 | 初始目标 |
+|---|---|
+| 玩家数 | 单房间 8 人同时在线，4V4 |
+| 模拟 Tick | 20Hz；目标 p95 < 40ms，p99 不超过 50ms |
+| 客户端渲染 | 测试设备上目标稳定 60 FPS；低端设备需要单独定义降级标准 |
+| 单位规模 | 建立 100、200、300 个移动单位的阶梯压测场景 |
+| 快照 | 10Hz 起步，控制包大小和带宽 |
+| 断线重连 | 在宽限期内恢复到服务器当前状态，不产生重复命令 |
+| 观战 | 观战者不占 8 个玩家席位；默认公开延迟 60 秒 |
+| 回放 | 完整播放、暂停、倍速、跳转；哈希校验通过 |
+
+Tick 的 50ms 是 20Hz 的硬时间预算；若 p95 接近预算，应优化而不是简单提高 Tick Rate。性能测试设备型号、网络条件、地图规模和单位组成必须写入报告。
+
+### 14.2 必须采集的指标
+
+服务器：Tick duration、Tick overrun count、活跃单位数、建筑数、每 Tick 寻路次数、命令队列长度、快照字节数、UDP 收发速率、丢包、RTT、房间 CPU/内存、玩家断线/重连数。
+
+回放：录制写入延迟、分块大小、OSS 上传耗时/失败率、回放文件大小、SHA-256 校验失败数、Seek 时间。
+
+Backend：API 延迟、错误率、房间创建/加入成功率、Agent 分配耗时、PostgreSQL 连接池、Redis 命中率和队列积压。
+
+### 14.3 自动化测试层级
+
+1. GDScript 单元测试：经济、命令校验、伤害、寻路、迷雾权限、胜负。
+2. 模拟测试：固定地图和种子，跑大量 Tick，检查不变量和崩溃。
+3. 协议测试：版本不匹配、重复序号、乱序、丢包、超大包、非法实体 ID。
+4. 回放测试：同一回放多次播放，校验关键帧和最终结果哈希。
+5. 后端集成测试：建房、加入、开始、结算、回放索引和过期票据。
+6. 原生集成测试：Android/iOS 启动 Godot、前后台切换、返回大厅、内存释放。
+7. 端到端 4V4 测试：8 客户端/模拟客户端同时连接，包含观战者、断线重连和回放生成。
+
+## 15. 分阶段技术验证与验收关卡
+
+| 阶段 | 目标 | 通过标准 |
+|---|---|---|
+| P0 原生集成 PoC | Android/iOS 中 uni-app x 启动全屏 Godot | 两端真机启动、触控、横屏、返回 App、内存释放正常；双向低频事件可通 |
+| P1 单机核心 | 一张地图完成采集、建造、训练、移动和基础战斗 | 可从开始玩到胜负结算；规则由 Simulation 层驱动 |
+| P2 服务器权威 | Headless Server 接受命令并同步状态 | 客户端不能伪造资源、伤害、位置和胜负；重连全量快照成功 |
+| P3 4V4 网络 | 8 玩家完整房间 | 4V4 可开始、持续对战、正确结算；网络异常有明确恢复策略 |
+| P4 观战/回放 | 同局观战、赛后回放 | 观战只读且有延迟；回放可播放、暂停、倍速、Seek 和校验 |
+| P5 运营可运维 | 阿里云 Linux 部署 | 自动部署、日志、健康检查、备份恢复和服务器进程监管可用 |
+
+**最高风险优先级：** P0 iOS Godot 嵌入式宿主验证。Android 官方 AAR 嵌入路径较明确；iOS 需要自定义集成。不要在 iOS 宿主未验证前投入大量大厅页面或完整游戏内容开发。
+
+## 16. Codex 执行约定
+
+Codex 开始写代码前必须先阅读本蓝图，并按 P0 → P1 → P2 → P3 → P4 → P5 顺序执行。除非用户明确要求，不得一次性生成全部系统。
+
+1. 每阶段先输出实现方案、文件变更清单、风险和验收测试，再开始修改。
+2. 先实现端到端最小闭环，再扩展模块；禁止只生成大量空类和 TODO。
+3. 游戏规则只能位于 Godot `simulation/` 与对应领域模块；表现层不得实现权威规则。
+4. Backend 不重复计算寻路、单位移动、攻击伤害和资源变化。
+5. 游戏网络协议必须有版本号、消息长度、序号、输入校验和明确错误码。
+6. 数据库变更必须通过 Flyway 或 Liquibase 迁移文件提交，禁止只在本地手工改库。
+7. 所有时间、随机种子、地图/规则版本、回放版本必须可追踪。
+8. Android/iOS 原生代码分别放在平台目录；公共接口通过 `GodotRuntime` 抽象，不在页面代码里写平台分支。
+9. 每个阶段必须包含自动化测试、构建结果和真机验收记录；未通过 P0 不开始完整玩法开发。
+10. 不添加 HarmonyOS、支付、广告、商城等当前明确排除的功能。
+
+## 17. 当前尚待玩法/产品层确认的事项
+
+以下事项不阻碍技术架构基线，但进入具体开发计划前应确定：
+
+- 2D 视觉投影：俯视正交、斜 45 度等距或伪等距；逻辑网格不依赖这一选择。
+- 地图尺度、单局时长、资源种类、文明/阵营数量、首发兵种和建筑数量。
+- 每名玩家允许的单位上限、整局单位总上限和地图最大尺寸。
+- 是否允许不足 4V4 的房间开局；建议自定义房间允许 1V1 至 4V4，后续再加匹配规则。
+- 胜利条件：摧毁主基地、全灭、占点、限时积分或多规则并存。
+- 观战策略：公开观战延迟、队伍视角、观战人数上限和是否允许中途加入。
+- 回放保留时间、是否允许分享回放、是否支持战后多视角。
+- 游客账号是否为首版正式登录方式，是否需要 Apple 登录。
+
+## 18. 主要风险与应对
+
+| 风险 | 级别 | 应对 |
+|---|---|---|
+| iOS Godot 嵌入式运行与 uni-app x 原生视图组合不确定 | 高 | 先做原生宿主 PoC；必要时使用全屏原生控制器承载 |
+| RTS 大量单位寻路造成 Tick 超时 | 高 | 逻辑与渲染分离；路径缓存；后续 Flow Field；持续压测 |
+| 观战暴露实时战术信息 | 中 | 默认延迟观战；服务端角色隔离；权限按视角裁剪 |
+| 回放跨版本不兼容 | 中 | 记录 sim_version、规则哈希、关键帧和回放格式版本 |
+| 客户端伪造游戏状态 | 高 | 服务端权威；客户端只提交意图；命令严格校验 |
+| Godot 与 Backend 规则分叉 | 高 | 模拟规则只在 Godot；后端仅管理业务和结果元数据 |
+| 回放文件占用 ECS 磁盘 | 中 | OSS 存储；本地短期缓冲；生命周期策略 |
+| 新版引擎升级引入原生集成回归 | 中 | 固定版本和模板；升级必须通过 Android/iOS 回归门禁 |
+
+## 19. 官方技术依据与参考链接
+
+以下链接用于验证本蓝图的版本和集成事实，查阅日期为 2026-12-12：
+
+1. Godot 4.8 Stable 发布页（2026-12-10）：https://godotengine.org/download/archive/4.8-stable/
+2. Godot 版本策略：https://docs.godotengine.org/en/stable/about/release_policy.html
+3. Godot Android Library：https://docs.godotengine.org/en/stable/tutorials/platform/android/android_library.html
+4. Godot 嵌入 Android 项目：https://docs.godotengine.org/en/stable/tutorials/platform/android/embedding_in_android_projects.html
+5. Godot 4.8 iOS 导出：https://docs.godotengine.org/en/4.8/tutorials/export/exporting_for_ios.html
+6. Godot 4.8 iOS 编译与 apple_embedded_xcode：https://docs.godotengine.org/en/4.8/engine_details/development/compiling/compiling_for_ios.html
+7. DCloud uni-app x `native-view` 文档：https://doc.dcloud.net.cn/uni-app-x/component/native-view.html
+8. PostgreSQL 版本策略与支持状态：https://www.postgresql.org/support/versioning/
+9. PostgreSQL 19.0 发布说明：https://www.postgresql.org/docs/19/release-19.html
+
+---
+
+**架构结论：** 以 uni-app x 作为 App 外壳，以 Godot 作为完整 2D RTS 客户端和 Headless 服务端，以 Spring Boot 管理业务，以 PostgreSQL/Redis 保存业务数据与缓存，以阿里云 ECS 承载业务和比赛进程、OSS 保存回放。首要技术门禁是 Android 与 iOS 原生嵌入 PoC，随后才进入游戏核心开发。
+
+
+# 附录 A：文明插件化架构正式技术规范（v1.2）
+
+> 本附录是《烽火纪元》强制性架构规范，优先级高于一般实现偏好。所有新增文明、兵种、建筑、科技、技能及文明特色必须遵守本规范。与本文冲突的实现必须先修改架构决策并经项目负责人批准，不得由开发者或 Codex 自行绕过。
+
+## A.1 已确认决策
+
+| 决策项 | 正式约束 |
+|---|---|
+| 文明交付方式 | 所有正式文明随 App 版本内置；新增文明需要发布 App 更新 |
+| 内容可插拔性 | 文明以独立内容包组织，通过统一加载、校验、注册机制接入 |
+| 新增普通文明 | 只新增数据、配置、本地化文本和美术/音频资源，不修改游戏核心业务代码 |
+| 特色能力 | 预设效果系统 + 可扩展声明式技能规则系统 |
+| 可执行代码 | 文明包不得携带或执行 GDScript、C# 程序集、原生动态库、脚本字节码或其他可执行逻辑 |
+| 平台 | Android、iOS；鸿蒙不在当前范围 |
+| 联机一致性 | 比赛开始时锁定游戏规则、文明包、地图包和资产清单版本/哈希 |
+| 数据库 | 不因新增文明而增加专属表、专属列或执行数据库迁移 |
+
+**解释：**“可插拔”指内容包可被独立添加、移除、启用、禁用、校验和注册；不是允许在运行时下载并执行新代码。当前选择“内置交付”，因此新增文明随新 App 版本发布，但文明系统本身仍必须保持模块化和数据驱动。
+
+## A.2 架构目标与非目标
+
+### 目标
+
+1. 新增一个常规文明时，只需增加一个文明内容包。
+2. 内容包由机器可校验的清单、Schema 版本、文明定义、实体定义、科技、技能规则、本地化和资源组成。
+3. 所有游戏模块通过稳定的 ID 和 `ContentRegistry` 查询内容，不依赖具体文明目录或文明 ID。
+4. 已有通用效果可组合出大多数文明差异；新的特殊玩法优先抽象成可复用的声明式能力。
+5. 内容校验失败时必须在开发/构建阶段阻断；运行时不得静默加载不完整文明。
+6. 客户端、权威服务器、观战和回放使用同一份已锁定的内容版本。
+7. 增加文明不得改变既有文明行为、既有比赛数据或数据库结构。
+
+### 非目标
+
+- 不建设允许玩家上传并执行任意脚本的 Mod 平台。
+- 不允许文明包自带任意 GDScript、C#、GDExtension 或原生插件。
+- 不要求首版提供游戏内文明编辑器。
+- 不允许为追求“配置化”而把整个游戏做成无限制、不可调试的通用解释器。
+- 不承诺所有未来想象中的新玩法都能仅靠配置完成；真正的新机制允许扩展一次通用引擎能力，再由多个文明复用。
+
+## A.3 核心分层
+
+文明内容系统是横切基础设施，不属于某一个文明，也不应被 World、Entity、Economy 等单一模块私有化。
+
+```text
+Built-in Civilization Packs
+  ├── civ.china
+  ├── civ.rome
+  ├── civ.egypt
+  └── civ.mongol
+          |
+          v
+ContentPackLoader -> ContentValidator -> ContentRegistry
+          |                                  |
+          v                                  v
+ Asset Resolver                       Typed Definitions
+                                             |
+                    +------------------------+----------------------+
+                    |                        |                      |
+                World/Entity              Economy/Combat          AI/UI
+                    |                        |                      |
+                    +----------- EventBus / EffectSystem -----------+
+                                             |
+                                  Authoritative Simulation
+```
+
+### 分层职责
+
+| 层 | 职责 | 禁止事项 |
+|---|---|---|
+| Content Pack | 声明文明、单位、建筑、科技、技能和资源引用 | 不写游戏流程代码 |
+| Loader | 定位、读取、解析内容包 | 不执行包内代码 |
+| Validator | Schema、引用、依赖、数值范围和资源完整性检查 | 不自动修复未知字段 |
+| Registry | 按稳定 ID 注册、索引、查询定义 | 不按文明名称写分支 |
+| Rule Engine | 解释受限声明式条件和效果 | 不执行任意表达式/脚本 |
+| Game Modules | 消费通用 Definition、事件和效果 | 不硬编码文明 ID |
+| Presentation | 根据定义选择纹理、动画、音效 | 不决定权威战斗结果 |
+
+## A.4 内容包目录与清单
+
+建议仓库结构：
+
+```text
+game/godot/
+├── core/
+│   ├── content/
+│   │   ├── content_pack_loader.gd
+│   │   ├── content_validator.gd
+│   │   ├── content_registry.gd
+│   │   ├── content_manifest.gd
+│   │   ├── asset_resolver.gd
+│   │   └── schema/
+│   ├── rules/
+│   │   ├── event_bus.gd
+│   │   ├── condition_evaluator.gd
+│   │   ├── effect_executor.gd
+│   │   └── rule_engine.gd
+│   └── definitions/
+│       ├── civilization_definition.gd
+│       ├── unit_definition.gd
+│       ├── building_definition.gd
+│       ├── technology_definition.gd
+│       └── ability_definition.gd
+└── content_packs/
+    ├── core/
+    └── civilizations/
+        ├── china/
+        ├── rome/
+        └── egypt/
+```
+
+每个文明包必须自包含，目录示例：
+
+```text
+civ.mongol/
+├── manifest.json
+├── civilization.json
+├── units/
+├── buildings/
+├── technologies/
+├── abilities/
+├── rules/
+├── localization/
+│   ├── zh-CN.json
+│   └── en-US.json
+└── assets/
+    ├── sprites/
+    ├── animations/
+    ├── audio/
+    └── icons/
+```
+
+内容包不得依赖另一个文明包中的私有资源。公共资源必须放在 `core` 或显式声明的公共内容包中。
+
+### manifest.json 示例
+
+```json
+{
+  "schema_version": 1,
+  "pack_id": "civ.mongol",
+  "pack_type": "civilization",
+  "display_name_key": "civilization.mongol.name",
+  "content_version": "1.0.0",
+  "min_game_version": "1.0.0",
+  "max_game_version": null,
+  "dependencies": [
+    { "pack_id": "core.base", "version_range": "^1.0.0" }
+  ],
+  "entry_definition": "civilization.json",
+  "locales": ["zh-CN", "en-US"],
+  "asset_manifest": "assets.manifest.json"
+}
+```
+
+约束：
+- `pack_id` 全局唯一、稳定、不可因翻译或 UI 展示名称变化而改变。
+- 使用语义化版本；`schema_version` 与 `content_version` 分离。
+- 依赖必须显式声明；首版文明包原则上只依赖 `core.base`。
+- 清单中的路径必须相对包根目录，拒绝 `..` 路径穿越和绝对路径。
+- 所有资源必须出现在资产清单中，并通过构建期存在性检查。
+- 未知的必填字段、重复 ID、循环依赖、缺失引用均为构建失败。
+
+## A.5 数据模型与 ID 规范
+
+所有内容使用稳定、命名空间化 ID：
+
+- 文明：`civ.mongol`
+- 单位：`unit.mongol.horse_archer`
+- 建筑：`building.mongol.khanate_camp`
+- 科技：`tech.mongol.composite_bow`
+- 技能：`ability.mongol.keshik_charge`
+- 效果：`effect.mongol.cavalry_mobility`
+- 标签：`tag.cavalry`、`tag.ranged`
+
+ID 不得使用中文名称、数组序号或资源文件名作为主键。删除内容后不得把旧 ID 分配给另一种含义的内容。重命名展示文本不改变 ID。
+
+### 文明定义示例
+
+```json
+{
+  "id": "civ.mongol",
+  "name_key": "civilization.mongol.name",
+  "description_key": "civilization.mongol.description",
+  "faction_tags": ["faction.nomadic"],
+  "starting_profile": "profile.mongol.standard",
+  "unit_roster": [
+    "unit.mongol villager",
+    "unit.mongol.horse_archer"
+  ],
+  "building_roster": [
+    "building.mongol.khanate_camp"
+  ],
+  "technology_tree": "tech_tree.mongol",
+  "passive_ability_ids": [
+    "ability.mongol.mounted_mobility"
+  ],
+  "presentation": {
+    "banner": "res://content_packs/civilizations/civ.mongol/assets/icons/banner.png",
+    "portrait": "res://content_packs/civilizations/civ.mongol/assets/icons/portrait.png"
+  }
+}
+```
+
+> 注意：上面 `unit_roster` 的第一项仅用于说明引用形式，正式数据必须严格使用 `unit.mongol.villager` 这样的统一 ID；Schema 校验应拒绝包含空格的非法 ID。
+
+### 定义对象最低字段
+
+| Definition | 必须字段 |
+|---|---|
+| CivilizationDefinition | id、name_key、description_key、starting_profile、unit_roster、building_roster、technology_tree、passive_ability_ids |
+| UnitDefinition | id、tags、cost、hp、attributes、weapon/attack_profile、movement_profile、visual_profile |
+| BuildingDefinition | id、tags、cost、footprint、hp、construction_time、production/technology queues、visual_profile |
+| TechnologyDefinition | id、cost、research_time、prerequisites、effects |
+| AbilityDefinition | id、trigger、conditions、effects、cooldown/duration（按类型要求） |
+| EffectDefinition | id、operation、target_selector、parameters、stacking_policy |
+
+具体数值单位必须统一：距离使用世界单位或网格单位中的一种；时间统一使用秒或 Tick；倍率使用明确的乘数格式；资源成本使用整数最小单位。禁止同一字段在不同文明中混用单位。
+
+## A.6 声明式技能规则系统
+
+### 设计原则
+
+技能系统采用“事件触发 + 条件判断 + 目标选择 + 预设效果”的声明式规则，不允许配置中嵌入代码、任意表达式或脚本字符串。
+
+```text
+Game Event
+   -> Trigger Match
+   -> Condition Evaluator
+   -> Target Selector
+   -> Effect Executor
+   -> Authoritative State Change
+```
+
+### 首版允许的触发器
+
+- `PASSIVE_ACTIVATED`
+- `UNIT_CREATED`
+- `UNIT_SELECTED`（仅表现/UI，不得改变权威状态）
+- `UNIT_ORDER_ACCEPTED`
+- `UNIT_ATTACK_STARTED`
+- `UNIT_ATTACK_HIT`
+- `UNIT_DAMAGED`
+- `UNIT_KILLED`
+- `UNIT_DIED`
+- `BUILDING_COMPLETED`
+- `RESOURCE_GATHERED`
+- `TECH_RESEARCHED`
+- `ABILITY_CAST`
+- `ABILITY_EXPIRED`
+- `MATCH_PHASE_CHANGED`
+
+触发器必须由游戏核心统一发出，内容包不能自行伪造权威事件。
+
+### 首版允许的条件操作符
+
+`ALL`、`ANY`、`NOT`、`EQ`、`NE`、`GT`、`GTE`、`LT`、`LTE`、`IN`、`HAS_TAG`、`OWNER_IS_SELF`、`TARGET_IS_ENEMY`、`RESOURCE_AT_LEAST`、`HEALTH_PERCENT_BELOW`、`DISTANCE_WITHIN`。
+
+条件树必须有最大深度、最大节点数和求值预算；拒绝循环引用和未知操作符。禁止 `eval`、任意 GDScript 表达式、动态方法名、文件/网络访问和反射调用。
+
+### 首版允许的效果操作
+
+`ATTRIBUTE_ADD`、`ATTRIBUTE_MULTIPLY`、`RESOURCE_ADD`、`RESOURCE_COST_MODIFY`、`PRODUCTION_TIME_MODIFY`、`DAMAGE_ADD`、`DAMAGE_MULTIPLY`、`DAMAGE_REDUCTION`、`HEAL`、`APPLY_STATUS`、`REMOVE_STATUS`、`SPAWN_ENTITY`、`UNLOCK_TECH`、`REVEAL_AREA`、`SET_COOLDOWN`。
+
+效果操作必须在代码中通过固定注册表显式注册；每个操作定义参数 Schema、目标类型、权限、执行阶段、叠加规则和测试。未知操作必须拒绝加载，不能降级为忽略。
+
+### 规则示例：骑兵移动速度被动加成
+
+```json
+{
+  "id": "ability.mongol.mounted_mobility",
+  "trigger": "PASSIVE_ACTIVATED",
+  "conditions": [
+    {
+      "op": "HAS_TAG",
+      "subject": "owner_unit",
+      "tag": "tag.cavalry"
+    }
+  ],
+  "target_selector": {
+    "scope": "OWNER_UNITS",
+    "required_tags": ["tag.cavalry"]
+  },
+  "effects": [
+    {
+      "operation": "ATTRIBUTE_MULTIPLY",
+      "attribute": "move_speed",
+      "value": 1.15,
+      "duration": null,
+      "stacking": "UNIQUE_SOURCE"
+    }
+  ]
+}
+```
+
+该规则仅作为格式示意。实际被动效果的触发语义应由 `PASSIVE_ACTIVATED` 的引擎定义统一处理，不能在每个文明包中自行解释。
+
+### 安全与确定性约束
+
+- 规则执行必须是确定性的；禁止读取系统时间、随机数全局状态、设备信息或网络外部数据。
+- 随机行为必须使用比赛 Seed 派生的受控随机流，并记录必要状态。
+- 效果只能通过 Simulation Command/Effect API 修改权威状态，不允许直接修改任意 Node 属性。
+- 规则有最大触发链深度、每 Tick 最大触发次数和效果数量上限，防止递归触发与性能攻击。
+- 同一 Tick 的事件顺序、规则优先级和效果排序必须定义并测试。
+- 同一来源效果的刷新、叠加、覆盖和互斥策略必须显式配置，不能依赖容器遍历顺序。
+
+## A.7 效果系统与通用能力扩展流程
+
+当新文明需求出现时，按以下顺序决策：
+
+1. 检查现有 `EffectRegistry` 是否已有可表达的效果。
+2. 检查现有 Trigger、Condition、Target Selector 是否能组合实现。
+3. 若不足，判断是否为多个文明/玩法都可能复用的通用机制。
+4. 若是通用机制，新增一个通用操作/触发器/条件，并提供 Schema、执行器、权限和自动化测试。
+5. 若只是某个文明的一次性特例，优先重新设计玩法，使其落入现有通用机制；不得直接添加文明 ID 分支。
+6. 经架构评审批准后才可增加新的通用引擎能力。
+
+**L1 数据配置：** 新增单位、建筑、科技、普通属性和已有效果组合，不改核心代码。  
+**L2 声明式组合：** 通过已注册事件、条件、目标选择和效果组合新技能，不改核心代码。  
+**L3 通用机制扩展：** 新增一种可复用引擎能力，只实现一次，之后由任何文明配置复用。
+
+L3 允许修改通用核心代码，但必须证明其不绑定某个文明，并附带至少两个不同内容包的使用示例或通用测试用例。
+
+## A.8 内容加载、构建与平台交付
+
+当前决定所有正式文明随 App 安装包内置，不提供服务器下载文明包或运行时安装新文明的功能。
+
+- Godot 项目构建时扫描 `content_packs/civilizations/*/manifest.json`。
+- 构建工具生成确定性 `content_catalog.json`，列出包 ID、版本、Schema、依赖、文件清单和 SHA-256。
+- 资源可随 Godot PCK/应用资源包交付；不得依赖外部脚本执行。
+- 启动时 Loader 读取 Catalog，按依赖拓扑排序加载；校验成功后一次性注册。
+- 任一必需文明包失败时，开发构建必须失败；正式版本按产品策略禁用损坏包并记录严重错误，不允许把半初始化内容放入对局。
+- Android/iOS 使用相同的逻辑内容目录与哈希算法；平台资源导入产物可不同，但逻辑定义必须一致。
+- 新增文明需要 App 更新；内容包版本随 App 版本发布。
+- 比赛创建时固定 `game_build_id`、`ruleset_version`、`content_catalog_hash`、每个文明的 `pack_id/content_version/pack_hash` 和 `map_id/map_version/map_hash`。
+- 观战和回放只能使用比赛记录中对应的兼容内容版本；若本地 App 不包含所需版本，必须明确提示版本不兼容，不得用最新文明数据强行播放。
+- 回放兼容策略：保留受支持的旧内容定义/必要快照，或要求用户安装兼容版本；禁止静默将旧回放映射到新数值。
+
+## A.9 Content Registry API 契约
+
+其他模块只依赖 Registry 接口，不依赖磁盘路径：
+
+```gdscript
+# 示意接口；实际实现需按 Godot 4.x 类型系统落地。
+class_name ContentRegistry
+
+func get_civilization(id: StringName) -> CivilizationDefinition
+func get_unit(id: StringName) -> UnitDefinition
+func get_building(id: StringName) -> BuildingDefinition
+func get_technology(id: StringName) -> TechnologyDefinition
+func get_ability(id: StringName) -> AbilityDefinition
+func has_content(id: StringName) -> bool
+func get_pack_version(pack_id: StringName) -> String
+func get_content_catalog_hash() -> String
+```
+
+约束：
+- 所有查询均使用稳定 ID。
+- 查询不到定义时返回明确错误/Result，不得返回伪造默认对象。
+- Registry 在比赛开始后只读；禁止对正在运行的比赛热替换定义。
+- Registry 初始化完成后生成不可变 Match Content Snapshot。
+- 服务器在创建比赛时对 Snapshot 做哈希并广播/记录。
+
+## A.10 数据库与后端约束
+
+文明包是游戏内容，不是用户生成的业务实体。首版数据库不得为每个文明创建独立表。
+
+建议使用通用表/字段：
+- `content_pack_release`：服务端发布清单元数据（可选；当前内置模式可由构建产物生成）。
+- `match_record`：保存比赛规则、游戏构建、内容目录哈希和地图版本。
+- `match_participant`：保存玩家、队伍、角色、文明 ID 和文明包版本。
+- `replay_asset`：保存回放对象键、哈希、大小、编码版本和状态。
+
+文明详细定义仍由 Godot 内容包提供；Spring Boot 只保存 ID、版本和比赛引用，不重复存储完整文明配置。
+
+禁止：
+- `china_civilization`、`rome_civilization` 等文明专属表。
+- `china_attack_bonus` 等文明专属列。
+- 每增加文明执行 Flyway/Liquibase 数据库迁移。
+- 在 Java 中复制一套文明数值和技能计算逻辑。
+
+## A.11 网络、观战和回放一致性
+
+每个比赛必须有不可变的内容快照标识：
+
+```json
+{
+  "game_build_id": "warfire-1.0.0+build.42",
+  "protocol_version": 1,
+  "ruleset_version": "1.0.0",
+  "content_catalog_hash": "sha256:...",
+  "map": {
+    "id": "map.green_valley",
+    "version": "1.0.0",
+    "hash": "sha256:..."
+  },
+  "civilizations": [
+    {
+      "player_id": "p-1001",
+      "civilization_id": "civ.mongol",
+      "content_version": "1.0.0",
+      "content_hash": "sha256:..."
+    }
+  ]
+}
+```
+
+- 服务器必须验证客户端声明的兼容版本；客户端不能自行决定比赛内容。
+- 观战者必须加载与比赛一致的内容快照。
+- 回放文件记录命令流/关键状态快照、随机种子、Tick、内容快照、协议版本和校验点。
+- 观战延迟不改变内容版本；只改变可见比赛时间点。
+- 比赛中禁止热更新文明包、技能规则、地图定义或效果注册表。
+
+## A.12 Codex 强制开发约束
+
+以下规则必须写入仓库根目录 `AGENTS.md`，并在每个 Codex 任务开始时遵守：
+
+1. 开发前先阅读本技术蓝图的文明插件化附录和 `AGENTS.md`。
+2. 新增文明必须优先通过内容包完成；禁止先写文明专属逻辑再补配置。
+3. 游戏核心模块不得出现具体文明 ID 的 `if/match/switch` 分支。
+4. 不得通过文明名称、目录名或资源路径判断游戏规则。
+5. 新增配置字段必须更新 Schema、示例包、校验器、文档和测试。
+6. 新增效果/触发器/条件必须使用白名单注册，提供参数校验、确定性说明、性能预算和测试。
+7. 禁止配置执行任意脚本、表达式、反射方法名、动态库或外部代码。
+8. 禁止为单个文明修改数据库结构或增加专属后端逻辑。
+9. 所有文明必须经过内容校验、启动加载测试、单机模拟测试、网络比赛测试、观战测试和回放测试。
+10. 修改通用核心机制时，必须提供回归测试，证明所有既有文明不退化。
+11. 每个新增文明提交必须包含内容清单、资源授权/来源记录、平衡性参数说明和兼容性测试结果。
+12. 若需求无法由现有规则表达，先提交“通用能力扩展提案”，说明为什么不能配置实现、未来可复用场景、接口设计和安全边界，获得批准后再修改核心。
+
+## A.13 自动化验收门禁
+
+### 门禁 1：零核心代码新增文明测试
+
+建立一个仅用于测试的 `civ.test_dummy` 内容包。新增该包时，只允许新增内容文件和资源，不允许修改：
+- World、Entity、Economy、Command、Combat、AI、Network、Presentation 的业务代码；
+- Content Loader、Validator、Registry、Effect Engine 的实现代码；
+- 数据库 Schema 和后端文明专属代码。
+
+测试必须证明：
+1. Catalog 自动发现测试文明。
+2. Schema 和引用校验通过。
+3. Registry 可查询文明、单位、建筑、科技和技能。
+4. 大厅/选文明 UI 可通过 ID 展示该文明。
+5. 单机模拟可以生成并使用其实体。
+6. 权威服务器能以该文明开局并完成比赛。
+7. 观战者可加载该比赛内容快照。
+8. 回放可使用对应内容版本播放。
+9. 移除测试内容包后，既有文明仍正常工作。
+
+任一项需要修改核心业务代码，验收失败。
+
+### 门禁 2：配置负向测试
+
+必须覆盖：
+- 重复 ID；
+- 未知 Schema 版本；
+- 缺失资源；
+- 无效资源路径/路径穿越；
+- 缺失依赖、循环依赖；
+- 不存在的单位/科技/效果引用；
+- 未知 Trigger/Condition/Effect；
+- 超出数值范围；
+- 规则递归/触发次数超限；
+- 非确定性字段或非法脚本字段；
+- 内容哈希不一致。
+
+### 门禁 3：兼容性与回归测试
+
+- 新增文明不得改变既有文明的标准测试比赛结果。
+- 同一版本相同 Seed 和命令序列应得到相同的权威模拟结果（在定义的确定性边界内）。
+- 内容包顺序不得影响 Registry 结果和内容哈希。
+- Android/iOS 逻辑内容目录生成的 Catalog Hash 必须一致。
+- 回放必须校验内容哈希；不匹配时明确拒绝或进入兼容处理流程。
+- 4V4、观战、断线重连和回放均要有集成测试。
+
+## A.14 新增文明的标准工作流
+
+1. 复制官方文明模板，分配全新 `pack_id`。
+2. 填写 `manifest.json` 与 `civilization.json`。
+3. 配置单位、建筑、科技、起始经济和兵种编制。
+4. 优先组合现有 Trigger、Condition、Target Selector、Effect。
+5. 添加本地化和美术/音频资源。
+6. 运行 `content_lint`、Schema 校验、引用检查、资产检查和哈希生成。
+7. 运行单机模拟、AI 对战、4V4、观战和回放测试。
+8. 进行数值平衡与性能评估。
+9. 通过审核后合入内容包目录，随 App 新版本发布。
+10. 发布说明记录文明包版本、内容哈希、平衡性变化和兼容影响。
+
+## A.15 Codex 提交检查清单
+
+每次涉及文明系统的 PR/任务必须回答：
+
+- [ ] 是否存在具体文明 ID 的核心代码分支？
+- [ ] 是否把文明专属规则错误写入 World/Combat/Economy 等核心模块？
+- [ ] 是否更新 Schema 和内容示例？
+- [ ] 是否更新 Content Registry/Effect Registry 的契约文档？
+- [ ] 是否通过确定性、权限和性能预算检查？
+- [ ] 是否验证 Android/iOS 内容目录一致？
+- [ ] 是否验证 4V4、观战和回放兼容？
+- [ ] 是否保证数据库无文明专属迁移？
+- [ ] 是否保留旧内容版本所需的回放兼容信息？
+- [ ] 是否附上资源来源和授权记录？
+
+**违反任一强制项，不得合并。**
+
+## A.16 版本与决策记录
+
+- 本附录版本：`1.0`
+- 对应总技术蓝图：`v1.2`
+- 文明内容交付：内置，新增文明随 App 更新。
+- 技能扩展：预设效果 + 可扩展声明式技能规则。
+- 运行时下载可执行代码：禁止。
+- 运行时下载文明内容包：当前版本不启用；未来若要开放，必须重新评估 iOS 平台规则、签名校验和版本兼容策略。
+- 本附录为项目强制规范，除非项目负责人明确批准架构变更，不得降低约束。

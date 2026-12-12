@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warfire.invalid/schemas/v1/unit.schema.json",
+  "title": "Warfire UnitDefinition",
+  "type": "object",
+  "$ref": "#/$defs/unitDefinition",
+  "$defs": {
+    "unitDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "content_version": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "name_key": {
+          "$ref": "common.schema.json#/$defs/localizationKey"
+        },
+        "description_key": {
+          "$ref": "common.schema.json#/$defs/localizationKey"
+        },
+        "tags": {
+          "$ref": "common.schema.json#/$defs/tagArray"
+        },
+        "cost": {
+          "$ref": "common.schema.json#/$defs/resourceMap"
+        },
+        "hp": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attributes": {
+          "type": "object",
+          "properties": {
+            "attack": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "armor": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sight_cells": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "attack",
+            "armor",
+            "sight_cells"
+          ],
+          "additionalProperties": {
+            "type": [
+              "integer",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "attack_profile_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "movement_profile_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "collision_profile_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "visual_profile_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "metadata": {
+          "$ref": "common.schema.json#/$defs/metadata"
+        }
+      },
+      "required": [
+        "id",
+        "schema_version",
+        "content_version",
+        "name_key",
+        "description_key",
+        "tags",
+        "cost",
+        "hp",
+        "attributes",
+        "attack_profile_id",
+        "movement_profile_id",
+        "collision_profile_id",
+        "visual_profile_id"
+      ]
+    }
+  }
+}

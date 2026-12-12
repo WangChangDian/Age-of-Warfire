@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warfire.invalid/schemas/v1/effect.schema.json",
+  "title": "Warfire EffectDefinition",
+  "type": "object",
+  "$ref": "#/$defs/effectDefinition",
+  "$defs": {
+    "effectDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "enum": [
+            "ATTRIBUTE_ADD",
+            "ATTRIBUTE_MULTIPLY",
+            "RESOURCE_ADD",
+            "RESOURCE_COST_MODIFY",
+            "PRODUCTION_TIME_MODIFY",
+            "DAMAGE_ADD",
+            "DAMAGE_MULTIPLY",
+            "DAMAGE_REDUCTION",
+            "HEAL",
+            "APPLY_STATUS",
+            "REMOVE_STATUS",
+            "SPAWN_ENTITY",
+            "UNLOCK_TECH",
+            "REVEAL_AREA",
+            "SET_COOLDOWN"
+          ]
+        },
+        "attribute": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "resource_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "amount": {
+          "type": "integer"
+        },
+        "value": {
+          "type": "number"
+        },
+        "duration_ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stacking_policy": {
+          "enum": [
+            "UNIQUE_SOURCE",
+            "ADD",
+            "REFRESH",
+            "REPLACE",
+            "MAX",
+            "MIN",
+            "IGNORE"
+          ]
+        },
+        "status_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "entity_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "technology_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "radius_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cooldown_ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "damage_type_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "ATTRIBUTE_ADD",
+                  "ATTRIBUTE_MULTIPLY",
+                  "DAMAGE_ADD",
+                  "DAMAGE_MULTIPLY",
+                  "DAMAGE_REDUCTION"
+                ]
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "required": [
+              "attribute",
+              "value"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "RESOURCE_ADD"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "required": [
+              "resource_id",
+              "amount"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "APPLY_STATUS"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "required": [
+              "status_id",
+              "duration_ticks"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "REMOVE_STATUS"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "required": [
+              "status_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "SPAWN_ENTITY"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "required": [
+              "entity_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "UNLOCK_TECH"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "required": [
+              "technology_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "REVEAL_AREA"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "required": [
+              "radius_cells"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "SET_COOLDOWN"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "required": [
+              "cooldown_ticks"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

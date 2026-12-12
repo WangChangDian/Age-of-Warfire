@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warfire.invalid/schemas/v1/age.schema.json",
+  "title": "Warfire AgeDefinition",
+  "type": "object",
+  "$ref": "#/$defs/root",
+  "$defs": {
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "content_version": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "tier": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "name_key": {
+          "$ref": "common.schema.json#/$defs/localizationKey"
+        },
+        "description_key": {
+          "$ref": "common.schema.json#/$defs/localizationKey"
+        },
+        "prerequisite_age_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "upgrade_cost": {
+          "$ref": "common.schema.json#/$defs/resourceMap"
+        },
+        "upgrade_time_ticks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unlock_unit_ids": {
+          "$ref": "common.schema.json#/$defs/idArray"
+        },
+        "unlock_building_ids": {
+          "$ref": "common.schema.json#/$defs/idArray"
+        },
+        "unlock_technology_ids": {
+          "$ref": "common.schema.json#/$defs/idArray"
+        },
+        "metadata": {
+          "$ref": "common.schema.json#/$defs/metadata"
+        }
+      },
+      "required": [
+        "id",
+        "schema_version",
+        "content_version",
+        "tier",
+        "name_key",
+        "description_key",
+        "upgrade_cost",
+        "upgrade_time_ticks",
+        "unlock_unit_ids",
+        "unlock_building_ids",
+        "unlock_technology_ids"
+      ]
+    }
+  }
+}

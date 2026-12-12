@@ -1,0 +1,64 @@
+{
+  "policy_version": 1,
+  "allowed_extensions": [
+    ".json",
+    ".png",
+    ".webp",
+    ".ogg",
+    ".wav",
+    ".bin"
+  ],
+  "extension_constraints": {
+    ".bin": {
+      "requires_registered_format_id": true,
+      "requires_schema_version": true,
+      "requires_length_validation": true,
+      "requires_checksum": true
+    }
+  },
+  "forbidden_extensions": [
+    ".gd",
+    ".cs",
+    ".dll",
+    ".so",
+    ".dylib",
+    ".framework",
+    ".a",
+    ".gdextension",
+    ".tscn",
+    ".tres",
+    ".res",
+    ".pck",
+    ".exe",
+    ".bat",
+    ".cmd",
+    ".ps1",
+    ".sh",
+    ".py",
+    ".js",
+    ".wasm",
+    ".gdshader"
+  ],
+  "path_policy": {
+    "require_relative_paths": true,
+    "separator": "/",
+    "reject_parent_segments": true,
+    "reject_absolute_paths": true,
+    "reject_symlinks": true,
+    "reject_duplicate_normalized_paths": true,
+    "case_sensitive_collision_check": true
+  },
+  "limits": {
+    "max_pack_bytes": null,
+    "max_file_bytes": null,
+    "max_image_dimension": null,
+    "max_audio_duration_seconds": null,
+    "note": "Set measured project-specific limits in the tracked production policy; null means not yet baselined and must not be treated as unlimited in Release."
+  },
+  "notes": [
+    "This file is a template. The production policy must be implemented in ContentValidator and locked by tests.",
+    "Unknown extensions are rejected by default.",
+    "The .bin extension is only accepted for an explicitly registered data format with version and checksum.",
+    "Content packs must not contain executable code, scripts, arbitrary scenes, resources with script references, or user-supplied PCK files."
+  ]
+}

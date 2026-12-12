@@ -1,0 +1,27 @@
+{
+  "id": "civ.example",
+  "schema_version": 1,
+  "content_version": "1.0.0",
+  "name_key": "civilization.example.name",
+  "description_key": "civilization.example.description",
+  "faction_tags": [
+    "faction.example"
+  ],
+  "starting_profile_id": "starting.example.standard",
+  "unit_roster": [
+    "unit.example.worker",
+    "unit.example.swordsman"
+  ],
+  "building_roster": [
+    "building.example.main_base",
+    "building.example.barracks"
+  ],
+  "technology_tree_id": "technology_tree.example",
+  "passive_ability_ids": [
+    "ability.example.passive"
+  ],
+  "presentation_profile_id": "presentation.civilization.example",
+  "metadata": {
+    "design_note": ""
+  }
+}

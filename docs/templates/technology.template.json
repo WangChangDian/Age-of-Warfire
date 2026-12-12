@@ -1,0 +1,26 @@
+{
+  "id": "tech.example.improved_tools",
+  "schema_version": 1,
+  "content_version": "1.0.0",
+  "name_key": "technology.example.improved_tools.name",
+  "description_key": "technology.example.improved_tools.description",
+  "cost": {
+    "resource.food": 100,
+    "resource.gold": 50
+  },
+  "research_time_ticks": 600,
+  "prerequisite_ids": [],
+  "effects": [
+    {
+      "operation": "ATTRIBUTE_MULTIPLY",
+      "attribute": "gather_rate",
+      "value": 1.1,
+      "stacking_policy": "UNIQUE_SOURCE"
+    }
+  ],
+  "age_id": "age.2",
+  "icon_asset_id": "asset.icon.technology.improved_tools",
+  "metadata": {
+    "design_note": ""
+  }
+}

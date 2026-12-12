@@ -1,0 +1,31 @@
+{
+  "id": "building.example.barracks",
+  "schema_version": 1,
+  "content_version": "1.0.0",
+  "name_key": "building.example.barracks.name",
+  "description_key": "building.example.barracks.description",
+  "tags": [
+    "tag.military",
+    "tag.production"
+  ],
+  "cost": {
+    "resource.food": 0,
+    "resource.wood": 175,
+    "resource.gold": 0
+  },
+  "footprint_cells": [
+    3,
+    3
+  ],
+  "hp": 1500,
+  "construction_time_ticks": 1200,
+  "production_profile_id": "production.barracks.basic",
+  "technology_profile_id": null,
+  "collision_profile_id": "collision.building.standard",
+  "visual_profile_id": "visual.building.example.barracks",
+  "sight_cells": 4,
+  "rally_point_allowed": true,
+  "metadata": {
+    "design_note": ""
+  }
+}

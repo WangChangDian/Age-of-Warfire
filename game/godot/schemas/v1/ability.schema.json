@@ -1,0 +1,343 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warfire.invalid/schemas/v1/ability.schema.json",
+  "title": "Warfire AbilityDefinition",
+  "type": "object",
+  "$ref": "#/$defs/abilityDefinition",
+  "$defs": {
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "ALL",
+                "ANY"
+              ]
+            },
+            "conditions": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          },
+          "required": [
+            "op",
+            "conditions"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "NOT"
+            },
+            "condition": {
+              "$ref": "#/$defs/condition"
+            }
+          },
+          "required": [
+            "op",
+            "condition"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "EQ",
+                "NE",
+                "GT",
+                "GTE",
+                "LT",
+                "LTE",
+                "IN",
+                "HAS_TAG",
+                "OWNER_IS_SELF",
+                "TARGET_IS_ENEMY",
+                "RESOURCE_AT_LEAST",
+                "HEALTH_PERCENT_BELOW",
+                "DISTANCE_WITHIN"
+              ]
+            },
+            "subject": {
+              "type": "string"
+            },
+            "tag": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "value": {},
+            "values": {
+              "type": "array",
+              "items": {}
+            },
+            "resource_id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "amount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "percent": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "distance_cells": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "op": {
+                    "const": "HAS_TAG"
+                  }
+                },
+                "required": [
+                  "op"
+                ]
+              },
+              "then": {
+                "required": [
+                  "subject",
+                  "tag"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "op": {
+                    "enum": [
+                      "EQ",
+                      "NE",
+                      "GT",
+                      "GTE",
+                      "LT",
+                      "LTE"
+                    ]
+                  }
+                },
+                "required": [
+                  "op"
+                ]
+              },
+              "then": {
+                "required": [
+                  "subject",
+                  "value"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "op": {
+                    "const": "IN"
+                  }
+                },
+                "required": [
+                  "op"
+                ]
+              },
+              "then": {
+                "required": [
+                  "subject",
+                  "values"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "op": {
+                    "const": "RESOURCE_AT_LEAST"
+                  }
+                },
+                "required": [
+                  "op"
+                ]
+              },
+              "then": {
+                "required": [
+                  "resource_id",
+                  "amount"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "op": {
+                    "const": "HEALTH_PERCENT_BELOW"
+                  }
+                },
+                "required": [
+                  "op"
+                ]
+              },
+              "then": {
+                "required": [
+                  "subject",
+                  "percent"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "op": {
+                    "const": "DISTANCE_WITHIN"
+                  }
+                },
+                "required": [
+                  "op"
+                ]
+              },
+              "then": {
+                "required": [
+                  "subject",
+                  "distance_cells"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "targetSelector": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "enum": [
+            "SELF",
+            "OWNER_UNITS",
+            "OWNER_BUILDINGS",
+            "TARGET_UNIT",
+            "TARGET_UNITS",
+            "TARGET_BUILDINGS",
+            "AREA_AROUND_TARGET"
+          ]
+        },
+        "required_tags": {
+          "$ref": "common.schema.json#/$defs/tagArray"
+        },
+        "excluded_tags": {
+          "$ref": "common.schema.json#/$defs/tagArray"
+        },
+        "radius_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "relation": {
+          "enum": [
+            "SELF",
+            "ALLY",
+            "ENEMY",
+            "ANY"
+          ]
+        },
+        "max_targets": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "scope"
+      ]
+    },
+    "abilityDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "content_version": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "name_key": {
+          "$ref": "common.schema.json#/$defs/localizationKey"
+        },
+        "description_key": {
+          "$ref": "common.schema.json#/$defs/localizationKey"
+        },
+        "trigger": {
+          "enum": [
+            "PASSIVE_ACTIVATED",
+            "UNIT_CREATED",
+            "UNIT_SELECTED",
+            "UNIT_ORDER_ACCEPTED",
+            "UNIT_ATTACK_STARTED",
+            "UNIT_ATTACK_HIT",
+            "UNIT_DAMAGED",
+            "UNIT_KILLED",
+            "UNIT_DIED",
+            "BUILDING_COMPLETED",
+            "RESOURCE_GATHERED",
+            "TECH_RESEARCHED",
+            "ABILITY_CAST",
+            "ABILITY_EXPIRED",
+            "MATCH_PHASE_CHANGED"
+          ]
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "target_selector": {
+          "$ref": "#/$defs/targetSelector"
+        },
+        "effects": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "effect.schema.json#/$defs/effectDefinition"
+          }
+        },
+        "cooldown_ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duration_ticks": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "metadata": {
+          "$ref": "common.schema.json#/$defs/metadata"
+        }
+      },
+      "required": [
+        "id",
+        "schema_version",
+        "content_version",
+        "trigger",
+        "conditions",
+        "target_selector",
+        "effects"
+      ]
+    }
+  }
+}

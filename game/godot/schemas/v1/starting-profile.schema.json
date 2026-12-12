@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warfire.invalid/schemas/v1/starting-profile.schema.json",
+  "title": "Warfire StartingProfile",
+  "type": "object",
+  "$ref": "#/$defs/root",
+  "$defs": {
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "content_version": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "initial_age_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "main_base_building_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "initial_worker_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "initial_resources": {
+          "$ref": "common.schema.json#/$defs/resourceMap"
+        },
+        "initial_unit_ids": {
+          "$ref": "common.schema.json#/$defs/idArray"
+        },
+        "initial_building_ids": {
+          "$ref": "common.schema.json#/$defs/idArray"
+        },
+        "initial_population_cap": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "initial_sight_profile_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "metadata": {
+          "$ref": "common.schema.json#/$defs/metadata"
+        }
+      },
+      "required": [
+        "id",
+        "schema_version",
+        "content_version",
+        "initial_age_id",
+        "main_base_building_id",
+        "initial_worker_count",
+        "initial_resources",
+        "initial_unit_ids",
+        "initial_building_ids",
+        "initial_population_cap"
+      ]
+    }
+  }
+}

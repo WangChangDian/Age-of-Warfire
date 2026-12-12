@@ -1,0 +1,77 @@
+# ASSET_SPECIFICATION：游戏资产规格
+
+**级别：MUST**  
+**适用范围：地形 Tile、单位、建筑、植被、道具、图标、动画帧、音频和 VFX 贴图。**
+
+## 1. 命名与 ID
+
+- 文件名使用小写 `snake_case`，不得使用空格、中文或无意义序号。
+- 内容 ID 使用稳定命名空间：`asset.forest.pine_tree_01`、`unit.china.archer`、`building.rome.barracks`。
+- ID 不得由文件路径、翻译文案或数组序号推导；删除的 ID 不得重新赋给其他含义。
+- 多语言文本使用 `name_key`/`description_key`，不把展示文案写成逻辑 ID。
+
+## 2. 目录建议
+
+```text
+assets/
+├── terrain/{biome_id}/
+├── vegetation/{biome_id}/
+├── rocks/{biome_id}/
+├── buildings/{civilization_id}/
+├── units/{civilization_id}/
+├── resources/{resource_id}/
+├── icons/{category}/
+├── spritesheets/{category}/
+├── audio/{category}/
+└── source/{approved_source_id}/
+```
+
+正式源资产与引擎导入产物分开管理。生成的 `.godot/` 缓存不得提交为源内容。目录可以按项目增长调整，但稳定 ID 和 manifest 引用不得因此改变。
+
+## 3. 图像与尺寸
+
+- 使用透明背景的单位、建筑、树木、图标应保持正确 Alpha 边缘，不得有明显白边/黑边。
+- 地形 tile 遵循项目锁定的 2:1 菱形格；其源像素密度以通过验收的 art profile 为准。
+- 大型建筑和树木允许多格覆盖；Definition 必须记录落地点、视觉包围盒和逻辑占地。
+- 单位 Sprite 必须记录逻辑脚底锚点；建筑记录占地锚点/入口锚点；特效记录发射/附着锚点。
+- 图集需记录帧矩形、帧顺序、方向、动画名称和帧时长；禁止依赖文件名排序猜测动画。
+- 目标平台纹理尺寸应控制在项目设备预算内；超过批准尺寸需说明 mip/分辨率/分片策略。
+
+## 4. 锚点与逻辑碰撞
+
+每个可交互对象区分：
+- `render_anchor`：屏幕绘制锚点。
+- `ground_anchor`：物体落地位置。
+- `footprint`：建筑或物件占用的逻辑网格。
+- `collision_profile_id`：单位/实体碰撞配置。
+- `occlusion_profile_id`：遮挡和前后景表现配置。
+
+美术透明像素的宽高、阴影和树冠不得自动成为逻辑碰撞。碰撞与占地必须显式定义并可通过 Debug Overlay 检查。
+
+## 5. 可接受源文件类型
+
+内容包源资产白名单由 `CONTENT_PACK_SPEC.md` 控制。默认考虑 PNG/WebP 等已审核图片格式、WAV/OGG 等音频、JSON/受控二进制网格数据。任何引擎脚本、动态库、任意场景文件或可执行资源不得随普通内容包进入发行链路。
+
+## 6. 导入与压缩
+
+- 导入设置通过项目集中配置和版本控制，不允许开发机私自设置导致 Android/iOS 导入差异。
+- 纹理过滤、压缩模式、Mipmaps、Repeat、Lossless 等属性按资产类型定义 Preset。
+- Pixel-perfect 不是项目默认目标；轻写实手绘资产优先保持缩放平滑，但需避免过度模糊。
+- 移动平台最终纹理格式必须通过真机检查颜色、Alpha、内存和加载耗时。
+- 重复使用的公共资产放在公共内容包/核心资产库；文明包不得私自复制公共资产造成重复内存占用。
+
+## 7. 资产来源与授权
+
+每个正式资产必须记录 `source_type`（自制/委托/已授权购买/兼容许可开源等）、作者/供应方、来源 URI 或内部工单、许可证/授权范围、修改记录和可商用状态。来源未知、许可不清或只允许个人使用的资产不得进入发行包。
+
+## 8. 检查清单
+
+- [ ] 稳定 ID 和命名正确。
+- [ ] 锚点/碰撞/占地元数据齐全。
+- [ ] 尺寸、透明边缘和图集定义正确。
+- [ ] Android/iOS 导入结果一致。
+- [ ] 视觉符合 ART_DIRECTION。
+- [ ] 动画引用完整。
+- [ ] 文件类型属于白名单。
+- [ ] 版权来源与授权字段完整。
+- [ ] 哈希生成成功。

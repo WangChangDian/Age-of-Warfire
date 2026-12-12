@@ -1,0 +1,28 @@
+{
+  "id": "unit.example.archer",
+  "schema_version": 1,
+  "content_version": "1.0.0",
+  "name_key": "unit.example.archer.name",
+  "description_key": "unit.example.archer.description",
+  "tags": [
+    "tag.ranged",
+    "tag.infantry"
+  ],
+  "cost": {
+    "resource.food": 50,
+    "resource.wood": 25
+  },
+  "hp": 80,
+  "attributes": {
+    "attack": 12,
+    "armor": 0,
+    "sight_cells": 6
+  },
+  "attack_profile_id": "attack.bow.basic",
+  "movement_profile_id": "movement.infantry.standard",
+  "collision_profile_id": "collision.unit.standard",
+  "visual_profile_id": "visual.unit.example.archer",
+  "metadata": {
+    "balance_note": ""
+  }
+}

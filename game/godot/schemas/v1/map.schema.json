@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warfire.invalid/schemas/v1/map.schema.json",
+  "title": "Warfire MapDefinition",
+  "type": "object",
+  "$ref": "#/$defs/mapDefinition",
+  "$defs": {
+    "mapDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "content_version": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "name_key": {
+          "$ref": "common.schema.json#/$defs/localizationKey"
+        },
+        "description_key": {
+          "$ref": "common.schema.json#/$defs/localizationKey"
+        },
+        "projection": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "ISOMETRIC_2_1"
+            },
+            "cell_world_size": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "origin": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "World-space pixel/unit offset [origin_x, origin_y], not a logical grid cell."
+            }
+          },
+          "required": [
+            "type",
+            "cell_world_size",
+            "origin"
+          ]
+        },
+        "size_cells": {
+          "$ref": "common.schema.json#/$defs/positiveCellSize"
+        },
+        "biome_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "decoration_seed": {
+          "type": "integer"
+        },
+        "terrain_layers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "layer_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "data_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "layer_id",
+              "data_ref"
+            ]
+          }
+        },
+        "navigation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "profile_id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "blocker_ref": {
+              "type": "string"
+            },
+            "cost_ref": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "profile_id",
+            "blocker_ref",
+            "cost_ref"
+          ]
+        },
+        "building_zones": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "zone_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "zone_type": {
+                "enum": [
+                  "ALLOW",
+                  "DENY"
+                ]
+              },
+              "cells_ref": {
+                "type": "string"
+              },
+              "required_tags": {
+                "$ref": "common.schema.json#/$defs/tagArray"
+              }
+            },
+            "required": [
+              "zone_id",
+              "zone_type",
+              "cells_ref"
+            ]
+          }
+        },
+        "player_spawns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "spawn_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "team_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "team_slot": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "cell": {
+                "$ref": "common.schema.json#/$defs/cell"
+              },
+              "facing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7
+              },
+              "safe_radius_cells": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "spawn_id",
+              "team_id",
+              "team_slot",
+              "cell"
+            ]
+          }
+        },
+        "resource_nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "resource_node_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "resource_type_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "cell": {
+                "$ref": "common.schema.json#/$defs/cell"
+              },
+              "initial_amount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "gather_profile_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "interaction_cells": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/cell"
+                }
+              },
+              "regen_profile_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "resource_node_id",
+              "resource_type_id",
+              "cell",
+              "initial_amount",
+              "gather_profile_id"
+            ]
+          }
+        },
+        "decorations": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "instance_id": {
+                    "$ref": "common.schema.json#/$defs/id"
+                  },
+                  "asset_id": {
+                    "$ref": "common.schema.json#/$defs/id"
+                  },
+                  "anchor_cell": {
+                    "$ref": "common.schema.json#/$defs/cell"
+                  },
+                  "offset_world": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "render_layer": {
+                    "type": "string"
+                  },
+                  "sort_anchor": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "instance_id",
+                  "asset_id",
+                  "anchor_cell"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "region_id": {
+                    "$ref": "common.schema.json#/$defs/id"
+                  },
+                  "generator_id": {
+                    "$ref": "common.schema.json#/$defs/id"
+                  },
+                  "seed": {
+                    "type": "integer"
+                  },
+                  "zone_ref": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "region_id",
+                  "generator_id",
+                  "seed",
+                  "zone_ref"
+                ]
+              }
+            ]
+          }
+        },
+        "environment_profile_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "balance_profile_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "metadata": {
+          "$ref": "common.schema.json#/$defs/metadata"
+        },
+        "logical_map_hash": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "presentation_hash": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "map_root_hash": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        }
+      },
+      "required": [
+        "id",
+        "schema_version",
+        "content_version",
+        "name_key",
+        "description_key",
+        "projection",
+        "size_cells",
+        "biome_id",
+        "decoration_seed",
+        "terrain_layers",
+        "navigation",
+        "building_zones",
+        "player_spawns",
+        "resource_nodes",
+        "decorations",
+        "environment_profile_id",
+        "balance_profile_id",
+        "metadata"
+      ]
+    }
+  }
+}

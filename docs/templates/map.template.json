@@ -1,0 +1,32 @@
+{
+  "id": "map.example_valley",
+  "schema_version": 1,
+  "content_version": "1.0.0",
+  "name_key": "map.example_valley.name",
+  "description_key": "map.example_valley.description",
+  "projection": {
+    "type": "ISOMETRIC_2_1",
+    "cell_world_size": [128, 64],
+    "origin": [0, 0]
+  },
+  "size_cells": [96, 96],
+  "biome_id": "biome.temperate_grassland",
+  "decoration_seed": 20261212,
+  "terrain_layers": [],
+  "navigation": {
+    "profile_id": "navigation.rts_default",
+    "blocker_ref": "logic/blockers.bin",
+    "cost_ref": "logic/move_cost.bin"
+  },
+  "building_zones": [],
+  "player_spawns": [],
+  "resource_nodes": [],
+  "decorations": [],
+  "environment_profile_id": "environment.clear_day",
+  "balance_profile_id": "balance.4v4.standard",
+  "metadata": {
+    "author": "",
+    "license_ref": "",
+    "tags": []
+  }
+}

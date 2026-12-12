@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warfire.invalid/schemas/v1/resource.schema.json",
+  "title": "Warfire ResourceDefinition",
+  "type": "object",
+  "$ref": "#/$defs/root",
+  "$defs": {
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "content_version": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "name_key": {
+          "$ref": "common.schema.json#/$defs/localizationKey"
+        },
+        "description_key": {
+          "$ref": "common.schema.json#/$defs/localizationKey"
+        },
+        "tags": {
+          "$ref": "common.schema.json#/$defs/tagArray"
+        },
+        "max_carry_amount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "storage_limit": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "gatherable": {
+          "type": "boolean"
+        },
+        "regeneration_profile_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "visual_profile_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "metadata": {
+          "$ref": "common.schema.json#/$defs/metadata"
+        }
+      },
+      "required": [
+        "id",
+        "schema_version",
+        "content_version",
+        "name_key",
+        "description_key",
+        "tags",
+        "gatherable"
+      ]
+    }
+  }
+}

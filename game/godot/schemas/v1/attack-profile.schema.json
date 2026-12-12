@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warfire.invalid/schemas/v1/attack-profile.schema.json",
+  "title": "Warfire AttackProfile",
+  "type": "object",
+  "$ref": "#/$defs/root",
+  "$defs": {
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "content_version": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "range_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cooldown_ticks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "base_damage": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "damage_type_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "target_tags": {
+          "$ref": "common.schema.json#/$defs/tagArray"
+        },
+        "acquisition_range_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "projectile_visual_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metadata": {
+          "$ref": "common.schema.json#/$defs/metadata"
+        }
+      },
+      "required": [
+        "id",
+        "schema_version",
+        "content_version",
+        "range_cells",
+        "cooldown_ticks",
+        "base_damage",
+        "damage_type_id",
+        "target_tags"
+      ]
+    }
+  }
+}

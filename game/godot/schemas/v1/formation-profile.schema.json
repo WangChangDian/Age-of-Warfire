@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warfire.invalid/schemas/v1/formation-profile.schema.json",
+  "title": "Warfire FormationProfile",
+  "type": "object",
+  "$ref": "#/$defs/root",
+  "$defs": {
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "content_version": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "layout": {
+          "enum": [
+            "LINE",
+            "COLUMN",
+            "BOX",
+            "WEDGE",
+            "SCATTER",
+            "SINGLE_FILE"
+          ]
+        },
+        "spacing_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "slot_assignment": {
+          "const": "STABLE_ENTITY_ID"
+        },
+        "fallback_radius_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metadata": {
+          "$ref": "common.schema.json#/$defs/metadata"
+        }
+      },
+      "required": [
+        "id",
+        "schema_version",
+        "content_version",
+        "layout",
+        "spacing_cells",
+        "slot_assignment",
+        "fallback_radius_cells"
+      ]
+    }
+  }
+}

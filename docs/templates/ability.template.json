@@ -1,0 +1,32 @@
+{
+  "id": "ability.example.passive",
+  "schema_version": 1,
+  "content_version": "1.0.0",
+  "trigger": "UNIT_ATTACK_HIT",
+  "conditions": [
+    {
+      "op": "HAS_TAG",
+      "subject": "owner_unit",
+      "tag": "tag.ranged"
+    }
+  ],
+  "target_selector": {
+    "scope": "OWNER_UNITS",
+    "required_tags": [
+      "tag.ranged"
+    ]
+  },
+  "effects": [
+    {
+      "operation": "ATTRIBUTE_MULTIPLY",
+      "attribute": "attack",
+      "value": 1.05,
+      "duration_ticks": 100,
+      "stacking_policy": "UNIQUE_SOURCE"
+    }
+  ],
+  "cooldown_ticks": 0,
+  "metadata": {
+    "design_note": ""
+  }
+}
