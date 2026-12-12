@@ -96,7 +96,7 @@
 | P4 回放目录 | Match End 只回传 winner/tick | Server 回传 replay format/hash/size/duration；Backend 写入 `replay_asset` 并设置 `game_match.replay_status=READY`，本地开发标识 `SERVER_LOCAL` |
 | P4 回放目录 API | 客户端无法查询已登记回放 | 新增参与者鉴权的 Replay Metadata API；不泄露 SERVER_LOCAL 路径，OSS 下载授权留作下一门禁 |
 | P4 观战延迟流 | 协议已预留 `SPECTATOR`，但 Server 拒绝观战、无延迟队列 | 增加只读观战认证、双方完整延迟快照、`SPECTATOR_READ_ONLY` 门禁、Room 观战票据 API；20 项观战 Smoke 通过，默认延迟 60 秒 |
-| P1 移动端安全区 | Battle/Replay HUD 使用固定边距，刘海和底部手势区可能覆盖资源栏/操作按钮 | 新增统一 `WarfireSafeArea` 换算，Battle 与 Replay 在移动端按 display safe area 调整顶栏、底栏、选择面板和小地图；7 项安全区测试通过 |
+| P1 移动端安全区 | Battle/Replay HUD 使用固定边距，刘海和底部手势区可能覆盖资源栏/操作按钮 | 新增统一 `WarfireSafeArea` 换算，Battle 与 Replay 在移动端按 display safe area 调整顶栏、底栏、选择面板和小地图；9 项安全区测试通过 |
 | iOS 安全区包 | 需要确认新 HUD 能进入真机 | local-only Debug IPA 构建、签名、安装成功；iPhone 11 当前锁屏，启动被系统拒绝，运行时安全区截图待解锁后验收 |
 | P1 结局信息 | 战败时仍显示“所有敌方主基地已被摧毁”，首局结束时回放按钮可能仍禁用 | 结局层按胜负切换原因并显示作战时长；本地回放写入后立即解禁按钮；Battle 集成检查增至 22 项 |
 | P1 联机 HUD | 人口栏固定读取 Player 1，非房主玩家会看到错误人口 | 人口改为读取 `local_player_id`；新增身份切换回归检查，Battle 集成检查增至 23 项 |

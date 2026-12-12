@@ -3,7 +3,8 @@ extends RefCounted
 
 
 static func calculate(safe_area: Rect2i, window_size: Vector2i, viewport_size: Vector2) -> Dictionary:
-	if window_size.x <= 0 or window_size.y <= 0 or viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+	if window_size.x <= 0 or window_size.y <= 0 or viewport_size.x <= 0.0 or viewport_size.y <= 0.0 \
+		or safe_area.size.x <= 0 or safe_area.size.y <= 0:
 		return _empty_insets()
 	var scale_x := viewport_size.x / float(window_size.x)
 	var scale_y := viewport_size.y / float(window_size.y)

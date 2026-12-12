@@ -19,6 +19,8 @@ func _initialize() -> void:
 	_check(float(gesture.get("bottom", 0.0)) > 0.0, "bottom gesture area is retained")
 	var invalid := SafeArea.calculate(Rect2i(), Vector2i.ZERO, viewport)
 	_check(float(invalid.get("left", -1.0)) == 0.0, "invalid display size falls back to zero")
+	_check(float(invalid.get("right", -1.0)) == 0.0, "empty safe area does not hide the right side")
+	_check(float(invalid.get("bottom", -1.0)) == 0.0, "empty safe area does not hide the bottom side")
 	_finish()
 
 

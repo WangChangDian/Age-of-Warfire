@@ -32,6 +32,7 @@ var _last_event_index: int = 0
 var _match_end_shown: bool = false
 var _last_attack_notice_tick: int = -1000
 var simulation_started: bool = false
+var _safe_area_reported: bool = false
 
 var food_label: Label
 var wood_label: Label
@@ -331,6 +332,9 @@ func _apply_safe_area_layout() -> void:
 	var top := float(insets.get("top", 0.0))
 	var right := float(insets.get("right", 0.0))
 	var bottom := float(insets.get("bottom", 0.0))
+	if OS.has_feature("mobile") and not _safe_area_reported:
+		_safe_area_reported = true
+		print("WARFIRE_SAFE_AREA scene=Battle viewport=%s window=%s safe=%s insets=%s" % [size, DisplayServer.window_get_size(), DisplayServer.get_display_safe_area(), insets])
 	if top_bar_panel != null:
 		top_bar_panel.offset_left = 12.0 + left
 		top_bar_panel.offset_top = 10.0 + top
