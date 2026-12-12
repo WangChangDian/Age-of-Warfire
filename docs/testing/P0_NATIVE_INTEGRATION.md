@@ -10,7 +10,7 @@
 | Godot 客户端工程 | `game/godot/` | 已创建 |
 | Android 工程 AAR 导出预设 | `game/godot/export_presets.cfg` → `Android AAR` | 已创建并导出成功 |
 | Android 原生宿主 smoke | `apps/native-smoke/android/` | 已验证通过（standalone） |
-| iOS 原生宿主 smoke | `apps/native-smoke/ios/`（规划） | 未开始 |
+| iOS 原生宿主 smoke | `apps/native-smoke/ios/`（Godot 导出 Xcode 工程） | Xcode 工程与设备 arm64 构建通过；签名/真机启动待配置 |
 | uni-app x App 外壳 | `apps/mobile/` | 已创建，待接 native-view |
 | GodotRuntime UTS 插件 | `apps/mobile/uni_modules/godot-runtime/`（规划） | 未开始 |
 
@@ -39,13 +39,15 @@
 
 | # | 用例 | 通过标准 |
 |---|---|---|
-| I1 | 生成 Xcode 工程 | Godot iOS 导出成功，XCFramework 完整 |
-| I2 | Xcode 真机签名 | Team/Bundle/Provisioning Profile 配置成功 |
-| I3 | 启动全屏 Godot | iPhone 真机横屏启动，Godot 场景可见 |
-| I4 | 触控 | Godot 输入事件可达 |
-| I5 | 前后台 | 切后台/回前台不崩溃，音频/渲染恢复 |
-| I6 | 退出释放 | 退出 GodotRuntime 后内存释放，可再次进入 |
-| I7 | 返回 App | 退出游戏回到 uni-app x 宿主页面 |
+| I1 | 生成 Xcode 工程 | ✅ `Warfire.xcodeproj`、XCFramework、pck、图标完整 |
+| I2 | Xcode 真机签名 | ⏳ 待配置：Xcode 未登录 Apple ID；无 `com.warfire.game` Profile |
+| I3 | 启动全屏 Godot | 待真机安装后验证 |
+| I4 | 触控 | 待真机安装后验证 |
+| I5 | 前后台 | 待真机安装后验证 |
+| I6 | 退出释放 | 待真机安装后验证 |
+| I7 | 返回 App | 待 uni-app x 宿主接入后验证 |
+
+> iOS 模拟器不可用于本阶段：Godot 4.8 导出模板的 simulator `libgodot.a` 为 x86_64，而 AccessKit simulator 切片为 arm64，无法链接。P0 以 arm64 真机为准。
 
 ## 5. uni-app x / UTS 桥接验收用例
 
@@ -73,7 +75,7 @@
 - Godot AAR 导出：已完成，产物 `game/godot/build/android/warfire.aar`（不提交 Git）。
 - Android 宿主源码：已完成，Gradle 构建成功。
 - Android 真机安装与运行：已完成，A1–A8 通过。
-- iOS 宿主：未开始。
+- iOS 宿主：Xcode 工程生成成功，设备 arm64 未签名构建通过；签名和真机启动待配置。
 - UTS 桥接：未开始。
 - 未完成项不得标记为通过；模拟器不能替代真机验收。
 

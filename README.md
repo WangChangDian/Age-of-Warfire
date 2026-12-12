@@ -9,7 +9,8 @@
 - [x] Godot 4.8 最小工程与启动场景
 - [x] uni-app x 蒸汽模式 App 外壳
 - [x] Android 原生宿主嵌入 Godot（AAR）
-- [ ] iOS 原生宿主嵌入 Godot（XCFramework）
+- [x] iOS Xcode 工程与设备 arm64 未签名构建
+- [ ] iOS 真机签名/启动（待 Apple ID / Provisioning Profile）
 - [ ] uni-app x `native-view` / GodotRuntime UTS 桥接
 - [ ] Spring Boot 后端骨架与 `warfire_dev` 连接
 
@@ -25,9 +26,11 @@
 │   │   ├── manifest.json
 │   │   └── pages.json
 │   └── native-smoke/
-│       └── android/                  # Android 原生宿主嵌入 smoke test
-│           ├── app/
-│           ├── gradlew
+│       ├── android/                  # Android 原生宿主嵌入 smoke test
+│       │   ├── app/
+│       │   ├── gradlew
+│       │   └── README.md
+│       └── ios/                      # iOS 原生宿主 smoke test 说明
 │           └── README.md
 ├── game/
 │   └── godot/                        # Godot 4.8 客户端 / Headless 工程
@@ -63,6 +66,10 @@ mkdir -p game/godot/build/android
 # Android 原生宿主 smoke
 cd apps/native-smoke/android
 ./gradlew :app:installDebug
+
+# Godot iOS Xcode 工程（路径不要以 / 结尾）
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
+  --export-debug "iOS" "$PWD/game/godot/build/ios/Warfire"
 ```
 
 uni-app x 工程使用 HBuilderX 打开 `apps/mobile`，选择“运行到 Android/iOS 真机”。蒸汽模式已在 `manifest.json` 中开启。
