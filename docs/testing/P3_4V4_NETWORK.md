@@ -38,6 +38,11 @@
   - 8 个认证席位分别绑定 Player 1–8 / Team 1–2；
   - 8 人 `MATCH_READY` 后服务器推进 Tick；
   - 每人执行己方命令，越权单位命令被拒绝。
+- Battle 4V4 Smoke：
+  - 真实 `Battle.tscn` 作为 Player 1/Team 1；
+  - 7 个 Headless 客户端占满剩余席位；
+  - Battle UI QA 收到 8 人视野快照并成功提交采集命令；
+  - 其余 7 客户端全部通过。
 - Backend 4V4 Smoke：
   - 8 个游客 Token、Room `slotsPerTeam=4`、自动分队 4/4；
   - 8 人 Ready、Owner Start；

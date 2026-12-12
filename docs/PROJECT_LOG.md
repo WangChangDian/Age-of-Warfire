@@ -91,6 +91,7 @@
 | P3 4V4 Headless | 最多双 Human Smoke | 8 客户端各自认证、Ready、快照和己方命令 ACK；越权命令拒绝，24 项地图检查通过 |
 | P3 控制面 4V4 | Room 只能验证 1V1 | `slotsPerTeam=4`、8 游客、4/4 分队、Agent 启动 8-Human Server、8 张 API 票据全链路通过 |
 | P3 结算回调 | Server 只广播 MATCH_END，控制面无结果落库 | 新增内部 Match Result API；winner/defeated、结果表、Match ENDED、Room CLOSED、Token 校验和幂等测试通过 |
+| P3 Battle 4V4 | Battle Remote 只验证 1V1 | 真实 Battle.tscn + 7 Headless 席位通过 8 人视野快照、Ready 和采集命令 QA |
 
 ## 3. 方案调整记录
 

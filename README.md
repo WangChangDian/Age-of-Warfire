@@ -100,6 +100,7 @@
 ./tools/run_battle_network_smoke.sh
 python3 tools/agent/test_game_server_agent.py
 ./tools/run_network_4v4_smoke.sh
+./tools/run_battle_4v4_smoke.sh
 ./tools/run_backend_4v4_smoke.sh
 ./tools/run_backend_dev_smoke.sh
 cd tools && python3 test_map_hashes.py && cd ..
