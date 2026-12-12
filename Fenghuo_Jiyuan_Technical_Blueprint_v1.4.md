@@ -60,7 +60,7 @@
 | 战斗回放 | 纳入首版架构和首版功能范围 |
 | 模拟频率 | 初始 20 Tick/s，压测后可调整 |
 | 状态同步 | 初始 10 次/s，按状态类型拆分可靠/不可靠通道 |
-| 业务数据库 | PostgreSQL，推荐 18.7 |
+| 业务数据库 | PostgreSQL 16.15 基线；支持 16–18 受支持主版本 |
 | 缓存 | Redis |
 | 部署环境 | 阿里云 Linux ECS；回放文件建议使用阿里云 OSS |
 | 当前排除 | 鸿蒙适配、支付、商城、广告、订阅、公会、赛季商业化等 |
@@ -71,11 +71,13 @@
 | 内容交付 | Warfire Content Pack；经验证后集成 PCK/应用资源并随 Android/iOS App 发布 |
 | 自动门禁 | Schema、引用、资产、地图逻辑、确定性模拟、回归和性能检查 |
 
-### 1.1 数据库版本号纠正
+### 1.1 数据库版本基线
 
-用户输入的“PostgreSQL 8.0.30”需要核对：PostgreSQL 官方版本记录显示 8.0 分支最终版本为 **8.0.26**，且该分支早已停止维护；官方当前版本策略显示 PostgreSQL 19.0 已于 2026-11-19 发布，PostgreSQL 18.7 仍处于支持期。考虑到 19.0 刚发布、项目更需要稳定的生产基线，本蓝图建议采用 **PostgreSQL 18.7**，并固定镜像 digest/补丁版本，定期升级同一主版本的安全补丁。
+用户原本输入的“PostgreSQL 8.0.30”不是有效的受支持版本：8.0 分支最终版本为 **8.0.26**，且早已停止维护。当前开发环境使用 **PostgreSQL 16.15**，并以此作为首版基线。
 
-如果“8.0.30”实际指其他数据库或产品版本，应在实施前重新确认；本蓝图不按 PostgreSQL 8.0.30 部署。
+建议长期维护范围：**PostgreSQL 16、17、18 的受支持小版本**。生产环境必须在同一主版本内固定具体补丁版本和镜像 digest，定期应用安全补丁；跨主版本升级（例如 16 → 18）必须先完成兼容性验证、数据迁移演练和回滚预案，并记录 ADR。PostgreSQL 19.0 已于 2026-11-19 发布，暂不作为首版基线。
+
+本蓝图不按 PostgreSQL 8.0.30 部署。
 
 ### 1.2 Godot 版本策略
 
@@ -124,7 +126,7 @@ Godot 4.8 Stable 于 2026-12-10 发布。新项目可用 4.8 作为基线，但�
               │                      │
        ┌──────▼──────┐        ┌───────▼────────┐
        │ PostgreSQL  │        │ Redis          │
-       │ 18.7        │        │ 房间/在线/缓存 │
+       │ 16.15       │        │ 房间/在线/缓存 │
        └─────────────┘        └────────────────┘
                                       
               ┌───────────────────────────────────────────────┐
@@ -730,7 +732,7 @@ Godot Editor、Godot 导出模板、Android AAR 和 iOS XCFramework 必须同版
 - Spring Boot API：公网业务 API；
 - Game Server Agent：内网管理 Godot Headless 进程；
 - Godot Headless：按比赛启动独立进程/实例；
-- PostgreSQL 18.7；
+- PostgreSQL 16.15（16–18 受支持主版本内固定补丁版本和镜像 digest）；
 - Redis；
 - Replay Uploader：将回放文件上传 OSS。
 
@@ -868,6 +870,7 @@ v1.4 已明确首发主模式、经济资源类型、四阶段结构、主基地
 7. DCloud uni-app x `native-view` 文档：https://doc.dcloud.net.cn/uni-app-x/component/native-view.html
 8. PostgreSQL 版本策略与支持状态：https://www.postgresql.org/support/versioning/
 9. PostgreSQL 19.0 发布说明：https://www.postgresql.org/docs/19/release-19.html
+10. PostgreSQL 16.15 发布说明：https://www.postgresql.org/docs/16/release-16-15.html
 
 ---
 

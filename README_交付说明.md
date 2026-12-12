@@ -16,7 +16,7 @@
 - `docs/gameplay/GAMEPLAY_SPEC.md`：首发标准发展战玩法规则。
 - `docs/gameplay/MOBILE_RTS_INPUT_SPEC.md`：移动端触控操作规范。
 - `game/godot/schemas/v1/`：正式机器可执行 JSON Schema Draft 2020-12，包含基础 Definition 和常用玩法 Profile。
-- `docs/adr/0005`–`0007`：玩法、移动操作、Schema/确定性决策。
+- `docs/adr/0005`–`0008`：玩法、移动操作、Schema/确定性、PostgreSQL 版本基线决策。
 
 ## 3. 推荐仓库整合方式
 

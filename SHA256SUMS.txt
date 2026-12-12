@@ -1,11 +1,13 @@
+207311e2701370b8afea4e5e1e273d0ee8e93e29be5636635d88042d5062d967  ./.gitignore
 ed5f4e498ee216fd12e32e82441e85f34c06ca6515e3c05f2183d827b0af370a  ./AGENTS.md
 fab1f79ed1e66a5cf85108b77162b6b70dedb9237ca730c9006a754d51e7ba3d  ./CHANGELOG_v1.3.md
-84036251481aafe2fb2e41df3179ec822093c31ee68638215ec6070fd9decf60  ./CHANGELOG_v1.4.md
-f1dc6224ec0b5e063c6e5ec46f6f5cbac41a9f275f4a277246d449719ad13662  ./Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md
-287dcab062c841f9cce2e320195b58b16126afab8b0754d8b331287039c51002  ./README_交付说明.md
+b22901655a87026358e5c007720b59254f16b27d04a3e9269fdb41847a0bf3dc  ./CHANGELOG_v1.4.md
+b1646906f812a212712054cf47da62b4f53d620f737b4aa0117ebbc45b887fa4  ./Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md
+240f4c2a3f0ddaec0a6435240981ac169bcfbc1803feb96fededdcedc56ab882  ./README_交付说明.md
 c098a1a7404d397ff2e3d426d1aedbf0b6df5a2999ff337a3370bf7b8b2314ee  ./archive/Fenghuo_Jiyuan_Technical_Blueprint_v1.2_original.md
 2b757682cb648ed6312a37bee2caef552c6fd892fcd384b7c96a7f2fbece0a21  ./archive/Warfire_Blueprint_v1.3_source.zip
-f3d3e2ce85a010a979b5434129fa104d460b0c2e5fabd997960b16e40d10030c  ./docs/INDEX.md
+0d4e57b065fa20513432f9b00b98123ed6a1fc813fcd4e4b9e04ab44d8c537f3  ./docs/ENVIRONMENT.md
+500b65f84b41da5b3c3e73b41fd7b4b8da2ec78c983e566d647c23bfd309fcc4  ./docs/INDEX.md
 c44533ab457aa5c8260f7c429af07a06b62f14dc4a714ef49a28c49acf4a5659  ./docs/adr/0001-visual-direction.md
 ff033bd183565ffbe528e833d51f54b204eba1eeea035e6e69df5679768e0398  ./docs/adr/0002-map-data-separation.md
 3f944227e637c2c385b3e417d8c72a51fdc155758757fcc535e899cff62ec978  ./docs/adr/0003-warfire-studio.md
@@ -63,4 +65,5 @@ f8e57cc3d545d3c00c1a57623c25f43ce7c45f375277b011d97f593af1125907  ./game/godot/s
 713470ee03766e2ed0ffcf2ff8fde91cfd232e8459c3e57a0aeafe19a8596050  ./game/godot/schemas/v1/starting-profile.schema.json
 722164fef61524bf908478ce480518913487b3d017d9fd916304496b7a171fd7  ./game/godot/schemas/v1/technology.schema.json
 f644b6ce6c5e965c9c643ea814a930be8ce966e2b81176475fe064f953306084  ./game/godot/schemas/v1/unit.schema.json
+9cba6d4508d006391ab899893990d5ac5d03b4811a0f71f152c5883897ee8120  ./tools/requirements.txt
 eadb6c153009d9bb5bf37c8c3d26f501fc13eac60dea5bc6a0063ef72ccaf97e  ./tools/validate_content_templates.py

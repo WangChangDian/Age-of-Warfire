@@ -8,9 +8,9 @@
 
 - **开发机整体满足要求**：Apple Silicon、Godot 4.8 Stable、HBuilderX 蒸汽模式、Xcode/CocoaPods、Android SDK/JDK 17 均已就绪。
 - **Godot 4.8 导出模板已安装**：Android 与 iOS 模板路径、版本均已确认。
-- **Android 真机已连接**，但小米 HyperOS 的“USB 安装”权限未放行，导致 smoke APK 安装被系统拒绝；这是当前 P0 的唯一直机阻断项。
+- **Android 真机已验证**：Xiaomi 25019PNF3C（HyperOS OS4.0 / Android 17）已成功安装并启动 smoke APK，Godot 使用 OpenGL3 + gl_compatibility 正常渲染；P0 原生嵌入尚未开始。
 - **iOS 工具链已就绪**：Xcode 27.2、iOS 27.2 SDK、CocoaPods 1.17.0、真机 iPhone 11、5 个有效签名证书；iOS 导出可生成 Xcode 工程和 XCFramework，暂无工具链缺失。
-- **远程 PostgreSQL/Redis 可用**：已创建独立数据库 `warfire_dev`，Redis 使用独立 DB 11。数据库版本为 PostgreSQL 16.15，低于蓝图的建议基线 18.7，属于开发期偏差，正式验收/上线前必须升级或迁移。
+- **远程 PostgreSQL/Redis 可用**：已创建独立数据库 `warfire_dev`，Redis 使用独立 DB 11。项目基线已定为 PostgreSQL 16.15，允许范围 16–18 受支持主版本（见 ADR-0008）。
 - **当前仓库尚未创建 Godot、uni-app x、Spring Boot 工程骨架**；本文件只记录环境，不代表 P0 已通过。
 
 ## 2. 开发机
@@ -69,16 +69,13 @@
 | 品牌/型号 | Xiaomi 25019PNF3C |
 | 系统 | HyperOS OS4.0，Android 17（API 37），arm64-v8a |
 | adb 状态 | `device`（已授权） |
-| 安装状态 | `INSTALL_FAILED_USER_RESTRICTED` |
+| 安装状态 | 成功（`Performing Streamed Install / Success`） |
+| 启动状态 | 成功；`topResumedActivity=com.warfire.envsmoke/com.godot.game.GodotAppLauncher` |
+| 渲染日志 | `renderingDevice: opengl3`、`renderer: gl_compatibility`，无 Godot fatal error |
 | smoke APK | `~/.warfire/smoke/warfire-env-smoke.apk`（26 MB，已签名） |
+| 截图 | `~/.warfire/smoke/android-smoke.png`（本机，不入库） |
 
-**待用户操作：** 在手机上进入“设置 → 更多设置 → 开发者选项”，开启：
-
-1. USB 调试
-2. USB 安装
-3. USB 调试（安全设置）
-
-开启后重新插拔数据线，并在手机弹窗中允许安装。部分 HyperOS/MIUI 版本还需要关闭“MIUI 优化”或登录小米账号后授权。
+首次安装时曾被 HyperOS 以 `INSTALL_FAILED_USER_RESTRICTED` 拒绝；在手机“设置 → 更多设置 → 开发者选项”中开启 **USB 调试、USB 安装、USB 调试（安全设置）** 后，安装和启动均成功。换机或重装系统后需重新确认这些开关。
 
 ## 5. iOS
 
@@ -153,7 +150,7 @@ WARFIRE_REDIS_PASSWORD
 | 端口 | 5432 |
 | 连接验证 | 已从本机通过 psql 成功连接，返回 `current_database=warfire_dev`、`current_user=warfire_app` |
 
-**版本偏差：** 蓝图建议 PostgreSQL 18.7，当前开发环境为 16.15。开发期先保持 16.15，正式验收/上线前必须在服务器新建 `postgres:18.7` 实例或升级现有实例，并完成迁移与回归。若最终决定长期使用 16.x，需要补 ADR 和兼容性测试记录。
+**版本基线：** 项目负责人已批准将首版基线定为 PostgreSQL 16.15，长期维护范围为 16–18 受支持主版本，详见 `docs/adr/0008-postgresql-version-baseline.md`。当前固定 16.15；同一主版本内跟进安全补丁，跨主版本升级（如 16 → 18）必须补 ADR、迁移演练和回归测试。
 
 ### 8.2 Redis
 
@@ -165,7 +162,7 @@ WARFIRE_REDIS_PASSWORD
 | 端口 | 6379 |
 | 键前缀 | 统一使用 `rts:`（按蓝图 §11） |
 
-**未使用 DB 9 的原因：** DB 9 已有 64 个键，可能属于现有业务；为避免误删/键冲突，warfire 开发环境使用空的 DB 11。若后续必须使用 DB 9，应确认现有键的归属并评估清理策略。
+**DB 选择：** 项目负责人已确认使用 DB 11。DB 9 已有 64 个键，可能属于现有业务；为避免误删/键冲突，warfire 开发环境不使用 DB 9。若后续必须迁回 DB 9，应先确认现有键的归属并评估清理策略。
 
 ### 8.3 MySQL
 
@@ -208,14 +205,14 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 
 ## 11. 未完成项与下一步
 
-- [ ] Android：用户在 HyperOS 中开启“USB 安装/安全设置”后，安装并启动 smoke APK。
+- [x] Android：真机安装并启动 smoke APK（Godot 4.8 / OpenGL3 正常）。
 - [ ] Android：建立原生嵌入 Godot Demo，再接入 uni-app x `native-view`/UTS 插件。
 - [ ] iOS：为真实工程补齐图标、Bundle ID、Team ID、Provisioning Profile，完成 Xcode 真机启动。
 - [ ] iOS：验证 `libgodot.ios.release.xcframework` 在 uni-app x 宿主中的全屏嵌入、前后台、音频、触控和内存释放。
 - [ ] 创建 uni-app x 蒸汽模式工程与 GodotRuntime 接口。
 - [ ] 创建 Godot `project.godot`、最小场景和 Android/iOS export presets。
 - [ ] 创建 Spring Boot 后端骨架，使用 Maven Wrapper（IDEA 内置 Maven 3.9.16 可直接使用），连接 `warfire_dev`。
-- [ ] 决定 PostgreSQL 18.7 迁移方案并记录 ADR/变更。
+- [ ] 保持 PostgreSQL 16.15；同一主版本内跟进安全补丁，跨主版本升级前补 ADR、迁移演练和回归测试。
 - [ ] 决定大文件策略（Gitee 企业 LFS 或 OSS，不把大资源直接提交 Git）。
 
 ## 12. 复现命令
