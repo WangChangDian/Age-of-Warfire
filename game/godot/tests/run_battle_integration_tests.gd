@@ -29,6 +29,12 @@ func _run() -> void:
 	_check(workers.size() == 3, "initial workers selected by controller")
 	_check(controller.selected_ids.size() == 3, "controller owns initial selection")
 	_check(controller.ready_overlay.visible, "ready overlay is shown before battle")
+	var original_local_player := controller.local_player_id
+	controller.local_player_id = 2
+	controller._refresh_runtime()
+	_check("人口 %d/" % controller.simulation.get_population_used(2) in controller.population_label.text, "population HUD follows local player identity")
+	controller.local_player_id = original_local_player
+	controller._refresh_runtime()
 	controller._start_battle()
 	_check(not controller.ready_overlay.visible, "start button hides ready overlay")
 	controller.input_modes.set_box_select()

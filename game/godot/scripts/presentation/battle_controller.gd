@@ -836,7 +836,7 @@ func _refresh_runtime() -> void:
 		food_label.text = "食物 %d" % int(player.resources.get("resource.food", 0))
 		wood_label.text = "木材 %d" % int(player.resources.get("resource.wood", 0))
 		gold_label.text = "黄金 %d" % int(player.resources.get("resource.gold", 0))
-		population_label.text = "人口 %d/%d" % [simulation.get_population_used(1), player.population_cap]
+		population_label.text = "人口 %d/%d" % [simulation.get_population_used(local_player_id), player.population_cap]
 		if not player.research.is_empty():
 			age_label.text = "研究 %s %dT" % [_definition_name(str(player.research.get("id", ""))), int(player.research.get("remaining_ticks", 0))]
 		else:
