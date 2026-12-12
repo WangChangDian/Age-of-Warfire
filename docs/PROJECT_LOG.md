@@ -40,6 +40,8 @@
 | iOS 退出入口 | iPhone 上没有退出按钮，只能关闭后台 | 已增加 P0 调试 EXIT 按钮并重新安装 iOS IPA |
 | 公钥签名材料 | 用户授权可入库 | `docs/signing/ios/` 提交 mobileprovision、cer、CSR；p12/keystore 仍在本地 `/signing/` |
 | 工作日志 | 需要记录任务与方案调整 | 新增 `docs/PROJECT_LOG.md`，AGENTS 增加第 9 条同步规则 |
+| Android EXIT | 新 AAR 需重新云打包 | 自定义基座重新打包成功，`com.warfire.mobile` 内含 EXIT；真机点击日志 `Warfire exit requested` |
+| iOS EXIT | 旧 IPA 无退出按钮 | 新 Boot 场景已重新导出、签名、安装到 iPhone 11 |
 
 ## 3. 方案调整记录
 

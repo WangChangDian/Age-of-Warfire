@@ -40,10 +40,10 @@ af835f98787e9269af5a046edcb821a592fed372139df7b947b471a63cfc236b  ./apps/native-
 0cb91a111966a627009421f8c049a2881407a694726964a91d81ed64824349af  ./apps/native-smoke/ios/README.md
 c098a1a7404d397ff2e3d426d1aedbf0b6df5a2999ff337a3370bf7b8b2314ee  ./archive/Fenghuo_Jiyuan_Technical_Blueprint_v1.2_original.md
 2b757682cb648ed6312a37bee2caef552c6fd892fcd384b7c96a7f2fbece0a21  ./archive/Warfire_Blueprint_v1.3_source.zip
-07457710ed965baba53f2a6fcd3d95e1540a6e892b435a7f8bccf5b3e3700bcc  ./docs/BUILD_SIGNING.md
-ae49e12345f212610f11955f31d31ffdcca92a17d4a659551823f686b867d014  ./docs/ENVIRONMENT.md
+7b5d47b6f67f0bd1a012785f300b4f71130ef1fc9efb605e213a3677e179cc18  ./docs/BUILD_SIGNING.md
+d18ab949ea257d2047f9bfeb060b55bbb30fad5040f9bb92b224d4b386017a4c  ./docs/ENVIRONMENT.md
 abc68da4c8f5271bbae912e16d211fe42e9ad09ef7206e4f347a7306ee07ade5  ./docs/INDEX.md
-11cc914122051a403a7583e443e2a46eb3f5b7ef23244b5522dd065fea01826e  ./docs/PROJECT_LOG.md
+304bd8365a0c3900fa5c041bec1974512b8e383126c04567fddcada568926505  ./docs/PROJECT_LOG.md
 c44533ab457aa5c8260f7c429af07a06b62f14dc4a714ef49a28c49acf4a5659  ./docs/adr/0001-visual-direction.md
 ff033bd183565ffbe528e833d51f54b204eba1eeea035e6e69df5679768e0398  ./docs/adr/0002-map-data-separation.md
 3f944227e637c2c385b3e417d8c72a51fdc155758757fcc535e899cff62ec978  ./docs/adr/0003-warfire-studio.md
@@ -86,7 +86,7 @@ f4d5dffa49c1c0fa2eeaf3fef98fa44a310a9e64fe840480322766399d0328d7  ./docs/templat
 98ecf0d098df6b81a95aad4ad9896d94996702a599217c2f48cc6816fd502d9f  ./docs/templates/map.template.json
 3037e759b73664b516cafcacac68e105ee0fc0aefdbd8354d5f8d2274767a5d1  ./docs/templates/technology.template.json
 f9658c6b5dc7bbad12bdd9077a87f49006d061dfa00988ded7486e797a85ab63  ./docs/templates/unit.template.json
-78681fd5dadea769f733929d8eea1469b2df605d5adede685c24a61beedc4843  ./docs/testing/P0_NATIVE_INTEGRATION.md
+24e728952cff2664d4361a1127071e6b13029668e35d89f35eb46a677a994f41  ./docs/testing/P0_NATIVE_INTEGRATION.md
 76c967ccfdf7e8840d17fc758f9cdf14b1332592115c109b8fb98facc67f7ab9  ./docs/testing/PERFORMANCE_BUDGET.md
 c94b92e54bc2858b92d4aa8b438cc2d62ce5c6062360cfec5c15705c49e0ac97  ./docs/testing/QUALITY_GATES.md
 e7fab6bdd2c9431ea0ffd95a6dd5877da914e1ac603e1a87db4bfb2c70662191  ./docs/testing/REGRESSION_TESTS.md

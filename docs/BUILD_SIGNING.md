@@ -164,8 +164,9 @@ Apple Development: changdian wang (YH3Y4HRKHM)
 - Android 真机运行：已验证
   - 首页：`com.warfire.mobile/io.dcloud.uniappxv.UniAppActivity`
   - 点击“进入游戏”后：`com.warfire.mobile/com.godot.game.GodotAppLauncher`
-  - Godot 启动场景可见（`WARFIRE` / `BOOT SCENE`）
+  - Godot 启动场景可见（`WARFIRE` / `BOOT SCENE` / `EXIT`）
   - 返回键回到 `UniAppActivity`
+  - 新自定义基座已包含 EXIT 按钮；点击日志 `Warfire exit requested`，Godot Activity 结束
   - 当前返回时 Godot Activity 结束、App 进程重建，首页重新执行 `onLaunch`；功能可用，但大厅状态不保留
 - Android 待补：`close/pause/resume/onGameEvent`、行内 `native-view`、Godot 独立进程优化无缝返回
 - 预检 warning：x86 ABI 未勾选；`com.warfire.mobile` 尚未在 DCloud 开发者中心录入，首次打包自动作为测试包名；云打包体积计费提示

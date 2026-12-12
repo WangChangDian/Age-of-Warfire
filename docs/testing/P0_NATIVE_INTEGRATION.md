@@ -56,7 +56,7 @@
 | U1 | GodotRuntime 启动接口 | ✅ Android `launchGodot` 已实现并跑通；`close`/`pause`/`resume`/事件回调待补 |
 | U2 | 全屏启动与返回 | ✅ 自定义基座 `com.warfire.mobile`：大厅 → `GodotAppLauncher` → 全屏 Godot → 返回 `UniAppActivity`；当前返回会重建 App 进程并重新执行 `onLaunch`，后续用独立进程/native-view 优化无缝返回 |
 | U2b | native-view 嵌入 | 后续方案；P0 先使用全屏 Activity 承载 |
-| U2c | P0 EXIT 按钮 | ✅ Godot Boot 场景 EXIT；Android 原生宿主验证退出；iOS IPA 已重新安装，待人工确认 |
+| U2c | P0 EXIT 按钮 | ✅ Godot Boot 场景 EXIT；Android 原生宿主与 `com.warfire.mobile` 自定义基座均验证 `Warfire exit requested`；iOS IPA 已重新安装，待人工确认 |
 | U3 | 低频事件 | 启动参数、退出、比赛结束、错误事件双向可通 |
 | U4 | 高频隔离 | 单位输入/网络包不走 UTS Bridge |
 | U5 | 生命周期 | App 前后台、方向切换、返回键行为符合规范 |
