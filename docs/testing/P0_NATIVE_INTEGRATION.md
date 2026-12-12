@@ -42,9 +42,9 @@
 | I1 | 生成 Xcode 工程 | ✅ `Warfire.xcodeproj`、XCFramework、pck、图标完整 |
 | I2 | Xcode 真机签名 | ✅ `WarfireGame_Development_iPhone11` + Apple Development 签名成功 |
 | I3 | 启动全屏 Godot | ✅ iPhone 11 安装启动，PID 3607，OpenGL ES 3.0 |
-| I4 | 触控 | ⏳ 待人工在 iPhone 上点击确认 |
+| I4 | 触控 | ✅ iPhone 真机确认 |
 | I5 | 前后台 | ⏳ 待人工切换前后台 |
-| I6 | 退出释放 | ⏳ 待人工返回/退出 |
+| I6 | 退出释放 | ✅ iPhone 点击 EXIT 可退出（调试版） |
 | I7 | 返回 App | 待 uni-app x 宿主接入后验证 |
 
 > iOS 模拟器不可用于本阶段：Godot 4.8 导出模板的 simulator `libgodot.a` 为 x86_64，而 AccessKit simulator 切片为 arm64，无法链接。P0 以 arm64 真机为准。
@@ -56,7 +56,7 @@
 | U1 | GodotRuntime 启动接口 | ✅ Android `launchGodot` 已实现并跑通；`close`/`pause`/`resume`/事件回调待补 |
 | U2 | 全屏启动与返回 | ✅ 自定义基座 `com.warfire.mobile`：大厅 → `GodotAppLauncher` → 全屏 Godot → 返回 `UniAppActivity`；当前返回会重建 App 进程并重新执行 `onLaunch`，后续用独立进程/native-view 优化无缝返回 |
 | U2b | native-view 嵌入 | 后续方案；P0 先使用全屏 Activity 承载 |
-| U2c | P0 EXIT 按钮 | Android 原生宿主与自定义基座验证 `Warfire exit requested`；iOS 日志确认点击已触发，根因是 `get_tree().quit()` 不终止 App，已改 iOS `OS.kill` 并重装 IPA，待人工确认 |
+| U2c | P0 EXIT 按钮 | ✅ Android 原生宿主/自定义基座验证 `Warfire exit requested`；iOS 确认可退出（调试版 `OS.kill`） |
 | U3 | 低频事件 | 启动参数、退出、比赛结束、错误事件双向可通 |
 | U4 | 高频隔离 | 单位输入/网络包不走 UTS Bridge |
 | U5 | 生命周期 | App 前后台、方向切换、返回键行为符合规范 |

@@ -42,7 +42,7 @@
 | 工作日志 | 需要记录任务与方案调整 | 新增 `docs/PROJECT_LOG.md`，AGENTS 增加第 9 条同步规则 |
 | Android EXIT | 新 AAR 需重新云打包 | 自定义基座重新打包成功，`com.warfire.mobile` 内含 EXIT；真机点击日志 `Warfire exit requested` |
 | iOS EXIT | 旧 IPA 无退出按钮 | 新 Boot 场景已重新导出、签名、安装到 iPhone 11 |
-| iOS EXIT 无响应 | 点击按钮无反应 | 日志确认点击已触发 `Warfire exit requested`；根因是 iOS 上 `get_tree().quit()` 不终止 App。已改为 iOS 调试版 `OS.kill(OS.get_process_id())`，新 IPA 已安装，待真机确认 |
+| iOS EXIT 无响应 | 点击按钮无反应 | 日志确认点击已触发 `Warfire exit requested`；根因是 iOS 上 `get_tree().quit()` 不终止 App。已改为 iOS 调试版 `OS.kill(OS.get_process_id())`，真机确认可退出 |
 | Android EXIT 返回 | 点击 EXIT 可结束 Godot | 已验证；正常大厅流程返回 `UniAppActivity`，进程可能重建 |
 | 私有仓库证书入库 | 用户授权提交私钥 | 公钥/Profile 已入库；p12/keystore 仍本地保存，需 ADR 安全例外后再决定是否入库 |
 
@@ -62,7 +62,7 @@
 |---|---|---|
 | Android 返回时大厅重建 | 大厅状态丢失 | 给 Godot Activity 配置独立进程，或改 native-view |
 | GodotRuntime 只有 `launchGodot` | 缺少 close/pause/resume/onGameEvent | 下一轮补齐 |
-| iOS 无退出按钮 | 无法从游戏 UI 返回 | 本轮增加 P0 调试 EXIT；正式版改为原生退出/返回 |
+| iOS 已退出，但独立 App 直接结束 | 正式宿主需返回大厅 | iOS 原生宿主/UTS 桥接待做 |
 | Android/iOS 包名不一致 | Android `com.warfire.mobile`，iOS `com.warfire.game` | 发版前统一，需同时调整自定义基座和 Profile |
 | iOS 模拟器不可用 | 不能使用模拟器验收 | 使用 arm64 真机 |
 | 证书/私钥入库风险 | p12/keystore 泄露 | 私钥不入库；公钥证书/Profile 按授权记录 |
