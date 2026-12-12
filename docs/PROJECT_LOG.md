@@ -53,6 +53,7 @@
 | P1 群体移动 | MovementProfile 声明 FormationProfile，但运行时没有目标槽位分配 | 新增 `formation.core.box`、Registry/Validator/模板和确定性槽位规划；16 项 Formation 检查通过；内容 Catalog Hash 更新并由 Flyway V7 刷新 |
 | P1 单位占格 | MovementProfile 声明容量，但运行时单位可无限叠在同一格 | 新增确定性占格预约和 `cell_capacity` 门禁；第五单位在容量 4 的共享格前等待；9 项 Movement 检查通过 |
 | P1 生产取消 | 生产队列只能排队，UI/协议没有取消入口 | 新增 `CANCEL_PRODUCTION` 白名单、服务端队列索引校验和全额资源返还；Battle 动作栏按队列状态显示“取消生产”；Simulation 56、Battle 29、Protocol 12 项通过 |
+| iOS final 包 | 最新代码需要重新进入 iPhone 11 | local-only Debug IPA 已重新构建、签名并安装；设备锁屏，`devicectl` 启动被系统拒绝，运行时截图待解锁 |
 | iOS 中文字体缺失 | iOS 真机首版文字为空 | 改为项目内 Noto Sans SC OFL 字体子集，重新导出后真机截图文字正常 |
 | iOS P1 可玩版 | 主场景切换为 `Battle.tscn` 并安装到 iPhone 11 | 最终真机截图 `~/.warfire/smoke/ios-battle-final5.png`，OpenGL ES 3.0，无脚本错误 |
 | Android 模拟器触控 | 开局、按钮触控与战场点击链路 | “开始作战”“选择农民”与食物点点击成功，食物 `300` → `440`；证据 `android-started-final.png`、`android-gather-final.png` |

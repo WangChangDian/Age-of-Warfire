@@ -23,7 +23,9 @@
 - [x] 第一张 1V1 原型地图、资源采集与 AI 对手
 - [x] 住房、兵营、箭塔、五个战斗/经济单位原型
 - [x] 时代二、改良工具、文明被动和主基地胜负
+- [x] FormationProfile 稳定目标槽位、服务端单位占格容量与生产队列取消/退款
 - [x] iOS 真机可玩界面与中文 UI 字体子集
+- [x] Battle/Replay 刘海与底部系统手势安全区适配
 - [x] 单位/建筑短标签、阵营旗帜、受击提示与战斗射线反馈
 - [x] Android 模拟器真实触控：选择农民、点击资源并完成采集交付
 - [x] P2 Headless ENet Server 基线：身份绑定命令、视野过滤快照与重连 RESYNC
@@ -41,6 +43,7 @@
 - [x] P4 本地回放基础设施：命令回放、Seek、倍速、播放/暂停与 Replay 场景
 - [x] Replay 元数据目录：Match End 回调记录格式、Hash、大小、时长与 READY 状态
 - [x] 参与者回放元数据 API：200、非参与者 403、SERVER_LOCAL 不泄露文件路径
+- [x] P4 Headless 延迟观战：SPECTATOR 票据、默认 60 秒延迟、完整双方视图与只读拒绝
 - [x] 地图逻辑/表现/根三哈希工具与 Catalog 一致性门禁
 - [ ] 多实例生产 Agent、4V4 多真机体验与 iOS D1/D2 联机
 
@@ -94,12 +97,16 @@
 # Godot 导入与启动场景
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --import
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_simulation_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_formation_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_movement_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_battle_integration_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_safe_area_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_protocol_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_join_ticket_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_network_snapshot_tests.gd
 ./tools/run_network_smoke.sh
 ./tools/run_network_roster_smoke.sh
+./tools/run_network_spectator_smoke.sh
 ./tools/run_battle_network_smoke.sh
 python3 tools/agent/test_game_server_agent.py
 ./tools/run_network_4v4_smoke.sh
