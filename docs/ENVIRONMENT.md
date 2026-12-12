@@ -111,15 +111,18 @@
 | 模拟器 | iOS 27.0 运行时可用 |
 | 真机 | iPhone 11 已连接（物理设备） |
 | 签名 | 5 个有效证书，含 Distribution 证书 |
-| Godot iOS 导出 | 成功生成 `Warfire.xcodeproj`、XCFramework、pck 和图标 |
-| 设备 arm64 构建 | 未签名构建通过：`CODE_SIGNING_ALLOWED=NO` → `Warfire.app`（arm64） |
-| 真机安装 | 待签名：Xcode 当前未登录 Apple ID，且没有 `com.warfire.game` 的 Provisioning Profile |
+| Godot iOS 导出 | 成功生成 `Warfire.xcodeproj`、XCFramework、pck、图标和签名 IPA |
+| 签名 Profile | `WarfireGame_Development_iPhone11`，UUID `bc54b8df-19e6-447e-bfec-cd7832854311` |
+| 设备 arm64 构建 | 成功签名并导出 `Warfire.ipa`（`com.warfire.game`） |
+| 真机安装 | 已安装到 iPhone 11，启动进程 PID 3607，日志 `Setting up an OpenGL ES 3.0 context` |
+| 待人工确认 | 触控、前后台恢复、返回/退出内存释放 |
 
 已知限制：
 
 - Godot 4.8 `ios.zip` 的模拟器切片存在架构不匹配：`Warfire.xcframework` 的 simulator `libgodot.a` 只有 x86_64，而 AccessKit 的 simulator 切片只有 arm64。因此 iOS 模拟器无法完成链接；P0 以 **arm64 真机**为准。
-- 现有 5 个 Provisioning Profile 都归属 `com.fhnotary.ExistingEvidence`，不能用于 `com.warfire.game`。
-- Xcode 需要登录 Apple ID / 选择 Team `TKHFWTT3L9`，或由项目负责人在开发者后台创建 `com.warfire.game` 的 App ID 与 Development Profile。签名完成后才能安装到 iPhone 11。
+- 旧的 5 个 Provisioning Profile 归属 `com.fhnotary.ExistingEvidence`，不能用于 `com.warfire.game`；已使用新创建的 `WarfireGame_Development_iPhone11` Profile 完成签名。
+- 签名材料存放在本机 `signing/ios/`（已加入 `.gitignore`，不提交）：mobileprovision、development.cer、CSR。
+- Profile 已安装到 `~/Library/MobileDevice/Provisioning Profiles/`。
 
 Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认。
 
@@ -140,7 +143,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
   - 包名：`com.warfire.mobile`
   - 产物：`apps/mobile/unpackage/debug/android_debug_vapor.apk`（约 44 MB）
   - APK 已确认包含 `com.godot.game.GodotAppLauncher`、`assets/godot/` 和 `libgodot_android.so`
-- 正在执行 `cli launch app-android --playground custom` 做真机运行验证。
+- HBuilderX CLI 编译成功；自定义基座已手动安装（`com.warfire.mobile`），正在执行 `cli launch --customType device --packageName com.warfire.mobile` 验证首页和“进入游戏”。
 - `native-view` 内嵌方案暂未实现；P0 先验收“大厅 → 全屏 Godot → 返回大厅”。
 
 ## 7. Python / Schema

@@ -33,6 +33,17 @@ HBuilderX 5.39+，蒸汽模式已在 `manifest.json` 开启。
 
 /Applications/HBuilderX.app/Contents/MacOS/cli launch app-android \
   --project "$PWD" --deviceId e0ca50c3 --playground custom --native-log true
+
+# 基座已经手动安装到设备时，指定设备上的基座
+/Applications/HBuilderX.app/Contents/MacOS/cli launch app-android \
+  --project "$PWD" --deviceId e0ca50c3 --playground custom \
+  --customType device --packageName com.warfire.mobile --native-log true
+```
+
+HyperOS 首次安装自定义基座可能弹出“安装”确认；未及时允许会出现 `INSTALL_FAILED_USER_RESTRICTED`。可先手动执行：
+
+```bash
+adb -s e0ca50c3 install -r -d -t unpackage/debug/android_debug_vapor.apk
 ```
 
 当前基座产物：`unpackage/debug/android_debug_vapor.apk`（`com.warfire.mobile`，约 44 MB）。

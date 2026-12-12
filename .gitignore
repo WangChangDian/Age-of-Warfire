@@ -7,10 +7,15 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
-# Local secrets
+# Local secrets / signing material
 .env
 .env.*
 !.env.example
+signing/
+*.p12
+*.mobileprovision
+*.cer
+*.certSigningRequest
 
 # IDE
 .idea/

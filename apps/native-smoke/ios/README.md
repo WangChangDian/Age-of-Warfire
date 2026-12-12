@@ -43,13 +43,43 @@ xcodebuild -project Warfire.xcodeproj -scheme Warfire \
 game/godot/build/ios/DerivedData-device/Build/Products/Debug-iphoneos/Warfire.app
 ```
 
-## 真机签名前置
+## 真机签名（已配置）
 
-- Xcode → Settings → Accounts 登录 Apple ID，并选择 Team `TKHFWTT3L9`。
-- 或在 Apple Developer 后台为 `com.warfire.game` 创建 App ID 和 Development Provisioning Profile，并安装到本机。
-- 当前已有的 5 个 Profile 都属于 `com.fhnotary.ExistingEvidence`，不能复用。
+- Bundle ID：`com.warfire.game`
+- Team：`TKHFWTT3L9`
+- Profile：`WarfireGame_Development_iPhone11`
+- Profile UUID：`bc54b8df-19e6-447e-bfec-cd7832854311`
+- Profile 已安装到 `~/Library/MobileDevice/Provisioning Profiles/`
+- 签名身份：`Apple Development: changdian wang (YH3Y4HRKHM)`
+- 本机签名材料：`signing/ios/`（`.gitignore` 忽略）
 
-签名配置完成后，用 Xcode 打开 `Warfire.xcodeproj`，在 Signing & Capabilities 中选择 Team，连接 iPhone 11 运行；或用 `xcodebuild -allowProvisioningUpdates` 构建。
+Godot 导出预设已写入 debug profile UUID，导出命令可直接完成签名：
+
+```bash
+/Applications/Godot.app/Contents/MacOS/Godot --headless \
+  --path game/godot \
+  --export-debug "iOS" \
+  "$PWD/game/godot/build/ios/Warfire"
+```
+
+产物：
+
+```text
+game/godot/build/ios/Warfire.ipa
+game/godot/build/ios/Warfire.xcarchive
+```
+
+安装到 iPhone 11：
+
+```bash
+xcrun devicectl device install app \
+  --device 00008030-0009203A263B402E \
+  game/godot/build/ios/Warfire.xcarchive/Products/Applications/Warfire.app
+
+xcrun devicectl device process launch \
+  --device 00008030-0009203A263B402E \
+  com.warfire.game
+```
 
 ## 已知限制
 

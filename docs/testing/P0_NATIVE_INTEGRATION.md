@@ -12,7 +12,7 @@
 | Android 原生宿主 smoke | `apps/native-smoke/android/` | 已验证通过（standalone） |
 | iOS 原生宿主 smoke | `apps/native-smoke/ios/`（Godot 导出 Xcode 工程） | Xcode 工程与设备 arm64 构建通过；签名/真机启动待配置 |
 | uni-app x App 外壳 | `apps/mobile/` | 已创建，待接 native-view |
-| GodotRuntime UTS 插件 | `apps/mobile/uni_modules/godot-runtime/` | Android 全屏启动接口已创建；自定义基座已云打包成功，真机 launch 验证中 |
+| GodotRuntime UTS 插件 | `apps/mobile/uni_modules/godot-runtime/` | Android 编译成功；自定义基座已安装到设备，真机 launch 验证中 |
 
 ## 2. 构建前置
 
@@ -40,11 +40,11 @@
 | # | 用例 | 通过标准 |
 |---|---|---|
 | I1 | 生成 Xcode 工程 | ✅ `Warfire.xcodeproj`、XCFramework、pck、图标完整 |
-| I2 | Xcode 真机签名 | ⏳ 待配置：Xcode 未登录 Apple ID；无 `com.warfire.game` Profile |
-| I3 | 启动全屏 Godot | 待真机安装后验证 |
-| I4 | 触控 | 待真机安装后验证 |
-| I5 | 前后台 | 待真机安装后验证 |
-| I6 | 退出释放 | 待真机安装后验证 |
+| I2 | Xcode 真机签名 | ✅ `WarfireGame_Development_iPhone11` + Apple Development 签名成功 |
+| I3 | 启动全屏 Godot | ✅ iPhone 11 安装启动，PID 3607，OpenGL ES 3.0 |
+| I4 | 触控 | ⏳ 待人工在 iPhone 上点击确认 |
+| I5 | 前后台 | ⏳ 待人工切换前后台 |
+| I6 | 退出释放 | ⏳ 待人工返回/退出 |
 | I7 | 返回 App | 待 uni-app x 宿主接入后验证 |
 
 > iOS 模拟器不可用于本阶段：Godot 4.8 导出模板的 simulator `libgodot.a` 为 x86_64，而 AccessKit simulator 切片为 arm64，无法链接。P0 以 arm64 真机为准。

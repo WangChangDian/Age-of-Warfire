@@ -9,8 +9,9 @@
 - [x] Godot 4.8 最小工程与启动场景
 - [x] uni-app x 蒸汽模式 App 外壳
 - [x] Android 原生宿主嵌入 Godot（AAR）
-- [x] iOS Xcode 工程与设备 arm64 未签名构建
-- [ ] iOS 真机签名/启动（待 Apple ID / Provisioning Profile）
+- [x] iOS Xcode 工程与设备 arm64 构建
+- [x] iOS 真机签名、安装与启动（`com.warfire.game`）
+- [ ] iOS 触控/前后台/退出人工确认
 - [x] GodotRuntime UTS 插件与 Android AAR 依赖
 - [x] GodotRuntime Android 自定义基座云打包
 - [ ] GodotRuntime 自定义基座真机 launch 验证

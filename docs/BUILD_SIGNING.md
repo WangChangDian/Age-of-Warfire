@@ -68,7 +68,38 @@
 
 设备 arm64 未签名构建已通过；真机安装必须有匹配的 Profile。
 
-### 2.2 交接证书的可用性
+### 2.2 当前烽火纪元开发 Profile（已就绪）
+
+本地文件（`signing/` 已被 `.gitignore` 忽略，不提交）：
+
+```text
+signing/ios/
+├── WarfireGame_Development_iPhone11.mobileprovision
+├── development.cer
+└── CertificateSigningRequest.certSigningRequest
+```
+
+Profile 信息：
+
+- Name：`WarfireGame_Development_iPhone11`
+- UUID：`bc54b8df-19e6-447e-bfec-cd7832854311`
+- Bundle ID：`com.warfire.game`
+- Team：`TKHFWTT3L9`
+- 类型：Development（`get-task-allow=true`）
+- 有效期至：2027-12-12
+- 设备：包含 iPhone 11 UDID
+- 已安装到：`~/Library/MobileDevice/Provisioning Profiles/bc54b8df-19e6-447e-bfec-cd7832854311.mobileprovision`
+
+匹配的签名身份：
+
+```text
+E2C7CA1FDB451522A5FC0C0B2B24803AF615F14E
+Apple Development: changdian wang (YH3Y4HRKHM)
+```
+
+`development.cer` 的 SHA-1 与该身份一致；私钥已在钥匙串中，可直接用于 Xcode 本地签名。
+
+### 2.3 交接证书的可用性
 
 交接目录：
 
@@ -95,7 +126,7 @@
 - iOS p12：可以复用
 - iOS mobileprovision：不能直接复用；必须为烽火纪元的 Bundle ID 新建 Profile，或让 Xcode 自动签名生成
 
-### 2.3 HBuilderX 云打包 iOS
+### 2.4 HBuilderX 云打包 iOS
 
 在拥有匹配 Profile 后：
 
@@ -126,7 +157,15 @@
   - 产物：`apps/mobile/unpackage/debug/android_debug_vapor.apk`（约 44 MB）
   - 包名：`com.warfire.mobile`
   - 已确认 APK 内含 `com.godot.game.GodotAppLauncher`、`assets/godot/`、`lib/arm64-v8a/libgodot_android.so`
-- Android 真机运行：`cli launch app-android --playground custom` 执行中
+- Android 编译：HBuilderX CLI 编译成功（`项目 mobile 编译成功`，UTS 插件 `godot-runtime` 已识别）
+- Android 自定义基座安装：HBuilderX CLI 自动安装时被 HyperOS 安装弹窗拦截（`INSTALL_FAILED_USER_RESTRICTED`），已用 `adb install -r -d -t` 手动安装成功（`com.warfire.mobile` 已在设备上）
+- Android 真机运行：`cli launch --customType device --packageName com.warfire.mobile` 执行中
 - 预检 warning：x86 ABI 未勾选；`com.warfire.mobile` 尚未在 DCloud 开发者中心录入，首次打包自动作为测试包名；云打包体积计费提示
+- iOS：Godot iOS 导出成功，使用 `WarfireGame_Development_iPhone11` Profile 签名并生成 IPA
+  - IPA：`game/godot/build/ios/Warfire.ipa`
+  - Bundle ID：`com.warfire.game`
+  - 签名身份：Apple Development: changdian wang
+  - 已安装到 iPhone 11 并启动，进程 PID 3607，日志出现 `Setting up an OpenGL ES 3.0 context`
+  - 触控、前后台、返回仍需人工确认
 - iOS Xcode 工程/设备 arm64 未签名构建：通过
 - iOS 真机签名：等待 Apple ID/Provisioning Profile
