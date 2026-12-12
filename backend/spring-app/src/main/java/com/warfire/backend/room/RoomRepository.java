@@ -49,7 +49,8 @@ public class RoomRepository {
 	public Optional<RoomRow> findRoom(UUID roomId) {
 		return jdbc.query("""
 				SELECT id, room_code, owner_player_id, status, map_id, map_revision,
-				       max_players, team_count, slots_per_team, server_instance_id, created_at, updated_at
+				       max_players, team_count, slots_per_team, server_instance_id,
+				       server_host, server_port, created_at, updated_at
 				FROM game_room
 				WHERE id = ?
 				""", this::mapRoom, roomId).stream().findFirst();
@@ -58,7 +59,8 @@ public class RoomRepository {
 	public Optional<RoomRow> lockRoom(UUID roomId) {
 		return jdbc.query("""
 				SELECT id, room_code, owner_player_id, status, map_id, map_revision,
-				       max_players, team_count, slots_per_team, server_instance_id, created_at, updated_at
+				       max_players, team_count, slots_per_team, server_instance_id,
+				       server_host, server_port, created_at, updated_at
 				FROM game_room
 				WHERE id = ?
 				FOR UPDATE
@@ -161,12 +163,13 @@ public class RoomRepository {
 		jdbc.update("UPDATE game_room SET status = ?, updated_at = now() WHERE id = ?", status, roomId);
 	}
 
-	public void updateRoomStarted(UUID roomId, String serverInstanceId) {
+	public void updateRoomStarted(UUID roomId, String serverInstanceId, String serverHost, int serverPort) {
 		jdbc.update("""
 				UPDATE game_room
-				SET status = 'IN_MATCH', server_instance_id = ?, updated_at = now()
+				SET status = 'IN_MATCH', server_instance_id = ?, server_host = ?, server_port = ?,
+				    updated_at = now()
 				WHERE id = ?
-				""", serverInstanceId, roomId);
+				""", serverInstanceId, serverHost, serverPort, roomId);
 	}
 
 	public void insertMatch(UUID matchId, UUID roomId, String contentCatalogHash, GameMapRow map,
@@ -229,6 +232,8 @@ public class RoomRepository {
 				rs.getInt("team_count"),
 				rs.getInt("slots_per_team"),
 				rs.getString("server_instance_id"),
+				rs.getString("server_host"),
+				rs.getObject("server_port", Integer.class),
 				rs.getTimestamp("created_at").toInstant(),
 				rs.getTimestamp("updated_at").toInstant());
 	}
@@ -271,8 +276,8 @@ public class RoomRepository {
 	}
 
 	public record RoomRow(UUID id, String roomCode, UUID ownerPlayerId, String status, String mapId, int mapRevision,
-			int maxPlayers, int teamCount, int slotsPerTeam, String serverInstanceId, Instant createdAt,
-			Instant updatedAt) {
+			int maxPlayers, int teamCount, int slotsPerTeam, String serverInstanceId, String serverHost,
+			Integer serverPort, Instant createdAt, Instant updatedAt) {
 	}
 
 	public record RoomSummaryRow(UUID id, String roomCode, UUID ownerPlayerId, String status, String mapId,

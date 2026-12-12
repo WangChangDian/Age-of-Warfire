@@ -12,7 +12,7 @@
 - **iOS 工具链已就绪**：Xcode 27.2、iOS 27.2 SDK、CocoaPods 1.17.0、真机 iPhone 11、5 个有效签名证书；iOS 导出可生成 Xcode 工程和 XCFramework，暂无工具链缺失。
 - **远程 PostgreSQL/Redis 可用**：已创建独立数据库 `warfire_dev`，Redis 使用独立 DB 11。项目基线已定为 PostgreSQL 16.15，允许范围 16–18 受支持主版本（见 ADR-0008）。
 - **工程骨架已开始**：`game/godot/`、P1 本地可玩主场景、P2 Headless ENet 基线和 `backend/spring-app/` 均已创建；Spring Boot 已连接 `warfire_dev` 并完成 Flyway 基线迁移。
-- 本文件只记录环境和当前验证状态；iOS uni-app x 正式宿主、Game Server Agent、4V4 与 iOS 双设备真机联机仍未完成。
+- 本文件只记录环境和当前验证状态；本机 Game Server Agent 已可用，生产多实例 Agent、iOS uni-app x 正式宿主、4V4 与 iOS 双设备真机联机仍未完成。
 
 ## 2. 开发机
 
@@ -174,7 +174,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - 双人链路：Spring Boot Room 创建/加入/准备/开始、两名玩家独立票据、Headless Trusted Roster、`MATCH_READY`、Identity-bound 命令和伪造命令拒绝。
 - Battle Remote QA：`Battle.tscn` 从 Headless Snapshot 重建世界，成功执行采集命令并继续接收推进快照。
 - Spring Boot 与 Godot 使用同一固定测试向量验证票据格式互操作；票据密钥只从环境变量读取。
-- `tools/run_backend_dev_smoke.sh` 已完成真实 PostgreSQL/Redis + Spring Boot API 票据 + Godot Headless 双客户端完整链路。
+- `tools/run_backend_dev_smoke.sh` 已完成真实 PostgreSQL/Redis + Spring Boot API + Game Server Agent + Godot Headless 双客户端完整链路。
 - iOS 真机已安装包含 Remote 代码的 Debug IPA；本地单机模式已验证。真机首次 LAN 连接会触发 iOS 本地网络权限，等待用户点“允许”时提示会跨重装保留，因此最终安装的是不含本地网络权限描述的 local-only IPA；设备重启后当前处于锁屏状态，需用户解锁后启动 Warfire。
 - 公网服务器临时 Headless Smoke 已验证 Godot Linux 容器可启动，但云安全组未放行 UDP 高位端口，真机/本地公网 ENet 无法接入；临时容器和文件已清理。桌面双客户端和 Battle Remote QA 不受影响。
 - ENet 已显式绑定 `WARFIRE_SERVER_BIND_IP=0.0.0.0`，修复 Linux 容器只监听 UDP6 的问题。
@@ -219,6 +219,8 @@ WARFIRE_JOIN_TICKET_SECRET
 WARFIRE_CONTENT_CATALOG_HASH
 WARFIRE_GAME_SERVER_HOST
 WARFIRE_GAME_SERVER_PORT
+WARFIRE_GAME_SERVER_AGENT_URL
+WARFIRE_GAME_SERVER_AGENT_TOKEN
 WARFIRE_SERVER_BIND_IP
 ```
 
@@ -319,7 +321,7 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 - [x] 创建 Spring Boot 4.2 后端骨架，使用 Maven Wrapper，连接 `warfire_dev` 并执行 Flyway 基线。
 - [x] 实现 Room 创建/加入/准备/开始，并由开始流程自动签发 Join Ticket。
 - [x] 手机 `Battle.tscn` 接入 Headless Snapshot/Command 模式，并保留本地单机回退。
-- [ ] 实现 Game Server Agent 自动开服与进程监管。
+- [x] 实现本机 Game Server Agent 自动开服、端口分配和进程监管。
 - [ ] iOS/Android 双设备真机联机与 4V4 验收。
 - [ ] 保持 PostgreSQL 16.15；同一主版本内跟进安全补丁，跨主版本升级前补 ADR、迁移演练和回归测试。
 - [ ] 决定大文件策略（Gitee 企业 LFS 或 OSS，不把大资源直接提交 Git）。
@@ -351,6 +353,7 @@ redis-cli -h "$WARFIRE_REDIS_HOST" -p "$WARFIRE_REDIS_PORT" -a "$WARFIRE_REDIS_P
 ./tools/run_network_smoke.sh
 ./tools/run_network_roster_smoke.sh
 ./tools/run_battle_network_smoke.sh
+python3 tools/agent/test_game_server_agent.py
 
 # 地图三哈希
 cd tools && python3 test_map_hashes.py

@@ -63,7 +63,8 @@
 - `testing/REGRESSION_TESTS.md`：固定 Seed、状态 Hash、移动/战斗/回放及跨版本回归。
 - `testing/PERFORMANCE_BUDGET.md`：设备档位、场景基准、指标和阈值管理。
 - `testing/P2_NETWORK.md`：Room 控制面、Trusted Roster、Battle Remote、命令授权、过滤快照和重连验收。
-- `testing/BACKEND_SMOKE.md`：Spring Boot 健康、Flyway、游客鉴权、Room 开局与 API→Headless 完整链路。
+- `testing/BACKEND_SMOKE.md`：Spring Boot 健康、Flyway、游客鉴权、Room 开局与 API→Agent→Headless 完整链路。
+- `testing/GAME_SERVER_AGENT.md`：私有游戏服务器 Agent 的端口分配、进程启动、监管、停止与安全边界。
 
 ### 网络协议
 - `protocol/GAME_PROTOCOL.md`：P2 协议帧、消息类型、命令白名单、快照和重连约束。

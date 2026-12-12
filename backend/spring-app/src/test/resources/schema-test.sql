@@ -42,6 +42,8 @@ CREATE TABLE IF NOT EXISTS game_room (
     team_count SMALLINT NOT NULL DEFAULT 2,
     slots_per_team SMALLINT NOT NULL DEFAULT 4,
     server_instance_id VARCHAR(100),
+    server_host VARCHAR(255),
+    server_port INTEGER,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
     FOREIGN KEY (map_id, map_revision) REFERENCES game_map(map_id, revision)

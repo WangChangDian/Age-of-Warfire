@@ -3,7 +3,7 @@
 ## 覆盖范围
 
 - Spring Boot 4.2.0 上下文启动。
-- Flyway V1–V4：控制面基线、Room Membership 与核心地图、内容哈希列宽、地图 Catalog 绑定。
+- Flyway V1–V5：控制面基线、Room Membership 与核心地图、内容哈希列宽、地图 Catalog 绑定、Room Server Endpoint。
 - PostgreSQL 与 Redis Actuator 健康检查。
 - 游客身份创建与 Redis 短期 Token 签发。
 - 未携带 Bearer 时返回 401。
@@ -11,7 +11,8 @@
 - 双游客创建房间、自动分队、双方准备、房主开局。
 - 开局创建 Match/Roster 记录；两名玩家分别获得自己的 Join Ticket。
 - 票据 HMAC、Match、Player、Team 与内容 Catalog Hash 校验。
-- Headless Server 接受同一组 API 票据，完成认证、`MATCH_READY` 与命令授权 Smoke。
+- Game Server Agent 从 Backend Match/Roster 请求分配端口并启动 Headless Server。
+- 该 Agent 启动的 Server 接受同一组 API 票据，完成认证、`MATCH_READY` 与命令授权 Smoke。
 
 ## 自动验证
 
@@ -29,10 +30,10 @@ cd ../..
 3. 执行游客登录、401、资料读取和昵称修改。
 4. 创建 1V1 Room，由第二个游客加入，双方准备并由房主开局。
 5. 获取两名玩家各自的 Join Ticket 并验证签名和 claims。
-6. 读取 API 返回的 Match/Roster/Seed，生成只读 Headless Match JSON。
-7. 启动 Headless Server，让两个独立客户端使用 API 票据接入。
-8. 验证双人 `MATCH_READY`、Tick 推进、己方命令 ACK、越权命令拒绝和正常关机。
-9. 停止游戏服务器与后端进程。
+6. 从 API 响应读取 Agent 分配的 Server Endpoint 和 Match/Roster/Seed。
+7. 等待 Agent 启动的 Headless Server Ready，让两个独立客户端使用 API 票据接入。
+8. 验证双人 `MATCH_READY`、Tick 推进、己方命令 ACK 和越权命令拒绝。
+9. 停止 Agent、它管理的游戏服务器与后端进程。
 
 ## 当前结果
 
@@ -40,8 +41,8 @@ cd ../..
 - Actuator：总体 `UP`，PostgreSQL `UP`，Redis `UP`。
 - API Smoke：登录 `201`、未授权 `401`、资料读取/修改 `200`、Room 创建 `201`、加入/准备/开局 `200`。
 - Join Ticket：两张票据 Player/Team 独立，HMAC 与 claims 校验通过。
-- 完整链路：Headless Server 接受 Spring Boot API 票据；双客户端各 15 项检查通过。
-- Flyway：真实 `warfire_dev` 已迁移至 V4。
+- 完整链路：Backend → Agent → Headless Server；Agent 分配端口并启动进程，Spring Boot API 票据被 Server 接受，双客户端各 15 项检查通过。
+- Flyway：真实 `warfire_dev` 已迁移至 V5。
 
 ## 安全边界
 

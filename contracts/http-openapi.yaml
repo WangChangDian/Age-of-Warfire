@@ -1,9 +1,10 @@
 openapi: 3.1.0
 info:
   title: Warfire Control Plane API
-  version: 0.2.0
+  version: 0.3.0
   description: |
     Control-plane contract for account, profile, room, roster, and match entry.
+    Room start delegates process allocation to the private Game Server Agent.
     Gameplay authority remains in the Godot Headless Simulation. This API never
     calculates resources, movement, damage, visibility, or match outcomes.
 servers:

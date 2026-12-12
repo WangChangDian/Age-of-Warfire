@@ -32,9 +32,8 @@ public class RoomService {
 
 	private final RoomRepository repository;
 	private final JoinTicketService joinTicketService;
+	private final GameServerAllocator gameServerAllocator;
 	private final String contentCatalogHash;
-	private final String serverHost;
-	private final int serverPort;
 	private final String simulationVersion;
 	private final String gameBuild;
 	private final String rulesetVersion;
@@ -43,18 +42,16 @@ public class RoomService {
 	public RoomService(
 			RoomRepository repository,
 			JoinTicketService joinTicketService,
+			GameServerAllocator gameServerAllocator,
 			@Value("${warfire.content.catalog-hash:}") String contentCatalogHash,
-			@Value("${warfire.game-server.host:127.0.0.1}") String serverHost,
-			@Value("${warfire.game-server.port:17777}") int serverPort,
 			@Value("${warfire.match.simulation-version:0.1.0}") String simulationVersion,
 			@Value("${warfire.match.game-build:0.1.0-dev}") String gameBuild,
 			@Value("${warfire.match.ruleset-version:v1.4-p1}") String rulesetVersion,
 			@Value("${warfire.match.tick-rate:20}") int tickRate) {
 		this.repository = repository;
 		this.joinTicketService = joinTicketService;
+		this.gameServerAllocator = gameServerAllocator;
 		this.contentCatalogHash = contentCatalogHash;
-		this.serverHost = serverHost;
-		this.serverPort = serverPort;
 		this.simulationVersion = simulationVersion;
 		this.gameBuild = gameBuild;
 		this.rulesetVersion = rulesetVersion;
@@ -185,12 +182,38 @@ public class RoomService {
 		for (MemberRow member : members) {
 			repository.insertMatchPlayer(matchId, member, contentCatalogHash);
 		}
-		String serverInstanceId = serverHost + ":" + serverPort + "/" + matchId;
-		repository.updateRoomStarted(roomId, serverInstanceId);
-		String ticket = joinTicketService.issue(matchId.toString(), playerId, requester.teamNo(), "PLAYER",
-				contentCatalogHash);
-		return new StartMatchResponse(roomId, matchId, "RUNNING", serverHost, serverPort, 1,
-				contentCatalogHash, ticket, room.mapId(), room.mapRevision(), rngSeed);
+		var sortedMembers = members.stream()
+				.sorted((left, right) -> {
+					int teamCompare = Integer.compare(left.teamNo(), right.teamNo());
+					return teamCompare != 0 ? teamCompare : Integer.compare(left.seatNo(), right.seatNo());
+				})
+				.toList();
+		var playerSpecs = new java.util.ArrayList<GameServerAllocator.PlayerSpec>();
+		for (int index = 0; index < sortedMembers.size(); index++) {
+			MemberRow member = sortedMembers.get(index);
+			playerSpecs.add(new GameServerAllocator.PlayerSpec(
+					member.playerId().toString(),
+					index + 1,
+					member.teamNo(),
+					member.seatNo(),
+					"civ.warfire",
+					"spawn.warfire.team" + member.teamNo() + ".slot" + member.seatNo(),
+					"HUMAN"));
+		}
+		GameServerAllocator.Allocation allocation = gameServerAllocator.allocate(
+				new GameServerAllocator.AllocationRequest(
+						matchId.toString(), room.mapId(), room.mapRevision(), rngSeed, contentCatalogHash,
+						1, tickRate, playerSpecs));
+		try {
+			repository.updateRoomStarted(roomId, allocation.instanceId(), allocation.host(), allocation.port());
+			String ticket = joinTicketService.issue(matchId.toString(), playerId, requester.teamNo(), "PLAYER",
+					contentCatalogHash);
+			return new StartMatchResponse(roomId, matchId, "RUNNING", allocation.host(), allocation.port(), 1,
+					contentCatalogHash, ticket, room.mapId(), room.mapRevision(), rngSeed);
+		} catch (RuntimeException ex) {
+			gameServerAllocator.release(allocation.instanceId());
+			throw ex;
+		}
 	}
 
 	@Transactional(readOnly = true)
@@ -204,10 +227,14 @@ public class RoomService {
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "ROOM_MEMBER_NOT_FOUND"));
 		MatchRow match = repository.findCurrentMatch(roomId)
 				.orElseThrow(() -> conflict("MATCH_NOT_FOUND"));
+		if (room.serverHost() == null || room.serverHost().isBlank()
+				|| room.serverPort() == null || room.serverPort() < 1) {
+			throw conflict("MATCH_SERVER_NOT_READY");
+		}
 		String ticket = joinTicketService.issue(match.id().toString(), playerId, member.teamNo(), "PLAYER",
 				match.contentCatalogHash());
-		return new JoinTicketResponse(roomId, match.id(), serverHost, serverPort, match.protocolVersion(),
-				match.contentCatalogHash(), ticket);
+		return new JoinTicketResponse(roomId, match.id(), room.serverHost(), room.serverPort(),
+				match.protocolVersion(), match.contentCatalogHash(), ticket);
 	}
 
 	private RoomRow getRoomRow(UUID roomId) {

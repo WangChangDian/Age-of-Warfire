@@ -1,7 +1,7 @@
 # P2 Headless 网络与控制面验收
 
 > 更新时间：2026-12-13
-> 状态：1V1 双人权威网络闭环已打通；正式 Agent 自动开服与 4V4 仍未完成。
+> 状态：1V1 双人权威网络闭环已打通；本机 Agent 自动开服已接入，生产多实例 Agent 与 4V4 仍未完成。
 
 ## 1. 当前范围
 
@@ -35,7 +35,7 @@ POST /api/v1/rooms
   -> Tick 0 + authoritative snapshots
 ```
 
-当前开发期使用受控静态 Game Server 地址和手工/脚本启动的 Headless 进程；正式环境由私网 Game Server Agent 自动分配端口、生成配置和监管进程。该过渡方式不改变 Backend 不执行游戏规则、客户端不拥有权威状态这两条架构约束。
+当前开发期已提供本机 Game Server Agent：Room Start 通过私有 Agent API 分配 UDP 端口、生成只读 Match 配置并启动/监管 Headless 进程；未配置 Agent 时保留静态地址回退。正式环境需要在该安全边界上加服务发现、Token 轮换和进程指标。
 
 ## 3. 地图与内容锁定
 
@@ -81,8 +81,9 @@ cd tools && python3 test_map_hashes.py
 - Battle Remote QA：真实 `BattleController` 接入双人服务器，收到权威快照并成功提交采集命令。
 - Spring Boot Maven：6 项通过。
 - 真实 PostgreSQL/Redis Smoke：Room 创建/加入/双人准备/开局、两张独立票据和 HMAC 校验通过。
-- 完整链路 Smoke：Spring Boot 签发的两张票据被 Headless Server 接受，双客户端完成认证、`MATCH_READY`、Tick 推进和命令授权检查。
-- Flyway：V1–V4 已真实应用。
+- Agent Smoke：Token 鉴权、Match 校验、端口分配、进程 `RUNNING`、停止和状态查询通过。
+- 完整链路 Smoke：Spring Boot → Game Server Agent → Headless Server；Agent 签发的两张票据被 Server 接受，双客户端完成认证、`MATCH_READY`、Tick 推进和命令授权检查。
+- Flyway：V1–V5 已真实应用。
 
 ## 6. 本机联机会话配置
 
@@ -108,7 +109,7 @@ cd tools && python3 test_map_hashes.py
 
 ## 7. 剩余门禁
 
-- 实现私网 Game Server Agent：自动分配端口、生成只读 Match JSON、启动/停止/监管 Headless 进程。
+- 将当前本机 Agent 扩展为私网多实例 Agent：服务发现、Token 轮换、审计、指标、崩溃回收与端口池治理。
 - Headless 当前完成 1V1 双 Human Roster；8 客户端 4V4、队伍/席位完整扩展和地图多出生点尚未验证。
 - 手机上的联机模式已通过桌面 Headless Scene QA；iOS 已安装带 Remote 代码的真机包，但首次 LAN 连接需要用户在 iPhone 上点击本地网络权限，公网 UDP 还需云安全组放行，目前真机双设备联机仍待人工/基础设施验收。
 - 二进制协议、Delta Snapshot、分片、拥塞控制、丢包模拟和带宽预算。

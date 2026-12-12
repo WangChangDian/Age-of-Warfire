@@ -21,6 +21,38 @@ export WARFIRE_JOIN_TICKET_SECRET="${WARFIRE_JOIN_TICKET_SECRET:-warfire-local-d
 export WARFIRE_CONTENT_CATALOG_HASH="${WARFIRE_CONTENT_CATALOG_HASH:-$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["root_hash"])' "$ROOT/game/godot/data/content_packs/core.base/manifest.json")}"
 export WARFIRE_GAME_SERVER_HOST="${WARFIRE_GAME_SERVER_HOST:-127.0.0.1}"
 export WARFIRE_GAME_SERVER_PORT="${WARFIRE_GAME_SERVER_PORT:-17777}"
+AGENT_LOG_DIR="${TMPDIR:-/tmp}/warfire-agent-smoke-$(date +%s)"
+AGENT_HTTP_PORT="${WARFIRE_GAME_SERVER_AGENT_PORT:-18100}"
+export WARFIRE_GAME_SERVER_AGENT_URL="${WARFIRE_GAME_SERVER_AGENT_URL:-http://127.0.0.1:$AGENT_HTTP_PORT}"
+export WARFIRE_GAME_SERVER_AGENT_TOKEN="${WARFIRE_GAME_SERVER_AGENT_TOKEN:-warfire-local-agent-token-32-bytes}"
+mkdir -p "$AGENT_LOG_DIR"
+: >"$AGENT_LOG_DIR/agent.log"
+WARFIRE_AGENT_TOKEN="$WARFIRE_GAME_SERVER_AGENT_TOKEN" \
+WARFIRE_JOIN_TICKET_SECRET="$WARFIRE_JOIN_TICKET_SECRET" \
+python3 "$ROOT/tools/agent/game_server_agent.py" \
+  --host 127.0.0.1 \
+  --port "$AGENT_HTTP_PORT" \
+  --advertise-host 127.0.0.1 \
+  --bind-ip 0.0.0.0 \
+  --port-range 17980-17999 \
+  --duration-seconds 8 \
+  --godot-bin "${GODOT_BIN:-/Applications/Godot.app/Contents/MacOS/Godot}" \
+  --project-root "$ROOT/game/godot" \
+  --log-dir "$AGENT_LOG_DIR" \
+  >"$AGENT_LOG_DIR/agent.log" 2>&1 &
+AGENT_PID=$!
+
+for _ in $(seq 1 100); do
+  if curl -fsS --max-time 1 "http://127.0.0.1:$AGENT_HTTP_PORT/internal/v1/health" >/dev/null 2>&1; then
+    break
+  fi
+  sleep 0.1
+done
+if ! curl -fsS --max-time 1 "http://127.0.0.1:$AGENT_HTTP_PORT/internal/v1/health" >/dev/null 2>&1; then
+  echo "BACKEND FULL-CHAIN SMOKE FAILED: Agent did not become ready" >&2
+  cat "$AGENT_LOG_DIR/agent.log" >&2 || true
+  exit 1
+fi
 
 : >"$LOG_FILE"
 cd "$BACKEND_DIR"
@@ -28,7 +60,7 @@ cd "$BACKEND_DIR"
 BACKEND_PID=$!
 
 cleanup() {
-  for pid in "${GAME_CLIENT_ONE_PID:-}" "${GAME_CLIENT_TWO_PID:-}" "${GAME_SERVER_PID:-}" "$BACKEND_PID"; do
+  for pid in "${GAME_CLIENT_ONE_PID:-}" "${GAME_CLIENT_TWO_PID:-}" "${AGENT_PID:-}" "$BACKEND_PID"; do
     if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
       kill "$pid" 2>/dev/null || true
       wait "$pid" 2>/dev/null || true
@@ -200,70 +232,42 @@ decode(second_path, player_two, 2)
 print("JOIN TICKETS VERIFIED: owner team=1 second team=2 signatures=ok")
 PY
 
-GAME_SERVER_CONFIG_FILE="${TMPDIR:-/tmp}/warfire-backend-match-config.json"
-GAME_SERVER_LOG="${TMPDIR:-/tmp}/warfire-backend-game-server.log"
 GAME_CLIENT_ONE_LOG="${TMPDIR:-/tmp}/warfire-backend-game-client-one.log"
 GAME_CLIENT_TWO_LOG="${TMPDIR:-/tmp}/warfire-backend-game-client-two.log"
 GODOT_BIN="${GODOT_BIN:-/Applications/Godot.app/Contents/MacOS/Godot}"
 
-python3 - "$ROOM_FILE" "$START_FILE" "$GAME_SERVER_CONFIG_FILE" "$PLAYER_ID" "$SECOND_PLAYER_ID" <<'PY'
-import json, sys
-room = json.load(open(sys.argv[1], encoding="utf-8"))
-start = json.load(open(sys.argv[2], encoding="utf-8"))
-output = sys.argv[3]
-owner_id = sys.argv[4]
-second_id = sys.argv[5]
-members = sorted(room["members"], key=lambda member: (member["teamNo"], member["seatNo"]))
-players = []
-for index, member in enumerate(members, start=1):
-    team_no = int(member["teamNo"])
-    seat_no = int(member["seatNo"])
-    players.append({
-        "player_id": member["playerId"],
-        "simulation_player_id": index,
-        "team_id": team_no,
-        "team_slot": seat_no,
-        "civilization_id": "civ.warfire",
-        "spawn_id": f"spawn.warfire.team{team_no}.slot{seat_no}",
-        "controller": "HUMAN",
-    })
-assert {player["player_id"] for player in players} == {owner_id, second_id}
-config = {
-    "match_id": start["matchId"],
-    "map_id": start["mapId"],
-    "rng_seed": int(start["rngSeed"]),
-    "content_catalog_hash": start["contentCatalogHash"],
-    "players": players,
-}
-with open(output, "w", encoding="utf-8") as handle:
-    json.dump(config, handle, ensure_ascii=False, indent=2, sort_keys=True)
+OWNER_SIM_ID=$(python3 - "$ROOM_FILE" "$PLAYER_ID" <<'PY'
+import json,sys
+room=json.load(open(sys.argv[1],encoding="utf-8"))
+members=sorted(room["members"], key=lambda m:(m["teamNo"],m["seatNo"]))
+print(next(i for i,m in enumerate(members,1) if m["playerId"]==sys.argv[2]))
 PY
-
-OWNER_SIM_ID=$(jq -r --arg player "$PLAYER_ID" '.players[] | select(.player_id == $player) | .simulation_player_id' "$GAME_SERVER_CONFIG_FILE")
-SECOND_SIM_ID=$(jq -r --arg player "$SECOND_PLAYER_ID" '.players[] | select(.player_id == $player) | .simulation_player_id' "$GAME_SERVER_CONFIG_FILE")
+)
+SECOND_SIM_ID=$(python3 - "$ROOM_FILE" "$SECOND_PLAYER_ID" <<'PY'
+import json,sys
+room=json.load(open(sys.argv[1],encoding="utf-8"))
+members=sorted(room["members"], key=lambda m:(m["teamNo"],m["seatNo"]))
+print(next(i for i,m in enumerate(members,1) if m["playerId"]==sys.argv[2]))
+PY
+)
 GAME_SERVER_PORT=$(jq -r '.serverPort' "$START_FILE")
+GAME_SERVER_HOST=$(jq -r '.serverHost' "$START_FILE")
 
-: >"$GAME_SERVER_LOG"
 : >"$GAME_CLIENT_ONE_LOG"
 : >"$GAME_CLIENT_TWO_LOG"
 
-WARFIRE_JOIN_TICKET_SECRET="$WARFIRE_JOIN_TICKET_SECRET" \
-WARFIRE_SERVER_PORT="$GAME_SERVER_PORT" \
-WARFIRE_SERVER_DURATION_SECONDS=8 \
-WARFIRE_MATCH_CONFIG="$GAME_SERVER_CONFIG_FILE" \
-"$GODOT_BIN" --headless --path "$ROOT/game/godot" --script res://scripts/server/server_main.gd \
-  >"$GAME_SERVER_LOG" 2>&1 &
-GAME_SERVER_PID=$!
-
-for _ in $(seq 1 60); do
-  if rg -q "WARFIRE_SERVER_READY" "$GAME_SERVER_LOG"; then
+AGENT_SERVER_LOG=""
+for _ in $(seq 1 120); do
+  AGENT_SERVER_LOG=$(find "$AGENT_LOG_DIR" -name godot.log -print -quit 2>/dev/null || true)
+  if [[ -n "$AGENT_SERVER_LOG" ]] && rg -q "WARFIRE_SERVER_READY.*players=2 humans=2" "$AGENT_SERVER_LOG"; then
     break
   fi
   sleep 0.1
 done
-if ! rg -q "WARFIRE_SERVER_READY.*players=2 humans=2" "$GAME_SERVER_LOG"; then
-  echo "BACKEND FULL-CHAIN SMOKE FAILED: game server did not become ready" >&2
-  cat "$GAME_SERVER_LOG" >&2
+if [[ -z "$AGENT_SERVER_LOG" ]] || ! rg -q "WARFIRE_SERVER_READY.*players=2 humans=2" "$AGENT_SERVER_LOG"; then
+  echo "BACKEND FULL-CHAIN SMOKE FAILED: Agent game server did not become ready" >&2
+  cat "$AGENT_LOG_DIR/agent.log" >&2 || true
+  find "$AGENT_LOG_DIR" -name godot.log -exec sh -c 'echo ---$1; cat "$1"' sh {} \; >&2 || true
   exit 1
 fi
 
@@ -271,6 +275,7 @@ OWNER_TICKET=$(jq -r '.joinTicket' "$START_FILE")
 SECOND_TICKET=$(jq -r '.joinTicket' "$SECOND_TICKET_FILE")
 set +e
 WARFIRE_JOIN_TICKET="$OWNER_TICKET" \
+WARFIRE_SERVER_HOST="$GAME_SERVER_HOST" \
 WARFIRE_SERVER_PORT="$GAME_SERVER_PORT" \
 WARFIRE_MATCH_ID="$MATCH_ID" \
 WARFIRE_EXPECTED_TICKET_PLAYER_ID="$PLAYER_ID" \
@@ -281,6 +286,7 @@ timeout 10 "$GODOT_BIN" --headless --path "$ROOT/game/godot" --script res://test
   >"$GAME_CLIENT_ONE_LOG" 2>&1 &
 GAME_CLIENT_ONE_PID=$!
 WARFIRE_JOIN_TICKET="$SECOND_TICKET" \
+WARFIRE_SERVER_HOST="$GAME_SERVER_HOST" \
 WARFIRE_SERVER_PORT="$GAME_SERVER_PORT" \
 WARFIRE_MATCH_ID="$MATCH_ID" \
 WARFIRE_EXPECTED_TICKET_PLAYER_ID="$SECOND_PLAYER_ID" \
@@ -294,21 +300,19 @@ wait "$GAME_CLIENT_ONE_PID"
 CLIENT_ONE_EXIT=$?
 wait "$GAME_CLIENT_TWO_PID"
 CLIENT_TWO_EXIT=$?
-wait "$GAME_SERVER_PID"
-GAME_SERVER_EXIT=$?
 set -e
 
-if [[ "$CLIENT_ONE_EXIT" -ne 0 || "$CLIENT_TWO_EXIT" -ne 0 || "$GAME_SERVER_EXIT" -ne 0 ]]; then
-  echo "BACKEND FULL-CHAIN SMOKE FAILED: client1=$CLIENT_ONE_EXIT client2=$CLIENT_TWO_EXIT server=$GAME_SERVER_EXIT" >&2
+if [[ "$CLIENT_ONE_EXIT" -ne 0 || "$CLIENT_TWO_EXIT" -ne 0 ]]; then
+  echo "BACKEND FULL-CHAIN SMOKE FAILED: client1=$CLIENT_ONE_EXIT client2=$CLIENT_TWO_EXIT" >&2
   cat "$GAME_CLIENT_ONE_LOG" >&2
   cat "$GAME_CLIENT_TWO_LOG" >&2
-  cat "$GAME_SERVER_LOG" >&2
+  cat "$AGENT_LOG_DIR/agent.log" >&2 || true
   exit 1
 fi
 rg "ROSTER CLIENT PASSED" "$GAME_CLIENT_ONE_LOG"
 rg "ROSTER CLIENT PASSED" "$GAME_CLIENT_TWO_LOG"
-rg "WARFIRE_SERVER_MATCH_START|WARFIRE_SERVER_AUTH|WARFIRE_SERVER_PLAYER_READY|WARFIRE_SERVER_SHUTDOWN" "$GAME_SERVER_LOG"
+rg "WARFIRE_SERVER_MATCH_START|WARFIRE_SERVER_AUTH|WARFIRE_SERVER_PLAYER_READY|WARFIRE_SERVER_SHUTDOWN" "$AGENT_SERVER_LOG"
 
 echo "BACKEND ROOM API SMOKE PASSED room=$ROOM_ID match=$MATCH_ID owner=$PLAYER_ID second=$SECOND_PLAYER_ID"
-echo "BACKEND FULL CHAIN PASSED: API tickets authenticated by Headless Server"
+echo "BACKEND FULL CHAIN PASSED: Agent allocated Headless Server and API tickets authenticated"
 echo "BACKEND API SMOKE PASSED player=$PLAYER_ID nickname=$SMOKE_NICKNAME"
