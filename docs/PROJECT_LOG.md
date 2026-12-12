@@ -42,6 +42,8 @@
 | 工作日志 | 需要记录任务与方案调整 | 新增 `docs/PROJECT_LOG.md`，AGENTS 增加第 9 条同步规则 |
 | Android EXIT | 新 AAR 需重新云打包 | 自定义基座重新打包成功，`com.warfire.mobile` 内含 EXIT；真机点击日志 `Warfire exit requested` |
 | iOS EXIT | 旧 IPA 无退出按钮 | 新 Boot 场景已重新导出、签名、安装到 iPhone 11 |
+| iOS EXIT 无响应 | 点击按钮无反应 | 已增加 `InputEventMouseButton` 与归一化 EXIT 热区；新 IPA 已安装，等待真机点击和日志确认 |
+| 私有仓库证书入库 | 用户授权提交私钥 | 公钥/Profile 已入库；p12/keystore 仍本地保存，需 ADR 安全例外后再决定是否入库 |
 
 ## 3. 方案调整记录
 

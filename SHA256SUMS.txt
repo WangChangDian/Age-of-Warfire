@@ -19,7 +19,7 @@ dda35e743a0ed257d3448afd4f1357a7e42aaab398b53e54163a718b9aa538af  ./apps/mobile/
 11e685093c886ffd7e8149624173d20b96c0eb16bfe06d2fa35911e7fe1de88d  ./apps/mobile/uni_modules/godot-runtime/package.json
 8d5f0ce359f030be1fa91a4ac6c02e054b2182d3d0378dee46851d9fa4f6efd2  ./apps/mobile/uni_modules/godot-runtime/utssdk/app-android/config.json
 b82ed908c39d95900f696d373e030e28633f5b364996337879f28f8fa625429d  ./apps/mobile/uni_modules/godot-runtime/utssdk/app-android/index.uts
-de286f7940632b7367b631ef3fabdfd77b1d1309ab122bdef6714a49d9a09bc5  ./apps/mobile/uni_modules/godot-runtime/utssdk/app-android/libs/warfire.aar
+1e2b6305cf9a154a15553e75a1de58dcc687293620c30543c3016e69e2b1200c  ./apps/mobile/uni_modules/godot-runtime/utssdk/app-android/libs/warfire.aar
 c6e56f3bbe7a2f8505fe6c4c06770499a3bdd11f878a19f252eba259466206e4  ./apps/mobile/uni_modules/godot-runtime/utssdk/app-ios/index.uts
 f4f8f40b6b6e562b7c150dc107b902c577e36c629ca118097815687ab17d08fc  ./apps/mobile/uni_modules/godot-runtime/utssdk/interface.uts
 c25dbf2fd02b9a8ba98bac90f889647d3e11a6c9e190a30f4460045fd758e5dc  ./apps/native-smoke/android/README.md
@@ -40,10 +40,10 @@ af835f98787e9269af5a046edcb821a592fed372139df7b947b471a63cfc236b  ./apps/native-
 0cb91a111966a627009421f8c049a2881407a694726964a91d81ed64824349af  ./apps/native-smoke/ios/README.md
 c098a1a7404d397ff2e3d426d1aedbf0b6df5a2999ff337a3370bf7b8b2314ee  ./archive/Fenghuo_Jiyuan_Technical_Blueprint_v1.2_original.md
 2b757682cb648ed6312a37bee2caef552c6fd892fcd384b7c96a7f2fbece0a21  ./archive/Warfire_Blueprint_v1.3_source.zip
-7b5d47b6f67f0bd1a012785f300b4f71130ef1fc9efb605e213a3677e179cc18  ./docs/BUILD_SIGNING.md
+4df05fe290b26c528302dd6af1dd779837a0b200500579b5fe31f2223086a0be  ./docs/BUILD_SIGNING.md
 d18ab949ea257d2047f9bfeb060b55bbb30fad5040f9bb92b224d4b386017a4c  ./docs/ENVIRONMENT.md
 abc68da4c8f5271bbae912e16d211fe42e9ad09ef7206e4f347a7306ee07ade5  ./docs/INDEX.md
-304bd8365a0c3900fa5c041bec1974512b8e383126c04567fddcada568926505  ./docs/PROJECT_LOG.md
+cd1a28e6ff3479b6d3162524e682951b2be0339b4cf8155ba5dbe3955db3585e  ./docs/PROJECT_LOG.md
 c44533ab457aa5c8260f7c429af07a06b62f14dc4a714ef49a28c49acf4a5659  ./docs/adr/0001-visual-direction.md
 ff033bd183565ffbe528e833d51f54b204eba1eeea035e6e69df5679768e0398  ./docs/adr/0002-map-data-separation.md
 3f944227e637c2c385b3e417d8c72a51fdc155758757fcc535e899cff62ec978  ./docs/adr/0003-warfire-studio.md
@@ -86,7 +86,7 @@ f4d5dffa49c1c0fa2eeaf3fef98fa44a310a9e64fe840480322766399d0328d7  ./docs/templat
 98ecf0d098df6b81a95aad4ad9896d94996702a599217c2f48cc6816fd502d9f  ./docs/templates/map.template.json
 3037e759b73664b516cafcacac68e105ee0fc0aefdbd8354d5f8d2274767a5d1  ./docs/templates/technology.template.json
 f9658c6b5dc7bbad12bdd9077a87f49006d061dfa00988ded7486e797a85ab63  ./docs/templates/unit.template.json
-24e728952cff2664d4361a1127071e6b13029668e35d89f35eb46a677a994f41  ./docs/testing/P0_NATIVE_INTEGRATION.md
+1c858c2e99ea42eabcae6184ab18c72f5e1d8e8ea69c84819872a8e13ff347df  ./docs/testing/P0_NATIVE_INTEGRATION.md
 76c967ccfdf7e8840d17fc758f9cdf14b1332592115c109b8fb98facc67f7ab9  ./docs/testing/PERFORMANCE_BUDGET.md
 c94b92e54bc2858b92d4aa8b438cc2d62ce5c6062360cfec5c15705c49e0ac97  ./docs/testing/QUALITY_GATES.md
 e7fab6bdd2c9431ea0ffd95a6dd5877da914e1ac603e1a87db4bfb2c70662191  ./docs/testing/REGRESSION_TESTS.md
@@ -148,7 +148,7 @@ f8e57cc3d545d3c00c1a57623c25f43ce7c45f375277b011d97f593af1125907  ./game/godot/s
 713470ee03766e2ed0ffcf2ff8fde91cfd232e8459c3e57a0aeafe19a8596050  ./game/godot/schemas/v1/starting-profile.schema.json
 722164fef61524bf908478ce480518913487b3d017d9fd916304496b7a171fd7  ./game/godot/schemas/v1/technology.schema.json
 f644b6ce6c5e965c9c643ea814a930be8ce966e2b81176475fe064f953306084  ./game/godot/schemas/v1/unit.schema.json
-d2381b1db7e0b73216d0e1c60c813673e10c79218d94270922525964c44660d2  ./game/godot/scripts/boot/Boot.gd
+0a1578f6e2a9cdc2d4b254d177abc61d60a0025a78962d6fd65b2d8bf92e3355  ./game/godot/scripts/boot/Boot.gd
 0485be65934c8647e0b6b170c97c91dc0bb0ce79060a83206fe3675342174366  ./game/godot/scripts/boot/Boot.gd.uid
 4274e0a80cfe4850bba26f99fb9eef467aad39f759a42b060931c2c84b943eb9  ./tools/export_android_aar.sh
 9cba6d4508d006391ab899893990d5ac5d03b4811a0f71f152c5883897ee8120  ./tools/requirements.txt

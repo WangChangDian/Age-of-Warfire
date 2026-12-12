@@ -16,14 +16,31 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	var pressed := false
+	var position := Vector2.ZERO
 	if event is InputEventScreenTouch and event.pressed:
-		# Fallback for platforms where the Button's GUI input is consumed by the host view.
-		if $Center/ExitButton.visible and $Center/ExitButton.get_global_rect().has_point(event.position):
+		pressed = true
+		position = event.position
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		pressed = true
+		position = event.position
+
+	if not pressed:
+		return
+
+	if $Center/ExitButton.visible:
+		var viewport_size := get_viewport_rect().size
+		var exit_zone := Rect2(
+			viewport_size * Vector2(0.25, 0.48),
+			viewport_size * Vector2(0.50, 0.18)
+		)
+		if exit_zone.has_point(position) or $Center/ExitButton.get_global_rect().has_point(position):
 			_on_exit_pressed()
 			return
-		touch_count += 1
-		$Center/Subtitle.text = "TOUCH OK  ·  %d" % touch_count
-		print("Warfire touch received: %s" % event.position)
+
+	touch_count += 1
+	$Center/Subtitle.text = "TOUCH OK  ·  %d" % touch_count
+	print("Warfire touch received: %s" % position)
 
 
 func _on_exit_pressed() -> void:
