@@ -61,6 +61,9 @@
 - `testing/REGRESSION_TESTS.md`：固定 Seed、状态 Hash、移动/战斗/回放及跨版本回归。
 - `testing/PERFORMANCE_BUDGET.md`：设备档位、场景基准、指标和阈值管理。
 
+### 工程与环境
+- `ENVIRONMENT.md`：开发机、Godot/Android/iOS 工具链、远程 PostgreSQL/Redis 和未完成项。
+
 ### 模板、决策与历史
 - `templates/`：Manifest、地图、单位、建筑、文明、技能、科技及地图任务模板。
 - `adr/ADR_TEMPLATE.md`：架构决策记录模板。

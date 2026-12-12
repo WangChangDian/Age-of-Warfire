@@ -1,0 +1,242 @@
+# 烽火纪元开发环境现状
+
+> 更新时间：2026-12-12  
+> 适用阶段：P0 原生集成 PoC 准备  
+> 依据：`AGENTS.md`、`Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md` §1/§12/§15、`docs/testing/PERFORMANCE_BUDGET.md`
+
+## 1. 结论
+
+- **开发机整体满足要求**：Apple Silicon、Godot 4.8 Stable、HBuilderX 蒸汽模式、Xcode/CocoaPods、Android SDK/JDK 17 均已就绪。
+- **Godot 4.8 导出模板已安装**：Android 与 iOS 模板路径、版本均已确认。
+- **Android 真机已连接**，但小米 HyperOS 的“USB 安装”权限未放行，导致 smoke APK 安装被系统拒绝；这是当前 P0 的唯一直机阻断项。
+- **iOS 工具链已就绪**：Xcode 27.2、iOS 27.2 SDK、CocoaPods 1.17.0、真机 iPhone 11、5 个有效签名证书；iOS 导出可生成 Xcode 工程和 XCFramework，暂无工具链缺失。
+- **远程 PostgreSQL/Redis 可用**：已创建独立数据库 `warfire_dev`，Redis 使用独立 DB 11。数据库版本为 PostgreSQL 16.15，低于蓝图的建议基线 18.7，属于开发期偏差，正式验收/上线前必须升级或迁移。
+- **当前仓库尚未创建 Godot、uni-app x、Spring Boot 工程骨架**；本文件只记录环境，不代表 P0 已通过。
+
+## 2. 开发机
+
+| 项目 | 当前值 | 状态 |
+|---|---|---|
+| 机型 | Apple M5，24 GB RAM | 满足 |
+| 系统 | macOS 27.2.1（arm64） | 满足 |
+| 可用磁盘 | 约 590 GB | 满足 |
+| Git | 2.54.0 | 满足 |
+| Git 远程 | `git@gitee.com:wcd2/age-of-warfire.git` | 满足 |
+| Git LFS | git-lfs 3.8.1，已执行 `git lfs install` | 客户端已装，未启用 Gitee LFS |
+
+> Git LFS 说明：Gitee 免费版 LFS 配额为 0 GB，LFS 仅对付费企业开放。当前仓库未添加 `.gitattributes`，不要直接把大体积美术/音频提交到 Git。后续可选方案见 §9。
+
+## 3. Godot
+
+| 项目 | 当前值 |
+|---|---|
+| 编辑器 | `/Applications/Godot.app` |
+| 版本 | `4.8.stable.official.6b1d9928d` |
+| 导出模板 | `~/Library/Application Support/Godot/export_templates/4.8.stable/` |
+| 模板版本文件 | `4.8.stable` |
+| Android 模板 | `android_debug.apk`、`android_release.apk`、`android_source.zip` |
+| iOS 模板 | `ios.zip`（含 `libgodot.ios.release.xcframework`、MoltenVK） |
+| Android SDK 设置 | `export/android/android_sdk_path = /Users/wangchangdian/Library/Android/sdk` |
+| Java SDK 设置 | `export/android/java_sdk_path = /Users/wangchangdian/Library/Java/JavaVirtualMachines/ms-17.0.20.1/Contents/Home` |
+
+已完成的验证：
+
+- 使用临时 Godot 工程成功导出 **Android debug APK**（约 26 MB），签名、对齐、校验均通过。
+- 使用临时 Godot 工程导出 **iOS Xcode 工程**，XCFramework、MoltenVK、PrivacyInfo、Xcode 工程文件均已生成；导出因临时工程没有 App 图标而在图标校验处报错，属于预期，真实工程补齐图标后应可继续。
+- Godot 编辑器设置已通过一次 headless 启动验证，配置未被重置。
+
+> 注意：Godot Editor、Android 模板、iOS XCFramework 必须保持同一 4.8 Stable 版本，禁止单独升级其中一项。
+
+## 4. Android
+
+| 项目 | 当前值 |
+|---|---|
+| Android Studio | 2026.1 |
+| SDK 根目录 | `/Users/wangchangdian/Library/Android/sdk` |
+| platform-tools | 37.0.0（adb 可用） |
+| build-tools | 36.1.0 |
+| platforms | android-36、android-36.1（另有 34） |
+| cmdline-tools | `cmdline-tools/latest`，24.0.0 |
+| NDK | 29.0.14206865（Godot 4.8 推荐）；30.0.16248370 仍在 |
+| CMake | 3.22.1 |
+| JDK | OpenJDK 17.0.20.1（Godot 使用）；系统默认 JDK 21 |
+| 调试签名 | `~/.android/debug.keystore` 已存在 |
+
+### 4.1 已连接真机
+
+| 项目 | 当前值 |
+|---|---|
+| 品牌/型号 | Xiaomi 25019PNF3C |
+| 系统 | HyperOS OS4.0，Android 17（API 37），arm64-v8a |
+| adb 状态 | `device`（已授权） |
+| 安装状态 | `INSTALL_FAILED_USER_RESTRICTED` |
+
+**待用户操作：** 在手机上进入“设置 → 更多设置 → 开发者选项”，开启：
+
+1. USB 调试
+2. USB 安装
+3. USB 调试（安全设置）
+
+开启后重新插拔数据线，并在手机弹窗中允许安装。部分 HyperOS/MIUI 版本还需要关闭“MIUI 优化”或登录小米账号后授权。
+
+## 5. iOS
+
+| 项目 | 当前值 |
+|---|---|
+| Xcode | 27.2（Build 27B52） |
+| iOS SDK | 27.2 |
+| CocoaPods | 1.17.0 |
+| 模拟器 | iOS 27.0 运行时可用 |
+| 真机 | iPhone 11 已连接（物理设备） |
+| 签名 | 5 个有效证书，含 Distribution 证书 |
+
+尚未完成：真实工程的 iOS 图标、Bundle ID、Team ID、Provisioning Profile 配置，以及 uni-app x 宿主内的全屏嵌入 PoC。Xcode 27.2 比 Godot 4.8 发布仅晚两天，兼容性必须由 P0 实测确认。
+
+## 6. uni-app x
+
+| 项目 | 当前值 |
+|---|---|
+| HBuilderX | 5.39.2026120809 |
+| 蒸汽模式支持 | Android 5.21+、iOS 5.11+，当前版本满足 |
+| Web 蒸汽模式 | 需要 5.41+，当前版本不满足；本项目只做 Android/iOS，暂不影响 |
+| 相关插件 | `uniappx-launcher`、`uniappx-vapor-launcher` 已存在 |
+
+尚未创建 uni-app x 工程、`native-view` 组件和 GodotRuntime UTS 插件。
+
+## 7. Python / Schema
+
+| 项目 | 当前值 |
+|---|---|
+| 用户默认 `python3` | 3.13.16（`~/.local/bin/python3` → Homebrew Python 3.13） |
+| 系统 Python | 3.9.6，未删除 |
+| 项目虚拟环境 | `.venv/`（Python 3.13） |
+| 依赖 | `jsonschema 4.26.0`、`referencing 0.37.0`，见 `tools/requirements.txt` |
+| 校验命令 | `.venv/bin/python tools/validate_content_templates.py` |
+
+实际执行结果：
+
+```text
+SCHEMA VALIDATION PASSED: 16 schemas, 7 templates, 3 negative cases
+```
+
+## 8. 远程开发依赖
+
+远程服务器由项目负责人提供。**地址、账号、密码、数据库口令不得写入仓库**；本机连接信息保存在：
+
+```text
+~/.warfire/dev.env   (chmod 600)
+```
+
+该文件使用以下变量名：
+
+```text
+WARFIRE_DB_HOST
+WARFIRE_DB_PORT
+WARFIRE_DB_NAME
+WARFIRE_DB_USER
+WARFIRE_DB_PASSWORD
+WARFIRE_REDIS_HOST
+WARFIRE_REDIS_PORT
+WARFIRE_REDIS_DB
+WARFIRE_REDIS_PASSWORD
+```
+
+### 8.1 PostgreSQL
+
+| 项目 | 当前值 |
+|---|---|
+| 服务 | 服务器 Docker 容器 `mall4j-postgresql`，镜像 `postgres:16` |
+| 版本 | PostgreSQL 16.15 |
+| 开发库 | `warfire_dev` |
+| 应用账号 | `warfire_app`（仅用于本项目） |
+| 端口 | 5432 |
+| 连接验证 | 已从本机通过 psql 成功连接，返回 `current_database=warfire_dev`、`current_user=warfire_app` |
+
+**版本偏差：** 蓝图建议 PostgreSQL 18.7，当前开发环境为 16.15。开发期先保持 16.15，正式验收/上线前必须在服务器新建 `postgres:18.7` 实例或升级现有实例，并完成迁移与回归。若最终决定长期使用 16.x，需要补 ADR 和兼容性测试记录。
+
+### 8.2 Redis
+
+| 项目 | 当前值 |
+|---|---|
+| 服务 | 服务器 Docker 容器 `mall4j-redis`，镜像 `redis:6.0` |
+| 版本 | Redis 6.0.20 |
+| 使用 DB | 11（已确认 `DBSIZE=0`） |
+| 端口 | 6379 |
+| 键前缀 | 统一使用 `rts:`（按蓝图 §11） |
+
+**未使用 DB 9 的原因：** DB 9 已有 64 个键，可能属于现有业务；为避免误删/键冲突，warfire 开发环境使用空的 DB 11。若后续必须使用 DB 9，应确认现有键的归属并评估清理策略。
+
+### 8.3 MySQL
+
+服务器同时存在 MySQL 8.0.30（3306），项目负责人提供的 JDBC 连接串也是 MySQL 格式。但本项目规范明确使用 **PostgreSQL**，因此当前没有使用 MySQL，也没有向其写入数据。若后续确实要改用 MySQL，必须先修改架构基线并补 ADR，不能直接替换。
+
+### 8.4 Docker
+
+| 项目 | 当前值 |
+|---|---|
+| 本机 Docker | 未安装；当前不需要 |
+| 服务器 Docker | 23.0.3（CentOS 7） |
+| 本机后端开发 | 直接连接远程 PostgreSQL/Redis，无需本地容器 |
+
+Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端 + Git 托管平台的配套能力，单独在服务器上跑 LFS 容器不会让 Gitee 使用它。详见 §9。
+
+## 9. Git LFS 与大文件策略
+
+当前状态：
+
+- 本机已安装 `git-lfs 3.8.1` 并执行 `git lfs install`；
+- 仓库**没有** `.gitattributes`，没有启用 LFS；
+- Gitee 免费版 LFS 配额为 0 GB，LFS 仅对付费企业开放。
+
+可选方案：
+
+1. **Gitee 付费企业 LFS**：官方支持，1 GB 起步，可扩容；适合正式仓库。
+2. **大文件不入 Git**：美术、音频、地图大资源放 OSS/对象存储或团队共享盘，仓库只保存资源清单、SHA-256 和下载脚本。这是当前阶段的默认策略。
+3. **自建 Git 服务**：在服务器用 Gitea/GitLab + LFS 容器自托管；但这会脱离 Gitee，需要单独运维和备份。
+4. **IDEA 不能替代 LFS**：IDEA 只是 Git 客户端，仍需要 `git-lfs` 可执行文件；它不提供 Gitee 的 LFS 托管。
+
+## 10. 安全注意事项
+
+当前远程开发环境存在以下风险，正式环境必须收敛：
+
+- PostgreSQL 5432、Redis 6379、MySQL 3306 当前监听在公网地址，且 Redis 密码已由项目负责人提供。开发期可用，但应尽快通过安全组/防火墙限制来源 IP。
+- PostgreSQL 使用明文连接（未强制 TLS），Redis 也未启用 TLS；不得把该配置直接用于生产。
+- 服务器为 CentOS 7（已 EOL），Docker 23.0.3 较旧；P2/P5 前应评估升级或迁移到受支持的系统。
+- 服务器 root 密码不应写入任何仓库文件；建议改为 SSH Key 登录并限制 root 密码登录。
+- 所有密码、Token、签名私钥、keystore 均不得提交到 Git。
+
+## 11. 未完成项与下一步
+
+- [ ] Android：用户在 HyperOS 中开启“USB 安装/安全设置”后，安装并启动 smoke APK。
+- [ ] Android：建立原生嵌入 Godot Demo，再接入 uni-app x `native-view`/UTS 插件。
+- [ ] iOS：为真实工程补齐图标、Bundle ID、Team ID、Provisioning Profile，完成 Xcode 真机启动。
+- [ ] iOS：验证 `libgodot.ios.release.xcframework` 在 uni-app x 宿主中的全屏嵌入、前后台、音频、触控和内存释放。
+- [ ] 创建 uni-app x 蒸汽模式工程与 GodotRuntime 接口。
+- [ ] 创建 Godot `project.godot`、最小场景和 Android/iOS export presets。
+- [ ] 创建 Spring Boot 后端骨架，使用 Maven Wrapper（IDEA 内置 Maven 3.9.16 可直接使用），连接 `warfire_dev`。
+- [ ] 决定 PostgreSQL 18.7 迁移方案并记录 ADR/变更。
+- [ ] 决定大文件策略（Gitee 企业 LFS 或 OSS，不把大资源直接提交 Git）。
+
+## 12. 复现命令
+
+```bash
+# 工具版本
+/Applications/Godot.app/Contents/MacOS/Godot --version
+/Applications/HBuilderX.app/Contents/MacOS/cli --version
+python3 --version
+node --version
+xcodebuild -version
+
+# Schema 校验
+.venv/bin/python tools/validate_content_templates.py
+
+# Android 真机
+~/Library/Android/sdk/platform-tools/adb devices -l
+
+# Godot 模板
+cat "$HOME/Library/Application Support/Godot/export_templates/4.8.stable/version.txt"
+
+# 远程数据库/Redis（变量来自 ~/.warfire/dev.env）
+psql -h "$WARFIRE_DB_HOST" -p "$WARFIRE_DB_PORT" -U "$WARFIRE_DB_USER" -d "$WARFIRE_DB_NAME" -c "select version();"
+redis-cli -h "$WARFIRE_REDIS_HOST" -p "$WARFIRE_REDIS_PORT" -a "$WARFIRE_REDIS_PASSWORD" -n "$WARFIRE_REDIS_DB" ping
+```
