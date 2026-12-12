@@ -7,6 +7,7 @@
 
 - 本地对局结束自动写入 `user://local_match_replay.json`。
 - 回放加载时校验 `simulation_version`、内容 Catalog Hash、地图和玩家 Roster。
+- Server Match End 回调同时携带 replay format/hash/size/duration；Backend 写入 `replay_asset` 目录并标记 Match replay READY（当前存储标识为 SERVER_LOCAL）。
 - `WarfireReplayPlayback` 可以从 Tick 0 重建，并按记录的命令 Tick 重放。
 - `seek_to_tick()` 支持从前一权威起点重建到目标 Tick；Checkpoint Hash 用于验证。
 - `Replay.tscn` 提供：
@@ -42,6 +43,6 @@ WARFIRE_REPLAY_PATH=/tmp/warfire-replay-fixture.json \
 ## 4. 当前限制
 
 - Replay UI 尚未做 iPhone/Android 真机触控验收。
-- 远程 Match 的回放仍在 Server 本机，尚未上传 OSS 或由客户端按 Match ID 下载。
+- 远程 Match 的回放已登记元数据，但文件仍在 Server 本机，尚未上传 OSS 或由客户端按 Match ID 下载。
 - Seek 当前从头重建，尚未使用关键帧缓存；大回放需要 Keyframe Index。
 - 回放兼容矩阵、旧 Simulation Runtime、观战实时流和 60 秒延迟尚未实现。

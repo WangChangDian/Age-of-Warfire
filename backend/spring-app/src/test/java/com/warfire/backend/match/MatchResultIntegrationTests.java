@@ -77,7 +77,12 @@ class MatchResultIntegrationTests {
 		Map<String, Object> body = Map.of(
 				"winner_team_id", 1,
 				"tick", 1234,
-				"state_hash", "sha256:abc");
+				"state_hash", "sha256:abc",
+				"replay_path", "user://network_match_replay.json",
+				"replay_sha256", "a".repeat(64),
+				"replay_size_bytes", 2048,
+				"replay_duration_ms", 61700,
+				"replay_format_version", 1);
 		@SuppressWarnings("unchecked")
 		Map<String, Object> response = client.post()
 				.uri("/internal/v1/matches/{matchId}/result", matchId)
@@ -93,6 +98,8 @@ class MatchResultIntegrationTests {
 		assertThat(jdbc.queryForObject("SELECT final_status FROM game_match_player WHERE match_id = ? AND player_id = ?", String.class, matchId, playerOne)).isEqualTo("WINNER");
 		assertThat(jdbc.queryForObject("SELECT final_status FROM game_match_player WHERE match_id = ? AND player_id = ?", String.class, matchId, playerTwo)).isEqualTo("DEFEATED");
 		assertThat(jdbc.queryForObject("SELECT count(*) FROM game_match_result WHERE match_id = ?", Integer.class, matchId)).isEqualTo(2);
+		assertThat(jdbc.queryForObject("SELECT status FROM replay_asset WHERE match_id = ?", String.class, matchId)).isEqualTo("READY");
+		assertThat(jdbc.queryForObject("SELECT size_bytes FROM replay_asset WHERE match_id = ?", Long.class, matchId)).isEqualTo(2048L);
 
 		@SuppressWarnings("unchecked")
 		Map<String, Object> repeated = client.post()

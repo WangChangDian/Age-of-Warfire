@@ -41,7 +41,7 @@ cd ../..
 - Actuator：总体 `UP`，PostgreSQL `UP`，Redis `UP`。
 - API Smoke：登录 `201`、未授权 `401`、资料读取/修改 `200`、Room 创建 `201`、加入/准备/开局 `200`。
 - Join Ticket：两张票据 Player/Team 独立，HMAC 与 claims 校验通过。
-- Match Result：内部回调 Token 校验、winner/defeated、game_match_result、Match ENDED 和 Room CLOSED 已通过 H2 集成测试。
+- Match Result：内部回调 Token 校验、winner/defeated、game_match_result、Match ENDED、Room CLOSED、replay_asset READY 元数据已通过 H2 集成测试。
 - 完整链路：Backend → Agent → Headless Server；Agent 分配端口并启动进程，Spring Boot API 票据被 Server 接受，双客户端各 15 项检查通过。
 - Flyway：真实 `warfire_dev` 已迁移至 V6。
 

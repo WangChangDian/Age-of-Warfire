@@ -37,12 +37,26 @@ public class MatchResultController {
 		if (!internalToken.equals(token)) {
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "INTERNAL_TOKEN_INVALID");
 		}
-		return service.record(matchId, request.winnerTeamId(), request.tick(), request.stateHash());
+		return service.record(
+				matchId,
+				request.winnerTeamId(),
+				request.tick(),
+				request.stateHash(),
+				request.replayPath(),
+				request.replaySha256(),
+				request.replaySizeBytes(),
+				request.replayDurationMs(),
+				request.replayFormatVersion());
 	}
 
 	public record MatchResultRequest(
 			@com.fasterxml.jackson.annotation.JsonProperty("winner_team_id") Integer winnerTeamId,
 			int tick,
-			@com.fasterxml.jackson.annotation.JsonProperty("state_hash") String stateHash) {
+			@com.fasterxml.jackson.annotation.JsonProperty("state_hash") String stateHash,
+			@com.fasterxml.jackson.annotation.JsonProperty("replay_path") String replayPath,
+			@com.fasterxml.jackson.annotation.JsonProperty("replay_sha256") String replaySha256,
+			@com.fasterxml.jackson.annotation.JsonProperty("replay_size_bytes") Long replaySizeBytes,
+			@com.fasterxml.jackson.annotation.JsonProperty("replay_duration_ms") Long replayDurationMs,
+			@com.fasterxml.jackson.annotation.JsonProperty("replay_format_version") Integer replayFormatVersion) {
 	}
 }

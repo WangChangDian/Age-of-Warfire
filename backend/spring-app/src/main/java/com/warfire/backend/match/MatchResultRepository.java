@@ -63,6 +63,23 @@ public class MatchResultRepository {
 				""", matchId, playerId, teamNo, winner);
 	}
 
+	public void insertReplayAsset(
+			UUID replayId,
+			UUID matchId,
+			String objectKey,
+			String sha256,
+			long sizeBytes,
+			long durationMs,
+			int formatVersion) {
+		jdbc.update("""
+				INSERT INTO replay_asset (
+					id, match_id, storage_provider, object_key, format_version, sha256,
+					size_bytes, duration_ms, status, ready_at
+				) VALUES (?, ?, 'SERVER_LOCAL', ?, ?, ?, ?, ?, 'READY', now())
+				""", replayId, matchId, objectKey, formatVersion, sha256, sizeBytes, durationMs);
+		jdbc.update("UPDATE game_match SET replay_status = 'READY' WHERE id = ?", matchId);
+	}
+
 	public void closeRoomForMatch(UUID roomId) {
 		jdbc.update("UPDATE game_room SET status = 'CLOSED', updated_at = now() WHERE id = ?", roomId);
 	}

@@ -136,3 +136,18 @@ CREATE TABLE IF NOT EXISTS game_match_result (
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
     PRIMARY KEY (match_id, player_id)
 );
+
+
+CREATE TABLE IF NOT EXISTS replay_asset (
+    id UUID PRIMARY KEY,
+    match_id UUID NOT NULL UNIQUE REFERENCES game_match(id) ON DELETE CASCADE,
+    storage_provider VARCHAR(20) NOT NULL DEFAULT 'ALIYUN_OSS',
+    object_key TEXT NOT NULL,
+    format_version INTEGER NOT NULL,
+    sha256 CHAR(64) NOT NULL,
+    size_bytes BIGINT NOT NULL,
+    duration_ms BIGINT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'UPLOADING',
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    ready_at TIMESTAMP WITH TIME ZONE
+);
