@@ -1,6 +1,6 @@
 # P4 回放播放基线
 
-> 状态：本地回放数据加载、Seek、播放/暂停、倍速和基础回放 UI 已实现。
+> 状态：本地回放数据加载、Seek、播放/暂停、倍速和基础回放 UI 已实现；Headless 延迟观战流已接入，观战 UI 尚未实现。
 > 依赖：`WarfireReplayRecorder` 的固定 Tick 命令记录与 Checkpoint Hash。
 
 ## 1. 当前能力
@@ -18,6 +18,9 @@
   - 时间/Tick 显示；
   - 战场与小地图重绘；
   - 返回 Battle 场景。
+- Headless Server 接受独立 `SPECTATOR` Join Ticket，默认生成 60 秒延迟的双方完整视图；观战连接不进入 Ready 集合，不影响比赛开局。
+- 观战者发送 `MATCH_READY` 或 `COMMAND` 均返回 `SPECTATOR_READ_ONLY`；延迟快照包含 `server_tick`、`delay_ticks` 和对应历史状态 Hash。
+- Spring Boot 新增 `GET /api/v1/rooms/{roomId}/spectator-ticket`；仅 Room `IN_MATCH` 后可签发，认证非成员可调用。
 
 ## 2. 自动验证
 
@@ -28,6 +31,8 @@
 WARFIRE_REPLAY_PATH=/tmp/warfire-replay-fixture.json \
   /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --scene res://scenes/game/Replay.tscn --quit-after 5
+
+./tools/run_network_spectator_smoke.sh
 ```
 
 ## 3. 当前结果
@@ -40,10 +45,11 @@ WARFIRE_REPLAY_PATH=/tmp/warfire-replay-fixture.json \
   - 回放状态 Hash 与原始 Checkpoint 一致；
   - Seek 回 Tick 0。
 - Replay 场景 UI Headless Smoke：场景加载、回放文件解析、控件构建通过，无脚本错误。
+- 观战 Smoke：两名玩家 + 一名观战者通过 20 项检查；观战者延迟 2 秒接收完整双方视图，Ready/命令只读拒绝，比赛仍由两名玩家正常开局。
 
 ## 4. 当前限制
 
 - Replay UI 尚未做 iPhone/Android 真机触控验收。
 - 远程 Match 的回放已登记元数据，但文件仍在 Server 本机，尚未上传 OSS 或由客户端按 Match ID 下载。
 - Seek 当前从头重建，尚未使用关键帧缓存；大回放需要 Keyframe Index。
-- 回放兼容矩阵、旧 Simulation Runtime、观战实时流和 60 秒延迟尚未实现。
+- 回放兼容矩阵、旧 Simulation Runtime、观战 UI、观战 OSS/CDN 分发、带宽预算和真机观战尚未实现；服务端默认 60 秒延迟与 Headless Smoke 已完成。

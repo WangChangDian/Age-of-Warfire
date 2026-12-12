@@ -50,4 +50,13 @@ class JoinTicketServiceTests {
 		assertThatThrownBy(() -> service.decodeAndVerify(ticket, "match.test", "sha256:content", NOW.plusSeconds(121)))
 				.isInstanceOf(IllegalArgumentException.class);
 	}
+
+	@Test
+	void issuesReadOnlySpectatorRole() {
+		String ticket = service.issueAt("match.test", PLAYER_ID, 1, "SPECTATOR", "sha256:content", NOW,
+				"nonce-spectator");
+		JoinTicketClaims claims = service.decodeAndVerify(ticket, "match.test", "sha256:content", NOW);
+		assertThat(claims.role()).isEqualTo("SPECTATOR");
+		assertThat(claims.teamId()).isEqualTo(1);
+	}
 }

@@ -85,4 +85,15 @@ public final class RoomDtos {
 			String contentCatalogHash,
 			String joinTicket) {
 	}
+
+	public record SpectatorTicketResponse(
+			UUID roomId,
+			UUID matchId,
+			String serverHost,
+			int serverPort,
+			int protocolVersion,
+			String contentCatalogHash,
+			String joinTicket,
+			String role) {
+	}
 }

@@ -34,6 +34,29 @@ static func for_player(world: WarfireWorldState, registry: WarfireContentRegistr
 		"map_id": world.map_id,
 		"catalog_hash": world.catalog_hash,
 		"viewer_player_id": viewer_player_id,
+		"viewer_role": "PLAYER",
+		"players": player_views,
+		"entities": entity_views,
+	}
+
+
+static func for_spectator(world: WarfireWorldState) -> Dictionary:
+	var player_views: Array[Dictionary] = []
+	for player_id in world.player_ids_sorted():
+		player_views.append(world.get_player(player_id).to_dict())
+	var entity_views: Array[Dictionary] = []
+	for entity_id in world.entity_ids_sorted():
+		entity_views.append(world.get_entity(entity_id).to_dict())
+	return {
+		"simulation_version": WarfireWorldState.SIMULATION_VERSION,
+		"tick_rate": WarfireWorldState.TICK_RATE,
+		"tick": world.tick,
+		"match_phase": world.match_phase,
+		"winner_team_id": world.winner_team_id,
+		"map_id": world.map_id,
+		"catalog_hash": world.catalog_hash,
+		"viewer_player_id": 0,
+		"viewer_role": "SPECTATOR",
 		"players": player_views,
 		"entities": entity_views,
 	}

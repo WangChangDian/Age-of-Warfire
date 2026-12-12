@@ -1,6 +1,6 @@
 # GAME_PROTOCOL：Headless 游戏网络协议 v1
 
-**状态：P2 1V1 开发基线与 P3 4V4 Headless 网络基线已接入。生产多实例 Agent、4V4 多真机和 Delta/迷雾仍待完成。**
+**状态：P2 1V1、P3 4V4 与 P4 Headless 延迟观战基线已接入。生产多实例 Agent、4V4 多真机、观战 UI 和 Delta/迷雾仍待完成。**
 
 ## 1. 传输与帧格式
 
@@ -36,7 +36,7 @@
 | 类型 | 用途 |
 |---|---|
 | `HELLO` | HMAC 短时 Join Ticket 与内容目录哈希声明 |
-| `MATCH_READY` | 客户端已完成加载；所有 Human 都发送后服务器推进首个 Tick |
+| `MATCH_READY` | 玩家客户端已完成加载；所有 Human 都发送后服务器推进首个 Tick。观战者发送会收到 `SPECTATOR_READ_ONLY` |
 | `COMMAND` | 玩家意图命令：`command_id`、`command_type`、`args` |
 | `PING` | 往返时延与连接检查 |
 | `RESYNC_REQUEST` | 请求当前权威全量快照 |
@@ -76,7 +76,9 @@
 ```
 
 - `server_state_hash` 对完整权威 `WorldState` 计算，不包含表现层状态。
-- `view` 是仅针对当前玩家的授权视图：己方完整状态；敌方的资源、科技、队列不在视图中泄漏。
+- 玩家快照的 `view.viewer_role=PLAYER`，仅包含己方完整状态；敌方资源、科技、队列不在视图中泄漏。
+- 观战快照的 `view.viewer_role=SPECTATOR`、`viewer_player_id=0`，包含双方玩家、资源和全部实体；Payload 额外包含 `server_tick` 与 `delay_ticks`，其中 `tick` 始终不晚于 `server_tick-delay_ticks`。
+- Headless Server 默认保留 60 秒延迟快照历史，按 `WARFIRE_SPECTATOR_SNAPSHOT_INTERVAL_TICKS` 采样；观战者重连或新入只收到当前允许公开的历史快照。
 - 当前 P2 基线按单位/建筑 `sight_cells` 过滤当前可见对象，尚未实现“已探索但当前不可见”的迷雾记忆。
 
 ## 6. 安全与限速
@@ -87,6 +89,7 @@
 - 每连接每 Tick 最多接受 8 条命令。
 - 非认证连接只能发送 `HELLO`；不能发送命令或请求快照。
 - 服务端从 Trusted Match Roster 将 Ticket Player UUID 映射到 Simulation Player/Team；未在 Roster 中的票据、Team Claim 不一致票据均被拒绝。
+- `SPECTATOR` 票据不要求进入 Match Roster，也不绑定可控制席位；票据中的 Team 仅为 v1 线上格式占位，认证结果返回 `player_id=0`、`team_id=0`。观战者 Ready/Command 均被只读拒绝。
 - 命令仍由 `WarfireCommandRouter`/Simulation 做所有权、资源和规则校验。
 
 ## 7. Match Roster
@@ -130,4 +133,4 @@ Headless Server 可通过 `WARFIRE_MATCH_CONFIG` 读取只读 JSON：
 - 生产级私网多实例 Agent：服务发现、Token 轮换、审计、指标、崩溃回收和多区域调度。
 - 4V4 多真机、队伍协同、匹配系统、完整异常恢复与网络质量压测。
 - 二进制命令/快照编解码、Delta Snapshot、分片、拥塞控制和网络质量自适应。
-- 完整战争迷雾记忆、观战延迟队列和 iOS 双设备真机联机验收。
+- 完整战争迷雾记忆、观战 UI/分发、观战带宽预算和 iOS 双设备真机联机验收。

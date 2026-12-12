@@ -1,7 +1,7 @@
 # P2 Headless 网络与控制面验收
 
 > 更新时间：2026-12-13
-> 状态：1V1 与 4V4 Headless 网络闭环已打通；本机 Agent 自动开服已接入，生产多实例 Agent 与多真机体验仍未完成。
+> 状态：1V1、4V4 与 Headless 延迟观战闭环已打通；本机 Agent 自动开服已接入，生产多实例 Agent、观战 UI 与多真机体验仍未完成。
 
 ## 1. 当前范围
 
@@ -14,6 +14,7 @@
 - 双方连接且主动发送 `MATCH_READY` 后才推进首个 Tick，避免客户端仍在加载时开局。
 - 客户端命令只按已认证连接绑定身份执行；payload 中的 `player_id`/`owner_id` 被删除。
 - 快照按当前视野过滤，不发送视野外敌方主基地、敌方资源/科技/生产队列。
+- 观战票据独立于 Room Roster；观战者不影响 Ready/开局，只接收默认 60 秒延迟的双方完整视图，Ready 与 Command 均被只读拒绝。
 - 断线席位保留 90 秒；重连换新 Ticket 后发送全量 `RESYNC_RESPONSE`。
 - `Battle.tscn` 支持两种模式：
   - 默认本地单机 + AI，保证离线可体验；
@@ -61,6 +62,7 @@ POST /api/v1/rooms
 
 ./tools/run_network_smoke.sh
 ./tools/run_network_roster_smoke.sh
+./tools/run_network_spectator_smoke.sh
 ./tools/run_battle_network_smoke.sh
 
 cd backend/spring-app && ./mvnw test
@@ -75,11 +77,12 @@ cd tools && python3 test_map_hashes.py
 - Battle UI/命令集成：18 项通过。
 - Join Ticket：7 项通过。
 - Protocol：11 项通过，含 `MATCH_READY`。
-- Snapshot/Applier：11 项通过，含快照重建与 Catalog 篡改拒绝。
+- Snapshot/Applier：17 项通过，含玩家视野、观战完整视图、快照重建与 Catalog 篡改拒绝。
 - 单客户端 ENet：14 项通过，含换票重连和 `RESYNC_RESPONSE`。
 - 双 Roster 客户端：各 15 项通过，分别认证 Player 1/Team 1 与 Player 2/Team 2；双方己方命令 ACK，越权单位命令拒绝。
+- 观战客户端：20 项通过；认证为 `SPECTATOR`、`player_id=0/team_id=0`，Ready 与命令均被 `SPECTATOR_READ_ONLY` 拒绝，接收双方完整延迟快照且不影响比赛开局。
 - Battle Remote QA：真实 `BattleController` 接入双人服务器，收到权威快照并成功提交采集命令。
-- Spring Boot Maven：8 项通过。
+- Spring Boot Maven：9 项通过。
 - 真实 PostgreSQL/Redis Smoke：Room 创建/加入/双人准备/开局、两张独立票据和 HMAC 校验通过。
 - Agent Smoke：Token 鉴权、Match 校验、端口分配、进程 `RUNNING`、停止和状态查询通过。
 - 完整链路 Smoke：Spring Boot → Game Server Agent → Headless Server；Agent 签发的两张票据被 Server 接受，双客户端完成认证、`MATCH_READY`、Tick 推进和命令授权检查。
@@ -114,5 +117,5 @@ cd tools && python3 test_map_hashes.py
 - 4V4 地图、八席位 Room、本机 Agent 与 8 客户端 Headless 网络基线已通过；多真机联机、队伍协同和网络质量压测尚未完成。
 - 手机上的联机模式已通过桌面 Headless Scene QA；iOS 已安装带 Remote 代码的真机包，但首次 LAN 连接需要用户在 iPhone 上点击本地网络权限，公网 UDP 还需云安全组放行，目前真机双设备联机仍待人工/基础设施验收。
 - 二进制协议、Delta Snapshot、分片、拥塞控制、丢包模拟和带宽预算。
-- 完整“已探索但当前不可见”迷雾记忆、观战延迟和 60 秒观战流。
+- 完整“已探索但当前不可见”迷雾记忆；观战仅完成 Headless 延迟流，尚无观战 UI、带宽预算和真机验收。
 - 断线超时后的托管/退出/判负规则需按玩法规范冻结。

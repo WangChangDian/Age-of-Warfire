@@ -2,11 +2,15 @@ class_name WarfireHeadlessGameServer
 extends Node
 
 const DEFAULT_PORT := 17777
-const MAX_CLIENTS := 8
+const MAX_PLAYERS := 8
+const MAX_SPECTATORS := 8
+const MAX_CLIENTS := MAX_PLAYERS + MAX_SPECTATORS
 const NETWORK_CHANNELS := 4
 const DEFAULT_LEGACY_PLAYER_ID := "9f24ef15-26f4-4eb5-833f-0c65e40d5908"
 const RECONNECT_GRACE_TICKS := WarfireWorldState.TICK_RATE * 90
 const MAX_COMMANDS_PER_TICK := 8
+const DEFAULT_SPECTATOR_DELAY_SECONDS := 60.0
+const DEFAULT_SPECTATOR_SNAPSHOT_INTERVAL_TICKS := 15
 
 var registry: WarfireContentRegistry
 var simulation: WarfireSimulationRunner
@@ -41,6 +45,13 @@ var disconnected_at_tick: Dictionary = {}
 var ready_players: Dictionary = {}
 var match_end_sent: bool = false
 var snapshots_sent: int = 0
+var spectator_delay_seconds: float = DEFAULT_SPECTATOR_DELAY_SECONDS
+var spectator_delay_ticks: int = WarfireWorldState.TICK_RATE * int(DEFAULT_SPECTATOR_DELAY_SECONDS)
+var spectator_snapshot_interval_ticks: int = DEFAULT_SPECTATOR_SNAPSHOT_INTERVAL_TICKS
+var spectator_peers: Dictionary = {}
+var spectator_last_sent_tick: Dictionary = {}
+var spectator_match_end_sent: Dictionary = {}
+var spectator_snapshot_history: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -48,6 +59,9 @@ func _ready() -> void:
 	server_bind_ip = _env_string("WARFIRE_SERVER_BIND_IP", server_bind_ip)
 	server_port = _env_int("WARFIRE_SERVER_PORT", DEFAULT_PORT)
 	server_duration_seconds = _env_float("WARFIRE_SERVER_DURATION_SECONDS", 0.0)
+	spectator_delay_seconds = maxf(0.0, _env_float("WARFIRE_SPECTATOR_DELAY_SECONDS", DEFAULT_SPECTATOR_DELAY_SECONDS))
+	spectator_delay_ticks = int(round(spectator_delay_seconds * float(WarfireWorldState.TICK_RATE)))
+	spectator_snapshot_interval_ticks = maxi(1, _env_int("WARFIRE_SPECTATOR_SNAPSHOT_INTERVAL_TICKS", DEFAULT_SPECTATOR_SNAPSHOT_INTERVAL_TICKS))
 	if join_ticket_secret.length() < WarfireJoinTicketVerifier.MIN_SECRET_LENGTH:
 		_fatal("WARFIRE_JOIN_TICKET_SECRET must contain at least 24 characters")
 		return
@@ -82,7 +96,7 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	running = true
-	print("WARFIRE_SERVER_READY bind=%s port=%d match=%s map=%s players=%d humans=%d protocol=%d simulation=%s" % [server_bind_ip, server_port, match_id, map_id, specs.size(), required_human_count, WarfireGameProtocol.PROTOCOL_VERSION, WarfireWorldState.SIMULATION_VERSION])
+	print("WARFIRE_SERVER_READY bind=%s port=%d match=%s map=%s players=%d humans=%d spectators=%d spectator_delay=%.1f protocol=%d simulation=%s" % [server_bind_ip, server_port, match_id, map_id, specs.size(), required_human_count, MAX_SPECTATORS, spectator_delay_seconds, WarfireGameProtocol.PROTOCOL_VERSION, WarfireWorldState.SIMULATION_VERSION])
 
 
 func _process(delta: float) -> void:
@@ -162,7 +176,11 @@ func _handle_hello(peer_id: int, payload: Dictionary) -> void:
 		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "JOIN_TICKET_%s" % verification.get("error", "INVALID")})
 		return
 	var claims: Dictionary = verification.get("claims", {})
-	if str(claims.get("role", "")) != "PLAYER":
+	var role := str(claims.get("role", ""))
+	if role == "SPECTATOR":
+		_authenticate_spectator(peer_id, claims)
+		return
+	if role != "PLAYER":
 		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "ROLE_NOT_SUPPORTED"})
 		return
 	var ticket_player_id := str(claims.get("player_id", ""))
@@ -187,6 +205,9 @@ func _handle_hello(peer_id: int, payload: Dictionary) -> void:
 	peer_to_player[peer_id] = player_id
 	peer_ticket_claims[peer_id] = claims
 	player_to_peer[player_id] = peer_id
+	spectator_peers.erase(peer_id)
+	spectator_last_sent_tick.erase(peer_id)
+	spectator_match_end_sent.erase(peer_id)
 	disconnected_at_tick.erase(player_id)
 	_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {
 		"accepted": true,
@@ -202,6 +223,36 @@ func _handle_hello(peer_id: int, payload: Dictionary) -> void:
 	})
 	_send_snapshot(peer_id, WarfireGameProtocol.RESYNC_RESPONSE)
 	print("WARFIRE_SERVER_AUTH peer=%d player=%d team=%d ticket_player=%s" % [peer_id, player_id, int(roster_entry.get("team_id", 0)), ticket_player_id])
+
+
+func _authenticate_spectator(peer_id: int, claims: Dictionary) -> void:
+	if peer_to_player.has(peer_id):
+		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "ROLE_CONFLICT"})
+		return
+	if not spectator_peers.has(peer_id) and spectator_peers.size() >= MAX_SPECTATORS:
+		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "SPECTATOR_CAPACITY_REACHED"})
+		return
+	var ticket_player_id := str(claims.get("player_id", ""))
+	spectator_peers[peer_id] = ticket_player_id
+	peer_ticket_claims[peer_id] = claims
+	spectator_last_sent_tick.erase(peer_id)
+	spectator_match_end_sent.erase(peer_id)
+	_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {
+		"accepted": true,
+		"player_id": 0,
+		"ticket_player_id": ticket_player_id,
+		"team_id": 0,
+		"role": "SPECTATOR",
+		"spectator_delay_seconds": spectator_delay_seconds,
+		"spectator_delay_ticks": spectator_delay_ticks,
+		"protocol_version": WarfireGameProtocol.PROTOCOL_VERSION,
+		"simulation_version": WarfireWorldState.SIMULATION_VERSION,
+		"tick_rate": WarfireWorldState.TICK_RATE,
+		"content_catalog_hash": registry.catalog_hash,
+		"match_id": match_id,
+	})
+	_send_snapshot(peer_id, WarfireGameProtocol.RESYNC_RESPONSE)
+	print("WARFIRE_SERVER_SPECTATOR_AUTH peer=%d ticket_player=%s delay=%.1f active=%d" % [peer_id, ticket_player_id, spectator_delay_seconds, spectator_peers.size()])
 
 
 func _load_match_config() -> Array[String]:
@@ -228,8 +279,8 @@ func _load_match_config() -> Array[String]:
 		errors.append("players must be a non-empty array")
 		return errors
 	var players: Array = players_value
-	if players.size() > MAX_CLIENTS:
-		errors.append("players exceeds MAX_CLIENTS")
+	if players.size() > MAX_PLAYERS:
+		errors.append("players exceeds MAX_PLAYERS")
 		return errors
 	match_id = str(config.get("match_id", ""))
 	map_id = str(config.get("map_id", ""))
@@ -337,6 +388,9 @@ func _all_humans_connected() -> bool:
 
 
 func _handle_match_ready(peer_id: int) -> void:
+	if spectator_peers.has(peer_id):
+		_send_error(peer_id, "SPECTATOR_READ_ONLY")
+		return
 	var player_id := int(peer_to_player.get(peer_id, 0))
 	if player_id == 0:
 		_send_error(peer_id, "NOT_AUTHENTICATED")
@@ -346,6 +400,12 @@ func _handle_match_ready(peer_id: int) -> void:
 
 
 func _handle_command(peer_id: int, payload: Dictionary) -> void:
+	if spectator_peers.has(peer_id):
+		_send_to_peer(peer_id, WarfireGameProtocol.COMMAND_REJECTED, {
+			"command_id": payload.get("command_id", ""),
+			"reason": "SPECTATOR_READ_ONLY",
+		})
+		return
 	var player_id := int(peer_to_player.get(peer_id, 0))
 	if player_id == 0:
 		_send_to_peer(peer_id, WarfireGameProtocol.COMMAND_REJECTED, {"reason": "NOT_AUTHENTICATED"})
@@ -373,18 +433,24 @@ func _handle_command(peer_id: int, payload: Dictionary) -> void:
 
 
 func _handle_resync(peer_id: int) -> void:
-	if not peer_to_player.has(peer_id):
+	if not peer_to_player.has(peer_id) and not spectator_peers.has(peer_id):
 		_send_error(peer_id, "NOT_AUTHENTICATED")
 		return
 	_send_snapshot(peer_id, WarfireGameProtocol.RESYNC_RESPONSE)
 
 
 func _broadcast_snapshots() -> void:
+	_capture_spectator_snapshot()
 	for peer_id in peer_to_player.keys():
+		_send_snapshot(int(peer_id), WarfireGameProtocol.FULL_SNAPSHOT)
+	for peer_id in spectator_peers.keys():
 		_send_snapshot(int(peer_id), WarfireGameProtocol.FULL_SNAPSHOT)
 
 
 func _send_snapshot(peer_id: int, message_type: String) -> void:
+	if spectator_peers.has(peer_id):
+		_send_spectator_snapshot(peer_id, message_type)
+		return
 	var player_id := int(peer_to_player.get(peer_id, 0))
 	if player_id == 0:
 		return
@@ -398,7 +464,59 @@ func _send_snapshot(peer_id: int, message_type: String) -> void:
 	snapshots_sent += 1
 
 
+func _capture_spectator_snapshot(force: bool = false) -> void:
+	var current_tick := simulation.world.tick
+	if not force and current_tick % spectator_snapshot_interval_ticks != 0:
+		return
+	if not spectator_snapshot_history.is_empty() and int(spectator_snapshot_history[-1].get("tick", -1)) == current_tick:
+		return
+	spectator_snapshot_history.append({
+		"tick": current_tick,
+		"server_state_hash": WarfireSnapshotSerializer.state_hash(simulation.world),
+		"view": WarfireSnapshotFilter.for_spectator(simulation.world),
+	})
+	var oldest_retained_tick := current_tick - spectator_delay_ticks - spectator_snapshot_interval_ticks * 2
+	while not spectator_snapshot_history.is_empty() and int(spectator_snapshot_history[0].get("tick", 0)) < oldest_retained_tick:
+		spectator_snapshot_history.pop_front()
+
+
+func _latest_delayed_spectator_snapshot() -> Dictionary:
+	var cutoff_tick := simulation.world.tick - spectator_delay_ticks
+	for index in range(spectator_snapshot_history.size() - 1, -1, -1):
+		var snapshot: Dictionary = spectator_snapshot_history[index]
+		if int(snapshot.get("tick", 0)) <= cutoff_tick:
+			return snapshot
+	return {}
+
+
+func _send_spectator_snapshot(peer_id: int, message_type: String) -> void:
+	var snapshot := _latest_delayed_spectator_snapshot()
+	if snapshot.is_empty():
+		return
+	var snapshot_tick := int(snapshot.get("tick", 0))
+	if message_type == WarfireGameProtocol.FULL_SNAPSHOT and int(spectator_last_sent_tick.get(peer_id, -1)) == snapshot_tick:
+		return
+	var view: Dictionary = snapshot.get("view", {})
+	_send_to_peer(peer_id, message_type, {
+		"tick": snapshot_tick,
+		"server_tick": simulation.world.tick,
+		"delay_ticks": spectator_delay_ticks,
+		"server_state_hash": snapshot.get("server_state_hash", ""),
+		"view": view,
+	})
+	spectator_last_sent_tick[peer_id] = snapshot_tick
+	snapshots_sent += 1
+	if str(view.get("match_phase", "")) == "ENDED" and not bool(spectator_match_end_sent.get(peer_id, false)):
+		spectator_match_end_sent[peer_id] = true
+		_send_to_peer(peer_id, WarfireGameProtocol.MATCH_END, {
+			"winner_team_id": int(view.get("winner_team_id", -1)),
+			"tick": snapshot_tick,
+			"state_hash": snapshot.get("server_state_hash", ""),
+		})
+
+
 func _broadcast_match_end() -> void:
+	_capture_spectator_snapshot(true)
 	var payload := {
 		"winner_team_id": simulation.world.winner_team_id,
 		"tick": simulation.world.tick,
@@ -480,7 +598,11 @@ func _on_peer_connected(peer_id: int) -> void:
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	var player_id := int(peer_to_player.get(peer_id, 0))
+	var spectator_ticket_id := str(spectator_peers.get(peer_id, ""))
 	peer_to_player.erase(peer_id)
+	spectator_peers.erase(peer_id)
+	spectator_last_sent_tick.erase(peer_id)
+	spectator_match_end_sent.erase(peer_id)
 	peer_ticket_claims.erase(peer_id)
 	peer_sequence.erase(peer_id)
 	peer_command_budget.erase(peer_id)
@@ -488,6 +610,8 @@ func _on_peer_disconnected(peer_id: int) -> void:
 		player_to_peer.erase(player_id)
 		disconnected_at_tick[player_id] = simulation.world.tick
 		print("WARFIRE_SERVER_PEER_DISCONNECTED peer=%d player=%d tick=%d" % [peer_id, player_id, simulation.world.tick])
+	elif not spectator_ticket_id.is_empty():
+		print("WARFIRE_SERVER_SPECTATOR_DISCONNECTED peer=%d ticket_player=%s tick=%d active=%d" % [peer_id, spectator_ticket_id, simulation.world.tick, spectator_peers.size()])
 
 
 func _within_reconnect_window(player_id: int) -> bool:

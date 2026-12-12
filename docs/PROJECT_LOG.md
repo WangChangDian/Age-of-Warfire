@@ -76,14 +76,14 @@
 | 地图 Catalog 门禁 | 旧 Catalog 地图仍可能开局 | Flyway V4 绑定 `game_map.content_catalog_hash`；创建/开局时与部署 Catalog 不一致即拒绝 |
 | Trusted Roster | Server 硬编码所有票据为 Player 1/Team 1 | Match JSON 载入 Human/AI Roster，Ticket Player UUID 映射 Simulation Player/Team；双客户端各 15 项检查通过 |
 | 开局 Ready 门控 | 客户端还在加载时服务器已推进 | 新增 `MATCH_READY`；全部 Human 已认证并 Ready 后才推进 Tick 0 |
-| Snapshot Applier | Battle 只能读本地 Simulation | 新增权威 View → `WarfireWorldState` 重建；Snapshot/Applier 11 项通过，含 Catalog 篡改拒绝 |
+| Snapshot Applier | Battle 只能读本地 Simulation | 新增权威 View → `WarfireWorldState` 重建；Snapshot/Applier 17 项通过，含观战完整视图、Catalog 篡改拒绝 |
 | Battle Remote | 手机 UI 未接 Headless Server | `Battle.tscn` 自动检测联机会话配置，使用 Snapshot 驱动、远端命令 ACK；无配置时保持本地 AI 模式 |
 | Battle Remote QA | 只验证裸网络客户端 | 真实 BattleController 双人 Smoke 收到快照并成功提交采集命令，对手越权命令被拒绝 |
 | 完整控制面链路 | API 票据与 Headless 仅分别测试 | 真实 PostgreSQL/Redis 上由 Spring Boot 签发票据，Headless 双客户端完成认证、Ready、Tick、命令授权与关机 |
 | ENet Linux Bind | Linux 容器默认只监听 UDP6 通配地址 | 新增 `WARFIRE_SERVER_BIND_IP`，默认 `0.0.0.0`；IPv4 Smoke 与显式 IPv6 Smoke 均通过 |
 | iOS Remote 真机尝试 | 未能直接接入 Mac LAN | iPhone 正确弹出 iOS 本地网络权限；因 Mac 锁屏无法代点“允许”。公网 Headless 临时部署也因云安全组阻断 UDP，未声明真机远程通过；桌面 Battle Remote QA 已通过 |
 | 最终 iOS 本地包 | 权限提示会跨重装覆盖本地模式 | 使用 `WARFIRE_IOS_LOCAL_ONLY=1` 构建无本地网络描述的最终 local-only IPA，并已安装到 iPhone；设备重启后当前锁屏，需用户解锁启动 |
-| 后端测试 | Room 与 Full Chain 未覆盖 | Maven 8 项通过；真实 Flyway 已到 V6；OpenAPI 更新到 0.4.0 |
+| 后端测试 | Room 与 Full Chain 未覆盖 | Maven 9 项通过；真实 Flyway 已到 V6；OpenAPI 更新到 0.5.0 |
 | Game Server Agent | 开局仍依赖手工启动游戏服务器 | 新增私有 Agent：Token 鉴权、Match 白名单、端口池、隔离配置/日志、Godot 进程启动、状态查询与优雅停止 |
 | Agent 接入控制面 | Backend 只返回静态 server 地址 | Room Start 经 Agent 分配并启动 Headless；V5 持久化 `server_host/server_port`，换票复用原 Match Endpoint |
 | Agent 真环境 Smoke | 仅模拟进程测试 | 真实链路 Backend → Agent → Godot Headless → 两客户端完成票据、Ready、Tick、命令授权；Agent cleanup 无残留进程 |
@@ -95,6 +95,7 @@
 | P4 回放基础设施 | ReplayRecorder 只有自动测试，没有可操作播放 | 新增 `WarfireReplayPlayback` 和 `Replay.tscn`，支持播放/暂停、Seek、1/2/4 倍速和 Checkpoint Hash 对拍；8 项测试和场景 Smoke 通过 |
 | P4 回放目录 | Match End 只回传 winner/tick | Server 回传 replay format/hash/size/duration；Backend 写入 `replay_asset` 并设置 `game_match.replay_status=READY`，本地开发标识 `SERVER_LOCAL` |
 | P4 回放目录 API | 客户端无法查询已登记回放 | 新增参与者鉴权的 Replay Metadata API；不泄露 SERVER_LOCAL 路径，OSS 下载授权留作下一门禁 |
+| P4 观战延迟流 | 协议已预留 `SPECTATOR`，但 Server 拒绝观战、无延迟队列 | 增加只读观战认证、双方完整延迟快照、`SPECTATOR_READ_ONLY` 门禁、Room 观战票据 API；20 项观战 Smoke 通过，默认延迟 60 秒 |
 
 ## 3. 方案调整记录
 

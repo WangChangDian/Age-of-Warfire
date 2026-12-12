@@ -12,6 +12,7 @@ import com.warfire.backend.room.RoomDtos.JoinTicketResponse;
 import com.warfire.backend.room.RoomDtos.MemberResponse;
 import com.warfire.backend.room.RoomDtos.RoomResponse;
 import com.warfire.backend.room.RoomDtos.RoomSummaryResponse;
+import com.warfire.backend.room.RoomDtos.SpectatorTicketResponse;
 import com.warfire.backend.room.RoomDtos.StartMatchResponse;
 import com.warfire.backend.room.RoomRepository.GameMapRow;
 import com.warfire.backend.room.RoomRepository.MatchRow;
@@ -243,6 +244,25 @@ public class RoomService {
 				match.contentCatalogHash());
 		return new JoinTicketResponse(roomId, match.id(), room.serverHost(), room.serverPort(),
 				match.protocolVersion(), match.contentCatalogHash(), ticket);
+	}
+
+	@Transactional(readOnly = true)
+	public SpectatorTicketResponse issueSpectatorTicket(UUID roomId, UUID spectatorPlayerId) {
+		ensureContentCatalogConfigured();
+		RoomRow room = getRoomRow(roomId);
+		if (!room.status().equals("IN_MATCH")) {
+			throw conflict("ROOM_NOT_IN_MATCH");
+		}
+		MatchRow match = repository.findCurrentMatch(roomId)
+				.orElseThrow(() -> conflict("MATCH_NOT_FOUND"));
+		if (room.serverHost() == null || room.serverHost().isBlank()
+				|| room.serverPort() == null || room.serverPort() < 1) {
+			throw conflict("MATCH_SERVER_NOT_READY");
+		}
+		String ticket = joinTicketService.issue(match.id().toString(), spectatorPlayerId, 1, "SPECTATOR",
+				match.contentCatalogHash());
+		return new SpectatorTicketResponse(roomId, match.id(), room.serverHost(), room.serverPort(),
+				match.protocolVersion(), match.contentCatalogHash(), ticket, "SPECTATOR");
 	}
 
 	private RoomRow getRoomRow(UUID roomId) {

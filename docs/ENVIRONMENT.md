@@ -170,8 +170,9 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 
 - 启动命令：`./tools/run_network_smoke.sh`
 - 协议：`docs/protocol/GAME_PROTOCOL.md`
-- 当前通过：Join Ticket 7 项、Protocol 11 项、Snapshot/Applier 11 项、单客户端 ENet 14 项、双 Roster 客户端各 15 项。
+- 当前通过：Join Ticket 7 项、Protocol 11 项、Snapshot/Applier 17 项、单客户端 ENet 14 项、双 Roster 客户端各 15 项、观战客户端 20 项。
 - 双人链路：Spring Boot Room 创建/加入/准备/开始、两名玩家独立票据、Headless Trusted Roster、`MATCH_READY`、Identity-bound 命令和伪造命令拒绝。
+- 观战链路：Room `IN_MATCH` 后可为认证非成员签发 `SPECTATOR` 票据；观战者不影响 Ready/开局，接收完整双方延迟快照，命令与 Ready 均返回只读拒绝。开发默认延迟 60 秒，Smoke 使用 2 秒。
 - Battle Remote QA：`Battle.tscn` 从 Headless Snapshot 重建世界，成功执行采集命令并继续接收推进快照。
 - Spring Boot 与 Godot 使用同一固定测试向量验证票据格式互操作；票据密钥只从环境变量读取。
 - `tools/run_backend_dev_smoke.sh` 已完成真实 PostgreSQL/Redis + Spring Boot API + Game Server Agent + Godot Headless 双客户端完整链路。
@@ -224,6 +225,8 @@ WARFIRE_GAME_SERVER_AGENT_TOKEN
 WARFIRE_GAME_SERVER_RESULT_CALLBACK_BASE_URL
 WARFIRE_INTERNAL_RESULT_TOKEN
 WARFIRE_SERVER_BIND_IP
+WARFIRE_SPECTATOR_DELAY_SECONDS
+WARFIRE_SPECTATOR_SNAPSHOT_INTERVAL_TICKS
 ```
 
 联机开发时额外使用 `WARFIRE_MATCH_ID`、`WARFIRE_MAP_ID` 和短时 `WARFIRE_JOIN_TICKET`；票据不得写入仓库。

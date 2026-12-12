@@ -31,6 +31,7 @@ class RoomIntegrationTests {
 		RestClient client = RestClient.create("http://127.0.0.1:" + port);
 		Guest owner = guest(client);
 		Guest second = guest(client);
+		Guest spectator = guest(client);
 
 		@SuppressWarnings("unchecked")
 		Map<String, Object> room = client.post()
@@ -60,6 +61,13 @@ class RoomIntegrationTests {
 		ready(client, owner.token(), roomId);
 		ready(client, second.token(), roomId);
 
+		assertThatThrownBy(() -> client.get()
+				.uri("/api/v1/rooms/{roomId}/spectator-ticket", roomId)
+				.header(HttpHeaders.AUTHORIZATION, bearer(spectator.token()))
+				.retrieve()
+				.toBodilessEntity())
+				.isInstanceOf(HttpClientErrorException.Conflict.class);
+
 		@SuppressWarnings("unchecked")
 		Map<String, Object> started = client.post()
 				.uri("/api/v1/rooms/{roomId}/start", roomId)
@@ -79,6 +87,16 @@ class RoomIntegrationTests {
 		assertThat(secondTicket).containsEntry("matchId", matchId.toString());
 		assertThat(secondTicket).containsEntry("protocolVersion", 1);
 		assertThat((String) secondTicket.get("joinTicket")).isNotBlank();
+
+		@SuppressWarnings("unchecked")
+		Map<String, Object> spectatorTicket = client.get()
+				.uri("/api/v1/rooms/{roomId}/spectator-ticket", roomId)
+				.header(HttpHeaders.AUTHORIZATION, bearer(spectator.token()))
+				.retrieve()
+				.body(Map.class);
+		assertThat(spectatorTicket).containsEntry("matchId", matchId.toString());
+		assertThat(spectatorTicket).containsEntry("role", "SPECTATOR");
+		assertThat((String) spectatorTicket.get("joinTicket")).isNotBlank();
 
 		assertThatThrownBy(() -> client.post()
 				.uri("/api/v1/rooms/{roomId}/start", roomId)

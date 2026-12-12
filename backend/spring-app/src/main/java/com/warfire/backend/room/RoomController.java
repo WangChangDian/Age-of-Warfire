@@ -9,6 +9,7 @@ import com.warfire.backend.room.RoomDtos.JoinTicketResponse;
 import com.warfire.backend.room.RoomDtos.ReadyRequest;
 import com.warfire.backend.room.RoomDtos.RoomResponse;
 import com.warfire.backend.room.RoomDtos.RoomSummaryResponse;
+import com.warfire.backend.room.RoomDtos.SpectatorTicketResponse;
 import com.warfire.backend.room.RoomDtos.StartMatchResponse;
 import jakarta.validation.Valid;
 
@@ -76,6 +77,11 @@ public class RoomController {
 	@GetMapping("/{roomId}/join-ticket")
 	public JoinTicketResponse joinTicket(Authentication authentication, @PathVariable UUID roomId) {
 		return roomService.issueJoinTicket(roomId, playerId(authentication));
+	}
+
+	@GetMapping("/{roomId}/spectator-ticket")
+	public SpectatorTicketResponse spectatorTicket(Authentication authentication, @PathVariable UUID roomId) {
+		return roomService.issueSpectatorTicket(roomId, playerId(authentication));
 	}
 
 	private UUID playerId(Authentication authentication) {

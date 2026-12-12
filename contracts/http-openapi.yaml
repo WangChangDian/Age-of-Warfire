@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Warfire Control Plane API
-  version: 0.4.0
+  version: 0.5.0
   description: |
     Control-plane contract for account, profile, room, roster, and match entry.
     Room start delegates process allocation to the private Game Server Agent.
@@ -310,6 +310,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/rooms/{roomId}/spectator-ticket:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: getSpectatorTicket
+      summary: Issue a read-only delayed spectator ticket for an authenticated user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Spectator-specific match connection data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpectatorTicketResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Room has not started or match server is not ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   securitySchemes:
     bearerAuth:
@@ -547,6 +572,30 @@ components:
           type: string
         joinTicket:
           type: string
+    SpectatorTicketResponse:
+      type: object
+      required: [roomId, matchId, serverHost, serverPort, protocolVersion, contentCatalogHash, joinTicket, role]
+      properties:
+        roomId:
+          type: string
+          format: uuid
+        matchId:
+          type: string
+          format: uuid
+        serverHost:
+          type: string
+        serverPort:
+          type: integer
+        protocolVersion:
+          type: integer
+        contentCatalogHash:
+          type: string
+        joinTicket:
+          type: string
+          description: Read-only short-lived HMAC ticket. Team is a wire-format placeholder and grants no control.
+        role:
+          type: string
+          enum: [SPECTATOR]
     ErrorResponse:
       type: object
       properties:

@@ -41,6 +41,17 @@ func _initialize() -> void:
 			enemy_player_view = player
 	_check(not enemy_player_view.has("resources"), "enemy resource state is not leaked")
 
+	var spectator_view := WarfireSnapshotFilter.for_spectator(runner.world)
+	_check(str(spectator_view.get("viewer_role", "")) == "SPECTATOR", "spectator view identifies spectator role")
+	_check(int(spectator_view.get("viewer_player_id", -1)) == 0, "spectator view has no player identity")
+	_check((spectator_view.get("players", []) as Array).size() == 2, "spectator view includes both players")
+	var spectator_player_views: Dictionary = {}
+	for player in spectator_view.get("players", []):
+		spectator_player_views[int(player.get("player_id", 0))] = player
+	_check(spectator_player_views.get(1, {}).has("resources"), "spectator view includes team one resources")
+	_check(spectator_player_views.get(2, {}).has("resources"), "spectator view includes team two resources")
+	_check((spectator_view.get("entities", []) as Array).size() == runner.world.entity_ids_sorted().size(), "spectator view includes every authoritative entity")
+
 	var applied_result := WarfireRemoteSnapshotApplier.from_snapshot(view, registry.catalog_hash, runner.world.map_id)
 	_check(bool(applied_result.get("ok", false)), "snapshot applier accepts authoritative view")
 	var applied_world: WarfireWorldState = applied_result.get("world") as WarfireWorldState
