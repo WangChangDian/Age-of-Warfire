@@ -143,7 +143,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
   - 包名：`com.warfire.mobile`
   - 产物：`apps/mobile/unpackage/debug/android_debug_vapor.apk`（约 44 MB）
   - APK 已确认包含 `com.godot.game.GodotAppLauncher`、`assets/godot/` 和 `libgodot_android.so`
-- HBuilderX CLI 编译成功；自定义基座已手动安装（`com.warfire.mobile`），正在执行 `cli launch --customType device --packageName com.warfire.mobile` 验证首页和“进入游戏”。
+- HBuilderX CLI 编译成功；自定义基座已手动安装（`com.warfire.mobile`）；真机已验证“大厅 → `GodotAppLauncher` 全屏 Godot → 返回 `UniAppActivity`”。
 - `native-view` 内嵌方案暂未实现；P0 先验收“大厅 → 全屏 Godot → 返回大厅”。
 
 ## 7. Python / Schema

@@ -159,7 +159,12 @@ Apple Development: changdian wang (YH3Y4HRKHM)
   - 已确认 APK 内含 `com.godot.game.GodotAppLauncher`、`assets/godot/`、`lib/arm64-v8a/libgodot_android.so`
 - Android 编译：HBuilderX CLI 编译成功（`项目 mobile 编译成功`，UTS 插件 `godot-runtime` 已识别）
 - Android 自定义基座安装：HBuilderX CLI 自动安装时被 HyperOS 安装弹窗拦截（`INSTALL_FAILED_USER_RESTRICTED`），已用 `adb install -r -d -t` 手动安装成功（`com.warfire.mobile` 已在设备上）
-- Android 真机运行：`cli launch --customType device --packageName com.warfire.mobile` 执行中
+- Android 真机运行：已验证
+  - 首页：`com.warfire.mobile/io.dcloud.uniappxv.UniAppActivity`
+  - 点击“进入游戏”后：`com.warfire.mobile/com.godot.game.GodotAppLauncher`
+  - Godot 启动场景可见（`WARFIRE` / `BOOT SCENE`）
+  - 返回键回到 `UniAppActivity`
+- Android 待补：`close/pause/resume/onGameEvent`、行内 `native-view`
 - 预检 warning：x86 ABI 未勾选；`com.warfire.mobile` 尚未在 DCloud 开发者中心录入，首次打包自动作为测试包名；云打包体积计费提示
 - iOS：Godot iOS 导出成功，使用 `WarfireGame_Development_iPhone11` Profile 签名并生成 IPA
   - IPA：`game/godot/build/ios/Warfire.ipa`

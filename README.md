@@ -14,7 +14,7 @@
 - [ ] iOS 触控/前后台/退出人工确认
 - [x] GodotRuntime UTS 插件与 Android AAR 依赖
 - [x] GodotRuntime Android 自定义基座云打包
-- [ ] GodotRuntime 自定义基座真机 launch 验证
+- [x] GodotRuntime 自定义基座真机启动/返回验证
 - [ ] uni-app x `native-view` 内嵌（P0 后优化）
 - [ ] Spring Boot 后端骨架与 `warfire_dev` 连接
 
