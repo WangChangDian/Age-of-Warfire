@@ -1,4 +1,5 @@
 * text=auto eol=lf
+*.bat text eol=crlf
 
 *.png binary
 *.jpg binary
@@ -8,5 +9,6 @@
 *.tpz binary
 *.apk binary
 *.aar binary
+*.jar binary
 *.keystore binary
 *.jks binary

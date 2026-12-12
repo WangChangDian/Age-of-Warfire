@@ -21,6 +21,8 @@ __pycache__/
 export.cfg
 export_credentials.cfg
 *.translation
+android/build/
+game/godot/android/.build_version
 
 # uni-app x
 unpackage/
@@ -30,10 +32,12 @@ local.properties
 *.keystore
 *.jks
 
-# Java / Spring Boot
+# Java / Spring Boot / Gradle
 target/
 build/
 out/
+.gradle/
+captures/
 
 # Logs
 *.log

@@ -58,6 +58,7 @@
 - `pack/PACK_BUILDER_SPEC.md`：差异计算、WCP/PCK、签名、集成和发布流程。
 - `testing/QUALITY_GATES.md`：内容门禁与发布门禁。
 - `testing/SCHEMA_VALIDATION.md`：机器 Schema 正/负向测试与 CI 要求。
+- `testing/P0_NATIVE_INTEGRATION.md`：Android/iOS/uni-app x 原生嵌入验收用例与证据要求。
 - `testing/REGRESSION_TESTS.md`：固定 Seed、状态 Hash、移动/战斗/回放及跨版本回归。
 - `testing/PERFORMANCE_BUDGET.md`：设备档位、场景基准、指标和阈值管理。
 

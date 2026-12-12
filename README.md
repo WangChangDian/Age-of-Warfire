@@ -8,7 +8,7 @@
 - [x] 开发环境准备与真机 smoke 验证（见 `docs/ENVIRONMENT.md`）
 - [x] Godot 4.8 最小工程与启动场景
 - [x] uni-app x 蒸汽模式 App 外壳
-- [ ] Android 原生宿主嵌入 Godot（AAR）
+- [x] Android 原生宿主嵌入 Godot（AAR）
 - [ ] iOS 原生宿主嵌入 Godot（XCFramework）
 - [ ] uni-app x `native-view` / GodotRuntime UTS 桥接
 - [ ] Spring Boot 后端骨架与 `warfire_dev` 连接
@@ -20,10 +20,15 @@
 ├── AGENTS.md                         # 项目宪法，所有任务必读
 ├── Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md
 ├── apps/
-│   └── mobile/                       # uni-app x 蒸汽模式 App 外壳
-│       ├── pages/index/index.uvue
-│       ├── manifest.json
-│       └── pages.json
+│   ├── mobile/                       # uni-app x 蒸汽模式 App 外壳
+│   │   ├── pages/index/index.uvue
+│   │   ├── manifest.json
+│   │   └── pages.json
+│   └── native-smoke/
+│       └── android/                  # Android 原生宿主嵌入 smoke test
+│           ├── app/
+│           ├── gradlew
+│           └── README.md
 ├── game/
 │   └── godot/                        # Godot 4.8 客户端 / Headless 工程
 │       ├── project.godot
@@ -46,10 +51,18 @@
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --import
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --quit-after 2
 
-# Godot Android debug 导出
+# Godot Android debug APK
 mkdir -p game/godot/build/android
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --export-debug "Android" game/godot/build/android/warfire-debug.apk
+
+# Godot Android AAR（供原生宿主/uni-app x 接入）
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
+  --export-release "Android AAR" game/godot/build/android/warfire.aar
+
+# Android 原生宿主 smoke
+cd apps/native-smoke/android
+./gradlew :app:installDebug
 ```
 
 uni-app x 工程使用 HBuilderX 打开 `apps/mobile`，选择“运行到 Android/iOS 真机”。蒸汽模式已在 `manifest.json` 中开启。

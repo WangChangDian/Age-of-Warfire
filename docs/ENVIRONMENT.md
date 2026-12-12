@@ -1,18 +1,18 @@
 # 烽火纪元开发环境现状
 
-> 更新时间：2026-12-12  
-> 适用阶段：P0 原生集成 PoC 准备  
+> 更新时间：2026-12-13
+> 适用阶段：P0 原生集成 PoC 进行中
 > 依据：`AGENTS.md`、`Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md` §1/§12/§15、`docs/testing/PERFORMANCE_BUDGET.md`
 
 ## 1. 结论
 
 - **开发机整体满足要求**：Apple Silicon、Godot 4.8 Stable、HBuilderX 蒸汽模式、Xcode/CocoaPods、Android SDK/JDK 17 均已就绪。
 - **Godot 4.8 导出模板已安装**：Android 与 iOS 模板路径、版本均已确认。
-- **Android 真机已验证**：Xiaomi 25019PNF3C（HyperOS OS4.0 / Android 17）已成功安装并启动 smoke APK，Godot 使用 OpenGL3 + gl_compatibility 正常渲染；P0 原生嵌入尚未开始。
+- **Android 真机已验证**：Xiaomi 25019PNF3C（HyperOS OS4.0 / Android 17）已成功安装并启动 Godot smoke APK；随后独立的 Android 原生宿主已通过 `GodotFragment` 嵌入 Godot AAR，验证了全屏横屏、触控、前后台恢复和返回时引擎销毁。
 - **iOS 工具链已就绪**：Xcode 27.2、iOS 27.2 SDK、CocoaPods 1.17.0、真机 iPhone 11、5 个有效签名证书；iOS 导出可生成 Xcode 工程和 XCFramework，暂无工具链缺失。
 - **远程 PostgreSQL/Redis 可用**：已创建独立数据库 `warfire_dev`，Redis 使用独立 DB 11。项目基线已定为 PostgreSQL 16.15，允许范围 16–18 受支持主版本（见 ADR-0008）。
-- **工程骨架已开始**：`game/godot/` 已创建并在 Android 真机启动；`apps/mobile/` 已创建并由 HBuilderX 成功导入，尚未做真机编译。
-- **当前仓库尚未创建 Godot、uni-app x、Spring Boot 工程骨架**；本文件只记录环境，不代表 P0 已通过。
+- **工程骨架已开始**：`game/godot/` 已创建并在 Android 真机启动；`apps/mobile/` 已创建并由 HBuilderX 成功导入；`apps/native-smoke/android/` 已通过 AAR 嵌入验证。Spring Boot 后端骨架尚未创建。
+- 本文件只记录环境和当前验证状态，不代表 P0 全部通过；iOS 宿主和 uni-app x `native-view`/UTS 桥接仍未完成。
 
 ## 2. 开发机
 
@@ -78,6 +78,29 @@
 
 首次安装时曾被 HyperOS 以 `INSTALL_FAILED_USER_RESTRICTED` 拒绝；在手机“设置 → 更多设置 → 开发者选项”中开启 **USB 调试、USB 安装、USB 调试（安全设置）** 后，安装和启动均成功。换机或重装系统后需重新确认这些开关。
 
+### 4.2 Android 原生宿主嵌入（GodotFragment）
+
+路径：`apps/native-smoke/android/`
+
+| 项目 | 当前值 |
+|---|---|
+| 宿主包名/Activity | `com.warfire.host` / `com.warfire.host.MainActivity` |
+| Gradle / AGP | 8.14.5 / 8.13.2 |
+| JDK | OpenJDK 17.0.20.1 |
+| Godot 库 | `org.godotengine:godot:4.8.0.stable` |
+| Godot 工程 AAR | `game/godot/build/android/warfire.aar`（约 205 KB，构建产物不提交） |
+| 宿主 APK | `apps/native-smoke/android/app/build/outputs/apk/debug/app-debug.apk`（arm64 debug，约 66 MB） |
+| 全屏 | 状态栏/导航栏隐藏，横屏 |
+| 触控 | 验证通过，日志 `Warfire touch received` |
+| 前后台 | PID 保持不变，无崩溃 |
+| 返回 | 日志 `GodotRenderer: Destroying Godot Engine`，进程进入系统缓存 |
+| 重复启动 | 连续启动/退出 3 次，无 fatal exception |
+
+验证截图（本机不入库）：
+
+- `~/.warfire/smoke/android-host-fullscreen.png`
+- `~/.warfire/smoke/android-host-touch.png`
+
 ## 5. iOS
 
 | 项目 | 当前值 |
@@ -100,7 +123,7 @@
 | Web 蒸汽模式 | 需要 5.41+，当前版本不满足；本项目只做 Android/iOS，暂不影响 |
 | 相关插件 | `uniappx-launcher`、`uniappx-vapor-launcher` 已存在 |
 
-尚未创建 uni-app x 工程、`native-view` 组件和 GodotRuntime UTS 插件。
+已创建 `apps/mobile/` 蒸汽模式工程并由 HBuilderX 导入；尚未创建 `native-view` 组件和 GodotRuntime UTS 插件，也未做 uni-app x 真机编译。
 
 ## 7. Python / Schema
 
@@ -207,7 +230,8 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 ## 11. 未完成项与下一步
 
 - [x] Android：真机安装并启动 smoke APK（Godot 4.8 / OpenGL3 正常）。
-- [ ] Android：建立原生嵌入 Godot Demo，再接入 uni-app x `native-view`/UTS 插件。
+- [x] Android：建立独立原生宿主嵌入 Godot Demo（AAR + `GodotFragment`），真机验证通过。
+- [ ] Android：把原生嵌入接入 uni-app x `native-view`/UTS 插件。
 - [ ] iOS：为真实工程补齐图标、Bundle ID、Team ID、Provisioning Profile，完成 Xcode 真机启动。
 - [ ] iOS：验证 `libgodot.ios.release.xcframework` 在 uni-app x 宿主中的全屏嵌入、前后台、音频、触控和内存释放。
 - [x] 创建 uni-app x 蒸汽模式工程（`apps/mobile/`）。
