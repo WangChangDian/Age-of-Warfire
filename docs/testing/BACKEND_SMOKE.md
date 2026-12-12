@@ -3,7 +3,7 @@
 ## 覆盖范围
 
 - Spring Boot 4.2.0 上下文启动。
-- Flyway V1–V5：控制面基线、Room Membership 与核心地图、内容哈希列宽、地图 Catalog 绑定、Room Server Endpoint。
+- Flyway V1–V6：控制面基线、Room Membership、地图 Catalog、Room Server Endpoint 与 4V4 Grand Frontier 地图。
 - PostgreSQL 与 Redis Actuator 健康检查。
 - 游客身份创建与 Redis 短期 Token 签发。
 - 未携带 Bearer 时返回 401。
@@ -42,7 +42,7 @@ cd ../..
 - API Smoke：登录 `201`、未授权 `401`、资料读取/修改 `200`、Room 创建 `201`、加入/准备/开局 `200`。
 - Join Ticket：两张票据 Player/Team 独立，HMAC 与 claims 校验通过。
 - 完整链路：Backend → Agent → Headless Server；Agent 分配端口并启动进程，Spring Boot API 票据被 Server 接受，双客户端各 15 项检查通过。
-- Flyway：真实 `warfire_dev` 已迁移至 V5。
+- Flyway：真实 `warfire_dev` 已迁移至 V6。
 
 ## 安全边界
 

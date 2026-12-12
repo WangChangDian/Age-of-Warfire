@@ -36,8 +36,9 @@
 - [x] `MATCH_READY` 开局门控、Battle Snapshot Applier 与手机 UI Remote 模式
 - [x] Spring Boot API 票据 → Headless 双客户端完整链路 Smoke
 - [x] 私有 Game Server Agent：端口池、进程启动、状态/停止与 Room Start 接入
+- [x] P3 4V4 Headless 基线：64×64 地图、8 出生点、8 客户端和 Backend 4V4 全链路
 - [x] 地图逻辑/表现/根三哈希工具与 Catalog 一致性门禁
-- [ ] 多实例生产 Agent、4V4 与 iOS 双设备真机联机
+- [ ] 多实例生产 Agent、4V4 多真机体验与 iOS D1/D2 联机
 
 ## 目录结构
 
@@ -97,6 +98,8 @@
 ./tools/run_network_roster_smoke.sh
 ./tools/run_battle_network_smoke.sh
 python3 tools/agent/test_game_server_agent.py
+./tools/run_network_4v4_smoke.sh
+./tools/run_backend_4v4_smoke.sh
 ./tools/run_backend_dev_smoke.sh
 cd tools && python3 test_map_hashes.py && cd ..
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_ai_smoke.gd

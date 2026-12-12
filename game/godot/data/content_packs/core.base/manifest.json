@@ -16,6 +16,7 @@
     "content/buildings/tower.json",
     "content/civilizations/warfire.json",
     "content/maps/warfire_crossroads/map.json",
+    "content/maps/warfire_grand_frontier/map.json",
     "content/profiles/attack.bow.json",
     "content/profiles/attack.cavalry.json",
     "content/profiles/attack.none.json",
@@ -92,8 +93,8 @@
     },
     {
       "path": "content/localization/zh-CN.json",
-      "size_bytes": 1860,
-      "sha256": "4cacf337fa962823a930c0c2ffbeb4c6a0c1cfebef8f46e420a5ed171917a4a0",
+      "size_bytes": 2009,
+      "sha256": "969e46ed1d6ef71eae3d60aa46f501a41a81502ac82669d00026c778174ece32",
       "media_type": "application/json"
     },
     {
@@ -112,6 +113,24 @@
       "path": "content/maps/warfire_crossroads/move_cost.json",
       "size_bytes": 21422,
       "sha256": "1c51c9297b8eff47c24b2727c5c5ca68839965b4e492e7ad7eccf3353a70fb99",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/maps/warfire_grand_frontier/blockers.json",
+      "size_bytes": 37740,
+      "sha256": "589fac751a979457cacb63607cb214d4c318bcf8893345789f9d321707229774",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/maps/warfire_grand_frontier/map.json",
+      "size_bytes": 12523,
+      "sha256": "d46e0706d41249e566a2ad81e534ffd71dd6ac7d8c0bf45ad91943f25337db97",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/maps/warfire_grand_frontier/move_cost.json",
+      "size_bytes": 37742,
+      "sha256": "507c4fc6236c413ec3513769cef840328314ee2fcb8cd3e08d57b7cfbebe0830",
       "media_type": "application/json"
     },
     {
@@ -265,7 +284,7 @@
       "media_type": "application/json"
     }
   ],
-  "root_hash": "sha256:aee174195067e196cbd5ac1751f767bc08fcb054bee894e13bbeee880ba2a16b",
+  "root_hash": "sha256:8da8d6665b6a854b2714565d212ede8700737688abfba49f7b5cddb35b74d0f3",
   "authoring_tool_version": "warfire-tools-0.1.0",
   "art_profile_version": "art.isometric_prototype.1",
   "license_manifest_ref": "license_manifest.json"

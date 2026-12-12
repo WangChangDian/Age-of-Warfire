@@ -12,6 +12,7 @@ from compute_map_hashes import compute_map_hashes
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE_MAP = ROOT / "game/godot/data/content_packs/core.base/content/maps/warfire_crossroads"
+GRAND_FRONTIER_MAP = ROOT / "game/godot/data/content_packs/core.base/content/maps/warfire_grand_frontier"
 
 
 class MapHashTests(unittest.TestCase):
@@ -31,6 +32,12 @@ class MapHashTests(unittest.TestCase):
             first["map_root_hash"],
             "91408f62744f8eae1c1d28fd485470676eb53c7e5dd322dd44cfd2f959df0a3a",
         )
+
+    def test_grand_frontier_hashes_are_stable(self) -> None:
+        result = compute_map_hashes(GRAND_FRONTIER_MAP)
+        self.assertEqual(result["logical_map_hash"], "13c44f5ab765881cca2cea871f60c8d90e32c81cb8d19f05db0915fc9b6716c1")
+        self.assertEqual(result["presentation_hash"], "ba8b799c6351c1e2c67cdcb62949323de0159c14395a3adfb6f52a8a1bf94014")
+        self.assertEqual(result["map_root_hash"], "cadff128263440dee2240a5ab933cf755c9467e0481d31f011d3ce75e4a0b216")
 
     def test_presentation_change_does_not_change_logical_hash(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

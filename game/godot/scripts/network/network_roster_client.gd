@@ -25,6 +25,7 @@ var expected_player_id: int = 1
 var expected_team_id: int = 1
 var forged_unit_id: int = 2
 var max_wait_seconds: float = 12.0
+var trace_enabled: bool = false
 
 
 func _ready() -> void:
@@ -37,6 +38,9 @@ func _ready() -> void:
 	expected_team_id = _env_int("WARFIRE_EXPECTED_TEAM_ID", expected_team_id)
 	forged_unit_id = _env_int("WARFIRE_FORGED_UNIT_ID", forged_unit_id)
 	max_wait_seconds = float(_env_string("WARFIRE_CLIENT_TIMEOUT_SECONDS", str(max_wait_seconds)))
+	trace_enabled = OS.get_environment("WARFIRE_CLIENT_TRACE") == "1"
+	if trace_enabled:
+		print("ROSTER CLIENT CONFIG expected_player=%d expected_team=%d expected_ticket=%s" % [expected_player_id, expected_team_id, expected_ticket_player_id])
 	_check(not join_ticket.is_empty(), "join ticket is provided")
 	_check(not expected_ticket_player_id.is_empty(), "expected ticket player is provided")
 	registry = WarfireContentRegistry.new()
@@ -92,6 +96,8 @@ func server_message(packet: PackedByteArray) -> void:
 	match str(message.get("message_type", "")):
 		WarfireGameProtocol.AUTH_RESULT:
 			var payload: Dictionary = message.get("payload", {})
+			if trace_enabled:
+				print("ROSTER CLIENT AUTH payload=" + JSON.stringify(payload))
 			auth_ok = bool(payload.get("accepted", false))
 			_check(auth_ok, "server authenticates roster client")
 			if not auth_ok:

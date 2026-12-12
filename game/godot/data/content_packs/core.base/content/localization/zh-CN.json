@@ -30,5 +30,7 @@
   "technology.core.improved_tools.name": "改良工具",
   "technology.core.improved_tools.description": "农民采集效率提高 25%。",
   "map.warfire_crossroads.name": "烽火十字路",
-  "map.warfire_crossroads.description": "为 1V1 原型制作的第一张旋转对称地图。"
+  "map.warfire_crossroads.description": "为 1V1 原型制作的第一张旋转对称地图。",
+  "map.warfire_grand_frontier.name": "大战前线",
+  "map.warfire_grand_frontier.description": "64×64 旋转对称 4V4 标准发展战地图。"
 }

@@ -65,6 +65,7 @@
 - `testing/P2_NETWORK.md`：Room 控制面、Trusted Roster、Battle Remote、命令授权、过滤快照和重连验收。
 - `testing/BACKEND_SMOKE.md`：Spring Boot 健康、Flyway、游客鉴权、Room 开局与 API→Agent→Headless 完整链路。
 - `testing/GAME_SERVER_AGENT.md`：私有游戏服务器 Agent 的端口分配、进程启动、监管、停止与安全边界。
+- `testing/P3_4V4_NETWORK.md`：4V4 地图、八席位 Room、八客户端 Agent 网络基线。
 
 ### 网络协议
 - `protocol/GAME_PROTOCOL.md`：P2 协议帧、消息类型、命令白名单、快照和重连约束。

@@ -12,7 +12,7 @@
 - **iOS 工具链已就绪**：Xcode 27.2、iOS 27.2 SDK、CocoaPods 1.17.0、真机 iPhone 11、5 个有效签名证书；iOS 导出可生成 Xcode 工程和 XCFramework，暂无工具链缺失。
 - **远程 PostgreSQL/Redis 可用**：已创建独立数据库 `warfire_dev`，Redis 使用独立 DB 11。项目基线已定为 PostgreSQL 16.15，允许范围 16–18 受支持主版本（见 ADR-0008）。
 - **工程骨架已开始**：`game/godot/`、P1 本地可玩主场景、P2 Headless ENet 基线和 `backend/spring-app/` 均已创建；Spring Boot 已连接 `warfire_dev` 并完成 Flyway 基线迁移。
-- 本文件只记录环境和当前验证状态；本机 Game Server Agent 已可用，生产多实例 Agent、iOS uni-app x 正式宿主、4V4 与 iOS 双设备真机联机仍未完成。
+- 本文件只记录环境和当前验证状态；本机 Game Server Agent 与 4V4 Headless 网络基线已可用，生产多实例 Agent、iOS uni-app x 正式宿主、4V4 多真机联机仍未完成。
 
 ## 2. 开发机
 
@@ -322,7 +322,8 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 - [x] 实现 Room 创建/加入/准备/开始，并由开始流程自动签发 Join Ticket。
 - [x] 手机 `Battle.tscn` 接入 Headless Snapshot/Command 模式，并保留本地单机回退。
 - [x] 实现本机 Game Server Agent 自动开服、端口分配和进程监管。
-- [ ] iOS/Android 双设备真机联机与 4V4 验收。
+- [x] 4V4 地图、8-Human Room、Agent 和 Headless 8 客户端基线。
+- [ ] iOS/Android 多真机联机与 4V4 体验验收。
 - [ ] 保持 PostgreSQL 16.15；同一主版本内跟进安全补丁，跨主版本升级前补 ADR、迁移演练和回归测试。
 - [ ] 决定大文件策略（Gitee 企业 LFS 或 OSS，不把大资源直接提交 Git）。
 

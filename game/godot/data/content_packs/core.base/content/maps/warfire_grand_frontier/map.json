@@ -1,0 +1,536 @@
+{
+  "id": "map.warfire_grand_frontier",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "name_key": "map.warfire_grand_frontier.name",
+  "description_key": "map.warfire_grand_frontier.description",
+  "projection": {
+    "type": "ISOMETRIC_2_1",
+    "cell_world_size": [
+      128,
+      64
+    ],
+    "origin": [
+      0,
+      0
+    ]
+  },
+  "size_cells": [
+    64,
+    64
+  ],
+  "biome_id": "biome.temperate_grassland",
+  "decoration_seed": 20261214,
+  "terrain_layers": [],
+  "navigation": {
+    "profile_id": "navigation.rts_default",
+    "blocker_ref": "content/maps/warfire_grand_frontier/blockers.json",
+    "cost_ref": "content/maps/warfire_grand_frontier/move_cost.json"
+  },
+  "building_zones": [],
+  "player_spawns": [
+    {
+      "spawn_id": "spawn.warfire.team1.slot1",
+      "team_id": "team.one",
+      "team_slot": 1,
+      "cell": [
+        8,
+        8
+      ],
+      "facing": 2,
+      "safe_radius_cells": 3
+    },
+    {
+      "spawn_id": "spawn.warfire.team1.slot2",
+      "team_id": "team.one",
+      "team_slot": 2,
+      "cell": [
+        19,
+        8
+      ],
+      "facing": 2,
+      "safe_radius_cells": 3
+    },
+    {
+      "spawn_id": "spawn.warfire.team1.slot3",
+      "team_id": "team.one",
+      "team_slot": 3,
+      "cell": [
+        8,
+        19
+      ],
+      "facing": 2,
+      "safe_radius_cells": 3
+    },
+    {
+      "spawn_id": "spawn.warfire.team1.slot4",
+      "team_id": "team.one",
+      "team_slot": 4,
+      "cell": [
+        19,
+        19
+      ],
+      "facing": 2,
+      "safe_radius_cells": 3
+    },
+    {
+      "spawn_id": "spawn.warfire.team2.slot1",
+      "team_id": "team.two",
+      "team_slot": 1,
+      "cell": [
+        55,
+        55
+      ],
+      "facing": 6,
+      "safe_radius_cells": 3
+    },
+    {
+      "spawn_id": "spawn.warfire.team2.slot2",
+      "team_id": "team.two",
+      "team_slot": 2,
+      "cell": [
+        44,
+        55
+      ],
+      "facing": 6,
+      "safe_radius_cells": 3
+    },
+    {
+      "spawn_id": "spawn.warfire.team2.slot3",
+      "team_id": "team.two",
+      "team_slot": 3,
+      "cell": [
+        55,
+        44
+      ],
+      "facing": 6,
+      "safe_radius_cells": 3
+    },
+    {
+      "spawn_id": "spawn.warfire.team2.slot4",
+      "team_id": "team.two",
+      "team_slot": 4,
+      "cell": [
+        44,
+        44
+      ],
+      "facing": 6,
+      "safe_radius_cells": 3
+    }
+  ],
+  "resource_nodes": [
+    {
+      "resource_node_id": "resource_node.warfire.t1.s1.food.a",
+      "resource_type_id": "resource.food",
+      "cell": [
+        4,
+        8
+      ],
+      "initial_amount": 650,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s1.food.b",
+      "resource_type_id": "resource.food",
+      "cell": [
+        11,
+        11
+      ],
+      "initial_amount": 650,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s1.gold.a",
+      "resource_type_id": "resource.gold",
+      "cell": [
+        8,
+        4
+      ],
+      "initial_amount": 450,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s1.wood.a",
+      "resource_type_id": "resource.wood",
+      "cell": [
+        11,
+        8
+      ],
+      "initial_amount": 550,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s1.wood.b",
+      "resource_type_id": "resource.wood",
+      "cell": [
+        4,
+        11
+      ],
+      "initial_amount": 550,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s2.food.a",
+      "resource_type_id": "resource.food",
+      "cell": [
+        15,
+        8
+      ],
+      "initial_amount": 650,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s2.food.b",
+      "resource_type_id": "resource.food",
+      "cell": [
+        22,
+        11
+      ],
+      "initial_amount": 650,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s2.gold.a",
+      "resource_type_id": "resource.gold",
+      "cell": [
+        19,
+        4
+      ],
+      "initial_amount": 450,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s2.wood.a",
+      "resource_type_id": "resource.wood",
+      "cell": [
+        22,
+        8
+      ],
+      "initial_amount": 550,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s2.wood.b",
+      "resource_type_id": "resource.wood",
+      "cell": [
+        15,
+        11
+      ],
+      "initial_amount": 550,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s3.food.a",
+      "resource_type_id": "resource.food",
+      "cell": [
+        4,
+        19
+      ],
+      "initial_amount": 650,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s3.food.b",
+      "resource_type_id": "resource.food",
+      "cell": [
+        11,
+        22
+      ],
+      "initial_amount": 650,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s3.gold.a",
+      "resource_type_id": "resource.gold",
+      "cell": [
+        8,
+        15
+      ],
+      "initial_amount": 450,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s3.wood.a",
+      "resource_type_id": "resource.wood",
+      "cell": [
+        11,
+        19
+      ],
+      "initial_amount": 550,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s3.wood.b",
+      "resource_type_id": "resource.wood",
+      "cell": [
+        4,
+        22
+      ],
+      "initial_amount": 550,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s4.food.a",
+      "resource_type_id": "resource.food",
+      "cell": [
+        15,
+        19
+      ],
+      "initial_amount": 650,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s4.food.b",
+      "resource_type_id": "resource.food",
+      "cell": [
+        22,
+        22
+      ],
+      "initial_amount": 650,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s4.gold.a",
+      "resource_type_id": "resource.gold",
+      "cell": [
+        19,
+        15
+      ],
+      "initial_amount": 450,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s4.wood.a",
+      "resource_type_id": "resource.wood",
+      "cell": [
+        22,
+        19
+      ],
+      "initial_amount": 550,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t1.s4.wood.b",
+      "resource_type_id": "resource.wood",
+      "cell": [
+        15,
+        22
+      ],
+      "initial_amount": 550,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s1.food.a",
+      "resource_type_id": "resource.food",
+      "cell": [
+        59,
+        55
+      ],
+      "initial_amount": 650,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s1.food.b",
+      "resource_type_id": "resource.food",
+      "cell": [
+        52,
+        52
+      ],
+      "initial_amount": 650,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s1.gold.a",
+      "resource_type_id": "resource.gold",
+      "cell": [
+        55,
+        59
+      ],
+      "initial_amount": 450,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s1.wood.a",
+      "resource_type_id": "resource.wood",
+      "cell": [
+        52,
+        55
+      ],
+      "initial_amount": 550,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s1.wood.b",
+      "resource_type_id": "resource.wood",
+      "cell": [
+        59,
+        52
+      ],
+      "initial_amount": 550,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s2.food.a",
+      "resource_type_id": "resource.food",
+      "cell": [
+        48,
+        55
+      ],
+      "initial_amount": 650,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s2.food.b",
+      "resource_type_id": "resource.food",
+      "cell": [
+        41,
+        52
+      ],
+      "initial_amount": 650,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s2.gold.a",
+      "resource_type_id": "resource.gold",
+      "cell": [
+        44,
+        59
+      ],
+      "initial_amount": 450,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s2.wood.a",
+      "resource_type_id": "resource.wood",
+      "cell": [
+        41,
+        55
+      ],
+      "initial_amount": 550,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s2.wood.b",
+      "resource_type_id": "resource.wood",
+      "cell": [
+        48,
+        52
+      ],
+      "initial_amount": 550,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s3.food.a",
+      "resource_type_id": "resource.food",
+      "cell": [
+        59,
+        44
+      ],
+      "initial_amount": 650,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s3.food.b",
+      "resource_type_id": "resource.food",
+      "cell": [
+        52,
+        41
+      ],
+      "initial_amount": 650,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s3.gold.a",
+      "resource_type_id": "resource.gold",
+      "cell": [
+        55,
+        48
+      ],
+      "initial_amount": 450,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s3.wood.a",
+      "resource_type_id": "resource.wood",
+      "cell": [
+        52,
+        44
+      ],
+      "initial_amount": 550,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s3.wood.b",
+      "resource_type_id": "resource.wood",
+      "cell": [
+        59,
+        41
+      ],
+      "initial_amount": 550,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s4.food.a",
+      "resource_type_id": "resource.food",
+      "cell": [
+        48,
+        44
+      ],
+      "initial_amount": 650,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s4.food.b",
+      "resource_type_id": "resource.food",
+      "cell": [
+        41,
+        41
+      ],
+      "initial_amount": 650,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s4.gold.a",
+      "resource_type_id": "resource.gold",
+      "cell": [
+        44,
+        48
+      ],
+      "initial_amount": 450,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s4.wood.a",
+      "resource_type_id": "resource.wood",
+      "cell": [
+        41,
+        44
+      ],
+      "initial_amount": 550,
+      "gather_profile_id": "gather.core.basic"
+    },
+    {
+      "resource_node_id": "resource_node.warfire.t2.s4.wood.b",
+      "resource_type_id": "resource.wood",
+      "cell": [
+        48,
+        41
+      ],
+      "initial_amount": 550,
+      "gather_profile_id": "gather.core.basic"
+    }
+  ],
+  "decorations": [],
+  "environment_profile_id": "environment.clear_day",
+  "balance_profile_id": "balance.4v4.prototype",
+  "metadata": {
+    "author": "Warfire project",
+    "license_ref": "license_manifest.json",
+    "tags": [
+      "prototype",
+      "4v4",
+      "rotational_symmetry"
+    ],
+    "symmetry_profile_id": "symmetry.rotational_180"
+  }
+}

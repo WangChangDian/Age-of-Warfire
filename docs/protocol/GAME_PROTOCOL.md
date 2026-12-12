@@ -1,6 +1,6 @@
 # GAME_PROTOCOL：Headless 游戏网络协议 v1
 
-**状态：P2 1V1 开发基线。Headless Server、本机 Game Server Agent、自动化双客户端与 `Battle.tscn` Remote 模式已接入；生产多实例 Agent 与 4V4 场景尚未完成。**
+**状态：P2 1V1 开发基线与 P3 4V4 Headless 网络基线已接入。生产多实例 Agent、4V4 多真机和 Delta/迷雾仍待完成。**
 
 ## 1. 传输与帧格式
 
@@ -128,6 +128,6 @@ Headless Server 可通过 `WARFIRE_MATCH_CONFIG` 读取只读 JSON：
 ## 9. 尚未实现
 
 - 生产级私网多实例 Agent：服务发现、Token 轮换、审计、指标、崩溃回收和多区域调度。
-- 4V4 八客户端、多出生点、队伍协同和完整异常恢复验收。
+- 4V4 多真机、队伍协同、匹配系统、完整异常恢复与网络质量压测。
 - 二进制命令/快照编解码、Delta Snapshot、分片、拥塞控制和网络质量自适应。
 - 完整战争迷雾记忆、观战延迟队列和 iOS 双设备真机联机验收。

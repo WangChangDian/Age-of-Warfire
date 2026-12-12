@@ -1,7 +1,7 @@
 # P2 Headless 网络与控制面验收
 
 > 更新时间：2026-12-13
-> 状态：1V1 双人权威网络闭环已打通；本机 Agent 自动开服已接入，生产多实例 Agent 与 4V4 仍未完成。
+> 状态：1V1 与 4V4 Headless 网络闭环已打通；本机 Agent 自动开服已接入，生产多实例 Agent 与多真机体验仍未完成。
 
 ## 1. 当前范围
 
@@ -83,7 +83,8 @@ cd tools && python3 test_map_hashes.py
 - 真实 PostgreSQL/Redis Smoke：Room 创建/加入/双人准备/开局、两张独立票据和 HMAC 校验通过。
 - Agent Smoke：Token 鉴权、Match 校验、端口分配、进程 `RUNNING`、停止和状态查询通过。
 - 完整链路 Smoke：Spring Boot → Game Server Agent → Headless Server；Agent 签发的两张票据被 Server 接受，双客户端完成认证、`MATCH_READY`、Tick 推进和命令授权检查。
-- Flyway：V1–V5 已真实应用。
+- P3 4V4 基线：`run_grand_frontier_tests.gd` 24 项通过；直接 8 客户端和 Backend 4V4 全链路均通过。
+- Flyway：V1–V6 已真实应用。
 
 ## 6. 本机联机会话配置
 
@@ -110,7 +111,7 @@ cd tools && python3 test_map_hashes.py
 ## 7. 剩余门禁
 
 - 将当前本机 Agent 扩展为私网多实例 Agent：服务发现、Token 轮换、审计、指标、崩溃回收与端口池治理。
-- Headless 当前完成 1V1 双 Human Roster；8 客户端 4V4、队伍/席位完整扩展和地图多出生点尚未验证。
+- 4V4 地图、八席位 Room、本机 Agent 与 8 客户端 Headless 网络基线已通过；多真机联机、队伍协同和网络质量压测尚未完成。
 - 手机上的联机模式已通过桌面 Headless Scene QA；iOS 已安装带 Remote 代码的真机包，但首次 LAN 连接需要用户在 iPhone 上点击本地网络权限，公网 UDP 还需云安全组放行，目前真机双设备联机仍待人工/基础设施验收。
 - 二进制协议、Delta Snapshot、分片、拥塞控制、丢包模拟和带宽预算。
 - 完整“已探索但当前不可见”迷雾记忆、观战延迟和 60 秒观战流。
