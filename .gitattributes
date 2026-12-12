@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.zip binary
+*.tpz binary
+*.apk binary
+*.aar binary
+*.keystore binary
+*.jks binary

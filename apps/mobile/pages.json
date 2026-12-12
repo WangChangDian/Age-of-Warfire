@@ -1,0 +1,17 @@
+{
+	"pages": [
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "烽火纪元"
+			}
+		}
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "white",
+		"navigationBarTitleText": "烽火纪元",
+		"navigationBarBackgroundColor": "#12100E",
+		"backgroundColor": "#12100E"
+	},
+	"uniIdRouter": {}
+}

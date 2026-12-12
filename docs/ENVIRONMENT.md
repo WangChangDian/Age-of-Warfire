@@ -11,6 +11,7 @@
 - **Android 真机已验证**：Xiaomi 25019PNF3C（HyperOS OS4.0 / Android 17）已成功安装并启动 smoke APK，Godot 使用 OpenGL3 + gl_compatibility 正常渲染；P0 原生嵌入尚未开始。
 - **iOS 工具链已就绪**：Xcode 27.2、iOS 27.2 SDK、CocoaPods 1.17.0、真机 iPhone 11、5 个有效签名证书；iOS 导出可生成 Xcode 工程和 XCFramework，暂无工具链缺失。
 - **远程 PostgreSQL/Redis 可用**：已创建独立数据库 `warfire_dev`，Redis 使用独立 DB 11。项目基线已定为 PostgreSQL 16.15，允许范围 16–18 受支持主版本（见 ADR-0008）。
+- **工程骨架已开始**：`game/godot/` 已创建并在 Android 真机启动；`apps/mobile/` 已创建并由 HBuilderX 成功导入，尚未做真机编译。
 - **当前仓库尚未创建 Godot、uni-app x、Spring Boot 工程骨架**；本文件只记录环境，不代表 P0 已通过。
 
 ## 2. 开发机
@@ -209,8 +210,9 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 - [ ] Android：建立原生嵌入 Godot Demo，再接入 uni-app x `native-view`/UTS 插件。
 - [ ] iOS：为真实工程补齐图标、Bundle ID、Team ID、Provisioning Profile，完成 Xcode 真机启动。
 - [ ] iOS：验证 `libgodot.ios.release.xcframework` 在 uni-app x 宿主中的全屏嵌入、前后台、音频、触控和内存释放。
-- [ ] 创建 uni-app x 蒸汽模式工程与 GodotRuntime 接口。
-- [ ] 创建 Godot `project.godot`、最小场景和 Android/iOS export presets。
+- [x] 创建 uni-app x 蒸汽模式工程（`apps/mobile/`）。
+- [ ] 创建 GodotRuntime UTS 接口与 `native-view` 桥接。
+- [x] 创建 Godot `project.godot`、最小启动场景和 Android/iOS export presets（`game/godot/`）。
 - [ ] 创建 Spring Boot 后端骨架，使用 Maven Wrapper（IDEA 内置 Maven 3.9.16 可直接使用），连接 `warfire_dev`。
 - [ ] 保持 PostgreSQL 16.15；同一主版本内跟进安全补丁，跨主版本升级前补 ADR、迁移演练和回归测试。
 - [ ] 决定大文件策略（Gitee 企业 LFS 或 OSS，不把大资源直接提交 Git）。

@@ -1,0 +1,65 @@
+# 烽火纪元（Age of Warfire）
+
+移动端 2D 即时战略游戏。当前仓库处于 **P0 原生集成 PoC** 阶段，先验证 uni-app x 宿主启动全屏 Godot，再进入玩法垂直切片。
+
+## 当前进度
+
+- [x] v1.4 规范、Schema、模板与 ADR 入库
+- [x] 开发环境准备与真机 smoke 验证（见 `docs/ENVIRONMENT.md`）
+- [x] Godot 4.8 最小工程与启动场景
+- [x] uni-app x 蒸汽模式 App 外壳
+- [ ] Android 原生宿主嵌入 Godot（AAR）
+- [ ] iOS 原生宿主嵌入 Godot（XCFramework）
+- [ ] uni-app x `native-view` / GodotRuntime UTS 桥接
+- [ ] Spring Boot 后端骨架与 `warfire_dev` 连接
+
+## 目录结构
+
+```text
+.
+├── AGENTS.md                         # 项目宪法，所有任务必读
+├── Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md
+├── apps/
+│   └── mobile/                       # uni-app x 蒸汽模式 App 外壳
+│       ├── pages/index/index.uvue
+│       ├── manifest.json
+│       └── pages.json
+├── game/
+│   └── godot/                        # Godot 4.8 客户端 / Headless 工程
+│       ├── project.godot
+│       ├── scenes/boot/Boot.tscn
+│       ├── scripts/boot/Boot.gd
+│       └── export_presets.cfg
+├── docs/                             # 玩法、美术、地图、内容、Studio、测试规范
+├── game/godot/schemas/v1/            # JSON Schema Draft 2020-12
+├── tools/validate_content_templates.py
+└── backend/                          # 规划中：Spring Boot 业务控制面
+```
+
+## 常用验证
+
+```bash
+# Schema 与模板
+.venv/bin/python tools/validate_content_templates.py
+
+# Godot 导入与启动场景
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --import
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --quit-after 2
+
+# Godot Android debug 导出
+mkdir -p game/godot/build/android
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
+  --export-debug "Android" game/godot/build/android/warfire-debug.apk
+```
+
+uni-app x 工程使用 HBuilderX 打开 `apps/mobile`，选择“运行到 Android/iOS 真机”。蒸汽模式已在 `manifest.json` 中开启。
+
+> Android/iOS Bundle ID `com.warfire.game` 为开发期临时值；iOS 导出预设的 Team ID、图标和 Provisioning Profile 仍需在 P0 阶段配置。
+
+## 必读文档
+
+- `AGENTS.md`：项目宪法与架构不变量
+- `Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md`：总体技术蓝图
+- `docs/INDEX.md`：按任务查找必读规范
+- `docs/ENVIRONMENT.md`：开发机、工具链、远程依赖服务现状
+- `docs/gameplay/GAMEPLAY_SPEC.md`、`docs/gameplay/MOBILE_RTS_INPUT_SPEC.md`：进入玩法/输入开发前必读

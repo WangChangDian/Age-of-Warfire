@@ -1,0 +1,89 @@
+<template>
+	<view class="page">
+		<view class="hero">
+			<text class="eyebrow">AGE OF WARFIRE</text>
+			<text class="title">烽火纪元</text>
+			<text class="subtitle">移动端 2D 即时战略 · 标准发展战</text>
+		</view>
+
+		<view class="status-card">
+			<text class="status-label">P0 原生集成 PoC</text>
+			<text class="status-value">准备中</text>
+			<text class="status-note">当前为 uni-app x 蒸汽模式外壳。GodotRuntime 原生视图尚未接入。</text>
+		</view>
+
+		<view class="footer">
+			<text class="footer-text">v{{ appVersion }} · 开发骨架</text>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	const appVersion = '0.1.0'
+</script>
+
+<style>
+	.page {
+		flex: 1;
+		background-color: #12100e;
+		padding: 48px 28px 32px 28px;
+		justify-content: space-between;
+	}
+
+	.hero {
+		margin-top: 72px;
+	}
+
+	.eyebrow {
+		font-size: 12px;
+		color: #b98a4a;
+	}
+
+	.title {
+		margin-top: 18px;
+		font-size: 48px;
+		font-weight: bold;
+		color: #f3e6cf;
+	}
+
+	.subtitle {
+		margin-top: 14px;
+		font-size: 16px;
+		color: #9c9387;
+	}
+
+	.status-card {
+		padding: 24px;
+		background-color: #1e1a16;
+		border-left-width: 3px;
+		border-left-color: #b98a4a;
+	}
+
+	.status-label {
+		font-size: 14px;
+		color: #b98a4a;
+	}
+
+	.status-value {
+		margin-top: 10px;
+		font-size: 28px;
+		font-weight: bold;
+		color: #f3e6cf;
+	}
+
+	.status-note {
+		margin-top: 12px;
+		font-size: 14px;
+		line-height: 22px;
+		color: #8f877c;
+	}
+
+	.footer {
+		align-items: center;
+	}
+
+	.footer-text {
+		font-size: 12px;
+		color: #5f584e;
+	}
+</style>
