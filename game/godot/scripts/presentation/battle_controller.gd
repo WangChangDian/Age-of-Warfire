@@ -344,6 +344,12 @@ func _build_match_overlay() -> void:
 	restart.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	restart.pressed.connect(func() -> void: get_tree().reload_current_scene())
 	box.add_child(restart)
+	var replay_button := _text_button("查看回放")
+	replay_button.custom_minimum_size = Vector2(180, 44)
+	replay_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	replay_button.disabled = is_network_mode or not FileAccess.file_exists("user://local_match_replay.json")
+	replay_button.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/game/Replay.tscn"))
+	box.add_child(replay_button)
 
 
 func _build_ready_overlay() -> void:
@@ -1003,6 +1009,11 @@ func _collect_new_events() -> void:
 
 func _show_match_end() -> void:
 	_match_end_shown = true
+	if not is_network_mode and simulation != null and simulation.replay_recorder != null:
+		var replay_file := FileAccess.open("user://local_match_replay.json", FileAccess.WRITE)
+		if replay_file != null:
+			replay_file.store_string(JSON.stringify(simulation.replay_recorder.to_dict(), "", true))
+			replay_file.close()
 	match_overlay.visible = true
 	if simulation.world.winner_team_id == local_team_id:
 		match_result_label.text = "胜利"

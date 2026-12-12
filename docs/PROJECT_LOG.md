@@ -92,6 +92,7 @@
 | P3 控制面 4V4 | Room 只能验证 1V1 | `slotsPerTeam=4`、8 游客、4/4 分队、Agent 启动 8-Human Server、8 张 API 票据全链路通过 |
 | P3 结算回调 | Server 只广播 MATCH_END，控制面无结果落库 | 新增内部 Match Result API；winner/defeated、结果表、Match ENDED、Room CLOSED、Token 校验和幂等测试通过 |
 | P3 Battle 4V4 | Battle Remote 只验证 1V1 | 真实 Battle.tscn + 7 Headless 席位通过 8 人视野快照、Ready 和采集命令 QA |
+| P4 回放基础设施 | ReplayRecorder 只有自动测试，没有可操作播放 | 新增 `WarfireReplayPlayback` 和 `Replay.tscn`，支持播放/暂停、Seek、1/2/4 倍速和 Checkpoint Hash 对拍；8 项测试和场景 Smoke 通过 |
 
 ## 3. 方案调整记录
 
@@ -127,6 +128,7 @@
 | iOS 双设备真机联机未验收 | 桌面 Headless Battle QA 已通过；iPhone 已弹出本地网络权限，但无人可点击；公网 UDP 也被云安全组阻断 | 用户确认权限并放行 UDP 端口，或保持 Mac 解锁后点击 LAN 权限 |
 | 4V4 多真机未验收 | 8 客户端 Headless 已通过，移动端真实设备、触控和带宽未验收 | 用多台设备/模拟器执行 P3 真机矩阵和网络质量压测 |
 | 结算回放资产未上传 | Match Result 已落库，但 replay 文件仍在本机路径 | 增加回放 OSS 上传、哈希/大小校验和 replay-ready 回调 |
+| 回放 UI 未真机验收 | 当前仅 Headless 场景 Smoke 和命令回放测试 | 用 iPhone/Android 真机确认播放、拖动 Seek 和 4× 性能 |
 | Snapshot 仍为全量 JSON | 带宽和移动网络成本未达正式预算 | 增加 Delta、二进制编码、分片和拥塞策略 |
 | 无完整迷雾记忆 | 当前只过滤“当前可见”对象 | 增加已探索区域记忆与按玩家授权增量 |
 | 断线超时规则未冻结 | 90 秒后托管/退出/判负未定义 | 由玩法规范确认后再实现，不在 Java/客户端复制规则 |
