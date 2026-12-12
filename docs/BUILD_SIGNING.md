@@ -1,0 +1,132 @@
+# 构建与签名
+
+> 本文只记录流程和占位符。密码、keystore、p12、Provisioning Profile 不得提交到 Git。
+
+## 1. Android
+
+### 1.1 产物与包名
+
+| 产物 | 包名 | 用途 |
+|---|---|---|
+| Godot 原生宿主 smoke | `com.warfire.host` | 验证 AAR/Fragment 嵌入 |
+| Godot standalone APK | `com.warfire.game` | 验证 Godot 导出 |
+| uni-app x App / 自定义基座 | `com.warfire.mobile`（暂定） | P0 正式外壳 |
+
+`com.warfire.mobile` 需要在 DCloud 开发者中心添加为 Android 测试包名；首次打包时 DCloud 会提示可自动添加。
+
+### 1.2 证书
+
+- 交接文件：`/Users/wangchangdian/Desktop/工作文档/李文智-交接/安卓/test.keystore`
+- 别名：`testalias`
+- 证书库密码/私钥密码：见交接文档或本地密码库，不写入仓库
+- 该证书只作为开发测试证书使用；正式发布前应生成项目专用 keystore 并安全备份
+
+### 1.3 HBuilderX CLI 自定义基座
+
+```bash
+/Applications/HBuilderX.app/Contents/MacOS/cli pack \
+  --project "$PWD/apps/mobile" \
+  --platform android \
+  --iscustom true \
+  --android.packagename com.warfire.mobile \
+  --android.androidpacktype 0 \
+  --android.certalias testalias \
+  --android.certfile "/Users/wangchangdian/Desktop/工作文档/李文智-交接/安卓/test.keystore" \
+  --android.certpassword "<keystore密码>" \
+  --android.storepassword "<keystore密码>" \
+  --ignoreWarnings true
+```
+
+说明：
+
+- `--iscustom true`：生成自定义调试基座
+- `--android.androidpacktype 0`：自有证书
+- `--android.androidpacktype 1/2`：公共/老版证书，CLI 帮助注明仅适用于 uni-app 项目，uni-app x 不使用
+- 云打包需要登录 DCloud 账号；当前 CLI 已登录 `415856208@qq.com`
+- 自定义基座生成后，用 `cli launch` 运行：
+
+```bash
+/Applications/HBuilderX.app/Contents/MacOS/cli launch app-android \
+  --project "$PWD/apps/mobile" \
+  --deviceId e0ca50c3 \
+  --playground custom \
+  --native-log true
+```
+
+首次使用自定义基座可能需要先安装/关联基座；HBuilderX GUI 的“制作自定义调试基座”与 CLI `pack --iscustom true` 等价。
+
+## 2. iOS
+
+### 2.1 本地 Xcode 构建
+
+需要：
+
+- Apple Developer Team ID：`TKHFWTT3L9`
+- 有效签名证书（已在钥匙串）
+- 与 Bundle ID 匹配的 Provisioning Profile
+- Xcode 登录 Apple ID，或在开发者后台创建 App ID/Profile
+
+设备 arm64 未签名构建已通过；真机安装必须有匹配的 Profile。
+
+### 2.2 交接证书的可用性
+
+交接目录：
+
+```text
+/Users/wangchangdian/Desktop/工作文档/李文智-交接/苹果/证书/
+├── dev/123456.p12
+├── dev/ios-cfy-main-dev.mobileprovision
+├── dev/ios-cfy-extension-dev.mobileprovision
+├── appstore/zhengshi_ios_123456.p12
+├── appstore/ioscfymainproduct.mobileprovision
+└── appstore/ios-cfyextensionproduct.mobileprovision
+```
+
+检查结果：
+
+- 所有 mobileprovision 的 App ID 都是 `com.fhnotary.ExistingEvidence` 或其录屏扩展
+- Team ID 都是 `TKHFWTT3L9`
+- p12 可以作为同团队签名证书复用（密码见交接文档），但 **profile 不能用于 `com.warfire.mobile` / `com.warfire.game`**
+- 直接拿这些 profile 给烽火纪元打包会因 Bundle ID 不匹配失败
+
+结论：
+
+- Android `test.keystore`：可以直接用于自定义基座
+- iOS p12：可以复用
+- iOS mobileprovision：不能直接复用；必须为烽火纪元的 Bundle ID 新建 Profile，或让 Xcode 自动签名生成
+
+### 2.3 HBuilderX 云打包 iOS
+
+在拥有匹配 Profile 后：
+
+```bash
+/Applications/HBuilderX.app/Contents/MacOS/cli pack \
+  --project "$PWD/apps/mobile" \
+  --platform ios \
+  --iscustom true \
+  --ios.bundle com.warfire.mobile \
+  --ios.supporteddevice iPhone,iPad \
+  --ios.profile "<com.warfire.mobile>.mobileprovision" \
+  --ios.certfile "/Users/wangchangdian/Desktop/工作文档/李文智-交接/苹果/证书/dev/123456.p12" \
+  --ios.certpassword "<p12密码>"
+```
+
+当前不能执行，因为还没有 `com.warfire.mobile` 的 Profile。
+
+## 3. 安全约束
+
+- 不把 keystore/p12/mobileprovision/密码提交到 Git
+- 不把密码写入 `docs/`、`README`、构建脚本或聊天记录之外的仓库文件
+- 正式发布前生成项目专用证书，并做好异地备份和权限控制
+- 交接证书只用于当前开发验证，不作为最终发布证书
+
+## 4. 当前状态
+
+- Android 自定义基座：`cli pack --iscustom true` 云打包成功
+  - 产物：`apps/mobile/unpackage/debug/android_debug_vapor.apk`（约 44 MB）
+  - 包名：`com.warfire.mobile`
+  - 已确认 APK 内含 `com.godot.game.GodotAppLauncher`、`assets/godot/`、`lib/arm64-v8a/libgodot_android.so`
+- Android 真机运行：`cli launch app-android --playground custom` 执行中
+- 预检 warning：x86 ABI 未勾选；`com.warfire.mobile` 尚未在 DCloud 开发者中心录入，首次打包自动作为测试包名；云打包体积计费提示
+- iOS Xcode 工程/设备 arm64 未签名构建：通过
+- iOS 真机签名：等待 Apple ID/Provisioning Profile

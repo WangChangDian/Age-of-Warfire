@@ -12,7 +12,7 @@
 | Android 原生宿主 smoke | `apps/native-smoke/android/` | 已验证通过（standalone） |
 | iOS 原生宿主 smoke | `apps/native-smoke/ios/`（Godot 导出 Xcode 工程） | Xcode 工程与设备 arm64 构建通过；签名/真机启动待配置 |
 | uni-app x App 外壳 | `apps/mobile/` | 已创建，待接 native-view |
-| GodotRuntime UTS 插件 | `apps/mobile/uni_modules/godot-runtime/` | Android 全屏启动接口已创建；待 HBuilderX 自定义基座真机验证 |
+| GodotRuntime UTS 插件 | `apps/mobile/uni_modules/godot-runtime/` | Android 全屏启动接口已创建；自定义基座已云打包成功，真机 launch 验证中 |
 
 ## 2. 构建前置
 
@@ -77,7 +77,7 @@
 - Android 宿主源码：已完成，Gradle 构建成功。
 - Android 真机安装与运行：已完成，A1–A8 通过。
 - iOS 宿主：Xcode 工程生成成功，设备 arm64 未签名构建通过；签名和真机启动待配置。
-- UTS 桥接：Android 启动接口已创建，待 HBuilderX 自定义基座真机验证；iOS 侧仍为不可用 stub。
+- UTS 桥接：Android 启动接口已创建，HBuilderX 自定义基座已云打包成功（`com.warfire.mobile`），真机 launch 验证中；iOS 侧仍为不可用 stub。
 - 未完成项不得标记为通过；模拟器不能替代真机验收。
 
 ### Android 验证证据

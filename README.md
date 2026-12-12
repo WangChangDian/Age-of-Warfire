@@ -12,7 +12,8 @@
 - [x] iOS Xcode 工程与设备 arm64 未签名构建
 - [ ] iOS 真机签名/启动（待 Apple ID / Provisioning Profile）
 - [x] GodotRuntime UTS 插件与 Android AAR 依赖
-- [ ] GodotRuntime 自定义基座真机验证
+- [x] GodotRuntime Android 自定义基座云打包
+- [ ] GodotRuntime 自定义基座真机 launch 验证
 - [ ] uni-app x `native-view` 内嵌（P0 后优化）
 - [ ] Spring Boot 后端骨架与 `warfire_dev` 连接
 

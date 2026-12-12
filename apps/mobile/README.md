@@ -18,6 +18,25 @@ HBuilderX 5.39+，蒸汽模式已在 `manifest.json` 开启。
 
 首次制作基座可能需要登录 DCloud 账号；后续改动 UTS/AAR 后需要重新制作基座。
 
+也可以用 CLI：
+
+```bash
+/Applications/HBuilderX.app/Contents/MacOS/cli pack --project "$PWD" \
+  --platform android --iscustom true \
+  --android.packagename com.warfire.mobile \
+  --android.androidpacktype 0 \
+  --android.certalias testalias \
+  --android.certfile "<交接目录>/安卓/test.keystore" \
+  --android.certpassword "<keystore密码>" \
+  --android.storepassword "<keystore密码>" \
+  --ignoreWarnings true
+
+/Applications/HBuilderX.app/Contents/MacOS/cli launch app-android \
+  --project "$PWD" --deviceId e0ca50c3 --playground custom --native-log true
+```
+
+当前基座产物：`unpackage/debug/android_debug_vapor.apk`（`com.warfire.mobile`，约 44 MB）。
+
 ## Android 启动链路
 
 首页“进入游戏”按钮：
