@@ -17,6 +17,7 @@ var pending_build_valid: bool = false
 var _tick_accumulator: float = 0.0
 var _last_event_index: int = 0
 var _match_end_shown: bool = false
+var _last_attack_notice_tick: int = -1000
 var simulation_started: bool = false
 
 var food_label: Label
@@ -795,6 +796,14 @@ func _collect_new_events() -> void:
 				var attacker := simulation.world.get_entity(attacker_id)
 				var team_id := attacker.team_id if attacker != null else 1
 				battlefield.add_attack_effect(Vector2i(int(from_value[0]), int(from_value[1])), Vector2i(int(to_value[0]), int(to_value[1])), team_id)
+			if int(event.get("target_owner_id", -1)) == 1 and simulation.world.tick - _last_attack_notice_tick >= 20:
+				_last_attack_notice_tick = simulation.world.tick
+				if str(event.get("target_definition_id", "")) == "building.core.main_base":
+					_set_status("主基地遭到攻击！", Color(1.0, 0.45, 0.34))
+				elif int(event.get("target_kind", 0)) == WarfireEntityState.Kind.BUILDING:
+					_set_status("我方建筑遭到攻击！", Color(1.0, 0.55, 0.40))
+				else:
+					_set_status("我方部队正在交战", Color(1.0, 0.68, 0.42))
 		elif event_type == "MATCH_END":
 			_set_status("对局结束", Color(0.98, 0.82, 0.38))
 	_last_event_index = events.size()

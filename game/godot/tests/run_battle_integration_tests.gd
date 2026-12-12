@@ -65,6 +65,12 @@ func _run() -> void:
 	var home_camera := controller.battlefield.get_camera_cell_center()
 	_check(home_camera.distance_to(camera_before) > 0.1, "home button changes camera toward base")
 
+	var raider_id := controller.simulation.spawn_unit(2, "unit.core.swordsman", base.cell + Vector2i(3, 0))
+	controller.simulation.submit_command(2, "ATTACK", {"unit_ids": [raider_id], "target_entity_id": base.entity_id})
+	controller.simulation.step(20)
+	controller._refresh_runtime()
+	_check("遭到攻击" in controller.status_label.text, "under-attack alert is shown")
+
 	var enemy_base := _find_building(controller.simulation, 2, "tag.main_base")
 	if enemy_base != null:
 		enemy_base.hp = 1

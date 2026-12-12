@@ -787,6 +787,8 @@ func _process_attack_order(attacker: WarfireEntityState, target: WarfireEntitySt
 		world.record_event("DAMAGE_DEALT", {
 			"attacker_id": attacker.entity_id,
 			"target_id": target.entity_id,
+			"target_owner_id": target.owner_id,
+			"target_definition_id": target.definition_id,
 			"damage": damage,
 			"target_hp": target.hp,
 			"attacker_cell": [attacker.cell.x, attacker.cell.y],

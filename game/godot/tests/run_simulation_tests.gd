@@ -186,6 +186,7 @@ func _run_determinism_test(registry: WarfireContentRegistry) -> void:
 	_check(first.replay_recorder.checkpoints.size() == second.replay_recorder.checkpoints.size(), "replay checkpoint counts match")
 	for index in range(mini(first.replay_recorder.checkpoints.size(), second.replay_recorder.checkpoints.size())):
 		_check(first.replay_recorder.checkpoints[index] == second.replay_recorder.checkpoints[index], "replay checkpoint %d matches" % index)
+	_validate_replay_roundtrip(registry, first)
 
 
 func _step_and_compare(first: WarfireSimulationRunner, second: WarfireSimulationRunner, ticks: int, label: String) -> void:
@@ -194,6 +195,62 @@ func _step_and_compare(first: WarfireSimulationRunner, second: WarfireSimulation
 	first.replay_recorder.record_checkpoint(first.world, label)
 	second.replay_recorder.record_checkpoint(second.world, label)
 	_check(WarfireSnapshotSerializer.state_hash(first.world) == WarfireSnapshotSerializer.state_hash(second.world), "%s authoritative hash matches" % label)
+
+
+func _validate_replay_roundtrip(registry: WarfireContentRegistry, source: WarfireSimulationRunner) -> void:
+	var replay := _new_runner(registry)
+	if replay == null:
+		return
+	var commands_by_tick: Dictionary = {}
+	for record in source.replay_recorder.commands:
+		var tick := int(record.get("tick", 0))
+		if not commands_by_tick.has(tick):
+			commands_by_tick[tick] = []
+		commands_by_tick[tick].append(record.get("command", {}))
+	var checkpoints_by_tick: Dictionary = {}
+	for checkpoint in source.replay_recorder.checkpoints:
+		var checkpoint_tick := int(checkpoint.get("tick", 0))
+		if not checkpoints_by_tick.has(checkpoint_tick):
+			checkpoints_by_tick[checkpoint_tick] = []
+		checkpoints_by_tick[checkpoint_tick].append(checkpoint)
+	if checkpoints_by_tick.has(0):
+		for checkpoint in checkpoints_by_tick[0]:
+			_check_replay_checkpoint(replay, checkpoint)
+	var timeline: Dictionary = {}
+	for tick in commands_by_tick.keys():
+		timeline[int(tick)] = true
+	for tick in checkpoints_by_tick.keys():
+		timeline[int(tick)] = true
+	var ticks: Array = timeline.keys()
+	ticks.sort()
+	for tick in ticks:
+		var target_tick := int(tick)
+		if target_tick <= 0:
+			continue
+		if commands_by_tick.has(target_tick):
+			var step_ticks := target_tick - 1 - replay.world.tick
+			if step_ticks > 0:
+				replay.step(step_ticks)
+			for command in commands_by_tick[target_tick]:
+				replay.submit_command(int(command.get("player_id", 0)), str(command.get("type", "")), command.get("payload", {}))
+			replay.step(1)
+		elif target_tick > replay.world.tick:
+			replay.step(target_tick - replay.world.tick)
+		if checkpoints_by_tick.has(target_tick):
+			for checkpoint in checkpoints_by_tick[target_tick]:
+				_check_replay_checkpoint(replay, checkpoint)
+
+
+func _check_replay_checkpoint(replay: WarfireSimulationRunner, checkpoint: Dictionary) -> void:
+	var checkpoint_tick := int(checkpoint.get("tick", 0))
+	if checkpoint_tick != replay.world.tick:
+		_check(false, "replay reached checkpoint tick %d (actual %d)" % [checkpoint_tick, replay.world.tick])
+		return
+	var actual_hash := WarfireSnapshotSerializer.state_hash(replay.world)
+	var expected_hash := str(checkpoint.get("state_hash", ""))
+	if actual_hash != expected_hash:
+		print("REPLAY HASH MISMATCH tick=%d actual_tick=%d expected=%s actual=%s" % [checkpoint_tick, replay.world.tick, expected_hash, actual_hash])
+	_check(actual_hash == expected_hash, "recorded command replay matches checkpoint at tick %d" % checkpoint_tick)
 
 
 func _find_units(runner: WarfireSimulationRunner, player_id: int, tag: String) -> Array[WarfireEntityState]:
