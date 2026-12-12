@@ -4,6 +4,7 @@ extends Control
 const TICKS_PER_SECOND := 20.0
 const SPEEDS := [1.0, 2.0, 4.0]
 const DEFAULT_REPLAY_PATH := "user://local_match_replay.json"
+const SafeArea = preload("res://scripts/presentation/safe_area.gd")
 
 var registry: WarfireContentRegistry
 var playback: WarfireReplayPlayback
@@ -17,6 +18,8 @@ var time_label: Label
 var tick_label: Label
 var status_label: Label
 var seek_slider: HSlider
+var top_panel: PanelContainer
+var bottom_panel: PanelContainer
 var theme_font: Font
 var _playing := false
 var _speed_index := 0
@@ -88,6 +91,7 @@ func _build_layout() -> void:
 	battlefield.configure(simulation, 1, input_modes)
 
 	var top := _panel(Color(0.055, 0.065, 0.055, 0.95), Color(0.46, 0.38, 0.22, 0.9))
+	top_panel = top
 	top.anchor_right = 1.0
 	top.offset_left = 12
 	top.offset_top = 10
@@ -122,6 +126,7 @@ func _build_layout() -> void:
 	add_child(status_label)
 
 	var bottom := _panel(Color(0.045, 0.052, 0.045, 0.98), Color(0.56, 0.46, 0.25, 0.9))
+	bottom_panel = bottom
 	bottom.anchor_top = 1.0
 	bottom.anchor_right = 1.0
 	bottom.anchor_bottom = 1.0
@@ -162,6 +167,34 @@ func _build_layout() -> void:
 	minimap.offset_bottom = 192
 	add_child(minimap)
 	minimap.configure(simulation, 1)
+	resized.connect(_apply_safe_area_layout)
+	_apply_safe_area_layout()
+
+
+func _apply_safe_area_layout() -> void:
+	var insets := SafeArea.display_insets(size) if OS.has_feature("mobile") else {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
+	var left := float(insets.get("left", 0.0))
+	var top := float(insets.get("top", 0.0))
+	var right := float(insets.get("right", 0.0))
+	var bottom := float(insets.get("bottom", 0.0))
+	if top_panel != null:
+		top_panel.offset_left = 12.0 + left
+		top_panel.offset_top = 10.0 + top
+		top_panel.offset_right = -252.0 - right
+		top_panel.offset_bottom = 62.0 + top
+	if bottom_panel != null:
+		bottom_panel.offset_left = 12.0 + left
+		bottom_panel.offset_right = -12.0 - right
+		bottom_panel.offset_top = -86.0 - bottom
+		bottom_panel.offset_bottom = -12.0 - bottom
+	if minimap != null:
+		minimap.offset_left = -224.0 - right
+		minimap.offset_top = 74.0 + top
+		minimap.offset_right = -14.0 - right
+		minimap.offset_bottom = 192.0 + top
+	if status_label != null:
+		status_label.offset_top = 68.0 + top
+		status_label.offset_bottom = 104.0 + top
 
 
 func _toggle_play() -> void:

@@ -3,6 +3,7 @@ extends Control
 
 const TICKS_PER_SECOND := 20.0
 const MAX_SELECTION := 24
+const SafeArea = preload("res://scripts/presentation/safe_area.gd")
 
 var registry: WarfireContentRegistry
 var simulation: WarfireSimulationRunner
@@ -41,6 +42,10 @@ var time_label: Label
 var status_label: Label
 var selection_label: Label
 var action_bar: HBoxContainer
+var top_bar_panel: PanelContainer
+var minimap_panel: PanelContainer
+var bottom_bar_panel: PanelContainer
+var selection_panel: PanelContainer
 var ready_overlay: ColorRect
 var ready_start_button: Button
 var match_overlay: ColorRect
@@ -204,10 +209,13 @@ func _build_layout() -> void:
 	_build_selection_panel()
 	_build_match_overlay()
 	_build_ready_overlay()
+	resized.connect(_apply_safe_area_layout)
+	_apply_safe_area_layout()
 
 
 func _build_top_bar() -> void:
 	var panel := _panel(Color(0.055, 0.065, 0.055, 0.94), Color(0.46, 0.38, 0.22, 0.85), 1)
+	top_bar_panel = panel
 	panel.anchor_right = 1.0
 	panel.offset_left = 12
 	panel.offset_top = 10
@@ -255,6 +263,7 @@ func _build_top_bar() -> void:
 
 func _build_minimap() -> void:
 	var panel := _panel(Color(0.045, 0.055, 0.047, 0.94), Color(0.55, 0.46, 0.27, 0.9), 1)
+	minimap_panel = panel
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
 	panel.offset_left = -232
@@ -278,6 +287,7 @@ func _build_minimap() -> void:
 
 func _build_bottom_bar() -> void:
 	var panel := _panel(Color(0.045, 0.052, 0.045, 0.98), Color(0.56, 0.46, 0.25, 0.9), 1)
+	bottom_bar_panel = panel
 	panel.anchor_top = 1.0
 	panel.anchor_right = 1.0
 	panel.anchor_bottom = 1.0
@@ -296,6 +306,7 @@ func _build_bottom_bar() -> void:
 
 func _build_selection_panel() -> void:
 	var panel := _panel(Color(0.045, 0.055, 0.047, 0.94), Color(0.35, 0.37, 0.26, 0.8), 1)
+	selection_panel = panel
 	panel.anchor_top = 1.0
 	panel.anchor_bottom = 1.0
 	panel.offset_left = 12
@@ -310,6 +321,37 @@ func _build_selection_panel() -> void:
 	selection_label.add_theme_font_size_override("font_size", 17)
 	selection_label.add_theme_color_override("font_color", Color(0.90, 0.88, 0.80))
 	margin.add_child(selection_label)
+
+
+func _apply_safe_area_layout() -> void:
+	var insets := SafeArea.display_insets(size) if OS.has_feature("mobile") else {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
+	var left := float(insets.get("left", 0.0))
+	var top := float(insets.get("top", 0.0))
+	var right := float(insets.get("right", 0.0))
+	var bottom := float(insets.get("bottom", 0.0))
+	if top_bar_panel != null:
+		top_bar_panel.offset_left = 12.0 + left
+		top_bar_panel.offset_top = 10.0 + top
+		top_bar_panel.offset_right = -252.0 - right
+		top_bar_panel.offset_bottom = 62.0 + top
+	if minimap_panel != null:
+		minimap_panel.offset_left = -232.0 - right
+		minimap_panel.offset_right = -12.0 - right
+		minimap_panel.offset_top = 10.0 + top
+		minimap_panel.offset_bottom = 184.0 + top
+	if bottom_bar_panel != null:
+		bottom_bar_panel.offset_left = 10.0 + left
+		bottom_bar_panel.offset_right = -10.0 - right
+		bottom_bar_panel.offset_top = -92.0 - bottom
+		bottom_bar_panel.offset_bottom = -10.0 - bottom
+	if selection_panel != null:
+		selection_panel.offset_left = 12.0 + left
+		selection_panel.offset_right = 620.0 + left
+		selection_panel.offset_top = -166.0 - bottom
+		selection_panel.offset_bottom = -104.0 - bottom
+	if status_label != null:
+		status_label.offset_top = 68.0 + top
+		status_label.offset_bottom = 104.0 + top
 
 
 func _build_match_overlay() -> void:
