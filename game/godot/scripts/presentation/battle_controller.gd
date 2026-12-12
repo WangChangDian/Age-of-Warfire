@@ -50,6 +50,8 @@ var ready_overlay: ColorRect
 var ready_start_button: Button
 var match_overlay: ColorRect
 var match_result_label: Label
+var match_summary_label: Label
+var match_replay_button: Button
 
 var theme_font: Font
 var ui_theme: Theme
@@ -376,22 +378,22 @@ func _build_match_overlay() -> void:
 	match_result_label = _hud_label(box, "胜利", Color(0.98, 0.82, 0.38))
 	match_result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	match_result_label.add_theme_font_size_override("font_size", 44)
-	var summary := Label.new()
-	summary.text = "所有敌方主基地已被摧毁"
-	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	summary.add_theme_color_override("font_color", Color(0.82, 0.82, 0.74))
-	box.add_child(summary)
+	match_summary_label = Label.new()
+	match_summary_label.text = "所有敌方主基地已被摧毁"
+	match_summary_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	match_summary_label.add_theme_color_override("font_color", Color(0.82, 0.82, 0.74))
+	box.add_child(match_summary_label)
 	var restart := _text_button("再来一局")
 	restart.custom_minimum_size = Vector2(180, 58)
 	restart.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	restart.pressed.connect(func() -> void: get_tree().reload_current_scene())
 	box.add_child(restart)
-	var replay_button := _text_button("查看回放")
-	replay_button.custom_minimum_size = Vector2(180, 44)
-	replay_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	replay_button.disabled = is_network_mode or not FileAccess.file_exists("user://local_match_replay.json")
-	replay_button.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/game/Replay.tscn"))
-	box.add_child(replay_button)
+	match_replay_button = _text_button("查看回放")
+	match_replay_button.custom_minimum_size = Vector2(180, 44)
+	match_replay_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	match_replay_button.disabled = is_network_mode or not FileAccess.file_exists("user://local_match_replay.json")
+	match_replay_button.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/game/Replay.tscn"))
+	box.add_child(match_replay_button)
 
 
 func _build_ready_overlay() -> void:
@@ -1060,9 +1062,15 @@ func _show_match_end() -> void:
 	if simulation.world.winner_team_id == local_team_id:
 		match_result_label.text = "胜利"
 		match_result_label.add_theme_color_override("font_color", Color(0.98, 0.82, 0.38))
+		match_summary_label.text = "所有敌方主基地已被摧毁"
 	else:
 		match_result_label.text = "战败"
 		match_result_label.add_theme_color_override("font_color", Color(0.95, 0.42, 0.32))
+		match_summary_label.text = "我方主基地已被摧毁"
+	var seconds := float(simulation.world.tick) / TICKS_PER_SECOND
+	match_summary_label.text += "\n作战时长  %02d:%02d" % [int(seconds / 60.0), int(seconds) % 60]
+	if match_replay_button != null:
+		match_replay_button.disabled = is_network_mode or not FileAccess.file_exists("user://local_match_replay.json")
 
 
 func _show_fatal_error(message: String) -> void:

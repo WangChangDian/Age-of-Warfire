@@ -92,6 +92,13 @@ func _run() -> void:
 		controller._refresh_runtime()
 		_check(controller.match_overlay.visible, "victory overlay becomes visible")
 		_check(controller.match_result_label.text == "胜利", "victory overlay shows result")
+		_check("所有敌方主基地" in controller.match_summary_label.text, "victory overlay shows victory reason")
+		_check(not controller.match_replay_button.disabled, "victory overlay enables local replay")
+		controller.simulation.world.winner_team_id = 2
+		controller._match_end_shown = false
+		controller._show_match_end()
+		_check(controller.match_result_label.text == "战败", "defeat overlay shows result")
+		_check("我方主基地" in controller.match_summary_label.text, "defeat overlay shows defeat reason")
 	_finish()
 
 
