@@ -70,6 +70,7 @@
 | 系统 | HyperOS OS4.0，Android 17（API 37），arm64-v8a |
 | adb 状态 | `device`（已授权） |
 | 安装状态 | `INSTALL_FAILED_USER_RESTRICTED` |
+| smoke APK | `~/.warfire/smoke/warfire-env-smoke.apk`（26 MB，已签名） |
 
 **待用户操作：** 在手机上进入“设置 → 更多设置 → 开发者选项”，开启：
 
