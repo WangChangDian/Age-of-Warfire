@@ -417,7 +417,7 @@ func _build_ready_overlay() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 46)
 	var subtitle := Label.new()
-	subtitle.text = "联机标准发展战 · 1V1" if is_network_mode else "单人标准发展战 · 1V1"
+	subtitle.text = "联机标准发展战 · %s" % _match_format_text() if is_network_mode else "单人标准发展战 · 1V1"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_size_override("font_size", 21)
 	subtitle.add_theme_color_override("font_color", Color(0.84, 0.82, 0.72))
@@ -426,7 +426,7 @@ func _build_ready_overlay() -> void:
 	line.add_theme_constant_override("separation", 12)
 	box.add_child(line)
 	var goals := Label.new()
-	goals.text = ("胜利目标：摧毁敌方主基地\n\n双方进入战场后点击开始，服务器将同步权威战斗。\n\n" if is_network_mode else "胜利目标：摧毁敌方主基地\n\n") + "1  选择农民，点击食物、木材或黄金开始采集\n2  选择主基地：训练农民、研究改良工具、升级时代\n3  选择农民建造住房与兵营，再用兵营训练军队\n4  选择部队点击敌人，或用“攻击移动”向敌方推进"
+	goals.text = ("胜利目标：摧毁敌方主基地\n\n所有玩家进入战场后点击开始，服务器将同步权威战斗。\n\n" if is_network_mode else "胜利目标：摧毁敌方主基地\n\n") + "1  选择农民，点击食物、木材或黄金开始采集\n2  选择主基地：训练农民、研究改良工具、升级时代\n3  选择农民建造住房与兵营，再用兵营训练军队\n4  选择部队点击敌人，或用“攻击移动”向敌方推进"
 	goals.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	goals.add_theme_font_size_override("font_size", 20)
 	goals.add_theme_color_override("font_color", Color(0.91, 0.89, 0.81))
@@ -1108,6 +1108,11 @@ func _mode_text() -> String:
 		WarfireInputModeController.Mode.REPAIR_TARGET:
 			return "  ·  选择维修目标"
 	return ""
+
+
+func _match_format_text() -> String:
+	var map_id := str(simulation.world.map_id) if simulation != null and simulation.world != null else ""
+	return "4V4" if map_id == "map.warfire_grand_frontier" else "1V1"
 
 
 func _is_unit_unlocked(unit_id: String) -> bool:

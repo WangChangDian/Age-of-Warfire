@@ -23,6 +23,11 @@ func _run() -> void:
 	if controller.simulation == null:
 		_finish()
 		return
+	_check(controller._match_format_text() == "1V1", "crossroads labels match as 1V1")
+	var original_map_id := controller.simulation.world.map_id
+	controller.simulation.world.map_id = "map.warfire_grand_frontier"
+	_check(controller._match_format_text() == "4V4", "grand frontier labels match as 4V4")
+	controller.simulation.world.map_id = original_map_id
 	var base := _find_building(controller.simulation, 1, "tag.main_base")
 	var workers := _find_units(controller.simulation, 1, "tag.worker")
 	_check(base != null, "human main base exists")

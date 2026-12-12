@@ -49,7 +49,7 @@
 | P1 内容模型 | 新增 Gather/Production/Repair Profile，及建筑防御攻击、人口加成、攻击克制字段 | Schema、模板、Validator 和内容包哈希已同步并通过 |
 | P1 Simulation | 固定 20 Tick、整数位置、命令排序、实体稳定排序和 SHA-256 状态 Hash | 52 项 Headless 检查通过，含集结点、录制命令按 Tick 重放、多检查点 Hash 对拍与跨基地路径 |
 | P1 第一张地图 | `map.warfire_crossroads`、1V1、三类资源、住房/兵营/箭塔、五单位、两个时代、科技和被动 | 可完成采集到主基地胜负闭环；内容包校验通过 |
-| P1 AI 与界面 | 命令式 AI、等距地图、开局说明、HUD、选择/框选/移动/攻击/建造预览确认/生产/维修/小地图/战斗特效/受击提示 | AI 对 AI 在 Tick `2539` 完成胜负；23 项 Battle 集成检查通过 |
+| P1 AI 与界面 | 命令式 AI、等距地图、开局说明、HUD、选择/框选/移动/攻击/建造预览确认/生产/维修/小地图/战斗特效/受击提示 | AI 对 AI 在 Tick `2539` 完成胜负；25 项 Battle 集成检查通过 |
 | iOS 中文字体缺失 | iOS 真机首版文字为空 | 改为项目内 Noto Sans SC OFL 字体子集，重新导出后真机截图文字正常 |
 | iOS P1 可玩版 | 主场景切换为 `Battle.tscn` 并安装到 iPhone 11 | 最终真机截图 `~/.warfire/smoke/ios-battle-final5.png`，OpenGL ES 3.0，无脚本错误 |
 | Android 模拟器触控 | 开局、按钮触控与战场点击链路 | “开始作战”“选择农民”与食物点点击成功，食物 `300` → `440`；证据 `android-started-final.png`、`android-gather-final.png` |
@@ -100,6 +100,7 @@
 | iOS 安全区包 | 需要确认新 HUD 能进入真机 | local-only Debug IPA 构建、签名、安装成功；iPhone 11 当前锁屏，启动被系统拒绝，运行时安全区截图待解锁后验收 |
 | P1 结局信息 | 战败时仍显示“所有敌方主基地已被摧毁”，首局结束时回放按钮可能仍禁用 | 结局层按胜负切换原因并显示作战时长；本地回放写入后立即解禁按钮；Battle 集成检查增至 22 项 |
 | P1 联机 HUD | 人口栏固定读取 Player 1，非房主玩家会看到错误人口 | 人口改为读取 `local_player_id`；新增身份切换回归检查，Battle 集成检查增至 23 项 |
+| 联机开局文案 | Grand Frontier 4V4 仍显示“1V1” | 开局副标题按地图显示 1V1/4V4，联机说明改为“所有玩家”；Battle 集成检查增至 25 项 |
 
 ## 3. 方案调整记录
 

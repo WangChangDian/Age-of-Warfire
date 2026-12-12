@@ -152,7 +152,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - 主场景已切换为 `game/godot/scenes/game/Battle.tscn`。
 - 中文字体使用项目内 `Noto Sans SC` OFL 子集，避免依赖 iOS 系统字体。
 - iPhone 11 真机截图：`~/.warfire/smoke/ios-battle-final5.png`（本机证据，不入库）。
-- 自动化验证：52 项 Simulation 检查和 23 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 Tick 2539 完成主基地胜负结算。
+- 自动化验证：52 项 Simulation 检查和 25 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 Tick 2539 完成主基地胜负结算。
 
 ### 7.2 P1 Android 模拟器触控验证
 
