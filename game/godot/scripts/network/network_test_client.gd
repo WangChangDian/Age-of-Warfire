@@ -23,13 +23,17 @@ var failures: Array[String] = []
 
 var server_port: int = DEFAULT_PORT
 var match_id: String = "match.dev.local"
-var join_token: String = ""
+var join_ticket: String = ""
+var reconnect_join_ticket: String = ""
 
 
 func _ready() -> void:
 	server_port = _env_int("WARFIRE_SERVER_PORT", DEFAULT_PORT)
 	match_id = _env_string("WARFIRE_MATCH_ID", match_id)
-	join_token = _env_string("WARFIRE_JOIN_TOKEN", "")
+	join_ticket = _env_string("WARFIRE_JOIN_TICKET", "")
+	reconnect_join_ticket = _env_string("WARFIRE_JOIN_TICKET_RECONNECT", "")
+	_check(not join_ticket.is_empty(), "join ticket is provided")
+	_check(not reconnect_join_ticket.is_empty(), "reconnect join ticket is provided")
 	registry = WarfireContentRegistry.new()
 	var errors := registry.load_pack("res://data/content_packs/core.base/manifest.json")
 	_check(errors.is_empty(), "test client content pack loads")
@@ -58,8 +62,7 @@ func _process(delta: float) -> void:
 
 func _on_connected_to_server() -> void:
 	_send(WarfireGameProtocol.HELLO, {
-		"player_id": 1,
-		"join_token": join_token,
+		"join_ticket": reconnect_join_ticket if reconnect_started else join_ticket,
 		"content_catalog_hash": registry.catalog_hash,
 	})
 
@@ -90,6 +93,9 @@ func server_message(packet: PackedByteArray) -> void:
 			var payload: Dictionary = message.get("payload", {})
 			auth_ok = bool(payload.get("accepted", false))
 			_check(auth_ok, "server authenticates client")
+			if not auth_ok:
+				_fail("server rejected join ticket: %s" % payload.get("reason", "UNKNOWN"))
+				return
 		WarfireGameProtocol.RESYNC_RESPONSE, WarfireGameProtocol.FULL_SNAPSHOT:
 			_handle_snapshot(message.get("payload", {}), str(message.get("message_type", "")))
 		WarfireGameProtocol.COMMAND_ACK:

@@ -14,7 +14,8 @@ var ai: WarfireSimpleAIController
 var network_peer: ENetMultiplayerPeer
 
 var match_id: String = "match.dev.local"
-var join_token: String = ""
+var join_ticket_secret: String = ""
+var join_ticket_verifier: WarfireJoinTicketVerifier
 var server_port: int = DEFAULT_PORT
 var server_duration_seconds: float = 0.0
 var running: bool = false
@@ -23,6 +24,7 @@ var tick_accumulator: float = 0.0
 var server_sequence: int = 1
 
 var peer_to_player: Dictionary = {}
+var peer_ticket_claims: Dictionary = {}
 var player_to_peer: Dictionary = {}
 var peer_sequence: Dictionary = {}
 var peer_command_budget: Dictionary = {}
@@ -33,12 +35,13 @@ var snapshots_sent: int = 0
 
 func _ready() -> void:
 	match_id = _env_string("WARFIRE_MATCH_ID", match_id)
-	join_token = _env_string("WARFIRE_JOIN_TOKEN", "")
+	join_ticket_secret = _env_string("WARFIRE_JOIN_TICKET_SECRET", "")
 	server_port = _env_int("WARFIRE_SERVER_PORT", DEFAULT_PORT)
 	server_duration_seconds = _env_float("WARFIRE_SERVER_DURATION_SECONDS", 0.0)
-	if join_token.is_empty():
-		_fatal("WARFIRE_JOIN_TOKEN is required")
+	if join_ticket_secret.length() < WarfireJoinTicketVerifier.MIN_SECRET_LENGTH:
+		_fatal("WARFIRE_JOIN_TICKET_SECRET must contain at least 24 characters")
 		return
+	join_ticket_verifier = WarfireJoinTicketVerifier.new(join_ticket_secret)
 	registry = WarfireContentRegistry.new()
 	var errors := registry.load_pack("res://data/content_packs/core.base/manifest.json")
 	if not errors.is_empty():
@@ -126,17 +129,22 @@ func server_message(_packet: PackedByteArray) -> void:
 
 
 func _handle_hello(peer_id: int, payload: Dictionary) -> void:
-	if str(payload.get("join_token", "")) != join_token:
-		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "JOIN_TOKEN_INVALID"})
+	var verification := join_ticket_verifier.verify(
+		str(payload.get("join_ticket", "")),
+		match_id,
+		registry.catalog_hash,
+		int(Time.get_unix_time_from_system()))
+	if not bool(verification.get("ok", false)):
+		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "JOIN_TICKET_%s" % verification.get("error", "INVALID")})
 		return
-	var player_id := int(payload.get("player_id", 0))
-	if player_id != PLAYER_ID:
-		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "PLAYER_NOT_ASSIGNED"})
+	var claims: Dictionary = verification.get("claims", {})
+	if str(claims.get("role", "")) != "PLAYER":
+		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "ROLE_NOT_SUPPORTED"})
 		return
-	var catalog_hash := str(payload.get("content_catalog_hash", ""))
-	if catalog_hash != registry.catalog_hash:
-		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "CONTENT_HASH_MISMATCH"})
+	if int(claims.get("team_id", 0)) != 1:
+		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "TEAM_NOT_ASSIGNED"})
 		return
+	var player_id := PLAYER_ID
 	var existing_peer := int(player_to_peer.get(player_id, 0))
 	if existing_peer != 0 and existing_peer != peer_id and not _within_reconnect_window(player_id):
 		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "PLAYER_ALREADY_CONNECTED"})
@@ -145,11 +153,15 @@ func _handle_hello(peer_id: int, payload: Dictionary) -> void:
 		peer_to_player.erase(existing_peer)
 		player_to_peer.erase(player_id)
 	peer_to_player[peer_id] = player_id
+	peer_ticket_claims[peer_id] = claims
 	player_to_peer[player_id] = peer_id
 	disconnected_at_tick.erase(player_id)
 	_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {
 		"accepted": true,
 		"player_id": player_id,
+		"ticket_player_id": claims.get("player_id", ""),
+		"team_id": claims.get("team_id", 1),
+		"role": claims.get("role", "PLAYER"),
 		"protocol_version": WarfireGameProtocol.PROTOCOL_VERSION,
 		"simulation_version": WarfireWorldState.SIMULATION_VERSION,
 		"tick_rate": WarfireWorldState.TICK_RATE,
@@ -250,6 +262,7 @@ func _on_peer_connected(peer_id: int) -> void:
 func _on_peer_disconnected(peer_id: int) -> void:
 	var player_id := int(peer_to_player.get(peer_id, 0))
 	peer_to_player.erase(peer_id)
+	peer_ticket_claims.erase(peer_id)
 	peer_sequence.erase(peer_id)
 	peer_command_budget.erase(peer_id)
 	if player_id != 0:

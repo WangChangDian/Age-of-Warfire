@@ -17,6 +17,8 @@ set -a
 source "$ENV_FILE"
 set +a
 
+export WARFIRE_JOIN_TICKET_SECRET="${WARFIRE_JOIN_TICKET_SECRET:-warfire-local-dev-join-ticket-secret-32-bytes}"
+
 : >"$LOG_FILE"
 cd "$BACKEND_DIR"
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev >"$LOG_FILE" 2>&1 &

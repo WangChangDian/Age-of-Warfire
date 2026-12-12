@@ -20,6 +20,11 @@ Current endpoints:
 
 The HTTP contract is tracked at `contracts/http-openapi.yaml`.
 
+`JoinTicketService` issues short-lived HMAC-SHA256 tickets bound to match,
+player, team, role, content catalog hash, expiry and nonce. The Godot Headless
+server verifies the same format and rejects reused nonces. Set
+`WARFIRE_JOIN_TICKET_SECRET` in non-test environments.
+
 ## Validation without external services
 
 ```bash

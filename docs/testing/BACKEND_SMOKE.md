@@ -29,7 +29,7 @@ cd ../..
 
 ## 当前结果
 
-- Maven 测试：2 项通过。
+- Maven 测试：4 项通过（含固定向量 Join Ticket 正负测试）。
 - Actuator：总体 `UP`，PostgreSQL `UP`，Redis `UP`。
 - API Smoke：游客登录 `201`、未授权 `401`、资料读取/修改 `200`。
 - Flyway：`V1__baseline_control_plane.sql` 已成功应用。
@@ -38,4 +38,5 @@ cd ../..
 
 - 原始访问 Token 只返回客户端一次；Redis Key 使用 Token 的 SHA-256，不存储明文 Token。
 - 当前是开发游客登录，不是正式账号体系。
+- Join Ticket Secret 必须来自 `WARFIRE_JOIN_TICKET_SECRET`；本地 smoke 脚本提供开发默认值，生产不得复用。
 - `~/.warfire/dev.env`、数据库密码和 Redis 密码不得入库。

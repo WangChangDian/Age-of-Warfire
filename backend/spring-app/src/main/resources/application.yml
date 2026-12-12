@@ -54,3 +54,6 @@ info:
 warfire:
   auth:
     token-ttl-seconds: ${WARFIRE_AUTH_TOKEN_TTL_SECONDS:86400}
+  join-ticket:
+    secret: ${WARFIRE_JOIN_TICKET_SECRET}
+    ttl-seconds: ${WARFIRE_JOIN_TICKET_TTL_SECONDS:120}

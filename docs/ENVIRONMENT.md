@@ -170,9 +170,9 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 
 - 启动命令：`./tools/run_network_smoke.sh`
 - 协议：`docs/protocol/GAME_PROTOCOL.md`
-- 当前通过：Protocol 10 项、Snapshot Filter 6 项、ENet Client 12 项。
-- 验证内容：内容哈希认证、连接身份绑定命令、伪造敌方单位命令拒绝、PING/PONG、推进快照、断线后 90 秒窗口重连和全量 RESYNC。
-- 测试使用本地开发 Token，不代表正式 Spring Boot 签名票据。
+- 当前通过：Join Ticket 7 项、Protocol 10 项、Snapshot Filter 6 项、ENet Client 14 项。
+- 验证内容：HMAC 短时票据、nonce 防重放、内容哈希认证、连接身份绑定命令、伪造敌方单位命令拒绝、PING/PONG、推进快照、断线后 90 秒窗口重连、重连换票和全量 RESYNC。
+- Spring Boot 与 Godot 使用同一固定测试向量验证票据格式互操作；票据密钥只从环境变量读取。
 
 ## 7. Python / Schema
 
@@ -260,10 +260,11 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 | 编译目标 | Java 17（本机运行时 JDK 21.0.11） |
 | 构建 | Maven Wrapper 3.10.3 |
 | 依赖 | Web MVC、Validation、Actuator、JDBC、Flyway、PostgreSQL、Redis |
-| 测试 | `./mvnw test` 通过（2 项：上下文 + 游客/资料集成测试） |
+| 测试 | `./mvnw test` 通过（4 项：上下文、游客/资料集成、Join Ticket 正负测试） |
 | 开发库迁移 | Flyway `V1__baseline_control_plane.sql` 已成功应用，历史版本 `1|true` |
 | 健康检查 | `/actuator/health` 总体 UP，PostgreSQL 与 Redis 均为 UP |
 | 业务 API | 游客登录、Bearer 鉴权、个人资料读取/修改；令牌仅以 SHA-256 Key 存 Redis |
+| Join Ticket | HMAC-SHA256、120 秒默认有效、绑定 Match/Player/Team/Role/Content Hash/Nonce |
 | 一键验证 | `./tools/run_backend_dev_smoke.sh`（健康 + 真实游客登录/资料流） |
 
 ## 9. Git LFS 与大文件策略
@@ -304,6 +305,7 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 - [ ] 创建 GodotRuntime UTS 接口与 `native-view` 桥接。
 - [x] 创建 Godot `project.godot`、最小启动场景和 Android/iOS export presets（`game/godot/`）。
 - [x] 创建 Spring Boot 4.2 后端骨架，使用 Maven Wrapper，连接 `warfire_dev` 并执行 Flyway 基线。
+- [ ] 实现 Room 创建/加入/准备/开始，并由开始流程自动签发 Join Ticket。
 - [ ] 保持 PostgreSQL 16.15；同一主版本内跟进安全补丁，跨主版本升级前补 ADR、迁移演练和回归测试。
 - [ ] 决定大文件策略（Gitee 企业 LFS 或 OSS，不把大资源直接提交 Git）。
 

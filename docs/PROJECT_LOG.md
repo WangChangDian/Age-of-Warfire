@@ -61,12 +61,15 @@
 | P2 协议基线 | 无版本化网络消息格式 | 新增 `WFP1` 帧头、协议版本、长度上限、消息/命令白名单和 10 项 Protocol 测试 |
 | P2 权威服务器 | 只有本地 Simulation | 新增独立 Headless ENet Server；客户端命令只按连接绑定玩家执行，伪造敌方单位命令被拒绝 |
 | P2 授权快照 | 尚无可发客户端状态视图 | 新增视野过滤快照，隐藏视野外敌方主基地和敌方资源/科技状态 |
-| P2 重连 | 无断线恢复链路 | 90 秒席位保留；重连重新认证后发送全量 `RESYNC_RESPONSE`，ENet Smoke 12 项通过 |
+| P2 重连 | 无断线恢复链路 | 90 秒席位保留；重连使用新 Join Ticket 并发送全量 `RESYNC_RESPONSE`，ENet Smoke 14 项通过 |
 | Spring Boot 骨架 | 后端工程缺失 | 使用官方 Initializr 创建 Spring Boot 4.2.0 / Java 17 / Maven Wrapper 工程，`./mvnw test` 通过 |
 | 数据库基线 | 蓝图 DDL 未落地 | 新增 Flyway V1，创建 9 张控制面业务表和 v1.4 内容哈希字段，`warfire_dev` 迁移版本 `1|true` |
 | 后端连通性 | 无法验证 PostgreSQL/Redis/Actuator | `/actuator/health` 总体 UP，PostgreSQL UP、Redis UP；一键脚本 `tools/run_backend_dev_smoke.sh` |
 | 控制面业务闭环 | 后端只有骨架和健康检查 | 增加游客登录、Redis 短期访问令牌、Bearer 鉴权、个人资料读取/修改和 OpenAPI 契约 |
 | 后端 API 真环境验证 | 仅有单元测试 | `warfire_dev` 上完成游客创建、未授权 401、Bearer 资料读取和昵称修改，Smoke 通过 |
+| Join Ticket | P2 仍使用开发静态 Token | Spring Boot 生成 HMAC-SHA256 短时票据；Godot 验证 Match/Player/Team/Role/Content/Nonce/exp |
+| 票据互操作 | Java 与 Godot 各自实现可能漂移 | Python 生成固定向量，Java 断言同一票据、Godot 验证同一票据；篡改、过期、跨 Match 和重放均被拒绝 |
+| 重连换票 | 重连可能复用旧 Token | Network Smoke 为首次连接和重连分别生成不同 nonce 的票据，14 项客户端检查通过 |
 
 ## 3. 方案调整记录
 
@@ -93,8 +96,7 @@
 | P1 触控未全量人工验收 | 手势组合仍可能有设备差异 | 使用 iPhone 11 逐项验收并修复 |
 | 回放 Keyframe 对拍未覆盖 | 尚不能证明完整回放一致性 | 扩展 ReplayRecorder 与命令重放测试 |
 | 手机客户端尚未接 Headless Server | 当前手机仍为本地单机模式 | 下一步将 UI 切换为 Server Snapshot 驱动并保留本地回退 |
-| 正式 Join Ticket 未接入 | Headless 仅验证开发 Token | 接入 Spring Boot 短时签名票据、nonce/exp 和内容哈希兼容校验 |
-| 后端房间/比赛 API 尚未实现 | 当前已有游客与资料闭环 | 下一轮补房间创建/加入/准备/开始和 Join Ticket 签发 |
+| 正式 Join Ticket 尚未接入 Room API | 签名/验证服务已完成，但还未由房间开始流程自动签发 | 下一轮补房间创建、加入、准备、开始和自动签发 Join Ticket |
 
 ## 5. 证书与签名记录
 

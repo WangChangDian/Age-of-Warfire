@@ -35,7 +35,7 @@
 
 | 类型 | 用途 |
 |---|---|
-| `HELLO` | Join Ticket、玩家 ID、内容目录哈希声明 |
+| `HELLO` | HMAC 短时 Join Ticket 与内容目录哈希声明 |
 | `COMMAND` | 玩家意图命令：`command_id`、`command_type`、`args` |
 | `PING` | 往返时延与连接检查 |
 | `RESYNC_REQUEST` | 请求当前权威全量快照 |
@@ -80,8 +80,9 @@
 
 ## 6. 安全与限速
 
-- 当前开发票为环境变量提供的短文本 `WARFIRE_JOIN_TOKEN`，仅用于本地/P2 smoke，不代表正式签名 Join Ticket。
-- 正式接入 Spring Boot 后必须改为短时、单房间、单角色、含 `exp`/`nonce` 的服务器签名票据。
+- Join Ticket 为 `base64url(payload).base64url(HMAC-SHA256(secret, payload))`，绑定协议版本、Match、Player、Team、Role、过期时间、nonce 和内容目录哈希。
+- Spring Boot `JoinTicketService` 与 Godot `WarfireJoinTicketVerifier` 使用固定测试向量完成互操作验证。
+- 每个 nonce 只能使用一次；断线重连必须申请新票据。
 - 每连接每 Tick 最多接受 8 条命令。
 - 非认证连接只能发送 `HELLO`；不能发送命令或请求快照。
 - 命令仍由 `WarfireCommandRouter`/Simulation 做所有权、资源和规则校验。
@@ -94,7 +95,7 @@
 
 ## 8. 尚未实现
 
-- 正式签名 Join Ticket 与后端签发流程。
+- Room 创建/开始后由控制面自动签发 Join Ticket 的完整流程。
 - 二进制命令/快照编解码与带宽优化。
 - Delta Snapshot、消息分片、拥塞控制和网络质量自适应。
 - 完整战争迷雾记忆、观战延迟队列和正式手机客户端接入。
