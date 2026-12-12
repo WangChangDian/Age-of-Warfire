@@ -128,7 +128,7 @@
 
 单位至少具备 Idle、Move、Attack、AttackMove、Gather、Build、Repair、Patrol（若启用）、Dead 等领域状态。动画状态映射到这些领域事件/状态，但动画本身不能驱动逻辑状态。
 
-核心指令沿用已有命令合同：`MOVE`、`ATTACK`、`ATTACK_MOVE`、`GATHER`、`BUILD`、`REPAIR`、`STOP`、`PATROL`、`SET_RALLY_POINT`、`TRAIN_UNIT`、`RESEARCH_TECH`、`RETREAT`、`SET_FORMATION`。首发按第 8 章定义语义；未实现的可选命令必须在 UI 隐藏，不得发送未知命令。
+核心指令沿用已有命令合同：`MOVE`、`ATTACK`、`ATTACK_MOVE`、`GATHER`、`BUILD`、`REPAIR`、`STOP`、`PATROL`、`SET_RALLY_POINT`、`TRAIN_UNIT`、`CANCEL_PRODUCTION`、`RESEARCH_TECH`、`RETREAT`、`SET_FORMATION`。首发按第 8 章定义语义；未实现的可选命令必须在 UI 隐藏，不得发送未知命令。
 
 ### 7.3 自动索敌与手动指挥
 

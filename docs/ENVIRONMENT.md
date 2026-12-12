@@ -152,7 +152,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - 主场景已切换为 `game/godot/scenes/game/Battle.tscn`。
 - 中文字体使用项目内 `Noto Sans SC` OFL 子集，避免依赖 iOS 系统字体。
 - iPhone 11 真机截图：`~/.warfire/smoke/ios-battle-final5.png`（本机证据，不入库）。
-- 自动化验证：52 项 Simulation 检查和 25 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 Tick 2539 完成主基地胜负结算。
+- 自动化验证：56 项 Simulation 检查和 29 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 Tick 2539 完成主基地胜负结算。
 
 ### 7.2 P1 Android 模拟器触控验证
 
@@ -170,7 +170,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 
 - 启动命令：`./tools/run_network_smoke.sh`
 - 协议：`docs/protocol/GAME_PROTOCOL.md`
-- 当前通过：Join Ticket 7 项、Protocol 11 项、Snapshot/Applier 17 项、单客户端 ENet 14 项、双 Roster 客户端各 15 项、观战客户端 20 项。
+- 当前通过：Join Ticket 7 项、Protocol 12 项、Snapshot/Applier 17 项、单客户端 ENet 14 项、双 Roster 客户端各 15 项、观战客户端 20 项。
 - 双人链路：Spring Boot Room 创建/加入/准备/开始、两名玩家独立票据、Headless Trusted Roster、`MATCH_READY`、Identity-bound 命令和伪造命令拒绝。
 - 观战链路：Room `IN_MATCH` 后可为认证非成员签发 `SPECTATOR` 票据；观战者不影响 Ready/开局，接收完整双方延迟快照，命令与 Ready 均返回只读拒绝。开发默认延迟 60 秒，Smoke 使用 2 秒。
 - Battle Remote QA：`Battle.tscn` 从 Headless Snapshot 重建世界，成功执行采集命令并继续接收推进快照。

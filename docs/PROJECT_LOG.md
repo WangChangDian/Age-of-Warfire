@@ -47,10 +47,11 @@
 | 私有仓库证书入库 | 用户授权提交私钥 | 公钥/Profile 已入库；p12/keystore 仍本地保存，需 ADR 安全例外后再决定是否入库 |
 | P0 iOS 前后台 | 切到 Safari 后返回 Warfire | PID 保持 `3654`，音频中断/恢复日志已记录，P0 I5 通过 |
 | P1 内容模型 | 新增 Gather/Production/Repair Profile，及建筑防御攻击、人口加成、攻击克制字段 | Schema、模板、Validator 和内容包哈希已同步并通过 |
-| P1 Simulation | 固定 20 Tick、整数位置、命令排序、实体稳定排序和 SHA-256 状态 Hash | 52 项 Headless 检查通过，含集结点、录制命令按 Tick 重放、多检查点 Hash 对拍与跨基地路径 |
+| P1 Simulation | 固定 20 Tick、整数位置、命令排序、实体稳定排序和 SHA-256 状态 Hash | 56 项 Headless 检查通过，含集结点、录制命令按 Tick 重放、多检查点 Hash 对拍与跨基地路径 |
 | P1 第一张地图 | `map.warfire_crossroads`、1V1、三类资源、住房/兵营/箭塔、五单位、两个时代、科技和被动 | 可完成采集到主基地胜负闭环；内容包校验通过 |
-| P1 AI 与界面 | 命令式 AI、等距地图、开局说明、HUD、选择/框选/移动/攻击/建造预览确认/生产/维修/小地图/战斗特效/受击提示 | AI 对 AI 在 Tick `2539` 完成胜负；25 项 Battle 集成检查通过 |
+| P1 AI 与界面 | 命令式 AI、等距地图、开局说明、HUD、选择/框选/移动/攻击/建造预览确认/生产/维修/小地图/战斗特效/受击提示 | AI 对 AI 在 Tick `2539` 完成胜负；29 项 Battle 集成检查通过 |
 | P1 群体移动 | MovementProfile 声明 FormationProfile，但运行时没有目标槽位分配 | 新增 `formation.core.box`、Registry/Validator/模板和确定性槽位规划；16 项 Formation 检查通过；内容 Catalog Hash 更新并由 Flyway V7 刷新 |
+| P1 生产取消 | 生产队列只能排队，UI/协议没有取消入口 | 新增 `CANCEL_PRODUCTION` 白名单、服务端队列索引校验和全额资源返还；Battle 动作栏按队列状态显示“取消生产”；Simulation 56、Battle 29、Protocol 12 项通过 |
 | iOS 中文字体缺失 | iOS 真机首版文字为空 | 改为项目内 Noto Sans SC OFL 字体子集，重新导出后真机截图文字正常 |
 | iOS P1 可玩版 | 主场景切换为 `Battle.tscn` 并安装到 iPhone 11 | 最终真机截图 `~/.warfire/smoke/ios-battle-final5.png`，OpenGL ES 3.0，无脚本错误 |
 | Android 模拟器触控 | 开局、按钮触控与战场点击链路 | “开始作战”“选择农民”与食物点点击成功，食物 `300` → `440`；证据 `android-started-final.png`、`android-gather-final.png` |
@@ -59,7 +60,7 @@
 | 首次体验入口 | 启动即计时且 AI 立即推进 | 增加规则说明和“开始作战”按钮；准备期间 Tick 与 AI 暂停 |
 | 战场可读性 | 单位与建筑只有颜色/轮廓区分 | 增加职业短标签、建筑名称、主基地旗帜、箭塔射孔和战斗射线 |
 | iOS 权限描述警告 | Camera/Microphone/Photo Library 为空 | 写入非权限用途说明并修正 iOS Photo Library 键名；最终导出三项警告均消失 |
-| P2 协议基线 | 无版本化网络消息格式 | 新增 `WFP1` 帧头、协议版本、长度上限、消息/命令白名单、`MATCH_READY` 和 11 项 Protocol 测试 |
+| P2 协议基线 | 无版本化网络消息格式 | 新增 `WFP1` 帧头、协议版本、长度上限、消息/命令白名单、`MATCH_READY` 和 12 项 Protocol 测试 |
 | P2 权威服务器 | 只有本地 Simulation | 新增独立 Headless ENet Server；客户端命令只按连接绑定玩家执行，伪造敌方单位命令被拒绝 |
 | P2 授权快照 | 尚无可发客户端状态视图 | 新增视野过滤快照，隐藏视野外敌方主基地和敌方资源/科技状态 |
 | P2 重连 | 无断线恢复链路 | 90 秒席位保留；重连使用新 Join Ticket 并发送全量 `RESYNC_RESPONSE`，ENet Smoke 14 项通过 |

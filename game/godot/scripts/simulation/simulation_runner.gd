@@ -292,7 +292,7 @@ func _validate_submission(player_id: int, command_type: String, payload: Diction
 				return "UNKNOWN_BUILDING"
 			if not _valid_cell_value(payload.get("target_cell", [])):
 				return "INVALID_TARGET_CELL"
-		"SET_RALLY_POINT", "TRAIN_UNIT", "RESEARCH_TECH":
+		"SET_RALLY_POINT", "TRAIN_UNIT", "CANCEL_PRODUCTION", "RESEARCH_TECH":
 			var building := world.get_entity(int(payload.get("building_id", 0)))
 			if building == null or building.kind != WarfireEntityState.Kind.BUILDING or building.owner_id != player_id:
 				return "INVALID_BUILDING"
@@ -300,6 +300,10 @@ func _validate_submission(player_id: int, command_type: String, payload: Diction
 				return "INVALID_TARGET_CELL"
 			if command_type == "TRAIN_UNIT" and not registry.units.has(str(payload.get("unit_id", ""))):
 				return "UNKNOWN_UNIT"
+			if command_type == "CANCEL_PRODUCTION":
+				var queue_index := int(payload.get("queue_index", 0))
+				if queue_index < 0 or queue_index >= building.production_queue.size():
+					return "PRODUCTION_QUEUE_INDEX_INVALID"
 			if command_type == "RESEARCH_TECH":
 				var research_id := str(payload.get("technology_id", ""))
 				if not registry.technologies.has(research_id) and not registry.ages.has(research_id):
@@ -357,6 +361,8 @@ func _apply_command(command: Dictionary) -> void:
 			_apply_rally(player_id, payload)
 		"TRAIN_UNIT":
 			_apply_train_unit(player_id, payload)
+		"CANCEL_PRODUCTION":
+			_apply_cancel_production(player_id, payload)
 		"RESEARCH_TECH":
 			_apply_research(player_id, payload)
 
@@ -499,6 +505,25 @@ func _apply_train_unit(player_id: int, payload: Dictionary) -> void:
 		"population_cost": int(entry.get("population_cost", 0)),
 	})
 	world.record_event("UNIT_QUEUED", {"player_id": player_id, "building_id": building.entity_id, "unit_id": unit_id})
+
+
+func _apply_cancel_production(player_id: int, payload: Dictionary) -> void:
+	var building := world.get_entity(int(payload.get("building_id", 0)))
+	var queue_index := int(payload.get("queue_index", 0))
+	if building == null or building.owner_id != player_id or queue_index < 0 or queue_index >= building.production_queue.size():
+		return
+	var item: Dictionary = building.production_queue[queue_index]
+	var unit_id := str(item.get("unit_id", ""))
+	var unit_definition: Dictionary = registry.units.get(unit_id, {})
+	if not unit_definition.is_empty():
+		_refund_resources(player_id, unit_definition.get("cost", {}))
+	building.production_queue.remove_at(queue_index)
+	world.record_event("PRODUCTION_CANCELLED", {
+		"player_id": player_id,
+		"building_id": building.entity_id,
+		"unit_id": unit_id,
+		"queue_index": queue_index,
+	})
 
 
 func _apply_research(player_id: int, payload: Dictionary) -> void:
@@ -1176,6 +1201,14 @@ func _spend_resources(player_id: int, cost: Dictionary) -> void:
 	var player := world.get_player(player_id)
 	for resource_id in cost:
 		player.resources[resource_id] = int(player.resources.get(resource_id, 0)) - int(cost[resource_id])
+
+
+func _refund_resources(player_id: int, cost: Dictionary) -> void:
+	var player := world.get_player(player_id)
+	if player == null:
+		return
+	for resource_id in cost:
+		player.resources[resource_id] = int(player.resources.get(resource_id, 0)) + int(cost[resource_id])
 
 
 func _valid_cell_value(value: Variant) -> bool:

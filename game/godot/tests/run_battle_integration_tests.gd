@@ -83,6 +83,21 @@ func _run() -> void:
 	controller._handle_action("train", "unit.core.villager")
 	controller.simulation.step(220)
 	_check(_find_units(controller.simulation, 1, "tag.worker").size() >= 4, "UI train flow completes worker")
+	controller._set_selection([base.entity_id])
+	var workers_before_cancel := _find_units(controller.simulation, 1, "tag.worker").size()
+	controller._handle_action("train", "unit.core.villager")
+	controller.simulation.step(1)
+	controller._refresh_runtime()
+	_check(not base.production_queue.is_empty(), "UI train action fills production queue")
+	var has_cancel_action := false
+	for child in controller.action_bar.get_children():
+		if child is Button and "取消生产" in child.text:
+			has_cancel_action = true
+	_check(has_cancel_action, "UI exposes production cancel action")
+	controller._handle_action("cancel_production", null)
+	controller.simulation.step(1)
+	_check(base.production_queue.is_empty(), "UI cancel action clears production queue")
+	_check(_find_units(controller.simulation, 1, "tag.worker").size() == workers_before_cancel, "UI cancel action does not spawn a unit")
 	var camera_before := controller.battlefield.get_camera_cell_center()
 	controller._focus_home()
 	var home_camera := controller.battlefield.get_camera_cell_center()

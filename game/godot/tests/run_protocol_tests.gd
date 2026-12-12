@@ -39,6 +39,12 @@ func _initialize() -> void:
 		"args": {"unit_ids": [1], "target_cell": [8, 8]},
 	}
 	_check(bool(WarfireGameProtocol.validate_command(command_payload).get("ok", false)), "MOVE command payload validates")
+	var cancel_payload := {
+		"command_id": "cmd-002",
+		"command_type": "CANCEL_PRODUCTION",
+		"args": {"building_id": 1, "queue_index": 0},
+	}
+	_check(bool(WarfireGameProtocol.validate_command(cancel_payload).get("ok", false)), "CANCEL_PRODUCTION command payload validates")
 	var bad_command := command_payload.duplicate(true)
 	bad_command["command_type"] = "RUN_SCRIPT"
 	_check(WarfireGameProtocol.validate_command(bad_command).get("error", "") == "COMMAND_TYPE_UNKNOWN", "unknown command type is rejected")

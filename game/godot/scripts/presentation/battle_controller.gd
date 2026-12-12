@@ -33,6 +33,7 @@ var _match_end_shown: bool = false
 var _last_attack_notice_tick: int = -1000
 var simulation_started: bool = false
 var _safe_area_reported: bool = false
+var _action_signature: String = ""
 
 var food_label: Label
 var wood_label: Label
@@ -741,6 +742,15 @@ func _train_unit(unit_id: String) -> void:
 	_after_command(result, "已加入生产队列")
 
 
+func _cancel_production() -> void:
+	var building := _single_selected_building()
+	if building == null or building.production_queue.is_empty():
+		_set_status("当前建筑没有可取消的生产", Color(0.95, 0.65, 0.42))
+		return
+	var result := _submit_command("CANCEL_PRODUCTION", {"building_id": building.entity_id, "queue_index": 0})
+	_after_command(result, "已取消队首生产并返还资源")
+
+
 func _research(research_id: String) -> void:
 	var building := _single_selected_building()
 	if building == null:
@@ -852,6 +862,24 @@ func _refresh_runtime() -> void:
 	if simulation.world.match_phase == "ENDED" and not _match_end_shown:
 		_show_match_end()
 	_refresh_selection_text_only()
+	_refresh_action_state_if_needed()
+
+
+func _refresh_action_state_if_needed() -> void:
+	var player := simulation.world.get_player(local_player_id)
+	if player == null:
+		return
+	var signature := "%s|%s|%s" % [str(selected_ids), player.age_id, str(player.completed_technology_ids)]
+	var building := _single_selected_building()
+	if building != null:
+		var queue: Array[String] = []
+		for item in building.production_queue:
+			queue.append(str(item.get("unit_id", "")))
+		signature += "|%d|%s" % [building.entity_id, ",".join(queue)]
+	if signature == _action_signature:
+		return
+	_action_signature = signature
+	_rebuild_actions()
 
 
 func _refresh_selection() -> void:
@@ -924,6 +952,8 @@ func _rebuild_actions() -> void:
 				var unit_definition: Dictionary = registry.units.get(unit_id, {})
 				var label := "%s\n%s" % [_definition_name(unit_id), _cost_text(unit_definition.get("cost", {}))]
 				_add_action(label, "train", unit_id, _is_unit_unlocked(unit_id))
+				if not building.production_queue.is_empty():
+					_add_action("取消生产", "cancel_production", null, true)
 		if building.has_tag("tag.technology_research") and not simulation.world.get_player(local_player_id).completed_technology_ids.has("tech.core.improved_tools"):
 			_add_action("改良工具\n100食 100木", "research", "tech.core.improved_tools", true)
 		if building.has_tag("tag.age_research") and simulation.world.get_player(local_player_id).age_id == "age.1":
@@ -974,6 +1004,8 @@ func _handle_action(action: String, data: Variant) -> void:
 			_set_status("集结点模式：点击目标地点", Color(0.95, 0.82, 0.52))
 		"train":
 			_train_unit(String(data))
+		"cancel_production":
+			_cancel_production()
 		"research":
 			_research(String(data))
 	_rebuild_actions()

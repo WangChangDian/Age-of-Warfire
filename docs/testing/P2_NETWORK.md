@@ -73,10 +73,10 @@ cd tools && python3 test_map_hashes.py
 
 ## 5. 当前结果
 
-- Simulation：52 项通过。
-- Battle UI/命令集成：25 项通过。
+- Simulation：56 项通过。
+- Battle UI/命令集成：29 项通过。
 - Join Ticket：7 项通过。
-- Protocol：11 项通过，含 `MATCH_READY`。
+- Protocol：12 项通过，含 `MATCH_READY`。
 - Snapshot/Applier：17 项通过，含玩家视野、观战完整视图、快照重建与 Catalog 篡改拒绝。
 - 单客户端 ENet：14 项通过，含换票重连和 `RESYNC_RESPONSE`。
 - 双 Roster 客户端：各 15 项通过，分别认证 Player 1/Team 1 与 Player 2/Team 2；双方己方命令 ACK，越权单位命令拒绝。

@@ -69,6 +69,16 @@ func _run_match_tests(runner: WarfireSimulationRunner) -> void:
 	runner.step(220)
 	_check(runner.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT).size() == units_before + 1, "worker production completes")
 	_check(base_one.production_queue.size() == base_production, "production queue drains")
+	player_one.resources["resource.food"] = 1000
+	var cancel_food_before := int(player_one.resources.get("resource.food", 0))
+	var queue_for_cancel := runner.submit_command(1, "TRAIN_UNIT", {"building_id": base_one.entity_id, "unit_id": "unit.core.villager"})
+	_check(bool(queue_for_cancel.get("accepted", false)), "production can be queued for cancellation")
+	runner.step(1)
+	var cancel_result := runner.submit_command(1, "CANCEL_PRODUCTION", {"building_id": base_one.entity_id, "queue_index": 0})
+	_check(bool(cancel_result.get("accepted", false)), "production cancellation accepted")
+	runner.step(1)
+	_check(base_one.production_queue.is_empty(), "production cancellation clears queue")
+	_check(int(player_one.resources.get("resource.food", 0)) == cancel_food_before, "production cancellation refunds resources")
 
 	var worker_for_build := workers[min(1, workers.size() - 1)]
 	var house_cell := runner._find_free_building_anchor(base_one.cell, "building.core.house", 6, 1)
