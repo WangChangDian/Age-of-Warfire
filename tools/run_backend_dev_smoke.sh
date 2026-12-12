@@ -29,6 +29,7 @@ mkdir -p "$AGENT_LOG_DIR"
 : >"$AGENT_LOG_DIR/agent.log"
 WARFIRE_AGENT_TOKEN="$WARFIRE_GAME_SERVER_AGENT_TOKEN" \
 WARFIRE_JOIN_TICKET_SECRET="$WARFIRE_JOIN_TICKET_SECRET" \
+WARFIRE_SPECTATOR_DELAY_SECONDS=2 \
 python3 "$ROOT/tools/agent/game_server_agent.py" \
   --host 127.0.0.1 \
   --port "$AGENT_HTTP_PORT" \
@@ -60,7 +61,7 @@ cd "$BACKEND_DIR"
 BACKEND_PID=$!
 
 cleanup() {
-  for pid in "${GAME_CLIENT_ONE_PID:-}" "${GAME_CLIENT_TWO_PID:-}" "${AGENT_PID:-}" "$BACKEND_PID"; do
+  for pid in "${GAME_CLIENT_ONE_PID:-}" "${GAME_CLIENT_TWO_PID:-}" "${SPECTATOR_CLIENT_PID:-}" "${AGENT_PID:-}" "$BACKEND_PID"; do
     if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
       kill "$pid" 2>/dev/null || true
       wait "$pid" 2>/dev/null || true
@@ -130,9 +131,11 @@ if [[ "$UPDATE_STATUS" != "200" ]]; then
 fi
 
 SECOND_GUEST_FILE="${TMPDIR:-/tmp}/warfire-backend-guest-two.json"
+SPECTATOR_GUEST_FILE="${TMPDIR:-/tmp}/warfire-backend-guest-spectator.json"
 ROOM_FILE="${TMPDIR:-/tmp}/warfire-backend-room.json"
 START_FILE="${TMPDIR:-/tmp}/warfire-backend-room-start.json"
 SECOND_TICKET_FILE="${TMPDIR:-/tmp}/warfire-backend-room-ticket.json"
+SPECTATOR_TICKET_FILE="${TMPDIR:-/tmp}/warfire-backend-spectator-ticket.json"
 
 SECOND_GUEST_STATUS=$(curl -sS -o "$SECOND_GUEST_FILE" -w "%{http_code}" \
   -X POST http://127.0.0.1:8080/api/v1/auth/guest)
@@ -143,6 +146,16 @@ if [[ "$SECOND_GUEST_STATUS" != "201" ]]; then
 fi
 SECOND_TOKEN=$(jq -r '.accessToken' "$SECOND_GUEST_FILE")
 SECOND_PLAYER_ID=$(jq -r '.playerId' "$SECOND_GUEST_FILE")
+
+SPECTATOR_GUEST_STATUS=$(curl -sS -o "$SPECTATOR_GUEST_FILE" -w "%{http_code}" \
+  -X POST http://127.0.0.1:8080/api/v1/auth/guest)
+if [[ "$SPECTATOR_GUEST_STATUS" != "201" ]]; then
+  echo "BACKEND ROOM SMOKE FAILED: spectator guest status=$SPECTATOR_GUEST_STATUS" >&2
+  cat "$SPECTATOR_GUEST_FILE" >&2
+  exit 1
+fi
+SPECTATOR_TOKEN=$(jq -r '.accessToken' "$SPECTATOR_GUEST_FILE")
+SPECTATOR_PLAYER_ID=$(jq -r '.playerId' "$SPECTATOR_GUEST_FILE")
 
 ROOM_STATUS=$(curl -sS -o "$ROOM_FILE" -w "%{http_code}" \
   -X POST \
@@ -210,10 +223,19 @@ if [[ "$SECOND_TICKET_STATUS" != "200" ]]; then
   exit 1
 fi
 
-python3 - "$START_FILE" "$SECOND_TICKET_FILE" "$PLAYER_ID" "$SECOND_PLAYER_ID" "$MATCH_ID" "$WARFIRE_JOIN_TICKET_SECRET" <<'PY'
+SPECTATOR_TICKET_STATUS=$(curl -sS -o "$SPECTATOR_TICKET_FILE" -w "%{http_code}" \
+  -H "Authorization: Bearer $SPECTATOR_TOKEN" \
+  "http://127.0.0.1:8080/api/v1/rooms/$ROOM_ID/spectator-ticket")
+if [[ "$SPECTATOR_TICKET_STATUS" != "200" || "$(jq -r '.role' "$SPECTATOR_TICKET_FILE")" != "SPECTATOR" ]]; then
+  echo "BACKEND ROOM SMOKE FAILED: spectator ticket status=$SPECTATOR_TICKET_STATUS" >&2
+  cat "$SPECTATOR_TICKET_FILE" >&2
+  exit 1
+fi
+
+python3 - "$START_FILE" "$SECOND_TICKET_FILE" "$SPECTATOR_TICKET_FILE" "$PLAYER_ID" "$SECOND_PLAYER_ID" "$SPECTATOR_PLAYER_ID" "$MATCH_ID" "$WARFIRE_JOIN_TICKET_SECRET" <<'PY'
 import base64, hashlib, hmac, json, sys
-start_path, second_path, player_one, player_two, match_id, secret = sys.argv[1:]
-def decode(path, expected_player, expected_team):
+start_path, second_path, spectator_path, player_one, player_two, spectator_player, match_id, secret = sys.argv[1:]
+def decode(path, expected_player, expected_team, expected_role):
     data = json.load(open(path, encoding="utf-8"))
     ticket = data["joinTicket"]
     payload_part, signature_part = ticket.split(".")
@@ -226,14 +248,16 @@ def decode(path, expected_player, expected_team):
     assert fields[2] == match_id, fields
     assert fields[3] == expected_player, fields
     assert fields[4] == str(expected_team), fields
-    assert fields[5] == "PLAYER", fields
-decode(start_path, player_one, 1)
-decode(second_path, player_two, 2)
-print("JOIN TICKETS VERIFIED: owner team=1 second team=2 signatures=ok")
+    assert fields[5] == expected_role, fields
+decode(start_path, player_one, 1, "PLAYER")
+decode(second_path, player_two, 2, "PLAYER")
+decode(spectator_path, spectator_player, 1, "SPECTATOR")
+print("JOIN TICKETS VERIFIED: owner/second PLAYER, spectator SPECTATOR, signatures=ok")
 PY
 
 GAME_CLIENT_ONE_LOG="${TMPDIR:-/tmp}/warfire-backend-game-client-one.log"
 GAME_CLIENT_TWO_LOG="${TMPDIR:-/tmp}/warfire-backend-game-client-two.log"
+SPECTATOR_CLIENT_LOG="${TMPDIR:-/tmp}/warfire-backend-spectator-client.log"
 GODOT_BIN="${GODOT_BIN:-/Applications/Godot.app/Contents/MacOS/Godot}"
 
 OWNER_SIM_ID=$(python3 - "$ROOM_FILE" "$PLAYER_ID" <<'PY'
@@ -255,6 +279,7 @@ GAME_SERVER_HOST=$(jq -r '.serverHost' "$START_FILE")
 
 : >"$GAME_CLIENT_ONE_LOG"
 : >"$GAME_CLIENT_TWO_LOG"
+: >"$SPECTATOR_CLIENT_LOG"
 
 AGENT_SERVER_LOG=""
 for _ in $(seq 1 120); do
@@ -273,6 +298,7 @@ fi
 
 OWNER_TICKET=$(jq -r '.joinTicket' "$START_FILE")
 SECOND_TICKET=$(jq -r '.joinTicket' "$SECOND_TICKET_FILE")
+SPECTATOR_TICKET=$(jq -r '.joinTicket' "$SPECTATOR_TICKET_FILE")
 set +e
 WARFIRE_JOIN_TICKET="$OWNER_TICKET" \
 WARFIRE_SERVER_HOST="$GAME_SERVER_HOST" \
@@ -296,23 +322,37 @@ WARFIRE_FORGED_UNIT_ID=2 \
 timeout 10 "$GODOT_BIN" --headless --path "$ROOT/game/godot" --script res://tests/network_roster_client_main.gd \
   >"$GAME_CLIENT_TWO_LOG" 2>&1 &
 GAME_CLIENT_TWO_PID=$!
+WARFIRE_JOIN_TICKET="$SPECTATOR_TICKET" \
+WARFIRE_SERVER_HOST="$GAME_SERVER_HOST" \
+WARFIRE_SERVER_PORT="$GAME_SERVER_PORT" \
+WARFIRE_MATCH_ID="$MATCH_ID" \
+WARFIRE_EXPECTED_TICKET_PLAYER_ID="$SPECTATOR_PLAYER_ID" \
+WARFIRE_EXPECTED_SPECTATOR_DELAY_SECONDS=2 \
+WARFIRE_CLIENT_TIMEOUT_SECONDS=7 \
+timeout 10 "$GODOT_BIN" --headless --path "$ROOT/game/godot" --script res://tests/network_spectator_client_main.gd \
+  >"$SPECTATOR_CLIENT_LOG" 2>&1 &
+SPECTATOR_CLIENT_PID=$!
 wait "$GAME_CLIENT_ONE_PID"
 CLIENT_ONE_EXIT=$?
 wait "$GAME_CLIENT_TWO_PID"
 CLIENT_TWO_EXIT=$?
+wait "$SPECTATOR_CLIENT_PID"
+SPECTATOR_CLIENT_EXIT=$?
 set -e
 
-if [[ "$CLIENT_ONE_EXIT" -ne 0 || "$CLIENT_TWO_EXIT" -ne 0 ]]; then
-  echo "BACKEND FULL-CHAIN SMOKE FAILED: client1=$CLIENT_ONE_EXIT client2=$CLIENT_TWO_EXIT" >&2
+if [[ "$CLIENT_ONE_EXIT" -ne 0 || "$CLIENT_TWO_EXIT" -ne 0 || "$SPECTATOR_CLIENT_EXIT" -ne 0 ]]; then
+  echo "BACKEND FULL-CHAIN SMOKE FAILED: client1=$CLIENT_ONE_EXIT client2=$CLIENT_TWO_EXIT spectator=$SPECTATOR_CLIENT_EXIT" >&2
   cat "$GAME_CLIENT_ONE_LOG" >&2
   cat "$GAME_CLIENT_TWO_LOG" >&2
+  cat "$SPECTATOR_CLIENT_LOG" >&2
   cat "$AGENT_LOG_DIR/agent.log" >&2 || true
   exit 1
 fi
 rg "ROSTER CLIENT PASSED" "$GAME_CLIENT_ONE_LOG"
 rg "ROSTER CLIENT PASSED" "$GAME_CLIENT_TWO_LOG"
-rg "WARFIRE_SERVER_MATCH_START|WARFIRE_SERVER_AUTH|WARFIRE_SERVER_PLAYER_READY|WARFIRE_SERVER_SHUTDOWN" "$AGENT_SERVER_LOG"
+rg "SPECTATOR CLIENT PASSED" "$SPECTATOR_CLIENT_LOG"
+rg "WARFIRE_SERVER_MATCH_START|WARFIRE_SERVER_AUTH|WARFIRE_SERVER_PLAYER_READY|WARFIRE_SERVER_SPECTATOR_AUTH|WARFIRE_SERVER_SHUTDOWN" "$AGENT_SERVER_LOG"
 
 echo "BACKEND ROOM API SMOKE PASSED room=$ROOM_ID match=$MATCH_ID owner=$PLAYER_ID second=$SECOND_PLAYER_ID"
-echo "BACKEND FULL CHAIN PASSED: Agent allocated Headless Server and API tickets authenticated"
+echo "BACKEND FULL CHAIN PASSED: Agent allocated Headless Server; PLAYER and delayed SPECTATOR tickets authenticated"
 echo "BACKEND API SMOKE PASSED player=$PLAYER_ID nickname=$SMOKE_NICKNAME"

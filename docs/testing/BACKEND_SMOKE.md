@@ -14,6 +14,7 @@
 - Room 进入 `IN_MATCH` 后，认证非成员可获取独立 `SPECTATOR` 票据；未开局请求返回 `409`。
 - Game Server Agent 从 Backend Match/Roster 请求分配端口并启动 Headless Server。
 - 该 Agent 启动的 Server 接受同一组 API 票据，完成认证、`MATCH_READY` 与命令授权 Smoke。
+- 同一场 Match 另取认证非成员的 `SPECTATOR` 票据，验证延迟完整视图和只读命令拒绝，且不影响玩家 Ready/开局。
 
 ## 自动验证
 
@@ -32,8 +33,8 @@ cd ../..
 4. 创建 1V1 Room，由第二个游客加入，双方准备并由房主开局。
 5. 获取两名玩家各自的 Join Ticket 并验证签名和 claims。
 6. 从 API 响应读取 Agent 分配的 Server Endpoint 和 Match/Roster/Seed。
-7. 等待 Agent 启动的 Headless Server Ready，让两个独立客户端使用 API 票据接入。
-8. 验证双人 `MATCH_READY`、Tick 推进、己方命令 ACK 和越权命令拒绝。
+7. 等待 Agent 启动的 Headless Server Ready，让两个 PLAYER 和一个 SPECTATOR 使用 API 票据接入。
+8. 验证双人 `MATCH_READY`、Tick 推进、己方命令 ACK、越权命令拒绝，以及观战者延迟视图与只读拒绝。
 9. 停止 Agent、它管理的游戏服务器与后端进程。
 
 ## 当前结果
@@ -45,7 +46,7 @@ cd ../..
 - Match Result：内部回调 Token 校验、winner/defeated、game_match_result、Match ENDED、Room CLOSED、replay_asset READY 元数据已通过 H2 集成测试。
 - Replay Catalog：参与者读取元数据 200、`downloadAvailable=false`，非参与者和无 Token 路径由鉴权/服务校验覆盖。
 - Spectator Ticket：Room `IN_MATCH` 前返回 `409`，开局后认证非成员返回 `role=SPECTATOR` 和独立短时票据；H2 集成测试通过。
-- 完整链路：Backend → Agent → Headless Server；Agent 分配端口并启动进程，Spring Boot API 票据被 Server 接受，双客户端各 15 项检查通过。
+- 完整链路：Backend → Agent → Headless Server；Agent 分配端口并启动进程，Spring Boot API 票据被 Server 接受，双 PLAYER 各 15 项、SPECTATOR 20 项检查全部通过。
 - Flyway：真实 `warfire_dev` 已迁移至 V6。
 
 ## 安全边界

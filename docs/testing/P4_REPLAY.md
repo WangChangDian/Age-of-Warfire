@@ -46,6 +46,7 @@ WARFIRE_REPLAY_PATH=/tmp/warfire-replay-fixture.json \
   - Seek 回 Tick 0。
 - Replay 场景 UI Headless Smoke：场景加载、回放文件解析、控件构建通过，无脚本错误。
 - 观战 Smoke：两名玩家 + 一名观战者通过 20 项检查；观战者延迟 2 秒接收完整双方视图，Ready/命令只读拒绝，比赛仍由两名玩家正常开局。
+- 真实控制面链路 Smoke：Spring Boot 为认证非成员签发 `SPECTATOR` 票据，Agent 启动 Headless Server；观战客户端通过 20 项检查，`active=1` 且不影响双玩家开局。
 
 ## 4. 当前限制
 

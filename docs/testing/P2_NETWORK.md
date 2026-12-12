@@ -85,7 +85,7 @@ cd tools && python3 test_map_hashes.py
 - Spring Boot Maven：9 项通过。
 - 真实 PostgreSQL/Redis Smoke：Room 创建/加入/双人准备/开局、两张独立票据和 HMAC 校验通过。
 - Agent Smoke：Token 鉴权、Match 校验、端口分配、进程 `RUNNING`、停止和状态查询通过。
-- 完整链路 Smoke：Spring Boot → Game Server Agent → Headless Server；Agent 签发的两张票据被 Server 接受，双客户端完成认证、`MATCH_READY`、Tick 推进和命令授权检查。
+- 完整链路 Smoke：Spring Boot → Game Server Agent → Headless Server；Agent 签发的两张 PLAYER 票据与一张 SPECTATOR 票据被 Server 接受，双玩家完成 Ready/Tick/命令授权，观战者完成延迟完整视图与只读拒绝检查。
 - P3 4V4 基线：`run_grand_frontier_tests.gd` 24 项通过；直接 8 客户端和 Backend 4V4 全链路均通过。
 - Flyway：V1–V6 已真实应用。
 
