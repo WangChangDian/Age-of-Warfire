@@ -49,4 +49,10 @@ func _on_exit_pressed() -> void:
 		return
 	exit_requested = true
 	print("Warfire exit requested")
+	if OS.get_name() == "iOS":
+		# iOS does not terminate the app reliably from SceneTree.quit().
+		# Debug-only: kill our own process; replace with a native host bridge later.
+		var kill_result := OS.kill(OS.get_process_id())
+		print("Warfire iOS exit kill result: %s" % kill_result)
+		return
 	get_tree().quit()

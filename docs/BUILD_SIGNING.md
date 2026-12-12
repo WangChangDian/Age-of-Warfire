@@ -178,5 +178,7 @@ Apple Development: changdian wang (YH3Y4HRKHM)
   - 触控、前后台、返回仍需人工确认
 - iOS Xcode 工程/设备 arm64 未签名构建：通过
 - iOS 真机签名：已完成，`com.warfire.game` IPA 已签名并安装
-- Godot P0 EXIT 按钮：已加入 Boot 场景，`warfire/debug_exit_button=true` 控制显示；Android 原生宿主和自定义基座已验证 `Warfire exit requested`。iOS 首次点击无响应，已增加鼠标事件与归一化热区，新 IPA 已安装，待真机确认
+- Godot P0 EXIT 按钮：已加入 Boot 场景，`warfire/debug_exit_button=true` 控制显示；Android 原生宿主和自定义基座已验证 `Warfire exit requested`。
+- iOS 首次点击无响应：日志确认 `Warfire exit requested` 已执行，根因是 iOS 上 `get_tree().quit()` 不终止 App。已改为 iOS 调试版 `OS.kill(OS.get_process_id())`，新 IPA 已安装，待真机确认
+- 正式版 iOS 不应使用 `OS.kill`；应在原生宿主桥接中关闭 Godot 视图并返回 App
 - 签名材料：公钥 `.cer`、`.mobileprovision`、CSR 已复制到 `docs/signing/ios/` 并允许入库；p12/keystore/私钥仍只在本地 `/signing/`，不提交
