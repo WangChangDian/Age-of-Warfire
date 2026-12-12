@@ -76,3 +76,43 @@ func to_dict() -> Dictionary:
 		"production_queue": queue,
 		"rally_cell": [rally_cell.x, rally_cell.y],
 	}
+
+
+static func from_dict(data: Dictionary) -> WarfireEntityState:
+	var entity := WarfireEntityState.new()
+	entity.entity_id = int(data.get("entity_id", 0))
+	entity.definition_id = str(data.get("definition_id", ""))
+	entity.interaction_profile_id = str(data.get("interaction_profile_id", ""))
+	entity.kind = int(data.get("kind", Kind.UNIT))
+	entity.owner_id = int(data.get("owner_id", -1))
+	entity.team_id = int(data.get("team_id", -1))
+	entity.cell = _vector_from_value(data.get("cell", [0, 0]))
+	entity.pos_q = _vector_from_value(data.get("pos_q", [0, 0]))
+	entity.hp = int(data.get("hp", 1))
+	entity.max_hp = int(data.get("max_hp", 1))
+	entity.complete = bool(data.get("complete", true))
+	entity.construction_progress_ticks = int(data.get("construction_progress_ticks", 0))
+	entity.construction_time_ticks = int(data.get("construction_time_ticks", 0))
+	for tag in data.get("tags", []):
+		entity.tags.append(str(tag))
+	entity.order = data.get("order", {}).duplicate(true) if data.get("order", {}) is Dictionary else {}
+	for path_value in data.get("path", []):
+		entity.path.append(_vector_from_value(path_value))
+	entity.path_index = int(data.get("path_index", 0))
+	entity.move_progress_q = int(data.get("move_progress_q", 0))
+	entity.attack_cooldown_ticks = int(data.get("attack_cooldown_ticks", 0))
+	entity.target_entity_id = int(data.get("target_entity_id", 0))
+	entity.gather_carry = int(data.get("gather_carry", 0))
+	entity.gather_resource_id = str(data.get("gather_resource_id", ""))
+	entity.resource_amount = int(data.get("resource_amount", 0))
+	for queue_value in data.get("production_queue", []):
+		if queue_value is Dictionary:
+			entity.production_queue.append(queue_value.duplicate(true))
+	entity.rally_cell = _vector_from_value(data.get("rally_cell", [-1, -1]))
+	return entity
+
+
+static func _vector_from_value(value: Variant) -> Vector2i:
+	if value is Array and value.size() >= 2:
+		return Vector2i(int(value[0]), int(value[1]))
+	return Vector2i.ZERO

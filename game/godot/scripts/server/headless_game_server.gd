@@ -4,18 +4,25 @@ extends Node
 const DEFAULT_PORT := 17777
 const MAX_CLIENTS := 8
 const NETWORK_CHANNELS := 4
-const PLAYER_ID := 1
+const DEFAULT_LEGACY_PLAYER_ID := "9f24ef15-26f4-4eb5-833f-0c65e40d5908"
 const RECONNECT_GRACE_TICKS := WarfireWorldState.TICK_RATE * 90
 const MAX_COMMANDS_PER_TICK := 8
 
 var registry: WarfireContentRegistry
 var simulation: WarfireSimulationRunner
-var ai: WarfireSimpleAIController
+var ai_controllers: Array[WarfireSimpleAIController] = []
 var network_peer: ENetMultiplayerPeer
 
 var match_id: String = "match.dev.local"
+var map_id: String = "map.warfire_crossroads"
+var match_rng_seed: int = 20261213
+var roster_by_ticket_player_id: Dictionary = {}
+var match_config: Dictionary = {}
+var required_human_count: int = 0
+var match_started: bool = false
 var join_ticket_secret: String = ""
 var join_ticket_verifier: WarfireJoinTicketVerifier
+var server_bind_ip: String = "0.0.0.0"
 var server_port: int = DEFAULT_PORT
 var server_duration_seconds: float = 0.0
 var running: bool = false
@@ -29,13 +36,14 @@ var player_to_peer: Dictionary = {}
 var peer_sequence: Dictionary = {}
 var peer_command_budget: Dictionary = {}
 var disconnected_at_tick: Dictionary = {}
+var ready_players: Dictionary = {}
 var match_end_sent: bool = false
 var snapshots_sent: int = 0
 
 
 func _ready() -> void:
-	match_id = _env_string("WARFIRE_MATCH_ID", match_id)
 	join_ticket_secret = _env_string("WARFIRE_JOIN_TICKET_SECRET", "")
+	server_bind_ip = _env_string("WARFIRE_SERVER_BIND_IP", server_bind_ip)
 	server_port = _env_int("WARFIRE_SERVER_PORT", DEFAULT_PORT)
 	server_duration_seconds = _env_float("WARFIRE_SERVER_DURATION_SECONDS", 0.0)
 	if join_ticket_secret.length() < WarfireJoinTicketVerifier.MIN_SECRET_LENGTH:
@@ -47,17 +55,23 @@ func _ready() -> void:
 	if not errors.is_empty():
 		_fatal("content pack failed: %s" % str(errors))
 		return
+	errors = _load_match_config()
+	if not errors.is_empty():
+		_fatal("match config failed: %s" % str(errors))
+		return
 	simulation = WarfireSimulationRunner.new()
-	var specs := [
-		{"player_id": 1, "team_id": 1, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team1.slot1", "team_slot": 1},
-		{"player_id": 2, "team_id": 2, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team2.slot1", "team_slot": 1},
-	]
-	errors = simulation.start_match(registry, "map.warfire_crossroads", specs, _env_int("WARFIRE_RNG_SEED", 20261213))
+	var specs: Array = match_config.get("player_specs", [])
+	errors = simulation.start_match(registry, map_id, specs, match_rng_seed)
 	if not errors.is_empty():
 		_fatal("match failed to start: %s" % str(errors))
 		return
-	ai = WarfireSimpleAIController.new(simulation, 2, 1)
+	for ai_entry in match_config.get("ai_entries", []):
+		ai_controllers.append(WarfireSimpleAIController.new(
+			simulation,
+			int(ai_entry.get("simulation_player_id", 0)),
+			int(ai_entry.get("team_id", 0))))
 	network_peer = ENetMultiplayerPeer.new()
+	network_peer.set_bind_ip(server_bind_ip)
 	var error := network_peer.create_server(server_port, MAX_CLIENTS, NETWORK_CHANNELS)
 	if error != OK:
 		_fatal("ENet server failed: %d" % error)
@@ -66,7 +80,7 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	running = true
-	print("WARFIRE_SERVER_READY port=%d match=%s protocol=%d simulation=%s" % [server_port, match_id, WarfireGameProtocol.PROTOCOL_VERSION, WarfireWorldState.SIMULATION_VERSION])
+	print("WARFIRE_SERVER_READY bind=%s port=%d match=%s map=%s players=%d humans=%d protocol=%d simulation=%s" % [server_bind_ip, server_port, match_id, map_id, specs.size(), required_human_count, WarfireGameProtocol.PROTOCOL_VERSION, WarfireWorldState.SIMULATION_VERSION])
 
 
 func _process(delta: float) -> void:
@@ -82,7 +96,13 @@ func _process(delta: float) -> void:
 		tick_accumulator -= 1.0 / float(WarfireWorldState.TICK_RATE)
 		steps += 1
 		peer_command_budget.clear()
-		ai.update()
+		if not match_started:
+			if not _all_humans_connected():
+				continue
+			match_started = true
+			print("WARFIRE_SERVER_MATCH_START tick=%d connected_humans=%d" % [simulation.world.tick, player_to_peer.size()])
+		for ai_controller in ai_controllers:
+			ai_controller.update()
 		simulation.step(1)
 		if simulation.world.tick % 2 == 0:
 			_broadcast_snapshots()
@@ -113,6 +133,8 @@ func client_message(packet: PackedByteArray) -> void:
 		match message_type:
 			WarfireGameProtocol.HELLO:
 				_handle_hello(sender_id, message.get("payload", {}))
+			WarfireGameProtocol.MATCH_READY:
+				_handle_match_ready(sender_id)
 			WarfireGameProtocol.COMMAND:
 				_handle_command(sender_id, message.get("payload", {}))
 			WarfireGameProtocol.PING:
@@ -141,11 +163,19 @@ func _handle_hello(peer_id: int, payload: Dictionary) -> void:
 	if str(claims.get("role", "")) != "PLAYER":
 		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "ROLE_NOT_SUPPORTED"})
 		return
-	if int(claims.get("team_id", 0)) != 1:
-		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "TEAM_NOT_ASSIGNED"})
+	var ticket_player_id := str(claims.get("player_id", ""))
+	var roster_entry: Dictionary = roster_by_ticket_player_id.get(ticket_player_id, {})
+	if roster_entry.is_empty():
+		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "PLAYER_NOT_IN_MATCH"})
 		return
-	var player_id := PLAYER_ID
+	if int(claims.get("team_id", 0)) != int(roster_entry.get("team_id", 0)):
+		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "TEAM_CLAIM_MISMATCH"})
+		return
+	var player_id := int(roster_entry.get("simulation_player_id", 0))
 	var existing_peer := int(player_to_peer.get(player_id, 0))
+	if existing_peer == 0 and disconnected_at_tick.has(player_id) and not _within_reconnect_window(player_id):
+		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "RECONNECT_WINDOW_EXPIRED"})
+		return
 	if existing_peer != 0 and existing_peer != peer_id and not _within_reconnect_window(player_id):
 		_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {"accepted": false, "reason": "PLAYER_ALREADY_CONNECTED"})
 		return
@@ -159,8 +189,8 @@ func _handle_hello(peer_id: int, payload: Dictionary) -> void:
 	_send_to_peer(peer_id, WarfireGameProtocol.AUTH_RESULT, {
 		"accepted": true,
 		"player_id": player_id,
-		"ticket_player_id": claims.get("player_id", ""),
-		"team_id": claims.get("team_id", 1),
+		"ticket_player_id": ticket_player_id,
+		"team_id": int(roster_entry.get("team_id", 0)),
 		"role": claims.get("role", "PLAYER"),
 		"protocol_version": WarfireGameProtocol.PROTOCOL_VERSION,
 		"simulation_version": WarfireWorldState.SIMULATION_VERSION,
@@ -169,7 +199,148 @@ func _handle_hello(peer_id: int, payload: Dictionary) -> void:
 		"match_id": match_id,
 	})
 	_send_snapshot(peer_id, WarfireGameProtocol.RESYNC_RESPONSE)
-	print("WARFIRE_SERVER_AUTH peer=%d player=%d" % [peer_id, player_id])
+	print("WARFIRE_SERVER_AUTH peer=%d player=%d team=%d ticket_player=%s" % [peer_id, player_id, int(roster_entry.get("team_id", 0)), ticket_player_id])
+
+
+func _load_match_config() -> Array[String]:
+	var errors: Array[String] = []
+	var config: Dictionary = _legacy_match_config()
+	var config_path := _env_string("WARFIRE_MATCH_CONFIG", "")
+	if not config_path.is_empty():
+		if not FileAccess.file_exists(config_path):
+			errors.append("WARFIRE_MATCH_CONFIG does not exist: %s" % config_path)
+			return errors
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(config_path))
+		if not parsed is Dictionary:
+			errors.append("WARFIRE_MATCH_CONFIG must contain a JSON object")
+			return errors
+		config = parsed
+	config["match_id"] = str(config.get("match_id", _env_string("WARFIRE_MATCH_ID", match_id)))
+	config["map_id"] = str(config.get("map_id", "map.warfire_crossroads"))
+	config["rng_seed"] = int(config.get("rng_seed", _env_int("WARFIRE_RNG_SEED", 20261213)))
+	config["content_catalog_hash"] = str(config.get("content_catalog_hash", registry.catalog_hash))
+	if str(config.get("content_catalog_hash", "")) != registry.catalog_hash:
+		errors.append("content catalog hash mismatch: config=%s loaded=%s" % [config.get("content_catalog_hash", ""), registry.catalog_hash])
+	var players_value: Variant = config.get("players", [])
+	if not players_value is Array or players_value.is_empty():
+		errors.append("players must be a non-empty array")
+		return errors
+	var players: Array = players_value
+	if players.size() > MAX_CLIENTS:
+		errors.append("players exceeds MAX_CLIENTS")
+		return errors
+	match_id = str(config.get("match_id", ""))
+	map_id = str(config.get("map_id", ""))
+	match_rng_seed = int(config.get("rng_seed", 1))
+	if match_id.is_empty() or map_id.is_empty():
+		errors.append("match_id and map_id are required")
+		return errors
+	roster_by_ticket_player_id.clear()
+	var player_specs: Array = []
+	var ai_entries: Array = []
+	var simulation_ids: Dictionary = {}
+	var team_slots: Dictionary = {}
+	required_human_count = 0
+	for index in range(players.size()):
+		var entry_value: Variant = players[index]
+		if not entry_value is Dictionary:
+			errors.append("players[%d] must be an object" % index)
+			continue
+		var entry: Dictionary = entry_value
+		var simulation_player_id := int(entry.get("simulation_player_id", 0))
+		var team_id := int(entry.get("team_id", 0))
+		var team_slot := int(entry.get("team_slot", 0))
+		var controller := str(entry.get("controller", "HUMAN"))
+		var civilization_id := str(entry.get("civilization_id", "civ.warfire"))
+		var spawn_id := str(entry.get("spawn_id", "spawn.warfire.team%d.slot%d" % [team_id, team_slot]))
+		if simulation_player_id <= 0 or simulation_ids.has(simulation_player_id):
+			errors.append("players[%d] has invalid or duplicate simulation_player_id" % index)
+			continue
+		if team_id < 1 or team_id > 2 or team_slot < 1 or team_slot > 4:
+			errors.append("players[%d] has invalid team assignment" % index)
+			continue
+		var team_slot_key := "%d:%d" % [team_id, team_slot]
+		if team_slots.has(team_slot_key):
+			errors.append("players[%d] duplicates team slot %s" % [index, team_slot_key])
+			continue
+		if controller != "HUMAN" and controller != "AI":
+			errors.append("players[%d] controller must be HUMAN or AI" % index)
+			continue
+		simulation_ids[simulation_player_id] = true
+		team_slots[team_slot_key] = true
+		var spec := {
+			"player_id": simulation_player_id,
+			"team_id": team_id,
+			"civilization_id": civilization_id,
+			"spawn_id": spawn_id,
+			"team_slot": team_slot,
+		}
+		player_specs.append(spec)
+		if controller == "HUMAN":
+			var ticket_player_id := str(entry.get("player_id", ""))
+			if ticket_player_id.is_empty() or roster_by_ticket_player_id.has(ticket_player_id):
+				errors.append("players[%d] has empty or duplicate ticket player_id" % index)
+				continue
+			roster_by_ticket_player_id[ticket_player_id] = {
+				"simulation_player_id": simulation_player_id,
+				"team_id": team_id,
+				"team_slot": team_slot,
+			}
+			required_human_count += 1
+		else:
+			ai_entries.append({
+				"simulation_player_id": simulation_player_id,
+				"team_id": team_id,
+			})
+	if required_human_count == 0:
+		errors.append("at least one HUMAN player is required")
+	if errors.is_empty():
+		match_config = config
+		match_config["player_specs"] = player_specs
+		match_config["ai_entries"] = ai_entries
+	return errors
+
+
+func _legacy_match_config() -> Dictionary:
+	return {
+		"match_id": _env_string("WARFIRE_MATCH_ID", match_id),
+		"map_id": _env_string("WARFIRE_MAP_ID", map_id),
+		"rng_seed": _env_int("WARFIRE_RNG_SEED", 20261213),
+		"content_catalog_hash": registry.catalog_hash,
+		"players": [
+			{
+				"player_id": _env_string("WARFIRE_MATCH_PLAYER_ID", DEFAULT_LEGACY_PLAYER_ID),
+				"simulation_player_id": 1,
+				"team_id": 1,
+				"team_slot": 1,
+				"civilization_id": "civ.warfire",
+				"controller": "HUMAN",
+			},
+			{
+				"player_id": "",
+				"simulation_player_id": 2,
+				"team_id": 2,
+				"team_slot": 1,
+				"civilization_id": "civ.warfire",
+				"controller": "AI",
+			},
+		],
+	}
+
+
+func _all_humans_connected() -> bool:
+	return required_human_count > 0 \
+		and player_to_peer.size() >= required_human_count \
+		and ready_players.size() >= required_human_count
+
+
+func _handle_match_ready(peer_id: int) -> void:
+	var player_id := int(peer_to_player.get(peer_id, 0))
+	if player_id == 0:
+		_send_error(peer_id, "NOT_AUTHENTICATED")
+		return
+	ready_players[player_id] = true
+	print("WARFIRE_SERVER_PLAYER_READY peer=%d player=%d ready=%d/%d" % [peer_id, player_id, ready_players.size(), required_human_count])
 
 
 func _handle_command(peer_id: int, payload: Dictionary) -> void:

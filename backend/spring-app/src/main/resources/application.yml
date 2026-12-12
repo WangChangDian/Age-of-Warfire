@@ -52,6 +52,16 @@ info:
     version: @project.version@
 
 warfire:
+  content:
+    catalog-hash: ${WARFIRE_CONTENT_CATALOG_HASH:}
+  game-server:
+    host: ${WARFIRE_GAME_SERVER_HOST:127.0.0.1}
+    port: ${WARFIRE_GAME_SERVER_PORT:17777}
+  match:
+    simulation-version: ${WARFIRE_SIMULATION_VERSION:0.1.0}
+    game-build: ${WARFIRE_GAME_BUILD:0.1.0-dev}
+    ruleset-version: ${WARFIRE_RULESET_VERSION:v1.4-p1}
+    tick-rate: ${WARFIRE_MATCH_TICK_RATE:20}
   auth:
     token-ttl-seconds: ${WARFIRE_AUTH_TOKEN_TTL_SECONDS:86400}
   join-ticket:

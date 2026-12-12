@@ -1,6 +1,6 @@
 # 烽火纪元（Age of Warfire）
 
-移动端 2D 即时战略游戏。当前处于 **P1 单机核心垂直切片** 阶段：Android 原生宿主链路已通过，iOS 以独立 Godot 真机包持续验收；第一张 1V1 地图已具备采集、建造、生产、战斗、时代/科技和胜负闭环。
+移动端 2D 即时战略游戏。当前完成 **P1 单机核心垂直切片**，并打通 **P2 1V1 双人权威网络**：同一 `Battle.tscn` 默认本地 AI，检测联机会话后切换为 Headless Snapshot/Command；Spring Boot 已完成 Room、开局、票据与地图 Catalog 门禁。
 
 ## 当前进度
 
@@ -30,6 +30,13 @@
 - [x] HMAC 短时 Join Ticket：Spring Boot 签发、Godot 验证、nonce 防重放与重连换票
 - [ ] P1 完整验收：回放一致性、全量触控验收、性能与平衡冻结
 - [x] Spring Boot 4.2 控制面骨架、Flyway 基线与 `warfire_dev` 连接
+- [x] Room 创建/加入/离开/准备/开始、自动分队、房主转移和双人 Match
+- [x] 开局自动生成 Match/Roster，并为每名玩家签发独立短时 Join Ticket
+- [x] Headless Trusted Roster：票据 UUID → Simulation Player/Team，拒绝越权命令
+- [x] `MATCH_READY` 开局门控、Battle Snapshot Applier 与手机 UI Remote 模式
+- [x] Spring Boot API 票据 → Headless 双客户端完整链路 Smoke
+- [x] 地图逻辑/表现/根三哈希工具与 Catalog 一致性门禁
+- [ ] Game Server Agent 自动开服、4V4 与 iOS 双设备真机联机
 
 ## 目录结构
 
@@ -64,6 +71,7 @@
 ├── docs/                             # 玩法、美术、地图、内容、Studio、测试规范
 ├── backend/spring-app/               # Spring Boot 业务控制面 + Flyway
 ├── contracts/http-openapi.yaml       # REST 控制面契约
+├── contracts/ios-export-options.plist # iOS Development 导出配置
 ├── game/godot/schemas/v1/            # JSON Schema Draft 2020-12
 └── tools/                            # 内容、字体、网络与后端验证脚本
 ```
@@ -84,7 +92,10 @@
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_join_ticket_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_network_snapshot_tests.gd
 ./tools/run_network_smoke.sh
+./tools/run_network_roster_smoke.sh
+./tools/run_battle_network_smoke.sh
 ./tools/run_backend_dev_smoke.sh
+cd tools && python3 test_map_hashes.py && cd ..
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_ai_smoke.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --quit-after 120
 
@@ -110,7 +121,9 @@ uni-app x 工程使用 HBuilderX 打开 `apps/mobile`，选择“运行到 Andro
 
 > `uni_modules/godot-runtime` 含原生 AAR，必须使用 **自定义调试基座**（或正式云打包）运行，不能只用 HBuilderX 标准基座。
 
-> Android/iOS Bundle ID `com.warfire.game` 为开发期临时值；iOS 导出预设的 Team ID、图标和 Provisioning Profile 仍需在 P0 阶段配置。
+> Android 自定义基座使用 `com.warfire.mobile`，独立 Godot iOS 包使用 `com.warfire.game`；发版前需统一。
+
+> 联机会话通过环境变量或已忽略的 `network_session.local.json` 注入。无配置时始终运行本地单机模式；短时 Join Ticket 禁止提交。
 
 ## 必读文档
 

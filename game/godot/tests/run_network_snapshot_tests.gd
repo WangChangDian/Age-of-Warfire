@@ -40,6 +40,17 @@ func _initialize() -> void:
 		if int(player.get("player_id", 0)) == 2:
 			enemy_player_view = player
 	_check(not enemy_player_view.has("resources"), "enemy resource state is not leaked")
+
+	var applied_result := WarfireRemoteSnapshotApplier.from_snapshot(view, registry.catalog_hash, runner.world.map_id)
+	_check(bool(applied_result.get("ok", false)), "snapshot applier accepts authoritative view")
+	var applied_world: WarfireWorldState = applied_result.get("world") as WarfireWorldState
+	_check(applied_world != null and applied_world.tick == view.get("tick", -1), "snapshot applier restores tick")
+	_check(applied_world != null and applied_world.get_player(1) != null, "snapshot applier restores viewer player")
+	_check(applied_world != null and applied_world.get_entity(1) != null, "snapshot applier restores visible entities")
+	var tampered_catalog := view.duplicate(true)
+	tampered_catalog["catalog_hash"] = "sha256:bad"
+	_check(WarfireRemoteSnapshotApplier.from_snapshot(tampered_catalog, registry.catalog_hash, runner.world.map_id).get("error", "") == "CATALOG_HASH_MISMATCH", "snapshot applier rejects catalog mismatch")
+
 	_finish()
 
 

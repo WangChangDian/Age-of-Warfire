@@ -1,11 +1,11 @@
 openapi: 3.1.0
 info:
   title: Warfire Control Plane API
-  version: 0.1.0
+  version: 0.2.0
   description: |
-    Initial Spring Boot control-plane contract. Gameplay authority remains in
-    the Godot Headless Simulation; this API does not calculate resources,
-    movement, damage, visibility, or match outcomes.
+    Control-plane contract for account, profile, room, roster, and match entry.
+    Gameplay authority remains in the Godot Headless Simulation. This API never
+    calculates resources, movement, damage, visibility, or match outcomes.
 servers:
   - url: http://127.0.0.1:8080
     description: Local development
@@ -66,6 +66,219 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /api/v1/rooms:
+    get:
+      operationId: listOpenRooms
+      summary: List open rooms
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Open rooms, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoomSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: createRoom
+      summary: Create a room and join its first team slot
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRoomRequest'
+      responses:
+        '201':
+          description: Room created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Map revision not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Player already belongs to another active room
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/rooms/{roomId}:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: getRoom
+      summary: Read room metadata and roster
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Room state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/rooms/{roomId}/join:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    post:
+      operationId: joinRoom
+      summary: Join a room; omitted teamNo uses automatic balancing
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinRoomRequest'
+      responses:
+        '200':
+          description: Joined room state, or the existing membership for an idempotent retry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Room not open, team full, or player already in another room
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/rooms/{roomId}/leave:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    post:
+      operationId: leaveRoom
+      summary: Leave an open room; owner transfer is automatic
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Left room
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Room is no longer open
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/rooms/{roomId}/ready:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    post:
+      operationId: setRoomReady
+      summary: Set the authenticated member's ready state
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReadyRequest'
+      responses:
+        '200':
+          description: Updated room state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Room is no longer open
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/rooms/{roomId}/start:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    post:
+      operationId: startRoomMatch
+      summary: Owner starts a balanced, fully ready room and receives their Join Ticket
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Match created and caller ticket issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartMatchResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Caller is not the room owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Teams are unbalanced, members are not ready, room is not open, or map catalog is stale
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/rooms/{roomId}/join-ticket:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: getMyJoinTicket
+      summary: Issue a fresh short-lived ticket for the authenticated room member
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Caller-specific match connection data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JoinTicketResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Room has not started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   securitySchemes:
     bearerAuth:
@@ -73,6 +286,14 @@ components:
       scheme: bearer
       bearerFormat: opaque
       description: Short-lived Redis-backed access token returned by guest login.
+  parameters:
+    RoomId:
+      name: roomId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
   schemas:
     GuestLoginResponse:
       type: object
@@ -108,6 +329,168 @@ components:
           type: string
           minLength: 2
           maxLength: 32
+    CreateRoomRequest:
+      type: object
+      required: [mapId, mapRevision, slotsPerTeam]
+      properties:
+        mapId:
+          type: string
+          maxLength: 64
+        mapRevision:
+          type: integer
+          minimum: 1
+        slotsPerTeam:
+          type: integer
+          minimum: 1
+          maximum: 4
+    JoinRoomRequest:
+      type: object
+      properties:
+        teamNo:
+          type: integer
+          minimum: 1
+          maximum: 2
+    ReadyRequest:
+      type: object
+      required: [ready]
+      properties:
+        ready:
+          type: boolean
+    RoomMember:
+      type: object
+      required: [playerId, nickname, teamNo, seatNo, ready, owner]
+      properties:
+        playerId:
+          type: string
+          format: uuid
+        nickname:
+          type: string
+        teamNo:
+          type: integer
+          minimum: 1
+          maximum: 2
+        seatNo:
+          type: integer
+          minimum: 1
+          maximum: 4
+        ready:
+          type: boolean
+        owner:
+          type: boolean
+    Room:
+      type: object
+      required: [id, roomCode, ownerPlayerId, status, mapId, mapRevision, slotsPerTeam, maxPlayers, members, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        roomCode:
+          type: string
+        ownerPlayerId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [OPEN, STARTING, IN_MATCH, CLOSED]
+        mapId:
+          type: string
+        mapRevision:
+          type: integer
+        slotsPerTeam:
+          type: integer
+        maxPlayers:
+          type: integer
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomMember'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    RoomSummary:
+      type: object
+      required: [id, roomCode, ownerPlayerId, status, mapId, mapRevision, slotsPerTeam, maxPlayers, memberCount, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        roomCode:
+          type: string
+        ownerPlayerId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        mapId:
+          type: string
+        mapRevision:
+          type: integer
+        slotsPerTeam:
+          type: integer
+        maxPlayers:
+          type: integer
+        memberCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+    StartMatchResponse:
+      type: object
+      required: [roomId, matchId, matchStatus, serverHost, serverPort, protocolVersion, contentCatalogHash, joinTicket, mapId, mapRevision, rngSeed]
+      properties:
+        roomId:
+          type: string
+          format: uuid
+        matchId:
+          type: string
+          format: uuid
+        matchStatus:
+          type: string
+          enum: [RUNNING]
+        serverHost:
+          type: string
+        serverPort:
+          type: integer
+          minimum: 1
+          maximum: 65535
+        protocolVersion:
+          type: integer
+        contentCatalogHash:
+          type: string
+          pattern: '^sha256:[0-9a-f]{64}$'
+        joinTicket:
+          type: string
+          description: Caller-specific short-lived HMAC ticket. Never share with other players.
+        mapId:
+          type: string
+        mapRevision:
+          type: integer
+        rngSeed:
+          type: integer
+          format: int64
+    JoinTicketResponse:
+      type: object
+      required: [roomId, matchId, serverHost, serverPort, protocolVersion, contentCatalogHash, joinTicket]
+      properties:
+        roomId:
+          type: string
+          format: uuid
+        matchId:
+          type: string
+          format: uuid
+        serverHost:
+          type: string
+        serverPort:
+          type: integer
+        protocolVersion:
+          type: integer
+        contentCatalogHash:
+          type: string
+        joinTicket:
+          type: string
     ErrorResponse:
       type: object
       properties:
@@ -135,7 +518,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
     Conflict:
-      description: Data conflict such as a duplicate nickname
+      description: Data conflict
       content:
         application/json:
           schema:

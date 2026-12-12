@@ -184,3 +184,14 @@ cell_y = round((v - u) / 2)
 ## 10. 完成标准
 
 地图必须能在 Studio 中打开、显示逻辑 Debug Overlay、运行地图 Validator、由 Headless Simulation 加载并完成寻路测试。仅能在编辑器里看到漂亮画面，不算完成。
+
+## 11. 当前哈希实现（v1）
+
+实现工具：`tools/compute_map_hashes.py`，测试：`tools/test_map_hashes.py`。
+
+- `logical_map_hash`：规范化 MapDefinition 逻辑字段，并内嵌实际 `blocker_ref` 与 `cost_ref` 文件内容。
+- `presentation_hash`：规范化投影、地形表现层、装饰、生物群系和环境字段。
+- `map_root_hash`：对地图目录内全部正式文件按 `path + size + sha256` 排序计算。
+- `sha256`：`map.json` 原始字节 SHA-256。
+- 顶层字段分类是封闭集合；新增字段但未在工具中归类时直接失败，禁止字段悄悄逃逸哈希。
+- 当前 v1 Contract 把 `metadata` 作为 root-only；若未来字段同时影响规则和表现，必须拆分数据或升级 Hash Contract，不能同时塞入两类哈希掩盖问题。

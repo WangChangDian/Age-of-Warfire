@@ -21,6 +21,7 @@ var snapshots: Array[Dictionary] = []
 var checks: int = 0
 var failures: Array[String] = []
 
+var server_host: String = "127.0.0.1"
 var server_port: int = DEFAULT_PORT
 var match_id: String = "match.dev.local"
 var join_ticket: String = ""
@@ -28,6 +29,7 @@ var reconnect_join_ticket: String = ""
 
 
 func _ready() -> void:
+	server_host = _env_string("WARFIRE_SERVER_HOST", server_host)
 	server_port = _env_int("WARFIRE_SERVER_PORT", DEFAULT_PORT)
 	match_id = _env_string("WARFIRE_MATCH_ID", match_id)
 	join_ticket = _env_string("WARFIRE_JOIN_TICKET", "")
@@ -38,7 +40,7 @@ func _ready() -> void:
 	var errors := registry.load_pack("res://data/content_packs/core.base/manifest.json")
 	_check(errors.is_empty(), "test client content pack loads")
 	network_peer = ENetMultiplayerPeer.new()
-	var error := network_peer.create_client("127.0.0.1", server_port, 4)
+	var error := network_peer.create_client(server_host, server_port, 4)
 	if error != OK:
 		_fail("ENet client failed: %d" % error)
 		return
@@ -96,6 +98,7 @@ func server_message(packet: PackedByteArray) -> void:
 			if not auth_ok:
 				_fail("server rejected join ticket: %s" % payload.get("reason", "UNKNOWN"))
 				return
+			_send(WarfireGameProtocol.MATCH_READY, {})
 		WarfireGameProtocol.RESYNC_RESPONSE, WarfireGameProtocol.FULL_SNAPSHOT:
 			_handle_snapshot(message.get("payload", {}), str(message.get("message_type", "")))
 		WarfireGameProtocol.COMMAND_ACK:
@@ -160,7 +163,7 @@ func _try_finish() -> void:
 func _connect_peer() -> void:
 	reconnect_intentional = false
 	network_peer = ENetMultiplayerPeer.new()
-	var error := network_peer.create_client("127.0.0.1", server_port, 4)
+	var error := network_peer.create_client(server_host, server_port, 4)
 	if error != OK:
 		_fail("reconnect ENet client failed: %d" % error)
 		return

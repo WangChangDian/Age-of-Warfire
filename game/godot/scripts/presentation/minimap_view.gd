@@ -5,6 +5,7 @@ signal camera_cell_requested(cell: Vector2i)
 
 var simulation: WarfireSimulationRunner
 var human_player_id: int = 1
+var human_team_id: int = 1
 var camera_center: Vector2 = Vector2.ZERO
 var projection := WarfireMapProjection.new()
 var _scale: float = 1.0
@@ -18,7 +19,12 @@ func _ready() -> void:
 
 func configure(runner: WarfireSimulationRunner, player_id: int) -> void:
 	simulation = runner
+	set_human_player(player_id, 1)
+
+
+func set_human_player(player_id: int, team_id: int) -> void:
 	human_player_id = player_id
+	human_team_id = team_id
 	queue_redraw()
 
 
@@ -63,11 +69,11 @@ func _draw() -> void:
 		_draw_dot(resource.cell, Color(0.90, 0.72, 0.23, 0.9), 1.8)
 	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
 		var building := simulation.world.get_entity(entity_id)
-		var color := Color(0.28, 0.58, 0.95) if building.team_id == 1 else Color(0.95, 0.32, 0.25)
+		var color := Color(0.28, 0.58, 0.95) if building.team_id == human_team_id else Color(0.95, 0.32, 0.25)
 		_draw_dot(building.cell, color, 4.0)
 	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
 		var unit := simulation.world.get_entity(entity_id)
-		var color := Color(0.50, 0.75, 1.0) if unit.team_id == 1 else Color(1.0, 0.55, 0.42)
+		var color := Color(0.50, 0.75, 1.0) if unit.team_id == human_team_id else Color(1.0, 0.55, 0.42)
 		_draw_dot(Vector2i(roundi(float(unit.pos_q.x) / WarfireEntityState.Q_PER_CELL), roundi(float(unit.pos_q.y) / WarfireEntityState.Q_PER_CELL)), color, 1.7)
 	var camera_cell := projection.local_to_cell(camera_center)
 	var camera_point := projection.cell_to_local(camera_cell) * _scale + _offset

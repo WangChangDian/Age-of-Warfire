@@ -10,6 +10,18 @@ var ai: WarfireSimpleAIController
 var input_modes := WarfireInputModeController.new()
 var battlefield: WarfireBattlefieldView
 var minimap: WarfireMinimapView
+var network_client: WarfireBattleNetworkClient
+var network_config: Dictionary = {}
+var is_network_mode: bool = false
+var network_snapshot_received: bool = false
+var network_qa_mode: bool = false
+var network_auto_start: bool = false
+var network_trace: bool = false
+var network_qa_snapshot_count: int = 0
+var network_qa_command_sent: bool = false
+var network_qa_command_accepted: bool = false
+var local_player_id: int = 1
+var local_team_id: int = 1
 
 var selected_ids: Array[int] = []
 var pending_build_cell: Vector2i = Vector2i(-1, -1)
@@ -30,6 +42,7 @@ var status_label: Label
 var selection_label: Label
 var action_bar: HBoxContainer
 var ready_overlay: ColorRect
+var ready_start_button: Button
 var match_overlay: ColorRect
 var match_result_label: Label
 
@@ -48,18 +61,25 @@ func _ready() -> void:
 	if not errors.is_empty():
 		_show_fatal_error("内容加载失败\n" + "\n".join(errors))
 		return
-	simulation = WarfireSimulationRunner.new()
-	var specs := [
-		{"player_id": 1, "team_id": 1, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team1.slot1", "team_slot": 1},
-		{"player_id": 2, "team_id": 2, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team2.slot1", "team_slot": 1},
-	]
-	errors = simulation.start_match(registry, "map.warfire_crossroads", specs, 20261213)
+	network_config = WarfireBattleSessionConfig.load_remote()
+	var config_error := str(network_config.get("error", ""))
+	if not config_error.is_empty():
+		_show_fatal_error("联机会话配置无效\n" + config_error)
+		return
+	is_network_mode = bool(network_config.get("enabled", false))
+	network_qa_mode = is_network_mode and OS.get_environment("WARFIRE_NETWORK_QA") == "1"
+	network_auto_start = is_network_mode and (network_qa_mode or OS.get_environment("WARFIRE_AUTO_START") == "1")
+	network_trace = is_network_mode and OS.get_environment("WARFIRE_NETWORK_TRACE") == "1"
+	if is_network_mode:
+		errors = _prepare_network_simulation()
+	else:
+		errors = _prepare_local_simulation()
 	if not errors.is_empty():
 		_show_fatal_error("对局启动失败\n" + "\n".join(errors))
 		return
-	ai = WarfireSimpleAIController.new(simulation, 2, 1)
 	_build_layout()
-	_select_initial_workers()
+	if not is_network_mode:
+		_select_initial_workers()
 	_set_status("拖动地图平移，双指缩放。先选农民采集资源，再建兵营出兵。", Color(0.92, 0.82, 0.58))
 	_refresh_all()
 	if OS.is_debug_build() and OS.get_environment("WARFIRE_CAPTURE") == "1":
@@ -67,7 +87,62 @@ func _ready() -> void:
 		call_deferred("_capture_debug_frame")
 
 
+func _prepare_local_simulation() -> Array[String]:
+	simulation = WarfireSimulationRunner.new()
+	var specs := [
+		{"player_id": 1, "team_id": 1, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team1.slot1", "team_slot": 1},
+		{"player_id": 2, "team_id": 2, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team2.slot1", "team_slot": 1},
+	]
+	var errors := simulation.start_match(registry, "map.warfire_crossroads", specs, 20261213)
+	if errors.is_empty():
+		ai = WarfireSimpleAIController.new(simulation, 2, 1)
+		local_player_id = 1
+		local_team_id = 1
+	return errors
+
+
+func _prepare_network_simulation() -> Array[String]:
+	var errors: Array[String] = []
+	var map_id := str(network_config.get("map_id", "map.warfire_crossroads"))
+	simulation = WarfireSimulationRunner.new()
+	simulation.registry = registry
+	simulation.map_state = WarfireMapState.new()
+	errors = simulation.map_state.load_from(registry, map_id)
+	if not errors.is_empty():
+		return errors
+	simulation.world = WarfireWorldState.new()
+	simulation.world.map_id = map_id
+	simulation.world.catalog_hash = registry.catalog_hash
+	simulation.world.match_phase = "CONNECTING"
+	var existing := get_tree().root.get_node_or_null("NetworkRuntime")
+	if existing != null and existing != network_client:
+		existing.free()
+	network_client = WarfireBattleNetworkClient.new()
+	network_client.name = "NetworkRuntime"
+	var configured := network_client.configure(network_config, registry)
+	if not bool(configured.get("ok", false)):
+		errors.append(str(configured.get("error", "NETWORK_CONFIG_INVALID")))
+		return errors
+	network_client.state_changed.connect(_on_network_state_changed)
+	network_client.authenticated.connect(_on_network_authenticated)
+	network_client.snapshot_applied.connect(_on_network_snapshot)
+	network_client.command_result.connect(_on_network_command_result)
+	network_client.match_ended.connect(_on_network_match_ended)
+	network_client.connection_failed.connect(_on_network_connection_failed)
+	network_client.tree_entered.connect(_on_network_client_entered_tree)
+	get_tree().root.add_child.call_deferred(network_client)
+	return errors
+
+
+func _on_network_client_entered_tree() -> void:
+	var started := network_client.start()
+	if not bool(started.get("ok", false)):
+		_on_network_connection_failed(str(started.get("error", "NETWORK_START_FAILED")))
+
+
 func _process(delta: float) -> void:
+	if is_network_mode:
+		return
 	if not simulation_started or simulation == null or simulation.world.match_phase != "RUNNING":
 		return
 	_tick_accumulator += delta
@@ -292,7 +367,7 @@ func _build_ready_overlay() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 46)
 	var subtitle := Label.new()
-	subtitle.text = "单人标准发展战 · 1V1"
+	subtitle.text = "联机标准发展战 · 1V1" if is_network_mode else "单人标准发展战 · 1V1"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_size_override("font_size", 21)
 	subtitle.add_theme_color_override("font_color", Color(0.84, 0.82, 0.72))
@@ -301,7 +376,7 @@ func _build_ready_overlay() -> void:
 	line.add_theme_constant_override("separation", 12)
 	box.add_child(line)
 	var goals := Label.new()
-	goals.text = "胜利目标：摧毁敌方主基地\n\n1  选择农民，点击食物、木材或黄金开始采集\n2  选择主基地：训练农民、研究改良工具、升级时代\n3  选择农民建造住房与兵营，再用兵营训练军队\n4  选择部队点击敌人，或用“攻击移动”向敌方推进"
+	goals.text = ("胜利目标：摧毁敌方主基地\n\n双方进入战场后点击开始，服务器将同步权威战斗。\n\n" if is_network_mode else "胜利目标：摧毁敌方主基地\n\n") + "1  选择农民，点击食物、木材或黄金开始采集\n2  选择主基地：训练农民、研究改良工具、升级时代\n3  选择农民建造住房与兵营，再用兵营训练军队\n4  选择部队点击敌人，或用“攻击移动”向敌方推进"
 	goals.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	goals.add_theme_font_size_override("font_size", 20)
 	goals.add_theme_color_override("font_color", Color(0.91, 0.89, 0.81))
@@ -312,12 +387,13 @@ func _build_ready_overlay() -> void:
 	controls.add_theme_font_size_override("font_size", 17)
 	controls.add_theme_color_override("font_color", Color(0.67, 0.73, 0.59))
 	box.add_child(controls)
-	var start := _text_button("开始作战")
-	start.custom_minimum_size = Vector2(220, 64)
-	start.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	start.add_theme_font_size_override("font_size", 22)
-	start.pressed.connect(_start_battle)
-	box.add_child(start)
+	ready_start_button = _text_button("连接战场中…" if is_network_mode else "开始作战")
+	ready_start_button.custom_minimum_size = Vector2(220, 64)
+	ready_start_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ready_start_button.add_theme_font_size_override("font_size", 22)
+	ready_start_button.disabled = is_network_mode
+	ready_start_button.pressed.connect(_start_battle)
+	box.add_child(ready_start_button)
 	var exit_button := _text_button("退出游戏")
 	exit_button.custom_minimum_size = Vector2(140, 42)
 	exit_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -329,18 +405,121 @@ func _build_ready_overlay() -> void:
 func _start_battle() -> void:
 	if simulation_started:
 		return
+	if is_network_mode:
+		if not network_snapshot_received or network_client == null:
+			_set_status("正在等待权威战场快照…", Color(1.0, 0.72, 0.42))
+			return
+		if network_client.state not in ["AUTHENTICATED", "LIVE"]:
+			_set_status("联机链路尚未就绪", Color(1.0, 0.55, 0.42))
+			return
 	simulation_started = true
 	if ready_overlay != null:
 		ready_overlay.visible = false
+	_select_initial_workers()
 	_focus_home()
-	_set_status("先采集资源并建立经济。敌方 AI 已经开始行动。", Color(0.92, 0.82, 0.58))
+	if is_network_mode:
+		network_client.send_match_ready()
+		_set_status("已进入战场，等待双方部署…", Color(0.92, 0.82, 0.58))
+		if network_qa_mode:
+			print("WARFIRE_NETWORK_QA_READY player=%d team=%d" % [local_player_id, local_team_id])
+	else:
+		_set_status("先采集资源并建立经济。敌方 AI 已经开始行动。", Color(0.92, 0.82, 0.58))
+
+
+func _on_network_state_changed(_state: String, message: String) -> void:
+	if status_label != null and not simulation_started:
+		_set_status(message, Color(0.72, 0.88, 1.0))
+
+
+func _on_network_authenticated(player_id: int, team_id: int) -> void:
+	local_player_id = player_id
+	local_team_id = team_id
+	if network_trace:
+		print("WARFIRE_NETWORK_TRACE_AUTH player=%d team=%d" % [player_id, team_id])
+	if battlefield != null:
+		battlefield.set_human_player(player_id, team_id)
+	if minimap != null:
+		minimap.set_human_player(player_id, team_id)
+
+
+func _on_network_snapshot(world: WarfireWorldState) -> void:
+	var first_snapshot := not network_snapshot_received
+	simulation.world = world
+	network_snapshot_received = true
+	network_qa_snapshot_count += 1
+	if first_snapshot:
+		if battlefield != null:
+			battlefield.set_human_player(local_player_id, local_team_id)
+		if minimap != null:
+			minimap.set_human_player(local_player_id, local_team_id)
+	if network_auto_start and not simulation_started:
+		_start_battle()
+	if first_snapshot and network_trace:
+		print("WARFIRE_NETWORK_TRACE_SNAPSHOT tick=%d entities=%d" % [world.tick, world.entities.size()])
+	var valid_selection: Array[int] = []
+	for entity_id in selected_ids:
+		if world.get_entity(entity_id) != null:
+			valid_selection.append(entity_id)
+	selected_ids = valid_selection
+	if battlefield != null:
+		battlefield.set_selection(selected_ids)
+	if ready_start_button != null and not simulation_started:
+		ready_start_button.disabled = false
+		ready_start_button.text = "进入战场"
+	if first_snapshot:
+		_refresh_all()
+	else:
+		_refresh_runtime()
+	if network_qa_mode:
+		_run_network_qa_probe()
+
+
+func _on_network_command_result(_command_id: String, accepted: bool, reason: String) -> void:
+	if not accepted:
+		_set_status(_reason_text(reason), Color(1.0, 0.56, 0.42))
+	if network_qa_mode and accepted:
+		network_qa_command_accepted = true
+		_finish_network_qa_if_ready()
+
+
+func _run_network_qa_probe() -> void:
+	if not network_qa_mode or simulation.world.match_phase != "RUNNING":
+		return
+	if not network_qa_command_sent:
+		var resource_id := 0
+		for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.RESOURCE):
+			resource_id = entity_id
+			break
+		if resource_id > 0:
+			_select_initial_workers()
+			var result := _issue_gather(resource_id)
+			network_qa_command_sent = bool(result.get("accepted", false))
+	_finish_network_qa_if_ready()
+
+
+func _finish_network_qa_if_ready() -> void:
+	if network_qa_command_accepted and network_qa_snapshot_count >= 3:
+		print("WARFIRE_NETWORK_QA_PASSED tick=%d entities=%d snapshots=%d" % [simulation.world.tick, simulation.world.entities.size(), network_qa_snapshot_count])
+		if network_client != null:
+			network_client.shutdown()
+		get_tree().quit(0)
+
+
+func _on_network_match_ended(winner_team_id: int) -> void:
+	simulation.world.winner_team_id = winner_team_id
+	simulation.world.match_phase = "ENDED"
+	_refresh_runtime()
+
+
+func _on_network_connection_failed(reason: String) -> void:
+	_set_status("联机连接失败：" + reason, Color(1.0, 0.45, 0.34))
 
 
 func _select_initial_workers() -> void:
 	var worker_ids: Array[int] = []
 	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
 		var entity := simulation.world.get_entity(entity_id)
-		if entity.owner_id == 1 and entity.has_tag("tag.worker"):
+		if _is_own_entity(entity) and entity.has_tag("tag.worker"):
 			worker_ids.append(entity.entity_id)
 	_set_selection(worker_ids)
 
@@ -365,13 +544,10 @@ func _on_entity_tapped(entity_id: int, _screen_position: Vector2) -> void:
 	if _selected_has_workers() and entity.kind == WarfireEntityState.Kind.RESOURCE:
 		_issue_gather(entity_id)
 		return
-	if _selected_has_combat_units() and entity.team_id != 1:
+	if _selected_has_combat_units() and entity.team_id != local_team_id:
 		_issue_attack(entity_id)
 		return
-	if entity.owner_id == 1:
-		_set_selection([entity_id])
-	else:
-		_set_selection([entity_id])
+	_set_selection([entity_id])
 
 
 func _on_ground_tapped(cell: Vector2i) -> void:
@@ -411,7 +587,7 @@ func _issue_move(cell: Vector2i) -> void:
 	var unit_ids := _selected_unit_ids(false)
 	if unit_ids.is_empty():
 		return
-	var result := simulation.submit_command(1, "MOVE", {"unit_ids": unit_ids, "target_cell": [cell.x, cell.y]})
+	var result := _submit_command("MOVE", {"unit_ids": unit_ids, "target_cell": [cell.x, cell.y]})
 	_after_command(result, "移动命令已下达")
 
 
@@ -419,7 +595,7 @@ func _issue_attack_move(cell: Vector2i) -> void:
 	var unit_ids := _selected_combat_unit_ids()
 	if unit_ids.is_empty():
 		return
-	var result := simulation.submit_command(1, "ATTACK_MOVE", {"unit_ids": unit_ids, "target_cell": [cell.x, cell.y]})
+	var result := _submit_command("ATTACK_MOVE", {"unit_ids": unit_ids, "target_cell": [cell.x, cell.y]})
 	input_modes.cancel()
 	_after_command(result, "攻击移动命令已下达")
 	_rebuild_actions()
@@ -429,16 +605,17 @@ func _issue_attack(target_entity_id: int) -> void:
 	var unit_ids := _selected_combat_unit_ids()
 	if unit_ids.is_empty():
 		return
-	var result := simulation.submit_command(1, "ATTACK", {"unit_ids": unit_ids, "target_entity_id": target_entity_id})
+	var result := _submit_command("ATTACK", {"unit_ids": unit_ids, "target_entity_id": target_entity_id})
 	_after_command(result, "攻击命令已下达")
 
 
-func _issue_gather(target_entity_id: int) -> void:
+func _issue_gather(target_entity_id: int) -> Dictionary:
 	var worker_ids := _selected_unit_ids(true)
 	if worker_ids.is_empty():
-		return
-	var result := simulation.submit_command(1, "GATHER", {"unit_ids": worker_ids, "target_entity_id": target_entity_id})
+		return {"accepted": false, "reason": "WORKER_REQUIRED"}
+	var result := _submit_command("GATHER", {"unit_ids": worker_ids, "target_entity_id": target_entity_id})
 	_after_command(result, "采集命令已下达")
+	return result
 
 
 func _preview_build(cell: Vector2i) -> void:
@@ -447,8 +624,8 @@ func _preview_build(cell: Vector2i) -> void:
 		return
 	pending_build_cell = cell
 	var definition: Dictionary = registry.buildings.get(input_modes.building_definition_id, {})
-	var affordable := _can_afford_player(1, definition.get("cost", {}))
-	pending_build_valid = affordable and simulation._can_place_building(input_modes.building_definition_id, cell, 1)
+	var affordable := _can_afford_player(local_player_id, definition.get("cost", {}))
+	pending_build_valid = affordable and simulation._can_place_building(input_modes.building_definition_id, cell, local_player_id)
 	var footprint_value: Array = definition.get("footprint_cells", [1, 1])
 	battlefield.set_build_preview(cell, pending_build_valid, Vector2i(int(footprint_value[0]), int(footprint_value[1])))
 	if pending_build_valid:
@@ -468,7 +645,7 @@ func _confirm_build() -> void:
 	if worker_ids.is_empty() or input_modes.building_definition_id.is_empty():
 		return
 	var building_id := input_modes.building_definition_id
-	var result := simulation.submit_command(1, "BUILD", {
+	var result := _submit_command("BUILD", {
 		"unit_ids": worker_ids,
 		"building_definition_id": building_id,
 		"target_cell": [pending_build_cell.x, pending_build_cell.y],
@@ -484,7 +661,7 @@ func _issue_repair(target_entity_id: int) -> void:
 	var worker_ids := _selected_unit_ids(true)
 	if worker_ids.is_empty():
 		return
-	var result := simulation.submit_command(1, "REPAIR", {"unit_ids": worker_ids, "target_entity_id": target_entity_id})
+	var result := _submit_command("REPAIR", {"unit_ids": worker_ids, "target_entity_id": target_entity_id})
 	if bool(result.get("accepted", false)):
 		input_modes.cancel()
 		_rebuild_actions()
@@ -495,7 +672,7 @@ func _issue_rally(cell: Vector2i) -> void:
 	var building := _single_selected_building()
 	if building == null:
 		return
-	var result := simulation.submit_command(1, "SET_RALLY_POINT", {"building_id": building.entity_id, "target_cell": [cell.x, cell.y]})
+	var result := _submit_command("SET_RALLY_POINT", {"building_id": building.entity_id, "target_cell": [cell.x, cell.y]})
 	if bool(result.get("accepted", false)):
 		input_modes.cancel()
 		_rebuild_actions()
@@ -506,7 +683,7 @@ func _train_unit(unit_id: String) -> void:
 	var building := _single_selected_building()
 	if building == null:
 		return
-	var result := simulation.submit_command(1, "TRAIN_UNIT", {"building_id": building.entity_id, "unit_id": unit_id})
+	var result := _submit_command("TRAIN_UNIT", {"building_id": building.entity_id, "unit_id": unit_id})
 	_after_command(result, "已加入生产队列")
 
 
@@ -514,7 +691,7 @@ func _research(research_id: String) -> void:
 	var building := _single_selected_building()
 	if building == null:
 		return
-	var result := simulation.submit_command(1, "RESEARCH_TECH", {"building_id": building.entity_id, "technology_id": research_id})
+	var result := _submit_command("RESEARCH_TECH", {"building_id": building.entity_id, "technology_id": research_id})
 	_after_command(result, "研究已开始")
 
 
@@ -522,7 +699,7 @@ func _stop_selected() -> void:
 	var unit_ids := _selected_unit_ids(false)
 	if unit_ids.is_empty():
 		return
-	var result := simulation.submit_command(1, "STOP", {"unit_ids": unit_ids})
+	var result := _submit_command("STOP", {"unit_ids": unit_ids})
 	_after_command(result, "已停止当前指令")
 
 
@@ -551,7 +728,7 @@ func _selected_unit_ids(workers_only: bool) -> Array:
 	var result: Array[int] = []
 	for entity_id in selected_ids:
 		var entity := simulation.world.get_entity(entity_id)
-		if entity == null or entity.kind != WarfireEntityState.Kind.UNIT or entity.owner_id != 1:
+		if entity == null or entity.kind != WarfireEntityState.Kind.UNIT or not _is_own_entity(entity):
 			continue
 		if workers_only and not entity.has_tag("tag.worker"):
 			continue
@@ -563,9 +740,21 @@ func _selected_combat_unit_ids() -> Array:
 	var result: Array[int] = []
 	for entity_id in selected_ids:
 		var entity := simulation.world.get_entity(entity_id)
-		if entity != null and entity.kind == WarfireEntityState.Kind.UNIT and entity.owner_id == 1 and not entity.has_tag("tag.worker"):
+		if entity != null and entity.kind == WarfireEntityState.Kind.UNIT and _is_own_entity(entity) and not entity.has_tag("tag.worker"):
 			result.append(entity_id)
 	return result
+
+
+func _is_own_entity(entity: WarfireEntityState) -> bool:
+	return entity != null and entity.owner_id == local_player_id
+
+
+func _submit_command(command_type: String, args: Dictionary) -> Dictionary:
+	if is_network_mode:
+		if network_client == null:
+			return {"accepted": false, "reason": "NETWORK_NOT_READY"}
+		return network_client.send_command(command_type, args)
+	return simulation.submit_command(local_player_id, command_type, args)
 
 
 func _selected_has_workers() -> bool:
@@ -580,7 +769,7 @@ func _single_selected_building() -> WarfireEntityState:
 	if selected_ids.size() != 1:
 		return null
 	var entity := simulation.world.get_entity(selected_ids[0])
-	if entity != null and entity.kind == WarfireEntityState.Kind.BUILDING and entity.owner_id == 1:
+	if entity != null and entity.kind == WarfireEntityState.Kind.BUILDING and _is_own_entity(entity):
 		return entity
 	return null
 
@@ -592,7 +781,7 @@ func _refresh_all() -> void:
 
 
 func _refresh_runtime() -> void:
-	var player := simulation.world.get_player(1)
+	var player := simulation.world.get_player(local_player_id)
 	if player != null:
 		food_label.text = "食物 %d" % int(player.resources.get("resource.food", 0))
 		wood_label.text = "木材 %d" % int(player.resources.get("resource.wood", 0))
@@ -681,9 +870,9 @@ func _rebuild_actions() -> void:
 				var unit_definition: Dictionary = registry.units.get(unit_id, {})
 				var label := "%s\n%s" % [_definition_name(unit_id), _cost_text(unit_definition.get("cost", {}))]
 				_add_action(label, "train", unit_id, _is_unit_unlocked(unit_id))
-		if building.has_tag("tag.technology_research") and not simulation.world.get_player(1).completed_technology_ids.has("tech.core.improved_tools"):
+		if building.has_tag("tag.technology_research") and not simulation.world.get_player(local_player_id).completed_technology_ids.has("tech.core.improved_tools"):
 			_add_action("改良工具\n100食 100木", "research", "tech.core.improved_tools", true)
-		if building.has_tag("tag.age_research") and simulation.world.get_player(1).age_id == "age.1":
+		if building.has_tag("tag.age_research") and simulation.world.get_player(local_player_id).age_id == "age.1":
 			_add_action("升级第二时代\n200食 100金", "research", "age.2", true)
 		if bool(definition.get("rally_point_allowed", false)):
 			_add_action("集结点", "rally", null, true)
@@ -748,7 +937,7 @@ func _select_all_army() -> void:
 	var ids: Array[int] = []
 	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
 		var entity := simulation.world.get_entity(entity_id)
-		if entity.owner_id == 1 and not entity.has_tag("tag.worker"):
+		if _is_own_entity(entity) and not entity.has_tag("tag.worker"):
 			ids.append(entity_id)
 	_set_selection(ids)
 
@@ -757,7 +946,7 @@ func _select_all_workers() -> void:
 	var ids: Array[int] = []
 	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
 		var entity := simulation.world.get_entity(entity_id)
-		if entity.owner_id == 1 and entity.has_tag("tag.worker"):
+		if _is_own_entity(entity) and entity.has_tag("tag.worker"):
 			ids.append(entity_id)
 	_set_selection(ids)
 
@@ -765,7 +954,7 @@ func _select_all_workers() -> void:
 func _focus_home() -> void:
 	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
 		var building := simulation.world.get_entity(entity_id)
-		if building.owner_id == 1 and building.has_tag("tag.main_base"):
+		if _is_own_entity(building) and building.has_tag("tag.main_base"):
 			battlefield.focus_cell(building.cell)
 			return
 
@@ -779,15 +968,15 @@ func _collect_new_events() -> void:
 		var event_type := String(event.get("type", ""))
 		var event_player_id := int(event.get("player_id", -1))
 		if event_type == "COMMAND_REJECTED":
-			if event_player_id == 1:
+			if event_player_id == local_player_id:
 				_set_status("命令失败：" + _reason_text(String(event.get("reason", ""))), Color(1.0, 0.55, 0.42))
-		elif event_type == "BUILDING_COMPLETED" and event_player_id == 1:
+		elif event_type == "BUILDING_COMPLETED" and event_player_id == local_player_id:
 			_set_status("建筑完成：" + _definition_name(String(event.get("definition_id", ""))), Color(0.72, 0.92, 0.66))
-		elif event_type == "UNIT_TRAINED" and event_player_id == 1:
+		elif event_type == "UNIT_TRAINED" and event_player_id == local_player_id:
 			_set_status("训练完成：" + _definition_name(String(event.get("unit_id", ""))), Color(0.72, 0.92, 0.66))
-		elif event_type == "AGE_RESEARCHED" and event_player_id == 1:
+		elif event_type == "AGE_RESEARCHED" and event_player_id == local_player_id:
 			_set_status("时代升级完成", Color(0.98, 0.82, 0.38))
-		elif event_type == "TECH_RESEARCHED" and event_player_id == 1:
+		elif event_type == "TECH_RESEARCHED" and event_player_id == local_player_id:
 			_set_status("科技研究完成：" + _definition_name(String(event.get("technology_id", ""))), Color(0.98, 0.82, 0.38))
 		elif event_type == "ENTITY_DIED" and int(event.get("owner_id", -1)) == 1:
 			_set_status("我方单位或建筑被摧毁", Color(1.0, 0.55, 0.42))
@@ -815,7 +1004,7 @@ func _collect_new_events() -> void:
 func _show_match_end() -> void:
 	_match_end_shown = true
 	match_overlay.visible = true
-	if simulation.world.winner_team_id == 1:
+	if simulation.world.winner_team_id == local_team_id:
 		match_result_label.text = "胜利"
 		match_result_label.add_theme_color_override("font_color", Color(0.98, 0.82, 0.38))
 	else:
@@ -863,7 +1052,7 @@ func _mode_text() -> String:
 func _is_unit_unlocked(unit_id: String) -> bool:
 	if simulation == null:
 		return false
-	var player := simulation.world.get_player(1)
+	var player := simulation.world.get_player(local_player_id)
 	var current_tier := int(registry.ages.get(player.age_id, {}).get("tier", 0))
 	for age in registry.ages.values():
 		if int(age.get("tier", 0)) <= current_tier and unit_id in age.get("unlock_unit_ids", []):
@@ -874,7 +1063,7 @@ func _is_unit_unlocked(unit_id: String) -> bool:
 func _is_building_unlocked(building_id: String) -> bool:
 	if simulation == null:
 		return false
-	var player := simulation.world.get_player(1)
+	var player := simulation.world.get_player(local_player_id)
 	var current_tier := int(registry.ages.get(player.age_id, {}).get("tier", 0))
 	for age in registry.ages.values():
 		if int(age.get("tier", 0)) <= current_tier and building_id in age.get("unlock_building_ids", []):
@@ -895,7 +1084,7 @@ func _can_afford_player(player_id: int, cost: Dictionary) -> bool:
 func _selected_has_combat_units() -> bool:
 	for entity_id in selected_ids:
 		var entity := simulation.world.get_entity(entity_id)
-		if entity != null and entity.kind == WarfireEntityState.Kind.UNIT and not entity.has_tag("tag.worker"):
+		if entity != null and entity.kind == WarfireEntityState.Kind.UNIT and _is_own_entity(entity) and not entity.has_tag("tag.worker"):
 			return true
 	return false
 
@@ -1002,6 +1191,8 @@ func _margin_container(left: int, top: int, right: int, bottom: int) -> MarginCo
 
 
 func _exit_game() -> void:
+	if network_client != null:
+		network_client.shutdown()
 	if OS.has_feature("ios") and OS.is_debug_build():
 		OS.kill(OS.get_process_id())
 	else:

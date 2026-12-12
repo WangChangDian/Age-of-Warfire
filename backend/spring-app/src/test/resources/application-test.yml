@@ -23,6 +23,16 @@ management:
       enabled: false
 
 warfire:
+  content:
+    catalog-hash: sha256:1111111111111111111111111111111111111111111111111111111111111111
+  game-server:
+    host: 127.0.0.1
+    port: 17777
+  match:
+    simulation-version: 0.1.0
+    game-build: 0.1.0-test
+    ruleset-version: v1.4-p1
+    tick-rate: 20
   join-ticket:
     secret: warfire-test-join-ticket-secret-32-bytes
     ttl-seconds: 120

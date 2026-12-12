@@ -15,3 +15,98 @@ CREATE TABLE IF NOT EXISTS player_profile (
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS game_map (
+    map_id VARCHAR(64) NOT NULL,
+    revision INTEGER NOT NULL,
+    title VARCHAR(120) NOT NULL,
+    manifest JSON NOT NULL,
+    sha256 CHAR(64) NOT NULL,
+    logical_map_hash CHAR(64) NOT NULL,
+    presentation_hash CHAR(64) NOT NULL,
+    map_root_hash CHAR(64) NOT NULL,
+    content_catalog_hash VARCHAR(71) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    PRIMARY KEY (map_id, revision)
+);
+
+CREATE TABLE IF NOT EXISTS game_room (
+    id UUID PRIMARY KEY,
+    room_code VARCHAR(16) NOT NULL UNIQUE,
+    owner_player_id UUID NOT NULL REFERENCES player_account(id),
+    status VARCHAR(20) NOT NULL,
+    map_id VARCHAR(64) NOT NULL,
+    map_revision INTEGER NOT NULL,
+    max_players SMALLINT NOT NULL DEFAULT 8,
+    team_count SMALLINT NOT NULL DEFAULT 2,
+    slots_per_team SMALLINT NOT NULL DEFAULT 4,
+    server_instance_id VARCHAR(100),
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    FOREIGN KEY (map_id, map_revision) REFERENCES game_map(map_id, revision)
+);
+
+CREATE TABLE IF NOT EXISTS game_room_member (
+    room_id UUID NOT NULL REFERENCES game_room(id) ON DELETE CASCADE,
+    player_id UUID NOT NULL REFERENCES player_account(id),
+    team_no SMALLINT NOT NULL,
+    seat_no SMALLINT NOT NULL,
+    ready BOOLEAN NOT NULL DEFAULT FALSE,
+    joined_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    PRIMARY KEY (room_id, player_id),
+    CONSTRAINT uq_game_room_member_seat UNIQUE (room_id, team_no, seat_no)
+);
+
+CREATE TABLE IF NOT EXISTS game_match (
+    id UUID PRIMARY KEY,
+    room_id UUID NOT NULL REFERENCES game_room(id),
+    status VARCHAR(20) NOT NULL,
+    protocol_version INTEGER NOT NULL,
+    simulation_version VARCHAR(40) NOT NULL,
+    game_build VARCHAR(80) NOT NULL,
+    ruleset_version VARCHAR(40),
+    content_catalog_hash CHAR(71),
+    map_id VARCHAR(64) NOT NULL,
+    map_revision INTEGER NOT NULL,
+    map_sha256 CHAR(64) NOT NULL,
+    map_logical_hash CHAR(64),
+    map_presentation_hash CHAR(64),
+    map_root_hash CHAR(64),
+    rng_seed BIGINT NOT NULL,
+    tick_rate SMALLINT NOT NULL DEFAULT 20,
+    winner_team SMALLINT,
+    started_at TIMESTAMP WITH TIME ZONE,
+    ended_at TIMESTAMP WITH TIME ZONE,
+    replay_status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS game_match_player (
+    match_id UUID NOT NULL REFERENCES game_match(id) ON DELETE CASCADE,
+    player_id UUID NOT NULL REFERENCES player_account(id),
+    team_no SMALLINT NOT NULL,
+    seat_no SMALLINT NOT NULL,
+    role VARCHAR(20) NOT NULL DEFAULT 'PLAYER',
+    final_status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+    civilization_id VARCHAR(96),
+    civilization_pack_version VARCHAR(32),
+    civilization_pack_hash CHAR(71),
+    joined_at TIMESTAMP WITH TIME ZONE,
+    disconnected_at TIMESTAMP WITH TIME ZONE,
+    PRIMARY KEY (match_id, player_id),
+    CONSTRAINT uq_test_match_player_seat UNIQUE (match_id, team_no, seat_no)
+);
+
+MERGE INTO game_map (
+    map_id, revision, title, manifest, sha256, logical_map_hash,
+    presentation_hash, map_root_hash, content_catalog_hash, status
+) KEY (map_id, revision) VALUES (
+    'map.warfire_crossroads', 1, '烽火十字路', '{}',
+    '5f973ce4be85aebebae9be574702c5a9a4bcab1bb858d579b21cac1b3b7a679f',
+    '4ce9d0a13c6a3e74275a7a1c7e77c3c554c4018246fbd8187dd33502d37e30fe',
+    'e186917d5374300c3700d916f5dd371cf6e13337b870cf6e06f5393a34923979',
+    '91408f62744f8eae1c1d28fd485470676eb53c7e5dd322dd44cfd2f959df0a3a',
+    'sha256:1111111111111111111111111111111111111111111111111111111111111111',
+    'ACTIVE'
+);

@@ -58,7 +58,7 @@
 | 首次体验入口 | 启动即计时且 AI 立即推进 | 增加规则说明和“开始作战”按钮；准备期间 Tick 与 AI 暂停 |
 | 战场可读性 | 单位与建筑只有颜色/轮廓区分 | 增加职业短标签、建筑名称、主基地旗帜、箭塔射孔和战斗射线 |
 | iOS 权限描述警告 | Camera/Microphone/Photo Library 为空 | 写入非权限用途说明并修正 iOS Photo Library 键名；最终导出三项警告均消失 |
-| P2 协议基线 | 无版本化网络消息格式 | 新增 `WFP1` 帧头、协议版本、长度上限、消息/命令白名单和 10 项 Protocol 测试 |
+| P2 协议基线 | 无版本化网络消息格式 | 新增 `WFP1` 帧头、协议版本、长度上限、消息/命令白名单、`MATCH_READY` 和 11 项 Protocol 测试 |
 | P2 权威服务器 | 只有本地 Simulation | 新增独立 Headless ENet Server；客户端命令只按连接绑定玩家执行，伪造敌方单位命令被拒绝 |
 | P2 授权快照 | 尚无可发客户端状态视图 | 新增视野过滤快照，隐藏视野外敌方主基地和敌方资源/科技状态 |
 | P2 重连 | 无断线恢复链路 | 90 秒席位保留；重连使用新 Join Ticket 并发送全量 `RESYNC_RESPONSE`，ENet Smoke 14 项通过 |
@@ -70,6 +70,20 @@
 | Join Ticket | P2 仍使用开发静态 Token | Spring Boot 生成 HMAC-SHA256 短时票据；Godot 验证 Match/Player/Team/Role/Content/Nonce/exp |
 | 票据互操作 | Java 与 Godot 各自实现可能漂移 | Python 生成固定向量，Java 断言同一票据、Godot 验证同一票据；篡改、过期、跨 Match 和重放均被拒绝 |
 | 重连换票 | 重连可能复用旧 Token | Network Smoke 为首次连接和重连分别生成不同 nonce 的票据，14 项客户端检查通过 |
+| Room 控制面 | 只有鉴权/资料，无房间生命周期 | 新增 Room 创建/列表/详情/加入/离开/准备/开始、自动分队/席位、房主转移、事务锁和两人开局 |
+| Room 自动开局 | Join Ticket 与房间流程脱节 | 开局创建 `game_match`/`game_match_player`，锁定地图三哈希、Catalog Hash、Seed、版本和 Tick Rate；每名玩家独立换票 |
+| 地图三哈希 | 地图记录可能手填/伪造哈希 | 新增 `tools/compute_map_hashes.py` 与封闭字段 Hash Contract；逻辑/表现/根哈希可复现，4 项分离与 fail-closed 测试通过 |
+| 地图 Catalog 门禁 | 旧 Catalog 地图仍可能开局 | Flyway V4 绑定 `game_map.content_catalog_hash`；创建/开局时与部署 Catalog 不一致即拒绝 |
+| Trusted Roster | Server 硬编码所有票据为 Player 1/Team 1 | Match JSON 载入 Human/AI Roster，Ticket Player UUID 映射 Simulation Player/Team；双客户端各 15 项检查通过 |
+| 开局 Ready 门控 | 客户端还在加载时服务器已推进 | 新增 `MATCH_READY`；全部 Human 已认证并 Ready 后才推进 Tick 0 |
+| Snapshot Applier | Battle 只能读本地 Simulation | 新增权威 View → `WarfireWorldState` 重建；Snapshot/Applier 11 项通过，含 Catalog 篡改拒绝 |
+| Battle Remote | 手机 UI 未接 Headless Server | `Battle.tscn` 自动检测联机会话配置，使用 Snapshot 驱动、远端命令 ACK；无配置时保持本地 AI 模式 |
+| Battle Remote QA | 只验证裸网络客户端 | 真实 BattleController 双人 Smoke 收到快照并成功提交采集命令，对手越权命令被拒绝 |
+| 完整控制面链路 | API 票据与 Headless 仅分别测试 | 真实 PostgreSQL/Redis 上由 Spring Boot 签发票据，Headless 双客户端完成认证、Ready、Tick、命令授权与关机 |
+| ENet Linux Bind | Linux 容器默认只监听 UDP6 通配地址 | 新增 `WARFIRE_SERVER_BIND_IP`，默认 `0.0.0.0`；IPv4 Smoke 与显式 IPv6 Smoke 均通过 |
+| iOS Remote 真机尝试 | 未能直接接入 Mac LAN | iPhone 正确弹出 iOS 本地网络权限；因 Mac 锁屏无法代点“允许”。公网 Headless 临时部署也因云安全组阻断 UDP，未声明真机远程通过；桌面 Battle Remote QA 已通过 |
+| 最终 iOS 本地包 | 权限提示会跨重装覆盖本地模式 | 使用 `WARFIRE_IOS_LOCAL_ONLY=1` 构建无本地网络描述的最终 local-only IPA，并已安装到 iPhone；设备重启后当前锁屏，需用户解锁启动 |
+| 后端测试 | Room 与 Full Chain 未覆盖 | Maven 6 项通过；真实 Flyway 已到 V4；OpenAPI 更新到 0.2.0 |
 
 ## 3. 方案调整记录
 
@@ -81,6 +95,11 @@
 | 2026-12-13 | 交接 iOS Profile 直接复用 | 为 `com.warfire.game` 新建 Profile | 旧 Profile 绑定 `com.fhnotary.ExistingEvidence` |
 | 2026-12-13 | Android 返回保持大厅状态 | 先接受进程重建，再优化独立进程/native-view | HyperOS 下 Godot Activity 结束导致同进程应用重启 |
 | 2026-12-13 | 严格等待 iOS uni-app x 宿主完成后再开发玩法 | 先并行开发 platform-independent P1 Simulation 与独立 iOS 真机可玩版；iOS 正式宿主仍作为发布前门禁 | 用户要求明天可体验；Simulation、Headless 和独立 Godot 真机可独立验证，不依赖宿主形态 |
+| 2026-12-13 | P2 先实现私网 Game Server Agent 再串完整链路 | 先用受控静态地址 + 只读 Match JSON 启动 Headless 进程完成权威双人闭环；Agent 作为下一门禁 | 先验证票据、Roster、Ready、命令和快照真实链路，避免在未验证协议上叠加进程编排 |
+| 2026-12-13 | Room Start 直接假定服务器已运行 | Start 记录 Match 并返回配置地址，Smoke 读取 Match/Roster/Seed 启动服务器；生产由 Agent 接管 | 保持控制面与游戏权威分离，同时让当前开发环境可重复验证 |
+| 2026-12-13 | 地图三哈希由字段内容临时拼装 | 引入版本化封闭分类 Hash Contract；未分类字段 fail-closed | 防止后续地图字段变更漏算逻辑/表现哈希 |
+| 2026-12-13 | 主场景固定本地 Simulation | 默认本地 AI 回退；检测环境变量或已忽略的 local session 文件时切换 Remote | 保证无后端时仍可离线体验，又能验证手机 Battle 权威网络链路 |
+| 2026-12-13 | iOS 包默认加入本地网络权限描述 | 联机测试包默认加入；最终本地可玩包使用 `WARFIRE_IOS_LOCAL_ONLY=1` 去除描述 | iOS 权限提示会跨重装覆盖本地单机，必须区分联机 Debug 与本地体验包 |
 
 ## 4. 已知问题与待办
 
@@ -95,8 +114,13 @@
 | iOS uni-app x 宿主未接入 | 独立 Godot App 只能退出，不能返回 uni-app 大厅 | 保留为 P0/P1 发布前门禁，后续接入 UTS/native 生命周期桥 |
 | P1 触控未全量人工验收 | 手势组合仍可能有设备差异 | 使用 iPhone 11 逐项验收并修复 |
 | 回放 Keyframe 对拍未覆盖 | 尚不能证明完整回放一致性 | 扩展 ReplayRecorder 与命令重放测试 |
-| 手机客户端尚未接 Headless Server | 当前手机仍为本地单机模式 | 下一步将 UI 切换为 Server Snapshot 驱动并保留本地回退 |
-| 正式 Join Ticket 尚未接入 Room API | 签名/验证服务已完成，但还未由房间开始流程自动签发 | 下一轮补房间创建、加入、准备、开始和自动签发 Join Ticket |
+| Game Server Agent 未实现 | Room Start 后仍需开发脚本启动 Headless 进程 | 实现私网 Agent、端口池、配置生成、进程监管和结果回调 |
+| iOS 双设备真机联机未验收 | 桌面 Headless Battle QA 已通过；iPhone 已弹出本地网络权限，但无人可点击；公网 UDP 也被云安全组阻断 | 用户确认权限并放行 UDP 端口，或保持 Mac 解锁后点击 LAN 权限 |
+| 4V4/八客户端未实现 | 当前地图与 Roster Smoke 只验证 1V1 双 Human | 扩展地图出生点、Match 结构和 8 客户端压测 |
+| Snapshot 仍为全量 JSON | 带宽和移动网络成本未达正式预算 | 增加 Delta、二进制编码、分片和拥塞策略 |
+| 无完整迷雾记忆 | 当前只过滤“当前可见”对象 | 增加已探索区域记忆与按玩家授权增量 |
+| 断线超时规则未冻结 | 90 秒后托管/退出/判负未定义 | 由玩法规范确认后再实现，不在 Java/客户端复制规则 |
+| 事件流未过滤下发 | Remote 模式目前主要依靠快照，`GAME_EVENT` 保留未用 | 实现可见事件过滤、战斗反馈、结果与回放通知 |
 
 ## 5. 证书与签名记录
 

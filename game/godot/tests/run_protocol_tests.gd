@@ -42,6 +42,8 @@ func _initialize() -> void:
 	var bad_command := command_payload.duplicate(true)
 	bad_command["command_type"] = "RUN_SCRIPT"
 	_check(WarfireGameProtocol.validate_command(bad_command).get("error", "") == "COMMAND_TYPE_UNKNOWN", "unknown command type is rejected")
+	var match_ready := WarfireGameProtocol.make_message(WarfireGameProtocol.MATCH_READY, 2, {}, "match.test")
+	_check(bool(WarfireGameProtocol.encode(match_ready).get("ok", false)), "MATCH_READY encodes")
 	_finish()
 
 

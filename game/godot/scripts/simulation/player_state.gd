@@ -36,3 +36,22 @@ func to_dict() -> Dictionary:
 		"base_destroyed": base_destroyed,
 		"defeated": defeated,
 	}
+
+
+static func from_dict(data: Dictionary) -> WarfirePlayerState:
+	var player := WarfirePlayerState.new()
+	player.player_id = int(data.get("player_id", 0))
+	player.team_id = int(data.get("team_id", 0))
+	player.civilization_id = str(data.get("civilization_id", ""))
+	player.age_id = str(data.get("age_id", "age.1"))
+	player.resources = data.get("resources", {}).duplicate(true) if data.get("resources", {}) is Dictionary else {}
+	player.population_cap = int(data.get("population_cap", 0))
+	for technology_id in data.get("completed_technology_ids", []):
+		player.completed_technology_ids.append(str(technology_id))
+	for effect_value in data.get("effect_instances", []):
+		if effect_value is Dictionary:
+			player.effect_instances.append(effect_value.duplicate(true))
+	player.research = data.get("research", {}).duplicate(true) if data.get("research", {}) is Dictionary else {}
+	player.base_destroyed = bool(data.get("base_destroyed", false))
+	player.defeated = bool(data.get("defeated", false))
+	return player

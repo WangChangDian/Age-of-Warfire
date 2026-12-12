@@ -1,6 +1,6 @@
 # GAME_PROTOCOL：Headless 游戏网络协议 v1
 
-**状态：P2 开发基线。当前由 Headless Server 与自动化测试客户端使用，尚未接入正式手机大厅。**
+**状态：P2 1V1 开发基线。Headless Server、自动化双客户端与 `Battle.tscn` Remote 模式已接入；正式 Agent 与 4V4 场景尚未完成。**
 
 ## 1. 传输与帧格式
 
@@ -36,6 +36,7 @@
 | 类型 | 用途 |
 |---|---|
 | `HELLO` | HMAC 短时 Join Ticket 与内容目录哈希声明 |
+| `MATCH_READY` | 客户端已完成加载；所有 Human 都发送后服务器推进首个 Tick |
 | `COMMAND` | 玩家意图命令：`command_id`、`command_type`、`args` |
 | `PING` | 往返时延与连接检查 |
 | `RESYNC_REQUEST` | 请求当前权威全量快照 |
@@ -85,17 +86,48 @@
 - 每个 nonce 只能使用一次；断线重连必须申请新票据。
 - 每连接每 Tick 最多接受 8 条命令。
 - 非认证连接只能发送 `HELLO`；不能发送命令或请求快照。
+- 服务端从 Trusted Match Roster 将 Ticket Player UUID 映射到 Simulation Player/Team；未在 Roster 中的票据、Team Claim 不一致票据均被拒绝。
 - 命令仍由 `WarfireCommandRouter`/Simulation 做所有权、资源和规则校验。
 
-## 7. 重连
+## 7. Match Roster
+
+Headless Server 可通过 `WARFIRE_MATCH_CONFIG` 读取只读 JSON：
+
+```json
+{
+  "match_id": "uuid",
+  "map_id": "map.warfire_crossroads",
+  "rng_seed": 123,
+  "content_catalog_hash": "sha256:...",
+  "players": [
+    {
+      "player_id": "backend-player-uuid",
+      "simulation_player_id": 1,
+      "team_id": 1,
+      "team_slot": 1,
+      "civilization_id": "civ.warfire",
+      "spawn_id": "spawn.warfire.team1.slot1",
+      "controller": "HUMAN"
+    }
+  ]
+}
+```
+
+- `controller` 只允许 `HUMAN`/`AI`。
+- Simulation ID、Ticket UUID、Team Slot 必须唯一且合法。
+- Config Catalog Hash 必须等于服务器加载的 Registry Catalog Hash。
+- 未提供 Config 时使用单 Human + AI 的 Legacy Smoke Roster，便于既有重连测试。
+- Server ENet Bind IP 由 `WARFIRE_SERVER_BIND_IP` 显式设置，默认 `0.0.0.0`；IPv6 测试可配置 `::`。
+
+## 8. 重连
 
 - 断线后席位保留 90 秒。
 - 宽限窗口内同一玩家重新 `HELLO`，服务器重新绑定 Peer，并发送 `RESYNC_RESPONSE` 当前全量授权视图。
 - 超出窗口后的托管、退出或判负规则由 Match Rules 后续冻结。
 
-## 8. 尚未实现
+## 9. 尚未实现
 
-- Room 创建/开始后由控制面自动签发 Join Ticket 的完整流程。
-- 二进制命令/快照编解码与带宽优化。
-- Delta Snapshot、消息分片、拥塞控制和网络质量自适应。
-- 完整战争迷雾记忆、观战延迟队列和正式手机客户端接入。
+- 私网 Game Server Agent 自动开服、生成 Match Roster 和进程监管。
+- 4V4 八客户端、多出生点、队伍协同和完整异常恢复验收。
+- 二进制命令/快照编解码、Delta Snapshot、分片、拥塞控制和网络质量自适应。
+- 完整战争迷雾记忆、观战延迟队列和 iOS 双设备真机联机验收。

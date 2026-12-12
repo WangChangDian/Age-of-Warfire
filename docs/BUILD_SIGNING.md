@@ -146,6 +146,16 @@ Apple Development: changdian wang (YH3Y4HRKHM)
 
 当前不能执行，因为还没有 `com.warfire.mobile` 的 Profile。
 
+### 2.5 可复现 iOS Debug IPA
+
+```bash
+./tools/build_ios_debug_ipa.sh "$PWD/game/godot/build/ios/debug-$(date +%Y%m%d-%H%M%S)"
+```
+
+脚本会执行 Godot iOS 导出、补入 `NSLocalNetworkUsageDescription`、Xcode Archive、Development 导出、IPA 解包校验和 codesign 校验。生成的输出目录被 `.gitignore` 排除，不包含私钥。若只需要本地单机包，使用 `WARFIRE_IOS_LOCAL_ONLY=1`，脚本不会加入本地网络权限描述，避免设备首次启动出现无关权限提示。
+
+iPhone 首次连接 LAN 游戏服务器时会显示“允许查找本地网络中的设备”，必须由用户点击“允许”；这不影响无联机会话时的本地单机模式。
+
 ## 3. 安全约束
 
 - 不把 keystore/p12/mobileprovision/密码提交到 Git
@@ -177,7 +187,9 @@ Apple Development: changdian wang (YH3Y4HRKHM)
   - 已安装到 iPhone 11 并启动，进程 PID 3607，日志出现 `Setting up an OpenGL ES 3.0 context`
   - 触控、前后台、返回仍需人工确认
 - iOS Xcode 工程/设备 arm64 未签名构建：通过
-- iOS 真机签名：已完成，`com.warfire.game` IPA 已签名并安装
+- iOS 真机签名：已完成，最终 local-only `com.warfire.game` IPA 已签名并安装
+- iOS 本地网络描述：已由 `tools/build_ios_debug_ipa.sh` 写入并校验；联机首次连接必须由用户在 iPhone 上确认权限
+- iOS 远程 Headless：桌面双客户端和 Battle Remote QA 已通过；真机连接仍需权限确认与可达 UDP/服务端地址
 - Godot P0 EXIT 按钮：已加入 Boot 场景，`warfire/debug_exit_button=true` 控制显示；Android 原生宿主和自定义基座已验证 `Warfire exit requested`。
 - iOS EXIT：真机确认可退出。日志确认 `Warfire exit requested` 已执行；根因是 iOS 上 `get_tree().quit()` 不终止 App，已改为 iOS 调试版 `OS.kill(OS.get_process_id())`
 - 正式版 iOS 不应使用 `OS.kill`；应在原生宿主桥接中关闭 Godot 视图并返回 App

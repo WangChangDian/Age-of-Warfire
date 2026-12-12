@@ -11,6 +11,7 @@ const UNIT_HIT_RADIUS := 30.0
 
 var simulation: WarfireSimulationRunner
 var human_player_id: int = 1
+var human_team_id: int = 1
 var input_modes: WarfireInputModeController
 var projection := WarfireMapProjection.new()
 var selection: Array[int] = []
@@ -42,8 +43,15 @@ func _ready() -> void:
 
 func configure(runner: WarfireSimulationRunner, player_id: int, modes: WarfireInputModeController) -> void:
 	simulation = runner
-	human_player_id = player_id
 	input_modes = modes
+	set_human_player(player_id, 1)
+
+
+func set_human_player(player_id: int, team_id: int) -> void:
+	human_player_id = player_id
+	human_team_id = team_id
+	if simulation == null or simulation.world == null:
+		return
 	var base := _find_main_base(human_player_id)
 	if base != null:
 		camera_center = projection.cell_to_local(Vector2(base.cell))
@@ -450,7 +458,7 @@ func _draw_building(entity: WarfireEntityState) -> void:
 	var screen := _screen_for_world(center_cell)
 	if not _is_screen_visible(screen, 180.0 * zoom):
 		return
-	var owner_color := Color(0.24, 0.52, 0.82) if entity.team_id == 1 else Color(0.78, 0.25, 0.22)
+	var owner_color := Color(0.24, 0.52, 0.82) if entity.team_id == human_team_id else Color(0.78, 0.25, 0.22)
 	var base_color := owner_color.darkened(0.36)
 	var top_color := owner_color.lightened(0.18)
 	var width := (float(footprint[0]) + float(footprint[1])) * projection.cell_width * 0.34 * zoom
@@ -510,7 +518,7 @@ func _draw_unit(entity: WarfireEntityState) -> void:
 	var screen := _screen_for_world(Vector2(entity.pos_q) / WarfireEntityState.Q_PER_CELL)
 	if not _is_screen_visible(screen, 80.0):
 		return
-	var team_color := Color(0.25, 0.55, 0.95) if entity.team_id == 1 else Color(0.90, 0.30, 0.24)
+	var team_color := Color(0.25, 0.55, 0.95) if entity.team_id == human_team_id else Color(0.90, 0.30, 0.24)
 	var is_selected := entity.entity_id in selection
 	if is_selected:
 		draw_arc(screen + Vector2(0, 4) * zoom, 23.0 * zoom, 0.0, TAU, 28, Color(0.98, 0.82, 0.31), 3.0)

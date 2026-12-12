@@ -1,46 +1,116 @@
-# P2 Headless 网络验收
+# P2 Headless 网络与控制面验收
 
-## 当前范围
+> 更新时间：2026-12-13
+> 状态：1V1 双人权威网络闭环已打通；正式 Agent 自动开服与 4V4 仍未完成。
 
-- 独立 Godot Headless ENet Server。
-- 服务端运行唯一权威 `WarfireSimulationRunner`；Java/客户端不复制规则。
-- 客户端命令使用连接身份绑定，不信任 payload 中的玩家/所有者字段。
-- 按玩家视野过滤快照，不向客户端发送视野外敌方主基地和敌方资源状态。
-- 断线席位保留 90 秒；重连使用新 Join Ticket，并发送当前全量 `RESYNC_RESPONSE`。
-- 比赛结束时输出 `user://network_match_replay.json`。
+## 1. 当前范围
 
-## 自动验证
+- 独立 Godot Headless ENet Server 运行唯一权威 `WarfireSimulationRunner`；Java 和客户端不复制战斗规则。
+- Spring Boot 提供游客鉴权、个人资料、Room 创建/加入/离开/准备/开始、地图目录校验和 Join Ticket 签发。
+- Room 开局生成不可变 Match 记录，锁定地图三哈希、内容 Catalog Hash、RNG Seed、协议/模拟/规则版本。
+- 每个玩家只获得自己的短时 Join Ticket；票据绑定 Match、Player UUID、Team、Role、Nonce、过期时间和内容 Catalog Hash。
+- Headless Server 从可信 Match JSON 载入 Human/AI Roster，按票据 Player UUID 查找 Simulation Player/Team；不再把所有票据硬编码成 Player 1。
+- Headless Server 显式使用 `WARFIRE_SERVER_BIND_IP`（默认 `0.0.0.0`）设置 ENet Bind IP，避免 Linux 上默认落到 `udp6` 通配地址导致 IPv4 客户端不可达；IPv6 Smoke 可设为 `::`。
+- 双方连接且主动发送 `MATCH_READY` 后才推进首个 Tick，避免客户端仍在加载时开局。
+- 客户端命令只按已认证连接绑定身份执行；payload 中的 `player_id`/`owner_id` 被删除。
+- 快照按当前视野过滤，不发送视野外敌方主基地、敌方资源/科技/生产队列。
+- 断线席位保留 90 秒；重连换新 Ticket 后发送全量 `RESYNC_RESPONSE`。
+- `Battle.tscn` 支持两种模式：
+  - 默认本地单机 + AI，保证离线可体验；
+  - 检测到联机会话配置后，切换为 Headless Snapshot 驱动和远端命令 ACK，不推进本地 Simulation。
+
+## 2. 权威开局链路
+
+```text
+POST /api/v1/rooms
+  -> POST /api/v1/rooms/{id}/join
+  -> POST /api/v1/rooms/{id}/ready
+  -> POST /api/v1/rooms/{id}/start
+       -> game_match + game_match_player
+       -> caller Join Ticket
+  -> GET /api/v1/rooms/{id}/join-ticket
+       -> other member Join Ticket
+  -> Headless Server loads Match/Roster JSON
+  -> HELLO + MATCH_READY for every human
+  -> Tick 0 + authoritative snapshots
+```
+
+当前开发期使用受控静态 Game Server 地址和手工/脚本启动的 Headless 进程；正式环境由私网 Game Server Agent 自动分配端口、生成配置和监管进程。该过渡方式不改变 Backend 不执行游戏规则、客户端不拥有权威状态这两条架构约束。
+
+## 3. 地图与内容锁定
+
+- `tools/compute_map_hashes.py` 计算 `logical_map_hash`、`presentation_hash`、`map_root_hash`。
+- 哈希字段采用封闭分类：未登记的新 MapDefinition 顶层字段会使工具失败，必须明确归类后才能生成新哈希。
+- `game_map.content_catalog_hash` 与当前 `WARFIRE_CONTENT_CATALOG_HASH` 不一致时，Room 创建/开局被拒绝。
+- Headless Match JSON 的内容 Catalog Hash 与本地内容 Registry 不一致时，服务器拒绝启动。
+- Join Ticket 同时绑定内容 Catalog Hash，客户端内容不一致时认证失败。
+
+## 4. 自动验证
 
 ```bash
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
+  --script res://tests/run_simulation_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
+  --script res://tests/run_battle_integration_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_join_ticket_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_protocol_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_network_snapshot_tests.gd
+
 ./tools/run_network_smoke.sh
+./tools/run_network_roster_smoke.sh
+./tools/run_battle_network_smoke.sh
+
+cd backend/spring-app && ./mvnw test
+cd ../.. && ./tools/run_backend_dev_smoke.sh
+
+cd tools && python3 test_map_hashes.py
 ```
 
-当前结果：
+## 5. 当前结果
 
-- Protocol：10 项检查通过，覆盖魔数、版本、长度、序号、确定性编码和命令白名单。
-- Join Ticket：7 项检查通过，覆盖 Java/Python/Godot 固定向量、过期、跨 Match、篡改和 nonce 重放拒绝。
-- Snapshot Filter：6 项检查通过，覆盖己方完整实体、敌方主基地隐藏和敌方资源状态不泄漏。
-- ENet Smoke：14 项检查通过，覆盖票据认证、合法命令 ACK、伪造敌方单位命令拒绝、PING/PONG、推进快照、换票重连和全量 RESYNC。
+- Simulation：52 项通过。
+- Battle UI/命令集成：18 项通过。
+- Join Ticket：7 项通过。
+- Protocol：11 项通过，含 `MATCH_READY`。
+- Snapshot/Applier：11 项通过，含快照重建与 Catalog 篡改拒绝。
+- 单客户端 ENet：14 项通过，含换票重连和 `RESYNC_RESPONSE`。
+- 双 Roster 客户端：各 15 项通过，分别认证 Player 1/Team 1 与 Player 2/Team 2；双方己方命令 ACK，越权单位命令拒绝。
+- Battle Remote QA：真实 `BattleController` 接入双人服务器，收到权威快照并成功提交采集命令。
+- Spring Boot Maven：6 项通过。
+- 真实 PostgreSQL/Redis Smoke：Room 创建/加入/双人准备/开局、两张独立票据和 HMAC 校验通过。
+- 完整链路 Smoke：Spring Boot 签发的两张票据被 Headless Server 接受，双客户端完成认证、`MATCH_READY`、Tick 推进和命令授权检查。
+- Flyway：V1–V4 已真实应用。
 
-## 运行开发服务器
+## 6. 本机联机会话配置
 
-```bash
-WARFIRE_JOIN_TICKET_SECRET=local-dev-secret-at-least-24-characters \
-WARFIRE_SERVER_PORT=17777 \
-WARFIRE_MATCH_ID=match.dev.local \
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
-  --script res://scripts/server/server_main.gd
+开发版 `Battle.tscn` 检测以下任一来源：
+
+1. 环境变量：`WARFIRE_JOIN_TICKET`、`WARFIRE_MATCH_ID`、`WARFIRE_MAP_ID`、`WARFIRE_SERVER_HOST`、`WARFIRE_SERVER_PORT`；
+2. `user://network_session.json`；
+3. `res://network_session.local.json`。
+
+后两种文件包含短时票据，已加入 `.gitignore`，禁止提交。配置结构：
+
+```json
+{
+  "match_id": "uuid",
+  "map_id": "map.warfire_crossroads",
+  "server_host": "192.168.1.20",
+  "server_port": 17777,
+  "join_ticket": "base64url.payload"
+}
 ```
 
-## 剩余门禁
+无配置时保持本地单机模式，不因联机开发影响离线可玩版本。
 
-- 客户端 UI 从本地 Simulation 切换到 Server Snapshot 驱动。
-- Room 创建/加入/开始后由控制面自动签发 Join Ticket 的完整链路。
-- 8 客户端 4V4、观战、延迟、丢包、重连窗口边界和性能压测。
-- 二进制协议、Delta 快照和完整迷雾记忆。
+## 7. 剩余门禁
+
+- 实现私网 Game Server Agent：自动分配端口、生成只读 Match JSON、启动/停止/监管 Headless 进程。
+- Headless 当前完成 1V1 双 Human Roster；8 客户端 4V4、队伍/席位完整扩展和地图多出生点尚未验证。
+- 手机上的联机模式已通过桌面 Headless Scene QA；iOS 已安装带 Remote 代码的真机包，但首次 LAN 连接需要用户在 iPhone 上点击本地网络权限，公网 UDP 还需云安全组放行，目前真机双设备联机仍待人工/基础设施验收。
+- 二进制协议、Delta Snapshot、分片、拥塞控制、丢包模拟和带宽预算。
+- 完整“已探索但当前不可见”迷雾记忆、观战延迟和 60 秒观战流。
+- 断线超时后的托管/退出/判负规则需按玩法规范冻结。

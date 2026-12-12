@@ -55,3 +55,7 @@ captures/
 
 # Logs
 *.log
+
+# Local live-match credentials
+game/godot/network_session.local.json
+network_session.local.json
