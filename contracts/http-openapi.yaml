@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Warfire Control Plane API
-  version: 0.3.0
+  version: 0.4.0
   description: |
     Control-plane contract for account, profile, room, roster, and match entry.
     Room start delegates process allocation to the private Game Server Agent.
@@ -67,6 +67,36 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /api/v1/matches/{matchId}/replay:
+    parameters:
+      - name: matchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getMatchReplayMetadata
+      summary: Read replay metadata for a match the authenticated player participated in
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Registered replay metadata; local-only storage is not downloadable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReplayMetadata'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Caller is not a match participant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /api/v1/rooms:
     get:
       operationId: listOpenRooms
@@ -357,6 +387,31 @@ components:
       properties:
         ready:
           type: boolean
+    ReplayMetadata:
+      type: object
+      required: [matchId, formatVersion, sha256, sizeBytes, durationMs, status, downloadAvailable]
+      properties:
+        matchId:
+          type: string
+          format: uuid
+        formatVersion:
+          type: integer
+          minimum: 1
+        sha256:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+        sizeBytes:
+          type: integer
+          minimum: 0
+        durationMs:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum: [UPLOADING, READY, FAILED, QUARANTINED]
+        downloadAvailable:
+          type: boolean
+          description: False while the development asset is stored on the game server local filesystem.
     RoomMember:
       type: object
       required: [playerId, nickname, teamNo, seatNo, ready, owner]

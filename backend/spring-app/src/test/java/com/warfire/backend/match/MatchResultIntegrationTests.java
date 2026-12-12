@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.warfire.backend.auth.AuthTokenStore;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
@@ -33,6 +34,9 @@ class MatchResultIntegrationTests {
 
 	@Autowired
 	JdbcTemplate jdbc;
+
+	@Autowired
+	AuthTokenStore tokenStore;
 
 	private UUID matchId;
 	private UUID roomId;
@@ -100,6 +104,21 @@ class MatchResultIntegrationTests {
 		assertThat(jdbc.queryForObject("SELECT count(*) FROM game_match_result WHERE match_id = ?", Integer.class, matchId)).isEqualTo(2);
 		assertThat(jdbc.queryForObject("SELECT status FROM replay_asset WHERE match_id = ?", String.class, matchId)).isEqualTo("READY");
 		assertThat(jdbc.queryForObject("SELECT size_bytes FROM replay_asset WHERE match_id = ?", Long.class, matchId)).isEqualTo(2048L);
+		String accessToken = tokenStore.issue(playerOne, java.time.Duration.ofHours(1));
+		@SuppressWarnings("unchecked")
+		Map<String, Object> replay = client.get()
+				.uri("/api/v1/matches/{matchId}/replay", matchId)
+				.header("Authorization", "Bearer " + accessToken)
+				.retrieve()
+				.body(Map.class);
+		assertThat(replay).containsEntry("status", "READY").containsEntry("downloadAvailable", false);
+		assertThat(replay).containsEntry("sizeBytes", 2048);
+		String outsiderToken = tokenStore.issue(UUID.randomUUID(), java.time.Duration.ofHours(1));
+		assertThatThrownBy(() -> client.get()
+				.uri("/api/v1/matches/{matchId}/replay", matchId)
+				.header("Authorization", "Bearer " + outsiderToken)
+				.retrieve().toBodilessEntity())
+				.isInstanceOf(HttpClientErrorException.Forbidden.class);
 
 		@SuppressWarnings("unchecked")
 		Map<String, Object> repeated = client.post()
