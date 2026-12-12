@@ -11,7 +11,9 @@
 - [x] Android 原生宿主嵌入 Godot（AAR）
 - [x] iOS Xcode 工程与设备 arm64 未签名构建
 - [ ] iOS 真机签名/启动（待 Apple ID / Provisioning Profile）
-- [ ] uni-app x `native-view` / GodotRuntime UTS 桥接
+- [x] GodotRuntime UTS 插件与 Android AAR 依赖
+- [ ] GodotRuntime 自定义基座真机验证
+- [ ] uni-app x `native-view` 内嵌（P0 后优化）
 - [ ] Spring Boot 后端骨架与 `warfire_dev` 连接
 
 ## 目录结构
@@ -24,7 +26,8 @@
 │   ├── mobile/                       # uni-app x 蒸汽模式 App 外壳
 │   │   ├── pages/index/index.uvue
 │   │   ├── manifest.json
-│   │   └── pages.json
+│   │   ├── pages.json
+│   │   └── uni_modules/godot-runtime/ # UTS 启动桥接 + Godot AAR
 │   └── native-smoke/
 │       ├── android/                  # Android 原生宿主嵌入 smoke test
 │       │   ├── app/
@@ -73,6 +76,8 @@ cd apps/native-smoke/android
 ```
 
 uni-app x 工程使用 HBuilderX 打开 `apps/mobile`，选择“运行到 Android/iOS 真机”。蒸汽模式已在 `manifest.json` 中开启。
+
+> `uni_modules/godot-runtime` 含原生 AAR，必须使用 **自定义调试基座**（或正式云打包）运行，不能只用 HBuilderX 标准基座。
 
 > Android/iOS Bundle ID `com.warfire.game` 为开发期临时值；iOS 导出预设的 Team ID、图标和 Provisioning Profile 仍需在 P0 阶段配置。
 

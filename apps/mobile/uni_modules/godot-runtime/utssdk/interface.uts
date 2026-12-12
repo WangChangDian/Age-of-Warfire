@@ -1,0 +1,14 @@
+/**
+ * GodotRuntime 对页面暴露的启动参数。
+ * ticket 只用于启动低频握手，不承载游戏内高频输入。
+ */
+export type GodotLaunchOptions = {
+  matchConfig: string
+  ticket: string
+}
+
+/**
+ * 启动全屏 GodotRuntime。
+ * 返回 false 表示当前平台或运行环境尚不可用。
+ */
+export type LaunchGodot = (options: GodotLaunchOptions) => boolean

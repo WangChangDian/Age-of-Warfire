@@ -132,7 +132,12 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 | Web 蒸汽模式 | 需要 5.41+，当前版本不满足；本项目只做 Android/iOS，暂不影响 |
 | 相关插件 | `uniappx-launcher`、`uniappx-vapor-launcher` 已存在 |
 
-已创建 `apps/mobile/` 蒸汽模式工程并由 HBuilderX 导入；尚未创建 `native-view` 组件和 GodotRuntime UTS 插件，也未做 uni-app x 真机编译。
+已创建 `apps/mobile/` 蒸汽模式工程并由 HBuilderX 导入。已创建 `uni_modules/godot-runtime` UTS 插件：
+
+- Android P0 通过 `com.godot.game.GodotAppLauncher` 全屏 Activity 启动 Godot；AAR 已放入插件 `utssdk/app-android/libs/`。
+- iOS 侧当前明确返回 `false`，待原生宿主签名/桥接完成。
+- 尚未在 HBuilderX 自定义基座中做真机编译；UTS 插件带原生 AAR，必须使用自定义基座或正式云打包，不能只用标准基座。
+- `native-view` 内嵌方案暂未实现；P0 先验收“大厅 → 全屏 Godot → 返回大厅”。
 
 ## 7. Python / Schema
 
@@ -240,7 +245,9 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 
 - [x] Android：真机安装并启动 smoke APK（Godot 4.8 / OpenGL3 正常）。
 - [x] Android：建立独立原生宿主嵌入 Godot Demo（AAR + `GodotFragment`），真机验证通过。
-- [ ] Android：把原生嵌入接入 uni-app x `native-view`/UTS 插件。
+- [x] Android：创建 GodotRuntime UTS 启动插件，复用 AAR 内的 `GodotAppLauncher` 全屏 Activity。
+- [ ] Android：HBuilderX 自定义基座真机验证“大厅 → Godot → 返回大厅”。
+- [ ] Android：`native-view` 页内嵌入（P0 后优化）。
 - [ ] iOS：为真实工程补齐图标、Bundle ID、Team ID、Provisioning Profile，完成 Xcode 真机启动。
 - [ ] iOS：验证 `libgodot.ios.release.xcframework` 在 uni-app x 宿主中的全屏嵌入、前后台、音频、触控和内存释放。
 - [x] 创建 uni-app x 蒸汽模式工程（`apps/mobile/`）。

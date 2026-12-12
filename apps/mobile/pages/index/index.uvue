@@ -8,8 +8,12 @@
 
 		<view class="status-card">
 			<text class="status-label">P0 原生集成 PoC</text>
-			<text class="status-value">准备中</text>
-			<text class="status-note">当前为 uni-app x 蒸汽模式外壳。GodotRuntime 原生视图尚未接入。</text>
+			<text class="status-value">Android 已接入</text>
+			<text class="status-note">GodotRuntime 通过全屏 Godot Activity 启动；iOS 宿主仍在签名验证中。</text>
+		</view>
+
+		<view class="actions">
+			<button class="enter-button" @click="onLaunchGame">进入游戏</button>
 		</view>
 
 		<view class="footer">
@@ -19,7 +23,22 @@
 </template>
 
 <script setup>
+	import { launchGodot } from '@/uni_modules/godot-runtime'
+
 	const appVersion = '0.1.0'
+
+	function onLaunchGame() {
+		const launched = launchGodot({
+			matchConfig: '',
+			ticket: ''
+		})
+		if (!launched) {
+			uni.showToast({
+				title: 'GodotRuntime 暂不可用',
+				icon: 'none'
+			})
+		}
+	}
 </script>
 
 <style>
@@ -76,6 +95,18 @@
 		font-size: 14px;
 		line-height: 22px;
 		color: #8f877c;
+	}
+
+	.actions {
+		margin-top: 24px;
+	}
+
+	.enter-button {
+		background-color: #b98a4a;
+		color: #12100e;
+		font-size: 18px;
+		font-weight: bold;
+		border-radius: 4px;
 	}
 
 	.footer {

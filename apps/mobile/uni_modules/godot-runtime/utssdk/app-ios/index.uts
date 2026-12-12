@@ -1,0 +1,9 @@
+import { GodotLaunchOptions, LaunchGodot } from '../interface.uts'
+
+/**
+ * iOS 原生宿主仍在 P0 验证中（Xcode 工程已生成，真机签名待配置）。
+ * 在 iOS 宿主和 GodotRuntime 桥接完成前明确返回不可用，避免静默黑屏。
+ */
+export const launchGodot: LaunchGodot = function (options: GodotLaunchOptions): boolean {
+  return false
+}

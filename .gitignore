@@ -18,6 +18,7 @@ __pycache__/
 
 # Godot
 .godot/
+game/godot/godot/
 export.cfg
 export_credentials.cfg
 *.translation

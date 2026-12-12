@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dntme4cigjrpo"
-path="res://.godot/imported/Icon-120-1.png-a5535d637fab028d7e64b26658dc3698.ctex"
+path="res://godot/imported/Icon-120-1.png-a5535d637fab028d7e64b26658dc3698.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/icons/ios/Icon-120-1.png"
-dest_files=["res://.godot/imported/Icon-120-1.png-a5535d637fab028d7e64b26658dc3698.ctex"]
+dest_files=["res://godot/imported/Icon-120-1.png-a5535d637fab028d7e64b26658dc3698.ctex"]
 
 [params]
 

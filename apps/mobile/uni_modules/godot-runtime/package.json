@@ -1,0 +1,45 @@
+{
+  "id": "warfire-godot-runtime",
+  "displayName": "GodotRuntime",
+  "version": "0.1.0",
+  "description": "烽火纪元 GodotRuntime 启动桥接",
+  "keywords": [
+    "godot",
+    "runtime",
+    "warfire"
+  ],
+  "engines": {
+    "HBuilderX": "^5.21"
+  },
+  "dcloudext": {
+    "type": "uts",
+    "contact": {
+      "qq": ""
+    },
+    "declaration": {
+      "ads": "无",
+      "data": "插件不采集任何数据",
+      "permissions": "无"
+    }
+  },
+  "uni_modules": {
+    "dependencies": [],
+    "encrypt": [],
+    "platforms": {
+      "client": {
+        "Vue": {
+          "vue2": "n",
+          "vue3": "y"
+        },
+        "App": {
+          "app-android": {
+            "minVersion": "24"
+          },
+          "app-ios": {
+            "minVersion": "15"
+          }
+        }
+      }
+    }
+  }
+}

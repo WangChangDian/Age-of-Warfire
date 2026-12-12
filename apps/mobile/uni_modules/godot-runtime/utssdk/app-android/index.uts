@@ -1,0 +1,29 @@
+import { GodotLaunchOptions, LaunchGodot } from '../interface.uts'
+import { Intent } from 'android.content'
+
+/**
+ * P0 Android 路径：启动 Godot 工程 AAR 自带的全屏 Godot Activity。
+ *
+ * GodotAppLauncher 是 project AAR 内的 activity-alias，位于同一个 APK 进程，
+ * 负责创建全屏 Godot 视图并接管横屏/生命周期；退出后返回 uni-app x 页面。
+ * 后续 native-view 内嵌方案复用同一个 Godot 工程，不改变页面侧接口。
+ */
+export const launchGodot: LaunchGodot = function (options: GodotLaunchOptions): boolean {
+  const activity = UTSAndroid.getUniActivity()
+  if (activity == null) {
+    return false
+  }
+
+  const intent = new Intent()
+  intent.setClassName(activity, 'com.godot.game.GodotAppLauncher')
+  intent.putExtra('warfire_match_config', options.matchConfig)
+  intent.putExtra('warfire_ticket', options.ticket)
+
+  try {
+    activity.startActivity(intent)
+    return true
+  } catch (e) {
+    console.log('GodotRuntime launch failed:', e)
+    return false
+  }
+}
