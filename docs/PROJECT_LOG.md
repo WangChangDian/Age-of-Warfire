@@ -83,13 +83,14 @@
 | ENet Linux Bind | Linux 容器默认只监听 UDP6 通配地址 | 新增 `WARFIRE_SERVER_BIND_IP`，默认 `0.0.0.0`；IPv4 Smoke 与显式 IPv6 Smoke 均通过 |
 | iOS Remote 真机尝试 | 未能直接接入 Mac LAN | iPhone 正确弹出 iOS 本地网络权限；因 Mac 锁屏无法代点“允许”。公网 Headless 临时部署也因云安全组阻断 UDP，未声明真机远程通过；桌面 Battle Remote QA 已通过 |
 | 最终 iOS 本地包 | 权限提示会跨重装覆盖本地模式 | 使用 `WARFIRE_IOS_LOCAL_ONLY=1` 构建无本地网络描述的最终 local-only IPA，并已安装到 iPhone；设备重启后当前锁屏，需用户解锁启动 |
-| 后端测试 | Room 与 Full Chain 未覆盖 | Maven 6 项通过；真实 Flyway 已到 V6；OpenAPI 更新到 0.3.0 |
+| 后端测试 | Room 与 Full Chain 未覆盖 | Maven 8 项通过；真实 Flyway 已到 V6；OpenAPI 更新到 0.3.0 |
 | Game Server Agent | 开局仍依赖手工启动游戏服务器 | 新增私有 Agent：Token 鉴权、Match 白名单、端口池、隔离配置/日志、Godot 进程启动、状态查询与优雅停止 |
 | Agent 接入控制面 | Backend 只返回静态 server 地址 | Room Start 经 Agent 分配并启动 Headless；V5 持久化 `server_host/server_port`，换票复用原 Match Endpoint |
 | Agent 真环境 Smoke | 仅模拟进程测试 | 真实链路 Backend → Agent → Godot Headless → 两客户端完成票据、Ready、Tick、命令授权；Agent cleanup 无残留进程 |
 | P3 4V4 地图 | 只有 1V1 地图和双出生点 | 新增 64×64 `map.warfire_grand_frontier`，8 出生点、40 资源节点、旋转对称阻挡和路径连通测试 |
 | P3 4V4 Headless | 最多双 Human Smoke | 8 客户端各自认证、Ready、快照和己方命令 ACK；越权命令拒绝，24 项地图检查通过 |
 | P3 控制面 4V4 | Room 只能验证 1V1 | `slotsPerTeam=4`、8 游客、4/4 分队、Agent 启动 8-Human Server、8 张 API 票据全链路通过 |
+| P3 结算回调 | Server 只广播 MATCH_END，控制面无结果落库 | 新增内部 Match Result API；winner/defeated、结果表、Match ENDED、Room CLOSED、Token 校验和幂等测试通过 |
 
 ## 3. 方案调整记录
 
@@ -124,6 +125,7 @@
 | Agent 仍为单机开发版 | 实例状态在 Agent 内存；无服务发现、mTLS、Token 轮换和崩溃指标 | 扩展多实例私网 Agent、审计、速率限制、指标和 Supervisor/Systemd/Kubernetes 监管 |
 | iOS 双设备真机联机未验收 | 桌面 Headless Battle QA 已通过；iPhone 已弹出本地网络权限，但无人可点击；公网 UDP 也被云安全组阻断 | 用户确认权限并放行 UDP 端口，或保持 Mac 解锁后点击 LAN 权限 |
 | 4V4 多真机未验收 | 8 客户端 Headless 已通过，移动端真实设备、触控和带宽未验收 | 用多台设备/模拟器执行 P3 真机矩阵和网络质量压测 |
+| 结算回放资产未上传 | Match Result 已落库，但 replay 文件仍在本机路径 | 增加回放 OSS 上传、哈希/大小校验和 replay-ready 回调 |
 | Snapshot 仍为全量 JSON | 带宽和移动网络成本未达正式预算 | 增加 Delta、二进制编码、分片和拥塞策略 |
 | 无完整迷雾记忆 | 当前只过滤“当前可见”对象 | 增加已探索区域记忆与按玩家授权增量 |
 | 断线超时规则未冻结 | 90 秒后托管/退出/判负未定义 | 由玩法规范确认后再实现，不在 Java/客户端复制规则 |

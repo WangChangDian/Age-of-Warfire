@@ -22,6 +22,8 @@ public class GameServerAllocator {
 	private final String agentToken;
 	private final String staticHost;
 	private final int staticPort;
+	private final String resultCallbackBaseUrl;
+	private final String internalResultToken;
 	private final HttpClient client;
 
 	public GameServerAllocator(
@@ -29,12 +31,16 @@ public class GameServerAllocator {
 			@Value("${warfire.game-server.agent-url:}") String agentUrl,
 			@Value("${warfire.game-server.agent-token:}") String agentToken,
 			@Value("${warfire.game-server.host:127.0.0.1}") String staticHost,
-			@Value("${warfire.game-server.port:17777}") int staticPort) {
+			@Value("${warfire.game-server.port:17777}") int staticPort,
+			@Value("${warfire.game-server.result-callback-base-url:}") String resultCallbackBaseUrl,
+			@Value("${warfire.internal.result-token:}") String internalResultToken) {
 		this.objectMapper = objectMapper;
 		this.agentUrl = agentUrl == null ? "" : agentUrl.trim();
 		this.agentToken = agentToken == null ? "" : agentToken;
 		this.staticHost = staticHost;
 		this.staticPort = staticPort;
+		this.resultCallbackBaseUrl = resultCallbackBaseUrl == null ? "" : resultCallbackBaseUrl;
+		this.internalResultToken = internalResultToken == null ? "" : internalResultToken;
 		this.client = HttpClient.newBuilder()
 				.connectTimeout(Duration.ofSeconds(5))
 				.build();
@@ -112,7 +118,9 @@ public class GameServerAllocator {
 			@com.fasterxml.jackson.annotation.JsonProperty("content_catalog_hash") String contentCatalogHash,
 			@com.fasterxml.jackson.annotation.JsonProperty("protocol_version") int protocolVersion,
 			@com.fasterxml.jackson.annotation.JsonProperty("tick_rate") int tickRate,
-			List<PlayerSpec> players) {
+			List<PlayerSpec> players,
+			@com.fasterxml.jackson.annotation.JsonProperty("result_callback_url") String resultCallbackUrl,
+			@com.fasterxml.jackson.annotation.JsonProperty("result_callback_token") String resultCallbackToken) {
 	}
 
 	public record Allocation(String host, int port, String instanceId) {

@@ -36,3 +36,5 @@ warfire:
   join-ticket:
     secret: warfire-test-join-ticket-secret-32-bytes
     ttl-seconds: 120
+  internal:
+    result-token: warfire-test-internal-result-token-32-bytes

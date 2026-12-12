@@ -79,7 +79,7 @@ cd tools && python3 test_map_hashes.py
 - 单客户端 ENet：14 项通过，含换票重连和 `RESYNC_RESPONSE`。
 - 双 Roster 客户端：各 15 项通过，分别认证 Player 1/Team 1 与 Player 2/Team 2；双方己方命令 ACK，越权单位命令拒绝。
 - Battle Remote QA：真实 `BattleController` 接入双人服务器，收到权威快照并成功提交采集命令。
-- Spring Boot Maven：6 项通过。
+- Spring Boot Maven：8 项通过。
 - 真实 PostgreSQL/Redis Smoke：Room 创建/加入/双人准备/开局、两张独立票据和 HMAC 校验通过。
 - Agent Smoke：Token 鉴权、Match 校验、端口分配、进程 `RUNNING`、停止和状态查询通过。
 - 完整链路 Smoke：Spring Boot → Game Server Agent → Headless Server；Agent 签发的两张票据被 Server 接受，双客户端完成认证、`MATCH_READY`、Tick 推进和命令授权检查。

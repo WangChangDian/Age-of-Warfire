@@ -37,6 +37,7 @@
 - [x] Spring Boot API 票据 → Headless 双客户端完整链路 Smoke
 - [x] 私有 Game Server Agent：端口池、进程启动、状态/停止与 Room Start 接入
 - [x] P3 4V4 Headless 基线：64×64 地图、8 出生点、8 客户端和 Backend 4V4 全链路
+- [x] Match Result 内部回调：结局、参与者结果和 Room 状态落库
 - [x] 地图逻辑/表现/根三哈希工具与 Catalog 一致性门禁
 - [ ] 多实例生产 Agent、4V4 多真机体验与 iOS D1/D2 联机
 

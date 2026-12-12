@@ -38,6 +38,8 @@ public class RoomService {
 	private final String gameBuild;
 	private final String rulesetVersion;
 	private final int tickRate;
+	private final String resultCallbackBaseUrl;
+	private final String internalResultToken;
 
 	public RoomService(
 			RoomRepository repository,
@@ -47,7 +49,9 @@ public class RoomService {
 			@Value("${warfire.match.simulation-version:0.1.0}") String simulationVersion,
 			@Value("${warfire.match.game-build:0.1.0-dev}") String gameBuild,
 			@Value("${warfire.match.ruleset-version:v1.4-p1}") String rulesetVersion,
-			@Value("${warfire.match.tick-rate:20}") int tickRate) {
+			@Value("${warfire.match.tick-rate:20}") int tickRate,
+			@Value("${warfire.game-server.result-callback-base-url:}") String resultCallbackBaseUrl,
+			@Value("${warfire.internal.result-token:}") String internalResultToken) {
 		this.repository = repository;
 		this.joinTicketService = joinTicketService;
 		this.gameServerAllocator = gameServerAllocator;
@@ -56,6 +60,8 @@ public class RoomService {
 		this.gameBuild = gameBuild;
 		this.rulesetVersion = rulesetVersion;
 		this.tickRate = tickRate;
+		this.resultCallbackBaseUrl = resultCallbackBaseUrl == null ? "" : resultCallbackBaseUrl;
+		this.internalResultToken = internalResultToken == null ? "" : internalResultToken;
 	}
 
 	@Transactional
@@ -200,10 +206,12 @@ public class RoomService {
 					"spawn.warfire.team" + member.teamNo() + ".slot" + member.seatNo(),
 					"HUMAN"));
 		}
+		String callbackBase = resultCallbackBaseUrl.replaceAll("/+$", "");
+		String resultCallbackUrl = callbackBase.isEmpty() ? "" : callbackBase + "/internal/v1/matches/" + matchId + "/result";
 		GameServerAllocator.Allocation allocation = gameServerAllocator.allocate(
 				new GameServerAllocator.AllocationRequest(
 						matchId.toString(), room.mapId(), room.mapRevision(), rngSeed, contentCatalogHash,
-						1, tickRate, playerSpecs));
+						1, tickRate, playerSpecs, resultCallbackUrl, internalResultToken));
 		try {
 			repository.updateRoomStarted(roomId, allocation.instanceId(), allocation.host(), allocation.port());
 			String ticket = joinTicketService.issue(matchId.toString(), playerId, requester.teamNo(), "PLAYER",

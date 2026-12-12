@@ -97,6 +97,14 @@ def validate_match_config(data: Any) -> dict[str, Any]:
         })
     if not human_ids:
         raise AgentError(400, "HUMAN_PLAYER_REQUIRED")
+    callback_url = str(data.get("result_callback_url", ""))
+    callback_token = str(data.get("result_callback_token", ""))
+    if callback_url:
+        parsed = urlparse(callback_url)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise AgentError(400, "RESULT_CALLBACK_URL_INVALID")
+        if len(callback_token) < 24:
+            raise AgentError(400, "RESULT_CALLBACK_TOKEN_INVALID")
     return {
         "match_id": match_id,
         "map_id": map_id,
@@ -105,6 +113,8 @@ def validate_match_config(data: Any) -> dict[str, Any]:
         "players": normalized_players,
         "protocol_version": int(data.get("protocol_version", 1)),
         "tick_rate": int(data.get("tick_rate", 20)),
+        "result_callback_url": callback_url,
+        "result_callback_token": callback_token,
     }
 
 

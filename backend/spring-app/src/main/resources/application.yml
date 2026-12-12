@@ -59,6 +59,7 @@ warfire:
     port: ${WARFIRE_GAME_SERVER_PORT:17777}
     agent-url: ${WARFIRE_GAME_SERVER_AGENT_URL:}
     agent-token: ${WARFIRE_GAME_SERVER_AGENT_TOKEN:}
+    result-callback-base-url: ${WARFIRE_GAME_SERVER_RESULT_CALLBACK_BASE_URL:http://127.0.0.1:8080}
   match:
     simulation-version: ${WARFIRE_SIMULATION_VERSION:0.1.0}
     game-build: ${WARFIRE_GAME_BUILD:0.1.0-dev}
@@ -69,3 +70,5 @@ warfire:
   join-ticket:
     secret: ${WARFIRE_JOIN_TICKET_SECRET}
     ttl-seconds: ${WARFIRE_JOIN_TICKET_TTL_SECONDS:120}
+  internal:
+    result-token: ${WARFIRE_INTERNAL_RESULT_TOKEN:warfire-local-internal-result-token-32-bytes}

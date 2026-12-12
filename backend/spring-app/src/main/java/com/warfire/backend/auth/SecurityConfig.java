@@ -25,7 +25,7 @@ public class SecurityConfig {
 			.httpBasic(basic -> basic.disable())
 			.formLogin(form -> form.disable())
 			.authorizeHttpRequests(authorize -> authorize
-				.requestMatchers("/api/v1/auth/guest", "/actuator/health", "/actuator/info", "/error").permitAll()
+				.requestMatchers("/api/v1/auth/guest", "/internal/v1/**", "/actuator/health", "/actuator/info", "/error").permitAll()
 				.anyRequest().authenticated())
 			.exceptionHandling(exceptions -> exceptions.authenticationEntryPoint((request, response, exception) -> {
 				response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);

@@ -15,6 +15,8 @@ var network_peer: ENetMultiplayerPeer
 
 var match_id: String = "match.dev.local"
 var map_id: String = "map.warfire_crossroads"
+var result_callback_url: String = ""
+var result_callback_token: String = ""
 var match_rng_seed: int = 20261213
 var roster_by_ticket_player_id: Dictionary = {}
 var match_config: Dictionary = {}
@@ -410,6 +412,41 @@ func _broadcast_match_end() -> void:
 		file.store_string(JSON.stringify(simulation.replay_recorder.to_dict(), "", true))
 		file.close()
 	print("WARFIRE_SERVER_MATCH_END winner=%d tick=%d replay=%s" % [simulation.world.winner_team_id, simulation.world.tick, ProjectSettings.globalize_path(replay_path)])
+	_send_result_callback({
+		"winner_team_id": simulation.world.winner_team_id,
+		"tick": simulation.world.tick,
+		"state_hash": WarfireSnapshotSerializer.state_hash(simulation.world),
+	})
+
+
+func _send_result_callback(payload: Dictionary) -> void:
+	if result_callback_url.is_empty():
+		return
+	if result_callback_token.length() < 24:
+		push_error("result callback token is not configured")
+		return
+	var request := HTTPRequest.new()
+	add_child(request)
+	request.request_completed.connect(_on_result_callback_completed.bind(request))
+	var headers := PackedStringArray([
+		"Content-Type: application/json",
+		"X-Warfire-Internal-Token: " + result_callback_token,
+	])
+	var error := request.request(
+		result_callback_url,
+		headers,
+		HTTPClient.METHOD_POST,
+		JSON.stringify(payload))
+	if error != OK:
+		push_error("result callback request failed: %d" % error)
+		request.queue_free()
+	else:
+		print("WARFIRE_SERVER_RESULT_CALLBACK_SENT match=%s winner=%d tick=%d" % [match_id, int(payload.get("winner_team_id", -1)), int(payload.get("tick", 0))])
+
+
+func _on_result_callback_completed(_result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray, request: HTTPRequest) -> void:
+	print("WARFIRE_SERVER_RESULT_CALLBACK_RESULT code=%d body=%s" % [response_code, body.get_string_from_utf8()])
+	request.queue_free()
 
 
 func _send_to_peer(peer_id: int, message_type: String, payload: Dictionary) -> void:

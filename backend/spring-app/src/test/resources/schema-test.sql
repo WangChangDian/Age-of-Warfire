@@ -125,3 +125,14 @@ MERGE INTO game_map (
     'sha256:1111111111111111111111111111111111111111111111111111111111111111',
     'ACTIVE'
 );
+
+
+CREATE TABLE IF NOT EXISTS game_match_result (
+    match_id UUID NOT NULL REFERENCES game_match(id) ON DELETE CASCADE,
+    player_id UUID NOT NULL REFERENCES player_account(id),
+    team_no SMALLINT NOT NULL,
+    is_winner BOOLEAN NOT NULL,
+    stats_json JSON NOT NULL DEFAULT '{}',
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    PRIMARY KEY (match_id, player_id)
+);
