@@ -46,6 +46,9 @@ local.properties
 # Java / Spring Boot / Gradle
 target/
 build/
+!game/godot/build/
+game/godot/build/*
+!game/godot/build/.gdignore
 out/
 .gradle/
 captures/

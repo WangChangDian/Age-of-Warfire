@@ -1,0 +1,20 @@
+{
+  "id": "building.core.main_base",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "name_key": "building.core.main_base.name",
+  "description_key": "building.core.main_base.description",
+  "tags": ["tag.building", "tag.main_base", "tag.resource_dropoff", "tag.age_research", "tag.technology_research"],
+  "cost": {},
+  "footprint_cells": [3, 3],
+  "hp": 4000,
+  "construction_time_ticks": 1,
+  "production_profile_id": "production.core.main_base",
+  "attack_profile_id": null,
+  "population_bonus": 0,
+  "technology_profile_id": null,
+  "collision_profile_id": "collision.core.building",
+  "visual_profile_id": "visual.building.core.main_base",
+  "sight_cells": 8,
+  "rally_point_allowed": true
+}

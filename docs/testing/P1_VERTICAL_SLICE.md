@@ -1,0 +1,58 @@
+# P1 单机核心垂直切片
+
+**状态：开发中，可体验版已完成第一轮闭环。**
+
+## 1. 当前可玩范围
+
+- 1V1 本地对局：玩家 1 为人类，玩家 2 为命令式 AI。
+- 第一张旋转对称地图：`map.warfire_crossroads`，食物、木材、黄金三类资源。
+- 农民采集、资源交付、住房人口、主基地、兵营和箭塔建造。
+- 农民、剑士、长枪兵、弓箭手、轻骑兵五种单位。
+- 主基地生产农民，兵营生产军事单位，支持集结点。
+- 近战、远程、反骑和轻骑战斗角色；箭塔自动索敌。
+- 时代一到时代二升级、改良工具科技和文明被动效果。
+- 主基地摧毁与队伍胜负；当前 1V1 对局支持完整结算。
+- 地图平移、双指缩放、单选、显式框选、移动、攻击、攻击移动、采集、建造、维修、小地图跳转和底部队列操作。
+
+## 2. Simulation 基线
+
+- 固定 `20 Tick/s`。
+- 权威位置使用 `1/1024 cell` 整数量化，不使用渲染帧率或系统时间。
+- 命令按服务器序号稳定排序；实体按稳定 `entity_id` 排序。
+- `WorldState` 通过固定字段顺序与排序序列化为规范 JSON，并计算 SHA-256。
+- 内容来自 `game/godot/data/content_packs/core.base/`，Manifest 文件大小、文件哈希和 root hash 由工具重算。
+
+## 3. 自动验证
+
+```bash
+.venv/bin/python tools/validate_content_templates.py
+.venv/bin/python tools/build_content_pack.py game/godot/data/content_packs/core.base
+.venv/bin/python tools/validate_content_pack.py game/godot/data/content_packs/core.base
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
+  --script res://tests/run_simulation_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
+  --script res://tests/run_battle_integration_tests.gd
+```
+
+当前结果：
+
+- Schema：19 个 Schema、12 个模板、3 个负向用例通过。
+- 内容包：文件哈希、root hash、引用和地图尺寸校验通过。
+- Simulation：37 项检查通过，覆盖启动、路径、采集、生产、住房、维修、科技、时代、兵营、箭塔、战斗、胜负和确定性 Hash。
+- Battle UI/命令集成：10 项检查通过，覆盖场景启动、初始选择、小地图、资源点击、建造、训练和回到基地。
+
+## 4. iOS 真机证据
+
+- 设备：iPhone 11，arm64，开发签名。
+- Godot：`4.8.stable.official.6b1d9928d`，OpenGL ES 3.0。
+- 主场景：`game/godot/scenes/game/Battle.tscn`。
+- 真机截图：`~/.warfire/smoke/ios-battle-v3.png`（本机证据，不入库）。
+- 中文 UI 使用项目内 Noto Sans SC OFL 子集，iOS 上不再依赖系统字体。
+
+## 5. 尚未完成
+
+- P1 全部触控手势仍需人工在 iPhone 上逐项验收。
+- 回放录制的命令重放与关键检查点 Hash 对拍仍需扩展为完整测试。
+- 单位占格目前使用声明式共享格策略，后续需要更完整的占格预约与局部避让。
+- 战争迷雾、完整战争时限和平衡冻结不在本轮可体验版范围内。
+- iOS uni-app x 正式宿主返回大厅仍为发布前集成项。

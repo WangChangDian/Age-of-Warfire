@@ -1,6 +1,6 @@
 # 烽火纪元（Age of Warfire）
 
-移动端 2D 即时战略游戏。当前仓库处于 **P0 原生集成 PoC** 阶段，先验证 uni-app x 宿主启动全屏 Godot，再进入玩法垂直切片。
+移动端 2D 即时战略游戏。当前处于 **P1 单机核心垂直切片** 阶段：Android 原生宿主链路已通过，iOS 以独立 Godot 真机包持续验收；第一张 1V1 地图已具备采集、建造、生产、战斗、时代/科技和胜负闭环。
 
 ## 当前进度
 
@@ -13,11 +13,18 @@
 - [x] iOS 真机签名、安装与启动（`com.warfire.game`）
 - [x] Godot P0 调试 EXIT 按钮
 - [x] iOS 触控与 EXIT 人工确认
-- [ ] iOS 前后台恢复与正式宿主返回大厅
+- [x] iOS 前后台恢复（进程保持，音频中断/恢复）
+- [ ] iOS uni-app x 正式宿主返回大厅
 - [x] GodotRuntime UTS 插件与 Android AAR 依赖
 - [x] GodotRuntime Android 自定义基座云打包
 - [x] GodotRuntime 自定义基座真机启动/返回验证
 - [ ] uni-app x `native-view` 内嵌（P0 后优化）
+- [x] P1 确定性 Simulation、固定 Tick 与状态 Hash 基线
+- [x] 第一张 1V1 原型地图、资源采集与 AI 对手
+- [x] 住房、兵营、箭塔、五个战斗/经济单位原型
+- [x] 时代二、改良工具、文明被动和主基地胜负
+- [x] iOS 真机可玩界面与中文 UI 字体子集
+- [ ] P1 完整验收：回放一致性、全量触控验收、性能与平衡冻结
 - [ ] Spring Boot 后端骨架与 `warfire_dev` 连接
 
 ## 目录结构
@@ -42,8 +49,13 @@
 ├── game/
 │   └── godot/                        # Godot 4.8 客户端 / Headless 工程
 │       ├── project.godot
-│       ├── scenes/boot/Boot.tscn
-│       ├── scripts/boot/Boot.gd
+│       ├── scenes/game/Battle.tscn    # P1 可玩主场景
+│       ├── scripts/simulation/        # 纯逻辑模拟层
+│       ├── scripts/presentation/      # 地图/HUD/触控表现
+│       ├── scripts/ai/                # P1 确定性命令式 AI
+│       ├── data/content_packs/core.base/
+│       ├── assets/fonts/              # OFL 中文 UI 字体子集
+│       ├── tests/                     # Headless 与场景集成测试
 │       └── export_presets.cfg
 ├── docs/                             # 玩法、美术、地图、内容、Studio、测试规范
 ├── game/godot/schemas/v1/            # JSON Schema Draft 2020-12
@@ -56,10 +68,14 @@
 ```bash
 # Schema 与模板
 .venv/bin/python tools/validate_content_templates.py
+.venv/bin/python tools/build_content_pack.py game/godot/data/content_packs/core.base
+.venv/bin/python tools/validate_content_pack.py game/godot/data/content_packs/core.base
 
 # Godot 导入与启动场景
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --import
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --quit-after 2
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_simulation_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_battle_integration_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --quit-after 120
 
 # Godot Android debug APK
 mkdir -p game/godot/build/android

@@ -45,6 +45,9 @@
         "initial_sight_profile_id": {
           "$ref": "common.schema.json#/$defs/id"
         },
+        "repair_profile_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
         "metadata": {
           "$ref": "common.schema.json#/$defs/metadata"
         }
@@ -59,7 +62,8 @@
         "initial_resources",
         "initial_unit_ids",
         "initial_building_ids",
-        "initial_population_cap"
+        "initial_population_cap",
+        "repair_profile_id"
       ]
     }
   }

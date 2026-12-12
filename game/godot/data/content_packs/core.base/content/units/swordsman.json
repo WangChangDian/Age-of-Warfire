@@ -1,0 +1,15 @@
+{
+  "id": "unit.core.swordsman",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "name_key": "unit.core.swordsman.name",
+  "description_key": "unit.core.swordsman.description",
+  "tags": ["tag.unit", "tag.infantry", "tag.melee"],
+  "cost": {"resource.food": 60, "resource.wood": 20},
+  "hp": 180,
+  "attributes": {"attack": 12, "armor": 2, "sight_cells": 6, "gather_rate": 0},
+  "attack_profile_id": "attack.core.sword",
+  "movement_profile_id": "movement.core.infantry",
+  "collision_profile_id": "collision.core.unit",
+  "visual_profile_id": "visual.unit.core.swordsman"
+}

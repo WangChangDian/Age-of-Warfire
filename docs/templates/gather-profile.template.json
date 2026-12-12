@@ -1,0 +1,16 @@
+{
+  "id": "gather.core.basic",
+  "schema_version": 1,
+  "content_version": "1.0.0",
+  "resource_ids": [
+    "resource.food",
+    "resource.wood",
+    "resource.gold"
+  ],
+  "gather_amount_per_tick": 2,
+  "carry_capacity": 10,
+  "interaction_range_cells": 1,
+  "metadata": {
+    "design_note": ""
+  }
+}

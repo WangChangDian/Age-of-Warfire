@@ -1,0 +1,19 @@
+{
+  "id": "tech.core.improved_tools",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "name_key": "technology.core.improved_tools.name",
+  "description_key": "technology.core.improved_tools.description",
+  "cost": {"resource.food": 100, "resource.wood": 100},
+  "research_time_ticks": 360,
+  "prerequisite_ids": [],
+  "effects": [
+    {
+      "operation": "ATTRIBUTE_MULTIPLY",
+      "attribute": "gather_rate",
+      "value": 1.25,
+      "stacking_policy": "UNIQUE_SOURCE"
+    }
+  ],
+  "age_id": "age.1"
+}

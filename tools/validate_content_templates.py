@@ -23,8 +23,13 @@ TEMPLATE_MAP = {
     "map.template.json": "map.schema.json",
     "unit.template.json": "unit.schema.json",
     "building.template.json": "building.schema.json",
+    "attack-profile.template.json": "attack-profile.schema.json",
     "civilization.template.json": "civilization.schema.json",
     "ability.template.json": "ability.schema.json",
+    "gather-profile.template.json": "gather-profile.schema.json",
+    "production-profile.template.json": "production-profile.schema.json",
+    "repair-profile.template.json": "repair-profile.schema.json",
+    "starting-profile.template.json": "starting-profile.schema.json",
     "technology.template.json": "technology.schema.json",
     "content-manifest.template.json": "content-pack.schema.json",
 }

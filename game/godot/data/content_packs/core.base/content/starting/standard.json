@@ -1,0 +1,18 @@
+{
+  "id": "starting.core.standard",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "initial_age_id": "age.1",
+  "main_base_building_id": "building.core.main_base",
+  "initial_worker_count": 3,
+  "initial_resources": {
+    "resource.food": 300,
+    "resource.wood": 250,
+    "resource.gold": 150
+  },
+  "initial_unit_ids": [],
+  "initial_building_ids": [],
+  "initial_population_cap": 10,
+  "initial_sight_profile_id": "sight.core.standard",
+  "repair_profile_id": "repair.core.basic"
+}

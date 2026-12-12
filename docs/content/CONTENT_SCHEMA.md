@@ -49,7 +49,7 @@ ID 统一格式为“类型前缀 + 一个或多个语义段”：`<type>.<name>
 
 ### 4.3 BuildingDefinition
 
-最低字段：`id`、`tags`、`cost`、`footprint`、`hp`、`construction_time_ticks`、`production_profile_id`（如适用）、`technology_profile_id`（如适用）、`visual_profile_id`。
+最低字段：`id`、`tags`、`cost`、`footprint`、`hp`、`construction_time_ticks`、`production_profile_id`（如适用）、`technology_profile_id`（如适用）、`visual_profile_id`。防御建筑可配置 `attack_profile_id`；住房等人口建筑通过 `population_bonus` 增加人口上限。
 
 ### 4.4 TechnologyDefinition
 
@@ -70,6 +70,16 @@ ID 统一格式为“类型前缀 + 一个或多个语义段”：`<type>.<name>
 ### 4.8 MapDefinition
 
 遵循 `docs/maps/MAP_DATA_SPEC.md`，不得在地图编辑器中发明私有字段。
+
+### 4.9 Profile Definitions
+
+- `MovementProfile`：移动速度量化单位、占格策略、重寻路与卡住阈值。
+- `AttackProfile`：射程、冷却、基础伤害、可攻击标签，以及 `bonus_damage_vs_tags` 的声明式克制加成。
+- `GatherProfile`：可采资源、每 Tick 采集量、携带容量与交互距离。
+- `ProductionProfile`：建筑队列长度，以及每个单位的训练时间和人口成本。
+- `RepairProfile`：每 Tick 修复量、维修资源类型、资源消耗与交互距离。
+
+新增 Profile 字段必须同时更新机器 Schema、模板、运行时 Registry、构建期 Validator 和回归测试。
 
 ## 5. 数值单位规范
 

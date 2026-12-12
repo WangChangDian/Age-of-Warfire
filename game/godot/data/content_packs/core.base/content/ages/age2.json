@@ -1,0 +1,14 @@
+{
+  "id": "age.2",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "tier": 2,
+  "name_key": "age.core.two.name",
+  "description_key": "age.core.two.description",
+  "prerequisite_age_id": "age.1",
+  "upgrade_cost": {"resource.food": 200, "resource.gold": 100},
+  "upgrade_time_ticks": 600,
+  "unlock_unit_ids": ["unit.core.spearman", "unit.core.light_cavalry"],
+  "unlock_building_ids": [],
+  "unlock_technology_ids": []
+}

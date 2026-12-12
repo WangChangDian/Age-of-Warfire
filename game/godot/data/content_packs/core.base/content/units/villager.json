@@ -1,0 +1,15 @@
+{
+  "id": "unit.core.villager",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "name_key": "unit.core.villager.name",
+  "description_key": "unit.core.villager.description",
+  "tags": ["tag.unit", "tag.worker"],
+  "cost": {"resource.food": 50},
+  "hp": 60,
+  "attributes": {"attack": 0, "armor": 0, "sight_cells": 5, "gather_rate": 1},
+  "attack_profile_id": "attack.core.none",
+  "movement_profile_id": "movement.core.villager",
+  "collision_profile_id": "collision.core.unit",
+  "visual_profile_id": "visual.unit.core.villager"
+}

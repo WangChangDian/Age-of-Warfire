@@ -1,0 +1,13 @@
+{
+  "id": "resource.food",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "name_key": "resource.food.name",
+  "description_key": "resource.food.description",
+  "tags": ["tag.resource", "tag.resource.food"],
+  "max_carry_amount": 10,
+  "storage_limit": null,
+  "gatherable": true,
+  "regeneration_profile_id": null,
+  "visual_profile_id": "visual.resource.food"
+}

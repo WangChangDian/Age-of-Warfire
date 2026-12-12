@@ -1,0 +1,12 @@
+{
+  "id": "production.core.barracks",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "queue_size": 5,
+  "entries": [
+    {"unit_id": "unit.core.swordsman", "training_time_ticks": 220, "population_cost": 1},
+    {"unit_id": "unit.core.archer", "training_time_ticks": 260, "population_cost": 1},
+    {"unit_id": "unit.core.spearman", "training_time_ticks": 240, "population_cost": 1},
+    {"unit_id": "unit.core.light_cavalry", "training_time_ticks": 320, "population_cost": 2}
+  ]
+}

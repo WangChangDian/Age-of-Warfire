@@ -1,0 +1,20 @@
+{
+  "id": "building.core.tower",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "name_key": "building.core.tower.name",
+  "description_key": "building.core.tower.description",
+  "tags": ["tag.building", "tag.defense"],
+  "cost": {"resource.wood": 100, "resource.gold": 25},
+  "footprint_cells": [2, 2],
+  "hp": 1000,
+  "construction_time_ticks": 200,
+  "production_profile_id": null,
+  "attack_profile_id": "attack.core.tower",
+  "population_bonus": 0,
+  "technology_profile_id": null,
+  "collision_profile_id": "collision.core.building",
+  "visual_profile_id": "visual.building.core.tower",
+  "sight_cells": 8,
+  "rally_point_allowed": false
+}

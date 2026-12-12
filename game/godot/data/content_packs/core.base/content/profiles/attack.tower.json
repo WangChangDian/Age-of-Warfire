@@ -1,0 +1,11 @@
+{
+  "id": "attack.core.tower",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "range_cells": 7,
+  "cooldown_ticks": 25,
+  "base_damage": 7,
+  "damage_type_id": "damage.pierce",
+  "target_tags": ["tag.unit"],
+  "acquisition_range_cells": 7
+}

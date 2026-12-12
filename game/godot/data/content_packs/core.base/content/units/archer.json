@@ -1,0 +1,15 @@
+{
+  "id": "unit.core.archer",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "name_key": "unit.core.archer.name",
+  "description_key": "unit.core.archer.description",
+  "tags": ["tag.unit", "tag.infantry", "tag.ranged"],
+  "cost": {"resource.food": 40, "resource.wood": 45},
+  "hp": 100,
+  "attributes": {"attack": 8, "armor": 0, "sight_cells": 8, "gather_rate": 0},
+  "attack_profile_id": "attack.core.bow",
+  "movement_profile_id": "movement.core.archer",
+  "collision_profile_id": "collision.core.unit",
+  "visual_profile_id": "visual.unit.core.archer"
+}

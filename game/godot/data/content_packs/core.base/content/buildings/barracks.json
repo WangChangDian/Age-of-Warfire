@@ -1,0 +1,20 @@
+{
+  "id": "building.core.barracks",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "name_key": "building.core.barracks.name",
+  "description_key": "building.core.barracks.description",
+  "tags": ["tag.building", "tag.military", "tag.production"],
+  "cost": {"resource.wood": 150},
+  "footprint_cells": [3, 3],
+  "hp": 1200,
+  "construction_time_ticks": 220,
+  "production_profile_id": "production.core.barracks",
+  "attack_profile_id": null,
+  "population_bonus": 0,
+  "technology_profile_id": null,
+  "collision_profile_id": "collision.core.building",
+  "visual_profile_id": "visual.building.core.barracks",
+  "sight_cells": 5,
+  "rally_point_allowed": true
+}

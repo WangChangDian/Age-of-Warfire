@@ -1,0 +1,868 @@
+class_name WarfireBattleController
+extends Control
+
+const TICKS_PER_SECOND := 20.0
+const MAX_SELECTION := 24
+
+var registry: WarfireContentRegistry
+var simulation: WarfireSimulationRunner
+var ai: WarfireSimpleAIController
+var input_modes := WarfireInputModeController.new()
+var battlefield: WarfireBattlefieldView
+var minimap: WarfireMinimapView
+
+var selected_ids: Array[int] = []
+var _tick_accumulator: float = 0.0
+var _last_event_index: int = 0
+var _match_end_shown: bool = false
+
+var food_label: Label
+var wood_label: Label
+var gold_label: Label
+var population_label: Label
+var age_label: Label
+var time_label: Label
+var status_label: Label
+var selection_label: Label
+var action_bar: HBoxContainer
+var match_overlay: ColorRect
+var match_result_label: Label
+
+var theme_font: Font
+var ui_theme: Theme
+var _button_normal: StyleBoxFlat
+var _button_hover: StyleBoxFlat
+var _button_pressed: StyleBoxFlat
+var _button_disabled: StyleBoxFlat
+
+
+func _ready() -> void:
+	_build_theme()
+	registry = WarfireContentRegistry.new()
+	var errors := registry.load_pack("res://data/content_packs/core.base/manifest.json")
+	if not errors.is_empty():
+		_show_fatal_error("内容加载失败\n" + "\n".join(errors))
+		return
+	simulation = WarfireSimulationRunner.new()
+	var specs := [
+		{"player_id": 1, "team_id": 1, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team1.slot1", "team_slot": 1},
+		{"player_id": 2, "team_id": 2, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team2.slot1", "team_slot": 1},
+	]
+	errors = simulation.start_match(registry, "map.warfire_crossroads", specs, 20261213)
+	if not errors.is_empty():
+		_show_fatal_error("对局启动失败\n" + "\n".join(errors))
+		return
+	ai = WarfireSimpleAIController.new(simulation, 2, 1)
+	_build_layout()
+	_select_initial_workers()
+	_set_status("拖动地图平移，双指缩放。先选农民采集资源，再建兵营出兵。", Color(0.92, 0.82, 0.58))
+	_refresh_all()
+	if OS.is_debug_build() and OS.get_environment("WARFIRE_CAPTURE") == "1":
+		call_deferred("_capture_debug_frame")
+
+
+func _process(delta: float) -> void:
+	if simulation == null or simulation.world.match_phase != "RUNNING":
+		return
+	_tick_accumulator += delta
+	var steps := 0
+	while _tick_accumulator >= 1.0 / TICKS_PER_SECOND and steps < 5:
+		_tick_accumulator -= 1.0 / TICKS_PER_SECOND
+		ai.update()
+		simulation.step(1)
+		steps += 1
+		if simulation.world.match_phase == "ENDED":
+			break
+	if steps > 0:
+		_refresh_runtime()
+
+
+func _build_theme() -> void:
+	theme_font = load("res://assets/fonts/WarfireUI-Regular.ttf") as Font
+	if theme_font == null:
+		theme_font = ThemeDB.fallback_font
+	ui_theme = Theme.new()
+	ui_theme.default_font = theme_font
+	ui_theme.default_font_size = 18
+	theme = ui_theme
+	_button_normal = _make_button_style(Color(0.13, 0.15, 0.12), Color(0.53, 0.45, 0.28), 1)
+	_button_hover = _make_button_style(Color(0.19, 0.21, 0.15), Color(0.88, 0.70, 0.33), 2)
+	_button_pressed = _make_button_style(Color(0.25, 0.20, 0.10), Color(1.0, 0.80, 0.35), 2)
+	_button_disabled = _make_button_style(Color(0.09, 0.10, 0.09), Color(0.24, 0.24, 0.21), 1)
+
+
+func _make_button_style(bg: Color, border: Color, border_width: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = bg
+	style.border_color = border
+	style.set_border_width_all(border_width)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	return style
+
+
+func _build_layout() -> void:
+	var background := ColorRect.new()
+	background.color = Color(0.04, 0.045, 0.04)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+
+	battlefield = WarfireBattlefieldView.new()
+	battlefield.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(battlefield)
+	battlefield.configure(simulation, 1, input_modes)
+	battlefield.entity_tapped.connect(_on_entity_tapped)
+	battlefield.ground_tapped.connect(_on_ground_tapped)
+	battlefield.box_selected.connect(_on_box_selected)
+	battlefield.camera_changed.connect(_on_camera_changed)
+
+	_build_top_bar()
+	_build_minimap()
+	_build_bottom_bar()
+	_build_selection_panel()
+	_build_match_overlay()
+
+
+func _build_top_bar() -> void:
+	var panel := _panel(Color(0.055, 0.065, 0.055, 0.94), Color(0.46, 0.38, 0.22, 0.85), 1)
+	panel.anchor_right = 1.0
+	panel.offset_left = 12
+	panel.offset_top = 10
+	panel.offset_right = -252
+	panel.offset_bottom = 62
+	add_child(panel)
+	var margin := _margin_container(12, 8, 12, 8)
+	panel.add_child(margin)
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 20)
+	margin.add_child(bar)
+	food_label = _hud_label(bar, "食物 0", Color(0.95, 0.72, 0.38))
+	wood_label = _hud_label(bar, "木材 0", Color(0.63, 0.82, 0.45))
+	gold_label = _hud_label(bar, "黄金 0", Color(0.98, 0.83, 0.30))
+	population_label = _hud_label(bar, "人口 0/0", Color(0.80, 0.86, 0.95))
+	age_label = _hud_label(bar, "第一时代", Color(0.95, 0.78, 0.45))
+	time_label = _hud_label(bar, "00:00", Color(0.74, 0.74, 0.68))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(spacer)
+	var base_button := _text_button("回到基地")
+	base_button.custom_minimum_size = Vector2(104, 40)
+	base_button.pressed.connect(_focus_home)
+	bar.add_child(base_button)
+	var exit_button := _text_button("退出")
+	exit_button.custom_minimum_size = Vector2(72, 40)
+	exit_button.pressed.connect(_exit_game)
+	bar.add_child(exit_button)
+
+	status_label = Label.new()
+	status_label.anchor_left = 0.5
+	status_label.anchor_right = 0.5
+	status_label.offset_left = -420
+	status_label.offset_right = 420
+	status_label.offset_top = 68
+	status_label.offset_bottom = 104
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	status_label.add_theme_font_size_override("font_size", 18)
+	status_label.add_theme_color_override("font_color", Color(0.93, 0.88, 0.74))
+	status_label.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.02, 0.95))
+	status_label.add_theme_constant_override("outline_size", 5)
+	add_child(status_label)
+
+
+func _build_minimap() -> void:
+	var panel := _panel(Color(0.045, 0.055, 0.047, 0.94), Color(0.55, 0.46, 0.27, 0.9), 1)
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.offset_left = -232
+	panel.offset_right = -12
+	panel.offset_top = 10
+	panel.offset_bottom = 184
+	add_child(panel)
+	var margin := _margin_container(7, 7, 7, 7)
+	panel.add_child(margin)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	margin.add_child(box)
+	var title := _hud_label(box, "战场概览", Color(0.90, 0.82, 0.62))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	minimap = WarfireMinimapView.new()
+	minimap.custom_minimum_size = Vector2(200, 132)
+	box.add_child(minimap)
+	minimap.configure(simulation, 1)
+	minimap.camera_cell_requested.connect(_on_minimap_camera_requested)
+
+
+func _build_bottom_bar() -> void:
+	var panel := _panel(Color(0.045, 0.052, 0.045, 0.98), Color(0.56, 0.46, 0.25, 0.9), 1)
+	panel.anchor_top = 1.0
+	panel.anchor_right = 1.0
+	panel.anchor_bottom = 1.0
+	panel.offset_left = 10
+	panel.offset_right = -10
+	panel.offset_top = -92
+	panel.offset_bottom = -10
+	add_child(panel)
+	var margin := _margin_container(10, 8, 10, 8)
+	panel.add_child(margin)
+	action_bar = HBoxContainer.new()
+	action_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	action_bar.add_theme_constant_override("separation", 8)
+	margin.add_child(action_bar)
+
+
+func _build_selection_panel() -> void:
+	var panel := _panel(Color(0.045, 0.055, 0.047, 0.94), Color(0.35, 0.37, 0.26, 0.8), 1)
+	panel.anchor_top = 1.0
+	panel.anchor_bottom = 1.0
+	panel.offset_left = 12
+	panel.offset_top = -166
+	panel.offset_right = 620
+	panel.offset_bottom = -104
+	add_child(panel)
+	var margin := _margin_container(12, 8, 12, 8)
+	panel.add_child(margin)
+	selection_label = Label.new()
+	selection_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	selection_label.add_theme_font_size_override("font_size", 17)
+	selection_label.add_theme_color_override("font_color", Color(0.90, 0.88, 0.80))
+	margin.add_child(selection_label)
+
+
+func _build_match_overlay() -> void:
+	match_overlay = ColorRect.new()
+	match_overlay.color = Color(0.02, 0.025, 0.02, 0.78)
+	match_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	match_overlay.visible = false
+	match_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(match_overlay)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	match_overlay.add_child(center)
+	var panel := _panel(Color(0.08, 0.09, 0.07, 0.98), Color(0.86, 0.66, 0.28), 2)
+	panel.custom_minimum_size = Vector2(420, 250)
+	center.add_child(panel)
+	var margin := _margin_container(30, 24, 30, 24)
+	panel.add_child(margin)
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 20)
+	margin.add_child(box)
+	match_result_label = _hud_label(box, "胜利", Color(0.98, 0.82, 0.38))
+	match_result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	match_result_label.add_theme_font_size_override("font_size", 44)
+	var summary := Label.new()
+	summary.text = "所有敌方主基地已被摧毁"
+	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	summary.add_theme_color_override("font_color", Color(0.82, 0.82, 0.74))
+	box.add_child(summary)
+	var restart := _text_button("再来一局")
+	restart.custom_minimum_size = Vector2(180, 58)
+	restart.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	restart.pressed.connect(func() -> void: get_tree().reload_current_scene())
+	box.add_child(restart)
+
+
+func _select_initial_workers() -> void:
+	var worker_ids: Array[int] = []
+	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var entity := simulation.world.get_entity(entity_id)
+		if entity.owner_id == 1 and entity.has_tag("tag.worker"):
+			worker_ids.append(entity.entity_id)
+	_set_selection(worker_ids)
+
+
+func _on_entity_tapped(entity_id: int, _screen_position: Vector2) -> void:
+	var entity := simulation.world.get_entity(entity_id)
+	if entity == null:
+		return
+	match input_modes.mode:
+		WarfireInputModeController.Mode.REPAIR_TARGET:
+			_issue_repair(entity_id)
+			return
+		WarfireInputModeController.Mode.ATTACK_MOVE_TARGET:
+			_issue_attack_move(entity.cell)
+			return
+		WarfireInputModeController.Mode.RALLY_TARGET:
+			_issue_rally(entity.cell)
+			return
+	if _selected_has_workers() and entity.kind == WarfireEntityState.Kind.RESOURCE:
+		_issue_gather(entity_id)
+		return
+	if _selected_has_usable_units() and entity.team_id != 1:
+		_issue_attack(entity_id)
+		return
+	if entity.owner_id == 1:
+		_set_selection([entity_id])
+	else:
+		_set_selection([entity_id])
+
+
+func _on_ground_tapped(cell: Vector2i) -> void:
+	match input_modes.mode:
+		WarfireInputModeController.Mode.BUILD_PLACEMENT:
+			_issue_build(cell)
+		WarfireInputModeController.Mode.ATTACK_MOVE_TARGET:
+			_issue_attack_move(cell)
+		WarfireInputModeController.Mode.RALLY_TARGET:
+			_issue_rally(cell)
+		_:
+			if _selected_has_usable_units():
+				_issue_move(cell)
+			else:
+				_set_selection([])
+
+
+func _on_box_selected(entity_ids: Array) -> void:
+	if input_modes.mode == WarfireInputModeController.Mode.BOX_SELECT:
+		input_modes.cancel()
+	_set_selection(entity_ids)
+
+
+func _on_camera_changed(center: Vector2) -> void:
+	if minimap != null:
+		minimap.set_camera(center)
+
+
+func _on_minimap_camera_requested(cell: Vector2i) -> void:
+	var clamped := Vector2i(clampi(cell.x, 0, simulation.map_state.size_cells.x - 1), clampi(cell.y, 0, simulation.map_state.size_cells.y - 1))
+	battlefield.focus_cell(clamped)
+
+
+func _issue_move(cell: Vector2i) -> void:
+	var unit_ids := _selected_unit_ids(false)
+	if unit_ids.is_empty():
+		return
+	var result := simulation.submit_command(1, "MOVE", {"unit_ids": unit_ids, "target_cell": [cell.x, cell.y]})
+	_after_command(result, "移动命令已下达")
+
+
+func _issue_attack_move(cell: Vector2i) -> void:
+	var unit_ids := _selected_unit_ids(false)
+	if unit_ids.is_empty():
+		return
+	var result := simulation.submit_command(1, "ATTACK_MOVE", {"unit_ids": unit_ids, "target_cell": [cell.x, cell.y]})
+	input_modes.cancel()
+	_after_command(result, "攻击移动命令已下达")
+	_rebuild_actions()
+
+
+func _issue_attack(target_entity_id: int) -> void:
+	var unit_ids := _selected_unit_ids(false)
+	if unit_ids.is_empty():
+		return
+	var result := simulation.submit_command(1, "ATTACK", {"unit_ids": unit_ids, "target_entity_id": target_entity_id})
+	_after_command(result, "攻击命令已下达")
+
+
+func _issue_gather(target_entity_id: int) -> void:
+	var worker_ids := _selected_unit_ids(true)
+	if worker_ids.is_empty():
+		return
+	var result := simulation.submit_command(1, "GATHER", {"unit_ids": worker_ids, "target_entity_id": target_entity_id})
+	_after_command(result, "采集命令已下达")
+
+
+func _issue_build(cell: Vector2i) -> void:
+	var worker_ids := _selected_unit_ids(true)
+	if worker_ids.is_empty() or input_modes.building_definition_id.is_empty():
+		return
+	var building_id := input_modes.building_definition_id
+	var result := simulation.submit_command(1, "BUILD", {
+		"unit_ids": worker_ids,
+		"building_definition_id": building_id,
+		"target_cell": [cell.x, cell.y],
+	})
+	if bool(result.get("accepted", false)):
+		input_modes.cancel()
+		_rebuild_actions()
+	_after_command(result, "建造命令已下达")
+
+
+func _issue_repair(target_entity_id: int) -> void:
+	var worker_ids := _selected_unit_ids(true)
+	if worker_ids.is_empty():
+		return
+	var result := simulation.submit_command(1, "REPAIR", {"unit_ids": worker_ids, "target_entity_id": target_entity_id})
+	if bool(result.get("accepted", false)):
+		input_modes.cancel()
+		_rebuild_actions()
+	_after_command(result, "维修命令已下达")
+
+
+func _issue_rally(cell: Vector2i) -> void:
+	var building := _single_selected_building()
+	if building == null:
+		return
+	var result := simulation.submit_command(1, "SET_RALLY_POINT", {"building_id": building.entity_id, "target_cell": [cell.x, cell.y]})
+	if bool(result.get("accepted", false)):
+		input_modes.cancel()
+		_rebuild_actions()
+	_after_command(result, "集结点已设置")
+
+
+func _train_unit(unit_id: String) -> void:
+	var building := _single_selected_building()
+	if building == null:
+		return
+	var result := simulation.submit_command(1, "TRAIN_UNIT", {"building_id": building.entity_id, "unit_id": unit_id})
+	_after_command(result, "已加入生产队列")
+
+
+func _research(research_id: String) -> void:
+	var building := _single_selected_building()
+	if building == null:
+		return
+	var result := simulation.submit_command(1, "RESEARCH_TECH", {"building_id": building.entity_id, "technology_id": research_id})
+	_after_command(result, "研究已开始")
+
+
+func _stop_selected() -> void:
+	var unit_ids := _selected_unit_ids(false)
+	if unit_ids.is_empty():
+		return
+	var result := simulation.submit_command(1, "STOP", {"unit_ids": unit_ids})
+	_after_command(result, "已停止当前指令")
+
+
+func _after_command(result: Dictionary, success_text: String) -> void:
+	if bool(result.get("accepted", false)):
+		_set_status(success_text, Color(0.72, 0.92, 0.66))
+	else:
+		_set_status(_reason_text(String(result.get("reason", ""))), Color(1.0, 0.56, 0.42))
+
+
+func _set_selection(entity_ids: Array) -> void:
+	selected_ids.clear()
+	for value in entity_ids:
+		var entity_id := int(value)
+		if simulation.world.get_entity(entity_id) != null:
+			selected_ids.append(entity_id)
+	selected_ids.sort()
+	if selected_ids.size() > MAX_SELECTION:
+		selected_ids = selected_ids.slice(0, MAX_SELECTION)
+	battlefield.set_selection(selected_ids)
+	_refresh_selection()
+	_rebuild_actions()
+
+
+func _selected_unit_ids(workers_only: bool) -> Array:
+	var result: Array[int] = []
+	for entity_id in selected_ids:
+		var entity := simulation.world.get_entity(entity_id)
+		if entity == null or entity.kind != WarfireEntityState.Kind.UNIT or entity.owner_id != 1:
+			continue
+		if workers_only and not entity.has_tag("tag.worker"):
+			continue
+		result.append(entity_id)
+	return result
+
+
+func _selected_has_workers() -> bool:
+	return not _selected_unit_ids(true).is_empty()
+
+
+func _selected_has_usable_units() -> bool:
+	return not _selected_unit_ids(false).is_empty()
+
+
+func _single_selected_building() -> WarfireEntityState:
+	if selected_ids.size() != 1:
+		return null
+	var entity := simulation.world.get_entity(selected_ids[0])
+	if entity != null and entity.kind == WarfireEntityState.Kind.BUILDING and entity.owner_id == 1:
+		return entity
+	return null
+
+
+func _refresh_all() -> void:
+	_refresh_runtime()
+	_refresh_selection()
+	_rebuild_actions()
+
+
+func _refresh_runtime() -> void:
+	var player := simulation.world.get_player(1)
+	if player != null:
+		food_label.text = "食物 %d" % int(player.resources.get("resource.food", 0))
+		wood_label.text = "木材 %d" % int(player.resources.get("resource.wood", 0))
+		gold_label.text = "黄金 %d" % int(player.resources.get("resource.gold", 0))
+		population_label.text = "人口 %d/%d" % [simulation.get_population_used(1), player.population_cap]
+		age_label.text = "第一时代" if player.age_id == "age.1" else "第二时代" if player.age_id == "age.2" else player.age_id
+	time_label.text = _format_time(float(simulation.world.tick) / TICKS_PER_SECOND)
+	battlefield.queue_redraw()
+	minimap.queue_redraw()
+	_collect_new_events()
+	if simulation.world.match_phase == "ENDED" and not _match_end_shown:
+		_show_match_end()
+	_refresh_selection_text_only()
+
+
+func _refresh_selection() -> void:
+	_refresh_selection_text_only()
+
+
+func _refresh_selection_text_only() -> void:
+	if selection_label == null:
+		return
+	if selected_ids.is_empty():
+		selection_label.text = "未选择单位。点击己方农民或建筑，或使用框选。"
+		return
+	var first := simulation.world.get_entity(selected_ids[0])
+	if first == null:
+		selection_label.text = "选择已失效"
+		return
+	var name := _entity_name(first)
+	var mode_text := _mode_text()
+	if first.kind == WarfireEntityState.Kind.UNIT:
+		var worker_count := _selected_unit_ids(true).size()
+		var combat_count := selected_ids.size() - worker_count
+		var detail := "已选 %d 个单位" % selected_ids.size()
+		if worker_count > 0 and combat_count > 0:
+			detail += "（农民 %d / 军队 %d）" % [worker_count, combat_count]
+		elif worker_count > 0:
+			detail += "（农民）"
+		elif combat_count > 0:
+			detail += "（军队）"
+		selection_label.text = "%s  ·  %s%s" % [name, detail, mode_text]
+	elif first.kind == WarfireEntityState.Kind.BUILDING:
+		var hp_text := "%d/%d" % [first.hp, first.max_hp]
+		var queue_text := ""
+		if not first.production_queue.is_empty():
+			queue_text = "  ·  队列 %d" % first.production_queue.size()
+		selection_label.text = "%s  ·  生命 %s%s%s" % [name, hp_text, queue_text, mode_text]
+	else:
+		if first.kind == WarfireEntityState.Kind.RESOURCE:
+			selection_label.text = "%s  ·  剩余 %d%s" % [name, first.resource_amount, mode_text]
+		else:
+			selection_label.text = name + mode_text
+
+
+func _rebuild_actions() -> void:
+	if action_bar == null:
+		return
+	for child in action_bar.get_children():
+		action_bar.remove_child(child)
+		child.queue_free()
+	_add_action("框选", "box_select", null, true)
+	_add_action("攻击移动", "attack_move", null, _selected_has_combat_units())
+	_add_action("停止", "stop", null, _selected_has_usable_units())
+	_add_action("全选军队", "select_army", null, true)
+	_add_action("取消", "cancel", null, not input_modes.is_default())
+
+	if _selected_has_workers():
+		_add_action("住房\n50木", "build", "building.core.house", _is_building_unlocked("building.core.house"))
+		_add_action("兵营\n150木", "build", "building.core.barracks", _is_building_unlocked("building.core.barracks"))
+		_add_action("箭塔\n100木 25金", "build", "building.core.tower", _is_building_unlocked("building.core.tower"))
+		_add_action("维修", "repair", null, true)
+
+	var building := _single_selected_building()
+	if building != null:
+		var definition: Dictionary = registry.buildings.get(building.definition_id, {})
+		if not String(definition.get("production_profile_id", "")).is_empty():
+			for entry in registry.production_profiles.get(String(definition.get("production_profile_id", "")), {}).get("entries", []):
+				var unit_id := String(entry.get("unit_id", ""))
+				var unit_definition: Dictionary = registry.units.get(unit_id, {})
+				var label := "%s\n%s" % [_definition_name(unit_id), _cost_text(unit_definition.get("cost", {}))]
+				_add_action(label, "train", unit_id, _is_unit_unlocked(unit_id))
+		if building.has_tag("tag.technology_research") and not simulation.world.get_player(1).completed_technology_ids.has("tech.core.improved_tools"):
+			_add_action("改良工具\n100食 100木", "research", "tech.core.improved_tools", true)
+		if building.has_tag("tag.age_research") and simulation.world.get_player(1).age_id == "age.1":
+			_add_action("升级第二时代\n200食 100金", "research", "age.2", true)
+		if bool(definition.get("rally_point_allowed", false)):
+			_add_action("集结点", "rally", null, true)
+	_add_action("选择农民", "select_workers", null, true)
+
+
+func _add_action(label: String, action: String, data: Variant, enabled: bool) -> void:
+	var button := _text_button(label)
+	button.custom_minimum_size = Vector2(104, 58)
+	button.add_theme_font_size_override("font_size", 15)
+	button.disabled = not enabled
+	button.pressed.connect(func() -> void: _handle_action(action, data))
+	action_bar.add_child(button)
+
+
+func _handle_action(action: String, data: Variant) -> void:
+	input_modes.cancel()
+	match action:
+		"box_select":
+			input_modes.set_box_select()
+			_set_status("框选模式：拖动选择己方部队", Color(0.72, 0.88, 1.0))
+		"attack_move":
+			input_modes.set_attack_move()
+			_set_status("攻击移动：点击目标地点", Color(0.98, 0.78, 0.48))
+		"stop":
+			_stop_selected()
+		"select_army":
+			_select_all_army()
+		"select_workers":
+			_select_all_workers()
+		"cancel":
+			_set_status("已取消当前模式", Color(0.78, 0.78, 0.72))
+		"build":
+			input_modes.set_build_placement(String(data))
+			_set_status("建造模式：点击地面放置" + _definition_name(String(data)), Color(0.70, 0.95, 0.62))
+		"repair":
+			input_modes.set_repair()
+			_set_status("维修模式：点击受损己方建筑", Color(0.72, 0.88, 1.0))
+		"rally":
+			input_modes.set_rally()
+			_set_status("集结点模式：点击目标地点", Color(0.95, 0.82, 0.52))
+		"train":
+			_train_unit(String(data))
+		"research":
+			_research(String(data))
+	_rebuild_actions()
+	_refresh_selection_text_only()
+
+
+func _select_all_army() -> void:
+	var ids: Array[int] = []
+	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var entity := simulation.world.get_entity(entity_id)
+		if entity.owner_id == 1 and not entity.has_tag("tag.worker"):
+			ids.append(entity_id)
+	_set_selection(ids)
+
+
+func _select_all_workers() -> void:
+	var ids: Array[int] = []
+	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var entity := simulation.world.get_entity(entity_id)
+		if entity.owner_id == 1 and entity.has_tag("tag.worker"):
+			ids.append(entity_id)
+	_set_selection(ids)
+
+
+func _focus_home() -> void:
+	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
+		var building := simulation.world.get_entity(entity_id)
+		if building.owner_id == 1 and building.has_tag("tag.main_base"):
+			battlefield.focus_cell(building.cell)
+			return
+
+
+func _collect_new_events() -> void:
+	var events := simulation.world.event_log
+	if events.size() <= _last_event_index:
+		return
+	for index in range(_last_event_index, events.size()):
+		var event: Dictionary = events[index]
+		var event_type := String(event.get("type", ""))
+		if event_type == "COMMAND_REJECTED":
+			_set_status("命令失败：" + _reason_text(String(event.get("reason", ""))), Color(1.0, 0.55, 0.42))
+		elif event_type == "BUILDING_COMPLETED":
+			_set_status("建筑完成：" + _definition_name(String(event.get("definition_id", ""))), Color(0.72, 0.92, 0.66))
+		elif event_type == "UNIT_TRAINED":
+			_set_status("训练完成：" + _definition_name(String(event.get("unit_id", ""))), Color(0.72, 0.92, 0.66))
+		elif event_type == "AGE_RESEARCHED":
+			_set_status("时代升级完成", Color(0.98, 0.82, 0.38))
+		elif event_type == "TECH_RESEARCHED":
+			_set_status("科技研究完成：" + _definition_name(String(event.get("technology_id", ""))), Color(0.98, 0.82, 0.38))
+		elif event_type == "ENTITY_DIED" and int(event.get("owner_id", -1)) == 1:
+			_set_status("我方单位或建筑被摧毁", Color(1.0, 0.55, 0.42))
+	_last_event_index = events.size()
+
+
+func _show_match_end() -> void:
+	_match_end_shown = true
+	match_overlay.visible = true
+	if simulation.world.winner_team_id == 1:
+		match_result_label.text = "胜利"
+		match_result_label.add_theme_color_override("font_color", Color(0.98, 0.82, 0.38))
+	else:
+		match_result_label.text = "战败"
+		match_result_label.add_theme_color_override("font_color", Color(0.95, 0.42, 0.32))
+
+
+func _show_fatal_error(message: String) -> void:
+	var color := ColorRect.new()
+	color.color = Color(0.08, 0.04, 0.04)
+	color.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(color)
+	var label := Label.new()
+	label.text = message
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 22)
+	label.add_theme_color_override("font_color", Color(1.0, 0.66, 0.54))
+	color.add_child(label)
+
+
+func _set_status(text: String, color: Color) -> void:
+	if status_label == null:
+		return
+	status_label.text = text
+	status_label.add_theme_color_override("font_color", color)
+
+
+func _mode_text() -> String:
+	match input_modes.mode:
+		WarfireInputModeController.Mode.BOX_SELECT:
+			return "  ·  框选中"
+		WarfireInputModeController.Mode.BUILD_PLACEMENT:
+			return "  ·  建造 " + _definition_name(input_modes.building_definition_id)
+		WarfireInputModeController.Mode.ATTACK_MOVE_TARGET:
+			return "  ·  选择攻击移动目标"
+		WarfireInputModeController.Mode.RALLY_TARGET:
+			return "  ·  选择集结点"
+		WarfireInputModeController.Mode.REPAIR_TARGET:
+			return "  ·  选择维修目标"
+	return ""
+
+
+func _is_unit_unlocked(unit_id: String) -> bool:
+	if simulation == null:
+		return false
+	var player := simulation.world.get_player(1)
+	var current_tier := int(registry.ages.get(player.age_id, {}).get("tier", 0))
+	for age in registry.ages.values():
+		if int(age.get("tier", 0)) <= current_tier and unit_id in age.get("unlock_unit_ids", []):
+			return true
+	return false
+
+
+func _is_building_unlocked(building_id: String) -> bool:
+	if simulation == null:
+		return false
+	var player := simulation.world.get_player(1)
+	var current_tier := int(registry.ages.get(player.age_id, {}).get("tier", 0))
+	for age in registry.ages.values():
+		if int(age.get("tier", 0)) <= current_tier and building_id in age.get("unlock_building_ids", []):
+			return true
+	return false
+
+
+func _selected_has_combat_units() -> bool:
+	for entity_id in selected_ids:
+		var entity := simulation.world.get_entity(entity_id)
+		if entity != null and entity.kind == WarfireEntityState.Kind.UNIT and not entity.has_tag("tag.worker"):
+			return true
+	return false
+
+
+func _entity_name(entity: WarfireEntityState) -> String:
+	return _definition_name(entity.definition_id)
+
+
+func _definition_name(definition_id: String) -> String:
+	var definition: Dictionary = registry.units.get(definition_id, {})
+	if definition.is_empty():
+		definition = registry.buildings.get(definition_id, {})
+	if definition.is_empty():
+		definition = registry.resources.get(definition_id, {})
+	if definition.is_empty():
+		definition = registry.technologies.get(definition_id, {})
+	if definition.is_empty():
+		definition = registry.ages.get(definition_id, {})
+	var key := String(definition.get("name_key", ""))
+	return registry.get_localization(key, definition_id)
+
+
+func _cost_text(cost: Dictionary) -> String:
+	var parts: Array[String] = []
+	for resource_id in cost:
+		var short_name := "食" if resource_id == "resource.food" else "木" if resource_id == "resource.wood" else "金"
+		parts.append("%s%d" % [short_name, int(cost[resource_id])])
+	return " ".join(parts)
+
+
+func _reason_text(reason: String) -> String:
+	match reason:
+		"NO_OWNED_UNITS", "WORKER_REQUIRED":
+			return "需要选择己方农民"
+		"INSUFFICIENT_RESOURCES":
+			return "资源不足"
+		"POPULATION_CAP":
+			return "人口已满，请建造住房"
+		"PATH_UNREACHABLE":
+			return "目标不可达"
+		"INVALID_PLACEMENT":
+			return "此处无法放置建筑"
+		"QUEUE_FULL":
+			return "生产队列已满"
+		"UNIT_LOCKED":
+			return "该单位尚未解锁"
+		"UNIT_NOT_TRAINABLE":
+			return "该建筑不能训练此单位"
+		"TARGET_NOT_ENEMY", "TARGET_NOT_FOUND":
+			return "目标无效"
+		"UNKNOWN_BUILDING", "UNKNOWN_UNIT", "UNKNOWN_RESEARCH":
+			return "内容定义无效"
+		_:
+			return reason if not reason.is_empty() else "操作无效"
+
+
+func _format_time(seconds: float) -> String:
+	var total := int(seconds)
+	return "%02d:%02d" % [int(total / 60), total % 60]
+
+
+func _hud_label(parent: Container, text: String, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_font_size_override("font_size", 18)
+	parent.add_child(label)
+	return label
+
+
+func _text_button(text: String) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_stylebox_override("normal", _button_normal)
+	button.add_theme_stylebox_override("hover", _button_hover)
+	button.add_theme_stylebox_override("pressed", _button_pressed)
+	button.add_theme_stylebox_override("disabled", _button_disabled)
+	button.add_theme_color_override("font_color", Color(0.92, 0.89, 0.78))
+	button.add_theme_color_override("font_hover_color", Color(1.0, 0.91, 0.60))
+	button.add_theme_color_override("font_disabled_color", Color(0.43, 0.43, 0.38))
+	return button
+
+
+func _panel(bg: Color, border: Color, border_width: int) -> PanelContainer:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = bg
+	style.border_color = border
+	style.set_border_width_all(border_width)
+	style.set_corner_radius_all(12)
+	panel.add_theme_stylebox_override("panel", style)
+	return panel
+
+
+func _margin_container(left: int, top: int, right: int, bottom: int) -> MarginContainer:
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", left)
+	margin.add_theme_constant_override("margin_top", top)
+	margin.add_theme_constant_override("margin_right", right)
+	margin.add_theme_constant_override("margin_bottom", bottom)
+	return margin
+
+
+func _exit_game() -> void:
+	if OS.has_feature("ios") and OS.is_debug_build():
+		OS.kill(OS.get_process_id())
+	else:
+		get_tree().quit()
+
+
+func _capture_debug_frame() -> void:
+	await get_tree().create_timer(3.0).timeout
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	var path := "user://battle_qa.png"
+	var error := image.save_png(path)
+	print("WARFIRE_QA_CAPTURE path=%s global=%s error=%d size=%s" % [
+		path,
+		ProjectSettings.globalize_path(path),
+		error,
+		str(image.get_size()),
+	])

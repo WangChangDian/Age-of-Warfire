@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warfire.invalid/schemas/v1/gather-profile.schema.json",
+  "title": "Warfire GatherProfile",
+  "type": "object",
+  "$ref": "#/$defs/root",
+  "$defs": {
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "content_version": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "resource_ids": {
+          "$ref": "common.schema.json#/$defs/idArray",
+          "minItems": 1
+        },
+        "gather_amount_per_tick": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "carry_capacity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "interaction_range_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metadata": {
+          "$ref": "common.schema.json#/$defs/metadata"
+        }
+      },
+      "required": [
+        "id",
+        "schema_version",
+        "content_version",
+        "resource_ids",
+        "gather_amount_per_tick",
+        "carry_capacity",
+        "interaction_range_cells"
+      ]
+    }
+  }
+}

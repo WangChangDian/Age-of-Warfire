@@ -1,0 +1,13 @@
+{
+  "id": "production.core.main_base",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "queue_size": 5,
+  "entries": [
+    {
+      "unit_id": "unit.core.villager",
+      "training_time_ticks": 160,
+      "population_cost": 1
+    }
+  ]
+}

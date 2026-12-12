@@ -115,8 +115,8 @@
 | 签名 Profile | `WarfireGame_Development_iPhone11`，UUID `bc54b8df-19e6-447e-bfec-cd7832854311` |
 | 设备 arm64 构建 | 成功签名并导出 `Warfire.ipa`（`com.warfire.game`） |
 | 真机安装 | 已安装到 iPhone 11，启动进程 PID 3607，日志 `Setting up an OpenGL ES 3.0 context` |
-| 已确认 | 触控、iOS EXIT（调试版 `OS.kill`） |
-| 待人工确认 | 前后台恢复；正式宿主返回大厅 |
+| 已确认 | 触控、iOS EXIT（调试版 `OS.kill`）、前后台恢复（PID 保持） |
+| 待完成 | uni-app x iOS 正式宿主返回大厅 |
 
 已知限制：
 
@@ -146,6 +146,13 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
   - APK 已确认包含 `com.godot.game.GodotAppLauncher`、`assets/godot/` 和 `libgodot_android.so`
 - HBuilderX CLI 编译成功；自定义基座已手动安装（`com.warfire.mobile`）；真机已验证“大厅 → `GodotAppLauncher` 全屏 Godot → 返回 `UniAppActivity`”。新基座已包含 EXIT，点击日志 `Warfire exit requested`。当前返回会重建 App 进程并重新执行 `onLaunch`，后续通过独立进程/native-view 优化无缝返回。
 - `native-view` 内嵌方案暂未实现；P0 先验收“大厅 → 全屏 Godot → 返回大厅”。
+
+### 7.1 P1 iOS 可玩版验证
+
+- 主场景已切换为 `game/godot/scenes/game/Battle.tscn`。
+- 中文字体使用项目内 `Noto Sans SC` OFL 子集，避免依赖 iOS 系统字体。
+- iPhone 11 真机截图：`~/.warfire/smoke/ios-battle-v3.png`（本机证据，不入库）。
+- 自动化验证：37 项 Simulation 检查和 10 项 Battle UI/命令集成检查通过。
 
 ## 7. Python / Schema
 

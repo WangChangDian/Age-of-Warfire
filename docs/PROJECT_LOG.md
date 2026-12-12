@@ -45,6 +45,13 @@
 | iOS EXIT 无响应 | 点击按钮无反应 | 日志确认点击已触发 `Warfire exit requested`；根因是 iOS 上 `get_tree().quit()` 不终止 App。已改为 iOS 调试版 `OS.kill(OS.get_process_id())`，真机确认可退出 |
 | Android EXIT 返回 | 点击 EXIT 可结束 Godot | 已验证；正常大厅流程返回 `UniAppActivity`，进程可能重建 |
 | 私有仓库证书入库 | 用户授权提交私钥 | 公钥/Profile 已入库；p12/keystore 仍本地保存，需 ADR 安全例外后再决定是否入库 |
+| P0 iOS 前后台 | 切到 Safari 后返回 Warfire | PID 保持 `3654`，音频中断/恢复日志已记录，P0 I5 通过 |
+| P1 内容模型 | 新增 Gather/Production/Repair Profile，及建筑防御攻击、人口加成、攻击克制字段 | Schema、模板、Validator 和内容包哈希已同步并通过 |
+| P1 Simulation | 固定 20 Tick、整数位置、命令排序、实体稳定排序和 SHA-256 状态 Hash | 37 项 Headless 检查通过 |
+| P1 第一张地图 | `map.warfire_crossroads`、1V1、三类资源、住房/兵营/箭塔、五单位、两个时代、科技和被动 | 可完成采集到主基地胜负闭环；内容包校验通过 |
+| P1 AI 与界面 | 命令式 AI、等距地图、HUD、选择/移动/攻击/建造/生产/维修/小地图 | Headless AI smoke 与 10 项 Battle 集成检查通过 |
+| iOS 中文字体缺失 | iOS 真机首版文字为空 | 改为项目内 Noto Sans SC OFL 字体子集，重新导出后真机截图文字正常 |
+| iOS P1 可玩版 | 主场景切换为 `Battle.tscn` 并安装到 iPhone 11 | 真机截图 `~/.warfire/smoke/ios-battle-v3.png`，OpenGL ES 3.0，无脚本错误 |
 
 ## 3. 方案调整记录
 
@@ -55,6 +62,7 @@
 | 2026-12-12 | iOS 模拟器验收 | iOS 真机验收 | Godot 4.8 模拟器切片架构不匹配 |
 | 2026-12-13 | 交接 iOS Profile 直接复用 | 为 `com.warfire.game` 新建 Profile | 旧 Profile 绑定 `com.fhnotary.ExistingEvidence` |
 | 2026-12-13 | Android 返回保持大厅状态 | 先接受进程重建，再优化独立进程/native-view | HyperOS 下 Godot Activity 结束导致同进程应用重启 |
+| 2026-12-13 | 严格等待 iOS uni-app x 宿主完成后再开发玩法 | 先并行开发 platform-independent P1 Simulation 与独立 iOS 真机可玩版；iOS 正式宿主仍作为发布前门禁 | 用户要求明天可体验；Simulation、Headless 和独立 Godot 真机可独立验证，不依赖宿主形态 |
 
 ## 4. 已知问题与待办
 
@@ -66,6 +74,9 @@
 | Android/iOS 包名不一致 | Android `com.warfire.mobile`，iOS `com.warfire.game` | 发版前统一，需同时调整自定义基座和 Profile |
 | iOS 模拟器不可用 | 不能使用模拟器验收 | 使用 arm64 真机 |
 | 证书/私钥入库风险 | p12/keystore 泄露 | 私钥不入库；公钥证书/Profile 按授权记录 |
+| iOS uni-app x 宿主未接入 | 独立 Godot App 只能退出，不能返回 uni-app 大厅 | 保留为 P0/P1 发布前门禁，后续接入 UTS/native 生命周期桥 |
+| P1 触控未全量人工验收 | 手势组合仍可能有设备差异 | 使用 iPhone 11 逐项验收并修复 |
+| 回放 Keyframe 对拍未覆盖 | 尚不能证明完整回放一致性 | 扩展 ReplayRecorder 与命令重放测试 |
 
 ## 5. 证书与签名记录
 

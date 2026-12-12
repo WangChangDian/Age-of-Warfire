@@ -1,0 +1,17 @@
+{
+  "id": "attack.core.spear",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "range_cells": 1,
+  "cooldown_ticks": 24,
+  "base_damage": 7,
+  "damage_type_id": "damage.pierce",
+  "target_tags": ["tag.unit", "tag.building", "tag.cavalry"],
+  "bonus_damage_vs_tags": [
+    {"tag": "tag.cavalry", "damage": 6}
+  ],
+  "acquisition_range_cells": 5,
+  "metadata": {
+    "role_note": "Anti-cavalry role is represented by armour penetration in the P1 combat resolver."
+  }
+}

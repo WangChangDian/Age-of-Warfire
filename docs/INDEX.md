@@ -59,6 +59,7 @@
 - `testing/QUALITY_GATES.md`：内容门禁与发布门禁。
 - `testing/SCHEMA_VALIDATION.md`：机器 Schema 正/负向测试与 CI 要求。
 - `testing/P0_NATIVE_INTEGRATION.md`：Android/iOS/uni-app x 原生嵌入验收用例与证据要求。
+- `testing/P1_VERTICAL_SLICE.md`：第一张 1V1 地图的可玩范围、自动化测试、真机证据与剩余门禁。
 - `testing/REGRESSION_TESTS.md`：固定 Seed、状态 Hash、移动/战斗/回放及跨版本回归。
 - `testing/PERFORMANCE_BUDGET.md`：设备档位、场景基准、指标和阈值管理。
 

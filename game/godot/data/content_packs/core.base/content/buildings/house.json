@@ -1,0 +1,20 @@
+{
+  "id": "building.core.house",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "name_key": "building.core.house.name",
+  "description_key": "building.core.house.description",
+  "tags": ["tag.building", "tag.economy", "tag.population"],
+  "cost": {"resource.wood": 50},
+  "footprint_cells": [2, 2],
+  "hp": 400,
+  "construction_time_ticks": 100,
+  "production_profile_id": null,
+  "attack_profile_id": null,
+  "population_bonus": 5,
+  "technology_profile_id": null,
+  "collision_profile_id": "collision.core.building",
+  "visual_profile_id": "visual.building.core.house",
+  "sight_cells": 4,
+  "rally_point_allowed": false
+}

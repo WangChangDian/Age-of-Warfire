@@ -43,7 +43,7 @@
 | I2 | Xcode 真机签名 | ✅ `WarfireGame_Development_iPhone11` + Apple Development 签名成功 |
 | I3 | 启动全屏 Godot | ✅ iPhone 11 安装启动，PID 3607，OpenGL ES 3.0 |
 | I4 | 触控 | ✅ iPhone 真机确认 |
-| I5 | 前后台 | ⏳ 待人工切换前后台 |
+| I5 | 前后台 | ✅ iPhone 11 切到 Safari 再返回，Warfire PID 保持 `3654`；日志记录音频中断/恢复 |
 | I6 | 退出释放 | ✅ iPhone 点击 EXIT 可退出（调试版） |
 | I7 | 返回 App | 待 uni-app x 宿主接入后验证 |
 
@@ -77,10 +77,10 @@
 - Godot AAR 导出：已完成，产物 `game/godot/build/android/warfire.aar`（不提交 Git）。
 - Android 宿主源码：已完成，Gradle 构建成功。
 - Android 真机安装与运行：已完成，A1–A8 通过。
-- iOS 宿主：Xcode 工程、签名 IPA、iPhone 11 安装和启动通过；触控/前后台/退出待人工确认。
+- iOS 宿主：Xcode 工程、签名 IPA、iPhone 11 安装和启动通过；触控、前后台、退出均已确认。uni-app x iOS 宿主仍未接入。
 - UTS 桥接：Android 启动接口已跑通（自定义基座 `com.warfire.mobile`）；iOS 侧仍为不可用 stub。
 - Android UTS 证据：HBuilderX CLI 编译成功；`adb install` 基座成功；`GodotAppLauncher` 从 `com.warfire.mobile` 启动并带启动 extras；uiautomator 可见 `WARFIRE` / `BOOT SCENE`；返回后回到 `io.dcloud.uniappxv.UniAppActivity`。
-- iOS 证据：`com.warfire.game` 签名 IPA、Profile `bc54b8df-19e6-447e-bfec-cd7832854311`、iPhone 11 安装成功、PID 3607、日志 `Setting up an OpenGL ES 3.0 context`。
+- iOS 证据：`com.warfire.game` 签名 IPA、Profile `bc54b8df-19e6-447e-bfec-cd7832854311`、iPhone 11 安装成功、日志 `Setting up an OpenGL ES 3.0 context`；P1 真机截图 `~/.warfire/smoke/ios-battle-v3.png`。
 - 未完成项不得标记为通过；模拟器不能替代真机验收。
 
 ### Android 验证证据

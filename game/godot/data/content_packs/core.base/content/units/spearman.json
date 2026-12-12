@@ -1,0 +1,15 @@
+{
+  "id": "unit.core.spearman",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "name_key": "unit.core.spearman.name",
+  "description_key": "unit.core.spearman.description",
+  "tags": ["tag.unit", "tag.infantry", "tag.anti_cavalry"],
+  "cost": {"resource.food": 55, "resource.wood": 25},
+  "hp": 160,
+  "attributes": {"attack": 10, "armor": 1, "sight_cells": 6, "gather_rate": 0},
+  "attack_profile_id": "attack.core.spear",
+  "movement_profile_id": "movement.core.infantry",
+  "collision_profile_id": "collision.core.unit",
+  "visual_profile_id": "visual.unit.core.spearman"
+}

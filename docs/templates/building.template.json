@@ -20,6 +20,8 @@
   "hp": 1500,
   "construction_time_ticks": 1200,
   "production_profile_id": "production.barracks.basic",
+  "attack_profile_id": null,
+  "population_bonus": 0,
   "technology_profile_id": null,
   "collision_profile_id": "collision.building.standard",
   "visual_profile_id": "visual.building.example.barracks",

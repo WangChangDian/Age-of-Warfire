@@ -36,6 +36,23 @@
         "target_tags": {
           "$ref": "common.schema.json#/$defs/tagArray"
         },
+                "bonus_damage_vs_tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "tag": {
+                        "$ref": "common.schema.json#/$defs/id"
+                      },
+                      "damage": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": ["tag", "damage"]
+                  }
+                },
         "acquisition_range_cells": {
           "type": "integer",
           "minimum": 0

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "authored_assets": [
+    "procedural prototype geometry and JSON definitions"
+  ],
+  "external_assets": [],
+  "notes": "P1 prototype uses no third-party art, audio, font, or model assets."
+}

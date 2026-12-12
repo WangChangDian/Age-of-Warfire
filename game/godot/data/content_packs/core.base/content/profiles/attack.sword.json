@@ -1,0 +1,11 @@
+{
+  "id": "attack.core.sword",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "range_cells": 1,
+  "cooldown_ticks": 20,
+  "base_damage": 8,
+  "damage_type_id": "damage.melee",
+  "target_tags": ["tag.unit", "tag.building"],
+  "acquisition_range_cells": 5
+}

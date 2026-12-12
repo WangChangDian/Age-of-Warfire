@@ -1,0 +1,25 @@
+{
+  "id": "civ.warfire",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "name_key": "civilization.core.warfire.name",
+  "description_key": "civilization.core.warfire.description",
+  "faction_tags": ["faction.core.warfire"],
+  "starting_profile_id": "starting.core.standard",
+  "unit_roster": [
+    "unit.core.villager",
+    "unit.core.swordsman",
+    "unit.core.archer",
+    "unit.core.spearman",
+    "unit.core.light_cavalry"
+  ],
+  "building_roster": [
+    "building.core.main_base",
+    "building.core.house",
+    "building.core.barracks",
+    "building.core.tower"
+  ],
+  "technology_tree_id": "technology_tree.core.warfire",
+  "passive_ability_ids": ["ability.core.disciplined_infantry"],
+  "presentation_profile_id": "presentation.civilization.warfire"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "production.example.basic",
+  "schema_version": 1,
+  "content_version": "1.0.0",
+  "queue_size": 5,
+  "entries": [
+    {
+      "unit_id": "unit.example.archer",
+      "training_time_ticks": 360,
+      "population_cost": 1
+    }
+  ],
+  "metadata": {
+    "design_note": ""
+  }
+}

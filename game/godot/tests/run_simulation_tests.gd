@@ -1,0 +1,218 @@
+extends SceneTree
+
+var failures: Array[String] = []
+var checks: int = 0
+
+
+func _initialize() -> void:
+	var registry := WarfireContentRegistry.new()
+	var load_errors := registry.load_pack("res://data/content_packs/core.base/manifest.json")
+	_check(load_errors.is_empty(), "content pack loads: %s" % [load_errors])
+	if not load_errors.is_empty():
+		_finish()
+		return
+
+	var runner := _new_runner(registry)
+	_check(runner != null, "match starts")
+	if runner != null:
+		_run_match_tests(runner)
+	_run_determinism_test(registry)
+	_finish()
+
+
+func _new_runner(registry: WarfireContentRegistry) -> WarfireSimulationRunner:
+	var runner := WarfireSimulationRunner.new()
+	var specs := [
+		{"player_id": 1, "team_id": 1, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team1.slot1", "team_slot": 1},
+		{"player_id": 2, "team_id": 2, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team2.slot1", "team_slot": 1},
+	]
+	var errors := runner.start_match(registry, "map.warfire_crossroads", specs, 424242)
+	_check(errors.is_empty(), "start_match errors: %s" % [errors])
+	return runner if errors.is_empty() else null
+
+
+func _run_match_tests(runner: WarfireSimulationRunner) -> void:
+	_check(runner.world.players.size() == 2, "two players")
+	_check(runner.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING).size() == 2, "two main bases")
+	_check(runner.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT).size() == 6, "six initial workers")
+	_check(runner.world.entity_ids_sorted(WarfireEntityState.Kind.RESOURCE).size() == 10, "ten map resource nodes")
+
+	var player_one := runner.world.get_player(1)
+	var base_one := _find_building(runner, 1, "tag.main_base")
+	var workers := _find_units(runner, 1, "tag.worker")
+	_check(base_one != null, "player one base exists")
+	_check(workers.size() >= 3, "player one workers exist")
+	if base_one == null or workers.is_empty():
+		return
+
+	var path := runner.path_service.find_path(runner.world, base_one.cell, Vector2i(24, 24))
+	_check(not path.is_empty(), "base-to-centre path is reachable")
+
+	var food_before := int(player_one.resources.get("resource.food", 0))
+	var food_node := _find_resource(runner, "resource.food", workers[0].cell)
+	if food_node != null:
+		var result := runner.submit_command(1, "GATHER", {"unit_ids": [workers[0].entity_id], "target_entity_id": food_node.entity_id})
+		_check(bool(result.get("accepted", false)), "gather command accepted")
+		runner.step(500)
+		_check(int(player_one.resources.get("resource.food", 0)) > food_before, "gather loop deposits food")
+	else:
+		_check(false, "food resource node exists")
+
+	var base_production := base_one.production_queue.size()
+	var units_before := runner.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT).size()
+	var train_result := runner.submit_command(1, "TRAIN_UNIT", {"building_id": base_one.entity_id, "unit_id": "unit.core.villager"})
+	_check(bool(train_result.get("accepted", false)), "train worker command accepted")
+	runner.step(220)
+	_check(runner.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT).size() == units_before + 1, "worker production completes")
+	_check(base_one.production_queue.size() == base_production, "production queue drains")
+
+	var worker_for_build := workers[min(1, workers.size() - 1)]
+	var house_cell := runner._find_free_building_anchor(base_one.cell, "building.core.house", 6, 1)
+	_check(house_cell != WarfireSimulationRunner.INVALID_CELL, "house placement found")
+	if house_cell != WarfireSimulationRunner.INVALID_CELL:
+		var pop_before := player_one.population_cap
+		var build_result := runner.submit_command(1, "BUILD", {
+			"unit_ids": [worker_for_build.entity_id],
+			"building_definition_id": "building.core.house",
+			"target_cell": [house_cell.x, house_cell.y],
+		})
+		_check(bool(build_result.get("accepted", false)), "build house command accepted")
+		runner.step(220)
+		_check(player_one.population_cap == pop_before + 5, "completed house increases population cap")
+		var house := _find_building(runner, 1, "tag.population", "building.core.house")
+		if house != null:
+			house.hp = 100
+			var wood_before := int(player_one.resources.get("resource.wood", 0))
+			var repair_result := runner.submit_command(1, "REPAIR", {
+				"unit_ids": [worker_for_build.entity_id],
+				"target_entity_id": house.entity_id,
+			})
+			_check(bool(repair_result.get("accepted", false)), "repair command accepted")
+			runner.step(20)
+			_check(house.hp > 100, "worker repairs damaged building")
+			_check(int(player_one.resources.get("resource.wood", 0)) < wood_before, "repair consumes wood")
+
+	var tech_result := runner.submit_command(1, "RESEARCH_TECH", {"building_id": base_one.entity_id, "technology_id": "tech.core.improved_tools"})
+	_check(bool(tech_result.get("accepted", false)), "technology research accepted")
+	runner.step(380)
+	_check(player_one.completed_technology_ids.has("tech.core.improved_tools"), "technology completes")
+
+	player_one.resources["resource.food"] = 1000
+	player_one.resources["resource.gold"] = 1000
+	var age_result := runner.submit_command(1, "RESEARCH_TECH", {"building_id": base_one.entity_id, "technology_id": "age.2"})
+	_check(bool(age_result.get("accepted", false)), "age upgrade accepted")
+	runner.step(620)
+	_check(player_one.age_id == "age.2", "age two research completes")
+	var spearman_result := runner.submit_command(1, "TRAIN_UNIT", {"building_id": base_one.entity_id, "unit_id": "unit.core.spearman"})
+	runner.step(1)
+	_check(base_one.production_queue.is_empty(), "base cannot train barracks-only units")
+
+	player_one.resources["resource.wood"] = 1000
+	var barracks_cell := runner._find_free_building_anchor(base_one.cell, "building.core.barracks", 8, 1)
+	if barracks_cell != WarfireSimulationRunner.INVALID_CELL:
+		runner.submit_command(1, "BUILD", {
+			"unit_ids": [workers[0].entity_id],
+			"building_definition_id": "building.core.barracks",
+			"target_cell": [barracks_cell.x, barracks_cell.y],
+		})
+		runner.step(260)
+		var barracks := _find_building(runner, 1, "tag.production", "building.core.barracks")
+		_check(barracks != null, "barracks completes")
+		if barracks != null:
+			var train_spear := runner.submit_command(1, "TRAIN_UNIT", {"building_id": barracks.entity_id, "unit_id": "unit.core.spearman"})
+			_check(bool(train_spear.get("accepted", false)), "barracks queues spearman at age two")
+			var rally_result := runner.submit_command(1, "SET_RALLY_POINT", {"building_id": barracks.entity_id, "target_cell": [20, 20]})
+			_check(bool(rally_result.get("accepted", false)), "rally point command accepted")
+
+	var tower_cell := runner._find_free_building_anchor(base_one.cell, "building.core.tower", 8, 1)
+	if tower_cell != WarfireSimulationRunner.INVALID_CELL:
+		runner.submit_command(1, "BUILD", {
+			"unit_ids": [workers[0].entity_id],
+			"building_definition_id": "building.core.tower",
+			"target_cell": [tower_cell.x, tower_cell.y],
+		})
+		runner.step(240)
+		var tower := _find_building(runner, 1, "tag.defense", "building.core.tower")
+		_check(tower != null, "defensive tower completes")
+		if tower != null:
+			var dummy_id := runner.spawn_unit(2, "unit.core.swordsman", tower.cell + Vector2i(4, 0))
+			var dummy := runner.world.get_entity(dummy_id)
+			runner.step(40)
+			_check(dummy == null or dummy.hp < dummy.max_hp, "tower automatically attacks nearby enemies")
+
+	var enemy_base := _find_building(runner, 2, "tag.main_base")
+	if enemy_base != null:
+		enemy_base.hp = 8
+		var attacker_cell := enemy_base.cell + Vector2i(3, 0)
+		var attacker_id := runner.spawn_unit(1, "unit.core.swordsman", attacker_cell)
+		var attack_result := runner.submit_command(1, "ATTACK", {"unit_ids": [attacker_id], "target_entity_id": enemy_base.entity_id})
+		_check(bool(attack_result.get("accepted", false)), "attack command accepted")
+		runner.step(20)
+		_check(runner.world.match_phase == "ENDED", "main base destruction ends match")
+		_check(runner.world.winner_team_id == 1, "team one wins")
+
+
+func _run_determinism_test(registry: WarfireContentRegistry) -> void:
+	var first := _new_runner(registry)
+	var second := _new_runner(registry)
+	if first == null or second == null:
+		return
+	var first_workers := _find_units(first, 1, "tag.worker")
+	var second_workers := _find_units(second, 1, "tag.worker")
+	if first_workers.is_empty() or second_workers.is_empty():
+		_check(false, "determinism fixtures have workers")
+		return
+	var target := [24, 24]
+	first.submit_command(1, "MOVE", {"unit_ids": [first_workers[0].entity_id], "target_cell": target})
+	second.submit_command(1, "MOVE", {"unit_ids": [second_workers[0].entity_id], "target_cell": target})
+	first.step(100)
+	second.step(100)
+	_check(WarfireSnapshotSerializer.state_hash(first.world) == WarfireSnapshotSerializer.state_hash(second.world), "same commands produce same authoritative hash")
+
+
+func _find_units(runner: WarfireSimulationRunner, player_id: int, tag: String) -> Array[WarfireEntityState]:
+	var result: Array[WarfireEntityState] = []
+	for entity_id in runner.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var entity := runner.world.get_entity(entity_id)
+		if entity.owner_id == player_id and entity.has_tag(tag):
+			result.append(entity)
+	return result
+
+
+func _find_building(runner: WarfireSimulationRunner, player_id: int, tag: String, definition_id: String = "") -> WarfireEntityState:
+	for entity_id in runner.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
+		var entity := runner.world.get_entity(entity_id)
+		if entity.owner_id == player_id and entity.has_tag(tag) and (definition_id.is_empty() or entity.definition_id == definition_id):
+			return entity
+	return null
+
+
+func _find_resource(runner: WarfireSimulationRunner, resource_id: String, near: Vector2i) -> WarfireEntityState:
+	var result: WarfireEntityState = null
+	var best_distance := 1 << 30
+	for entity_id in runner.world.entity_ids_sorted(WarfireEntityState.Kind.RESOURCE):
+		var entity := runner.world.get_entity(entity_id)
+		if entity.definition_id != resource_id:
+			continue
+		var distance := absi(entity.cell.x - near.x) + absi(entity.cell.y - near.y)
+		if distance < best_distance:
+			best_distance = distance
+			result = entity
+	return result
+
+
+func _check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures.append(message)
+
+
+func _finish() -> void:
+	if failures.is_empty():
+		print("SIMULATION TESTS PASSED: %d checks" % checks)
+		quit(0)
+	else:
+		print("SIMULATION TESTS FAILED: %d/%d checks failed" % [failures.size(), checks])
+		for failure in failures:
+			print(" - ", failure)
+		quit(1)

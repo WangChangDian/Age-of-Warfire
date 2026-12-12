@@ -47,6 +47,17 @@
             "null"
           ]
         },
+                "attack_profile_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_][a-z0-9_]*)+$"
+                },
+                "population_bonus": {
+                  "type": "integer",
+                  "minimum": 0
+                },
         "technology_profile_id": {
           "type": [
             "string",

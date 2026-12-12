@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warfire.invalid/schemas/v1/repair-profile.schema.json",
+  "title": "Warfire RepairProfile",
+  "type": "object",
+  "$ref": "#/$defs/root",
+  "$defs": {
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "content_version": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "hp_per_tick": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "resource_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "resource_cost_per_tick": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "interaction_range_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metadata": {
+          "$ref": "common.schema.json#/$defs/metadata"
+        }
+      },
+      "required": [
+        "id",
+        "schema_version",
+        "content_version",
+        "hp_per_tick",
+        "resource_id",
+        "resource_cost_per_tick",
+        "interaction_range_cells"
+      ]
+    }
+  }
+}

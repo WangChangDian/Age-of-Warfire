@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "pack_id": "core.base",
+  "pack_type": "content_bundle",
+  "content_version": "0.1.0",
+  "min_game_version": "0.1.0",
+  "max_game_version": null,
+  "dependencies": [],
+  "entry_definitions": [
+    "content/abilities/disciplined_infantry.json",
+    "content/ages/age1.json",
+    "content/ages/age2.json",
+    "content/buildings/barracks.json",
+    "content/buildings/house.json",
+    "content/buildings/main_base.json",
+    "content/buildings/tower.json",
+    "content/civilizations/warfire.json",
+    "content/maps/warfire_crossroads/map.json",
+    "content/profiles/attack.bow.json",
+    "content/profiles/attack.cavalry.json",
+    "content/profiles/attack.none.json",
+    "content/profiles/attack.spear.json",
+    "content/profiles/attack.sword.json",
+    "content/profiles/attack.tower.json",
+    "content/profiles/gather.basic.json",
+    "content/profiles/movement.archer.json",
+    "content/profiles/movement.cavalry.json",
+    "content/profiles/movement.infantry.json",
+    "content/profiles/movement.villager.json",
+    "content/profiles/production.barracks.json",
+    "content/profiles/production.base.json",
+    "content/profiles/repair.basic.json",
+    "content/resources/food.json",
+    "content/resources/gold.json",
+    "content/resources/wood.json",
+    "content/starting/standard.json",
+    "content/technologies/improved_tools.json",
+    "content/units/archer.json",
+    "content/units/light_cavalry.json",
+    "content/units/spearman.json",
+    "content/units/swordsman.json",
+    "content/units/villager.json"
+  ],
+  "files": [
+    {
+      "path": "content/abilities/disciplined_infantry.json",
+      "size_bytes": 440,
+      "sha256": "4ec01032d9a57a32f41e1d19ba12a9c719b45f5c8e738a9d49e8951f8a8927c4",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/ages/age1.json",
+      "size_bytes": 521,
+      "sha256": "b941f65fcde16c60ba7244100fcf9f30f7724777d225aa5fb23764194bf0c619",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/ages/age2.json",
+      "size_bytes": 429,
+      "sha256": "baf434d9edb55e4ea51a86fbcc04707bbd4ed25a07862da16406032e50a0c60a",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/buildings/barracks.json",
+      "size_bytes": 669,
+      "sha256": "f5e5c650b2a1cb585925b3be9666107b3dead574232ecbda23d013404c92616a",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/buildings/house.json",
+      "size_bytes": 633,
+      "sha256": "9387b91e3a6fdff1e2dff934039ce960f307e49ba047f53ed3b3b2855f9fa4b3",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/buildings/main_base.json",
+      "size_bytes": 706,
+      "sha256": "c3e5a9769514b52204606d9bb71a00ceecd56e5112aac705bd0fa5b62dc60a67",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/buildings/tower.json",
+      "size_bytes": 653,
+      "sha256": "c424d5e2567ca85fb6c4c8415d2915bf63ceb9ec336e104fa08329bd6437e3b0",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/civilizations/warfire.json",
+      "size_bytes": 769,
+      "sha256": "a8d4202b148f94a8bc654de67de5ffbbb0a13f4d76612d1a946e896796be0102",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/localization/zh-CN.json",
+      "size_bytes": 1860,
+      "sha256": "4cacf337fa962823a930c0c2ffbeb4c6a0c1cfebef8f46e420a5ed171917a4a0",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/maps/warfire_crossroads/blockers.json",
+      "size_bytes": 21420,
+      "sha256": "7c41cf55cab3ffa08a2277596025c34924a34c06f187dbdccbf5c5d280f97fe8",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/maps/warfire_crossroads/map.json",
+      "size_bytes": 3591,
+      "sha256": "5f973ce4be85aebebae9be574702c5a9a4bcab1bb858d579b21cac1b3b7a679f",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/maps/warfire_crossroads/move_cost.json",
+      "size_bytes": 21422,
+      "sha256": "1c51c9297b8eff47c24b2727c5c5ca68839965b4e492e7ad7eccf3353a70fb99",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/attack.bow.json",
+      "size_bytes": 263,
+      "sha256": "f93cff79092dee2700bcef89f2e9a803d73a1df3d41fb47c786e1d4d1e8b5b58",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/attack.cavalry.json",
+      "size_bytes": 267,
+      "sha256": "6e597a9f80652f0b682d7ed079f57a38cb7ad0e9f572b247e728d55483c3181b",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/attack.none.json",
+      "size_bytes": 238,
+      "sha256": "34f006c1b640a28740ebcfb8b051353e545f790236b05af34d9f463b4f31ddbe",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/attack.spear.json",
+      "size_bytes": 475,
+      "sha256": "7a3bec9a703956aed56989c56678a3ed6461d01b0be141d68c0afd4d7b7bc84e",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/attack.sword.json",
+      "size_bytes": 264,
+      "sha256": "19767e9813342e24fa1357269225e2efa8df92c877fcbee021c99628a0078d7c",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/attack.tower.json",
+      "size_bytes": 249,
+      "sha256": "728ad8163e54e6661ebae38d5a4714efc5fc8f9cf7bc39b429c8d0948e0ef502",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/gather.basic.json",
+      "size_bytes": 352,
+      "sha256": "53f0cfea2cdeaa6a512c820fecd602423d984ede4ef973417d910ca795e7b8a8",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/movement.archer.json",
+      "size_bytes": 443,
+      "sha256": "9ef44ca47dc3c132d979c8e4e44bb051e1a203b65da88c99f512ee90ac79d44f",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/movement.cavalry.json",
+      "size_bytes": 444,
+      "sha256": "a8519fade3373f6929bdbc9a95263bee33ba66d49e7a86558ca59d282ddf5e1b",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/movement.infantry.json",
+      "size_bytes": 445,
+      "sha256": "0741eb8f3746e147f4ef37c6d051b42a18de34513eb08b63cc114eee00f918e4",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/movement.villager.json",
+      "size_bytes": 445,
+      "sha256": "5d7bc00fa05741028224bc7ae378f3fe04b7e33497b0b140d9ffc9b6ff52b45c",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/production.barracks.json",
+      "size_bytes": 490,
+      "sha256": "cf54fa2341ae83be8aeca9d560ed4904e9aacff61d658edb94461d93c2bda39f",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/production.base.json",
+      "size_bytes": 244,
+      "sha256": "f5ffd633734a474d543bf561fa8e7cb3ef15dbf0faec6cdb80e5d0511b0f3375",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/repair.basic.json",
+      "size_bytes": 277,
+      "sha256": "6576c052175b06b4f7d2851a3cbd879c2a4cf28ec82506c11517d6db606c7ad4",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/resources/food.json",
+      "size_bytes": 371,
+      "sha256": "0b4780d51197caacf63acaaadd4ab0d4c09ce363a3add7fe6132b335f9bcc8c8",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/resources/gold.json",
+      "size_bytes": 371,
+      "sha256": "c502bafdc19265c38c96c2f83ee9ef875687e7621fd35921893949b80fa671fd",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/resources/wood.json",
+      "size_bytes": 371,
+      "sha256": "362ea6be6d57de614fded101b4e4c80a93c121242c5b1db0378bb4889e607905",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/starting/standard.json",
+      "size_bytes": 494,
+      "sha256": "ac6c8ff7e44fba601f65d74d85251b75933058122041a72926fd2c9cb59ba060",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/technologies/improved_tools.json",
+      "size_bytes": 514,
+      "sha256": "d6cd4e134cfbcb0360ca07f522b9cb91fdb65bd06fae2ffc4332b303c92cad11",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/units/archer.json",
+      "size_bytes": 566,
+      "sha256": "b39ce2623ac3b4a41d2efbfaea33ef9b796b9368dc7b9ff5e61c1799b151bc43",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/units/light_cavalry.json",
+      "size_bytes": 585,
+      "sha256": "bd92d725a0e0923b855738b9f1c2fd2e921aece069071cd2dd6788c6896a898a",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/units/spearman.json",
+      "size_bytes": 585,
+      "sha256": "e0e57280646af488fe6d78726c1a5b399a09b21ae8b4b83fc623d0cf169459ec",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/units/swordsman.json",
+      "size_bytes": 582,
+      "sha256": "f3fccf972509e20ad8951d92f7b7efc685be576b415cab3633491cf8ad7c9598",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/units/villager.json",
+      "size_bytes": 539,
+      "sha256": "0c9ea068b2daa5bf01257c777bf6cb7c0f0a67872c9d1daaffbaa52cea606043",
+      "media_type": "application/json"
+    },
+    {
+      "path": "license_manifest.json",
+      "size_bytes": 218,
+      "sha256": "1583dd50c3e1bd5fb898bd0b8ed38e8f6545fcd34fe934fd4b1bcc161a5cae20",
+      "media_type": "application/json"
+    }
+  ],
+  "root_hash": "sha256:aee174195067e196cbd5ac1751f767bc08fcb054bee894e13bbeee880ba2a16b",
+  "authoring_tool_version": "warfire-tools-0.1.0",
+  "art_profile_version": "art.isometric_prototype.1",
+  "license_manifest_ref": "license_manifest.json"
+}

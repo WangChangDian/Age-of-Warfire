@@ -1,0 +1,110 @@
+extends SceneTree
+
+var failures: Array[String] = []
+var checks: int = 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var scene_resource := load("res://scenes/game/Battle.tscn")
+	var scene: Node = scene_resource.instantiate()
+	root.add_child(scene)
+	for _frame in range(3):
+		await process_frame
+	if not (scene is WarfireBattleController):
+		_check(false, "battle controller instantiates")
+		_finish()
+		return
+	var controller := scene as WarfireBattleController
+	_check(controller.simulation != null, "battle simulation starts")
+	if controller.simulation == null:
+		_finish()
+		return
+	var base := _find_building(controller.simulation, 1, "tag.main_base")
+	var workers := _find_units(controller.simulation, 1, "tag.worker")
+	_check(base != null, "human main base exists")
+	_check(workers.size() == 3, "initial workers selected by controller")
+	_check(controller.selected_ids.size() == 3, "controller owns initial selection")
+	controller._on_minimap_camera_requested(Vector2i(24, 24))
+	_check(controller.battlefield.get_camera_cell_center().distance_to(Vector2(24, 24)) < 2.0, "minimap moves camera")
+	if base == null or workers.is_empty():
+		_finish()
+		return
+
+	var food := _find_resource(controller.simulation, "resource.food", workers[0].cell)
+	if food != null:
+		var food_before := int(controller.simulation.world.get_player(1).resources.get("resource.food", 0))
+		controller._set_selection([workers[0].entity_id])
+		controller._on_entity_tapped(food.entity_id, Vector2.ZERO)
+		controller.simulation.step(500)
+		_check(int(controller.simulation.world.get_player(1).resources.get("resource.food", 0)) > food_before, "tap resource starts gather loop")
+
+	var house_cell := controller.simulation._find_free_building_anchor(base.cell, "building.core.house", 8, 1)
+	_check(house_cell != WarfireSimulationRunner.INVALID_CELL, "integration house placement found")
+	if house_cell != WarfireSimulationRunner.INVALID_CELL:
+		controller._set_selection([workers[min(1, workers.size() - 1)].entity_id])
+		controller._handle_action("build", "building.core.house")
+		controller._on_ground_tapped(house_cell)
+		controller.simulation.step(240)
+		_check(_find_building(controller.simulation, 1, "tag.population", "building.core.house") != null, "UI build flow completes house")
+
+	controller._set_selection([base.entity_id])
+	controller._handle_action("train", "unit.core.villager")
+	controller.simulation.step(220)
+	_check(_find_units(controller.simulation, 1, "tag.worker").size() >= 4, "UI train flow completes worker")
+	var camera_before := controller.battlefield.get_camera_cell_center()
+	controller._focus_home()
+	var home_camera := controller.battlefield.get_camera_cell_center()
+	_check(home_camera.distance_to(camera_before) > 0.1, "home button changes camera toward base")
+	_finish()
+
+
+func _find_units(sim: WarfireSimulationRunner, player_id: int, tag: String) -> Array[WarfireEntityState]:
+	var result: Array[WarfireEntityState] = []
+	for entity_id in sim.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var entity := sim.world.get_entity(entity_id)
+		if entity.owner_id == player_id and entity.has_tag(tag):
+			result.append(entity)
+	return result
+
+
+func _find_building(sim: WarfireSimulationRunner, player_id: int, tag: String, definition_id: String = "") -> WarfireEntityState:
+	for entity_id in sim.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
+		var entity := sim.world.get_entity(entity_id)
+		if entity.owner_id == player_id and entity.has_tag(tag) and (definition_id.is_empty() or entity.definition_id == definition_id):
+			return entity
+	return null
+
+
+func _find_resource(sim: WarfireSimulationRunner, resource_id: String, near: Vector2i) -> WarfireEntityState:
+	var result: WarfireEntityState = null
+	var best_distance := 1 << 30
+	for entity_id in sim.world.entity_ids_sorted(WarfireEntityState.Kind.RESOURCE):
+		var entity := sim.world.get_entity(entity_id)
+		if entity.definition_id != resource_id:
+			continue
+		var distance := absi(entity.cell.x - near.x) + absi(entity.cell.y - near.y)
+		if distance < best_distance:
+			best_distance = distance
+			result = entity
+	return result
+
+
+func _check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures.append(message)
+
+
+func _finish() -> void:
+	if failures.is_empty():
+		print("BATTLE INTEGRATION TESTS PASSED: %d checks" % checks)
+		quit(0)
+	else:
+		print("BATTLE INTEGRATION TESTS FAILED: %d/%d checks failed" % [failures.size(), checks])
+		for failure in failures:
+			print(" - ", failure)
+		quit(1)

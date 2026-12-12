@@ -1,0 +1,539 @@
+class_name WarfireBattlefieldView
+extends Control
+
+signal entity_tapped(entity_id: int, screen_position: Vector2)
+signal ground_tapped(cell: Vector2i)
+signal box_selected(entity_ids: Array)
+signal camera_changed(center: Vector2)
+
+const DRAG_THRESHOLD := 12.0
+const UNIT_HIT_RADIUS := 30.0
+
+var simulation: WarfireSimulationRunner
+var human_player_id: int = 1
+var input_modes: WarfireInputModeController
+var projection := WarfireMapProjection.new()
+var selection: Array[int] = []
+
+var camera_center: Vector2 = Vector2.ZERO
+var zoom: float = 1.3
+var min_zoom: float = 0.45
+var max_zoom: float = 1.8
+
+var _touches: Dictionary = {}
+var _press_position: Vector2 = Vector2.ZERO
+var _last_pointer: Vector2 = Vector2.ZERO
+var _drag_active: bool = false
+var _pinch_active: bool = false
+var _selection_rect: Rect2 = Rect2()
+var _mouse_pointer_down: bool = false
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	clip_contents = true
+	focus_mode = Control.FOCUS_ALL
+
+
+func configure(runner: WarfireSimulationRunner, player_id: int, modes: WarfireInputModeController) -> void:
+	simulation = runner
+	human_player_id = player_id
+	input_modes = modes
+	var base := _find_main_base(human_player_id)
+	if base != null:
+		camera_center = projection.cell_to_local(Vector2(base.cell))
+	_clamp_camera()
+	queue_redraw()
+
+
+func set_selection(entity_ids: Array) -> void:
+	selection.clear()
+	for value in entity_ids:
+		selection.append(int(value))
+	selection.sort()
+	queue_redraw()
+
+
+func focus_cell(cell: Vector2i) -> void:
+	camera_center = projection.cell_to_local(Vector2(cell))
+	_clamp_camera()
+	camera_changed.emit(camera_center)
+	queue_redraw()
+
+
+func get_camera_cell_center() -> Vector2:
+	return projection.local_to_cell(camera_center)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		_handle_screen_touch(event)
+	elif event is InputEventScreenDrag:
+		_handle_screen_drag(event)
+	elif event is InputEventMouseButton:
+		_handle_mouse_button(event)
+	elif event is InputEventMouseMotion:
+		_handle_mouse_motion(event)
+
+
+func _handle_screen_touch(event: InputEventScreenTouch) -> void:
+	_last_pointer = event.position
+	if event.pressed:
+		_touches[event.index] = event.position
+		if _touches.size() == 1:
+			_press_position = event.position
+			_drag_active = false
+			_pinch_active = false
+			_selection_rect = Rect2(event.position, Vector2.ZERO)
+			queue_redraw()
+		elif _touches.size() >= 2:
+			_pinch_active = true
+			_drag_active = false
+			_selection_rect = Rect2()
+			queue_redraw()
+		return
+	var was_pinch := _pinch_active
+	_touches.erase(event.index)
+	if was_pinch:
+		if _touches.size() < 2:
+			_pinch_active = false
+		return
+	if _drag_active:
+		if input_modes != null and input_modes.mode == WarfireInputModeController.Mode.BOX_SELECT:
+			_emit_box_selection(_selection_rect)
+		_drag_active = false
+		_selection_rect = Rect2()
+		queue_redraw()
+		return
+	_handle_tap(event.position)
+
+
+func _handle_screen_drag(event: InputEventScreenDrag) -> void:
+	_last_pointer = event.position
+	_touches[event.index] = event.position
+	if _touches.size() >= 2:
+		var points: Array = _touches.values()
+		if points.size() < 2:
+			return
+		var midpoint: Vector2 = (points[0] + points[1]) * 0.5
+		var distance: float = points[0].distance_to(points[1])
+		if not _pinch_active:
+			_pinch_active = true
+			_press_position = midpoint
+			set_meta("pinch_distance", distance)
+			set_meta("pinch_midpoint", midpoint)
+			return
+		var old_distance: float = float(get_meta("pinch_distance", distance))
+		var old_midpoint: Vector2 = get_meta("pinch_midpoint", midpoint)
+		if old_distance > 1.0 and distance > 1.0:
+			var local_before := _screen_to_local(old_midpoint)
+			var new_zoom := clampf(zoom * (distance / old_distance), min_zoom, max_zoom)
+			zoom = new_zoom
+			camera_center = local_before - (midpoint - size * 0.5) / zoom
+		camera_center -= (midpoint - old_midpoint) / zoom
+		_clamp_camera()
+		set_meta("pinch_distance", distance)
+		set_meta("pinch_midpoint", midpoint)
+		camera_changed.emit(camera_center)
+		queue_redraw()
+		return
+	if _touches.size() != 1:
+		return
+	if event.position.distance_to(_press_position) >= DRAG_THRESHOLD:
+		_drag_active = true
+	if not _drag_active:
+		return
+	if input_modes != null and input_modes.mode == WarfireInputModeController.Mode.BOX_SELECT:
+		_selection_rect = _rect_from_points(_press_position, event.position)
+	else:
+		camera_center -= event.relative / zoom
+		_clamp_camera()
+		camera_changed.emit(camera_center)
+	queue_redraw()
+
+
+func _handle_mouse_button(event: InputEventMouseButton) -> void:
+	if event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	_last_pointer = event.position
+	if event.pressed:
+		_mouse_pointer_down = true
+		_press_position = event.position
+		_drag_active = false
+		_selection_rect = Rect2(event.position, Vector2.ZERO)
+	else:
+		if not _mouse_pointer_down:
+			return
+		_mouse_pointer_down = false
+		if _drag_active:
+			if input_modes != null and input_modes.mode == WarfireInputModeController.Mode.BOX_SELECT:
+				_emit_box_selection(_selection_rect)
+			_drag_active = false
+			_selection_rect = Rect2()
+			queue_redraw()
+		else:
+			_handle_tap(event.position)
+
+
+func _handle_mouse_motion(event: InputEventMouseMotion) -> void:
+	_last_pointer = event.position
+	if not _mouse_pointer_down:
+		return
+	if event.position.distance_to(_press_position) >= DRAG_THRESHOLD:
+		_drag_active = true
+	if not _drag_active:
+		return
+	if input_modes != null and input_modes.mode == WarfireInputModeController.Mode.BOX_SELECT:
+		_selection_rect = _rect_from_points(_press_position, event.position)
+	else:
+		camera_center -= event.relative / zoom
+		_clamp_camera()
+		camera_changed.emit(camera_center)
+	queue_redraw()
+
+
+func _handle_tap(screen_position: Vector2) -> void:
+	var entity_id := _hit_test(screen_position)
+	if entity_id != 0:
+		entity_tapped.emit(entity_id, screen_position)
+	else:
+		ground_tapped.emit(_screen_to_cell(screen_position))
+
+
+func _emit_box_selection(rect: Rect2) -> void:
+	var normalized := rect.abs()
+	var selected: Array[int] = []
+	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var unit := simulation.world.get_entity(entity_id)
+		if unit.owner_id != human_player_id:
+			continue
+		if normalized.has_point(_screen_for_entity(unit)):
+			selected.append(unit.entity_id)
+	box_selected.emit(selected)
+
+
+func _hit_test(screen_position: Vector2) -> int:
+	if simulation == null:
+		return 0
+	var best_id := 0
+	var best_distance := INF
+	var best_priority := 99
+	for entity_id in simulation.world.entity_ids_sorted():
+		var entity := simulation.world.get_entity(entity_id)
+		if entity == null:
+			continue
+		var entity_position := _screen_for_entity(entity)
+		var distance := entity_position.distance_to(screen_position)
+		var priority := 5
+		var radius := UNIT_HIT_RADIUS * zoom
+		if entity.kind == WarfireEntityState.Kind.BUILDING:
+			priority = 3
+			radius = maxf(46.0, 44.0 + 10.0 * zoom)
+		elif entity.kind == WarfireEntityState.Kind.RESOURCE:
+			priority = 2
+			radius = 28.0 * zoom
+		else:
+			priority = 1
+		if distance <= radius and (priority < best_priority or (priority == best_priority and distance < best_distance)):
+			best_id = entity.entity_id
+			best_distance = distance
+			best_priority = priority
+	return best_id
+
+
+func _screen_for_entity(entity: WarfireEntityState) -> Vector2:
+	if entity.kind == WarfireEntityState.Kind.UNIT:
+		return _screen_for_world(Vector2(entity.pos_q) / WarfireEntityState.Q_PER_CELL)
+	return _screen_for_cell(entity.cell)
+
+
+func _screen_for_cell(cell: Vector2i) -> Vector2:
+	return _screen_for_world(Vector2(cell))
+
+
+func _screen_for_world(world_cell: Vector2) -> Vector2:
+	return size * 0.5 + (projection.cell_to_local(world_cell) - camera_center) * zoom
+
+
+func _screen_to_local(screen_position: Vector2) -> Vector2:
+	return (screen_position - size * 0.5) / zoom + camera_center
+
+
+func _screen_to_cell(screen_position: Vector2) -> Vector2i:
+	var world := projection.local_to_cell(_screen_to_local(screen_position))
+	return Vector2i(roundi(world.x), roundi(world.y))
+
+
+func _clamp_camera() -> void:
+	if simulation == null or simulation.map_state == null:
+		return
+	var map_size := simulation.map_state.size_cells
+	var padding := 240.0
+	var min_x := -(map_size.y - 1) * projection.cell_width * 0.5 - padding
+	var max_x := (map_size.x - 1) * projection.cell_width * 0.5 + padding
+	var min_y := -padding
+	var max_y := (map_size.x + map_size.y - 2) * projection.cell_height * 0.5 + padding
+	var half_view := size * 0.5 / zoom
+	var min_center := Vector2(min_x + half_view.x, min_y + half_view.y)
+	var max_center := Vector2(max_x - half_view.x, max_y - half_view.y)
+	if min_center.x > max_center.x:
+		min_center.x = (min_x + max_x) * 0.5
+		max_center.x = min_center.x
+	if min_center.y > max_center.y:
+		min_center.y = (min_y + max_y) * 0.5
+		max_center.y = min_center.y
+	camera_center.x = clampf(camera_center.x, min_center.x, max_center.x)
+	camera_center.y = clampf(camera_center.y, min_center.y, max_center.y)
+
+
+func _rect_from_points(a: Vector2, b: Vector2) -> Rect2:
+	return Rect2(minf(a.x, b.x), minf(a.y, b.y), absf(a.x - b.x), absf(a.y - b.y))
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.045, 0.052, 0.045))
+	if simulation == null or simulation.map_state == null:
+		return
+	_draw_map_tiles()
+	_draw_entities()
+	_draw_selection_markers()
+	_draw_input_overlay()
+
+
+func _draw_map_tiles() -> void:
+	var map_size := simulation.map_state.size_cells
+	var corners := [
+		_screen_to_cell(Vector2.ZERO),
+		_screen_to_cell(Vector2(size.x, 0)),
+		_screen_to_cell(Vector2(0, size.y)),
+		_screen_to_cell(Vector2(size.x, size.y)),
+	]
+	var min_x := map_size.x
+	var max_x := -1
+	var min_y := map_size.y
+	var max_y := -1
+	for corner in corners:
+		min_x = mini(min_x, corner.x)
+		max_x = maxi(max_x, corner.x)
+		min_y = mini(min_y, corner.y)
+		max_y = maxi(max_y, corner.y)
+	min_x = maxi(0, min_x - 3)
+	min_y = maxi(0, min_y - 3)
+	max_x = mini(map_size.x - 1, max_x + 3)
+	max_y = mini(map_size.y - 1, max_y + 3)
+	for y in range(min_y, max_y + 1):
+		for x in range(min_x, max_x + 1):
+			var cell := Vector2i(x, y)
+			var center := _screen_for_cell(cell)
+			var polygon := projection.tile_polygon(center, zoom)
+			var color := _tile_color(cell)
+			draw_colored_polygon(polygon, color)
+			draw_polyline(PackedVector2Array([polygon[0], polygon[1], polygon[2], polygon[3], polygon[0]]), Color(0.09, 0.11, 0.08, 0.34), 1.0)
+			_draw_tile_decor(cell, center, color)
+
+
+func _tile_color(cell: Vector2i) -> Color:
+	var cost := simulation.map_state.get_move_cost(cell)
+	var blocked := not simulation.map_state.is_static_walkable(cell)
+	if blocked:
+		return Color(0.21, 0.23, 0.20)
+	if cost >= 3:
+		return Color(0.20, 0.24, 0.18)
+	if cost == 2:
+		return Color(0.20, 0.31, 0.19)
+	var variation := float((cell.x * 17 + cell.y * 31) % 7) * 0.004
+	return Color(0.30 + variation, 0.38 + variation, 0.24 + variation * 0.5)
+
+
+func _draw_tile_decor(cell: Vector2i, center: Vector2, color: Color) -> void:
+	var cost := simulation.map_state.get_move_cost(cell)
+	if not simulation.map_state.is_static_walkable(cell):
+		draw_colored_polygon(_diamond(center + Vector2(0, -4) * zoom, 10 * zoom, 6 * zoom), Color(0.36, 0.35, 0.31))
+		draw_colored_polygon(_diamond(center + Vector2(0, -12) * zoom, 7 * zoom, 5 * zoom), Color(0.44, 0.43, 0.38))
+	elif cost == 2 and (cell.x + cell.y * 3) % 4 == 0:
+		_draw_tree(center, 0.72)
+	elif (cell.x * 13 + cell.y * 7) % 19 == 0:
+		draw_circle(center + Vector2(5, -2) * zoom, 2.0 * zoom, Color(0.48, 0.43, 0.28, 0.65))
+
+
+func _draw_entities() -> void:
+	var entities: Array[WarfireEntityState] = []
+	for entity_id in simulation.world.entity_ids_sorted():
+		var entity := simulation.world.get_entity(entity_id)
+		if entity != null:
+			entities.append(entity)
+	entities.sort_custom(func(a: WarfireEntityState, b: WarfireEntityState) -> bool:
+		var ay := a.cell.y + a.cell.x
+		var by := b.cell.y + b.cell.x
+		if ay != by:
+			return ay < by
+		return a.entity_id < b.entity_id
+	)
+	for entity in entities:
+		if entity.kind == WarfireEntityState.Kind.RESOURCE:
+			_draw_resource(entity)
+		elif entity.kind == WarfireEntityState.Kind.BUILDING:
+			_draw_building(entity)
+		else:
+			_draw_unit(entity)
+
+
+func _draw_resource(entity: WarfireEntityState) -> void:
+	var screen := _screen_for_cell(entity.cell)
+	if not _is_screen_visible(screen, 80.0):
+		return
+	if entity.definition_id == "resource.wood":
+		_draw_tree(screen, 1.0)
+	elif entity.definition_id == "resource.gold":
+		draw_colored_polygon(_diamond(screen + Vector2(0, -6) * zoom, 14 * zoom, 9 * zoom), Color(0.45, 0.42, 0.35))
+		draw_circle(screen + Vector2(-4, -8) * zoom, 3.0 * zoom, Color(0.95, 0.73, 0.22))
+		draw_circle(screen + Vector2(5, -5) * zoom, 2.4 * zoom, Color(1.0, 0.84, 0.35))
+	else:
+		draw_circle(screen + Vector2(-6, -6) * zoom, 7.0 * zoom, Color(0.28, 0.48, 0.20))
+		draw_circle(screen + Vector2(5, -5) * zoom, 6.0 * zoom, Color(0.35, 0.56, 0.22))
+		draw_circle(screen + Vector2(-15, -7) * zoom, 2.0 * zoom, Color(0.76, 0.20, 0.14))
+		draw_circle(screen + Vector2(10, -10) * zoom, 1.8 * zoom, Color(0.85, 0.25, 0.16))
+	if entity.resource_amount <= 0:
+		draw_arc(screen + Vector2(0, -6) * zoom, 18 * zoom, 0, TAU, 24, Color(0.4, 0.4, 0.4, 0.6), 2.0)
+
+
+func _draw_building(entity: WarfireEntityState) -> void:
+	var definition: Dictionary = simulation.registry.buildings.get(entity.definition_id, {})
+	var footprint: Array = definition.get("footprint_cells", [1, 1])
+	var center_cell := Vector2(entity.cell) + Vector2(float(footprint[0]) - 1.0, float(footprint[1]) - 1.0) * 0.5
+	var screen := _screen_for_world(center_cell)
+	if not _is_screen_visible(screen, 180.0 * zoom):
+		return
+	var owner_color := Color(0.24, 0.52, 0.82) if entity.team_id == 1 else Color(0.78, 0.25, 0.22)
+	var base_color := owner_color.darkened(0.36)
+	var top_color := owner_color.lightened(0.18)
+	var width := (float(footprint[0]) + float(footprint[1])) * projection.cell_width * 0.34 * zoom
+	var height := maxf(24.0, 16.0 * float(footprint[0]) * zoom)
+	draw_set_transform(screen, 0.0, Vector2.ONE)
+	_draw_ellipse(Vector2(0, 5), width * 1.15, width * 0.35, Color(0, 0, 0, 0.28))
+	var top_center := Vector2(0, -height)
+	var left_wall := PackedVector2Array([
+		Vector2(-width * 0.5, 0),
+		Vector2(0, width * 0.24),
+		Vector2(0, width * 0.24 - height),
+		Vector2(-width * 0.5, -height),
+	])
+	var right_wall := PackedVector2Array([
+		Vector2(0, width * 0.24),
+		Vector2(width * 0.5, 0),
+		Vector2(width * 0.5, -height),
+		Vector2(0, width * 0.24 - height),
+	])
+	draw_colored_polygon(left_wall, base_color)
+	draw_colored_polygon(right_wall, base_color.darkened(0.18))
+	draw_colored_polygon(_diamond(top_center, width, width * 0.48), top_color)
+	draw_polyline(PackedVector2Array([left_wall[0], left_wall[1], left_wall[2], left_wall[3], left_wall[0]]), Color(0.04, 0.05, 0.04, 0.75), 1.5)
+	draw_polyline(PackedVector2Array([right_wall[0], right_wall[1], right_wall[2], right_wall[3], right_wall[0]]), Color(0.04, 0.05, 0.04, 0.75), 1.5)
+	if not entity.complete:
+		var progress := float(entity.construction_progress_ticks) / maxf(1.0, float(entity.construction_time_ticks))
+		_draw_progress_bar(Vector2(-width * 0.5, 12), width, progress, Color(0.95, 0.65, 0.22))
+	elif entity.hp < entity.max_hp:
+		_draw_progress_bar(Vector2(-width * 0.5, 12), width, float(entity.hp) / float(entity.max_hp), Color(0.36, 0.86, 0.36))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_unit(entity: WarfireEntityState) -> void:
+	var screen := _screen_for_world(Vector2(entity.pos_q) / WarfireEntityState.Q_PER_CELL)
+	if not _is_screen_visible(screen, 80.0):
+		return
+	var team_color := Color(0.25, 0.55, 0.95) if entity.team_id == 1 else Color(0.90, 0.30, 0.24)
+	var is_selected := entity.entity_id in selection
+	if is_selected:
+		draw_arc(screen + Vector2(0, 4) * zoom, 23.0 * zoom, 0.0, TAU, 28, Color(0.98, 0.82, 0.31), 3.0)
+	_draw_ellipse(screen + Vector2(0, 5) * zoom, 14.0 * zoom, 6.0 * zoom, Color(0, 0, 0, 0.25))
+	var body_color := Color(0.64, 0.54, 0.38)
+	if entity.has_tag("tag.cavalry"):
+		body_color = Color(0.53, 0.34, 0.20)
+		draw_rect(Rect2(screen + Vector2(-15, -11) * zoom, Vector2(30, 17) * zoom), body_color, true)
+		draw_circle(screen + Vector2(13, -15) * zoom, 6.0 * zoom, body_color.lightened(0.12))
+	elif entity.has_tag("tag.ranged"):
+		body_color = Color(0.31, 0.45, 0.31)
+	elif entity.has_tag("tag.melee"):
+		body_color = Color(0.45, 0.43, 0.46)
+	elif entity.has_tag("tag.worker"):
+		body_color = Color(0.60, 0.45, 0.27)
+	draw_circle(screen + Vector2(0, -7) * zoom, 12.0 * zoom, body_color)
+	draw_circle(screen + Vector2(0, -12) * zoom, 5.5 * zoom, team_color)
+	if entity.has_tag("tag.ranged"):
+		draw_arc(screen + Vector2(8, -6) * zoom, 9.0 * zoom, -1.2, 1.2, 12, Color(0.85, 0.72, 0.42), 2.0)
+	elif entity.has_tag("tag.cavalry"):
+		draw_line(screen + Vector2(18, -8) * zoom, screen + Vector2(29, -25) * zoom, Color(0.86, 0.79, 0.55), 2.0)
+	elif entity.has_tag("tag.worker"):
+		draw_line(screen + Vector2(7, -6) * zoom, screen + Vector2(16, -20) * zoom, Color(0.75, 0.70, 0.55), 2.0)
+	elif entity.has_tag("tag.melee"):
+		draw_line(screen + Vector2(8, -6) * zoom, screen + Vector2(18, -24) * zoom, Color(0.86, 0.86, 0.78), 2.0)
+	if entity.hp < entity.max_hp:
+		_draw_progress_bar(screen + Vector2(-18, -36) * zoom, 36.0 * zoom, float(entity.hp) / float(entity.max_hp), Color(0.34, 0.84, 0.34))
+
+
+func _draw_selection_markers() -> void:
+	for entity_id in selection:
+		var entity := simulation.world.get_entity(entity_id)
+		if entity == null or entity.kind != WarfireEntityState.Kind.BUILDING:
+			continue
+		var screen := _screen_for_cell(entity.cell)
+		draw_arc(screen + Vector2(0, 10) * zoom, 38.0 * zoom, 0.0, TAU, 28, Color(0.98, 0.82, 0.31, 0.8), 2.0)
+
+
+func _draw_input_overlay() -> void:
+	if input_modes == null:
+		return
+	if input_modes.mode == WarfireInputModeController.Mode.BOX_SELECT and _drag_active:
+		draw_rect(_selection_rect, Color(0.26, 0.62, 0.95, 0.16), true)
+		draw_rect(_selection_rect, Color(0.42, 0.78, 1.0, 0.85), false, 2.0)
+	elif input_modes.mode == WarfireInputModeController.Mode.BUILD_PLACEMENT:
+		var cell := _screen_to_cell(_last_pointer)
+		var ghost_center := _screen_for_cell(cell)
+		var polygon := projection.tile_polygon(ghost_center, zoom * 1.5)
+		draw_colored_polygon(polygon, Color(0.35, 0.95, 0.45, 0.22))
+		draw_polyline(PackedVector2Array([polygon[0], polygon[1], polygon[2], polygon[3], polygon[0]]), Color(0.45, 1.0, 0.55, 0.9), 2.0)
+
+
+func _draw_tree(center: Vector2, scale: float) -> void:
+	var z := zoom * scale
+	draw_rect(Rect2(center + Vector2(-2, -10) * z, Vector2(4, 15) * z), Color(0.34, 0.22, 0.13))
+	draw_circle(center + Vector2(0, -16) * z, 10.0 * z, Color(0.14, 0.34, 0.16))
+	draw_circle(center + Vector2(-7, -12) * z, 7.0 * z, Color(0.18, 0.42, 0.18))
+	draw_circle(center + Vector2(7, -13) * z, 8.0 * z, Color(0.20, 0.46, 0.19))
+
+
+func _draw_progress_bar(position: Vector2, width: float, ratio: float, color: Color) -> void:
+	var clamped := clampf(ratio, 0.0, 1.0)
+	draw_rect(Rect2(position, Vector2(width, 4.0)), Color(0.05, 0.05, 0.05, 0.8), true)
+	draw_rect(Rect2(position, Vector2(width * clamped, 4.0)), color, true)
+
+
+func _draw_ellipse(center: Vector2, radius_x: float, radius_y: float, color: Color) -> void:
+	var points := PackedVector2Array()
+	for index in range(20):
+		var angle := TAU * float(index) / 20.0
+		points.append(center + Vector2(cos(angle) * radius_x, sin(angle) * radius_y))
+	draw_colored_polygon(points, color)
+
+
+func _diamond(center: Vector2, width: float, height: float) -> PackedVector2Array:
+	return PackedVector2Array([
+		center + Vector2(0, -height * 0.5),
+		center + Vector2(width * 0.5, 0),
+		center + Vector2(0, height * 0.5),
+		center + Vector2(-width * 0.5, 0),
+	])
+
+
+func _is_screen_visible(position: Vector2, margin: float) -> bool:
+	return position.x >= -margin and position.y >= -margin and position.x <= size.x + margin and position.y <= size.y + margin
+
+
+func _find_main_base(player_id: int) -> WarfireEntityState:
+	if simulation == null:
+		return null
+	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
+		var entity := simulation.world.get_entity(entity_id)
+		if entity.owner_id == player_id and entity.has_tag("tag.main_base"):
+			return entity
+	return null

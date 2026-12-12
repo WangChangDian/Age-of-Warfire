@@ -1,0 +1,12 @@
+{
+  "id": "repair.example.basic",
+  "schema_version": 1,
+  "content_version": "1.0.0",
+  "hp_per_tick": 8,
+  "resource_id": "resource.wood",
+  "resource_cost_per_tick": 1,
+  "interaction_range_cells": 1,
+  "metadata": {
+    "design_note": ""
+  }
+}

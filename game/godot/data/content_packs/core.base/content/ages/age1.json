@@ -1,0 +1,14 @@
+{
+  "id": "age.1",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "tier": 1,
+  "name_key": "age.core.one.name",
+  "description_key": "age.core.one.description",
+  "prerequisite_age_id": null,
+  "upgrade_cost": {},
+  "upgrade_time_ticks": 1,
+  "unlock_unit_ids": ["unit.core.villager", "unit.core.swordsman", "unit.core.archer"],
+  "unlock_building_ids": ["building.core.main_base", "building.core.house", "building.core.barracks", "building.core.tower"],
+  "unlock_technology_ids": ["tech.core.improved_tools"]
+}
