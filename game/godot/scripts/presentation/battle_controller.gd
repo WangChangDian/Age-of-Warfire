@@ -103,6 +103,8 @@ func _ready() -> void:
 		call_deferred("_capture_debug_frame")
 	if OS.is_debug_build() and OS.get_environment("WARFIRE_LOCAL_QA") == "1":
 		call_deferred("_run_local_qa")
+	if OS.is_debug_build() and OS.get_environment("WARFIRE_TIME_LIMIT_QA") == "1":
+		call_deferred("_run_time_limit_qa")
 
 
 func _prepare_local_simulation() -> Array[String]:
@@ -1550,13 +1552,64 @@ func _run_local_qa() -> void:
 
 
 func _local_qa_main_base() -> WarfireEntityState:
+	return _qa_main_base(local_player_id)
+
+
+func _qa_main_base(player_id: int) -> WarfireEntityState:
 	if simulation == null or simulation.world == null:
 		return null
 	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
 		var entity := simulation.world.get_entity(entity_id)
-		if entity.owner_id == local_player_id and entity.has_tag("tag.main_base"):
+		if entity.owner_id == player_id and entity.has_tag("tag.main_base"):
 			return entity
 	return null
+
+
+func _run_time_limit_qa() -> void:
+	await get_tree().process_frame
+	_start_battle()
+	var team_one_base := _qa_main_base(1)
+	var team_two_base := _qa_main_base(2)
+	var failures: Array[String] = []
+	if team_one_base == null or team_two_base == null:
+		failures.append("MAIN_BASE")
+	else:
+		team_one_base.hp = team_one_base.max_hp
+		team_two_base.hp = 1
+		simulation.world.match_time_limit_ticks = simulation.world.tick + 1
+		simulation.step(1)
+		_refresh_runtime()
+		if not match_overlay.visible:
+			failures.append("MATCH_OVERLAY")
+		if match_result_label.text != "胜利":
+			failures.append("TIME_LIMIT_WINNER")
+		if "主基地 1:1" not in match_summary_label.text or "生命 100%:0%" not in match_summary_label.text:
+			failures.append("TIME_LIMIT_METRICS")
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	var screenshot_path := "user://time_limit_qa.png"
+	var screenshot_error := image.save_png(screenshot_path)
+	if screenshot_error != OK:
+		failures.append("SCREENSHOT_%d" % screenshot_error)
+	var result_path := "user://time_limit_qa_result.json"
+	var result_file := FileAccess.open(result_path, FileAccess.WRITE)
+	if result_file == null:
+		failures.append("RESULT_FILE")
+	else:
+		result_file.store_string(JSON.stringify({
+			"ok": failures.is_empty(),
+			"failures": failures,
+			"winner_team_id": simulation.world.winner_team_id,
+			"reason": simulation.world.match_end_reason,
+			"summary": match_summary_label.text,
+		}, "", true))
+		result_file.close()
+	if failures.is_empty():
+		print("WARFIRE_TIME_LIMIT_QA_PASSED screenshot=%s result=%s" % [ProjectSettings.globalize_path(screenshot_path), ProjectSettings.globalize_path(result_path)])
+		_qa_exit(0)
+	else:
+		print("WARFIRE_TIME_LIMIT_QA_FAILED failures=%s" % ",".join(failures))
+		_qa_exit(1)
 
 
 func _qa_exit(code: int) -> void:

@@ -58,6 +58,7 @@
 | P1 AI 设置持久化 | 重开或重启后 AI 难度回到标准 | 新增 `user://settings.json` 本地设置，保存并校验 AI 难度；未知设置字段保留；5 项 User Settings 测试通过 |
 | iOS AI 设置落盘 | 本地设置只在桌面验证 | 最新 `dev-settings` 包在 iPhone 11 运行 Local QA 后，设备 `Documents/settings.json` 为 `{"ai_difficulty":"easy"}`，QA 结果 `ok=true` |
 | 时限结果明细 | 时限结算只显示结论，玩家不理解判据 | 结果层增加主基地数、生命比例和军事价值明细；Battle 集成检查增至 39 项；最新 `dev-final3` 包已安装 |
+| iOS 时限真机验收 | 时限结算只有单元测试 | 新增 `WARFIRE_TIME_LIMIT_QA=1`，iPhone 11 实际触发 TIME_LIMIT；结果显示主基地 `1:1`、生命 `100%:0%`、军力 `0:0` 和胜利/回放入口，结果 `ok=true` |
 | P1 时限胜负 | 对局只有主基地摧毁结算，没有有限时裁决 | 新增 BalanceProfile Schema/Registry/Validator 与 1V1/4V4 时限；按主基地数、生命比例、军事单位价值裁决，最终可平局；23 项 Time Limit 测试和 Draw 回调通过；Content Catalog Hash 更新并由 Flyway V8 刷新 |
 | iOS final 包 | 最新代码需要重新进入 iPhone 11 | local-only Debug IPA 已重新构建、签名并安装；设备锁屏，`devicectl` 启动被系统拒绝，运行时截图待解锁 |
 | iOS 体验包 | 暂停、AI 难度和占格逻辑更新后需重新安装 | 最新 `dev-player-20261213-080551/Warfire.ipa` 已构建、签名并安装；再次启动仍被系统以 `Locked` 拒绝 |
