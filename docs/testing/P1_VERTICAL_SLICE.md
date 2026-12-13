@@ -13,6 +13,10 @@
 - 时代一到时代二升级、改良工具科技和文明被动效果。
 - 主基地摧毁与队伍胜负；当前 1V1 对局支持完整结算。
 - 地图平移、双指缩放、单选、显式框选、移动、攻击、攻击移动、采集、建造、维修、小地图跳转和底部队列操作。
+- 底部上下文操作栏支持横向滚动并保留滚动位置；内容溢出时显示“更多 ›”按钮，可按页查看后续命令。
+- 支持 1–4 快捷编队：保存当前己方部队、点击召回，并在单位阵亡或快照失效后自动清理成员。
+- 已接受的移动、攻击、攻击移动、采集、建造、维修和集结点命令显示不同形状的世界目标标记；生产按钮同时显示兵种角色和成本。
+- 框选超过 24 个单位时按稳定编号截断并提示；重复实体 ID 会被去重。
 - 多单位移动按 `FormationProfile` 分配稳定目标槽位；单单位命令保持精确目标，当前基础队形为 BOX。
 - `MovementProfile.occupancy_policy=SHARED_CELL` 时按 `cell_capacity` 做服务端占格预约；当前地面单位单格上限为 4，不再无限叠放。
 - 单机对局支持暂停/继续；App 切到后台会自动暂停，后台期间不推进 Tick。联机模式不提供本地暂停。
@@ -62,10 +66,12 @@
 - Movement：10 项检查通过，覆盖共享格容量 4、无超容量叠放、阻塞局部避让、实体总数守恒和稳定事件。
 - Time Limit：23 项检查通过，覆盖时限加载、基地生命比例、主基地数量、军事价值、平局、快照字段和结果原因。
 - User Settings：5 项检查通过，覆盖难度持久化、非法值拒绝、未知设置保留和文件创建。
-- Battle UI/命令集成：39 项检查通过，覆盖准备界面、AI 难度、场景启动、暂停/继续、初始选择、框选、小地图、资源点击、建造预览/确认、训练、生产取消、回到基地、受击提示、战斗特效路径、胜负/平局原因、时限指标明细和作战时长结算层。
+- Battle UI/命令集成：61 项检查通过，覆盖准备界面、AI 难度、兵种角色标签、场景启动、暂停/继续、初始选择、框选、小地图、上下文操作栏横向滚动/“更多”入口/手势隔离、1–4 编队保存/召回/失效清理、选择上限与去重、资源点击、命令目标标记及其过期、建造预览/确认、训练、生产取消、回到基地、受击提示、战斗特效路径、胜负/平局原因、时限指标明细和作战时长结算层。
 - 安全区计算：9 项检查通过，覆盖刘海横向 inset、系统手势区域、无效屏幕尺寸和空安全区回退；Battle/Replay HUD 已使用统一安全区布局。
-- 最新字形修复后的 local-only iOS Debug IPA 已构建、签名并安装到 iPhone 11；设备解锁并成功启动，真机准备层与战场层截图分别为 `~/.warfire/smoke/ios-fontfix-ready.png`、`~/.warfire/smoke/ios-fontfix-battle.png`。截图确认安全区、无方框乱码、AI 难度和 03:00 时限显示；按钮点击仍需逐项人工验收。
-- Debug `WARFIRE_LOCAL_QA=1` 真机自动 Smoke 通过，结果文件 `ok=true`，覆盖开始、轻松 AI、暂停/继续、训练、生产取消和截图；设备 `Documents/settings.json` 已写入 `{"ai_difficulty":"easy"}`；证据 `~/.warfire/smoke/ios-localqa-pass.png`。Debug `WARFIRE_TIME_LIMIT_QA=1` 也已实际触发时限结算，证据 `~/.warfire/smoke/ios-time-limit-result.png`。
+- 最新 local-only iOS Debug IPA：`game/godot/build/ios/dev-groups-qa2-20261213-091942/Warfire.ipa`；已签名并安装到 iPhone 11。
+- 字体子集由 `FONT_MANIFEST.json` 固化字符集/TTF SHA-256，并固定 Noto Sans SC 上游 `v41`；`tools/build_ui_font_subset.py --check` 可离线验证，当前 427 字形、102088 字节。
+- Debug `WARFIRE_LOCAL_QA=1` 真机自动 Smoke 通过，结果 `ok=true`，13 项逻辑检查和 7 张状态截图覆盖：准备层、编队保存提示、保存成功、召回成功、阵亡后空编队、兵营操作栏和采集目标标记。证据目录：`~/.warfire/smoke/ios-groups-qa2-092043/`。
+- Debug `WARFIRE_TIME_LIMIT_QA=1` 在同一最新 IPA 上通过，结果 `ok=true`、`reason=TIME_LIMIT`；结果文件已复制到上述证据目录。
 - AI 对 AI smoke：Tick `2546` 完成胜负结算，证明 AI 会采集、扩建、研究、生产和进攻主基地。
 - Android 模拟器真实触控：点击“选择农民”、点击食物资源点后，食物从 `300` 增加到 `440`。
 
@@ -75,7 +81,7 @@
 - Godot：`4.8.stable.official.6b1d9928d`，OpenGL ES 3.0。
 - 主场景：`game/godot/scenes/game/Battle.tscn`。
 - 真机截图：`~/.warfire/smoke/ios-battle-final5.png`（本机证据，不入库）。
-- 最新真机证据：`~/.warfire/smoke/ios-timelimit-ready.png`、`~/.warfire/smoke/ios-timelimit-battle.png`（本机证据，不入库）。
+- 最新真机证据：`~/.warfire/smoke/ios-groups-qa2-092043/` 下 7 张状态截图、`local_qa_result.json` 和 `time_limit_qa_result.json`（本机证据，不入库）。
 - 中文 UI 使用项目内 Noto Sans SC OFL 子集，iOS 上不再依赖系统字体。
 
 ### Android 模拟器证据
@@ -89,7 +95,7 @@
 
 ## 5. 尚未完成
 
-- P1 全部触控手势仍需人工在 iPhone 上逐项验收。
+- P1 全部触控手势仍需人工在 iPhone 上逐项验收；iPhone 11 的兵营操作栏可全部容纳，真正的小屏/大字号横向滑动与“更多”按钮触控仍需小屏或人工缩放验收。
 - 回放命令重放与关键检查点 Hash 已自动对拍；播放、暂停、倍速和 Seek UI 已实现，真机触控验收待完成。
 - 基础占格预约、短距离局部避让和卡住重寻路初版已实现；Navigation Revision、复杂动态障碍和完整避让策略仍未完成。
 - 战争迷雾、平衡冻结和正式发布级长时压力测试不在本轮可体验版范围内；比赛时限与平局裁决已完成。

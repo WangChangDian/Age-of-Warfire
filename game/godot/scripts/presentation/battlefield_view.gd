@@ -19,6 +19,7 @@ var build_preview_cell: Vector2i = Vector2i(-1, -1)
 var build_preview_valid: bool = false
 var build_preview_footprint: Vector2i = Vector2i.ONE
 var attack_effects: Array[Dictionary] = []
+var command_markers: Array[Dictionary] = []
 
 var camera_center: Vector2 = Vector2.ZERO
 var zoom: float = 1.3
@@ -91,6 +92,16 @@ func add_attack_effect(attacker_cell: Vector2i, target_cell: Vector2i, team_id: 
 	})
 
 
+func add_command_marker(cell: Vector2i, kind: String) -> void:
+	command_markers.append({
+		"cell": cell,
+		"kind": kind,
+		"life": 0.8,
+		"max_life": 0.8,
+	})
+	queue_redraw()
+
+
 func focus_cell(cell: Vector2i) -> void:
 	camera_center = projection.cell_to_local(Vector2(cell))
 	_clamp_camera()
@@ -114,12 +125,16 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if attack_effects.is_empty():
+	if attack_effects.is_empty() and command_markers.is_empty():
 		return
 	for index in range(attack_effects.size() - 1, -1, -1):
 		attack_effects[index]["life"] = float(attack_effects[index].get("life", 0.0)) - delta
 		if float(attack_effects[index]["life"]) <= 0.0:
 			attack_effects.remove_at(index)
+	for index in range(command_markers.size() - 1, -1, -1):
+		command_markers[index]["life"] = float(command_markers[index].get("life", 0.0)) - delta
+		if float(command_markers[index]["life"]) <= 0.0:
+			command_markers.remove_at(index)
 	queue_redraw()
 
 
@@ -349,6 +364,7 @@ func _draw() -> void:
 		return
 	_draw_map_tiles()
 	_draw_entities()
+	_draw_command_markers()
 	_draw_attack_effects()
 	_draw_selection_markers()
 	_draw_input_overlay()
@@ -593,6 +609,60 @@ func _draw_selection_markers() -> void:
 			continue
 		var screen := _screen_for_cell(entity.cell)
 		draw_arc(screen + Vector2(0, 10) * zoom, 38.0 * zoom, 0.0, TAU, 28, Color(0.98, 0.82, 0.31, 0.8), 2.0)
+
+
+func _draw_command_markers() -> void:
+	for marker in command_markers:
+		var cell: Vector2i = marker.get("cell", Vector2i.ZERO)
+		var kind := String(marker.get("kind", "MOVE"))
+		var ratio := clampf(float(marker.get("life", 0.0)) / float(marker.get("max_life", 0.8)), 0.0, 1.0)
+		var center := _screen_for_cell(cell) + Vector2(0, 8) * zoom
+		var radius := (13.0 + (1.0 - ratio) * 9.0) * zoom
+		var color := _command_marker_color(kind)
+		color.a = ratio * 0.92
+		draw_arc(center, radius, 0.0, TAU, 28, color, maxf(1.0, 2.2 * zoom))
+		match kind:
+			"ATTACK", "ATTACK_MOVE":
+				draw_line(center - Vector2(9, 0) * zoom, center + Vector2(9, 0) * zoom, color, 2.0)
+				draw_line(center - Vector2(0, 9) * zoom, center + Vector2(0, 9) * zoom, color, 2.0)
+			"GATHER":
+				var diamond := PackedVector2Array([
+					center + Vector2(0, -7) * zoom,
+					center + Vector2(7, 0) * zoom,
+					center + Vector2(0, 7) * zoom,
+					center + Vector2(-7, 0) * zoom,
+				])
+				draw_colored_polygon(diamond, color)
+			"REPAIR":
+				draw_line(center - Vector2(8, 0) * zoom, center + Vector2(8, 0) * zoom, color, 2.5)
+				draw_line(center - Vector2(0, 8) * zoom, center + Vector2(0, 8) * zoom, color, 2.5)
+			"RALLY":
+				draw_line(center + Vector2(-5, 9) * zoom, center + Vector2(-5, -10) * zoom, color, 2.0)
+				draw_colored_polygon(PackedVector2Array([
+					center + Vector2(-5, -10) * zoom,
+					center + Vector2(9, -6) * zoom,
+					center + Vector2(-5, -2) * zoom,
+				]), color)
+			"BUILD":
+				draw_rect(Rect2(center - Vector2(7, 7) * zoom, Vector2(14, 14) * zoom), color, false, 2.0)
+			_:
+				draw_circle(center, 4.0 * zoom, color)
+
+
+func _command_marker_color(kind: String) -> Color:
+	match kind:
+		"ATTACK", "ATTACK_MOVE":
+			return Color(1.0, 0.48, 0.32)
+		"GATHER":
+			return Color(0.62, 0.92, 0.42)
+		"REPAIR":
+			return Color(0.42, 0.82, 1.0)
+		"RALLY":
+			return Color(0.98, 0.78, 0.32)
+		"BUILD":
+			return Color(0.74, 0.92, 0.54)
+		_:
+			return Color(0.72, 0.88, 1.0)
 
 
 func _draw_attack_effects() -> void:

@@ -150,9 +150,9 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 ### 7.1 P1 iOS 可玩版验证
 
 - 主场景已切换为 `game/godot/scenes/game/Battle.tscn`。
-- 中文字体使用项目内 `Noto Sans SC` OFL 子集，避免依赖 iOS 系统字体。
+- 中文字体使用项目内 `Noto Sans SC` OFL 子集，避免依赖 iOS 系统字体；`FONT_MANIFEST.json` 固化字符集与 TTF 哈希，`tools/build_ui_font_subset.py --check` 可离线校验，重新生成固定上游 `v41`。
 - iPhone 11 真机截图：`~/.warfire/smoke/ios-battle-final5.png`（本机证据，不入库）。
-- 自动化验证：56 项 Simulation、23 项 Time Limit、16 项 Formation、10 项 Movement 和 39 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 Tick 2546 完成主基地胜负结算。
+- 自动化验证：56 项 Simulation、23 项 Time Limit、16 项 Formation、10 项 Movement 和 61 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 Tick 2546 完成主基地胜负结算。
 
 ### 7.2 P1 Android 模拟器触控验证
 
@@ -175,7 +175,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - 观战链路：Room `IN_MATCH` 后可为认证非成员签发 `SPECTATOR` 票据；观战者不影响 Ready/开局，接收完整双方延迟快照，命令与 Ready 均返回只读拒绝。开发默认延迟 60 秒，Smoke 使用 2 秒。
 - Battle Remote QA：`Battle.tscn` 从 Headless Snapshot 重建世界，成功执行采集命令并继续接收推进快照。
 - Battle/Replay HUD 已接入移动端安全区换算，覆盖刘海横向 inset 与底部系统手势区域；桌面 Headless 布局保持零 inset。
-- 最新 local-only IPA 已构建、签名并安装到 iPhone 11（`game/godot/build/ios/dev-avoidance-20261213-084403/Warfire.ipa`）；设备已解锁并成功启动，取得准备层 `~/.warfire/smoke/ios-fontfix-ready.png`、战场层 `~/.warfire/smoke/ios-fontfix-battle.png` 和时限结算层 `~/.warfire/smoke/ios-time-limit-result.png`；最新 Local QA 仍为 `ok=true`。
+- 最新 local-only IPA 已构建、签名并安装到 iPhone 11（`game/godot/build/ios/dev-groups-qa2-20261213-091942/Warfire.ipa`）；Local QA 与 Time Limit QA 均为 `ok=true`。7 张新状态截图和结果文件位于 `~/.warfire/smoke/ios-groups-qa2-092043/`，覆盖编队提示/保存/召回/空编队、兵营操作栏和命令目标标记。
 - Debug 专用 `WARFIRE_LOCAL_QA=1` 已在 iPhone 11 执行通过：自动开始、选择轻松 AI、暂停/继续、训练/取消生产和截图链路均无失败，结果文件为 `ok=true`；设备 `Documents/settings.json` 同时写入 `{"ai_difficulty":"easy"}`，证明难度持久化落盘。证据 `~/.warfire/smoke/ios-localqa-pass.png`。
 - Debug 专用 `WARFIRE_TIME_LIMIT_QA=1` 已在 iPhone 11 执行通过：实际触发 TIME_LIMIT，结果层显示主基地 `1:1`、生命 `100%:0%`、军力 `0:0`，并显示胜利与回放入口；结果 `ok=true`。
 - Spring Boot 与 Godot 使用同一固定测试向量验证票据格式互操作；票据密钥只从环境变量读取。

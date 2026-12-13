@@ -27,6 +27,8 @@ var ai_difficulty: String = "normal"
 var difficulty_buttons: Dictionary = {}
 
 var selected_ids: Array[int] = []
+var control_groups: Dictionary = {1: [], 2: [], 3: [], 4: []}
+var control_group_buttons: Dictionary = {}
 var pending_build_cell: Vector2i = Vector2i(-1, -1)
 var pending_build_valid: bool = false
 var _tick_accumulator: float = 0.0
@@ -36,6 +38,7 @@ var _last_attack_notice_tick: int = -1000
 var simulation_started: bool = false
 var _safe_area_reported: bool = false
 var _action_signature: String = ""
+var _control_group_signature: String = ""
 var game_paused: bool = false
 
 var food_label: Label
@@ -46,7 +49,11 @@ var age_label: Label
 var time_label: Label
 var status_label: Label
 var selection_label: Label
+var control_group_toggle: Button
 var action_bar: HBoxContainer
+var action_scroll: ScrollContainer
+var action_row: HBoxContainer
+var action_more_button: Button
 var top_bar_panel: PanelContainer
 var minimap_panel: PanelContainer
 var bottom_bar_panel: PanelContainer
@@ -318,6 +325,7 @@ func _build_minimap() -> void:
 func _build_bottom_bar() -> void:
 	var panel := _panel(Color(0.045, 0.052, 0.045, 0.98), Color(0.56, 0.46, 0.25, 0.9), 1)
 	bottom_bar_panel = panel
+	panel.resized.connect(_queue_action_scroll_refresh)
 	panel.anchor_top = 1.0
 	panel.anchor_right = 1.0
 	panel.anchor_bottom = 1.0
@@ -328,10 +336,33 @@ func _build_bottom_bar() -> void:
 	add_child(panel)
 	var margin := _margin_container(10, 8, 10, 8)
 	panel.add_child(margin)
+	action_row = HBoxContainer.new()
+	action_row.add_theme_constant_override("separation", 6)
+	action_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	action_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	margin.add_child(action_row)
+	action_scroll = ScrollContainer.new()
+	action_scroll.name = "ActionScroll"
+	action_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	action_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	action_scroll.follow_focus = true
+	action_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	action_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	action_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	action_scroll.resized.connect(_queue_action_scroll_refresh)
+	action_row.add_child(action_scroll)
 	action_bar = HBoxContainer.new()
-	action_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	action_bar.name = "ActionBar"
+	action_bar.alignment = BoxContainer.ALIGNMENT_BEGIN
 	action_bar.add_theme_constant_override("separation", 8)
-	margin.add_child(action_bar)
+	action_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	action_scroll.add_child(action_bar)
+	action_more_button = _text_button("更多 ›")
+	action_more_button.custom_minimum_size = Vector2(82, 58)
+	action_more_button.add_theme_font_size_override("font_size", 14)
+	action_more_button.visible = false
+	action_more_button.pressed.connect(_advance_action_scroll)
+	action_row.add_child(action_more_button)
 
 
 func _build_selection_panel() -> void:
@@ -346,11 +377,29 @@ func _build_selection_panel() -> void:
 	add_child(panel)
 	var margin := _margin_container(12, 8, 12, 8)
 	panel.add_child(margin)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	margin.add_child(row)
 	selection_label = Label.new()
 	selection_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	selection_label.add_theme_font_size_override("font_size", 17)
+	selection_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	selection_label.add_theme_font_size_override("font_size", 16)
 	selection_label.add_theme_color_override("font_color", Color(0.90, 0.88, 0.80))
-	margin.add_child(selection_label)
+	row.add_child(selection_label)
+	control_group_toggle = _text_button("编队")
+	control_group_toggle.toggle_mode = true
+	control_group_toggle.custom_minimum_size = Vector2(64, 44)
+	control_group_toggle.add_theme_font_size_override("font_size", 14)
+	control_group_toggle.pressed.connect(_toggle_control_group_assignment)
+	row.add_child(control_group_toggle)
+	for group_index in [1, 2, 3, 4]:
+		var group_button := _text_button(str(group_index))
+		group_button.custom_minimum_size = Vector2(46, 44)
+		group_button.add_theme_font_size_override("font_size", 14)
+		group_button.pressed.connect(_handle_control_group.bind(group_index))
+		row.add_child(group_button)
+		control_group_buttons[group_index] = group_button
+	_refresh_control_group_buttons()
 
 
 func _apply_safe_area_layout() -> void:
@@ -385,6 +434,7 @@ func _apply_safe_area_layout() -> void:
 	if status_label != null:
 		status_label.offset_top = 68.0 + top
 		status_label.offset_bottom = 104.0 + top
+	_queue_action_scroll_refresh()
 
 
 func _build_match_overlay() -> void:
@@ -499,7 +549,7 @@ func _build_ready_overlay() -> void:
 	goals.add_theme_color_override("font_color", Color(0.91, 0.89, 0.81))
 	box.add_child(goals)
 	var controls := Label.new()
-	controls.text = "拖动地图平移  ·  双指缩放  ·  框选按钮启用拖框选择"
+	controls.text = "拖动地图平移  ·  双指缩放  ·  框选启用拖框  ·  选择部队后可用编队 1–4"
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	controls.add_theme_font_size_override("font_size", 17)
 	controls.add_theme_color_override("font_color", Color(0.67, 0.73, 0.59))
@@ -641,6 +691,7 @@ func _on_network_snapshot(world: WarfireWorldState) -> void:
 	selected_ids = valid_selection
 	if battlefield != null:
 		battlefield.set_selection(selected_ids)
+	_refresh_control_group_buttons()
 	if ready_start_button != null and not simulation_started:
 		ready_start_button.disabled = false
 		ready_start_button.text = "进入战场"
@@ -767,6 +818,7 @@ func _issue_move(cell: Vector2i) -> void:
 	if unit_ids.is_empty():
 		return
 	var result := _submit_command("MOVE", {"unit_ids": unit_ids, "target_cell": [cell.x, cell.y]})
+	_add_command_marker(result, cell, "MOVE")
 	_after_command(result, "移动命令已下达")
 
 
@@ -775,6 +827,7 @@ func _issue_attack_move(cell: Vector2i) -> void:
 	if unit_ids.is_empty():
 		return
 	var result := _submit_command("ATTACK_MOVE", {"unit_ids": unit_ids, "target_cell": [cell.x, cell.y]})
+	_add_command_marker(result, cell, "ATTACK_MOVE")
 	input_modes.cancel()
 	_after_command(result, "攻击移动命令已下达")
 	_rebuild_actions()
@@ -784,7 +837,10 @@ func _issue_attack(target_entity_id: int) -> void:
 	var unit_ids := _selected_combat_unit_ids()
 	if unit_ids.is_empty():
 		return
+	var target := simulation.world.get_entity(target_entity_id)
 	var result := _submit_command("ATTACK", {"unit_ids": unit_ids, "target_entity_id": target_entity_id})
+	if target != null:
+		_add_command_marker(result, target.cell, "ATTACK")
 	_after_command(result, "攻击命令已下达")
 
 
@@ -792,7 +848,10 @@ func _issue_gather(target_entity_id: int) -> Dictionary:
 	var worker_ids := _selected_unit_ids(true)
 	if worker_ids.is_empty():
 		return {"accepted": false, "reason": "WORKER_REQUIRED"}
+	var target := simulation.world.get_entity(target_entity_id)
 	var result := _submit_command("GATHER", {"unit_ids": worker_ids, "target_entity_id": target_entity_id})
+	if target != null:
+		_add_command_marker(result, target.cell, "GATHER")
 	_after_command(result, "采集命令已下达")
 	return result
 
@@ -830,6 +889,7 @@ func _confirm_build() -> void:
 		"target_cell": [pending_build_cell.x, pending_build_cell.y],
 	})
 	if bool(result.get("accepted", false)):
+		_add_command_marker(result, pending_build_cell, "BUILD")
 		input_modes.cancel()
 		_clear_build_preview()
 		_rebuild_actions()
@@ -840,7 +900,10 @@ func _issue_repair(target_entity_id: int) -> void:
 	var worker_ids := _selected_unit_ids(true)
 	if worker_ids.is_empty():
 		return
+	var target := simulation.world.get_entity(target_entity_id)
 	var result := _submit_command("REPAIR", {"unit_ids": worker_ids, "target_entity_id": target_entity_id})
+	if target != null:
+		_add_command_marker(result, target.cell, "REPAIR")
 	if bool(result.get("accepted", false)):
 		input_modes.cancel()
 		_rebuild_actions()
@@ -852,6 +915,7 @@ func _issue_rally(cell: Vector2i) -> void:
 	if building == null:
 		return
 	var result := _submit_command("SET_RALLY_POINT", {"building_id": building.entity_id, "target_cell": [cell.x, cell.y]})
+	_add_command_marker(result, cell, "RALLY")
 	if bool(result.get("accepted", false)):
 		input_modes.cancel()
 		_rebuild_actions()
@@ -891,6 +955,11 @@ func _stop_selected() -> void:
 	_after_command(result, "已停止当前指令")
 
 
+func _add_command_marker(result: Dictionary, cell: Vector2i, kind: String) -> void:
+	if bool(result.get("accepted", false)) and battlefield != null:
+		battlefield.add_command_marker(cell, kind)
+
+
 func _after_command(result: Dictionary, success_text: String) -> void:
 	if bool(result.get("accepted", false)):
 		_set_status(success_text, Color(0.72, 0.92, 0.66))
@@ -899,17 +968,110 @@ func _after_command(result: Dictionary, success_text: String) -> void:
 
 
 func _set_selection(entity_ids: Array) -> void:
+	if control_group_toggle != null and control_group_toggle.button_pressed:
+		_end_control_group_assignment()
 	selected_ids.clear()
 	for value in entity_ids:
 		var entity_id := int(value)
-		if simulation.world.get_entity(entity_id) != null:
+		if simulation.world.get_entity(entity_id) != null and not (entity_id in selected_ids):
 			selected_ids.append(entity_id)
 	selected_ids.sort()
 	if selected_ids.size() > MAX_SELECTION:
 		selected_ids = selected_ids.slice(0, MAX_SELECTION)
+		_set_status("最多同时选择 %d 个单位；已按稳定编号保留前 %d 个" % [MAX_SELECTION, MAX_SELECTION], Color(1.0, 0.72, 0.42))
 	battlefield.set_selection(selected_ids)
 	_refresh_selection()
 	_rebuild_actions()
+
+
+func _toggle_control_group_assignment() -> void:
+	if control_group_toggle == null:
+		return
+	if control_group_toggle.button_pressed:
+		input_modes.cancel()
+		_clear_build_preview()
+		_rebuild_actions()
+	if control_group_toggle.button_pressed and _selected_unit_ids(false).is_empty():
+		control_group_toggle.set_pressed_no_signal(false)
+		_set_status("请先选择己方单位再保存编队", Color(1.0, 0.72, 0.42))
+	elif control_group_toggle.button_pressed:
+		_set_status("编队保存：点击数字 1–4 保存当前部队", Color(0.72, 0.88, 1.0))
+	else:
+		_set_status("已退出编队保存", Color(0.78, 0.78, 0.72))
+	_refresh_control_group_buttons()
+
+
+func _handle_control_group(group_index: int) -> void:
+	if not control_groups.has(group_index):
+		return
+	input_modes.cancel()
+	_clear_build_preview()
+	var valid_ids := _valid_control_group_ids(group_index)
+	if control_group_toggle != null and control_group_toggle.button_pressed:
+		var unit_ids := _selected_unit_ids(false)
+		if unit_ids.is_empty():
+			_set_status("请先选择己方单位再保存编队", Color(1.0, 0.72, 0.42))
+			return
+		control_groups[group_index] = unit_ids.duplicate()
+		_end_control_group_assignment()
+		_refresh_control_group_buttons()
+		_set_status("编队 %d 已保存 %d 个单位" % [group_index, unit_ids.size()], Color(0.72, 0.92, 0.66))
+		return
+	if valid_ids.is_empty():
+		_set_status("编队 %d 为空或单位已全部阵亡" % group_index, Color(1.0, 0.72, 0.42))
+		_refresh_control_group_buttons()
+		_rebuild_actions()
+		return
+	_set_selection(valid_ids)
+	_set_status("已召回编队 %d · %d 个单位" % [group_index, selected_ids.size()], Color(0.72, 0.88, 1.0))
+
+
+func _end_control_group_assignment() -> void:
+	if control_group_toggle != null:
+		control_group_toggle.set_pressed_no_signal(false)
+	_refresh_control_group_buttons()
+
+
+func _valid_control_group_ids(group_index: int) -> Array[int]:
+	var result: Array[int] = []
+	var stored: Array = control_groups.get(group_index, [])
+	for value in stored:
+		var entity_id := int(value)
+		var entity := simulation.world.get_entity(entity_id)
+		if entity != null and entity.kind == WarfireEntityState.Kind.UNIT and _is_own_entity(entity) and not (entity_id in result):
+			result.append(entity_id)
+	result.sort()
+	if result.size() > MAX_SELECTION:
+		result = result.slice(0, MAX_SELECTION)
+	control_groups[group_index] = result
+	return result
+
+
+func _refresh_control_group_buttons() -> void:
+	if control_group_buttons.is_empty():
+		return
+	var assigning := control_group_toggle != null and control_group_toggle.button_pressed
+	var signature_parts: Array[String] = [
+		"assign=%s" % assigning,
+		"selected_units=%s" % (not _selected_unit_ids(false).is_empty()),
+	]
+	var counts: Dictionary = {}
+	for group_index in control_group_buttons:
+		var valid_ids := _valid_control_group_ids(int(group_index))
+		counts[group_index] = valid_ids.size()
+		signature_parts.append("%d:%s" % [group_index, ",".join(valid_ids.map(func(value: int) -> String: return str(value)))])
+	var signature := "|".join(signature_parts)
+	if signature == _control_group_signature:
+		return
+	_control_group_signature = signature
+	if control_group_toggle != null:
+		control_group_toggle.text = "取消" if assigning else "编队"
+		control_group_toggle.disabled = not assigning and _selected_unit_ids(false).is_empty()
+	for group_index in control_group_buttons:
+		var button: Button = control_group_buttons[group_index]
+		var count := int(counts.get(group_index, 0))
+		button.text = str(group_index) if count == 0 else "%d·%d" % [group_index, count]
+		button.disabled = count == 0 and not assigning
 
 
 func _selected_unit_ids(workers_only: bool) -> Array:
@@ -1012,6 +1174,7 @@ func _refresh_action_state_if_needed() -> void:
 
 func _refresh_selection() -> void:
 	_refresh_selection_text_only()
+	_refresh_control_group_buttons()
 
 
 func _refresh_selection_text_only() -> void:
@@ -1054,6 +1217,7 @@ func _refresh_selection_text_only() -> void:
 func _rebuild_actions() -> void:
 	if action_bar == null:
 		return
+	var previous_scroll := action_scroll.scroll_horizontal if action_scroll != null else 0
 	for child in action_bar.get_children():
 		action_bar.remove_child(child)
 		child.queue_free()
@@ -1078,7 +1242,7 @@ func _rebuild_actions() -> void:
 			for entry in registry.production_profiles.get(String(definition.get("production_profile_id", "")), {}).get("entries", []):
 				var unit_id := String(entry.get("unit_id", ""))
 				var unit_definition: Dictionary = registry.units.get(unit_id, {})
-				var label := "%s\n%s" % [_definition_name(unit_id), _cost_text(unit_definition.get("cost", {}))]
+				var label := "%s·%s\n%s" % [_definition_name(unit_id), _unit_role_text(unit_definition), _cost_text(unit_definition.get("cost", {}))]
 				_add_action(label, "train", unit_id, _is_unit_unlocked(unit_id))
 				if not building.production_queue.is_empty():
 					_add_action("取消生产", "cancel_production", null, true)
@@ -1089,6 +1253,36 @@ func _rebuild_actions() -> void:
 		if bool(definition.get("rally_point_allowed", false)):
 			_add_action("集结点", "rally", null, true)
 	_add_action("选择农民", "select_workers", null, true)
+	if action_scroll != null:
+		action_scroll.set_deferred("scroll_horizontal", previous_scroll)
+	_queue_action_scroll_refresh()
+
+
+func _queue_action_scroll_refresh() -> void:
+	if action_more_button != null:
+		call_deferred("_refresh_action_scroll_affordance")
+
+
+func _refresh_action_scroll_affordance() -> void:
+	if action_scroll == null or action_bar == null or action_more_button == null:
+		return
+	var overflow := action_bar.get_combined_minimum_size().x > action_scroll.size.x + 1.0
+	action_more_button.visible = overflow
+	action_more_button.disabled = not overflow
+
+
+func _advance_action_scroll() -> void:
+	if action_scroll == null:
+		return
+	var scroll_bar := action_scroll.get_h_scroll_bar()
+	var max_scroll := maxi(0, int(scroll_bar.max_value - scroll_bar.page))
+	if max_scroll <= 0:
+		return
+	var step := maxi(120, int(scroll_bar.page * 0.72))
+	if action_scroll.scroll_horizontal >= max_scroll - 1:
+		action_scroll.scroll_horizontal = 0
+	else:
+		action_scroll.scroll_horizontal = mini(max_scroll, action_scroll.scroll_horizontal + step)
 
 
 func _add_action(label: String, action: String, data: Variant, enabled: bool) -> void:
@@ -1192,7 +1386,8 @@ func _collect_new_events() -> void:
 			_set_status("时代升级完成", Color(0.98, 0.82, 0.38))
 		elif event_type == "TECH_RESEARCHED" and event_player_id == local_player_id:
 			_set_status("科技研究完成：" + _definition_name(String(event.get("technology_id", ""))), Color(0.98, 0.82, 0.38))
-		elif event_type == "ENTITY_DIED" and int(event.get("owner_id", -1)) == 1:
+		elif event_type == "ENTITY_DIED" and int(event.get("owner_id", -1)) == local_player_id:
+			_refresh_control_group_buttons()
 			_set_status("我方单位或建筑被摧毁", Color(1.0, 0.55, 0.42))
 		elif event_type == "DAMAGE_DEALT":
 			var from_value: Array = event.get("attacker_cell", [])
@@ -1202,7 +1397,7 @@ func _collect_new_events() -> void:
 				var attacker := simulation.world.get_entity(attacker_id)
 				var team_id := attacker.team_id if attacker != null else 1
 				battlefield.add_attack_effect(Vector2i(int(from_value[0]), int(from_value[1])), Vector2i(int(to_value[0]), int(to_value[1])), team_id)
-			if int(event.get("target_owner_id", -1)) == 1 and simulation.world.tick - _last_attack_notice_tick >= 20:
+			if int(event.get("target_owner_id", -1)) == local_player_id and simulation.world.tick - _last_attack_notice_tick >= 20:
 				_last_attack_notice_tick = simulation.world.tick
 				if str(event.get("target_definition_id", "")) == "building.core.main_base":
 					_set_status("主基地遭到攻击！", Color(1.0, 0.45, 0.34))
@@ -1383,6 +1578,21 @@ func _definition_name(definition_id: String) -> String:
 	return registry.get_localization(key, definition_id)
 
 
+func _unit_role_text(definition: Dictionary) -> String:
+	var tags: Array = definition.get("tags", [])
+	if "tag.worker" in tags:
+		return "经济"
+	if "tag.anti_cavalry" in tags:
+		return "反骑"
+	if "tag.cavalry" in tags:
+		return "机动"
+	if "tag.ranged" in tags:
+		return "远程"
+	if "tag.melee" in tags:
+		return "近战"
+	return "通用"
+
+
 func _cost_text(cost: Dictionary) -> String:
 	var parts: Array[String] = []
 	for resource_id in cost:
@@ -1492,12 +1702,30 @@ func _capture_debug_frame() -> void:
 	])
 
 
+func _qa_capture(path: String, label: String, failures: Array) -> void:
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	var error := image.save_png(path)
+	if error != OK:
+		failures.append("%s_SCREENSHOT_%d" % [label, error])
+
+
 func _run_local_qa() -> void:
 	await get_tree().process_frame
 	var failures: Array[String] = []
+	var captures := {
+		"ready": "user://local_qa_ready.png",
+		"group_prompt": "user://local_qa_group_prompt.png",
+		"group_saved": "user://local_qa_group_saved.png",
+		"group_recalled": "user://local_qa_group_recalled.png",
+		"group_empty": "user://local_qa_group_empty.png",
+		"action_overflow": "user://local_qa_action_overflow.png",
+		"command_marker": "user://local_qa.png",
+	}
 	_set_ai_difficulty("easy")
 	if ai == null or ai.decision_interval != 60 or ai.min_attack_units != 8:
 		failures.append("AI_DIFFICULTY")
+	await _qa_capture(captures["ready"], "READY", failures)
 	_start_battle()
 	if ready_overlay.visible:
 		failures.append("READY_OVERLAY")
@@ -1509,10 +1737,58 @@ func _run_local_qa() -> void:
 	if not pause_overlay.visible:
 		failures.append("PAUSE_OVERLAY")
 	_set_game_paused(false)
+	var qa_group_units := _selected_unit_ids(true)
+	if qa_group_units.is_empty():
+		failures.append("CONTROL_GROUP_SELECTION")
+	else:
+		control_group_toggle.set_pressed_no_signal(true)
+		_toggle_control_group_assignment()
+		if "点击数字 1–4" not in status_label.text:
+			failures.append("CONTROL_GROUP_PROMPT")
+		await _qa_capture(captures["group_prompt"], "GROUP_PROMPT", failures)
+		_handle_control_group(1)
+		if control_groups.get(1, []) != qa_group_units:
+			failures.append("CONTROL_GROUP_SAVE")
+		if "已保存" not in status_label.text:
+			failures.append("CONTROL_GROUP_SAVED_STATUS")
+		await _qa_capture(captures["group_saved"], "GROUP_SAVED", failures)
+		_set_selection([])
+		_handle_control_group(1)
+		if selected_ids != qa_group_units:
+			failures.append("CONTROL_GROUP_RECALL")
+		if "已召回编队" not in status_label.text:
+			failures.append("CONTROL_GROUP_RECALLED_STATUS")
+		await _qa_capture(captures["group_recalled"], "GROUP_RECALLED", failures)
+		var group_anchor := simulation.world.get_entity(qa_group_units[0])
+		if group_anchor == null:
+			failures.append("CONTROL_GROUP_EMPTY_SETUP")
+		else:
+			var doomed_id := simulation.spawn_unit(1, "unit.core.swordsman", group_anchor.cell + Vector2i(2, 0))
+			_set_selection([doomed_id])
+			control_group_toggle.set_pressed_no_signal(true)
+			_toggle_control_group_assignment()
+			_handle_control_group(4)
+			simulation.world.remove_entity(doomed_id)
+			_set_selection([])
+			_handle_control_group(4)
+			if "为空或单位已全部阵亡" not in status_label.text:
+				failures.append("CONTROL_GROUP_EMPTY_STATUS")
+			await _qa_capture(captures["group_empty"], "GROUP_EMPTY", failures)
+			control_groups[4] = []
+			_refresh_control_group_buttons()
 	var base := _local_qa_main_base()
 	if base == null:
 		failures.append("MAIN_BASE")
 	else:
+		var barracks_cell := simulation._find_free_building_anchor(base.cell, "building.core.barracks", 8, 1)
+		if barracks_cell == WarfireSimulationRunner.INVALID_CELL:
+			failures.append("ACTION_OVERFLOW_SETUP")
+		else:
+			var qa_barracks_id := simulation.spawn_building(1, "building.core.barracks", barracks_cell, true)
+			_set_selection([qa_barracks_id])
+			_refresh_runtime()
+			await _qa_capture(captures["action_overflow"], "ACTION_OVERFLOW", failures)
+			simulation.world.remove_entity(qa_barracks_id)
 		_set_selection([base.entity_id])
 		_train_unit("unit.core.villager")
 		simulation.step(1)
@@ -1524,12 +1800,20 @@ func _run_local_qa() -> void:
 		_refresh_runtime()
 		if not base.production_queue.is_empty():
 			failures.append("PRODUCTION_CANCEL")
-	await RenderingServer.frame_post_draw
-	var image := get_viewport().get_texture().get_image()
-	var capture_path := "user://local_qa.png"
-	var capture_error := image.save_png(capture_path)
-	if capture_error != OK:
-		failures.append("SCREENSHOT_%d" % capture_error)
+	var qa_resource_id := 0
+	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.RESOURCE):
+		qa_resource_id = entity_id
+		break
+	if qa_group_units.is_empty() or qa_resource_id == 0:
+		failures.append("COMMAND_MARKER_SETUP")
+	else:
+		_set_selection([qa_group_units[0]])
+		var gather_result := _issue_gather(qa_resource_id)
+		if not bool(gather_result.get("accepted", false)):
+			failures.append("COMMAND_MARKER_COMMAND")
+		elif battlefield.command_markers.is_empty() or String(battlefield.command_markers[-1].get("kind", "")) != "GATHER":
+			failures.append("COMMAND_MARKER")
+	await _qa_capture(captures["command_marker"], "COMMAND_MARKER", failures)
 	var result_path := "user://local_qa_result.json"
 	var result_file := FileAccess.open(result_path, FileAccess.WRITE)
 	if result_file == null:
@@ -1541,10 +1825,11 @@ func _run_local_qa() -> void:
 			"tick": simulation.world.tick,
 			"ai_difficulty": ai_difficulty,
 			"paused": game_paused,
+			"captures": captures,
 		}, "", true))
 		result_file.close()
 	if failures.is_empty():
-		print("WARFIRE_LOCAL_QA_PASSED checks=6 capture=%s result=%s" % [ProjectSettings.globalize_path(capture_path), ProjectSettings.globalize_path(result_path)])
+		print("WARFIRE_LOCAL_QA_PASSED checks=13 captures=7 result=%s" % ProjectSettings.globalize_path(result_path))
 		_qa_exit(0)
 	else:
 		print("WARFIRE_LOCAL_QA_FAILED failures=%s" % ",".join(failures))

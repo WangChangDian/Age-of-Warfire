@@ -1,0 +1,10 @@
+{
+  "family": "Noto Sans SC",
+  "style": "normal",
+  "weight": 400,
+  "upstream_version": "v41",
+  "upstream_skey": "cf0bb10b5602fdc3",
+  "chars_sha256": "a408e7e435ac406fa5b7fac3c1d8ed46412c4cd39850eb977a3c177b5da8bcfa",
+  "font_sha256": "b9b894fbc3affc155468ce4aa5348d159442cb194205ad650e27b8537040bce8",
+  "font_bytes": 102088
+}

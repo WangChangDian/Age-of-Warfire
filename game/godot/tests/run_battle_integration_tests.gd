@@ -29,6 +29,10 @@ func _run() -> void:
 	_check(controller.ai.decision_interval == 30 and controller.ai.target_worker_count == 12 and controller.ai.min_attack_units == 4, "hard AI difficulty applies")
 	controller._set_ai_difficulty("normal")
 	_check(controller.ai.decision_interval == 40 and controller.ai.target_worker_count == 10 and controller.ai.min_attack_units == 5, "normal AI difficulty restores defaults")
+	_check(controller._unit_role_text(controller.registry.units["unit.core.swordsman"]) == "近战", "production labels expose melee role")
+	_check(controller._unit_role_text(controller.registry.units["unit.core.archer"]) == "远程", "production labels expose ranged role")
+	_check(controller._unit_role_text(controller.registry.units["unit.core.spearman"]) == "反骑", "production labels expose anti-cavalry role")
+	_check(controller._unit_role_text(controller.registry.units["unit.core.light_cavalry"]) == "机动", "production labels expose cavalry role")
 	_check(controller._match_format_text() == "1V1", "crossroads labels match as 1V1")
 	var original_map_id := controller.simulation.world.map_id
 	controller.simulation.world.map_id = "map.warfire_grand_frontier"
@@ -46,6 +50,52 @@ func _run() -> void:
 	_check("人口 %d/" % controller.simulation.get_population_used(2) in controller.population_label.text, "population HUD follows local player identity")
 	controller.local_player_id = original_local_player
 	controller._refresh_runtime()
+	var group_a := controller.simulation.spawn_unit(1, "unit.core.swordsman", base.cell + Vector2i(5, 0))
+	var group_b := controller.simulation.spawn_unit(1, "unit.core.swordsman", base.cell + Vector2i(6, 0))
+	controller._set_selection([group_a, group_b])
+	controller.control_group_toggle.set_pressed_no_signal(true)
+	controller._toggle_control_group_assignment()
+	_check(controller.control_group_toggle.text == "取消", "control group assignment mode has visible state")
+	controller._handle_control_group(2)
+	_check(controller.control_groups[2] == [group_a, group_b], "control group saves the current unit selection")
+	_check(not controller.control_group_toggle.button_pressed, "saving a control group exits assignment mode")
+	controller._handle_action("select_workers", null)
+	controller._handle_control_group(2)
+	_check(controller.selected_ids == [group_a, group_b], "control group recalls saved units")
+	controller.simulation.world.remove_entity(group_b)
+	controller._handle_control_group(2)
+	_check(controller.selected_ids == [group_a], "control group drops dead or missing unit ids")
+	controller.simulation.world.remove_entity(group_a)
+	var many_ids: Array[int] = []
+	for index in range(26):
+		var offset := Vector2i(8 + index % 6, 4 + floori(float(index) / 6.0))
+		many_ids.append(controller.simulation.spawn_unit(1, "unit.core.swordsman", base.cell + offset))
+	controller._set_selection(many_ids)
+	_check(controller.selected_ids.size() == controller.MAX_SELECTION, "selection is truncated to the configured maximum")
+	_check("最多同时选择" in controller.status_label.text, "selection truncation is explained to the player")
+	controller._set_selection([many_ids[0], many_ids[0]])
+	_check(controller.selected_ids.size() == 1, "selection removes duplicate entity ids")
+	for entity_id in many_ids:
+		controller.simulation.world.remove_entity(entity_id)
+	controller._set_selection([base.entity_id])
+	_check(controller.action_scroll != null, "context actions use a horizontal scroll container")
+	_check(controller.action_scroll.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO, "context action scroll is automatic")
+	_check(controller.action_scroll.mouse_filter == Control.MOUSE_FILTER_STOP, "context action gestures do not reach the battlefield")
+	controller._set_selection([base.entity_id])
+	controller._rebuild_actions()
+	controller.bottom_bar_panel.offset_right = -700.0
+	for _frame in range(2):
+		await process_frame
+	var action_bar_width := controller.action_bar.get_combined_minimum_size().x
+	var action_viewport_width := controller.action_scroll.size.x
+	_check(action_bar_width > action_viewport_width, "wide context action sets overflow a narrow viewport")
+	_check(controller.action_more_button.visible, "overflow exposes an explicit more-actions affordance")
+	controller.action_scroll.scroll_horizontal = 0
+	controller._advance_action_scroll()
+	await process_frame
+	_check(controller.action_scroll.scroll_horizontal > 0, "more-actions affordance advances the context action bar")
+	controller.bottom_bar_panel.offset_right = -10.0
+	controller._apply_safe_area_layout()
 	controller._start_battle()
 	_check(not controller.ready_overlay.visible, "start button hides ready overlay")
 	controller._set_game_paused(true)
@@ -83,6 +133,7 @@ func _run() -> void:
 		controller._on_entity_tapped(food.entity_id, Vector2.ZERO)
 		controller.simulation.step(500)
 		_check(int(controller.simulation.world.get_player(1).resources.get("resource.food", 0)) > food_before, "tap resource starts gather loop")
+		_check(_last_command_marker_kind(controller.battlefield) == "GATHER", "accepted gather command shows a target marker")
 
 	var house_cell := controller.simulation._find_free_building_anchor(base.cell, "building.core.house", 8, 1)
 	_check(house_cell != WarfireSimulationRunner.INVALID_CELL, "integration house placement found")
@@ -92,6 +143,7 @@ func _run() -> void:
 		controller._on_ground_tapped(house_cell)
 		_check(controller.pending_build_valid, "valid build preview is shown")
 		controller._confirm_build()
+		_check(_last_command_marker_kind(controller.battlefield) == "BUILD", "accepted build command shows a target marker")
 		controller.simulation.step(240)
 		_check(_find_building(controller.simulation, 1, "tag.population", "building.core.house") != null, "UI build flow completes house")
 
@@ -119,13 +171,20 @@ func _run() -> void:
 	var home_camera := controller.battlefield.get_camera_cell_center()
 	_check(home_camera.distance_to(camera_before) > 0.1, "home button changes camera toward base")
 
+	var enemy_base := _find_building(controller.simulation, 2, "tag.main_base")
 	var raider_id := controller.simulation.spawn_unit(2, "unit.core.swordsman", base.cell + Vector2i(3, 0))
 	controller.simulation.submit_command(2, "ATTACK", {"unit_ids": [raider_id], "target_entity_id": base.entity_id})
 	controller.simulation.step(20)
 	controller._refresh_runtime()
 	_check("遭到攻击" in controller.status_label.text, "under-attack alert is shown")
+	var marker_attacker_id := controller.simulation.spawn_unit(1, "unit.core.swordsman", base.cell + Vector2i(0, 3))
+	controller._set_selection([marker_attacker_id])
+	controller._issue_attack(raider_id)
+	_check(_last_command_marker_kind(controller.battlefield) == "ATTACK", "accepted attack command shows a target marker")
+	controller.battlefield._process(1.0)
+	controller.simulation.world.remove_entity(marker_attacker_id)
+	_check(controller.battlefield.command_markers.is_empty(), "command target markers expire after their visual lifetime")
 
-	var enemy_base := _find_building(controller.simulation, 2, "tag.main_base")
 	if enemy_base != null:
 		enemy_base.hp = 1
 		var attacker_id := controller.simulation.spawn_unit(1, "unit.core.swordsman", enemy_base.cell + Vector2i(3, 0))
@@ -155,6 +214,12 @@ func _run() -> void:
 		_check("双方指标相同" in controller.match_summary_label.text, "draw overlay shows draw reason")
 		_check("主基地 1:1" in controller.match_summary_label.text and "军力 300:300" in controller.match_summary_label.text, "draw overlay shows time-limit metrics")
 	_finish()
+
+
+func _last_command_marker_kind(view: WarfireBattlefieldView) -> String:
+	if view.command_markers.is_empty():
+		return ""
+	return String(view.command_markers[-1].get("kind", ""))
 
 
 func _find_units(sim: WarfireSimulationRunner, player_id: int, tag: String) -> Array[WarfireEntityState]:
