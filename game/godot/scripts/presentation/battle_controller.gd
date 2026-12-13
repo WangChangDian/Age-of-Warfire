@@ -1239,6 +1239,19 @@ func _show_match_end() -> void:
 		match_summary_label.text = "比赛时限到达，按主基地与军事单位价值判定"
 		if simulation.world.winner_team_id < 0:
 			match_summary_label.text = "比赛时限到达，双方指标相同"
+		var metrics := _last_time_limit_metrics()
+		if not metrics.is_empty():
+			var teams: Dictionary = metrics.get("teams", {})
+			var team_one: Dictionary = teams.get(1, {})
+			var team_two: Dictionary = teams.get(2, {})
+			match_summary_label.text += "\n主基地 %d:%d  ·  生命 %d%%:%d%%\n军力 %d:%d" % [
+				int(team_one.get("surviving_main_bases", 0)),
+				int(team_two.get("surviving_main_bases", 0)),
+				int(team_one.get("base_hp_ratio_bp", 0)) / 100,
+				int(team_two.get("base_hp_ratio_bp", 0)) / 100,
+				int(team_one.get("military_value", 0)),
+				int(team_two.get("military_value", 0)),
+			]
 	elif simulation.world.winner_team_id == local_team_id:
 		match_summary_label.text = "所有敌方主基地已被摧毁"
 	else:
@@ -1551,3 +1564,13 @@ func _qa_exit(code: int) -> void:
 		OS.kill(OS.get_process_id())
 	else:
 		get_tree().quit(code)
+
+
+func _last_time_limit_metrics() -> Dictionary:
+	if simulation == null or simulation.world == null:
+		return {}
+	for index in range(simulation.world.event_log.size() - 1, -1, -1):
+		var event: Dictionary = simulation.world.event_log[index]
+		if str(event.get("type", "")) == "TIME_LIMIT_EVALUATED":
+			return event
+	return {}

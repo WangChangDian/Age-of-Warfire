@@ -143,10 +143,17 @@ func _run() -> void:
 		_check("我方主基地" in controller.match_summary_label.text, "defeat overlay shows defeat reason")
 		controller.simulation.world.winner_team_id = -1
 		controller.simulation.world.match_end_reason = "TIME_LIMIT"
+		controller.simulation.world.record_event("TIME_LIMIT_EVALUATED", {
+			"teams": {
+				1: {"surviving_main_bases": 1, "base_hp_ratio_bp": 9000, "military_value": 300},
+				2: {"surviving_main_bases": 1, "base_hp_ratio_bp": 9000, "military_value": 300},
+			},
+		})
 		controller._match_end_shown = false
 		controller._show_match_end()
 		_check(controller.match_result_label.text == "平局", "draw overlay shows result")
 		_check("双方指标相同" in controller.match_summary_label.text, "draw overlay shows draw reason")
+		_check("主基地 1:1" in controller.match_summary_label.text and "军力 300:300" in controller.match_summary_label.text, "draw overlay shows time-limit metrics")
 	_finish()
 
 

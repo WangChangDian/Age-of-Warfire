@@ -62,7 +62,7 @@
 - Movement：9 项检查通过，覆盖共享格容量 4、第五单位等待、无超容量叠放和实体总数守恒。
 - Time Limit：23 项检查通过，覆盖时限加载、基地生命比例、主基地数量、军事价值、平局、快照字段和结果原因。
 - User Settings：5 项检查通过，覆盖难度持久化、非法值拒绝、未知设置保留和文件创建。
-- Battle UI/命令集成：38 项检查通过，覆盖准备界面、AI 难度、场景启动、暂停/继续、初始选择、框选、小地图、资源点击、建造预览/确认、训练、生产取消、回到基地、受击提示、战斗特效路径、胜利/战败/平局原因和作战时长结算层。
+- Battle UI/命令集成：39 项检查通过，覆盖准备界面、AI 难度、场景启动、暂停/继续、初始选择、框选、小地图、资源点击、建造预览/确认、训练、生产取消、回到基地、受击提示、战斗特效路径、胜利/战败/平局原因和作战时长结算层。
 - 安全区计算：9 项检查通过，覆盖刘海横向 inset、系统手势区域、无效屏幕尺寸和空安全区回退；Battle/Replay HUD 已使用统一安全区布局。
 - 最新字形修复后的 local-only iOS Debug IPA 已构建、签名并安装到 iPhone 11；设备解锁并成功启动，真机准备层与战场层截图分别为 `~/.warfire/smoke/ios-fontfix-ready.png`、`~/.warfire/smoke/ios-fontfix-battle.png`。截图确认安全区、无方框乱码、AI 难度和 03:00 时限显示；按钮点击仍需逐项人工验收。
 - Debug `WARFIRE_LOCAL_QA=1` 真机自动 Smoke 通过，结果文件 `ok=true`，覆盖开始、轻松 AI、暂停/继续、训练、生产取消和截图；设备 `Documents/settings.json` 已写入 `{"ai_difficulty":"easy"}`；证据 `~/.warfire/smoke/ios-localqa-pass.png`。
