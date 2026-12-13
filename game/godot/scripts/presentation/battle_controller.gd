@@ -1205,7 +1205,7 @@ func _refresh_action_state_if_needed() -> void:
 	var player := simulation.world.get_player(local_player_id)
 	if player == null:
 		return
-	var signature := "%s|%s|%s" % [str(selected_ids), player.age_id, str(player.completed_technology_ids)]
+	var signature := "%s|%s|%s|%s" % [str(selected_ids), player.age_id, str(player.completed_technology_ids), str(player.research)]
 	var building := _single_selected_building()
 	if building != null:
 		var queue: Array[String] = []
@@ -1292,10 +1292,12 @@ func _rebuild_actions() -> void:
 				_add_action(label, "train", unit_id, _is_unit_unlocked(unit_id))
 				if not building.production_queue.is_empty():
 					_add_action("取消生产", "cancel_production", null, true)
-		if building.has_tag("tag.technology_research") and not simulation.world.get_player(local_player_id).completed_technology_ids.has("tech.core.improved_tools"):
-			_add_action("改良工具\n100食 100木", "research", "tech.core.improved_tools", true)
-		if building.has_tag("tag.age_research") and simulation.world.get_player(local_player_id).age_id == "age.1":
-			_add_action("升级第二时代\n200食 100金", "research", "age.2", true)
+		var player := simulation.world.get_player(local_player_id)
+		var research_active := not player.research.is_empty()
+		if building.has_tag("tag.technology_research") and not player.completed_technology_ids.has("tech.core.improved_tools"):
+			_add_action("改良工具\n100食 100木", "research", "tech.core.improved_tools", not research_active)
+		if building.has_tag("tag.age_research") and player.age_id == "age.1":
+			_add_action("升级第二时代\n200食 100金", "research", "age.2", not research_active)
 		if bool(definition.get("rally_point_allowed", false)):
 			_add_action("集结点", "rally", null, true)
 	_add_action("选择农民", "select_workers", null, true)
@@ -1679,6 +1681,20 @@ func _reason_text(reason: String) -> String:
 			return _placement_reason_text(reason)
 		"QUEUE_FULL":
 			return "生产队列已满"
+		"BUILDING_NOT_COMPLETE":
+			return "建筑尚未完成"
+		"RESEARCH_IN_PROGRESS":
+			return "当前已有研究或时代升级进行中"
+		"RESEARCH_ALREADY_COMPLETED":
+			return "该科技已经完成"
+		"RESEARCH_WRONG_AGE":
+			return "当前时代无法研究该科技"
+		"RESEARCH_WRONG_BUILDING":
+			return "该建筑不能执行此研究"
+		"RESEARCH_PREREQUISITE_MISSING":
+			return "前置科技尚未完成"
+		"AGE_ORDER_INVALID":
+			return "必须按时代顺序升级"
 		"UNIT_LOCKED":
 			return "该单位尚未解锁"
 		"UNIT_NOT_TRAINABLE":
@@ -1790,6 +1806,7 @@ func _run_local_qa() -> void:
 		"group_recalled": "user://local_qa_group_recalled.png",
 		"group_empty": "user://local_qa_group_empty.png",
 		"build_invalid": "user://local_qa_build_invalid.png",
+		"research_error": "user://local_qa_research_error.png",
 		"action_overflow": "user://local_qa_action_overflow.png",
 		"command_marker": "user://local_qa.png",
 	}
@@ -1859,6 +1876,17 @@ func _run_local_qa() -> void:
 	if base == null:
 		failures.append("MAIN_BASE")
 	else:
+		var qa_player := simulation.world.get_player(local_player_id)
+		qa_player.research = {"kind": "technology", "id": "manual.pending", "building_id": base.entity_id, "remaining_ticks": 5}
+		_set_selection([base.entity_id])
+		_research("tech.core.improved_tools")
+		simulation.step(1)
+		_refresh_runtime()
+		if "已有研究或时代升级" not in status_label.text:
+			failures.append("RESEARCH_ERROR_STATUS")
+		await _qa_capture(captures["research_error"], "RESEARCH_ERROR", failures)
+		qa_player.research.clear()
+		_refresh_runtime()
 		var barracks_cell := simulation._find_free_building_anchor(base.cell, "building.core.barracks", 8, 1)
 		if barracks_cell == WarfireSimulationRunner.INVALID_CELL:
 			failures.append("ACTION_OVERFLOW_SETUP")
@@ -1914,7 +1942,7 @@ func _run_local_qa() -> void:
 		}, "", true))
 		result_file.close()
 	if failures.is_empty():
-		print("WARFIRE_LOCAL_QA_PASSED checks=14 captures=9 result=%s" % ProjectSettings.globalize_path(result_path))
+		print("WARFIRE_LOCAL_QA_PASSED checks=15 captures=10 result=%s" % ProjectSettings.globalize_path(result_path))
 		_qa_exit(0)
 	else:
 		print("WARFIRE_LOCAL_QA_FAILED failures=%s" % ",".join(failures))

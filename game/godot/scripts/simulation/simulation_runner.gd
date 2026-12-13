@@ -551,14 +551,26 @@ func _apply_research(player_id: int, payload: Dictionary) -> void:
 	var building := world.get_entity(int(payload.get("building_id", 0)))
 	var player := world.get_player(player_id)
 	var research_id := str(payload.get("technology_id", ""))
-	if building == null or player == null or not player.research.is_empty():
+	if building == null or player == null:
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "INVALID_BUILDING"})
+		return
+	if not building.complete:
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "BUILDING_NOT_COMPLETE"})
+		return
+	if not player.research.is_empty():
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "RESEARCH_IN_PROGRESS"})
 		return
 	if registry.ages.has(research_id):
 		var age: Dictionary = registry.ages[research_id]
 		var next := registry.next_age(player.age_id)
 		if next.is_empty() or str(next.get("id", "")) != research_id:
+			world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "AGE_ORDER_INVALID"})
 			return
-		if not building.has_tag("tag.age_research") or not _can_afford(player_id, age.get("upgrade_cost", {})):
+		if not building.has_tag("tag.age_research"):
+			world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "RESEARCH_WRONG_BUILDING"})
+			return
+		if not _can_afford(player_id, age.get("upgrade_cost", {})):
+			world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "INSUFFICIENT_RESOURCES"})
 			return
 		_spend_resources(player_id, age.get("upgrade_cost", {}))
 		player.research = {
@@ -570,16 +582,24 @@ func _apply_research(player_id: int, payload: Dictionary) -> void:
 		world.record_event("RESEARCH_STARTED", {"player_id": player_id, "research_id": research_id})
 		return
 	var tech: Dictionary = registry.technologies.get(research_id, {})
-	if tech.is_empty() or player.completed_technology_ids.has(research_id):
+	if tech.is_empty():
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "UNKNOWN_RESEARCH"})
+		return
+	if player.completed_technology_ids.has(research_id):
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "RESEARCH_ALREADY_COMPLETED"})
 		return
 	if str(tech.get("age_id", "")) != player.age_id:
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "RESEARCH_WRONG_AGE"})
 		return
 	if not building.has_tag("tag.technology_research"):
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "RESEARCH_WRONG_BUILDING"})
 		return
 	for prerequisite in tech.get("prerequisite_ids", []):
 		if not player.completed_technology_ids.has(str(prerequisite)):
+			world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "RESEARCH_PREREQUISITE_MISSING"})
 			return
 	if not _can_afford(player_id, tech.get("cost", {})):
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "INSUFFICIENT_RESOURCES"})
 		return
 	_spend_resources(player_id, tech.get("cost", {}))
 	player.research = {

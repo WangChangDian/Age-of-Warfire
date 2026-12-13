@@ -178,6 +178,59 @@ func _run() -> void:
 			break
 	_check(rejection_reason == "BUILDING_CELL_OCCUPIED", "authoritative build rejection preserves the placement reason")
 	controller._handle_action("cancel", null)
+	var player_one := controller.simulation.world.get_player(1)
+	var saved_resources: Dictionary = player_one.resources.duplicate(true)
+	for resource_id in player_one.resources:
+		player_one.resources[resource_id] = 0
+	controller._set_selection([base.entity_id])
+	controller._research("age.2")
+	controller.simulation.step(1)
+	controller._refresh_runtime()
+	_check("资源不足" in controller.status_label.text and player_one.research.is_empty(), "age research reports insufficient resources")
+	player_one.resources = saved_resources
+
+	var research_building_cell := controller.simulation._find_free_building_anchor(base.cell, "building.core.barracks", 10, 1)
+	_check(research_building_cell != WarfireSimulationRunner.INVALID_CELL, "research test barracks placement found")
+	if research_building_cell != WarfireSimulationRunner.INVALID_CELL:
+		var incomplete_barracks := controller.simulation.spawn_building(1, "building.core.barracks", research_building_cell, false)
+		controller._set_selection([incomplete_barracks])
+		controller._research("tech.core.improved_tools")
+		controller.simulation.step(1)
+		controller._refresh_runtime()
+		_check("建筑尚未完成" in controller.status_label.text, "research reports incomplete building")
+		controller.simulation.world.remove_entity(incomplete_barracks)
+
+	var complete_barracks_cell := controller.simulation._find_free_building_anchor(base.cell, "building.core.barracks", 12, 1)
+	if complete_barracks_cell != WarfireSimulationRunner.INVALID_CELL:
+		var complete_barracks := controller.simulation.spawn_building(1, "building.core.barracks", complete_barracks_cell, true)
+		controller._set_selection([complete_barracks])
+		controller._research("tech.core.improved_tools")
+		controller.simulation.step(1)
+		controller._refresh_runtime()
+		_check("不能执行此研究" in controller.status_label.text, "research reports wrong building type")
+		controller.simulation.world.remove_entity(complete_barracks)
+
+	player_one.research = {"kind": "technology", "id": "manual.pending", "building_id": base.entity_id, "remaining_ticks": 5}
+	controller._set_selection([base.entity_id])
+	controller._refresh_runtime()
+	var age_button_disabled := false
+	for child in controller.action_bar.get_children():
+		if child is Button and "升级第二时代" in child.text:
+			age_button_disabled = child.disabled
+	_check(age_button_disabled, "research action buttons disable while research is active")
+	controller._research("tech.core.improved_tools")
+	controller.simulation.step(1)
+	controller._refresh_runtime()
+	_check("已有研究或时代升级" in controller.status_label.text, "research reports an already active research")
+	player_one.research.clear()
+	player_one.completed_technology_ids.append("tech.core.improved_tools")
+	controller._set_selection([base.entity_id])
+	controller._research("tech.core.improved_tools")
+	controller.simulation.step(1)
+	controller._refresh_runtime()
+	_check("已经完成" in controller.status_label.text, "research reports completed technology")
+	player_one.completed_technology_ids.erase("tech.core.improved_tools")
+	controller._refresh_runtime()
 
 	var food := _find_resource(controller.simulation, "resource.food", workers[0].cell)
 	if food != null:
