@@ -67,6 +67,7 @@ var match_overlay: ColorRect
 var match_result_label: Label
 var match_summary_label: Label
 var match_replay_button: Button
+var match_exit_button: Button
 
 var theme_font: Font
 var ui_theme: Theme
@@ -480,9 +481,9 @@ func _build_match_overlay() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	match_overlay.add_child(center)
 	var panel := _panel(Color(0.08, 0.09, 0.07, 0.98), Color(0.86, 0.66, 0.28), 2)
-	panel.custom_minimum_size = Vector2(420, 250)
+	panel.custom_minimum_size = Vector2(440, 360)
 	center.add_child(panel)
-	var margin := _margin_container(30, 24, 30, 24)
+	var margin := _margin_container(30, 22, 30, 22)
 	panel.add_child(margin)
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -507,6 +508,11 @@ func _build_match_overlay() -> void:
 	match_replay_button.disabled = is_network_mode or not FileAccess.file_exists("user://local_match_replay.json")
 	match_replay_button.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/game/Replay.tscn"))
 	box.add_child(match_replay_button)
+	match_exit_button = _text_button("退出游戏")
+	match_exit_button.custom_minimum_size = Vector2(180, 44)
+	match_exit_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	match_exit_button.pressed.connect(_exit_game)
+	box.add_child(match_exit_button)
 
 
 func _build_pause_overlay() -> void:
@@ -1824,6 +1830,11 @@ func _run_local_qa() -> void:
 			failures.append("ACTION_OVERFLOW_SETUP")
 		else:
 			var qa_barracks_id := simulation.spawn_building(1, "building.core.barracks", barracks_cell, true)
+			var rally_cell := base.cell + Vector2i(5, 4)
+			simulation.submit_command(1, "SET_RALLY_POINT", {
+				"building_id": qa_barracks_id,
+				"target_cell": [rally_cell.x, rally_cell.y],
+			})
 			_set_selection([qa_barracks_id])
 			_refresh_runtime()
 			await _qa_capture(captures["action_overflow"], "ACTION_OVERFLOW", failures)

@@ -205,6 +205,7 @@ func _run() -> void:
 		_check(controller.match_result_label.text == "胜利", "victory overlay shows result")
 		_check("所有敌方主基地" in controller.match_summary_label.text, "victory overlay shows victory reason")
 		_check(not controller.match_replay_button.disabled, "victory overlay enables local replay")
+		_check(controller.match_exit_button != null and controller.match_exit_button.text == "退出游戏", "match result exposes an explicit exit action")
 		controller.simulation.world.winner_team_id = 2
 		controller._match_end_shown = false
 		controller._show_match_end()

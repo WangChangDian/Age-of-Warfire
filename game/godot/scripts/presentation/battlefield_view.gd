@@ -609,6 +609,18 @@ func _draw_selection_markers() -> void:
 			continue
 		var screen := _screen_for_cell(entity.cell)
 		draw_arc(screen + Vector2(0, 10) * zoom, 38.0 * zoom, 0.0, TAU, 28, Color(0.98, 0.82, 0.31, 0.8), 2.0)
+		if entity.rally_cell.x >= 0:
+			var rally_screen := _screen_for_cell(entity.rally_cell) + Vector2(0, 8) * zoom
+			var line_color := Color(0.98, 0.78, 0.32, 0.55)
+			draw_line(screen + Vector2(0, 8) * zoom, rally_screen, line_color, 2.0)
+			draw_circle(rally_screen, 5.0 * zoom, Color(0.08, 0.08, 0.06, 0.9))
+			draw_arc(rally_screen, 7.0 * zoom, 0.0, TAU, 18, line_color, 1.5)
+			draw_line(rally_screen + Vector2(0, 6) * zoom, rally_screen + Vector2(0, -13) * zoom, Color(0.98, 0.84, 0.42), 2.0)
+			draw_colored_polygon(PackedVector2Array([
+				rally_screen + Vector2(0, -13) * zoom,
+				rally_screen + Vector2(13, -9) * zoom,
+				rally_screen + Vector2(0, -5) * zoom,
+			]), Color(0.98, 0.70, 0.24, 0.95))
 
 
 func _draw_command_markers() -> void:
