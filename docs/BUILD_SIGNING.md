@@ -165,20 +165,20 @@ iPhone 首次连接 LAN 游戏服务器时会显示“允许查找本地网络�
 
 ## 4. 当前状态
 
-- Android 自定义基座：`cli pack --iscustom true` 云打包成功
+- Android 自定义基座：v12 `cli pack --iscustom true` 云打包成功
   - 产物：`apps/mobile/unpackage/debug/android_debug_vapor.apk`（约 44 MB）
   - 包名：`com.warfire.mobile`
-  - 已确认 APK 内含 `com.godot.game.GodotAppLauncher`、`assets/godot/`、`lib/arm64-v8a/libgodot_android.so`
+  - 已确认 APK 内含 `com.godot.game.GodotAppLauncher`、`WarfireRuntimeBridge` metadata、`assets/godot/`、`lib/arm64-v8a/libgodot_android.so`
+  - `apps/mobile/manifest.json` 已提升到 `versionCode=13`；最终 P0-A 基座因 2026-12-13 云打包额度耗尽尚未重打
 - Android 编译：HBuilderX CLI 编译成功（`项目 mobile 编译成功`，UTS 插件 `godot-runtime` 已识别）
 - Android 自定义基座安装：HBuilderX CLI 自动安装时被 HyperOS 安装弹窗拦截（`INSTALL_FAILED_USER_RESTRICTED`），已用 `adb install -r -d -t` 手动安装成功（`com.warfire.mobile` 已在设备上）
 - Android 真机运行：已验证
   - 首页：`com.warfire.mobile/io.dcloud.uniappxv.UniAppActivity`
   - 点击“进入游戏”后：`com.warfire.mobile/com.godot.game.GodotAppLauncher`
-  - Godot 启动场景可见（`WARFIRE` / `BOOT SCENE` / `EXIT`）
-  - 返回键回到 `UniAppActivity`
-  - 新自定义基座已包含 EXIT 按钮；点击日志 `Warfire exit requested`，Godot Activity 结束
-  - 当前返回时 Godot Activity 结束、App 进程重建，首页重新执行 `onLaunch`；功能可用，但大厅状态不保留
-- Android 待补：`close/pause/resume/onGameEvent`、行内 `native-view`、Godot 独立进程优化无缝返回
+  - 页面“进入游戏”后启动当前 Battle 场景；v12 基座日志可收到 `WARFIRE_RUNTIME_EVENT` 的 `LAUNCHED`
+  - 返回 `UniAppActivity`；v12 基座实测 App 进程重建
+  - 最终 native Bridge 在 close 前同步写入 `EXITED`，并通过 `ProcessPhoenix.triggerRebirth` 回到宿主；本地 QA 实测约 0.82 秒恢复大厅
+- Android P0-A Bridge：UTS/Plugin v2 已实现 `close/pause/resume/onGameEvent`；本地 QA 基座完成 10 次启动/退出、5 轮 pause/resume、ProcessPhoenix 返回与事件重放验证。官方 v13 自定义基座与 `native-view` 仍待补
 - 预检 warning：x86 ABI 未勾选；`com.warfire.mobile` 尚未在 DCloud 开发者中心录入，首次打包自动作为测试包名；云打包体积计费提示
 - iOS：Godot iOS 导出成功，使用 `WarfireGame_Development_iPhone11` Profile 签名并生成 IPA
   - IPA：`game/godot/build/ios/Warfire.ipa`

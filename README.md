@@ -17,7 +17,11 @@
 - [ ] iOS uni-app x 正式宿主返回大厅
 - [x] GodotRuntime UTS 插件与 Android AAR 依赖
 - [x] GodotRuntime Android 自定义基座云打包
-- [x] GodotRuntime 自定义基座真机启动/返回验证
+- [x] GodotRuntime 自定义基座真机启动与 `LAUNCHED` 验证
+- [x] GodotRuntime Android v1：launch/close/pause/resume/事件队列与 Debug QA
+- [x] Android 应用级 runtime store：进程重建后事件重放、持久 launch 计数、上一局状态恢复
+- [x] P0-A 本地 QA 基座：5 轮 pause/resume、10 次启动/退出、ProcessPhoenix 返回、60 秒 bridgeCallCount=18
+- [ ] P0-A 官方 `versionCode=13` 自定义基座重打与最终证据复跑（等待 HBuilderX 云打包额度）
 - [ ] uni-app x `native-view` 内嵌（P0 后优化）
 - [x] P1 确定性 Simulation、固定 Tick 与状态 Hash 基线
 - [x] 第一张 1V1 原型地图、资源采集与 AI 对手
@@ -70,6 +74,7 @@
 │   │   ├── pages/index/index.uvue
 │   │   ├── manifest.json
 │   │   ├── pages.json
+│   │   ├── runtime/                  # 应用级 GodotRuntime 事件/状态 store
 │   │   └── uni_modules/godot-runtime/ # UTS 启动桥接 + Godot AAR
 │   └── native-smoke/
 │       ├── android/                  # Android 原生宿主嵌入 smoke test
@@ -85,6 +90,7 @@
 │       ├── scripts/simulation/        # 纯逻辑模拟层
 │       ├── scripts/presentation/      # 地图/HUD/触控表现
 │       ├── scripts/ai/                # P1 确定性命令式 AI
+│       ├── scripts/native/            # GodotRuntime GDScript 客户端
 │       ├── data/content_packs/core.base/
 │       ├── assets/fonts/              # OFL 中文 UI 字体子集
 │       ├── tests/                     # Headless 与场景集成测试

@@ -13,6 +13,8 @@ import org.godotengine.godot.Godot;
 import org.godotengine.godot.GodotFragment;
 import org.godotengine.godot.GodotHost;
 
+import uts.sdk.modules.godotRuntime.WarfireRuntimeBridge;
+
 /**
  * Minimal host activity used to validate the embedded Godot Android runtime.
  *
@@ -25,6 +27,16 @@ public class MainActivity extends FragmentActivity implements GodotHost {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        WarfireRuntimeBridge.initialize(getApplicationContext());
+        String launchMode = getIntent().getStringExtra("warfire_mode");
+        String launchConfig = getIntent().getStringExtra("warfire_match_config");
+        String launchTicket = getIntent().getStringExtra("warfire_ticket");
+        if (launchMode != null && launchConfig != null && launchTicket != null) {
+            String code = WarfireRuntimeBridge.validateLaunch(launchMode, launchConfig, launchTicket);
+            if ("OK".equals(code)) {
+                WarfireRuntimeBridge.beginLaunch(launchMode);
+            }
+        }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         enterFullscreen();
         setContentView(R.layout.activity_main);

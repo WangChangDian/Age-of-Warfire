@@ -8,8 +8,8 @@
 
 		<view class="status-card">
 			<text class="status-label">P0 原生集成 PoC</text>
-			<text class="status-value">Android 已接入</text>
-			<text class="status-note">GodotRuntime 通过全屏 Godot Activity 启动；iOS 宿主仍在签名验证中。</text>
+			<text class="status-value">{{ runtimeStatus }}</text>
+			<text class="status-note">{{ runtimeNote }}</text>
 		</view>
 
 		<view class="actions">
@@ -17,22 +17,32 @@
 		</view>
 
 		<view class="footer">
-			<text class="footer-text">v{{ appVersion }} · 开发骨架</text>
+			<text class="footer-text">v{{ appVersion }} · launch #{{ launchCount }}</text>
 		</view>
 	</view>
 </template>
 
 <script setup>
-	import { launchGodot } from '@/uni_modules/godot-runtime'
+	import { onMounted } from 'vue'
+	import {
+		initializeRuntimeStore,
+		launchCount,
+		launchLocalMatch,
+		runtimeNote,
+		runtimeStatus,
+	} from '../../runtime/runtime_store.uts'
 
 	const appVersion = '0.1.0'
+	// The runtime validates this against the loaded content pack before starting a match.
+	const CONTENT_CATALOG_HASH = 'sha256:f9a3f12f737eb3078d30231c2d03d136482ba987112e33acfef6951d1f90d797'
+
+	onMounted(() => {
+		initializeRuntimeStore()
+	})
 
 	function onLaunchGame() {
-		const launched = launchGodot({
-			matchConfig: '',
-			ticket: ''
-		})
-		if (!launched) {
+		const result = launchLocalMatch(CONTENT_CATALOG_HASH)
+		if (!result.ok) {
 			uni.showToast({
 				title: 'GodotRuntime 暂不可用',
 				icon: 'none'

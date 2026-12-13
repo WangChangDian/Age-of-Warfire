@@ -46,7 +46,9 @@ HyperOS 首次安装自定义基座可能弹出“安装”确认；未及时允
 adb -s e0ca50c3 install -r -d -t unpackage/debug/android_debug_vapor.apk
 ```
 
-当前基座产物：`unpackage/debug/android_debug_vapor.apk`（`com.warfire.mobile`，约 44 MB）。
+当前基座产物：`unpackage/debug/android_debug_vapor.apk`（`com.warfire.mobile`，约 44 MB）。`manifest.json` 的 `versionCode` 已提升到 `13`；P0-A 本地 QA 基座已完成 U1–U6 主要项，但官方 v13 基座仍需在云打包额度恢复后重打并复跑证据。
+
+HBuilderX 云打包存在每日次数限制。达到限制后不得把旧基座结果冒充新原生代码验证，应改用 `apps/native-smoke/android` 或等待额度恢复。
 
 ## Android 启动链路
 
@@ -54,10 +56,19 @@ adb -s e0ca50c3 install -r -d -t unpackage/debug/android_debug_vapor.apk
 
 ```text
 uni-app x 首页
-  → UTS launchGodot()
+  → UTS launchGodot({ contractVersion: 1, mode, matchConfigJson, ticket })
+  → WarfireRuntimeBridge.beginLaunch()
   → com.godot.game.GodotAppLauncher（Godot 工程 AAR 内的全屏 Activity）
-  → 返回键退出 Godot，回到 uni-app x
+  → FIRST_FRAME / LAUNCHED
+  → GDScript 校验 matchConfig / Catalog Hash
+  → EXITED / 返回 uni-app x
 ```
+
+事件订阅由应用级 `runtime/runtime_store.uts` 持有，页面只消费共享状态；`App.onExit` 才释放订阅。事件队列保存在 Android SharedPreferences，进程重建后立即重放未消费事件。
+
+Godot Activity 仍受 Godot 4.8 `ProcessPhoenix` 约束：退出会重建进程。Bridge 会在关闭前同步写入 `EXITED`，并通过宿主 Activity 回跳 Intent 触发重建；本地 QA 实测约 0.82 秒回到大厅，持久 launch 计数和上一局结果均可恢复。这是有证据的 P0-A 降级方案，`native-view` 仍是后续正式优化。
+
+桥接 API 语义、错误码和验收标准见 `docs/native/GODOT_RUNTIME_CONTRACT.md`。
 
 Godot 工程 AAR 更新：
 

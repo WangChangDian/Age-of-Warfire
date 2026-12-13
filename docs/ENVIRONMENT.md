@@ -8,7 +8,7 @@
 
 - **开发机整体满足要求**：Apple Silicon、Godot 4.8 Stable、HBuilderX 蒸汽模式、Xcode/CocoaPods、Android SDK/JDK 17 均已就绪。
 - **Godot 4.8 导出模板已安装**：Android 与 iOS 模板路径、版本均已确认。
-- **Android 真机已验证**：Xiaomi 25019PNF3C（HyperOS OS4.0 / Android 17）已成功安装并启动 Godot smoke APK；随后独立的 Android 原生宿主已通过 `GodotFragment` 嵌入 Godot AAR，验证了全屏横屏、触控、前后台恢复和返回时引擎销毁。
+- **Android 真机已验证**：Xiaomi 25019PNF3C（HyperOS OS4.0 / Android 17）已成功安装并启动 Godot smoke APK；独立 Android 原生宿主已通过 `GodotFragment` 嵌入 Godot AAR，并进一步验证 Runtime Bridge 的启动、pause、resume、close、事件队列和非法配置错误界面。
 - **iOS 工具链已就绪**：Xcode 27.2、iOS 27.2 SDK、CocoaPods 1.17.0、真机 iPhone 11、5 个有效签名证书；iOS 导出可生成 Xcode 工程和 XCFramework，暂无工具链缺失。
 - **远程 PostgreSQL/Redis 可用**：已创建独立数据库 `warfire_dev`，Redis 使用独立 DB 11。项目基线已定为 PostgreSQL 16.15，允许范围 16–18 受支持主版本（见 ADR-0008）。
 - **工程骨架已开始**：`game/godot/`、P1 本地可玩主场景、P2 Headless ENet 基线和 `backend/spring-app/` 均已创建；Spring Boot 已连接 `warfire_dev` 并完成 Flyway 基线迁移。
@@ -88,8 +88,8 @@
 | Gradle / AGP | 8.14.5 / 8.13.2 |
 | JDK | OpenJDK 17.0.20.1 |
 | Godot 库 | `org.godotengine:godot:4.8.0.stable` |
-| Godot 工程 AAR | `game/godot/build/android/warfire.aar`（约 205 KB，构建产物不提交） |
-| 宿主 APK | `apps/native-smoke/android/app/build/outputs/apk/debug/app-debug.apk`（arm64 debug，约 66 MB） |
+| Godot 工程 AAR | `game/godot/build/android/warfire.aar`（约 722 KB，构建产物不提交；插件内副本随仓库提交） |
+| 宿主 APK | `apps/native-smoke/android/app/build/outputs/apk/debug/app-debug.apk`（arm64 debug，约 67 MB） |
 | 全屏 | 状态栏/导航栏隐藏，横屏 |
 | 触控 | 验证通过，日志 `Warfire touch received` |
 | 前后台 | PID 保持不变，无崩溃 |
@@ -100,6 +100,32 @@
 
 - `~/.warfire/smoke/android-host-fullscreen.png`
 - `~/.warfire/smoke/android-host-touch.png`
+
+### 4.3 Android GodotRuntime Bridge（P0-A）
+
+- Bridge 源码：`apps/mobile/uni_modules/godot-runtime/utssdk/app-android/`
+- GDScript 客户端：`game/godot/scripts/native/godot_runtime_bridge.gd`
+- Native smoke 通过 Kotlin 符号链接编译同一份 Bridge 源码，避免测试副本与 UTS 实现漂移。
+- Debug QA receiver：`uts.sdk.modules.godotRuntime.WarfireRuntimeQaReceiver`，受 `android.permission.DUMP` 保护且 Release non-debuggable 进程 no-op。
+- 真机已验证：
+  - `LAUNCHED.matchId=local.p0a.smoke`
+  - pause/resume 状态 `RUNNING -> PAUSED -> RUNNING`
+  - 暂停期间战斗计时保持 `00:13`，恢复 3 秒后为 `00:15`
+  - Home → 前台收到 `APP_PAUSED` / `APP_RESUMED`，PID 保持
+  - custom base 连续 5 轮 pause/resume
+  - close 返回 `accepted=true`，EXITED 先落盘；ProcessPhoenix 后约 0.82 秒回到大厅
+  - 进程 PID 变化但持久 launch count 递增，页面恢复“已返回大厅”
+  - 连续 10 次启动/退出全部回到大厅，双击只创建一个 Godot 实例
+  - 60 秒运行态 `bridgeCallCount=18`
+  - SharedPreferences 事件顺序 `LAUNCHED -> MATCH_ENDED -> EXITED`
+  - 非法 schema / 缺 ticket 分别产生 `ERROR/CONFIG_INVALID` / `ERROR/TICKET_MISSING`
+- 本机证据：`~/.warfire/smoke/p0a-20261213-154442/`，包含截图、logcat、事件 XML 和 30 秒 MP4。
+
+环境约束：
+
+- 2026-12-13 HBuilderX 云打包每日额度已耗尽，`apps/mobile/manifest.json` 的 `versionCode=13` 官方自定义基座尚未重打。
+- 为继续验证，本次以本地组装 QA 基座装入最终 UTS DEX 与当前 AAR，完成了 U1–U6 的平台集成检查；该 APK 仅为测试产物。
+- 额度恢复后必须重打官方 v13 基座并复跑同一证据集；后台 5 分钟和低内存压力仍待专项。
 
 ## 5. iOS
 
@@ -116,7 +142,8 @@
 | 设备 arm64 构建 | 成功签名并导出 `Warfire.ipa`（`com.warfire.game`） |
 | 真机安装 | 已安装到 iPhone 11，启动进程 PID 3607，日志 `Setting up an OpenGL ES 3.0 context` |
 | 已确认 | 触控、iOS EXIT（调试版 `OS.kill`）、前后台恢复（PID 保持） |
-| 待完成 | uni-app x iOS 正式宿主返回大厅 |
+| Apple Embedded smoke | `apps/native-smoke/ios/` 已用 XcodeGen 编译、签名并在 iPhone 11 启动；引擎启动后创建 `GDTViewController`，进入 `Setting up an OpenGL ES 3.0 context` |
+| 待完成 | 触控/安全区/显隐循环/音频恢复验证，uni-app x iOS 正式宿主返回大厅 |
 
 已知限制：
 
@@ -124,6 +151,12 @@
 - 旧的 5 个 Provisioning Profile 归属 `com.fhnotary.ExistingEvidence`，不能用于 `com.warfire.game`；已使用新创建的 `WarfireGame_Development_iPhone11` Profile 完成签名。
 - 签名材料存放在本机 `signing/ios/`（已加入 `.gitignore`，不提交）：mobileprovision、development.cer、CSR。
 - Profile 已安装到 `~/Library/MobileDevice/Provisioning Profiles/`。
+
+P0-B 嵌入约束：
+
+- Godot 引擎必须先完成 `apple_embedded_main` 初始化，再创建 `GDTViewController`；否则 `GDTView` 初始化会访问未建立的 Godot 全局状态并崩溃。
+- 嵌入式启动器按可执行文件 basename 查找 pck；当前宿主固定 `EXECUTABLE_NAME=Warfire`，对应 `Warfire.pck`。
+- 当前只证明原生宿主可启动并创建 Godot 视图，尚未完成真机视觉、触控、前后台、显隐循环和 `UTSiOSHookProxy` 接入，不能标记 P0-B 通过。
 
 Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认。
 
@@ -139,13 +172,15 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 已创建 `apps/mobile/` 蒸汽模式工程并由 HBuilderX 导入。已创建 `uni_modules/godot-runtime` UTS 插件：
 
 - Android P0 通过 `com.godot.game.GodotAppLauncher` 全屏 Activity 启动 Godot；AAR 已放入插件 `utssdk/app-android/libs/`。
-- iOS 侧当前明确返回 `false`，待原生宿主签名/桥接完成。
-- **自定义基座已通过 HBuilderX CLI 云打包成功**：
+- UTS v1 已实现 `launch/close/pause/resume/sendAppEvent/onGameEvent/offGameEvent/getRuntimeInfo`；Android Plugin v2 与 GDScript 客户端共用 `docs/native/GODOT_RUNTIME_CONTRACT.md` 契约。
+- iOS 侧当前明确返回 `BRIDGE_UNAVAILABLE`，待 P0-B 原生宿主与 XCFramework 桥接完成。
+- **v12 自定义基座已通过 HBuilderX CLI 云打包成功**：
   - 包名：`com.warfire.mobile`
   - 产物：`apps/mobile/unpackage/debug/android_debug_vapor.apk`（约 44 MB）
   - APK 已确认包含 `com.godot.game.GodotAppLauncher`、`assets/godot/` 和 `libgodot_android.so`
-- HBuilderX CLI 编译成功；自定义基座已手动安装（`com.warfire.mobile`）；真机已验证“大厅 → `GodotAppLauncher` 全屏 Godot → 返回 `UniAppActivity`”。新基座已包含 EXIT，点击日志 `Warfire exit requested`。当前返回会重建 App 进程并重新执行 `onLaunch`，后续通过独立进程/native-view 优化无缝返回。
-- `native-view` 内嵌方案暂未实现；P0 先验收“大厅 → 全屏 Godot → 返回大厅”。
+- HBuilderX CLI 编译成功；v12 自定义基座已手动安装（`com.warfire.mobile`）；真机已验证“大厅 → `GodotAppLauncher` → Battle”。当前基座已能在页面侧收到 `LAUNCHED` 事件。
+- 本地 QA 基座已包含最终 `closeRuntime/getRuntimeState` 包装和宿主回跳，实测 close 后可返回大厅。
+- 官方 `versionCode=13` 基座因当日云打包额度耗尽未生成；`native-view` 内嵌方案仍未实现。P0 当前采用“可证据化进程重建 + 事件/状态恢复”的降级方案。
 
 ### 7.1 P1 iOS 可玩版验证
 
@@ -326,7 +361,7 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 - [ ] Android：HBuilderX 自定义基座真机验证“大厅 → Godot → 返回大厅”。
 - [ ] Android：`native-view` 页内嵌入（P0 后优化）。
 - [ ] iOS：为真实工程补齐图标、Bundle ID、Team ID、Provisioning Profile，完成 Xcode 真机启动。
-- [ ] iOS：验证 `libgodot.ios.release.xcframework` 在 uni-app x 宿主中的全屏嵌入、前后台、音频、触控和内存释放。
+- [ ] iOS：验证 `libgodot.ios.release.xcframework` 在 uni-app x 宿主中的全屏嵌入、前后台、音频、触控和内存释放；独立 UIKit spike 已启动，正式接入未开始。
 - [x] 创建 uni-app x 蒸汽模式工程（`apps/mobile/`）。
 - [ ] 创建 GodotRuntime UTS 接口与 `native-view` 桥接。
 - [x] 创建 Godot `project.godot`、最小启动场景和 Android/iOS export presets（`game/godot/`）。

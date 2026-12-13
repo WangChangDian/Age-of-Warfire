@@ -87,8 +87,10 @@ tools/ci.sh --full   # 发布前全量：快速门禁 + AI + Maven + 重连/4V4/
 - 内容包构建、模板/Schema 校验、内容包校验；
 - 内容包构建后 `git status --porcelain -- game/godot/data/content_packs` 必须为空，防止源文件与已提交 manifest/hash 漂移；
 - `tools/build_ui_font_subset.py --check`；
-- Simulation、Formation、Movement、Time Limit、User Settings、Safe Area、Battle UI、Grand Frontier、Replay、Protocol、Join Ticket、Snapshot Applier、命令事件路由；
+- Simulation、Formation、Movement、Time Limit、User Settings、Safe Area、Battle UI、Grand Frontier、Replay、Protocol、Join Ticket、Snapshot Applier、命令事件路由、GodotRuntime Launch Config；
 - `git diff --check`。
+
+Android Runtime Bridge 的原生生命周期不能由 Headless 测试替代：发布前还必须执行 `apps/native-smoke/android` 的 pause/resume/close/事件顺序设备验收，并在最终 uni-app 自定义基座上复验。
 
 没有执行 `tools/ci.sh` 或 `tools/ci.sh --full` 的任务，不得声称通过对应质量门禁。发布候选必须保留本地全量门禁日志、Git Commit、设备证据和未验证项。
 

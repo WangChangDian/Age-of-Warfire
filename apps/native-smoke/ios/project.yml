@@ -1,0 +1,47 @@
+name: WarfireEmbedSmoke
+options:
+  bundleIdPrefix: com.warfire
+  deploymentTarget:
+    iOS: "15.0"
+
+targets:
+  WarfireEmbedSmoke:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Embedding
+      - path: ../../../game/godot/build/ios/Warfire.pck
+        buildPhase: resources
+    dependencies:
+      - framework: ../../../game/godot/build/ios/Warfire.xcframework
+        embed: false
+      - framework: ../../../game/godot/build/ios/MoltenVK.xcframework
+        embed: false
+      - framework: ../../../game/godot/build/ios/AccessKit.xcframework
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.warfire.game
+        PRODUCT_NAME: WarfireEmbedSmoke
+        # The Godot embedded loader resolves the resource pack from the
+        # executable basename, so keep it aligned with Warfire.pck.
+        EXECUTABLE_NAME: Warfire
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+        DEVELOPMENT_TEAM: TKHFWTT3L9
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: Apple Development
+        PROVISIONING_PROFILE: bc54b8df-19e6-447e-bfec-cd7832854311
+        PROVISIONING_PROFILE_SPECIFIER: ""
+        ARCHS: arm64
+        VALID_ARCHS: arm64
+        TARGETED_DEVICE_FAMILY: "1"
+        CLANG_ENABLE_MODULES: YES
+        SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/WarfireEmbedSmoke-Bridging-Header.h
+        LIBRARY_SEARCH_PATHS:
+          - $(inherited)
+          - $(PROJECT_DIR)/../../../game/godot/build/ios
+        OTHER_LDFLAGS: "$(inherited) -ld_classic"

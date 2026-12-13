@@ -1,0 +1,110 @@
+import { ref } from 'vue'
+import {
+  getRuntimeInfo,
+  launchGodot,
+  offGameEvent,
+  onGameEvent,
+  sendAppEvent,
+  GodotLaunchResult,
+  GodotRuntimeEvent,
+} from '@/uni_modules/godot-runtime'
+
+const APP_LAUNCH_COUNT_KEY = 'warfire.app.launch_count'
+const LAST_MATCH_RESULT_KEY = 'warfire.runtime.last_match_result'
+const LAST_ERROR_KEY = 'warfire.runtime.last_error'
+
+export const runtimeStatus = ref('Android 已接入')
+export const runtimeNote = ref('GodotRuntime 通过全屏 Godot Activity 启动；iOS 宿主仍在签名验证中。')
+export const launchCount = ref(0)
+
+let subscriptionId = ''
+let lastMatchResult = ''
+
+function loadPersistedState(): void {
+  launchCount.value = Number(uni.getStorageSync(APP_LAUNCH_COUNT_KEY) ?? 0)
+  lastMatchResult = String(uni.getStorageSync(LAST_MATCH_RESULT_KEY) ?? '')
+  const lastError = String(uni.getStorageSync(LAST_ERROR_KEY) ?? '')
+  if (lastMatchResult != '') {
+    runtimeStatus.value = '已返回大厅'
+    runtimeNote.value = `上局结果：${lastMatchResult}`
+  } else if (lastError != '') {
+    runtimeStatus.value = '启动失败'
+    runtimeNote.value = `错误码：${lastError}`
+  }
+}
+
+function applyRuntimeEvent(event: GodotRuntimeEvent): void {
+  if (event.type == 'LAUNCHED') {
+    runtimeStatus.value = 'Godot 运行中'
+    runtimeNote.value = `引擎 ${event.payloadJson}`
+  } else if (event.type == 'MATCH_ENDED') {
+    lastMatchResult = event.reason
+    uni.setStorageSync(LAST_MATCH_RESULT_KEY, lastMatchResult)
+    runtimeStatus.value = '对局已结束'
+    runtimeNote.value = `结果事件：${event.reason}`
+    sendAppEvent('MATCH_RESULT_ACK')
+  } else if (event.type == 'ERROR') {
+    uni.setStorageSync(LAST_ERROR_KEY, event.reason)
+    runtimeStatus.value = '启动失败'
+    runtimeNote.value = `错误码：${event.reason}`
+  } else if (event.type == 'EXITED') {
+    runtimeStatus.value = '已返回大厅'
+    runtimeNote.value = lastMatchResult == '' ? `退出原因：${event.reason}` : `上局结果：${lastMatchResult}`
+  }
+}
+
+function onRuntimeEvent(event: GodotRuntimeEvent): void {
+  console.log(`WARFIRE_RUNTIME_EVENT ${JSON.stringify(event)}`)
+  applyRuntimeEvent(event)
+}
+
+export function setLaunchCount(count: number): void {
+  launchCount.value = count
+}
+
+export function initializeRuntimeStore(): void {
+  console.log(`WARFIRE_RUNTIME_STORE_INIT subscription=${subscriptionId}`)
+  loadPersistedState()
+  if (subscriptionId == '') {
+    subscriptionId = onGameEvent(onRuntimeEvent)
+    console.log(`WARFIRE_RUNTIME_STORE_SUBSCRIBED id=${subscriptionId}`)
+  }
+  const info = getRuntimeInfo()
+  if (info.state == 'RUNNING' || info.state == 'PAUSED' || info.state == 'LAUNCHING') {
+    runtimeStatus.value = 'Godot 运行中'
+  }
+}
+
+export function disposeRuntimeStore(): void {
+  if (subscriptionId != '') {
+    offGameEvent(subscriptionId)
+    subscriptionId = ''
+  }
+}
+
+export function launchLocalMatch(contentCatalogHash: string): GodotLaunchResult {
+  const launchConfig = JSON.stringify({
+    schemaVersion: 1,
+    matchId: 'local.p0a',
+    mapId: 'map.warfire_crossroads',
+    contentCatalogHash: contentCatalogHash,
+    serverHost: '',
+    serverPort: 0
+  })
+  const result = launchGodot({
+    contractVersion: 1,
+    mode: 'LOCAL',
+    matchConfigJson: launchConfig,
+    ticket: ''
+  })
+  console.log(`WARFIRE_RUNTIME_LAUNCH_RESULT ${JSON.stringify(result)}`)
+  if (!result.ok) {
+    uni.setStorageSync(LAST_ERROR_KEY, result.code)
+    runtimeStatus.value = '启动失败'
+    runtimeNote.value = `错误码：${result.code}`
+  } else {
+    runtimeStatus.value = '正在启动'
+    runtimeNote.value = '启动请求已接受，等待首帧 LAUNCHED 事件。'
+  }
+  return result
+}

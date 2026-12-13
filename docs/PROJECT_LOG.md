@@ -43,6 +43,17 @@
 | Android EXIT | 新 AAR 需重新云打包 | 自定义基座重新打包成功，`com.warfire.mobile` 内含 EXIT；真机点击日志 `Warfire exit requested` |
 | iOS EXIT | 旧 IPA 无退出按钮 | 新 Boot 场景已重新导出、签名、安装到 iPhone 11 |
 | iOS EXIT 无响应 | 点击按钮无反应 | 日志确认点击已触发 `Warfire exit requested`；根因是 iOS 上 `get_tree().quit()` 不终止 App。已改为 iOS 调试版 `OS.kill(OS.get_process_id())`，真机确认可退出 |
+| P0-A Android Runtime Bridge | 冻结并实现 `launch/close/pause/resume/sendAppEvent/onGameEvent/offGameEvent/getRuntimeInfo`；新增 Plugin v2、GDScript 客户端、Launch Config 校验和事件队列 | UTS 接口、Android Manifest、Kotlin Bridge、GDScript 客户端和测试已落地 |
+| P0-A 首轮真机崩溃 | Plugin 在 GLThread 直接修改 Window flag | `CalledFromWrongThreadException`；已改为 `mainHandler.post`，native-smoke 无崩溃 |
+| P0-A 启动事件竞态 | `LAUNCHED` 早于 `onGodotSetupCompleted`，`matchId` 为空 | 首帧前重新读取 Activity Intent；native-smoke `LAUNCHED.matchId=local.p0a.smoke` |
+| P0-A 生命周期证据 | 缺少可程序化触发的 pause/resume/close | custom base 与 native-smoke 各连续 5 轮 `RUNNING->PAUSED->RUNNING`；计时冻结/恢复、Home/前台 `APP_PAUSED`/`APP_RESUMED` 和 close 全部通过 |
+| P0-A 事件闭环 | 进程重建可能丢失 `EXITED` | close 前同步写 SharedPreferences；应用级 runtime store 在重建后立即重放；事件顺序 `LAUNCHED -> MATCH_ENDED -> EXITED` |
+| P0-A 非法配置/ticket | 旧流程可能黑屏或静默失败 | 非法 schema 与缺 ticket 分别产生 `CONFIG_INVALID` / `TICKET_MISSING`，显示“返回大厅”；最新证据 `~/.warfire/smoke/p0a-20261213-154442/` |
+| P0-A 返回重建降级 | `GodotActivity` 结束仍会触发 ProcessPhoenix | 增加宿主 Activity 回跳：先同步落盘 EXITED，再 `ProcessPhoenix.triggerRebirth`；PID `18993 -> 19809`，约 0.82 秒回大厅，持久 launch count/MATCH 状态恢复 |
+| P0-A 事件恢复 | 进程重建后页面 onMounted 可能不重新订阅 | 改为 App 级 `runtime/runtime_store.uts` 单例订阅，App.onExit 才 offGameEvent；页面只消费共享状态 |
+| P0-A 重复性 | 缺少 10 次启动/退出和高频计数证据 | 连续 10 次启动/退出全部返回大厅；双击只启动一个 Godot；60 秒运行态 bridgeCallCount=18 |
+| P0-B iOS Apple Embedded Spike | 独立 Godot App 不能证明可嵌入；`GDTViewController` 初始化顺序和 pck 命名未验证 | 新增 `apps/native-smoke/ios/` UIKit 宿主和 `docs/native/IOS_EMBED_SPIKE.md`；iPhone 11 上引擎启动、`GDTViewController` 创建并进入 OpenGL ES 3.0；触控/安全区/显隐循环/uni-app x 接入未完成 |
+| HBuilderX 云打包额度 | P0-A 第二次基座重打被每日次数限制拒绝 | `versionCode=13` 最终基座未生成；改用同一份 Bridge 源码的 native-smoke 真机验证，最终 U1–U6 基座复验后置 |
 | Android EXIT 返回 | 点击 EXIT 可结束 Godot | 已验证；正常大厅流程返回 `UniAppActivity`，进程可能重建 |
 | 私有仓库证书入库 | 用户授权提交私钥 | 公钥/Profile 已入库；p12/keystore 仍本地保存，需 ADR 安全例外后再决定是否入库 |
 | P0 iOS 前后台 | 切到 Safari 后返回 Warfire | PID 保持 `3654`，音频中断/恢复日志已记录，P0 I5 通过 |
@@ -158,9 +169,9 @@
 
 | 问题 | 影响 | 处理 |
 |---|---|---|
-| Android 返回时大厅重建 | 大厅状态丢失 | 给 Godot Activity 配置独立进程，或改 native-view |
-| GodotRuntime 只有 `launchGodot` | 缺少 close/pause/resume/onGameEvent | 下一轮补齐 |
-| iOS 已退出，但独立 App 直接结束 | 正式宿主需返回大厅 | iOS 原生宿主/UTS 桥接待做 |
+| Android 返回时大厅重建 | v12 基座实测进程重建；最终 Bridge 已在 close 前同步保存 `EXITED`，但 v13 基座行为待复验 | 重打 v13 后记录 PID/onLaunch；仍重建则改 native-view 或独立进程 |
+| P0-A 最终自定义基座未重打 | v12 基座未包含最终 close 包装；不能据此宣称 uni-app 容器生命周期闭环 | 云打包额度恢复后重打 `versionCode=13`，复验 U1–U6、B4/B7 |
+| iOS 已退出，但独立 App 直接结束 | 正式宿主需返回大厅 | 独立 UIKit spike 已能启动并创建 `GDTViewController`；uni-app x/UTS 生命周期桥和真机验收未完成 |
 | Android/iOS 包名不一致 | Android `com.warfire.mobile`，iOS `com.warfire.game` | 发版前统一，需同时调整自定义基座和 Profile |
 | iOS 模拟器不可用 | 不能使用模拟器验收 | 使用 arm64 真机 |
 | 证书/私钥入库风险 | p12/keystore 泄露 | 私钥不入库；公钥证书/Profile 按授权记录 |

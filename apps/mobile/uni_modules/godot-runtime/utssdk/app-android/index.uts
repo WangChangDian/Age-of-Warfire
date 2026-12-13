@@ -1,29 +1,214 @@
-import { GodotLaunchOptions, LaunchGodot } from '../interface.uts'
+import { GodotLaunchOptions, LaunchGodot, CloseGodot, PauseGodot, ResumeGodot, SendAppEvent, OnGameEvent, OffGameEvent, GetRuntimeInfo, GodotLaunchResult, GodotRuntimeEvent, GodotRuntimeInfo, GodotGameEventCallback, GodotRuntimeEventType, GodotRuntimeState } from '../interface.uts'
 import { Intent } from 'android.content'
 
-/**
- * P0 Android 路径：启动 Godot 工程 AAR 自带的全屏 Godot Activity。
- *
- * GodotAppLauncher 是 project AAR 内的 activity-alias，位于同一个 APK 进程，
- * 负责创建全屏 Godot 视图并接管横屏/生命周期；退出后返回 uni-app x 页面。
- * 后续 native-view 内嵌方案复用同一个 Godot 工程，不改变页面侧接口。
- */
-export const launchGodot: LaunchGodot = function (options: GodotLaunchOptions): boolean {
-  const activity = UTSAndroid.getUniActivity()
-  if (activity == null) {
+type RuntimeSubscription = {
+  id: string
+  callback: GodotGameEventCallback
+}
+
+const EVENT_POLL_INTERVAL_MS = 5000
+let subscriptions: Array<RuntimeSubscription> = []
+let nextSubscriptionId = 1
+let pollTimer: number | null = null
+
+function ok(code: string): GodotLaunchResult {
+  return { ok: true, code } as GodotLaunchResult
+}
+
+function fail(code: string): GodotLaunchResult {
+  return { ok: false, code } as GodotLaunchResult
+}
+
+function runtimeUnavailable(): GodotLaunchResult {
+  return fail('BRIDGE_UNAVAILABLE')
+}
+
+function ensureBridgeContext(): boolean {
+  const appContext = UTSAndroid.getAppContext()
+  if (appContext == null) {
     return false
+  }
+  WarfireRuntimeBridge.initialize(appContext)
+  return true
+}
+
+function dispatchEvent(raw: string): void {
+  let event: GodotRuntimeEvent
+  try {
+    const object = JSON.parse(raw) as UTSJSONObject
+    event = {
+      eventId: object.getString('eventId', ''),
+      type: object.getString('type', 'ERROR') as GodotRuntimeEventType,
+      matchId: object.getString('matchId', ''),
+      reason: object.getString('reason', ''),
+      tick: object.getNumber('tick', 0),
+      payloadJson: object.getString('payloadJson', '{}'),
+    } as GodotRuntimeEvent
+  } catch (error) {
+    console.log('GodotRuntime event JSON invalid:', error)
+    return
+  }
+  const snapshot = subscriptions
+  for (let index = 0; index < snapshot.length; index++) {
+    const subscription = snapshot[index]
+    try {
+      subscription.callback(event)
+    } catch (error) {
+      console.log('GodotRuntime event callback failed:', error)
+    }
+  }
+}
+
+function pollEvents(): void {
+  if (subscriptions.length == 0) {
+    return
+  }
+  for (let count = 0; count < 32; count++) {
+    const raw = WarfireRuntimeBridge.pollEventJson()
+    if (raw == '') {
+      return
+    }
+    dispatchEvent(raw)
+    if (subscriptions.length == 0) {
+      return
+    }
+  }
+}
+
+function ensureEventPoller(): void {
+  if (pollTimer != null) {
+    return
+  }
+  pollTimer = setInterval(() => {
+    pollEvents()
+  }, EVENT_POLL_INTERVAL_MS)
+}
+
+function stopEventPollerIfIdle(): void {
+  if (subscriptions.length != 0) {
+    return
+  }
+  const timer = pollTimer
+  if (timer == null) {
+    return
+  }
+  clearInterval(timer)
+  pollTimer = null
+}
+
+/**
+ * 启动全屏 GodotRuntime。返回值中的 ACCEPTED 只表示启动请求已受理，
+ * 首帧完成后会通过 onGameEvent 发送 LAUNCHED。
+ */
+export const launchGodot: LaunchGodot = function (options: GodotLaunchOptions): GodotLaunchResult {
+  const activity = UTSAndroid.getUniActivity()
+  const appContext = UTSAndroid.getAppContext()
+  if (activity == null || appContext == null) {
+    return runtimeUnavailable()
+  }
+
+  WarfireRuntimeBridge.initialize(appContext)
+
+  if (options.contractVersion != WarfireRuntimeBridge.CONTRACT_VERSION) {
+    WarfireRuntimeBridge.reportLaunchFailure(options.matchConfigJson, 'CONFIG_INVALID', 'CONFIG_INVALID')
+    return fail('CONFIG_INVALID')
+  }
+
+  const validationCode = WarfireRuntimeBridge.validateLaunch(options.mode, options.matchConfigJson, options.ticket)
+  if (validationCode != 'OK') {
+    WarfireRuntimeBridge.reportLaunchFailure(options.matchConfigJson, validationCode, validationCode)
+    return fail(validationCode)
+  }
+
+  const launchCode = WarfireRuntimeBridge.beginLaunch(options.mode)
+  if (launchCode != 'ACCEPTED') {
+    return fail(launchCode)
   }
 
   const intent = new Intent()
   intent.setClassName(activity, 'com.godot.game.GodotAppLauncher')
-  intent.putExtra('warfire_match_config', options.matchConfig)
+  intent.putExtra('warfire_runtime_contract', options.contractVersion)
+  intent.putExtra('warfire_return_activity', activity.getComponentName().getClassName())
+  intent.putExtra('warfire_mode', options.mode)
+  intent.putExtra('warfire_match_config', options.matchConfigJson)
   intent.putExtra('warfire_ticket', options.ticket)
+  intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
 
   try {
     activity.startActivity(intent)
-    return true
-  } catch (e) {
-    console.log('GodotRuntime launch failed:', e)
-    return false
+    return ok('ACCEPTED')
+  } catch (error) {
+    console.log('GodotRuntime launch failed:', error)
+    WarfireRuntimeBridge.cancelLaunch()
+    WarfireRuntimeBridge.reportLaunchFailure(options.matchConfigJson, 'LAUNCH_FAILED', 'LAUNCH_FAILED')
+    return fail('LAUNCH_FAILED')
   }
+}
+
+export const closeGodot: CloseGodot = function (reason: string): boolean {
+  ensureBridgeContext()
+  return WarfireRuntimeBridge.requestClose(reason)
+}
+
+export const pauseGodot: PauseGodot = function (): boolean {
+  ensureBridgeContext()
+  return WarfireRuntimeBridge.requestPause()
+}
+
+export const resumeGodot: ResumeGodot = function (): boolean {
+  ensureBridgeContext()
+  return WarfireRuntimeBridge.requestResume()
+}
+
+export const sendAppEvent: SendAppEvent = function (eventType: string): boolean {
+  ensureBridgeContext()
+  return WarfireRuntimeBridge.sendAppEvent(eventType)
+}
+
+export const onGameEvent: OnGameEvent = function (callback: GodotGameEventCallback): string {
+  ensureBridgeContext()
+  const subscriptionId = nextSubscriptionId.toString()
+  nextSubscriptionId += 1
+  subscriptions.push({ id: subscriptionId, callback } as RuntimeSubscription)
+  ensureEventPoller()
+  pollEvents()
+  return subscriptionId
+}
+
+export const offGameEvent: OffGameEvent = function (subscriptionId: string): void {
+  let foundIndex = -1
+  for (let index = 0; index < subscriptions.length; index++) {
+    if (subscriptions[index].id == subscriptionId) {
+      foundIndex = index
+      break
+    }
+  }
+  if (foundIndex >= 0) {
+    subscriptions.splice(foundIndex, 1)
+  }
+  stopEventPollerIfIdle()
+}
+
+export const getRuntimeInfo: GetRuntimeInfo = function (): GodotRuntimeInfo {
+  ensureBridgeContext()
+  const raw = WarfireRuntimeBridge.getRuntimeInfoJson()
+  try {
+    const object = JSON.parse(raw) as UTSJSONObject
+    return {
+      platform: object.getString('platform', 'android'),
+      engineVersion: object.getString('engineVersion', '4.8.stable'),
+      contractVersion: object.getNumber('contractVersion', 1),
+      state: object.getString('state', 'IDLE') as GodotRuntimeState,
+      bridgeCallCount: object.getNumber('bridgeCallCount', 0),
+    } as GodotRuntimeInfo
+  } catch (error) {
+    console.log('GodotRuntime info JSON invalid:', error)
+  }
+  return {
+    platform: 'android',
+    engineVersion: '4.8.stable',
+    contractVersion: WarfireRuntimeBridge.CONTRACT_VERSION,
+    state: 'IDLE',
+    bridgeCallCount: 0,
+  } as GodotRuntimeInfo
 }

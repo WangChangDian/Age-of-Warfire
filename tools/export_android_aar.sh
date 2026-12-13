@@ -14,6 +14,7 @@ mkdir -p "$(dirname "$AAR_OUT")" "$PLUGIN_LIBS"
 
 "$GODOT_BIN" --headless --path "$ROOT/game/godot" \
   --export-release "Android AAR" "$AAR_OUT"
+python3 "$ROOT/tools/patch_android_aar_manifest.py" "$AAR_OUT"
 
 cp "$AAR_OUT" "$PLUGIN_LIBS/warfire.aar"
 echo "Godot AAR exported to: $PLUGIN_LIBS/warfire.aar"

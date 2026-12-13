@@ -1,0 +1,219 @@
+# GodotRuntime Contract v1
+
+**状态：Android v1 已实现并通过 native-smoke 真机验证；最终 uni-app 自定义基座待重打。iOS 实现后置。**
+**适用范围：uni-app x 页面与 GodotRuntime 之间的低频原生桥接。**
+
+## 1. 边界
+
+GodotRuntime 只承载启动、生命周期、比赛结束和少量白名单应用事件。单位触控、战斗事件、网络快照、路径与帧更新不得经过 UTS Bridge。
+
+当前 runtime handle 采用 **Godot Android Plugin v2 静态 Bridge**：
+
+- Godot Plugin 持有 `Godot`/`Activity` 实例。
+- UTS 通过静态方法请求 `close/pause/resume/sendAppEvent`。
+- GDScript 通过 `Engine.get_singleton("WarfireRuntimeBridge")` 读取启动参数并上报 runtime 事件。
+- 不通过反射遍历 Activity 或 Godot 实例。
+
+实现位置：
+
+- UTS API 与事件订阅：`apps/mobile/uni_modules/godot-runtime/utssdk/app-android/index.uts`
+- Android Plugin：`.../app-android/WarfireRuntimeBridge.kt`
+- Debug QA receiver：`.../app-android/WarfireRuntimeQaReceiver.kt`
+- GDScript 客户端：`game/godot/scripts/native/godot_runtime_bridge.gd`
+- AAR Manifest 固化工具：`tools/patch_android_aar_manifest.py`
+
+## 2. 状态机
+
+```text
+IDLE -> LAUNCHING -> RUNNING <-> PAUSED
+  |         |           |          |
+  +---------+-----------+----------+-> CLOSING -> IDLE
+```
+
+- `launchGodot` 成功只代表启动请求被接受。
+- 首帧完成后发送 `LAUNCHED`，此时状态才进入 `RUNNING`。
+- 重复启动返回 `ALREADY_RUNNING`。
+- 未运行时 `pause/resume` 返回 `NOT_RUNNING`。
+- `closeGodot` 只发起关闭请求；`EXITED` 只发送一次，之后状态回到 `IDLE`。
+
+## 3. UTS 类型
+
+```ts
+export type GodotRuntimeState =
+  'IDLE' | 'LAUNCHING' | 'RUNNING' | 'PAUSED' | 'CLOSING'
+
+export type GodotRuntimeEvent = {
+  eventId: string
+  type: 'LAUNCHED' | 'MATCH_ENDED' | 'EXITED' | 'ERROR'
+  matchId: string
+  reason: string
+  tick: number
+  payloadJson: string
+}
+
+export type GodotLaunchOptions = {
+  contractVersion: number
+  mode: 'LOCAL' | 'ONLINE'
+  matchConfigJson: string
+  ticket: string
+}
+
+export type GodotRuntimeInfo = {
+  platform: string
+  engineVersion: string
+  contractVersion: number
+  state: GodotRuntimeState
+  bridgeCallCount: number
+}
+```
+
+## 4. API
+
+```ts
+launchGodot(options): { ok: boolean, code: string }
+closeGodot(reason): boolean
+pauseGodot(): boolean
+resumeGodot(): boolean
+sendAppEvent(type): boolean
+onGameEvent(callback): string
+offGameEvent(subscriptionId): void
+getRuntimeInfo(): GodotRuntimeInfo
+```
+
+规则：
+
+- `matchConfigJson` UTF-8 上限 16 KiB。
+- `ticket` 仅 `ONLINE` 必填；不得写入日志、崩溃上报或普通文件。
+- `payloadJson` 上限 4 KiB。
+- `onGameEvent` 首次订阅立即重放未消费事件，之后以 5 秒低频轮询接收新事件；实测 60 秒运行态 `bridgeCallCount=18`。
+- 所有回调在主线程执行；UTS 必须持有 callback 强引用。
+- Android 正式使用 **应用级** `runtime/runtime_store.uts` 持有唯一订阅；页面只消费共享状态。`App.onExit` 调用 `disposeRuntimeStore()` / `offGameEvent`，避免页面重建造成重复订阅。页面不得再创建第二个 runtime 订阅。
+- `eventId` 单调递增，客户端必须去重。
+- `GodotRuntimeInfo.bridgeCallCount` 是 QA/性能观测字段；每次 `beginLaunch` 重置，用于验证低频隔离。
+- `MATCH_ENDED` 必须先于 `EXITED`。
+- 事件队列有界，至少保留 32 条；持久化后未消费事件可跨页面重建恢复。
+
+## 5. Launch Config v1
+
+`matchConfigJson` 是小型 JSON，`schemaVersion` 必须为 1：
+
+```json
+{
+  "schemaVersion": 1,
+  "matchId": "match-id-or-empty-for-local",
+  "mapId": "map.warfire_crossroads",
+  "contentCatalogHash": "sha256:...",
+  "serverHost": "",
+  "serverPort": 0
+}
+```
+
+- `LOCAL`：`matchId/ticket/server` 可为空，但 mode 必须显式。
+- `ONLINE`：`matchId`、`serverHost`、合法 `serverPort`、`ticket` 必填。
+- `contentCatalogHash` 必须与已加载内容 Catalog 一致，否则发 `ERROR/CONTENT_MISMATCH` 并拒绝开局。
+- 未知 `schemaVersion`、超大字段、缺字段或非法 JSON 不得静默修复。
+- Android Plugin 在首帧前重新读取 Activity Intent，避免 `LAUNCHED` 事件早于 `onGodotSetupCompleted` 时丢失 `matchId`。
+- GDScript 将 `camelCase` Launch Config 转换为内部网络配置；`ticket` 只消费一次，不写日志。
+
+## 6. 事件
+
+```json
+{
+  "eventId": "1",
+  "type": "MATCH_ENDED",
+  "matchId": "match-id",
+  "reason": "BASE_DESTROYED",
+  "tick": 2546,
+  "payloadJson": "{\"winnerTeamId\":1}"
+}
+```
+
+稳定 `reason` 示例：
+
+`LAUNCH_ACCEPTED`、`FIRST_FRAME`、`USER_EXIT`、`BASE_DESTROYED`、`TIME_LIMIT`、`CONFIG_INVALID`、`TICKET_MISSING`、`CONTENT_MISMATCH`、`ENGINE_ERROR`。
+
+`ERROR.payloadJson` 可携带 `{"code":"...","messageKey":"..."}`；UI 文案不得依赖 `reason` 原文。
+
+## 7. sendAppEvent 白名单
+
+当前只允许：
+
+- `APP_PAUSED`
+- `APP_RESUMED`
+- `MATCH_RESULT_ACK`
+- `OPEN_REPLAY`
+
+未知类型返回 `EVENT_INVALID`。该接口不是通用 RPC。
+
+## 8. 错误码
+
+| code | 含义 |
+|---|---|
+| `OK` | 操作成功 |
+| `ACCEPTED` | 启动请求已接受，尚未就绪 |
+| `ALREADY_RUNNING` | runtime 已启动或正在启动 |
+| `NOT_RUNNING` | 当前没有可控制 runtime |
+| `BRIDGE_UNAVAILABLE` | Bridge 未注册 |
+| `CONFIG_INVALID` | JSON、schemaVersion、大小或必填字段非法 |
+| `TICKET_MISSING` | ONLINE 缺少票据 |
+| `CONTENT_MISMATCH` | 内容 Catalog Hash 不一致 |
+| `LAUNCH_FAILED` | Activity 启动失败 |
+| `EVENT_INVALID` | 非白名单应用事件 |
+| `ALREADY_CLOSING` | 已处于关闭流程 |
+
+## 9. Android 生命周期与 Manifest
+
+- 一个进程最多一个 Godot 实例。
+- Godot Activity 不进入最近任务，关闭 Picture-in-Picture。
+- 横屏锁定；退出后恢复 uni-app 大厅方向。
+- 重复启动必须返回 `ALREADY_RUNNING`；不得复用旧局参数。
+- 对局中保持屏幕常亮。
+- 回调与插件方法在主线程执行。
+- 返回大厅时记录 PID、`onLaunch` 计数、task 栈和 logcat。
+- 进程重建只能作为有证据的降级方案：结果不丢、状态可恢复、方向恢复、1 秒内可用。
+- `requestClose` 在关闭前同步持久化唯一一条 `EXITED`，即使 Godot Activity 最终触发进程重建，事件也不会丢。
+- UTS 启动时把 `UniAppActivity` 类名写入 `warfire_return_activity`。`requestClose` 先同步写入 `EXITED`，再通过 `ProcessPhoenix.triggerRebirth(hostIntent)` 重启到宿主 Activity；实测约 0.82 秒回到大厅，`onLaunch` 持久计数递增，上一局 `EXITED` 被应用级订阅消费且页面显示“已返回大厅”。
+- 这是已证据化的进程重建降级：结果不丢、大厅状态可恢复、方向恢复且 1 秒内可用。正式 `versionCode=13` 云基座仍需复验。
+- Debug QA receiver 由 `android.permission.DUMP` 保护，且只在 `FLAG_DEBUGGABLE` 进程中响应；Release 中必须为 no-op。
+- 手动 QA 命令：
+  - `am broadcast -n <package>/uts.sdk.modules.godotRuntime.WarfireRuntimeQaReceiver --es command pause`
+  - `... --es command resume`
+  - `... --es command close`
+  - `... --es command match_end`
+  - `... --es command info`
+
+## 10. 验收矩阵
+
+| # | 用例 | 标准 |
+|---|---|---|
+| A1 | 冷启动 | ≤10s 收到 `LAUNCHED`，含 engine/contract version，非黑屏 |
+| A2 | 返回大厅 | `onLaunch` 计数不变或按降级标准恢复，结果不丢 |
+| A3 | pause/resume | Tick/帧停止并恢复，连续 5 次稳定 |
+| A4 | 事件 | 4 类事件字段完整，重放不重复，`MATCH_ENDED` 在 `EXITED` 前 |
+| A5 | 高频隔离 | 60 秒对局 bridge 调用 <20 次，无输入/快照过桥 |
+| A6 | 失败处理 | 非法 config/ticket 在 10s 内 `ERROR`，无黑屏 |
+| A7 | 重复/异常 | 连续启动 10 次；双击 `ALREADY_RUNNING`；后台 5 分钟 |
+| A8 | 证据 | logcat、录屏、事件 JSON 存入 `~/.warfire/smoke/p0a-<timestamp>/` |
+
+### 10.1 Android v1 已验证证据
+
+2026-12-13，Xiaomi 25019PNF3C（HyperOS OS4.0 / Android 17）：
+
+- Plugin v2 注册成功：`Initializing Godot plugin WarfireRuntimeBridge`
+- Launch Config 真机读取：`config_bytes=206`，Catalog Hash 校验通过
+- `LAUNCHED.matchId` 修复后为 `local.p0a.smoke`
+- cold launch：`ACCEPTED` 后 5.35 秒收到 `LAUNCHED`（含 5 秒低频轮询）；`matchId=local.p0a`
+- pause/resume：custom base 连续 5 轮 `RUNNING -> PAUSED -> RUNNING`；native-smoke 另验证暂停期间计时保持 `00:13`，恢复后推进到 `00:15`
+- Home → 前台：`APP_PAUSED` / `APP_RESUMED`，PID 保持
+- return：PID `18993 -> 19809`，`ProcessPhoenix` 后约 0.82 秒回到 `UniAppActivity`，launch 持久计数 `2`，页面显示“已返回大厅”
+- repeated runs：连续 10 次启动/退出，事件队列始终清空，launch 计数到 `22`
+- event order：`LAUNCHED -> MATCH_ENDED -> EXITED`
+- failures：非法 schema -> `CONFIG_INVALID`；ONLINE 缺 ticket -> `TICKET_MISSING`，均有返回大厅界面
+- high-frequency isolation：运行态 60 秒 `bridgeCallCount=18`
+- 证据目录：`~/.warfire/smoke/p0a-20261213-154442/`（截图、logcat、事件 XML、30 秒录屏；本机不入库）
+
+当前限制：2026-12-13 HBuilderX 云打包额度已耗尽，因此最终 `versionCode=13` 的 uni-app 自定义基座尚未重打。Android native-smoke 已使用同一份 Kotlin Bridge 源码与最新 AAR 通过验证；最终 U1–U6 基座复验为下一步发布门禁。
+
+## 11. iOS
+
+P0-B 在 P0-A 契约和证据通过前不得开工。iOS 必须复用本契约；`OS.kill` 只允许 Debug QA，release 不可达。

@@ -3,7 +3,7 @@
     "appid" : "__UNI__9C13BD4",
     "description" : "烽火纪元移动端 App 外壳",
     "versionName" : "0.1.0",
-    "versionCode" : "10",
+    "versionCode" : "13",
     "uni-app-x" : {
         "vapor" : true,
         "styleIsolationVersion" : "2",

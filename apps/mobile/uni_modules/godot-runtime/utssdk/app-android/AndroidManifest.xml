@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <meta-data
+            android:name="org.godotengine.plugin.v2.WarfireRuntimeBridge"
+            android:value="uts.sdk.modules.godotRuntime.WarfireRuntimeBridge" />
+        <receiver
+            android:name="uts.sdk.modules.godotRuntime.WarfireRuntimeQaReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+    </application>
+</manifest>

@@ -4,6 +4,7 @@ extends Control
 const TICKS_PER_SECOND := 20.0
 const MAX_SELECTION := 24
 const SafeArea = preload("res://scripts/presentation/safe_area.gd")
+const RuntimeBridge = preload("res://scripts/native/godot_runtime_bridge.gd")
 
 var registry: WarfireContentRegistry
 var simulation: WarfireSimulationRunner
@@ -40,6 +41,11 @@ var _safe_area_reported: bool = false
 var _action_signature: String = ""
 var _control_group_signature: String = ""
 var game_paused: bool = false
+var runtime_launch: Dictionary = {}
+var local_map_id: String = "map.warfire_crossroads"
+var _runtime_match_id: String = ""
+var _runtime_match_end_reported: bool = false
+var _runtime_error_reported: bool = false
 
 var food_label: Label
 var wood_label: Label
@@ -79,15 +85,29 @@ var _button_disabled: StyleBoxFlat
 
 func _ready() -> void:
 	_build_theme()
+	RuntimeBridge.connect_app_event(self, &"_on_runtime_app_event")
 	registry = WarfireContentRegistry.new()
 	var errors := registry.load_pack("res://data/content_packs/core.base/manifest.json")
 	if not errors.is_empty():
-		_show_fatal_error("内容加载失败\n" + "\n".join(errors))
+		_show_fatal_error("内容加载失败\n" + "\n".join(errors), "CONTENT_LOAD_FAILED")
 		return
-	network_config = WarfireBattleSessionConfig.load_remote()
+	runtime_launch = RuntimeBridge.read_launch_context(registry)
+	_runtime_match_id = str(runtime_launch.get("match_id", ""))
+	var runtime_error := str(runtime_launch.get("error", ""))
+	if not runtime_error.is_empty():
+		_runtime_error_reported = true
+		_show_fatal_error("原生启动配置无效\n" + runtime_error, runtime_error)
+		return
+	if bool(runtime_launch.get("configured", false)):
+		network_config = runtime_launch.get("network_config", {})
+		var runtime_map_id := str(runtime_launch.get("map_id", ""))
+		if not runtime_map_id.is_empty():
+			local_map_id = runtime_map_id
+	else:
+		network_config = WarfireBattleSessionConfig.load_remote()
 	var config_error := str(network_config.get("error", ""))
 	if not config_error.is_empty():
-		_show_fatal_error("联机会话配置无效\n" + config_error)
+		_show_fatal_error("联机会话配置无效\n" + config_error, config_error)
 		return
 	is_network_mode = bool(network_config.get("enabled", false))
 	network_qa_mode = is_network_mode and OS.get_environment("WARFIRE_NETWORK_QA") == "1"
@@ -124,7 +144,7 @@ func _prepare_local_simulation() -> Array[String]:
 		{"player_id": 1, "team_id": 1, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team1.slot1", "team_slot": 1},
 		{"player_id": 2, "team_id": 2, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team2.slot1", "team_slot": 1},
 	]
-	var errors := simulation.start_match(registry, "map.warfire_crossroads", specs, 20261213)
+	var errors := simulation.start_match(registry, local_map_id, specs, 20261213)
 	if errors.is_empty():
 		ai = WarfireSimpleAIController.new(simulation, 2, 1)
 		_apply_ai_difficulty(ai_difficulty)
@@ -171,6 +191,10 @@ func _on_network_client_entered_tree() -> void:
 	var started := network_client.start()
 	if not bool(started.get("ok", false)):
 		_on_network_connection_failed(str(started.get("error", "NETWORK_START_FAILED")))
+
+
+func _exit_tree() -> void:
+	RuntimeBridge.disconnect_app_event(self, &"_on_runtime_app_event")
 
 
 func _process(delta: float) -> void:
@@ -1467,6 +1491,16 @@ func _collect_new_events() -> void:
 
 func _show_match_end() -> void:
 	_match_end_shown = true
+	if not _runtime_match_end_reported and simulation != null and simulation.world != null:
+		_runtime_match_end_reported = true
+		var reason := str(simulation.world.match_end_reason)
+		if reason.is_empty():
+			reason = "MATCH_ENDED"
+		RuntimeBridge.report_runtime_event("MATCH_ENDED", _runtime_match_id, reason, simulation.world.tick, {
+			"winnerTeamId": simulation.world.winner_team_id,
+			"localTeamId": local_team_id,
+			"mapId": str(simulation.world.map_id),
+		})
 	game_paused = false
 	if pause_overlay != null:
 		pause_overlay.visible = false
@@ -1533,19 +1567,38 @@ func _set_game_paused(paused: bool) -> void:
 		_set_status("继续作战", Color(0.72, 0.92, 0.66))
 
 
-func _show_fatal_error(message: String) -> void:
+func _show_fatal_error(message: String, reason: String = "ENGINE_ERROR") -> void:
+	if not _runtime_error_reported:
+		_runtime_error_reported = true
+		RuntimeBridge.report_runtime_event("ERROR", _runtime_match_id, reason, 0, {
+			"code": reason,
+			"messageKey": "runtime.%s" % reason,
+		})
 	var color := ColorRect.new()
 	color.color = Color(0.08, 0.04, 0.04)
 	color.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(color)
+	var center := VBoxContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	center.offset_left = -420
+	center.offset_top = -160
+	center.offset_right = 420
+	center.offset_bottom = 160
+	center.alignment = BoxContainer.ALIGNMENT_CENTER
+	center.add_theme_constant_override("separation", 24)
+	color.add_child(center)
 	var label := Label.new()
 	label.text = message
-	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 22)
 	label.add_theme_color_override("font_color", Color(1.0, 0.66, 0.54))
-	color.add_child(label)
+	center.add_child(label)
+	var back_button := _text_button("返回大厅")
+	back_button.custom_minimum_size = Vector2(220, 56)
+	back_button.pressed.connect(_exit_game)
+	center.add_child(back_button)
 
 
 func _set_status(text: String, color: Color) -> void:
@@ -1765,9 +1818,26 @@ func _margin_container(left: int, top: int, right: int, bottom: int) -> MarginCo
 	return margin
 
 
+func _on_runtime_app_event(event_type: String) -> void:
+	print("Warfire runtime app event: %s" % event_type)
+	match event_type:
+		"APP_PAUSED":
+			if not is_network_mode:
+				_set_game_paused(true)
+		"APP_RESUMED":
+			pass
+		"OPEN_REPLAY":
+			if not is_network_mode and FileAccess.file_exists("user://local_match_replay.json"):
+				get_tree().change_scene_to_file("res://scenes/game/Replay.tscn")
+		"MATCH_RESULT_ACK":
+			print("Warfire match result acknowledged")
+
+
 func _exit_game() -> void:
 	if network_client != null:
 		network_client.shutdown()
+	if RuntimeBridge.request_close("USER_EXIT"):
+		return
 	if OS.has_feature("ios") and OS.is_debug_build():
 		OS.kill(OS.get_process_id())
 	else:

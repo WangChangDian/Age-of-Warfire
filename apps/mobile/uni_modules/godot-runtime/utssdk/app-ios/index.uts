@@ -1,9 +1,54 @@
-import { GodotLaunchOptions, LaunchGodot } from '../interface.uts'
+import {
+  GodotLaunchOptions,
+  LaunchGodot,
+  CloseGodot,
+  PauseGodot,
+  ResumeGodot,
+  SendAppEvent,
+  OnGameEvent,
+  OffGameEvent,
+  GetRuntimeInfo,
+  GodotLaunchResult,
+  GodotGameEventCallback,
+  GodotRuntimeInfo,
+} from '../interface.uts'
 
 /**
- * iOS 原生宿主仍在 P0 验证中（Xcode 工程已生成，真机签名待配置）。
- * 在 iOS 宿主和 GodotRuntime 桥接完成前明确返回不可用，避免静默黑屏。
+ * P0-B iOS 正式宿主尚未接入。此阶段保持明确不可用，避免静默启动或黑屏。
  */
-export const launchGodot: LaunchGodot = function (options: GodotLaunchOptions): boolean {
+export const launchGodot: LaunchGodot = function (_options: GodotLaunchOptions): GodotLaunchResult {
+  return { ok: false, code: 'BRIDGE_UNAVAILABLE' } as GodotLaunchResult
+}
+
+export const closeGodot: CloseGodot = function (_reason: string): boolean {
   return false
+}
+
+export const pauseGodot: PauseGodot = function (): boolean {
+  return false
+}
+
+export const resumeGodot: ResumeGodot = function (): boolean {
+  return false
+}
+
+export const sendAppEvent: SendAppEvent = function (_eventType: string): boolean {
+  return false
+}
+
+export const onGameEvent: OnGameEvent = function (_callback: GodotGameEventCallback): string {
+  return ''
+}
+
+export const offGameEvent: OffGameEvent = function (_subscriptionId: string): void {
+}
+
+export const getRuntimeInfo: GetRuntimeInfo = function (): GodotRuntimeInfo {
+  return {
+    platform: 'ios',
+    engineVersion: 'unavailable',
+    contractVersion: 1,
+    state: 'IDLE',
+    bridgeCallCount: 0,
+  } as GodotRuntimeInfo
 }

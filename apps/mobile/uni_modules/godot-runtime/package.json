@@ -1,8 +1,8 @@
 {
   "id": "warfire-godot-runtime",
   "displayName": "GodotRuntime",
-  "version": "0.1.0",
-  "description": "烽火纪元 GodotRuntime 启动桥接",
+  "version": "0.2.0",
+  "description": "烽火纪元 GodotRuntime 启动、生命周期与低频事件桥接",
   "keywords": [
     "godot",
     "runtime",

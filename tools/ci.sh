@@ -70,6 +70,7 @@ GODOT_TESTS=(
   run_join_ticket_tests.gd
   run_network_snapshot_tests.gd
   run_command_event_routing_tests.gd
+  run_godot_runtime_bridge_tests.gd
 )
 for test_script in "${GODOT_TESTS[@]}"; do
   run "$GODOT_BIN" --headless --path game/godot --script "res://tests/$test_script"

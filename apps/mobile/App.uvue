@@ -1,10 +1,20 @@
 <script setup>
+	import { disposeRuntimeStore, initializeRuntimeStore, setLaunchCount } from './runtime/runtime_store.uts'
+
+	const APP_LAUNCH_COUNT_KEY = 'warfire.app.launch_count'
+	let appLaunchCount = 0
 	// #ifdef APP-ANDROID || APP-HARMONY
 	let firstBackTime = 0
 	// #endif
 
 	onLaunch(() => {
-		console.log('App Launch')
+		const stored = uni.getStorageSync(APP_LAUNCH_COUNT_KEY)
+		const previous = stored == null ? 0 : Number(stored)
+		appLaunchCount = previous + 1
+		uni.setStorageSync(APP_LAUNCH_COUNT_KEY, appLaunchCount)
+		setLaunchCount(appLaunchCount)
+		initializeRuntimeStore()
+		console.log(`WARFIRE_APP_LAUNCH count=${appLaunchCount}`)
 	})
 
 	onAppShow(() => {
@@ -34,6 +44,7 @@
 	})
 
 	onExit(() => {
+		disposeRuntimeStore()
 		console.log('App Exit')
 	})
 	// #endif
