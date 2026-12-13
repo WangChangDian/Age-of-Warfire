@@ -908,7 +908,8 @@ func _preview_build(cell: Vector2i) -> void:
 	pending_build_cell = cell
 	var definition: Dictionary = registry.buildings.get(input_modes.building_definition_id, {})
 	var affordable := _can_afford_player(local_player_id, definition.get("cost", {}))
-	pending_build_valid = affordable and simulation._can_place_building(input_modes.building_definition_id, cell, local_player_id)
+	var placement_error := simulation._building_placement_error(input_modes.building_definition_id, cell, local_player_id)
+	pending_build_valid = affordable and placement_error.is_empty()
 	var footprint_value: Array = definition.get("footprint_cells", [1, 1])
 	battlefield.set_build_preview(cell, pending_build_valid, Vector2i(int(footprint_value[0]), int(footprint_value[1])))
 	if pending_build_valid:
@@ -916,7 +917,7 @@ func _preview_build(cell: Vector2i) -> void:
 	elif not affordable:
 		_set_status("资源不足，无法建造" + _definition_name(input_modes.building_definition_id), Color(1.0, 0.55, 0.42))
 	else:
-		_set_status("此处无法放置建筑，请重新选择位置", Color(1.0, 0.55, 0.42))
+		_set_status(_placement_reason_text(placement_error), Color(1.0, 0.55, 0.42))
 	_rebuild_actions()
 
 
@@ -1646,6 +1647,24 @@ func _cost_text(cost: Dictionary) -> String:
 	return " ".join(parts)
 
 
+func _placement_reason_text(reason: String) -> String:
+	match reason:
+		"BUILDING_OUT_OF_BOUNDS":
+			return "超出地图边界，请重新选择位置"
+		"BUILDING_TERRAIN_BLOCKED":
+			return "地形或静态阻挡不允许建造"
+		"BUILDING_CELL_OCCUPIED":
+			return "位置已被单位、建筑或资源占用"
+		"BUILDING_LOCKED":
+			return "该建筑尚未解锁"
+		"BUILDING_NOT_BUILDABLE":
+			return "该建筑不能通过建造命令放置"
+		"UNKNOWN_BUILDING":
+			return "建筑定义无效"
+		_:
+			return "此处无法放置建筑，请重新选择位置"
+
+
 func _reason_text(reason: String) -> String:
 	match reason:
 		"NO_OWNED_UNITS", "WORKER_REQUIRED":
@@ -1656,8 +1675,8 @@ func _reason_text(reason: String) -> String:
 			return "人口已满，请建造住房"
 		"PATH_UNREACHABLE":
 			return "目标不可达"
-		"INVALID_PLACEMENT":
-			return "此处无法放置建筑"
+		"INVALID_PLACEMENT", "BUILDING_OUT_OF_BOUNDS", "BUILDING_TERRAIN_BLOCKED", "BUILDING_CELL_OCCUPIED", "BUILDING_LOCKED", "BUILDING_NOT_BUILDABLE", "UNKNOWN_BUILDING":
+			return _placement_reason_text(reason)
 		"QUEUE_FULL":
 			return "生产队列已满"
 		"UNIT_LOCKED":
@@ -1770,6 +1789,7 @@ func _run_local_qa() -> void:
 		"group_saved": "user://local_qa_group_saved.png",
 		"group_recalled": "user://local_qa_group_recalled.png",
 		"group_empty": "user://local_qa_group_empty.png",
+		"build_invalid": "user://local_qa_build_invalid.png",
 		"action_overflow": "user://local_qa_action_overflow.png",
 		"command_marker": "user://local_qa.png",
 	}
@@ -1815,6 +1835,13 @@ func _run_local_qa() -> void:
 		if group_anchor == null:
 			failures.append("CONTROL_GROUP_EMPTY_SETUP")
 		else:
+			_set_selection([qa_group_units[0]])
+			_handle_action("build", "building.core.house")
+			_on_ground_tapped(group_anchor.cell)
+			if "占用" not in status_label.text:
+				failures.append("BUILD_INVALID_STATUS")
+			await _qa_capture(captures["build_invalid"], "BUILD_INVALID", failures)
+			_handle_action("cancel", null)
 			var doomed_id := simulation.spawn_unit(1, "unit.core.swordsman", group_anchor.cell + Vector2i(2, 0))
 			_set_selection([doomed_id])
 			control_group_toggle.set_pressed_no_signal(true)
@@ -1887,7 +1914,7 @@ func _run_local_qa() -> void:
 		}, "", true))
 		result_file.close()
 	if failures.is_empty():
-		print("WARFIRE_LOCAL_QA_PASSED checks=13 captures=8 result=%s" % ProjectSettings.globalize_path(result_path))
+		print("WARFIRE_LOCAL_QA_PASSED checks=14 captures=9 result=%s" % ProjectSettings.globalize_path(result_path))
 		_qa_exit(0)
 	else:
 		print("WARFIRE_LOCAL_QA_FAILED failures=%s" % ",".join(failures))

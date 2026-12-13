@@ -447,15 +447,21 @@ func _apply_build(player_id: int, payload: Dictionary) -> void:
 	var building_id := str(payload.get("building_definition_id", ""))
 	var definition: Dictionary = registry.buildings.get(building_id, {})
 	var anchor := _cell_from_value(payload.get("target_cell", []))
-	if worker == null or definition.is_empty() or not _is_building_unlocked(player_id, building_id):
+	if worker == null or definition.is_empty():
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "BUILD", "reason": "UNKNOWN_BUILDING"})
+		return
+	if not _is_building_unlocked(player_id, building_id):
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "BUILD", "reason": "BUILDING_LOCKED"})
 		return
 	if "tag.main_base" in definition.get("tags", []):
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "BUILD", "reason": "BUILDING_NOT_BUILDABLE"})
 		return
 	if not _can_afford(player_id, definition.get("cost", {})):
 		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "BUILD", "reason": "INSUFFICIENT_RESOURCES"})
 		return
-	if not _can_place_building(building_id, anchor, player_id):
-		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "BUILD", "reason": "INVALID_PLACEMENT"})
+	var placement_error := _building_placement_error(building_id, anchor, player_id)
+	if not placement_error.is_empty():
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "BUILD", "reason": placement_error})
 		return
 	_spend_resources(player_id, definition.get("cost", {}))
 	var building_entity_id := spawn_building(player_id, building_id, anchor, false)
@@ -1294,10 +1300,23 @@ func _find_nearest_dropoff(from_cell: Vector2i, player_id: int) -> WarfireEntity
 
 
 func _can_place_building(building_id: String, anchor: Vector2i, player_id: int) -> bool:
+	return _building_placement_error(building_id, anchor, player_id).is_empty()
+
+
+func _building_placement_error(building_id: String, anchor: Vector2i, player_id: int) -> String:
 	var definition: Dictionary = registry.buildings.get(building_id, {})
+	if definition.is_empty():
+		return "UNKNOWN_BUILDING"
+	if "tag.main_base" in definition.get("tags", []):
+		return "BUILDING_NOT_BUILDABLE"
+	if not _is_building_unlocked(player_id, building_id):
+		return "BUILDING_LOCKED"
 	var footprint_value: Array = definition.get("footprint_cells", [1, 1])
 	var footprint := Vector2i(int(footprint_value[0]), int(footprint_value[1]))
 	var cells := map_state.footprint_cells(anchor, footprint)
+	for cell in cells:
+		if not map_state.is_inside(cell):
+			return "BUILDING_OUT_OF_BOUNDS"
 	var occupied: Dictionary = {}
 	for entity_id in world.entity_ids_sorted():
 		var entity := world.get_entity(entity_id)
@@ -1313,9 +1332,11 @@ func _can_place_building(building_id: String, anchor: Vector2i, player_id: int) 
 		elif entity.kind == WarfireEntityState.Kind.UNIT:
 			occupied[entity.cell] = true
 	for cell in cells:
-		if not map_state.is_static_walkable(cell) or occupied.has(cell):
-			return false
-	return true
+		if not map_state.is_static_walkable(cell):
+			return "BUILDING_TERRAIN_BLOCKED"
+		if occupied.has(cell):
+			return "BUILDING_CELL_OCCUPIED"
+	return ""
 
 
 func _find_free_building_anchor(origin: Vector2i, building_id: String, radius: int, player_id: int) -> Vector2i:

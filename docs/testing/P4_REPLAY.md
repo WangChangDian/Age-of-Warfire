@@ -47,7 +47,7 @@ WARFIRE_REPLAY_PATH=/tmp/warfire-replay-fixture.json \
 - Replay 场景 UI Headless Smoke：场景加载、回放文件解析、控件构建通过，无脚本错误。
 - 观战 Smoke：两名玩家 + 一名观战者通过 20 项检查；观战者延迟 2 秒接收完整双方视图，Ready/命令只读拒绝，比赛仍由两名玩家正常开局。
 - 真实控制面链路 Smoke：Spring Boot 为认证非成员签发 `SPECTATOR` 票据，Agent 启动 Headless Server；观战客户端通过 20 项检查，`active=1` 且不影响双玩家开局。
-- iPhone 11 Debug `WARFIRE_REPLAY_QA=1`：Local QA 先以固定 Seed 生成 120 Tick 干净回放夹具；Replay 场景实际播放推进、切到 4×、Seek 到 Tick 60，结果 `ok=true`。证据：`~/.warfire/smoke/ios-replayqa-095840/replay_qa_result.json`、`replay_qa_start.png`、`replay_qa_mid.png`。
+- iPhone 11 Debug `WARFIRE_REPLAY_QA=1`：Local QA 先以固定 Seed 生成 120 Tick 干净回放夹具；Replay 场景实际播放推进、切到 4×、Seek 到 Tick 60，结果 `ok=true`。证据：`~/.warfire/smoke/ios-buildreason-100720/replay_qa_result.json`、`replay_qa_start.png`、`replay_qa_mid.png`。
 
 ## 4. 当前限制
 

@@ -136,6 +136,49 @@ func _run() -> void:
 		_finish()
 		return
 
+	var placement_out_of_bounds := controller.simulation._building_placement_error(
+		"building.core.house", Vector2i(-2, -2), 1)
+	_check(placement_out_of_bounds == "BUILDING_OUT_OF_BOUNDS", "building placement distinguishes out-of-bounds cells")
+	var placement_occupied := controller.simulation._building_placement_error(
+		"building.core.house", base.cell, 1)
+	_check(placement_occupied == "BUILDING_CELL_OCCUPIED", "building placement distinguishes occupied cells")
+	var blocked_cell := WarfireSimulationRunner.INVALID_CELL
+	for y in range(controller.simulation.map_state.size_cells.y):
+		for x in range(controller.simulation.map_state.size_cells.x):
+			var candidate := Vector2i(x, y)
+			if not controller.simulation.map_state.is_static_walkable(candidate):
+				blocked_cell = candidate
+				break
+		if blocked_cell != WarfireSimulationRunner.INVALID_CELL:
+			break
+	_check(blocked_cell != WarfireSimulationRunner.INVALID_CELL, "integration blocked placement cell found")
+	if blocked_cell != WarfireSimulationRunner.INVALID_CELL:
+		var placement_blocked := controller.simulation._building_placement_error(
+			"building.core.house", blocked_cell, 1)
+		_check(placement_blocked == "BUILDING_TERRAIN_BLOCKED", "building placement distinguishes blocked terrain")
+	_check(controller.simulation._building_placement_error(
+		"building.core.main_base", base.cell + Vector2i(8, 8), 1) == "BUILDING_NOT_BUILDABLE", "building placement rejects main-base placement")
+	controller._set_selection([workers[0].entity_id])
+	controller._handle_action("build", "building.core.house")
+	controller._on_ground_tapped(base.cell)
+	_check(not controller.pending_build_valid and "占用" in controller.status_label.text, "invalid build preview explains occupied footprint")
+	var before_rejection := controller.simulation.world.event_log.size()
+	var rejected_build := controller.simulation.submit_command(1, "BUILD", {
+		"unit_ids": [workers[0].entity_id],
+		"building_definition_id": "building.core.house",
+		"target_cell": [base.cell.x, base.cell.y],
+	})
+	_check(bool(rejected_build.get("accepted", false)), "placement rejection reaches authoritative application")
+	controller.simulation.step(1)
+	var rejection_reason := ""
+	for index in range(controller.simulation.world.event_log.size() - 1, before_rejection - 1, -1):
+		var event: Dictionary = controller.simulation.world.event_log[index]
+		if str(event.get("type", "")) == "COMMAND_REJECTED" and str(event.get("command_type", "")) == "BUILD":
+			rejection_reason = str(event.get("reason", ""))
+			break
+	_check(rejection_reason == "BUILDING_CELL_OCCUPIED", "authoritative build rejection preserves the placement reason")
+	controller._handle_action("cancel", null)
+
 	var food := _find_resource(controller.simulation, "resource.food", workers[0].cell)
 	if food != null:
 		var food_before := int(controller.simulation.world.get_player(1).resources.get("resource.food", 0))
@@ -152,6 +195,7 @@ func _run() -> void:
 		controller._handle_action("build", "building.core.house")
 		controller._on_ground_tapped(house_cell)
 		_check(controller.pending_build_valid, "valid build preview is shown")
+		_check(controller.simulation._building_placement_error("building.core.house", house_cell, 1).is_empty(), "valid build cell has no placement error")
 		controller._confirm_build()
 		_check(_last_command_marker_kind(controller.battlefield) == "BUILD", "accepted build command shows a target marker")
 		controller.simulation.step(240)
