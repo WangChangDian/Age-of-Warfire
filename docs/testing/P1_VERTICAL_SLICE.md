@@ -83,6 +83,7 @@
 - 当前 iOS Debug 构建（2026-12-13 22:33）重新执行 `WARFIRE_LOCAL_QA=1`，结果 `ok=true`、`tick=27`、无 failures；准备层、暂停、编队、操作栏溢出、非法建造/研究/集结点和命令标记共 11 张截图写入 `~/.warfire/smoke/p1-ios-touch-20261213/`。这是程序化 UI smoke，不等同于真实手指触控。
 - AI 对 AI smoke（`simulation_version=0.1.2`，AStarGrid2D）：crossroads 20 Tick 预热后 Tick `2541` 结束，路径请求 258 次、缓存 1,092 次、0 deferred，p95 `0.523ms`、p99 `1.061ms`、max `4.732ms`；grand frontier Tick `2468` 结束，路径请求 367 次、缓存 2,895 次、0 deferred，p95 `0.730ms`、p99 `1.480ms`、max `8.408ms`。CI 同时跑两张图，并断言 `searches_per_tick < 2`、`deferred_per_tick < 0.1`、`deferred_ratio < 0.05`、`p95 < 40ms`、`p99 < 50ms`、`max < 100ms`。
 - iPhone 11 当前 0.1.2 构建：`WARFIRE_RENDER_QA=1` 五次 1 秒采样 FPS `59/60/60/60/60`，最低 `59`、平均 `59.8`；Tick Rate `19.96/s`、结束 Tick 160、实体 19，`ok=true`。真实手指触控矩阵仍未完成；旧的 0.1.1 性能数据仅作历史对照。
+- Xiaomi 25019PNF3C `com.warfire.mobile` 云打包自定义基座（2026-12-14，Android 云端证书）：`WARFIRE_RENDER_QA=1` 实测 120 FPS、19.88 Tick/s、`ok=true`，`simulation_version=0.1.2`；旧基座卡顿已确认由旧 AAR 导致。
 - Xiaomi 25019PNF3C Debug 提交 `c0900e4` 当前构建：`WARFIRE_RUNTIME_PROBE=1` + `WARFIRE_DRAW_PROBE=1` 实测 120 FPS、Tick Rate 19.8–20.0/s；crossroads 实体 19、Tick 1.5–1.9ms、地图 0.01ms、实体绘制 3.2–3.8ms；grand frontier 实体 49、Tick 2.9–3.2ms、实体绘制 6.0–6.8ms；两张图均 0 deferred、路径峰值 <0.2ms。证据目录：`~/.warfire/smoke/p1-playability-20261214/`。
 - Android 模拟器真实触控：点击“选择农民”、点击食物资源点后，食物从 `300` 增加到 `440`。
 - Xiaomi 25019PNF3C 真机真实触控：启动战斗、点击“选择农民”、点击食物资源后状态显示“采集命令已下达”，食物 `300 -> 330`；随后真实点击“暂停”进入暂停层并点击“继续作战”恢复；框选模式按钮可进入“框选模式：拖动选择己方部队”，`input touchscreen swipe` 释放后选中 1 个农民；默认模式单指拖动只平移镜头，未误发移动命令。证据目录：`~/.warfire/smoke/p1-android-touch-20261213/`（本机证据，不入库）。
@@ -108,7 +109,7 @@
 
 ## 5. 尚未完成
 
-- P1 全部触控手势仍需人工在 iPhone 上逐项验收；当前 iPhone 11 已完成程序化 UI smoke，Xiaomi 已完成开始、采集、暂停/继续和框选拖动释放，但双指缩放和真实小屏/大字号“更多”按钮仍需继续验收。
+- 用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；双指缩放、小屏/大字号“更多”按钮仍需继续验收。
 - 回放命令重放与关键检查点 Hash 已自动对拍；iPhone 11 自动 QA 已验证播放、4× 倍速和 Seek UI，真实手指拖拽/按钮触控仍待人工确认。
 - 基础占格预约、短距离局部避让、卡住重寻路、AStarGrid2D 多目标寻路、路径缓存/Navigation Revision、每 Tick 请求预算和静态地形纹理预渲染已实现；复杂动态障碍、Flow Field 和 iPhone 当前构建的真机性能/触控矩阵仍未完成。
 - 战争迷雾、平衡冻结和正式发布级长时压力测试不在本轮可体验版范围内；比赛时限与平局裁决已完成。

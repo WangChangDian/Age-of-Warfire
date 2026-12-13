@@ -171,7 +171,8 @@ iPhone 首次连接 LAN 游戏服务器时会显示“允许查找本地网络�
   - 已确认 APK 内含 `com.godot.game.GodotAppLauncher`、`WarfireRuntimeBridge` metadata、`assets/godot/`、`lib/arm64-v8a/libgodot_android.so`
   - `apps/mobile/manifest.json` 已提升到 `versionCode=13`；最终 P0-A 基座因 2026-12-13 云打包额度耗尽尚未重打
 - Android 编译：HBuilderX CLI 编译成功（`项目 mobile 编译成功`，UTS 插件 `godot-runtime` 已识别）
-- 2026-12-14 UTS Android/iOS 模块本地编译通过（`cli compile app-android/app-ios --uni_module godot-runtime`）；包含启动/关闭看门狗与快速事件轮询。`com.warfire.mobile` 自定义基座仍需云打包额度与证书密码，尚未重打
+- 2026-12-14 UTS Android/iOS 模块本地编译通过（`cli compile app-android/app-ios --uni_module godot-runtime`）；包含启动/关闭看门狗与快速事件轮询。
+- 2026-12-14 `com.warfire.mobile` 自定义基座已用 HBuilderX CLI 云打包成功（Android **云端证书**、`iscustom=true`）；APK 已安装，`WARFIRE_RENDER_QA=1` 实测 120 FPS/19.88 Tick。云端证书仅用于开发调试基座，不是正式发布签名；正式发布仍需项目专用 keystore。
 - Android 自定义基座安装：HBuilderX CLI 自动安装时被 HyperOS 安装弹窗拦截（`INSTALL_FAILED_USER_RESTRICTED`），已用 `adb install -r -d -t` 手动安装成功（`com.warfire.mobile` 已在设备上）
 - Android 真机运行：已验证
   - 首页：`com.warfire.mobile/io.dcloud.uniappxv.UniAppActivity`
