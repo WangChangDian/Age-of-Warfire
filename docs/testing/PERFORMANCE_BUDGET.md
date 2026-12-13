@@ -57,49 +57,49 @@
   --path game/godot --script res://tests/run_ai_smoke.gd
 ```
 
-Mac Godot `4.8.stable.official.6b1d9928d`，`simulation_version=0.1.1` 结果：
+Mac Godot `4.8.stable.official.6b1d9928d`，`simulation_version=0.1.2`，20 Tick 预热后测量；预热首 Tick 不进入分位数。
 
-测量前执行 20 Tick 预热；预热首 Tick 单独记录，不进入 p95/p99/max 样本。
+| 指标 | 优化前 | 当前 crossroads | 当前 grand frontier |
+|---|---:|---:|---:|
+| 结束 Tick | 2546 | 2541 | 2468 |
+| 路径请求 | 27,630 | 258 | 367 |
+| AStarGrid2D 内部目标搜索 | — | 1,602 | 2,240 |
+| 每 Tick 路径请求 | 10.85 | 0.102 | 0.149 |
+| 路径缓存命中 | 0（无缓存） | 1,092 | 2,895 |
+| Deferred | — | 0 | 0 |
+| 峰值请求/Tick | — | 8 | 9 |
+| 预热首 Tick | 未采集 | 0.088ms | 0.146ms |
+| Tick p95 | 未采集 | 0.523ms | 0.730ms |
+| Tick p99 | 未采集 | 1.061ms | 1.480ms |
+| Tick max | 537–944ms 单次寻路异常值 | 4.732ms | 8.408ms |
 
-| 指标 | 优化前 | 当前 |
+当前实现：
+
+- 寻路改用 Godot `AStarGrid2D`（C++），64×64 长路径单次约 0.1ms；不再使用 GDScript 二叉堆 A* 的逐节点排序。
+- 保留确定性预算：32 个路径请求/Tick、64 个内部目标搜索/Tick；超出才 `DEFERRED`，并由调用方下一 Tick 重试。
+- 建筑路径一次多目标搜索；相邻路径一次带目标谓词的搜索。
+- 48×48 与 64×64 固定场景都进入 CI；同时断言 `searches_per_tick < 2`、`deferred_per_tick < 0.1`、`deferred_ratio < 0.05`、Tick `p95 < 40ms`、`p99 < 50ms`、`max < 100ms`。
+
+> 2026-12-14 之前的 2048 node/Tick 方案已在 64×64 上被证伪：长路径每次从起点重跑，2048 节点永远到不了终点，1v1 AI 3000 Tick 仍未结束且产生 18,940 次 deferred。该方案已移除，不能回退。
+
+静态地图绘制：
+
+- 地形、地形装饰一次性渲染到 `ImageTexture`，战斗内只绘制一张纹理；地图绘制从约 125ms/次降到约 0.01ms/次。
+- 地形纹理只包含静态地表；资源、建筑、单位、选择和战斗特效仍按实体实时绘制。
+- 纹理按 1.5× 渲染并在 4096 上限内自适应缩放；当前 48×48 约 11MB、64×64 约 20MB。
+
+Xiaomi 25019PNF3C Debug 真机（2026-12-14，3200×1440，`WARFIRE_RUNTIME_PROBE=1` + `WARFIRE_DRAW_PROBE=1`）：
+
+| 指标 | crossroads | grand frontier |
 |---|---:|---:|
-| 结束 Tick | 2546 | 2568 |
-| 实际 A* 搜索 | 27,630 | 264 |
-| 每 Tick 搜索 | 10.85 | 0.103 |
-| 路径缓存命中 | 0（无缓存） | 1,177 |
-| 单 Tick 峰值搜索 | 未设预算 | 4 |
-| Node 预算/Tick | 无 | 2,048 |
-| 预热首 Tick | 未采集 | 0.077ms |
-| Tick p95 | 未采集 | 0.695ms |
-| Tick p99 | 未采集 | 0.968ms |
-| Tick max | 537–944ms 单次寻路异常值 | 15.716ms |
+| FPS | 120 | 119–121 |
+| Tick Rate | 19.85–20.00/s | 19.77–20.00/s |
+| 实体数 | 19 | 49 |
+| 模拟 Tick | 1.5–1.9ms | 2.9–3.2ms |
+| 单帧模拟 | 0.24–0.31ms | 0.48–0.52ms |
+| 地图绘制 | 0.01ms | 0.01ms |
+| 实体绘制 | 3.2–3.8ms | 6.0–6.8ms |
+| 路径峰值 | 0.199ms | 0.149ms |
+| Deferred | 0 | 0 |
 
-CI 固定断言：`searches_per_tick < 2`、Tick `p95 < 40ms`、`p99 < 50ms`，并增加 `max < 100ms` 的异常长尾红线。该结果证明 Mac headless 场景已回到预算内，但**不能替代 Xiaomi/iPhone 真机性能验收**；目标手机仍需复测同一场景并记录设备、温度、电量和构建哈希。
-
-iPhone 11 Debug 真机（`WARFIRE_AI_PERF_QA=1`，三次结果）：
-
-| 指标 | 结果 |
-|---|---:|
-| 结束 Tick / 搜索 | 2568 / 264 |
-| 每 Tick 搜索 | 0.1016 |
-| Tick p95 | 2.533–4.503ms（最终 2.533ms） |
-| Tick p99 | 6.389–10.023ms（最终 7.908ms） |
-| Tick max | 60.268–85.361ms（最终 60.268ms） |
-| 判定 | `ok=true`；p95/p99 达标，max 长尾仍需专项定位；预热首 Tick 0.294–0.635ms |
-
-未预热首轮曾观测到 max `126.133ms`，超过当前 `max < 100ms` 红线；该次不计入上述预热后门禁结果，但作为冷启动长尾待办保留，不能用预热掩盖。
-
-2026-12-13 Xiaomi 已恢复连接并完成 Debug APK 复测；Android 结果使用当前 `simulation_version=0.1.1` 和 2048 node budget。
-
-Xiaomi 25019PNF3C Debug 真机（`WARFIRE_AI_PERF_QA=1`，2026-12-13）：
-
-| 指标 | 结果 |
-|---|---:|
-| 结束 Tick / 搜索 | 2568 / 264 |
-| 每 Tick 搜索 | 0.1016 |
-| Tick p95 | 3.2–3.4ms |
-| Tick p99 | 6.7–8.2ms |
-| Tick max | 61.5–71.2ms |
-| 最大 Tick | 1581（实体 45、事件 697） |
-| 最大路径搜索 | 约 29.6ms |
-| 判定 | `ok=true`：p95/p99/max 通过；最大 Tick 的路径搜索约 29.6ms，非路径长尾仍待观察 |
+该结果证明当前 Debug 构建在 Xiaomi 上已恢复 120 FPS / 20 Tick 实时；仍不能替代 iPhone 11 复测。iPhone 11 的旧数据来自 0.1.1 GDScript A* 版本（p95 2.5–4.5ms、max 60–85ms），不能作为 0.1.2 AStarGrid2D + 地形预渲染的结论；必须在同一构建上重跑 `WARFIRE_AI_PERF_QA=1` 和真实触控矩阵后才能标记通过。

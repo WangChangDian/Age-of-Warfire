@@ -1,7 +1,7 @@
 class_name WarfireWorldState
 extends RefCounted
 
-const SIMULATION_VERSION := "0.1.1"
+const SIMULATION_VERSION := "0.1.2"
 const TICK_RATE := 20
 
 var tick: int = 0

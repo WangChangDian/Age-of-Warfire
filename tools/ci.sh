@@ -71,12 +71,14 @@ GODOT_TESTS=(
   run_network_snapshot_tests.gd
   run_command_event_routing_tests.gd
   run_pathfinding_tests.gd
+  run_combat_targeting_tests.gd
   run_godot_runtime_bridge_tests.gd
   run_ai_smoke.gd
 )
 for test_script in "${GODOT_TESTS[@]}"; do
   run "$GODOT_BIN" --headless --path game/godot --script "res://tests/$test_script"
 done
+run env WARFIRE_AI_MAP=map.warfire_grand_frontier "$GODOT_BIN" --headless --path game/godot --script res://tests/run_ai_smoke.gd
 
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   run git diff --check

@@ -31,6 +31,20 @@ static func read_launch_context(registry: WarfireContentRegistry) -> Dictionary:
 		config_json.to_utf8_buffer().size(),
 		str(not ticket.is_empty()),
 	])
+	# A native smoke host may load the plugin without a launch request. Treat an
+	# empty LOCAL request as "no native launch" so the scene can fall back to the
+	# normal local/remote session config instead of showing CONFIG_INVALID.
+	if config_json.is_empty() and ticket.is_empty() and mode == "LOCAL":
+		print("WARFIRE_RUNTIME_BRIDGE configured=false")
+		return {
+			"native": true,
+			"configured": false,
+			"error": "",
+			"mode": mode,
+			"map_id": "",
+			"network_config": {},
+			"match_id": "",
+		}
 	var validation := validate_launch_config(config_json, mode, ticket, registry)
 	if not bool(validation.get("ok", false)):
 		var reason := str(validation.get("error", "CONFIG_INVALID"))

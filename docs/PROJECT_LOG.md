@@ -151,6 +151,7 @@
 | 2026-12-13 门禁策略决定 | 远端 Gitee Go、GitHub Actions 暂不接入当前阻断链路 | 提交 `0aa13c2`。**决定：暂不配置 Gitee Go，使用本地手动 `tools/ci.sh` / `tools/ci.sh --full` 作为当前正式质量门禁。** GitHub workflows 仅保留为未来镜像备份，不作为当前质量结论；启用时再对齐 PostgreSQL 16.15 / Redis 6.0.20 |
 | 2026-12-13 CI/GAME_EVENT 收口 | 修复 workflow 后端路径、内容包漂移门禁，并补齐应用期命令拒绝网络闭环 | 提交 `d3ce560`。PR quick job 使用 backend/spring-app 工作目录；新增 Release full workflow；内容漂移负向测试通过；双人/4V4/Backend 每客户端 19 项、观战 21 项、Battle 84 项通过；完整日志 `~/.warfire/smoke/warfire-ci-full-122259.log`；最终 iPhone 包 `game/godot/build/ios/dev-reconnect-20261213-122330/Warfire.ipa` 的 Local/Replay/Time Limit QA 均为 `ok=true`，证据 `~/.warfire/smoke/ios-reconnect-122430/`。GitHub Actions/Gitee Go 仍未远端执行 |
 | 2026-12-13 质量收口 Sprint | 无值守质量收口：修复建造/研究/集结点拒绝语义，补协议 reason 表与 CI，复跑 P1–P4 | 提交 `4130267`。`tools/ci.sh` 快速与 `--full` 均通过；完整日志 `~/.warfire/smoke/warfire-ci-full-103807.log`。最终 iPhone 包 `game/godot/build/ios/dev-quality-20261213-103418/Warfire.ipa` 的 Local/Replay/Time Limit QA 均为 `ok=true`，证据 `~/.warfire/smoke/ios-quality-103500/`。GitHub Actions 仅本地 YAML/脚本校验，远端 Gitee 未运行，Gitee Go 未配置 |
+| 2026-12-14 可玩性/渲染阻塞 | 手机实测 3–4 FPS、Tick 仅 10/s；2048 node/Tick 在 64×64 上让长路径永久 `DEFERRED`，1v1 AI 3000 Tick 未结束、18,940 deferred | 寻路改为 `AStarGrid2D`（C++）+ 32 请求/64 目标搜索确定预算；静态地形一次性渲染到 `ImageTexture`，地图绘制 125ms→0.01ms；Xiaomi 实测 120 FPS、20 Tick/s、0 deferred；新增 64×64 长路径/长移动/Combat Targeting 回归；`simulation_version=0.1.2`，旧回放不兼容 |
 
 ## 3. 方案调整记录
 

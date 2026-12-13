@@ -33,8 +33,25 @@ func _initialize() -> void:
 	if base_one != null and base_five != null:
 		var start := base_one.cell + Vector2i(-1, 1)
 		var target := base_five.cell + Vector2i(-1, 1)
+		runner.path_service.begin_tick(1)
 		var path := runner.path_service.find_path(runner.world, start, target)
-		_check(not path.is_empty(), "team bases are path-connected")
+		runner.path_service.end_tick()
+		_check(not path.is_empty(), "team bases are path-connected under budget")
+		_check(runner.path_service.last_query_status == WarfirePathService.STATUS_FOUND, "budgeted base path is found")
+
+		# 真实长距离移动：base1 → base5，验证预算下不会永久 DEFERRED。
+		var mover_id := runner.spawn_unit(1, "unit.core.villager", start)
+		var move_result := runner.submit_command(1, "MOVE", {
+			"unit_ids": [mover_id],
+			"target_cell": [target.x, target.y],
+		})
+		_check(bool(move_result.get("accepted", false)), "long move on grand frontier is accepted")
+		runner.step(1)
+		var mover := runner.world.get_entity(mover_id)
+		_check(mover != null and not mover.path.is_empty(), "long move receives a path on the first tick")
+		runner.step(40)
+		_check(mover != null and mover.cell != start, "long move unit makes progress")
+		_check(runner.path_service.get_statistics().get("deferred", 0) == 0, "long move does not starve the path budget")
 	for player_id in range(1, 9):
 		_check(runner.world.get_player(player_id) != null, "player %d exists" % player_id)
 		_check(_find_base(runner, player_id) != null, "player %d base exists" % player_id)

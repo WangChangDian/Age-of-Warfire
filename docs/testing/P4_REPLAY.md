@@ -7,6 +7,7 @@
 
 - 本地对局结束自动写入 `user://local_match_replay.json`。
 - 回放加载时校验 `simulation_version`、内容 Catalog Hash、地图和玩家 Roster。
+- 2026-12-14 起 `simulation_version=0.1.2`（AStarGrid2D 寻路 + 静态地形纹理）；0.1.1 及更早回放会被拒绝，需重新录制，不能静默迁移。
 - Server Match End 回调同时携带 replay format/hash/size/duration；Backend 写入 `replay_asset` 目录并标记 Match replay READY（当前存储标识为 SERVER_LOCAL）。
 - 参与者可通过 `GET /api/v1/matches/{matchId}/replay` 读取回放元数据；非参与者返回 403，`SERVER_LOCAL` 文件不暴露路径和下载 URL。
 - `WarfireReplayPlayback` 可以从 Tick 0 重建，并按记录的命令 Tick 重放。

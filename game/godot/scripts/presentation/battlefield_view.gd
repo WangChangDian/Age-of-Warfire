@@ -8,12 +8,21 @@ signal camera_changed(center: Vector2)
 
 const DRAG_THRESHOLD := 12.0
 const UNIT_HIT_RADIUS := 30.0
+const TERRAIN_RENDER_SCALE := 1.5
+const TERRAIN_MAX_TEXTURE_DIM := 4096.0
+const TERRAIN_TOP_PADDING := 48.0
 
 var simulation: WarfireSimulationRunner
 var human_player_id: int = 1
 var human_team_id: int = 1
 var input_modes: WarfireInputModeController
 var projection := WarfireMapProjection.new()
+var terrain_only: bool = false
+var _terrain_texture: ImageTexture
+var _terrain_scale: float = 1.0
+var _terrain_bounds := Rect2()
+var _terrain_building: bool = false
+var _terrain_failed: bool = false
 var selection: Array[int] = []
 var build_preview_cell: Vector2i = Vector2i(-1, -1)
 var build_preview_valid: bool = false
@@ -34,18 +43,34 @@ var _pinch_active: bool = false
 var _suppress_tap_until_release: bool = false
 var _selection_rect: Rect2 = Rect2()
 var _mouse_pointer_down: bool = false
+var _probe_enabled: bool = false
+var _probe_last_us: int = 0
+var _probe_draw_us: int = 0
+var _probe_map_us: int = 0
+var _probe_entities_us: int = 0
+var _probe_draws: int = 0
+var _probe_tiles: int = 0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
 	focus_mode = Control.FOCUS_ALL
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_probe_enabled = OS.get_environment("WARFIRE_RUNTIME_PROBE") == "1" \
+		or FileAccess.file_exists("user://warfire_runtime_probe.flag")
+	_probe_last_us = Time.get_ticks_usec()
 
 
 func configure(runner: WarfireSimulationRunner, player_id: int, modes: WarfireInputModeController) -> void:
 	simulation = runner
 	input_modes = modes
+	_terrain_texture = null
+	_terrain_bounds = Rect2()
+	_terrain_building = false
+	_terrain_failed = false
 	set_human_player(player_id, 1)
+	_ensure_terrain_texture()
 
 
 func set_human_player(player_id: int, team_id: int) -> void:
@@ -359,15 +384,123 @@ func _rect_from_points(a: Vector2, b: Vector2) -> Rect2:
 
 
 func _draw() -> void:
+	if terrain_only:
+		_draw_map_tiles()
+		return
+	var draw_started_us := Time.get_ticks_usec() if _probe_enabled else 0
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.045, 0.052, 0.045))
 	if simulation == null or simulation.map_state == null:
 		return
-	_draw_map_tiles()
+	var map_started_us := Time.get_ticks_usec() if _probe_enabled else 0
+	if _terrain_texture == null:
+		_ensure_terrain_texture()
+		_draw_map_tiles()
+	else:
+		_draw_terrain_texture()
+	var map_us := Time.get_ticks_usec() - map_started_us if _probe_enabled else 0
+	var entities_started_us := Time.get_ticks_usec() if _probe_enabled else 0
 	_draw_entities()
+	var entities_us := Time.get_ticks_usec() - entities_started_us if _probe_enabled else 0
 	_draw_command_markers()
 	_draw_attack_effects()
 	_draw_selection_markers()
 	_draw_input_overlay()
+	_flush_draw_probe(draw_started_us, map_us, entities_us)
+
+
+func _ensure_terrain_texture() -> void:
+	if terrain_only or _terrain_building or _terrain_failed or _terrain_texture != null:
+		return
+	if simulation == null or simulation.map_state == null or not is_inside_tree():
+		return
+	if DisplayServer.get_name() == "headless":
+		return
+	_build_terrain_texture()
+
+
+func _build_terrain_texture() -> void:
+	_terrain_building = true
+	var map_size := simulation.map_state.size_cells
+	var cw := projection.cell_width
+	var ch := projection.cell_height
+	var min_local := Vector2(
+		-(map_size.y - 1) * cw * 0.5 - cw,
+		-ch - TERRAIN_TOP_PADDING
+	)
+	var max_local := Vector2(
+		(map_size.x - 1) * cw * 0.5 + cw,
+		(map_size.x + map_size.y - 2) * ch * 0.5 + ch
+	)
+	var local_bounds := Rect2(min_local, max_local - min_local)
+	var render_scale := TERRAIN_RENDER_SCALE
+	var pixel_size := local_bounds.size * render_scale
+	var max_dim := maxf(pixel_size.x, pixel_size.y)
+	if max_dim > TERRAIN_MAX_TEXTURE_DIM:
+		render_scale *= TERRAIN_MAX_TEXTURE_DIM / max_dim
+		pixel_size = local_bounds.size * render_scale
+	var viewport_size := Vector2i(ceili(pixel_size.x), ceili(pixel_size.y))
+	var viewport := SubViewport.new()
+	viewport.size = viewport_size
+	viewport.transparent_bg = true
+	viewport.disable_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(viewport)
+	var layer := WarfireBattlefieldView.new()
+	layer.terrain_only = true
+	layer.simulation = simulation
+	layer.projection = projection
+	layer.camera_center = local_bounds.get_center()
+	layer.zoom = render_scale
+	layer.size = Vector2(viewport_size)
+	layer.position = Vector2.ZERO
+	viewport.add_child(layer)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var viewport_texture := viewport.get_texture()
+	var image: Image = viewport_texture.get_image() if viewport_texture != null else null
+	if image != null and not image.is_empty():
+		_terrain_texture = ImageTexture.create_from_image(image)
+		_terrain_scale = render_scale
+		_terrain_bounds = local_bounds
+		queue_redraw()
+	else:
+		_terrain_failed = true
+	viewport.queue_free()
+	_terrain_building = false
+
+
+func _draw_terrain_texture() -> void:
+	if _terrain_texture == null:
+		return
+	var texture_size := _terrain_texture.get_size()
+	var screen_origin := size * 0.5 + (_terrain_bounds.position - camera_center) * zoom
+	var draw_size := texture_size * (zoom / _terrain_scale)
+	draw_texture_rect(_terrain_texture, Rect2(screen_origin, draw_size), false)
+
+
+func _flush_draw_probe(draw_started_us: int, map_us: int, entities_us: int) -> void:
+	if not _probe_enabled:
+		return
+	var now_us := Time.get_ticks_usec()
+	_probe_draws += 1
+	_probe_draw_us += now_us - draw_started_us
+	_probe_map_us += map_us
+	_probe_entities_us += entities_us
+	if now_us - _probe_last_us < 1_000_000:
+		return
+	print("WARFIRE_DRAW_PROBE draws=%d tiles=%.1f draw_ms=%.2f map_ms=%.2f entities_ms=%.2f" % [
+		_probe_draws,
+		float(_probe_tiles) / maxf(1.0, float(_probe_draws)),
+		float(_probe_draw_us) / 1000.0 / maxf(1.0, float(_probe_draws)),
+		float(_probe_map_us) / 1000.0 / maxf(1.0, float(_probe_draws)),
+		float(_probe_entities_us) / 1000.0 / maxf(1.0, float(_probe_draws)),
+	])
+	_probe_last_us = now_us
+	_probe_draws = 0
+	_probe_draw_us = 0
+	_probe_map_us = 0
+	_probe_entities_us = 0
+	_probe_tiles = 0
 
 
 func _draw_map_tiles() -> void:
@@ -393,6 +526,8 @@ func _draw_map_tiles() -> void:
 	max_y = mini(map_size.y - 1, max_y + 3)
 	for y in range(min_y, max_y + 1):
 		for x in range(min_x, max_x + 1):
+			if _probe_enabled:
+				_probe_tiles += 1
 			var cell := Vector2i(x, y)
 			var center := _screen_for_cell(cell)
 			var polygon := projection.tile_polygon(center, zoom)

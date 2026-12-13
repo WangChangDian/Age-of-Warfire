@@ -68,7 +68,9 @@
 - Simulation：63 项检查通过，覆盖启动、主基地到敌方主基地可达性、采集、生产、队列取消/退款、住房、维修、科技、时代、兵营、箭塔、集结点、战斗、胜负、多检查点 Hash，以及“录制命令 → 按 Tick 重放 → 检查点 Hash 对拍”。
 - Formation：16 项检查通过，覆盖 4 单位独立槽位、稳定实体 ID 映射、命令顺序不影响分配、单单位精确目标和事件记录。
 - Movement：10 项检查通过，覆盖共享格容量 4、无超容量叠放、阻塞局部避让、实体总数守恒和稳定事件。
-- Pathfinding：27 项检查通过，覆盖二叉堆 A*、直接路径、单目标相邻路径、建筑多目标相邻路径、缓存命中、Navigation Revision 失效、每 Tick 4 次搜索 + 2048 node 预算、node 超预算延迟和多单位延迟重试。
+- Pathfinding：32 项检查通过，覆盖 AStarGrid2D 直接路径、64×64 对角长路径、单目标相邻路径、建筑多目标相邻路径、缓存命中、Navigation Revision 失效、每 Tick 32 次路径请求 + 64 次目标搜索预算和多单位延迟重试。
+- Combat Targeting：17 项检查通过，覆盖空闲单位自动索敌、远距离 ATTACK 路径与伤害、ATTACK_MOVE 索敌，以及 64×64 跨地图 ATTACK。
+- 寻路性能回归：2048 node/Tick 方案在 64×64 上会使长路径永久 `DEFERRED`（1v1 AI 3000 Tick 未结束、18,940 deferred）；已改为 AStarGrid2D，当前 Grand Frontier 1v1 AI 在 Tick 2468 正常结束、0 deferred。
 - Time Limit：23 项检查通过，覆盖时限加载、基地生命比例、主基地数量、军事价值、平局、快照字段和结果原因。
 - User Settings：5 项检查通过，覆盖难度持久化、非法值拒绝、未知设置保留和文件创建。
 - Battle UI/命令集成：84 项检查通过，覆盖准备界面、AI 难度、兵种角色标签、场景启动、暂停/继续、Android 返回键命令取消/暂停语义、暂停退出入口、结算层退出入口、初始选择、框选、小地图、上下文操作栏横向滚动/“更多”入口/手势隔离、1–4 编队保存/召回/失效清理、选择上限与去重、资源点击、命令目标标记及其过期、建造预览细分诊断/确认、训练、生产取消、研究/升时代失败诊断、回到基地、受击提示、战斗特效路径、胜负/平局原因、时限指标明细和作战时长结算层。
@@ -78,9 +80,9 @@
 - Debug `WARFIRE_LOCAL_QA=1` 真机自动 Smoke 通过，结果 `ok=true`，16 项逻辑检查和 11 张本地 QA 状态截图覆盖：准备层、暂停层、编队保存提示、保存成功、召回成功、阵亡后空编队、非法建造原因、研究进行中提示、未完工集结点拒绝、兵营操作栏/集结点旗帜和采集目标标记；另有时限结算截图验证“退出游戏”。证据目录：`~/.warfire/smoke/ios-reconnect-122430/`。
 - Debug `WARFIRE_TIME_LIMIT_QA=1` 在同一最新 IPA 上通过，结果 `ok=true`、`reason=TIME_LIMIT`；结果文件已复制到上述证据目录。
 - 当前 iOS Debug 构建（2026-12-13 22:33）重新执行 `WARFIRE_LOCAL_QA=1`，结果 `ok=true`、`tick=27`、无 failures；准备层、暂停、编队、操作栏溢出、非法建造/研究/集结点和命令标记共 11 张截图写入 `~/.warfire/smoke/p1-ios-touch-20261213/`。这是程序化 UI smoke，不等同于真实手指触控。
-- AI 对 AI smoke：20 Tick 预热后 Tick `2568` 完成胜负结算；路径搜索 264 次、缓存命中 1177 次、每 Tick 0.103 次搜索、峰值 4 次搜索，Mac Godot 4.8 headless 的 Tick p95 `0.695ms`、p99 `0.968ms`、max `15.716ms`，同时断言 `searches_per_tick < 2`、`p95 < 40ms`、`p99 < 50ms`、`max < 100ms`。
-- iPhone 11 Debug `WARFIRE_AI_PERF_QA=1`：同一场景 20 Tick 预热后三次 `ok=true`，Tick 2568、264 次搜索、0.1016 次/Tick；最终单次 p95 `2.533ms`、p99 `7.908ms`、max `60.268ms`（三次范围 p95 `2.533–4.503ms`、p99 `6.389–10.023ms`、max `60.268–85.361ms`）。p95/p99/max 红线通过；未预热首轮曾出现 max `126.133ms`，作为冷启动长尾待办，不能用预热掩盖。证据目录：`~/.warfire/smoke/p1-path-perf-20261213/`。Xiaomi 已恢复连接并完成触控验证与性能 QA。
-- Xiaomi 25019PNF3C Debug `WARFIRE_AI_PERF_QA=1`：20 Tick 预热后 Tick 2568、264 次搜索、0.1016 次/Tick；p95 `3.2–3.4ms`、p99 `6.7–8.2ms`、max `61.5–71.2ms`。寻路 p95/p99/max 红线通过；最大 Tick 1581 的路径搜索最大约 `29.6ms`，同 Tick 实体 45、事件 697，说明长尾不在 A* 搜索本身，仍需继续定位 GC/调度/其他阶段。
+- AI 对 AI smoke（`simulation_version=0.1.2`，AStarGrid2D）：crossroads 20 Tick 预热后 Tick `2541` 结束，路径请求 258 次、缓存 1,092 次、0 deferred，p95 `0.523ms`、p99 `1.061ms`、max `4.732ms`；grand frontier Tick `2468` 结束，路径请求 367 次、缓存 2,895 次、0 deferred，p95 `0.730ms`、p99 `1.480ms`、max `8.408ms`。CI 同时跑两张图，并断言 `searches_per_tick < 2`、`deferred_per_tick < 0.1`、`deferred_ratio < 0.05`、`p95 < 40ms`、`p99 < 50ms`、`max < 100ms`。
+- iPhone 11 旧数据（0.1.1 GDScript A*）：p95 `2.5–4.5ms`、max `60–85ms`；该数据已被 AStarGrid2D + 地形预渲染取代，不能作为 0.1.2 结论，必须在当前构建上重跑 `WARFIRE_AI_PERF_QA=1` 后才能标记通过。
+- Xiaomi 25019PNF3C Debug 当前构建：`WARFIRE_RUNTIME_PROBE=1` + `WARFIRE_DRAW_PROBE=1` 实测 120 FPS、Tick Rate 19.8–20.0/s；crossroads 实体 19、Tick 1.5–1.9ms、地图 0.01ms、实体绘制 3.2–3.8ms；grand frontier 实体 49、Tick 2.9–3.2ms、实体绘制 6.0–6.8ms；两张图均 0 deferred、路径峰值 <0.2ms。
 - Android 模拟器真实触控：点击“选择农民”、点击食物资源点后，食物从 `300` 增加到 `440`。
 - Xiaomi 25019PNF3C 真机真实触控：启动战斗、点击“选择农民”、点击食物资源后状态显示“采集命令已下达”，食物 `300 -> 330`；随后真实点击“暂停”进入暂停层并点击“继续作战”恢复；框选模式按钮可进入“框选模式：拖动选择己方部队”，`input touchscreen swipe` 释放后选中 1 个农民；默认模式单指拖动只平移镜头，未误发移动命令。证据目录：`~/.warfire/smoke/p1-android-touch-20261213/`（本机证据，不入库）。
 - Android 14 模拟器返回键验证：第一下返回进入暂停层，PID 保持 `2139`、`GodotAppLauncher` 仍为 topResumed，未退出或重建；证据 `~/.warfire/smoke/android-backqa-paused.png`。
@@ -107,6 +109,6 @@
 
 - P1 全部触控手势仍需人工在 iPhone 上逐项验收；当前 iPhone 11 已完成程序化 UI smoke，Xiaomi 已完成开始、采集、暂停/继续和框选拖动释放，但双指缩放和真实小屏/大字号“更多”按钮仍需继续验收。
 - 回放命令重放与关键检查点 Hash 已自动对拍；iPhone 11 自动 QA 已验证播放、4× 倍速和 Seek UI，真实手指拖拽/按钮触控仍待人工确认。
-- 基础占格预约、短距离局部避让、卡住重寻路、二叉堆 A*、多目标建筑寻路、路径缓存/Navigation Revision 和每 Tick 搜索预算已实现；复杂动态障碍、Flow Field 和移动真机性能矩阵仍未完成。
+- 基础占格预约、短距离局部避让、卡住重寻路、AStarGrid2D 多目标寻路、路径缓存/Navigation Revision、每 Tick 请求预算和静态地形纹理预渲染已实现；复杂动态障碍、Flow Field 和 iPhone 当前构建的真机性能/触控矩阵仍未完成。
 - 战争迷雾、平衡冻结和正式发布级长时压力测试不在本轮可体验版范围内；比赛时限与平局裁决已完成。
 - iOS uni-app x 正式宿主返回大厅仍为发布前集成项。

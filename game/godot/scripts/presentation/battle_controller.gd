@@ -47,6 +47,12 @@ var local_map_id: String = "map.warfire_crossroads"
 var _runtime_match_id: String = ""
 var _runtime_match_end_reported: bool = false
 var _runtime_error_reported: bool = false
+var _runtime_probe_enabled: bool = false
+var _runtime_probe_last_us: int = 0
+var _runtime_probe_last_tick: int = 0
+var _runtime_probe_frames: int = 0
+var _runtime_probe_steps: int = 0
+var _runtime_probe_sim_us: int = 0
 
 var food_label: Label
 var wood_label: Label
@@ -87,6 +93,11 @@ var _button_disabled: StyleBoxFlat
 func _ready() -> void:
 	_build_theme()
 	RuntimeBridge.connect_app_event(self, &"_on_runtime_app_event")
+	# QA-only probe; no runtime behavior is changed. Keep it available in the
+	# release AAR used by the native smoke host, gated only by an explicit marker.
+	_runtime_probe_enabled = OS.get_environment("WARFIRE_RUNTIME_PROBE") == "1" \
+		or FileAccess.file_exists("user://warfire_runtime_probe.flag")
+	_runtime_probe_last_us = Time.get_ticks_usec()
 	registry = WarfireContentRegistry.new()
 	var errors := registry.load_pack("res://data/content_packs/core.base/manifest.json")
 	if not errors.is_empty():
@@ -144,6 +155,14 @@ func _ready() -> void:
 
 
 func _prepare_local_simulation() -> Array[String]:
+	# QA-only override for desktop/device render and path probes.
+	var debug_map_id := OS.get_environment("WARFIRE_DEBUG_MAP")
+	if debug_map_id.is_empty() and FileAccess.file_exists("user://warfire_debug_map.txt"):
+		var debug_map_file := FileAccess.open("user://warfire_debug_map.txt", FileAccess.READ)
+		if debug_map_file != null:
+			debug_map_id = debug_map_file.get_as_text().strip_edges()
+	if not debug_map_id.is_empty():
+		local_map_id = debug_map_id
 	simulation = WarfireSimulationRunner.new()
 	var specs := [
 		{"player_id": 1, "team_id": 1, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team1.slot1", "team_slot": 1},
@@ -203,11 +222,15 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	var probe_start_us := Time.get_ticks_usec() if _runtime_probe_enabled else 0
 	if is_network_mode:
+		_flush_runtime_probe(probe_start_us, 0)
 		return
 	if game_paused:
+		_flush_runtime_probe(probe_start_us, 0)
 		return
 	if not simulation_started or simulation == null or simulation.world.match_phase != "RUNNING":
+		_flush_runtime_probe(probe_start_us, 0)
 		return
 	_tick_accumulator += delta
 	var steps := 0
@@ -220,10 +243,54 @@ func _process(delta: float) -> void:
 			break
 	if steps > 0:
 		_refresh_runtime()
+	_flush_runtime_probe(probe_start_us, steps)
+
+
+func _flush_runtime_probe(probe_start_us: int, steps: int) -> void:
+	if not _runtime_probe_enabled:
+		return
+	var now_us := Time.get_ticks_usec()
+	_runtime_probe_frames += 1
+	_runtime_probe_steps += steps
+	if probe_start_us > 0:
+		_runtime_probe_sim_us += now_us - probe_start_us
+	var elapsed_us := now_us - _runtime_probe_last_us
+	if elapsed_us < 1_000_000:
+		return
+	var elapsed_s := float(elapsed_us) / 1_000_000.0
+	var tick_now := 0
+	var path_stats: Dictionary = {}
+	var entity_count := 0
+	if simulation != null and simulation.world != null:
+		tick_now = simulation.world.tick
+		entity_count = simulation.world.entities.size()
+	if simulation != null and simulation.path_service != null:
+		path_stats = simulation.path_service.get_statistics()
+	var tick_rate := float(tick_now - _runtime_probe_last_tick) / maxf(0.001, elapsed_s)
+	var avg_frame_ms := float(_runtime_probe_sim_us) / 1000.0 / maxf(1.0, float(_runtime_probe_frames))
+	var avg_tick_ms := float(_runtime_probe_sim_us) / 1000.0 / maxf(1.0, float(_runtime_probe_steps))
+	print("WARFIRE_RUNTIME_PROBE fps=%.1f tick=%d tick_rate=%.2f frames=%d steps=%d sim_frame_ms=%.2f sim_tick_ms=%.2f entities=%d path=%s" % [
+		Engine.get_frames_per_second(),
+		tick_now,
+		tick_rate,
+		_runtime_probe_frames,
+		_runtime_probe_steps,
+		avg_frame_ms,
+		avg_tick_ms,
+		entity_count,
+		str(path_stats),
+	])
+	_runtime_probe_last_us = now_us
+	_runtime_probe_last_tick = tick_now
+	_runtime_probe_frames = 0
+	_runtime_probe_steps = 0
+	_runtime_probe_sim_us = 0
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not is_network_mode:
+	# QA-only escape hatch: headless/desktop performance probes may not own OS focus.
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not is_network_mode \
+		and OS.get_environment("WARFIRE_NO_FOCUS_PAUSE") != "1":
 		_set_game_paused(true)
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_handle_back_request()

@@ -187,11 +187,11 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - 主场景已切换为 `game/godot/scenes/game/Battle.tscn`。
 - 中文字体使用项目内 `Noto Sans SC` OFL 子集，避免依赖 iOS 系统字体；`FONT_MANIFEST.json` 固化字符集与 TTF 哈希，`tools/build_ui_font_subset.py --check` 可离线校验，重新生成固定上游 `v41`。
 - iPhone 11 真机截图：`~/.warfire/smoke/ios-battle-final5.png`（本机证据，不入库）。
-- 自动化验证：63 项 Simulation、27 项 Pathfinding、23 项 Time Limit、16 项 Formation、10 项 Movement 和 84 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 Tick 2568 完成主基地胜负结算，路径搜索 0.103 次/Tick，Tick p95 `0.695ms`、p99 `0.968ms`（Mac headless，非真机性能结论）。
-- iPhone 11 Debug `WARFIRE_AI_PERF_QA=1`：同一 AI smoke 20 Tick 预热后三次 `ok=true`，最终 p95 `2.533ms`、p99 `7.908ms`、max `60.268ms`；p95/p99/max 红线达标，max 长尾仍需关注。未预热首轮曾出现 max `126.133ms`，作为冷启动长尾保留。证据目录：`~/.warfire/smoke/p1-path-perf-20261213/`（本机证据，不入库）。
-- Xiaomi 已恢复连接并完成触控验证与性能 QA；Android 性能结果使用 `simulation_version=0.1.1`、2048 node budget，p95/p99/max 均通过。
+- 自动化验证：63 项 Simulation、32 项 Pathfinding、17 项 Combat Targeting、23 项 Time Limit、16 项 Formation、10 项 Movement 和 84 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 crossroads Tick 2541、grand frontier Tick 2468 完成主基地胜负结算，两张图均 0 deferred；Mac headless p95 分别为 `0.523ms` / `0.730ms`（非真机性能结论）。
+- iPhone 11 的 `WARFIRE_AI_PERF_QA` 数据属于 0.1.1 GDScript A* 版本（p95 `2.533ms`、p99 `7.908ms`、max `60.268ms`）；AStarGrid2D + 地形预渲染 + `simulation_version=0.1.2` 尚未在 iPhone 当前构建复测，不能把旧数据写成通过。
+- Xiaomi 25019PNF3C 当前 Debug 构建使用 `simulation_version=0.1.2`：`WARFIRE_RUNTIME_PROBE=1` + `WARFIRE_DRAW_PROBE=1` 实测 120 FPS、Tick Rate 19.8–20.0/s；crossroads 实体 19、Tick 1.5–1.9ms、地图 0.01ms、实体绘制 3.2–3.8ms；grand frontier 实体 49、Tick 2.9–3.2ms、实体绘制 6.0–6.8ms；两张图均 0 deferred。
 - iPhone 11 当前构建执行 `WARFIRE_LOCAL_QA=1`：结果 `ok=true`、`tick=27`、无 failures；准备层、暂停、编队、操作栏溢出、非法建造/研究/集结点和命令标记截图已保存到 `~/.warfire/smoke/p1-ios-touch-20261213/`。`idb` 对物理设备拒绝 HID/UI 注入，因此真实手指矩阵仍待人工或 XCUITest。
-- Xiaomi 25019PNF3C Debug `WARFIRE_AI_PERF_QA=1`：Tick 2568、264 次搜索、0.1016 次/Tick；p95 `3.2–3.4ms`、p99 `6.7–8.2ms`、max `61.5–71.2ms`，最大 Tick 1581 的路径搜索最大约 `29.6ms`；p95/p99/max 红线通过，结果 `ok=true`。证据：`~/.warfire/smoke/p1-path-perf-20261213/android-xiaomi-ai_perf_qa_result.json`。
+- Xiaomi 上述 0.1.1 性能 JSON 仅作为历史对照；当前构建的 120 FPS/20 Tick 证据通过 `WARFIRE_RUNTIME_PROBE`/`WARFIRE_DRAW_PROBE` 实时日志采集，仍需补一份持久化结果文件。
 
 iPhone 性能复现：
 
@@ -446,7 +446,9 @@ cd tools && python3 test_map_hashes.py
 # P1 寻路性能固定场景（含 CI 断言）
 cd /Users/wangchangdian/Desktop/gitee/Age-of-Warfire
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_pathfinding_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_combat_targeting_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_ai_smoke.gd
+WARFIRE_AI_MAP=map.warfire_grand_frontier /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_ai_smoke.gd
 
 # Spring Boot + Headless 完整链路
 cd /Users/wangchangdian/Desktop/gitee/Age-of-Warfire/backend/spring-app && ./mvnw test

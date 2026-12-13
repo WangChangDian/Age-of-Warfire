@@ -61,7 +61,7 @@ warfire:
     agent-token: ${WARFIRE_GAME_SERVER_AGENT_TOKEN:}
     result-callback-base-url: ${WARFIRE_GAME_SERVER_RESULT_CALLBACK_BASE_URL:http://127.0.0.1:8080}
   match:
-    simulation-version: ${WARFIRE_SIMULATION_VERSION:0.1.0}
+    simulation-version: ${WARFIRE_SIMULATION_VERSION:0.1.2}
     game-build: ${WARFIRE_GAME_BUILD:0.1.0-dev}
     ruleset-version: ${WARFIRE_RULESET_VERSION:v1.4-p1}
     tick-rate: ${WARFIRE_MATCH_TICK_RATE:20}

@@ -10,12 +10,15 @@ func _initialize() -> void:
 		print("AI SMOKE FAILED: content errors ", errors)
 		quit(1)
 		return
+	var map_id := OS.get_environment("WARFIRE_AI_MAP")
+	if map_id.is_empty():
+		map_id = "map.warfire_crossroads"
 	var runner := WarfireSimulationRunner.new()
 	var specs := [
 		{"player_id": 1, "team_id": 1, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team1.slot1", "team_slot": 1},
 		{"player_id": 2, "team_id": 2, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team2.slot1", "team_slot": 1},
 	]
-	errors = runner.start_match(registry, "map.warfire_crossroads", specs, 20261213)
+	errors = runner.start_match(registry, map_id, specs, 20261213)
 	if not errors.is_empty():
 		print("AI SMOKE FAILED: start errors ", errors)
 		quit(1)
@@ -25,16 +28,16 @@ func _initialize() -> void:
 	var tick_samples_us: Array[int] = []
 	var warmup_first_tick_us := 0
 	for warmup_index in range(WARMUP_TICKS):
+		var tick_started_us := Time.get_ticks_usec()
 		ai_one.update()
 		ai_two.update()
-		var tick_started_us := Time.get_ticks_usec()
 		runner.step(1)
 		if warmup_index == 0:
 			warmup_first_tick_us = Time.get_ticks_usec() - tick_started_us
 	for _tick in range(3000 - WARMUP_TICKS):
+		var tick_started_us := Time.get_ticks_usec()
 		ai_one.update()
 		ai_two.update()
-		var tick_started_us := Time.get_ticks_usec()
 		runner.step(1)
 		tick_samples_us.append(Time.get_ticks_usec() - tick_started_us)
 		if runner.world.tick % 100 == 0:
@@ -58,12 +61,19 @@ func _initialize() -> void:
 	var path_stats := runner.path_service.get_statistics()
 	var tick_count := maxi(1, runner.world.tick)
 	var path_searches_per_tick := float(path_stats.get("total_searches", 0)) / float(tick_count)
+	var deferred_count := int(path_stats.get("deferred", 0))
+	var deferred_per_tick := float(deferred_count) / float(tick_count)
+	var total_queries := maxi(1, int(path_stats.get("total_searches", 0)) + int(path_stats.get("cache_hits", 0)))
+	var deferred_ratio := float(deferred_count) / float(total_queries)
 	var p95_ms := float(_percentile_us(tick_samples_us, 0.95)) / 1000.0
 	var p99_ms := float(_percentile_us(tick_samples_us, 0.99)) / 1000.0
 	var max_ms := float(_percentile_us(tick_samples_us, 1.0)) / 1000.0
-	print("AI SMOKE PATH stats=%s searches_per_tick=%.3f p95_ms=%.3f p99_ms=%.3f max_ms=%.3f warmup_ticks=%d warmup_first_tick_ms=%.3f" % [
+	print("AI SMOKE MAP %s" % map_id)
+	print("AI SMOKE PATH stats=%s searches_per_tick=%.3f deferred_per_tick=%.3f deferred_ratio=%.4f p95_ms=%.3f p99_ms=%.3f max_ms=%.3f warmup_ticks=%d warmup_first_tick_ms=%.3f" % [
 		path_stats,
 		path_searches_per_tick,
+		deferred_per_tick,
+		deferred_ratio,
 		p95_ms,
 		p99_ms,
 		max_ms,
@@ -74,6 +84,8 @@ func _initialize() -> void:
 	_print_army_debug(runner, 2)
 	var failed := runner.world.match_phase != "ENDED"
 	failed = failed or path_searches_per_tick >= 2.0
+	failed = failed or deferred_per_tick >= 0.1
+	failed = failed or deferred_ratio >= 0.05
 	failed = failed or p95_ms >= 40.0
 	failed = failed or p99_ms >= 50.0
 	failed = failed or max_ms >= 100.0
