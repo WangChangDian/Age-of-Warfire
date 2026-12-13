@@ -3,7 +3,7 @@
 ## 覆盖范围
 
 - Spring Boot 4.2.0 上下文启动。
-- Flyway V1–V7：控制面基线、Room Membership、地图 Catalog、Room Server Endpoint 与 4V4 Grand Frontier 地图。
+- Flyway V1–V8：控制面基线、Room Membership、地图 Catalog、Room Server Endpoint、4V4 Grand Frontier 地图与 Balance Catalog Hash。
 - PostgreSQL 与 Redis Actuator 健康检查。
 - 游客身份创建与 Redis 短期 Token 签发。
 - 未携带 Bearer 时返回 401。
@@ -37,13 +37,13 @@ cd ../..
 
 ## 当前结果
 
-- Maven 测试：9 项通过，新增 Match Result 幂等/鉴权/结局持久化测试。
+- Maven 测试：10 项通过，新增 Match Result 幂等/鉴权/结局持久化和时限平局测试。
 - Actuator：总体 `UP`，PostgreSQL `UP`，Redis `UP`。
 - API Smoke：登录 `201`、未授权 `401`、资料读取/修改 `200`、Room 创建 `201`、加入/准备/开局 `200`。
 - Join Ticket：两张票据 Player/Team 独立，HMAC 与 claims 校验通过。
 - Match Result：内部回调 Token 校验、winner/defeated、game_match_result、Match ENDED、Room CLOSED、replay_asset READY 元数据已通过 H2 集成测试。
 - 完整链路：Backend → Agent → Headless Server；Agent 分配端口并启动进程，Spring Boot API 票据被 Server 接受，双 PLAYER 各 15 项、SPECTATOR 20 项检查通过。
-- Flyway：真实 `warfire_dev` 已迁移至 V7。
+- Flyway：真实 `warfire_dev` 已迁移至 V8。
 
 ## 安全边界
 

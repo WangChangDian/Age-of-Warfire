@@ -10,6 +10,8 @@ var players: Dictionary = {}
 var entities: Dictionary = {}
 var match_phase: String = "PREPARING"
 var winner_team_id: int = -1
+var match_end_reason: String = ""
+var match_time_limit_ticks: int = 0
 var event_log: Array[Dictionary] = []
 var command_log: Array[Dictionary] = []
 var rng_seed: int = 0
@@ -85,6 +87,8 @@ func canonical_dict() -> Dictionary:
 		"next_entity_id": next_entity_id,
 		"match_phase": match_phase,
 		"winner_team_id": winner_team_id,
+		"match_end_reason": match_end_reason,
+		"match_time_limit_ticks": match_time_limit_ticks,
 		"rng_seed": rng_seed,
 		"map_id": map_id,
 		"catalog_hash": catalog_hash,

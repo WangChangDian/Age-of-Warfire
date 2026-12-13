@@ -29,6 +29,9 @@ func start_match(content_registry: WarfireContentRegistry, map_id: String, playe
 	world.map_id = map_id
 	world.catalog_hash = registry.catalog_hash
 	world.rng_seed = rng_seed
+	var map_definition: Dictionary = registry.maps.get(map_id, {})
+	var balance_profile: Dictionary = registry.balance_profiles.get(str(map_definition.get("balance_profile_id", "")), {})
+	world.match_time_limit_ticks = int(balance_profile.get("match_time_limit_ticks", 0))
 	map_state = WarfireMapState.new()
 	errors.append_array(map_state.load_from(registry, map_id))
 	if not errors.is_empty():
@@ -54,13 +57,18 @@ func start_match(content_registry: WarfireContentRegistry, map_id: String, playe
 	_spawn_map_resources()
 	_apply_civilization_passives()
 	world.match_phase = "RUNNING"
-	world.record_event("MATCH_STARTED", {"map_id": map_id, "rng_seed": rng_seed})
+	world.record_event("MATCH_STARTED", {
+		"map_id": map_id,
+		"rng_seed": rng_seed,
+		"match_time_limit_ticks": world.match_time_limit_ticks,
+	})
 	replay_recorder.start({
 		"simulation_version": WarfireWorldState.SIMULATION_VERSION,
 		"tick_rate": WarfireWorldState.TICK_RATE,
 		"map_id": map_id,
 		"catalog_hash": registry.catalog_hash,
 		"rng_seed": rng_seed,
+		"match_time_limit_ticks": world.match_time_limit_ticks,
 		"players": specs,
 	}, world)
 	return errors
@@ -327,6 +335,7 @@ func step(ticks: int = 1) -> void:
 		_update_research()
 		_update_combat()
 		_update_victory()
+		_update_time_limit_victory()
 
 
 func _apply_pending_commands() -> void:
@@ -916,9 +925,84 @@ func _update_victory() -> void:
 		if all_enemy_bases_destroyed:
 			world.winner_team_id = int(team_id)
 			world.match_phase = "ENDED"
-			world.record_event("MATCH_END", {"winner_team_id": world.winner_team_id})
+			world.match_end_reason = "BASE_DESTROYED"
+			world.record_event("MATCH_END", {"winner_team_id": world.winner_team_id, "reason": world.match_end_reason})
 			replay_recorder.record_checkpoint(world, "match_end")
 			return
+
+
+func _update_time_limit_victory() -> void:
+	if world.match_phase != "RUNNING" or world.match_time_limit_ticks <= 0:
+		return
+	if world.tick < world.match_time_limit_ticks:
+		return
+	var metrics := _time_limit_metrics()
+	var team_one = metrics.get("teams", {}).get(1, {})
+	var team_two = metrics.get("teams", {}).get(2, {})
+	var winner_team_id := -1
+	if _time_limit_metric_greater(team_one, team_two, "surviving_main_bases"):
+		winner_team_id = 1
+	elif _time_limit_metric_greater(team_two, team_one, "surviving_main_bases"):
+		winner_team_id = 2
+	elif _time_limit_metric_greater(team_one, team_two, "base_hp_ratio_bp"):
+		winner_team_id = 1
+	elif _time_limit_metric_greater(team_two, team_one, "base_hp_ratio_bp"):
+		winner_team_id = 2
+	elif _time_limit_metric_greater(team_one, team_two, "military_value"):
+		winner_team_id = 1
+	elif _time_limit_metric_greater(team_two, team_one, "military_value"):
+		winner_team_id = 2
+	world.winner_team_id = winner_team_id
+	world.match_phase = "ENDED"
+	world.match_end_reason = "TIME_LIMIT"
+	world.record_event("TIME_LIMIT_EVALUATED", metrics)
+	world.record_event("MATCH_END", {"winner_team_id": winner_team_id, "reason": world.match_end_reason})
+	replay_recorder.record_checkpoint(world, "match_end")
+
+
+func _time_limit_metric_greater(a: Dictionary, b: Dictionary, key: String) -> bool:
+	return int(a.get(key, 0)) > int(b.get(key, 0))
+
+
+func _time_limit_metrics() -> Dictionary:
+	var metrics: Dictionary = {
+		"teams": {
+			1: {"surviving_main_bases": 0, "base_hp_ratio_bp": 0, "military_value": 0},
+			2: {"surviving_main_bases": 0, "base_hp_ratio_bp": 0, "military_value": 0},
+		},
+		"time_limit_ticks": world.match_time_limit_ticks,
+		"tick": world.tick,
+	}
+	var balance_profile_id := str(map_state.definition.get("balance_profile_id", ""))
+	var military_values: Dictionary = registry.balance_profiles.get(balance_profile_id, {}).get("military_unit_values", {})
+	for player_id in world.player_ids_sorted():
+		var player := world.get_player(player_id)
+		if player == null or not metrics["teams"].has(player.team_id):
+			continue
+		var team: Dictionary = metrics["teams"][player.team_id]
+		if not player.base_destroyed and not player.defeated:
+			team["surviving_main_bases"] = int(team["surviving_main_bases"]) + 1
+	for entity_id in world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
+		var building := world.get_entity(entity_id)
+		if building == null or not building.has_tag("tag.main_base"):
+			continue
+		var owner := world.get_player(building.owner_id)
+		if owner == null or not metrics["teams"].has(owner.team_id):
+			continue
+		var max_health := maxi(1, building.max_hp)
+		var ratio_bp := int(round(float(maxi(0, building.hp)) * 10000.0 / float(max_health)))
+		var team: Dictionary = metrics["teams"][owner.team_id]
+		team["base_hp_ratio_bp"] = int(team["base_hp_ratio_bp"]) + ratio_bp
+	for entity_id in world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var unit := world.get_entity(entity_id)
+		if unit == null or unit.has_tag("tag.worker"):
+			continue
+		var owner := world.get_player(unit.owner_id)
+		if owner == null or not metrics["teams"].has(owner.team_id):
+			continue
+		var team: Dictionary = metrics["teams"][owner.team_id]
+		team["military_value"] = int(team["military_value"]) + int(military_values.get(unit.definition_id, 0))
+	return metrics
 
 
 func owner_of(entity: WarfireEntityState) -> WarfirePlayerState:

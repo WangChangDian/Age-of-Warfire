@@ -75,6 +75,7 @@ ID 统一格式为“类型前缀 + 一个或多个语义段”：`<type>.<name>
 
 - `MovementProfile`：移动速度量化单位、占格策略、重寻路与卡住阈值。
 - `FormationProfile`：目标槽位布局、间距、稳定实体 ID 分配和非法槽位回退半径。
+- `BalanceProfile`：比赛时限、军事单位价值和其他可审计的平衡裁决参数。
 - `AttackProfile`：射程、冷却、基础伤害、可攻击标签，以及 `bonus_damage_vs_tags` 的声明式克制加成。
 - `GatherProfile`：可采资源、每 Tick 采集量、携带容量与交互距离。
 - `ProductionProfile`：建筑队列长度，以及每个单位的训练时间和人口成本。

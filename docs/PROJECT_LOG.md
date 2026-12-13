@@ -49,12 +49,13 @@
 | P1 内容模型 | 新增 Gather/Production/Repair Profile，及建筑防御攻击、人口加成、攻击克制字段 | Schema、模板、Validator 和内容包哈希已同步并通过 |
 | P1 Simulation | 固定 20 Tick、整数位置、命令排序、实体稳定排序和 SHA-256 状态 Hash | 56 项 Headless 检查通过，含集结点、录制命令按 Tick 重放、多检查点 Hash 对拍与跨基地路径 |
 | P1 第一张地图 | `map.warfire_crossroads`、1V1、三类资源、住房/兵营/箭塔、五单位、两个时代、科技和被动 | 可完成采集到主基地胜负闭环；内容包校验通过 |
-| P1 AI 与界面 | 命令式 AI、等距地图、开局说明、HUD、选择/框选/移动/攻击/建造预览确认/生产/维修/小地图/战斗特效/受击提示 | AI 对 AI 在 Tick `2695` 完成胜负；36 项 Battle 集成检查通过 |
+| P1 AI 与界面 | 命令式 AI、等距地图、开局说明、HUD、选择/框选/移动/攻击/建造预览确认/生产/维修/小地图/战斗特效/受击提示 | AI 对 AI 在 Tick `2695` 完成胜负；38 项 Battle 集成检查通过 |
 | P1 群体移动 | MovementProfile 声明 FormationProfile，但运行时没有目标槽位分配 | 新增 `formation.core.box`、Registry/Validator/模板和确定性槽位规划；16 项 Formation 检查通过；内容 Catalog Hash 更新并由 Flyway V7 刷新 |
 | P1 单位占格 | MovementProfile 声明容量，但运行时单位可无限叠在同一格 | 新增确定性占格预约和 `cell_capacity` 门禁；第五单位在容量 4 的共享格前等待；9 项 Movement 检查通过 |
 | P1 生产取消 | 生产队列只能排队，UI/协议没有取消入口 | 新增 `CANCEL_PRODUCTION` 白名单、服务端队列索引校验和全额资源返还；Battle 动作栏按队列状态显示“取消生产”；Simulation 56、Battle 29、Protocol 12 项通过 |
 | P1 单机暂停 | 切到后台后 AI 仍会继续推进 | 新增暂停/继续层和 App 失焦自动暂停；后台期间单机 Tick 不推进，联机模式保持服务器权威；Battle 集成检查增至 36 项 |
 | P1 AI 难度 | 单机只有一套 AI 强度 | 开局界面增加轻松/标准/强硬三档，仅调整 AI 决策间隔、目标农民数和首次进攻门槛；Battle 集成检查增至 36 项 |
+| P1 时限胜负 | 对局只有主基地摧毁结算，没有有限时裁决 | 新增 BalanceProfile Schema/Registry/Validator 与 1V1/4V4 时限；按主基地数、生命比例、军事单位价值裁决，最终可平局；23 项 Time Limit 测试和 Draw 回调通过；Content Catalog Hash 更新并由 Flyway V8 刷新 |
 | iOS final 包 | 最新代码需要重新进入 iPhone 11 | local-only Debug IPA 已重新构建、签名并安装；设备锁屏，`devicectl` 启动被系统拒绝，运行时截图待解锁 |
 | iOS 体验包 | 暂停、AI 难度和占格逻辑更新后需重新安装 | 最新 `dev-player-20261213-080551/Warfire.ipa` 已构建、签名并安装；再次启动仍被系统以 `Locked` 拒绝 |
 | iOS 中文字体缺失 | iOS 真机首版文字为空 | 改为项目内 Noto Sans SC OFL 字体子集，重新导出后真机截图文字正常 |
@@ -90,7 +91,7 @@
 | ENet Linux Bind | Linux 容器默认只监听 UDP6 通配地址 | 新增 `WARFIRE_SERVER_BIND_IP`，默认 `0.0.0.0`；IPv4 Smoke 与显式 IPv6 Smoke 均通过 |
 | iOS Remote 真机尝试 | 未能直接接入 Mac LAN | iPhone 正确弹出 iOS 本地网络权限；因 Mac 锁屏无法代点“允许”。公网 Headless 临时部署也因云安全组阻断 UDP，未声明真机远程通过；桌面 Battle Remote QA 已通过 |
 | 最终 iOS 本地包 | 权限提示会跨重装覆盖本地模式 | 使用 `WARFIRE_IOS_LOCAL_ONLY=1` 构建无本地网络描述的最终 local-only IPA，并已安装到 iPhone；设备重启后当前锁屏，需用户解锁启动 |
-| 后端测试 | Room 与 Full Chain 未覆盖 | Maven 9 项通过；真实 Flyway 已到 V7；OpenAPI 更新到 0.5.0 |
+| 后端测试 | Room 与 Full Chain 未覆盖 | Maven 10 项通过；真实 Flyway 已到 V8；OpenAPI 更新到 0.5.0 |
 | Game Server Agent | 开局仍依赖手工启动游戏服务器 | 新增私有 Agent：Token 鉴权、Match 白名单、端口池、隔离配置/日志、Godot 进程启动、状态查询与优雅停止 |
 | Agent 接入控制面 | Backend 只返回静态 server 地址 | Room Start 经 Agent 分配并启动 Headless；V5 持久化 `server_host/server_port`，换票复用原 Match Endpoint |
 | Agent 真环境 Smoke | 仅模拟进程测试 | 真实链路 Backend → Agent → Godot Headless → 两客户端完成票据、Ready、Tick、命令授权；Agent cleanup 无残留进程 |

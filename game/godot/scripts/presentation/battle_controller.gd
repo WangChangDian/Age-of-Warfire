@@ -674,8 +674,9 @@ func _finish_network_qa_if_ready() -> void:
 		get_tree().quit(0)
 
 
-func _on_network_match_ended(winner_team_id: int) -> void:
+func _on_network_match_ended(winner_team_id: int, reason: String) -> void:
 	simulation.world.winner_team_id = winner_team_id
+	simulation.world.match_end_reason = reason
 	simulation.world.match_phase = "ENDED"
 	_refresh_runtime()
 
@@ -969,7 +970,11 @@ func _refresh_runtime() -> void:
 			age_label.text = "研究 %s %dT" % [_definition_name(str(player.research.get("id", ""))), int(player.research.get("remaining_ticks", 0))]
 		else:
 			age_label.text = "第一时代" if player.age_id == "age.1" else "第二时代" if player.age_id == "age.2" else player.age_id
-	time_label.text = _format_time(float(simulation.world.tick) / TICKS_PER_SECOND)
+	var elapsed_text := _format_time(float(simulation.world.tick) / TICKS_PER_SECOND)
+	if simulation.world.match_time_limit_ticks > 0:
+		time_label.text = "%s / %s" % [elapsed_text, _format_time(float(simulation.world.match_time_limit_ticks) / TICKS_PER_SECOND)]
+	else:
+		time_label.text = elapsed_text
 	battlefield.queue_redraw()
 	minimap.queue_redraw()
 	_collect_new_events()
@@ -1214,13 +1219,22 @@ func _show_match_end() -> void:
 			replay_file.store_string(JSON.stringify(simulation.replay_recorder.to_dict(), "", true))
 			replay_file.close()
 	match_overlay.visible = true
-	if simulation.world.winner_team_id == local_team_id:
+	if simulation.world.winner_team_id < 0:
+		match_result_label.text = "平局"
+		match_result_label.add_theme_color_override("font_color", Color(0.92, 0.82, 0.58))
+	elif simulation.world.winner_team_id == local_team_id:
 		match_result_label.text = "胜利"
 		match_result_label.add_theme_color_override("font_color", Color(0.98, 0.82, 0.38))
-		match_summary_label.text = "所有敌方主基地已被摧毁"
 	else:
 		match_result_label.text = "战败"
 		match_result_label.add_theme_color_override("font_color", Color(0.95, 0.42, 0.32))
+	if simulation.world.match_end_reason == "TIME_LIMIT":
+		match_summary_label.text = "比赛时限到达，按主基地与军事单位价值判定"
+		if simulation.world.winner_team_id < 0:
+			match_summary_label.text = "比赛时限到达，双方指标相同"
+	elif simulation.world.winner_team_id == local_team_id:
+		match_summary_label.text = "所有敌方主基地已被摧毁"
+	else:
 		match_summary_label.text = "我方主基地已被摧毁"
 	var seconds := float(simulation.world.tick) / TICKS_PER_SECOND
 	match_summary_label.text += "\n作战时长  %02d:%02d" % [int(seconds / 60.0), int(seconds) % 60]

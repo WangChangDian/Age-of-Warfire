@@ -5,7 +5,7 @@ signal state_changed(state: String, message: String)
 signal authenticated(player_id: int, team_id: int)
 signal snapshot_applied(world: WarfireWorldState)
 signal command_result(command_id: String, accepted: bool, reason: String)
-signal match_ended(winner_team_id: int)
+signal match_ended(winner_team_id: int, reason: String)
 signal connection_failed(reason: String)
 
 const PING_INTERVAL_SECONDS := 2.0
@@ -126,9 +126,10 @@ func server_message(packet: PackedByteArray) -> void:
 			_handle_command_result(message.get("payload", {}))
 		WarfireGameProtocol.MATCH_END:
 			state = "ENDED"
-			var winner_team_id := int(message.get("payload", {}).get("winner_team_id", -1))
+			var end_payload: Dictionary = message.get("payload", {})
+			var winner_team_id := int(end_payload.get("winner_team_id", -1))
 			_set_state("ENDED", "对局结束")
-			match_ended.emit(winner_team_id)
+			match_ended.emit(winner_team_id, str(end_payload.get("reason", "")))
 		WarfireGameProtocol.SERVER_ERROR:
 			var code := str(message.get("payload", {}).get("code", "SERVER_ERROR"))
 			_set_state(state, "服务器错误：" + code)

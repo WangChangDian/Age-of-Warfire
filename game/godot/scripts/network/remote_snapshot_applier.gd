@@ -15,6 +15,8 @@ static func from_snapshot(snapshot: Dictionary, expected_catalog_hash: String, e
 	world.tick = int(snapshot.get("tick", 0))
 	world.match_phase = str(snapshot.get("match_phase", "PREPARING"))
 	world.winner_team_id = int(snapshot.get("winner_team_id", -1))
+	world.match_end_reason = str(snapshot.get("match_end_reason", ""))
+	world.match_time_limit_ticks = int(snapshot.get("match_time_limit_ticks", 0))
 	world.map_id = str(snapshot.get("map_id", ""))
 	world.catalog_hash = str(snapshot.get("catalog_hash", ""))
 	world.rng_seed = 0

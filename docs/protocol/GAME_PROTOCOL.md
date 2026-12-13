@@ -54,7 +54,7 @@
 | `FULL_SNAPSHOT` | 常规权威状态快照 |
 | `RESYNC_RESPONSE` | 重连后的当前全量快照 |
 | `GAME_EVENT` | 低频关键事件（保留） |
-| `MATCH_END` | 胜负、结束 Tick 与全量状态 Hash |
+| `MATCH_END` | 胜负、结束原因、结束 Tick 与全量状态 Hash |
 | `PONG` | PING 响应 |
 | `SERVER_ERROR` | 协议、序号或服务器级错误 |
 
@@ -69,6 +69,8 @@
   "view": {
     "viewer_player_id": 1,
     "tick_rate": 20,
+    "match_time_limit_ticks": 3600,
+    "match_end_reason": "",
     "players": [],
     "entities": []
   }
@@ -78,6 +80,7 @@
 - `server_state_hash` 对完整权威 `WorldState` 计算，不包含表现层状态。
 - 玩家快照的 `view.viewer_role=PLAYER`，仅包含己方完整状态；敌方资源、科技、队列不在视图中泄漏。
 - 观战快照的 `view.viewer_role=SPECTATOR`、`viewer_player_id=0`，包含双方玩家、资源和全部实体；Payload 额外包含 `server_tick` 与 `delay_ticks`，其中 `tick` 始终不晚于 `server_tick-delay_ticks`。
+- `match_time_limit_ticks` 来自比赛锁定的 BalanceProfile；`match_end_reason` 为 `BASE_DESTROYED`、`TIME_LIMIT` 或空字符串。`MATCH_END` Payload 同时携带 `reason`。
 - Headless Server 默认保留 60 秒延迟快照历史，按 `WARFIRE_SPECTATOR_SNAPSHOT_INTERVAL_TICKS` 采样；观战者重连或新入只收到当前允许公开的历史快照。
 - 当前 P2 基线按单位/建筑 `sight_cells` 过滤当前可见对象，尚未实现“已探索但当前不可见”的迷雾记忆。
 

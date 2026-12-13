@@ -512,6 +512,7 @@ func _send_spectator_snapshot(peer_id: int, message_type: String) -> void:
 			"winner_team_id": int(view.get("winner_team_id", -1)),
 			"tick": snapshot_tick,
 			"state_hash": snapshot.get("server_state_hash", ""),
+			"reason": view.get("match_end_reason", ""),
 		})
 
 
@@ -521,6 +522,7 @@ func _broadcast_match_end() -> void:
 		"winner_team_id": simulation.world.winner_team_id,
 		"tick": simulation.world.tick,
 		"state_hash": WarfireSnapshotSerializer.state_hash(simulation.world),
+		"reason": simulation.world.match_end_reason,
 	}
 	for peer_id in peer_to_player.keys():
 		_send_to_peer(int(peer_id), WarfireGameProtocol.MATCH_END, payload)
@@ -536,10 +538,12 @@ func _broadcast_match_end() -> void:
 		file.store_string(replay_json)
 		file.close()
 	print("WARFIRE_SERVER_MATCH_END winner=%d tick=%d replay=%s sha256=%s size=%d" % [simulation.world.winner_team_id, simulation.world.tick, ProjectSettings.globalize_path(replay_path), replay_sha256, replay_bytes.size()])
+	var callback_winner: Variant = null if simulation.world.winner_team_id < 0 else simulation.world.winner_team_id
 	_send_result_callback({
-		"winner_team_id": simulation.world.winner_team_id,
+		"winner_team_id": callback_winner,
 		"tick": simulation.world.tick,
 		"state_hash": WarfireSnapshotSerializer.state_hash(simulation.world),
+		"reason": simulation.world.match_end_reason,
 		"replay_path": replay_path,
 		"replay_sha256": replay_sha256,
 		"replay_size_bytes": replay_bytes.size(),

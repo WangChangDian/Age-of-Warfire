@@ -152,7 +152,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - 主场景已切换为 `game/godot/scenes/game/Battle.tscn`。
 - 中文字体使用项目内 `Noto Sans SC` OFL 子集，避免依赖 iOS 系统字体。
 - iPhone 11 真机截图：`~/.warfire/smoke/ios-battle-final5.png`（本机证据，不入库）。
-- 自动化验证：56 项 Simulation、16 项 Formation、9 项 Movement 和 36 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 Tick 2695 完成主基地胜负结算。
+- 自动化验证：56 项 Simulation、23 项 Time Limit、16 项 Formation、9 项 Movement 和 38 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 Tick 2695 完成主基地胜负结算。
 
 ### 7.2 P1 Android 模拟器触控验证
 
@@ -170,7 +170,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 
 - 启动命令：`./tools/run_network_smoke.sh`
 - 协议：`docs/protocol/GAME_PROTOCOL.md`
-- 当前通过：Join Ticket 7 项、Protocol 12 项、Snapshot/Applier 17 项、单客户端 ENet 14 项、双 Roster 客户端各 15 项、观战客户端 20 项。
+- 当前通过：Join Ticket 7 项、Protocol 12 项、Snapshot/Applier 17 项、Time Limit 23 项、单客户端 ENet 14 项、双 Roster 客户端各 15 项、观战客户端 20 项。
 - 双人链路：Spring Boot Room 创建/加入/准备/开始、两名玩家独立票据、Headless Trusted Roster、`MATCH_READY`、Identity-bound 命令和伪造命令拒绝。
 - 观战链路：Room `IN_MATCH` 后可为认证非成员签发 `SPECTATOR` 票据；观战者不影响 Ready/开局，接收完整双方延迟快照，命令与 Ready 均返回只读拒绝。开发默认延迟 60 秒，Smoke 使用 2 秒。
 - Battle Remote QA：`Battle.tscn` 从 Headless Snapshot 重建世界，成功执行采集命令并继续接收推进快照。
@@ -181,7 +181,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - iOS 真机已安装包含 Remote 代码的 Debug IPA；本地单机模式已验证。真机首次 LAN 连接会触发 iOS 本地网络权限，等待用户点“允许”时提示会跨重装保留，因此最终安装的是不含本地网络权限描述的 local-only IPA；设备重启后当前处于锁屏状态，需用户解锁后启动 Warfire。
 - 公网服务器临时 Headless Smoke 已验证 Godot Linux 容器可启动，但云安全组未放行 UDP 高位端口，真机/本地公网 ENet 无法接入；临时容器和文件已清理。桌面双客户端和 Battle Remote QA 不受影响。
 - ENet 已显式绑定 `WARFIRE_SERVER_BIND_IP=0.0.0.0`，修复 Linux 容器只监听 UDP6 的问题。
-- 内容包当前为 41 个文件；多单位 FormationProfile 已进入 Registry/Validator，内容 Catalog Hash 更新为 `sha256:37fdc8424d2b81368184390d65a94b33526754a59d65698e78c945276491d812`。
+- 内容包当前为 43 个文件；BalanceProfile/FormationProfile 已进入 Registry/Validator，内容 Catalog Hash 更新为 `sha256:f9a3f12f737eb3078d30231c2d03d136482ba987112e33acfef6951d1f90d797`。
 
 ## 7. Python / Schema
 
@@ -196,7 +196,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 实际执行结果：
 
 ```text
-SCHEMA VALIDATION PASSED: 19 schemas, 13 templates, 3 negative cases
+SCHEMA VALIDATION PASSED: 20 schemas, 14 templates, 3 negative cases
 ```
 
 ## 8. 远程开发依赖
@@ -283,7 +283,7 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 | 构建 | Maven Wrapper 3.10.3 |
 | 依赖 | Web MVC、Validation、Actuator、JDBC、Flyway、PostgreSQL、Redis |
 | 测试 | `./mvnw test` 通过（4 项：上下文、游客/资料集成、Join Ticket 正负测试） |
-| 开发库迁移 | Flyway `V1__baseline_control_plane.sql` 已成功应用，历史版本 `1|true` |
+| 开发库迁移 | Flyway V1–V8 已成功应用，当前为 Balance Catalog Hash 刷新版本 |
 | 健康检查 | `/actuator/health` 总体 UP，PostgreSQL 与 Redis 均为 UP |
 | 业务 API | 游客登录、Bearer 鉴权、个人资料读取/修改；令牌仅以 SHA-256 Key 存 Redis |
 | Join Ticket | HMAC-SHA256、120 秒默认有效、绑定 Match/Player/Team/Role/Content Hash/Nonce |

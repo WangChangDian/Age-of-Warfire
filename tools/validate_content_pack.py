@@ -18,6 +18,7 @@ PREFIX_SCHEMA = {
     "resource.": "resource.schema.json",
     "movement.": "movement-profile.schema.json",
     "formation.": "formation-profile.schema.json",
+    "balance.": "balance-profile.schema.json",
     "attack.": "attack-profile.schema.json",
     "gather.": "gather-profile.schema.json",
     "production.": "production-profile.schema.json",
@@ -151,6 +152,14 @@ def validate_pack(pack_root: Path) -> list[str]:
             for resource_id in data.get("resource_ids", []):
                 if resource_id not in resources:
                     fail(errors, f"{content_id}: unknown resource {resource_id}")
+        elif content_id.startswith("balance."):
+            military_values = data.get("military_unit_values", {})
+            for unit_id in military_values:
+                require(unit_id, content_id, "military_unit_id")
+            for unit_id, unit in definitions.items():
+                if unit_id.startswith("unit.") and "tag.worker" not in unit.get("tags", []) \
+                        and unit_id not in military_values:
+                    fail(errors, f"{content_id}: missing military value for {unit_id}")
         elif content_id.startswith("starting."):
             require(data.get("initial_age_id"), content_id, "initial_age_id")
             require(data.get("main_base_building_id"), content_id, "main_base_building_id")
@@ -179,6 +188,7 @@ def validate_pack(pack_root: Path) -> list[str]:
     for content_id, data in definitions.items():
         if not content_id.startswith("map."):
             continue
+        require(data.get("balance_profile_id"), content_id, "balance_profile_id")
         size = data.get("size_cells")
         nav = data.get("navigation", {})
         grids: dict[str, list[list[int]]] = {}

@@ -49,7 +49,7 @@
   - Agent 分配 Headless Endpoint 并启动 8-Human Roster；
   - 8 张 API Join Ticket 被 Server 接受；
   - 8 客户端全部通过，服务器日志显示 `players=8 humans=8` 与 `MATCH_START`。
-- 内容包：41 文件，root hash 重新计算并通过 Schema/引用/对称/资源站位校验。
+- 内容包：43 文件，root hash 重新计算并通过 Schema/引用/对称/资源站位校验；4V4 BalanceProfile 时限为 6000 Tick。
 - Match Result 回调：内部 Token、winner/defeated 写入、`game_match_result`、Room CLOSED 和幂等回调通过 Backend 集成测试。
 
 ## 4. 当前限制

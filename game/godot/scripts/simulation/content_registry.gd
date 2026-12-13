@@ -7,6 +7,7 @@ var catalog_hash: String = ""
 var resources: Dictionary = {}
 var movement_profiles: Dictionary = {}
 var formation_profiles: Dictionary = {}
+var balance_profiles: Dictionary = {}
 var attack_profiles: Dictionary = {}
 var gather_profiles: Dictionary = {}
 var production_profiles: Dictionary = {}
@@ -73,6 +74,8 @@ func _store_definition(content_id: String, definition: Dictionary, errors: Array
 		movement_profiles[content_id] = definition
 	elif content_id.begins_with("formation."):
 		formation_profiles[content_id] = definition
+	elif content_id.begins_with("balance."):
+		balance_profiles[content_id] = definition
 	elif content_id.begins_with("attack."):
 		attack_profiles[content_id] = definition
 	elif content_id.begins_with("gather."):
@@ -109,6 +112,18 @@ func _validate_references(errors: Array[String]) -> void:
 	for content_id in movement_profiles:
 		var movement: Dictionary = movement_profiles[content_id]
 		_require(movement.get("formation_profile_id"), formation_profiles, content_id, "formation_profile_id", errors)
+	for content_id in maps:
+		var map: Dictionary = maps[content_id]
+		_require(map.get("balance_profile_id"), balance_profiles, content_id, "balance_profile_id", errors)
+	for content_id in balance_profiles:
+		var balance: Dictionary = balance_profiles[content_id]
+		var military_values: Dictionary = balance.get("military_unit_values", {})
+		for unit_id in military_values:
+			_require(unit_id, units, content_id, "military_unit_id", errors)
+		for unit_id in units:
+			var unit: Dictionary = units[unit_id]
+			if "tag.worker" not in unit.get("tags", []) and not military_values.has(unit_id):
+				errors.append("%s missing military value for %s" % [content_id, unit_id])
 	for content_id in buildings:
 		var building: Dictionary = buildings[content_id]
 		var production_id = building.get("production_profile_id")

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Map;
+import java.util.LinkedHashMap;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -148,5 +149,29 @@ class MatchResultIntegrationTests {
 				.body(Map.of("winner_team_id", 1, "tick", 1, "state_hash", "sha256:abc"))
 				.retrieve().toBodilessEntity())
 				.isInstanceOf(HttpClientErrorException.Unauthorized.class);
+	}
+
+	@Test
+	void recordsTimeLimitDrawWithoutWinner() {
+		RestClient client = RestClient.create("http://127.0.0.1:" + port);
+		Map<String, Object> body = new LinkedHashMap<>();
+		body.put("winner_team_id", null);
+		body.put("tick", 3600);
+		body.put("state_hash", "sha256:draw");
+		body.put("reason", "TIME_LIMIT");
+		@SuppressWarnings("unchecked")
+		Map<String, Object> response = client.post()
+				.uri("/internal/v1/matches/{matchId}/result", matchId)
+				.header("X-Warfire-Internal-Token", TOKEN)
+				.contentType(MediaType.APPLICATION_JSON)
+				.body(body)
+				.retrieve()
+				.body(Map.class);
+		assertThat(response).containsEntry("status", "ENDED");
+		assertThat(response.get("winnerTeamId")).isNull();
+		assertThat(jdbc.queryForObject("SELECT winner_team FROM game_match WHERE id = ?", Integer.class, matchId)).isNull();
+		assertThat(jdbc.queryForObject("SELECT final_status FROM game_match_player WHERE match_id = ? AND player_id = ?", String.class, matchId, playerOne)).isEqualTo("DEFEATED");
+		assertThat(jdbc.queryForObject("SELECT final_status FROM game_match_player WHERE match_id = ? AND player_id = ?", String.class, matchId, playerTwo)).isEqualTo("DEFEATED");
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM game_match_result WHERE match_id = ? AND is_winner = false", Integer.class, matchId)).isEqualTo(2);
 	}
 }

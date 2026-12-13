@@ -26,6 +26,7 @@ Editor、CLI、ContentValidator、ContentPackLoader、Headless 和 CI 必须读�
 - `movement-profile.schema.json`
 - `attack-profile.schema.json`
 - `formation-profile.schema.json`
+- `balance-profile.schema.json`
 
 ## 3. ID 与枚举基线
 
@@ -37,7 +38,7 @@ Target Selector scope：`SELF`、`OWNER_UNITS`、`OWNER_BUILDINGS`、`TARGET_UNI
 
 CI 至少执行：
 
-1. 所有内容 Definition/Manifest 模板（Map、Unit、Building、Civilization、Technology、Ability、Content Manifest）与对应 Schema 正向验证；编辑器策略模板等工具配置文件使用各自的专用校验器，不混入游戏内容 Definition Schema。
+1. 所有内容 Definition/Manifest 模板（Map、Unit、Building、Civilization、Technology、Ability、FormationProfile、BalanceProfile、Content Manifest）与对应 Schema 正向验证；编辑器策略模板等工具配置文件使用各自的专用校验器，不混入游戏内容 Definition Schema。
 2. 缺失必填字段、错误类型、未知枚举、非法 ID、未知 Effect、非法路径、负资源成本、无效 Tick 等负向验证。
 3. Schema 文件本身通过 Draft 2020-12 Meta-Schema 校验。
 4. 所有跨 Schema `$ref` 在离线构建中可解析；正式 CI 不依赖临时公网下载 Schema。

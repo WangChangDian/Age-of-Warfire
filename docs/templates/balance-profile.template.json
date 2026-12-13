@@ -1,0 +1,15 @@
+{
+  "id": "balance.example.standard",
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "match_time_limit_ticks": 3600,
+  "military_unit_values": {
+    "unit.example.infantry": 100,
+    "unit.example.archer": 110
+  },
+  "metadata": {
+    "author": "Warfire project",
+    "license_ref": "license_manifest.json",
+    "tags": ["template", "balance"]
+  }
+}

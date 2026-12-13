@@ -23,6 +23,8 @@
     "content/profiles/attack.spear.json",
     "content/profiles/attack.sword.json",
     "content/profiles/attack.tower.json",
+    "content/profiles/balance.1v1.prototype.json",
+    "content/profiles/balance.4v4.prototype.json",
     "content/profiles/formation.core.box.json",
     "content/profiles/gather.basic.json",
     "content/profiles/movement.archer.json",
@@ -171,6 +173,18 @@
       "media_type": "application/json"
     },
     {
+      "path": "content/profiles/balance.1v1.prototype.json",
+      "size_bytes": 428,
+      "sha256": "f6f73a7d2aa84cff111d072e0a88800dbc769f1dd5282a30b88b8871678c7ee2",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/balance.4v4.prototype.json",
+      "size_bytes": 428,
+      "sha256": "b9ea0a265bc78be15798af989710ee311c70204af38d13793a62073acf934cae",
+      "media_type": "application/json"
+    },
+    {
       "path": "content/profiles/formation.core.box.json",
       "size_bytes": 332,
       "sha256": "d8a3b3a61ededc63b14b577ee60b7a5e5e69d359c724b405284b1ea928ba4187",
@@ -291,7 +305,7 @@
       "media_type": "application/json"
     }
   ],
-  "root_hash": "sha256:37fdc8424d2b81368184390d65a94b33526754a59d65698e78c945276491d812",
+  "root_hash": "sha256:f9a3f12f737eb3078d30231c2d03d136482ba987112e33acfef6951d1f90d797",
   "authoring_tool_version": "warfire-tools-0.1.0",
   "art_profile_version": "art.isometric_prototype.1",
   "license_manifest_ref": "license_manifest.json"
