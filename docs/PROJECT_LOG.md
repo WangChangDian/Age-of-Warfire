@@ -58,6 +58,7 @@
 | P1 时限胜负 | 对局只有主基地摧毁结算，没有有限时裁决 | 新增 BalanceProfile Schema/Registry/Validator 与 1V1/4V4 时限；按主基地数、生命比例、军事单位价值裁决，最终可平局；23 项 Time Limit 测试和 Draw 回调通过；Content Catalog Hash 更新并由 Flyway V8 刷新 |
 | iOS final 包 | 最新代码需要重新进入 iPhone 11 | local-only Debug IPA 已重新构建、签名并安装；设备锁屏，`devicectl` 启动被系统拒绝，运行时截图待解锁 |
 | iOS 体验包 | 暂停、AI 难度和占格逻辑更新后需重新安装 | 最新 `dev-player-20261213-080551/Warfire.ipa` 已构建、签名并安装；再次启动仍被系统以 `Locked` 拒绝 |
+| iOS 真机运行 | 最新体验包尚未取得运行时画面 | iPhone 11 解锁后最新 `dev-timelimit-20261213-081753/Warfire.ipa` 成功启动；准备层与战场层截图确认安全区、AI 难度、暂停按钮和 `03:00` 时限显示 |
 | iOS 中文字体缺失 | iOS 真机首版文字为空 | 改为项目内 Noto Sans SC OFL 字体子集，重新导出后真机截图文字正常 |
 | iOS P1 可玩版 | 主场景切换为 `Battle.tscn` 并安装到 iPhone 11 | 最终真机截图 `~/.warfire/smoke/ios-battle-final5.png`，OpenGL ES 3.0，无脚本错误 |
 | Android 模拟器触控 | 开局、按钮触控与战场点击链路 | “开始作战”“选择农民”与食物点点击成功，食物 `300` → `440`；证据 `android-started-final.png`、`android-gather-final.png` |
