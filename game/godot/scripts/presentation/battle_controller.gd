@@ -87,6 +87,8 @@ func _ready() -> void:
 	if is_network_mode:
 		errors = _prepare_network_simulation()
 	else:
+		WarfireUserSettings.load_settings()
+		ai_difficulty = WarfireUserSettings.ai_difficulty
 		errors = _prepare_local_simulation()
 	if not errors.is_empty():
 		_show_fatal_error("对局启动失败\n" + "\n".join(errors))
@@ -564,6 +566,7 @@ func _set_ai_difficulty(value: String) -> void:
 		return
 	ai_difficulty = value if value in ["easy", "normal", "hard"] else "normal"
 	_apply_ai_difficulty(ai_difficulty)
+	WarfireUserSettings.save_ai_difficulty(ai_difficulty)
 	_refresh_difficulty_buttons()
 	var label := "轻松" if ai_difficulty == "easy" else "强硬" if ai_difficulty == "hard" else "标准"
 	_set_status("已选择%s AI", Color(0.82, 0.88, 0.70))

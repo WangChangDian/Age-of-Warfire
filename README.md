@@ -26,6 +26,7 @@
 - [x] 比赛时限、主基地/生命比例/军事价值裁决与平局
 - [x] FormationProfile 稳定目标槽位、服务端单位占格容量与生产队列取消/退款
 - [x] 单机暂停/后台自动暂停与轻松/标准/强硬 AI 难度
+- [x] AI 难度本地持久化设置
 - [x] iOS 真机可玩界面与中文 UI 字体子集
 - [x] Battle/Replay 刘海与底部系统手势安全区适配
 - [x] 单位/建筑短标签、阵营旗帜、受击提示与战斗射线反馈
@@ -102,6 +103,7 @@
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_formation_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_movement_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_time_limit_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_user_settings_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_battle_integration_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_safe_area_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_protocol_tests.gd

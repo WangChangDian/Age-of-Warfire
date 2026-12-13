@@ -17,6 +17,7 @@
 - `MovementProfile.occupancy_policy=SHARED_CELL` 时按 `cell_capacity` 做服务端占格预约；当前地面单位单格上限为 4，不再无限叠放。
 - 单机对局支持暂停/继续；App 切到后台会自动暂停，后台期间不推进 Tick。联机模式不提供本地暂停。
 - 开局界面提供轻松/标准/强硬三档单机 AI；只调整 AI 决策间隔、目标农民数和首次进攻门槛。
+- AI 难度写入本地用户设置，重开和重启后保留；设置文件放在 `user://settings.json`，不包含账号或票据。
 - 标准地图使用 BalanceProfile 的 `match_time_limit_ticks`；时限到达后按存活主基地数、主基地生命比例、军事单位价值依次裁决，仍相同则平局。
 - 单位职业短标签、建筑名称、阵营旗帜、战斗射线和受击提示。
 
@@ -43,6 +44,8 @@
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_time_limit_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
+  --script res://tests/run_user_settings_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_battle_integration_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_safe_area_tests.gd
@@ -58,6 +61,7 @@
 - Formation：16 项检查通过，覆盖 4 单位独立槽位、稳定实体 ID 映射、命令顺序不影响分配、单单位精确目标和事件记录。
 - Movement：9 项检查通过，覆盖共享格容量 4、第五单位等待、无超容量叠放和实体总数守恒。
 - Time Limit：23 项检查通过，覆盖时限加载、基地生命比例、主基地数量、军事价值、平局、快照字段和结果原因。
+- User Settings：5 项检查通过，覆盖难度持久化、非法值拒绝、未知设置保留和文件创建。
 - Battle UI/命令集成：38 项检查通过，覆盖准备界面、AI 难度、场景启动、暂停/继续、初始选择、框选、小地图、资源点击、建造预览/确认、训练、生产取消、回到基地、受击提示、战斗特效路径、胜利/战败/平局原因和作战时长结算层。
 - 安全区计算：9 项检查通过，覆盖刘海横向 inset、系统手势区域、无效屏幕尺寸和空安全区回退；Battle/Replay HUD 已使用统一安全区布局。
 - 最新字形修复后的 local-only iOS Debug IPA 已构建、签名并安装到 iPhone 11；设备解锁并成功启动，真机准备层与战场层截图分别为 `~/.warfire/smoke/ios-fontfix-ready.png`、`~/.warfire/smoke/ios-fontfix-battle.png`。截图确认安全区、无方框乱码、AI 难度和 03:00 时限显示；按钮点击仍需逐项人工验收。
