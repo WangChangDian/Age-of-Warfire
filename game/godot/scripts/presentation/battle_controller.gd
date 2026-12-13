@@ -99,6 +99,8 @@ func _ready() -> void:
 	if OS.is_debug_build() and OS.get_environment("WARFIRE_CAPTURE") == "1":
 		_start_battle()
 		call_deferred("_capture_debug_frame")
+	if OS.is_debug_build() and OS.get_environment("WARFIRE_LOCAL_QA") == "1":
+		call_deferred("_run_local_qa")
 
 
 func _prepare_local_simulation() -> Array[String]:
@@ -1470,3 +1472,79 @@ func _capture_debug_frame() -> void:
 		simulation.world.tick,
 		simulation.world.entities.size(),
 	])
+
+
+func _run_local_qa() -> void:
+	await get_tree().process_frame
+	var failures: Array[String] = []
+	_set_ai_difficulty("easy")
+	if ai == null or ai.decision_interval != 60 or ai.min_attack_units != 8:
+		failures.append("AI_DIFFICULTY")
+	_start_battle()
+	if ready_overlay.visible:
+		failures.append("READY_OVERLAY")
+	var paused_tick := simulation.world.tick
+	_set_game_paused(true)
+	await get_tree().create_timer(0.5).timeout
+	if simulation.world.tick != paused_tick:
+		failures.append("PAUSE_TICK")
+	if not pause_overlay.visible:
+		failures.append("PAUSE_OVERLAY")
+	_set_game_paused(false)
+	var base := _local_qa_main_base()
+	if base == null:
+		failures.append("MAIN_BASE")
+	else:
+		_set_selection([base.entity_id])
+		_train_unit("unit.core.villager")
+		simulation.step(1)
+		_refresh_runtime()
+		if base.production_queue.is_empty():
+			failures.append("PRODUCTION_QUEUE")
+		_cancel_production()
+		simulation.step(1)
+		_refresh_runtime()
+		if not base.production_queue.is_empty():
+			failures.append("PRODUCTION_CANCEL")
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	var capture_path := "user://local_qa.png"
+	var capture_error := image.save_png(capture_path)
+	if capture_error != OK:
+		failures.append("SCREENSHOT_%d" % capture_error)
+	var result_path := "user://local_qa_result.json"
+	var result_file := FileAccess.open(result_path, FileAccess.WRITE)
+	if result_file == null:
+		failures.append("RESULT_FILE")
+	else:
+		result_file.store_string(JSON.stringify({
+			"ok": failures.is_empty(),
+			"failures": failures,
+			"tick": simulation.world.tick,
+			"ai_difficulty": ai_difficulty,
+			"paused": game_paused,
+		}, "", true))
+		result_file.close()
+	if failures.is_empty():
+		print("WARFIRE_LOCAL_QA_PASSED checks=6 capture=%s result=%s" % [ProjectSettings.globalize_path(capture_path), ProjectSettings.globalize_path(result_path)])
+		_qa_exit(0)
+	else:
+		print("WARFIRE_LOCAL_QA_FAILED failures=%s" % ",".join(failures))
+		_qa_exit(1)
+
+
+func _local_qa_main_base() -> WarfireEntityState:
+	if simulation == null or simulation.world == null:
+		return null
+	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
+		var entity := simulation.world.get_entity(entity_id)
+		if entity.owner_id == local_player_id and entity.has_tag("tag.main_base"):
+			return entity
+	return null
+
+
+func _qa_exit(code: int) -> void:
+	if OS.has_feature("ios") and OS.is_debug_build():
+		OS.kill(OS.get_process_id())
+	else:
+		get_tree().quit(code)
