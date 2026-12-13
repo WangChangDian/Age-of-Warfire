@@ -73,13 +73,13 @@ Impact Analyzer 通过稳定 ID、Definition 引用、Pack 依赖和代码模块
 
 ERROR 不允许豁免。WARNING 如需在 Release 保留，必须提交负责人批准、风险描述、受影响版本、回滚措施和到期版本，并写入报告。不能通过修改阈值让测试“自动变绿”。
 
-## 5. 自动化 CI 门禁
+## 5. 当前门禁执行方式（本地手动）
 
-仓库根目录提供可复现脚本：
+当前开发阶段**不依赖远端 CI**。正式门禁由开发者在本地手动执行并记录结果：
 
 ```bash
 tools/ci.sh          # 快速门禁：内容、字体、Schema、核心 Godot 测试
-tools/ci.sh --full   # 快速门禁 + AI smoke + Maven + 4V4/观战/Backend 全链路
+tools/ci.sh --full   # 发布前全量：快速门禁 + AI + Maven + 重连/4V4/观战/Backend 全链路
 ```
 
 快速门禁至少执行：
@@ -87,18 +87,17 @@ tools/ci.sh --full   # 快速门禁 + AI smoke + Maven + 4V4/观战/Backend 全�
 - 内容包构建、模板/Schema 校验、内容包校验；
 - 内容包构建后 `git status --porcelain -- game/godot/data/content_packs` 必须为空，防止源文件与已提交 manifest/hash 漂移；
 - `tools/build_ui_font_subset.py --check`；
-- Simulation、Formation、Movement、Time Limit、User Settings、Safe Area、Battle UI、Grand Frontier、Replay、Protocol、Join Ticket、Snapshot Applier；
+- Simulation、Formation、Movement、Time Limit、User Settings、Safe Area、Battle UI、Grand Frontier、Replay、Protocol、Join Ticket、Snapshot Applier、命令事件路由；
 - `git diff --check`。
 
-### PR 快速门禁
+没有执行 `tools/ci.sh` 或 `tools/ci.sh --full` 的任务，不得声称通过对应质量门禁。发布候选必须保留本地全量门禁日志、Git Commit、设备证据和未验证项。
 
-`.github/workflows/quality-gates.yml`：`main` 的 push/PR 或手动触发，执行 `tools/ci.sh` 和后端 `./mvnw test`。后端 job 使用 `working-directory: backend/spring-app`。
+### 5.1 远端 CI 状态
 
-### 发布全量门禁
-
-`.github/workflows/release-quality.yml`：手动触发或 `v*` Tag，启动 PostgreSQL 16/Redis 7 service，准备 CI 专用环境变量后执行 `tools/ci.sh --full`。该 workflow 尚未在远端执行。
-
-当前离线仓库主远端是 Gitee，GitHub Actions 尚未在远端实际运行；Gitee Go 尚未配置。因此本文件不把远端 CI 绿灯视为已获得。PR 快速门禁与发布全量门禁不得混称。
+- Gitee Go：**暂不配置，后置**。当前主远端是 Gitee，因此 push/PR 不会被远端自动阻断。
+- GitHub Actions：仓库保留 `.github/workflows/quality-gates.yml` 和 `release-quality.yml` 作为未来 GitHub 镜像的可选备份定义，**不构成当前门禁，也不作为当前质量结论依据**。
+- `release-quality.yml` 中的 `postgres:16`、`redis:7` 尚未与本地 PostgreSQL 16.15 / Redis 6.0.20 对齐；真正启用 GitHub 镜像时再统一版本和 Service 配置。
+- 在远端 workflow 实际运行并留下可查询结果前，PR 快速门禁与发布全量门禁只能称为“本地手动门禁”。
 
 ## 6. 报告字段
 

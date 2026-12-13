@@ -402,8 +402,8 @@ func _forward_command_results() -> void:
 		var event_player_id := int(event.get("player_id", -1))
 		if event_player_id != int(mapping.get("player_id", -1)):
 			continue
-		var peer_id := int(mapping.get("peer_id", 0))
-		if peer_id <= 0 or not player_to_peer.has(event_player_id) or int(player_to_peer[event_player_id]) != peer_id:
+		var peer_id := int(player_to_peer.get(event_player_id, 0))
+		if peer_id <= 0:
 			continue
 		_send_to_peer(peer_id, WarfireGameProtocol.GAME_EVENT, {
 			"event_type": "COMMAND_REJECTED",
@@ -470,7 +470,6 @@ func _handle_command(peer_id: int, payload: Dictionary) -> void:
 		var sequence := int(result.get("sequence", 0))
 		if sequence > 0:
 			pending_client_commands[sequence] = {
-				"peer_id": peer_id,
 				"player_id": player_id,
 				"command_id": command_id,
 			}

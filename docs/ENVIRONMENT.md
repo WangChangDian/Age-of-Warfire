@@ -170,12 +170,12 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 
 - 启动命令：`./tools/run_network_smoke.sh`
 - 协议：`docs/protocol/GAME_PROTOCOL.md`
-- 当前通过：Join Ticket 7 项、Protocol 12 项、Snapshot/Applier 17 项、Time Limit 23 项、单客户端 ENet 14 项、双 Roster 客户端各 19 项、观战客户端 20 项。
+- 当前通过：Join Ticket 7 项、Protocol 12 项、Snapshot/Applier 17 项、Time Limit 23 项、单客户端 ENet 14 项、双 Roster 客户端各 19 项、观战客户端 21 项。
 - 双人链路：Spring Boot Room 创建/加入/准备/开始、两名玩家独立票据、Headless Trusted Roster、`MATCH_READY`、Identity-bound 命令和伪造命令拒绝。
 - 观战链路：Room `IN_MATCH` 后可为认证非成员签发 `SPECTATOR` 票据；观战者不影响 Ready/开局，接收完整双方延迟快照，命令与 Ready 均返回只读拒绝。开发默认延迟 60 秒，Smoke 使用 2 秒。
 - Battle Remote QA：`Battle.tscn` 从 Headless Snapshot 重建世界，成功执行采集命令并继续接收推进快照。
 - Battle/Replay HUD 已接入移动端安全区换算，覆盖刘海横向 inset 与底部系统手势区域；桌面 Headless 布局保持零 inset。
-- 最新 local-only IPA 已构建、签名并安装到 iPhone 11（`game/godot/build/ios/dev-ci-20261213-114526/Warfire.ipa`）；Local QA、Replay QA 与 Time Limit QA 均为 `ok=true`。证据目录 `~/.warfire/smoke/ios-ci-114630/` 包含 11 张本地 QA 截图、Replay QA 开始/中点截图、Time Limit 截图及三份结果 JSON，覆盖暂停/编队/操作栏/集结点、非法建造/研究/集结点失败原因、播放推进/4×/Seek Tick 60 和结算退出入口。
+- 最新 local-only IPA 已构建、签名并安装到 iPhone 11（`game/godot/build/ios/dev-reconnect-20261213-122330/Warfire.ipa`）；Local QA、Replay QA 与 Time Limit QA 均为 `ok=true`。证据目录 `~/.warfire/smoke/ios-reconnect-122430/` 包含 11 张本地 QA 截图、Replay QA 开始/中点截图、Time Limit 截图及三份结果 JSON，覆盖暂停/编队/操作栏/集结点、非法建造/研究/集结点失败原因、播放推进/4×/Seek Tick 60 和结算退出入口。
 - Debug 专用 `WARFIRE_LOCAL_QA=1` 已在 iPhone 11 执行通过：自动开始、选择轻松 AI、暂停/继续、训练/取消生产和截图链路均无失败，结果文件为 `ok=true`；设备 `Documents/settings.json` 同时写入 `{"ai_difficulty":"easy"}`，证明难度持久化落盘。证据 `~/.warfire/smoke/ios-localqa-pass.png`。
 - Debug 专用 `WARFIRE_TIME_LIMIT_QA=1` 已在 iPhone 11 执行通过：实际触发 TIME_LIMIT，结果层显示主基地 `1:1`、生命 `100%:0%`、军力 `0:0`，并显示胜利与回放入口；结果 `ok=true`。
 - Spring Boot 与 Godot 使用同一固定测试向量验证票据格式互操作；票据密钥只从环境变量读取。

@@ -13,6 +13,7 @@ var identity_ok: bool = false
 var delay_ok: bool = false
 var ready_rejected: bool = false
 var command_rejected: bool = false
+var private_command_event_received: bool = false
 var ping_ok: bool = false
 var first_snapshot_ok: bool = false
 var snapshot_ticks: Dictionary = {}
@@ -95,6 +96,11 @@ func server_message(packet: PackedByteArray) -> void:
 			_handle_snapshot(message.get("payload", {}))
 		WarfireGameProtocol.COMMAND_REJECTED:
 			_handle_command_rejected(message.get("payload", {}))
+		WarfireGameProtocol.GAME_EVENT:
+			var event: Dictionary = message.get("payload", {})
+			if str(event.get("event_type", "")) == "COMMAND_REJECTED":
+				private_command_event_received = true
+			_try_finish()
 		WarfireGameProtocol.PONG:
 			ping_ok = true
 			_try_finish()
@@ -228,6 +234,7 @@ func _finish() -> void:
 	_check(delay_ok, "spectator delay is configured")
 	_check(ready_rejected, "spectator cannot mark match ready")
 	_check(command_rejected, "spectator commands are rejected")
+	_check(not private_command_event_received, "spectator does not receive private player command rejection events")
 	_check(ping_ok, "spectator PING receives PONG")
 	_check(first_snapshot_ok, "spectator receives delayed full snapshot")
 	_check(snapshot_ticks.size() >= 2, "spectator receives advancing delayed snapshots")

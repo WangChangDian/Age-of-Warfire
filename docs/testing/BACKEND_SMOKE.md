@@ -47,7 +47,7 @@ cd ../..
 - Draw Result：`winner_team_id=null` 的时限平局回调通过，双方最终状态均为 `DEFEATED`，不会伪造胜者。
 - Replay Catalog：参与者读取元数据 200、`downloadAvailable=false`，非参与者和无 Token 路径由鉴权/服务校验覆盖。
 - Spectator Ticket：Room `IN_MATCH` 前返回 `409`，开局后认证非成员返回 `role=SPECTATOR` 和独立短时票据；H2 集成测试通过。
-- 完整链路：Backend → Agent → Headless Server；Agent 分配端口并启动进程，Spring Boot API 票据被 Server 接受，双 PLAYER 各 19 项、SPECTATOR 20 项检查全部通过。
+- 完整链路：Backend → Agent → Headless Server；Agent 分配端口并启动进程，Spring Boot API 票据被 Server 接受，双 PLAYER 各 19 项、SPECTATOR 21 项检查全部通过。
 - Flyway：真实 `warfire_dev` 已迁移至 V8。
 
 ## 安全边界

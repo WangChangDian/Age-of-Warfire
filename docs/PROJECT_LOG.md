@@ -122,17 +122,19 @@
 | P1 编队与命令反馈 | 没有快捷编队，命令下发后缺少清晰的世界目标反馈 | 新增 1–4 编队保存/召回/阵亡清理、移动/攻击/采集/建造/维修/集结点目标标记、兵种角色成本标签、选择上限提示和稳定去重；Battle 集成检查增至 84 项 |
 | P1 字体子集可复现 | 字体脚本每次动态下载，无法称为确定性构建 | 固定 Noto Sans SC 上游 `v41`/`skey`，新增 `FONT_MANIFEST.json` 固化字符集和 TTF SHA-256；增加离线 `--check`，未改字符集时上游字节漂移会失败；当前 449 字形、107676 字节 |
 | P1 编队刷新性能 | 编队按钮在运行刷新中每 Tick 重算并重设文本 | 改为选择/编队/死亡/快照事件驱动，并增加编队状态签名去重，避免无变化 UI 重排 |
-| P1 iOS 编队文案验收 | 新状态文案缺少真机截图，且真机 QA 路径曾把实体 ID 当实体对象 | 修复 QA 路径后，iPhone 11 上 `WARFIRE_LOCAL_QA=1` 以 16 项检查和 11 张本地 QA 截图通过；结果与图片位于 `~/.warfire/smoke/ios-ci-114630/`；最新 Time Limit QA 与结算退出按钮也通过 |
+| P1 iOS 编队文案验收 | 新状态文案缺少真机截图，且真机 QA 路径曾把实体 ID 当实体对象 | 修复 QA 路径后，iPhone 11 上 `WARFIRE_LOCAL_QA=1` 以 16 项检查和 11 张本地 QA 截图通过；结果与图片位于 `~/.warfire/smoke/ios-reconnect-122430/`；最新 Time Limit QA 与结算退出按钮也通过 |
 | P1 Android 返回键 | 工程默认 Back 可能直接退出游戏；命令模式与暂停没有统一返回语义 | 设置 `quit_on_go_back=false`，返回键先取消 BUILD/ATTACK_MOVE/REPAIR/RALLY/框选，再进入暂停；暂停层增加退出按钮。Battle 集成当前为 84 项，Android 14 模拟器实测首下返回打开暂停且 PID 保持 `2139` |
 | P1 结算与集结点可达性 | 对局结束后结果层无法退出；集结点设置后不可见 | 结果层新增“退出游戏”并扩大面板；选中生产建筑持续绘制集结点小旗和连线；Battle 集成当前为 84 项；iPhone 11 Time Limit QA 截图确认三个按钮完整显示 |
-| P4 回放 UI 真机验收 | 回放播放/倍速/Seek 只有 Headless 和桌面验证 | Local QA 以固定 Seed 生成 120 Tick 干净回放夹具；iPhone 11 `WARFIRE_REPLAY_QA=1` 实际播放、切 4× 并 Seek 到 Tick 60，结果 `ok=true`；证据 `~/.warfire/smoke/ios-ci-114630/` |
+| P4 回放 UI 真机验收 | 回放播放/倍速/Seek 只有 Headless 和桌面验证 | Local QA 以固定 Seed 生成 120 Tick 干净回放夹具；iPhone 11 `WARFIRE_REPLAY_QA=1` 实际播放、切 4× 并 Seek 到 Tick 60，结果 `ok=true`；证据 `~/.warfire/smoke/ios-reconnect-122430/` |
 | P1 建造失败诊断 | 建造失败只显示笼统“无法放置”，玩家无法判断原因 | 新增越界、静态阻挡、占用、未解锁、主基地不可建细分诊断；服务端拒绝保留同一原因。Battle 集成当前为 84 项；iPhone 11 非法建造截图确认中文文案完整 |
 | P1 研究失败诊断 | 研究/升时代在资源不足、建筑不匹配或已有研究时静默返回 | 新增建筑未完成、研究进行中、升级顺序、建筑类型、前置科技、已完成、时代不匹配和资源不足细分拒绝；研究期间按钮禁用。Battle 集成增至 84 项；iPhone 11 研究失败截图确认文案完整 |
 | P1 集结点权威校验 | 可给住房、箭塔或未完工建筑设置集结点 | `SET_RALLY_POINT` 现在校验己方、建筑完成状态与 `rally_point_allowed`，不支持时返回细分拒绝且不修改状态；Simulation 增至 62 项，iPhone 11 未完工集结点截图通过 |
 | P1 建造拒绝语义 | `_apply_build` 在 worker 为空时错误记录 `UNKNOWN_BUILDING` | 拆分为 `WORKER_REQUIRED` 与 `UNKNOWN_BUILDING`，新增直接应用级回归；Simulation 增至 63 项 |
-| CI 质量门禁 | 仓库没有自动化门禁，核心/字体/内容测试依赖手工执行 | 新增 `tools/ci.sh` 快速/全量模式、PR quick 与 Release full workflow；内容包构建后漂移会使 CI 失败，负向探针已验证。快速与 `--full` 均通过，完整日志 `~/.warfire/smoke/warfire-ci-full-114433.log`。远端为 Gitee，GitHub Actions 未在远端执行，Gitee Go 未配置 |
+| CI 质量门禁 | 仓库没有自动化门禁，核心/字体/内容测试依赖手工执行 | 新增 `tools/ci.sh` 快速/全量本地手动门禁，并保留 GitHub workflow 作为可选备份；内容包构建后漂移会使本地门禁失败，负向探针已验证。快速与 `--full` 均通过，完整日志 `~/.warfire/smoke/warfire-ci-full-122259.log`。远端为 Gitee，GitHub Actions 未在远端执行，Gitee Go 未配置 |
 | P2/P3 命令结果闭环 | 应用期拒绝只写入世界事件，Remote 玩家拿不到最终失败原因 | Simulation 拒绝事件附加命令 sequence；Server 映射 `command_id` 后仅向所属玩家发送 `GAME_EVENT`；Battle Client/UI 与 Roster Smoke 已接入，双人和 4V4 每客户端增至 19 项检查 |
-| 2026-12-13 CI/GAME_EVENT 收口 | 修复 workflow 后端路径、内容包漂移门禁，并补齐应用期命令拒绝网络闭环 | 提交 `d3ce560`。PR quick job 使用 backend/spring-app 工作目录；新增 Release full workflow；内容漂移负向测试通过；双人/4V4/Backend 每客户端 19 项、Battle 84 项通过；完整日志 `~/.warfire/smoke/warfire-ci-full-114433.log`；最终 iPhone 包 `game/godot/build/ios/dev-ci-20261213-114526/Warfire.ipa` 的 Local/Replay/Time Limit QA 均为 `ok=true`，证据 `~/.warfire/smoke/ios-ci-114630/`。GitHub Actions/Gitee Go 仍未远端执行 |
+| P2 事件重连与观战隔离 | 应用期事件映射绑定旧 peer，重连后可能丢失；观战隔离缺少反向断言 | 转发改用玩家当前 `player_to_peer`；新增 7 项确定性路由测试覆盖重连 peer 与观战不接收；真实重连 Smoke 14 项、观战 Smoke 增至 21 项且确认无私有拒绝事件 |
+| 2026-12-13 门禁策略决定 | 远端 Gitee Go、GitHub Actions 暂不接入当前阻断链路 | **决定：暂不配置 Gitee Go，使用本地手动 `tools/ci.sh` / `tools/ci.sh --full` 作为当前正式质量门禁。** GitHub workflows 仅保留为未来镜像备份，不作为当前质量结论；启用时再对齐 PostgreSQL 16.15 / Redis 6.0.20 |
+| 2026-12-13 CI/GAME_EVENT 收口 | 修复 workflow 后端路径、内容包漂移门禁，并补齐应用期命令拒绝网络闭环 | 提交 `d3ce560`。PR quick job 使用 backend/spring-app 工作目录；新增 Release full workflow；内容漂移负向测试通过；双人/4V4/Backend 每客户端 19 项、观战 21 项、Battle 84 项通过；完整日志 `~/.warfire/smoke/warfire-ci-full-122259.log`；最终 iPhone 包 `game/godot/build/ios/dev-reconnect-20261213-122330/Warfire.ipa` 的 Local/Replay/Time Limit QA 均为 `ok=true`，证据 `~/.warfire/smoke/ios-reconnect-122430/`。GitHub Actions/Gitee Go 仍未远端执行 |
 | 2026-12-13 质量收口 Sprint | 无值守质量收口：修复建造/研究/集结点拒绝语义，补协议 reason 表与 CI，复跑 P1–P4 | 提交 `4130267`。`tools/ci.sh` 快速与 `--full` 均通过；完整日志 `~/.warfire/smoke/warfire-ci-full-103807.log`。最终 iPhone 包 `game/godot/build/ios/dev-quality-20261213-103418/Warfire.ipa` 的 Local/Replay/Time Limit QA 均为 `ok=true`，证据 `~/.warfire/smoke/ios-quality-103500/`。GitHub Actions 仅本地 YAML/脚本校验，远端 Gitee 未运行，Gitee Go 未配置 |
 
 ## 3. 方案调整记录

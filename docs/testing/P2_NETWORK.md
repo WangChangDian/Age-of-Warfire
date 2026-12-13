@@ -79,9 +79,10 @@ cd tools && python3 test_map_hashes.py
 - Join Ticket：7 项通过。
 - Protocol：12 项通过，含 `MATCH_READY`。
 - Snapshot/Applier：17 项通过，含玩家视野、观战完整视图、快照重建与 Catalog 篡改拒绝。
-- 单客户端 ENet：14 项通过，含换票重连和 `RESYNC_RESPONSE`。
+- 命令事件路由：7 项通过，覆盖应用期拒绝、重连后当前 peer 路由、command_id 保留、映射清理与观战不接收私有事件。
+- 单客户端 ENet：14 项通过，含换票重连、`RESYNC_RESPONSE` 和重连后事件路由回归。
 - 双 Roster 客户端：各 19 项通过，分别认证 Player 1/Team 1 与 Player 2/Team 2；己方命令 ACK、越权命令拒绝，并验证 `BUILD` 提交 ACK 成功但应用期占用失败时收到带 `command_id` 的私有 `GAME_EVENT`。
-- 观战客户端：20 项通过；认证为 `SPECTATOR`、`player_id=0/team_id=0`，Ready 与命令均被 `SPECTATOR_READ_ONLY` 拒绝，接收双方完整延迟快照且不影响比赛开局。
+- 观战客户端：21 项通过；认证为 `SPECTATOR`、`player_id=0/team_id=0`，Ready 与命令均被 `SPECTATOR_READ_ONLY` 拒绝，接收双方完整延迟快照且不影响比赛开局，并显式确认收不到玩家私有 `COMMAND_REJECTED` 事件。
 - Battle Remote QA：真实 `BattleController` 接入双人服务器，收到权威快照并成功提交采集命令；应用期拒绝通过私有 `GAME_EVENT` 映射为玩家可见状态。
 - Spring Boot Maven：10 项通过。
 - 真实 PostgreSQL/Redis Smoke：Room 创建/加入/双人准备/开局、两张独立票据和 HMAC 校验通过。
