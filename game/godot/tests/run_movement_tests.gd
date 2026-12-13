@@ -38,7 +38,8 @@ func _initialize() -> void:
 	var counts := simulation._unit_occupancy_counts()
 	_check(int(counts.get(target, 0)) <= 4, "shared cell respects capacity four")
 	_check(int(counts.get(target, 0)) == 4, "four units enter the shared cell")
-	_check(int(counts.get(origin, 0)) == 1, "fifth unit waits outside the full cell")
+	_check(int(counts.get(origin, 0)) <= 1, "full cell does not accumulate a fifth unit")
+	_check(_has_event(simulation, "UNIT_LOCAL_AVOIDANCE"), "blocked unit records local avoidance")
 	var overlapping := false
 	for cell in counts:
 		if int(counts[cell]) > 4:
@@ -86,6 +87,13 @@ func _cell_has_no_blocker(simulation: WarfireSimulationRunner, cell: Vector2i) -
 		if entity.cell == cell:
 			return false
 	return true
+
+
+func _has_event(simulation: WarfireSimulationRunner, event_type: String) -> bool:
+	for event in simulation.world.event_log:
+		if str(event.get("type", "")) == event_type:
+			return true
+	return false
 
 
 func _check(condition: bool, message: String) -> void:

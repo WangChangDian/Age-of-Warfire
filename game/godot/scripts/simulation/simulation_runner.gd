@@ -14,6 +14,9 @@ var replay_recorder: WarfireReplayRecorder
 
 var _pending_commands: Array[Dictionary] = []
 var _next_command_sequence: int = 1
+var _movement_stuck_ticks: Dictionary = {}
+var _movement_last_detour_cell: Dictionary = {}
+var _movement_next_repath_tick: Dictionary = {}
 
 
 func start_match(content_registry: WarfireContentRegistry, map_id: String, player_specs: Array, rng_seed: int = 1) -> Array[String]:
@@ -41,6 +44,9 @@ func start_match(content_registry: WarfireContentRegistry, map_id: String, playe
 	replay_recorder = WarfireReplayRecorder.new()
 	_pending_commands.clear()
 	_next_command_sequence = 1
+	_movement_stuck_ticks.clear()
+	_movement_last_detour_cell.clear()
+	_movement_next_repath_tick.clear()
 
 	var specs := player_specs.duplicate(true)
 	specs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("player_id", 0)) < int(b.get("player_id", 0)))
@@ -588,6 +594,8 @@ func _update_movement() -> void:
 		if entity.path.is_empty() or entity.path_index >= entity.path.size():
 			entity.move_progress_q = 0
 			entity.pos_q = entity.cell * Q_PER_CELL
+			_movement_stuck_ticks.erase(entity.entity_id)
+			_movement_last_detour_cell.erase(entity.entity_id)
 			continue
 		entity.move_progress_q += _effective_move_speed_q(entity)
 		if entity.move_progress_q < Q_PER_CELL:
@@ -602,6 +610,18 @@ func _update_movement() -> void:
 		var capacity := _movement_cell_capacity(entity)
 		if not map_state.is_static_walkable(next_cell) or destination_count >= capacity:
 			occupancy[entity.cell] = current_count
+			var stuck_ticks := int(_movement_stuck_ticks.get(entity.entity_id, 0)) + 1
+			_movement_stuck_ticks[entity.entity_id] = stuck_ticks
+			if _try_local_avoidance(entity, next_cell, occupancy):
+				_movement_stuck_ticks[entity.entity_id] = 0
+				entity.move_progress_q = Q_PER_CELL - 1
+				entity.pos_q = entity.cell * Q_PER_CELL
+				continue
+			if stuck_ticks >= _movement_int_value(entity, "stuck_threshold_ticks", 20) \
+				and world.tick >= int(_movement_next_repath_tick.get(entity.entity_id, 0)):
+				_repath_blocked_unit(entity)
+				_movement_stuck_ticks[entity.entity_id] = 0
+				_movement_next_repath_tick[entity.entity_id] = world.tick + _movement_int_value(entity, "repath_cooldown_ticks", 10)
 			entity.move_progress_q = Q_PER_CELL - 1
 			entity.pos_q = entity.cell * Q_PER_CELL
 			continue
@@ -1054,6 +1074,91 @@ func _effective_move_speed_q(entity: WarfireEntityState) -> int:
 	var movement: Dictionary = registry.movement_profiles.get(str(unit_definition.get("movement_profile_id", "")), {})
 	var base_speed := int(movement.get("speed_q_per_tick", 250))
 	return _apply_attribute_effects(entity, "move_speed", base_speed)
+
+
+func _movement_int_value(entity: WarfireEntityState, key: String, fallback: int) -> int:
+	var unit_definition: Dictionary = registry.units.get(entity.definition_id, {})
+	var movement: Dictionary = registry.movement_profiles.get(str(unit_definition.get("movement_profile_id", "")), {})
+	return int(movement.get(key, fallback))
+
+
+func _try_local_avoidance(entity: WarfireEntityState, blocked_next: Vector2i, occupancy: Dictionary) -> bool:
+	var target := _movement_goal_cell(entity, blocked_next)
+	var candidates: Array[Vector2i] = []
+	for offset in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+		var offset_cell: Vector2i = offset
+		var candidate := entity.cell + offset_cell
+		if candidate == blocked_next or candidate == Vector2i(_movement_last_detour_cell.get(entity.entity_id, Vector2i(-99, -99))):
+			continue
+		if not map_state.is_static_walkable(candidate) or _movement_cell_has_world_blocker(candidate):
+			continue
+		if int(occupancy.get(candidate, 0)) >= _movement_cell_capacity(entity):
+			continue
+		candidates.append(candidate)
+	if candidates.is_empty():
+		return false
+	candidates.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var ad := _distance_cells(a, target)
+		var bd := _distance_cells(b, target)
+		if ad != bd:
+			return ad < bd
+		if a.y != b.y:
+			return a.y < b.y
+		return a.x < b.x
+	)
+	var detour: Vector2i = candidates[0]
+	entity.path.insert(entity.path_index, detour)
+	_movement_last_detour_cell[entity.entity_id] = entity.cell
+	world.record_event("UNIT_LOCAL_AVOIDANCE", {
+		"entity_id": entity.entity_id,
+		"from": [entity.cell.x, entity.cell.y],
+		"blocked": [blocked_next.x, blocked_next.y],
+		"detour": [detour.x, detour.y],
+	})
+	return true
+
+
+func _movement_cell_has_world_blocker(cell: Vector2i) -> bool:
+	for entity_id in world.entity_ids_sorted():
+		var entity := world.get_entity(entity_id)
+		if entity == null:
+			continue
+		if entity.kind == WarfireEntityState.Kind.RESOURCE and entity.resource_amount > 0:
+			if entity.cell == cell:
+				return true
+		elif entity.kind == WarfireEntityState.Kind.BUILDING:
+			var definition: Dictionary = registry.buildings.get(entity.definition_id, {})
+			var footprint_value: Array = definition.get("footprint_cells", [1, 1])
+			for occupied_cell in map_state.footprint_cells(entity.cell, Vector2i(int(footprint_value[0]), int(footprint_value[1]))):
+				if occupied_cell == cell:
+					return true
+	return false
+
+
+func _movement_goal_cell(entity: WarfireEntityState, fallback: Vector2i) -> Vector2i:
+	var target_value: Variant = entity.order.get("target_cell", [])
+	if target_value is Array and target_value.size() == 2:
+		return Vector2i(int(target_value[0]), int(target_value[1]))
+	var target_entity := world.get_entity(int(entity.order.get("target_entity_id", 0)))
+	if target_entity != null:
+		return target_entity.cell
+	if not entity.path.is_empty():
+		return entity.path[entity.path.size() - 1]
+	return fallback
+
+
+func _repath_blocked_unit(entity: WarfireEntityState) -> void:
+	var goal := _movement_goal_cell(entity, entity.cell)
+	entity.move_progress_q = 0
+	entity.path_index = 0
+	if entity.order.get("type", "") == "ATTACK":
+		var target := world.get_entity(int(entity.order.get("target_entity_id", 0)))
+		if target != null:
+			_ensure_attack_path(entity, target)
+			world.record_event("UNIT_REPATHED", {"entity_id": entity.entity_id, "target_entity_id": target.entity_id})
+			return
+	entity.path = path_service.find_path(world, entity.cell, goal)
+	world.record_event("UNIT_REPATHED", {"entity_id": entity.entity_id, "goal": [goal.x, goal.y]})
 
 
 func _effective_gather_rate(worker: WarfireEntityState, gather_profile: Dictionary) -> int:

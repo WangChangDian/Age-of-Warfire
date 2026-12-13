@@ -49,7 +49,8 @@
 | P1 内容模型 | 新增 Gather/Production/Repair Profile，及建筑防御攻击、人口加成、攻击克制字段 | Schema、模板、Validator 和内容包哈希已同步并通过 |
 | P1 Simulation | 固定 20 Tick、整数位置、命令排序、实体稳定排序和 SHA-256 状态 Hash | 56 项 Headless 检查通过，含集结点、录制命令按 Tick 重放、多检查点 Hash 对拍与跨基地路径 |
 | P1 第一张地图 | `map.warfire_crossroads`、1V1、三类资源、住房/兵营/箭塔、五单位、两个时代、科技和被动 | 可完成采集到主基地胜负闭环；内容包校验通过 |
-| P1 AI 与界面 | 命令式 AI、等距地图、开局说明、HUD、选择/框选/移动/攻击/建造预览确认/生产/维修/小地图/战斗特效/受击提示 | AI 对 AI 在 Tick `2695` 完成胜负；39 项 Battle 集成检查通过 |
+| P1 AI 与界面 | 命令式 AI、等距地图、开局说明、HUD、选择/框选/移动/攻击/建造预览确认/生产/维修/小地图/战斗特效/受击提示 | AI 对 AI 在 Tick `2546` 完成胜负；39 项 Battle 集成检查通过 |
+| P1 局部避让 | 占格阻塞时单位只会原地等待 | 增加确定性侧移避让、卡住计数和按 MovementProfile 冷却重寻路；Movement 检查增至 10 项，AI 对局 Tick 2546 正常结算 |
 | P1 群体移动 | MovementProfile 声明 FormationProfile，但运行时没有目标槽位分配 | 新增 `formation.core.box`、Registry/Validator/模板和确定性槽位规划；16 项 Formation 检查通过；内容 Catalog Hash 更新并由 Flyway V7 刷新 |
 | P1 单位占格 | MovementProfile 声明容量，但运行时单位可无限叠在同一格 | 新增确定性占格预约和 `cell_capacity` 门禁；第五单位在容量 4 的共享格前等待；9 项 Movement 检查通过 |
 | P1 生产取消 | 生产队列只能排队，UI/协议没有取消入口 | 新增 `CANCEL_PRODUCTION` 白名单、服务端队列索引校验和全额资源返还；Battle 动作栏按队列状态显示“取消生产”；Simulation 56、Battle 29、Protocol 12 项通过 |

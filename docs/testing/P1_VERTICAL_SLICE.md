@@ -59,14 +59,14 @@
 - 内容包：43 个文件，文件哈希、root hash、BalanceProfile/FormationProfile 引用和地图尺寸校验通过。
 - Simulation：56 项检查通过，覆盖启动、主基地到敌方主基地可达性、采集、生产、队列取消/退款、住房、维修、科技、时代、兵营、箭塔、集结点、战斗、胜负、多检查点 Hash，以及“录制命令 → 按 Tick 重放 → 检查点 Hash 对拍”。
 - Formation：16 项检查通过，覆盖 4 单位独立槽位、稳定实体 ID 映射、命令顺序不影响分配、单单位精确目标和事件记录。
-- Movement：9 项检查通过，覆盖共享格容量 4、第五单位等待、无超容量叠放和实体总数守恒。
+- Movement：10 项检查通过，覆盖共享格容量 4、无超容量叠放、阻塞局部避让、实体总数守恒和稳定事件。
 - Time Limit：23 项检查通过，覆盖时限加载、基地生命比例、主基地数量、军事价值、平局、快照字段和结果原因。
 - User Settings：5 项检查通过，覆盖难度持久化、非法值拒绝、未知设置保留和文件创建。
 - Battle UI/命令集成：39 项检查通过，覆盖准备界面、AI 难度、场景启动、暂停/继续、初始选择、框选、小地图、资源点击、建造预览/确认、训练、生产取消、回到基地、受击提示、战斗特效路径、胜负/平局原因、时限指标明细和作战时长结算层。
 - 安全区计算：9 项检查通过，覆盖刘海横向 inset、系统手势区域、无效屏幕尺寸和空安全区回退；Battle/Replay HUD 已使用统一安全区布局。
 - 最新字形修复后的 local-only iOS Debug IPA 已构建、签名并安装到 iPhone 11；设备解锁并成功启动，真机准备层与战场层截图分别为 `~/.warfire/smoke/ios-fontfix-ready.png`、`~/.warfire/smoke/ios-fontfix-battle.png`。截图确认安全区、无方框乱码、AI 难度和 03:00 时限显示；按钮点击仍需逐项人工验收。
 - Debug `WARFIRE_LOCAL_QA=1` 真机自动 Smoke 通过，结果文件 `ok=true`，覆盖开始、轻松 AI、暂停/继续、训练、生产取消和截图；设备 `Documents/settings.json` 已写入 `{"ai_difficulty":"easy"}`；证据 `~/.warfire/smoke/ios-localqa-pass.png`。Debug `WARFIRE_TIME_LIMIT_QA=1` 也已实际触发时限结算，证据 `~/.warfire/smoke/ios-time-limit-result.png`。
-- AI 对 AI smoke：Tick `2695` 完成胜负结算，证明 AI 会采集、扩建、研究、生产和进攻主基地。
+- AI 对 AI smoke：Tick `2546` 完成胜负结算，证明 AI 会采集、扩建、研究、生产和进攻主基地。
 - Android 模拟器真实触控：点击“选择农民”、点击食物资源点后，食物从 `300` 增加到 `440`。
 
 ## 4. iOS 真机证据
@@ -91,6 +91,6 @@
 
 - P1 全部触控手势仍需人工在 iPhone 上逐项验收。
 - 回放命令重放与关键检查点 Hash 已自动对拍；播放、暂停、倍速和 Seek UI 已实现，真机触控验收待完成。
-- 基础占格预约已实现；局部避让、Navigation Revision、卡住重寻路和复杂动态障碍仍未完成。
+- 基础占格预约、短距离局部避让和卡住重寻路初版已实现；Navigation Revision、复杂动态障碍和完整避让策略仍未完成。
 - 战争迷雾、平衡冻结和正式发布级长时压力测试不在本轮可体验版范围内；比赛时限与平局裁决已完成。
 - iOS uni-app x 正式宿主返回大厅仍为发布前集成项。
