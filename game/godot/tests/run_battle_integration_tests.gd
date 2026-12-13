@@ -19,6 +19,7 @@ func _run() -> void:
 		_finish()
 		return
 	var controller := scene as WarfireBattleController
+	_check(not bool(ProjectSettings.get_setting("application/config/quit_on_go_back")), "mobile back requests are routed into the game")
 	_check(controller.simulation != null, "battle simulation starts")
 	if controller.simulation == null:
 		_finish()
@@ -107,6 +108,15 @@ func _run() -> void:
 	_check(not controller.pause_overlay.visible, "resume hides pause overlay")
 	controller._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	_check(controller.game_paused, "application focus loss auto-pauses local match")
+	controller._set_game_paused(false)
+	controller.input_modes.set_attack_move()
+	controller._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(controller.input_modes.is_default() and not controller.game_paused, "back request cancels an active command mode first")
+	controller._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(controller.game_paused and controller.pause_overlay.visible, "back request opens pause in default gameplay state")
+	controller._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(controller.game_paused and controller.pause_overlay.visible, "back request stays on pause until the player confirms")
+	_check(controller.pause_exit_button != null and controller.pause_exit_button.text == "退出游戏", "pause overlay exposes an explicit exit action")
 	controller._set_game_paused(false)
 	controller.input_modes.set_box_select()
 	var min_point := Vector2(99999, 99999)

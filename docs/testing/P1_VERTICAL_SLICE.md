@@ -19,7 +19,7 @@
 - 框选超过 24 个单位时按稳定编号截断并提示；重复实体 ID 会被去重。
 - 多单位移动按 `FormationProfile` 分配稳定目标槽位；单单位命令保持精确目标，当前基础队形为 BOX。
 - `MovementProfile.occupancy_policy=SHARED_CELL` 时按 `cell_capacity` 做服务端占格预约；当前地面单位单格上限为 4，不再无限叠放。
-- 单机对局支持暂停/继续；App 切到后台会自动暂停，后台期间不推进 Tick。联机模式不提供本地暂停。
+- 单机对局支持暂停/继续；App 切到后台会自动暂停，后台期间不推进 Tick。Android 返回键先取消当前命令模式，默认状态下进入暂停；暂停层提供“继续作战”和“退出游戏”。联机模式不提供本地暂停。
 - 开局界面提供轻松/标准/强硬三档单机 AI；只调整 AI 决策间隔、目标农民数和首次进攻门槛。
 - AI 难度写入本地用户设置，重开和重启后保留；设置文件放在 `user://settings.json`，不包含账号或票据。
 - 标准地图使用 BalanceProfile 的 `match_time_limit_ticks`；时限到达后按存活主基地数、主基地生命比例、军事单位价值依次裁决，仍相同则平局。
@@ -66,14 +66,15 @@
 - Movement：10 项检查通过，覆盖共享格容量 4、无超容量叠放、阻塞局部避让、实体总数守恒和稳定事件。
 - Time Limit：23 项检查通过，覆盖时限加载、基地生命比例、主基地数量、军事价值、平局、快照字段和结果原因。
 - User Settings：5 项检查通过，覆盖难度持久化、非法值拒绝、未知设置保留和文件创建。
-- Battle UI/命令集成：61 项检查通过，覆盖准备界面、AI 难度、兵种角色标签、场景启动、暂停/继续、初始选择、框选、小地图、上下文操作栏横向滚动/“更多”入口/手势隔离、1–4 编队保存/召回/失效清理、选择上限与去重、资源点击、命令目标标记及其过期、建造预览/确认、训练、生产取消、回到基地、受击提示、战斗特效路径、胜负/平局原因、时限指标明细和作战时长结算层。
+- Battle UI/命令集成：66 项检查通过，覆盖准备界面、AI 难度、兵种角色标签、场景启动、暂停/继续、Android 返回键命令取消/暂停语义、暂停退出入口、初始选择、框选、小地图、上下文操作栏横向滚动/“更多”入口/手势隔离、1–4 编队保存/召回/失效清理、选择上限与去重、资源点击、命令目标标记及其过期、建造预览/确认、训练、生产取消、回到基地、受击提示、战斗特效路径、胜负/平局原因、时限指标明细和作战时长结算层。
 - 安全区计算：9 项检查通过，覆盖刘海横向 inset、系统手势区域、无效屏幕尺寸和空安全区回退；Battle/Replay HUD 已使用统一安全区布局。
-- 最新 local-only iOS Debug IPA：`game/godot/build/ios/dev-groups-qa2-20261213-091942/Warfire.ipa`；已签名并安装到 iPhone 11。
-- 字体子集由 `FONT_MANIFEST.json` 固化字符集/TTF SHA-256，并固定 Noto Sans SC 上游 `v41`；`tools/build_ui_font_subset.py --check` 可离线验证，当前 427 字形、102088 字节。
-- Debug `WARFIRE_LOCAL_QA=1` 真机自动 Smoke 通过，结果 `ok=true`，13 项逻辑检查和 7 张状态截图覆盖：准备层、编队保存提示、保存成功、召回成功、阵亡后空编队、兵营操作栏和采集目标标记。证据目录：`~/.warfire/smoke/ios-groups-qa2-092043/`。
+- 最新 local-only iOS Debug IPA：`game/godot/build/ios/dev-backqa-20261213-094200/Warfire.ipa`；已签名并安装到 iPhone 11。
+- 字体子集由 `FONT_MANIFEST.json` 固化字符集/TTF SHA-256，并固定 Noto Sans SC 上游 `v41`；`tools/build_ui_font_subset.py --check` 可离线验证，当前 430 字形、102788 字节。
+- Debug `WARFIRE_LOCAL_QA=1` 真机自动 Smoke 通过，结果 `ok=true`，13 项逻辑检查和 8 张状态截图覆盖：准备层、暂停层、编队保存提示、保存成功、召回成功、阵亡后空编队、兵营操作栏和采集目标标记。证据目录：`~/.warfire/smoke/ios-backqa-094300/`。
 - Debug `WARFIRE_TIME_LIMIT_QA=1` 在同一最新 IPA 上通过，结果 `ok=true`、`reason=TIME_LIMIT`；结果文件已复制到上述证据目录。
 - AI 对 AI smoke：Tick `2546` 完成胜负结算，证明 AI 会采集、扩建、研究、生产和进攻主基地。
 - Android 模拟器真实触控：点击“选择农民”、点击食物资源点后，食物从 `300` 增加到 `440`。
+- Android 14 模拟器返回键验证：第一下返回进入暂停层，PID 保持 `2139`、`GodotAppLauncher` 仍为 topResumed，未退出或重建；证据 `~/.warfire/smoke/android-backqa-paused.png`。
 
 ## 4. iOS 真机证据
 
@@ -81,7 +82,7 @@
 - Godot：`4.8.stable.official.6b1d9928d`，OpenGL ES 3.0。
 - 主场景：`game/godot/scenes/game/Battle.tscn`。
 - 真机截图：`~/.warfire/smoke/ios-battle-final5.png`（本机证据，不入库）。
-- 最新真机证据：`~/.warfire/smoke/ios-groups-qa2-092043/` 下 7 张状态截图、`local_qa_result.json` 和 `time_limit_qa_result.json`（本机证据，不入库）。
+- 最新真机证据：`~/.warfire/smoke/ios-backqa-094300/` 下 8 张状态截图、`local_qa_result.json` 和 `time_limit_qa_result.json`（本机证据，不入库）。
 - 中文 UI 使用项目内 Noto Sans SC OFL 子集，iOS 上不再依赖系统字体。
 
 ### Android 模拟器证据

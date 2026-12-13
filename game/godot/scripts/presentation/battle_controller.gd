@@ -62,6 +62,7 @@ var ready_overlay: ColorRect
 var ready_start_button: Button
 var pause_button: Button
 var pause_overlay: ColorRect
+var pause_exit_button: Button
 var match_overlay: ColorRect
 var match_result_label: Label
 var match_summary_label: Label
@@ -191,6 +192,37 @@ func _process(delta: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not is_network_mode:
 		_set_game_paused(true)
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_handle_back_request()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		_handle_back_request()
+		get_viewport().set_input_as_handled()
+
+
+func _handle_back_request() -> void:
+	if ready_overlay != null and ready_overlay.visible:
+		_exit_game()
+		return
+	if match_overlay != null and match_overlay.visible:
+		_exit_game()
+		return
+	if not input_modes.is_default():
+		input_modes.cancel()
+		_clear_build_preview()
+		_rebuild_actions()
+		_refresh_selection_text_only()
+		_set_status("已取消当前操作", Color(0.78, 0.78, 0.72))
+		return
+	if is_network_mode:
+		_set_status("联机对局请使用右上角退出按钮", Color(1.0, 0.72, 0.42))
+		return
+	if game_paused:
+		_set_status("战斗已暂停，请点击“继续作战”", Color(0.92, 0.82, 0.58))
+		return
+	_set_game_paused(true)
 func _build_theme() -> void:
 	theme_font = load("res://assets/fonts/WarfireUI-Regular.ttf") as Font
 	if theme_font == null:
@@ -488,9 +520,9 @@ func _build_pause_overlay() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pause_overlay.add_child(center)
 	var panel := _panel(Color(0.065, 0.075, 0.060, 0.98), Color(0.88, 0.68, 0.30), 2)
-	panel.custom_minimum_size = Vector2(430, 230)
+	panel.custom_minimum_size = Vector2(430, 310)
 	center.add_child(panel)
-	var margin := _margin_container(32, 26, 32, 26)
+	var margin := _margin_container(32, 24, 32, 24)
 	panel.add_child(margin)
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -509,6 +541,11 @@ func _build_pause_overlay() -> void:
 	resume.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	resume.pressed.connect(_toggle_pause)
 	box.add_child(resume)
+	pause_exit_button = _text_button("退出游戏")
+	pause_exit_button.custom_minimum_size = Vector2(180, 48)
+	pause_exit_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	pause_exit_button.pressed.connect(_exit_game)
+	box.add_child(pause_exit_button)
 
 
 func _build_ready_overlay() -> void:
@@ -1715,6 +1752,7 @@ func _run_local_qa() -> void:
 	var failures: Array[String] = []
 	var captures := {
 		"ready": "user://local_qa_ready.png",
+		"pause": "user://local_qa_pause.png",
 		"group_prompt": "user://local_qa_group_prompt.png",
 		"group_saved": "user://local_qa_group_saved.png",
 		"group_recalled": "user://local_qa_group_recalled.png",
@@ -1736,6 +1774,7 @@ func _run_local_qa() -> void:
 		failures.append("PAUSE_TICK")
 	if not pause_overlay.visible:
 		failures.append("PAUSE_OVERLAY")
+	await _qa_capture(captures["pause"], "PAUSE", failures)
 	_set_game_paused(false)
 	var qa_group_units := _selected_unit_ids(true)
 	if qa_group_units.is_empty():
@@ -1829,7 +1868,7 @@ func _run_local_qa() -> void:
 		}, "", true))
 		result_file.close()
 	if failures.is_empty():
-		print("WARFIRE_LOCAL_QA_PASSED checks=13 captures=7 result=%s" % ProjectSettings.globalize_path(result_path))
+		print("WARFIRE_LOCAL_QA_PASSED checks=13 captures=8 result=%s" % ProjectSettings.globalize_path(result_path))
 		_qa_exit(0)
 	else:
 		print("WARFIRE_LOCAL_QA_FAILED failures=%s" % ",".join(failures))

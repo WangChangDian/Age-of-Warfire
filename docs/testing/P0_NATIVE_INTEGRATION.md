@@ -59,7 +59,7 @@
 | U2c | P0 EXIT 按钮 | ✅ Android 原生宿主/自定义基座验证 `Warfire exit requested`；iOS 确认可退出（调试版 `OS.kill`） |
 | U3 | 低频事件 | 启动参数、退出、比赛结束、错误事件双向可通 |
 | U4 | 高频隔离 | 单位输入/网络包不走 UTS Bridge |
-| U5 | 生命周期 | App 前后台、方向切换、返回键行为符合规范 |
+| U5 | 生命周期 | App 前后台、方向切换、返回键行为符合规范；Android 返回键已验证取消命令/进入暂停，完整宿主生命周期仍待桥接 |
 | U6 | 失败处理 | Godot 启动失败有明确错误回调，不静默黑屏 |
 
 ## 6. 证据记录
@@ -79,8 +79,9 @@
 - Android 真机安装与运行：已完成，A1–A8 通过。
 - iOS 宿主：Xcode 工程、签名 IPA、iPhone 11 安装和启动通过；触控、前后台、退出均已确认。uni-app x iOS 宿主仍未接入。
 - UTS 桥接：Android 启动接口已跑通（自定义基座 `com.warfire.mobile`）；iOS 侧仍为不可用 stub。
+- Android 返回键：战斗内首下 Back 打开暂停层，PID 与前台 Activity 保持；证据 `~/.warfire/smoke/android-backqa-paused.png`。
 - Android UTS 证据：HBuilderX CLI 编译成功；`adb install` 基座成功；`GodotAppLauncher` 从 `com.warfire.mobile` 启动并带启动 extras；uiautomator 可见 `WARFIRE` / `BOOT SCENE`；返回后回到 `io.dcloud.uniappxv.UniAppActivity`。
-- iOS 证据：`com.warfire.game` 签名 IPA、Profile `bc54b8df-19e6-447e-bfec-cd7832854311`、iPhone 11 安装成功、日志 `Setting up an OpenGL ES 3.0 context`；最新 `dev-groups-qa2` 包已成功启动；`WARFIRE_LOCAL_QA=1` 与 `WARFIRE_TIME_LIMIT_QA=1` 均为 `ok=true`，7 张状态截图及结果文件位于 `~/.warfire/smoke/ios-groups-qa2-092043/`。
+- iOS 证据：`com.warfire.game` 签名 IPA、Profile `bc54b8df-19e6-447e-bfec-cd7832854311`、iPhone 11 安装成功、日志 `Setting up an OpenGL ES 3.0 context`；最新 `dev-backqa` 包已成功启动；`WARFIRE_LOCAL_QA=1` 与 `WARFIRE_TIME_LIMIT_QA=1` 均为 `ok=true`，8 张状态截图及结果文件位于 `~/.warfire/smoke/ios-backqa-094300/`。
 - 未完成项不得标记为通过；模拟器不能替代真机验收。
 
 ### Android 验证证据
