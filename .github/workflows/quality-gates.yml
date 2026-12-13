@@ -1,4 +1,4 @@
-name: quality-gates
+name: PR quick quality gates
 
 on:
   push:
@@ -44,6 +44,9 @@ jobs:
 
   backend:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/spring-app
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -56,4 +59,4 @@ jobs:
           cache: maven
 
       - name: Backend tests
-        run: ./mvnw -f backend/spring-app/pom.xml test
+        run: ./mvnw test

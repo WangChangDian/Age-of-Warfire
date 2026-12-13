@@ -52,6 +52,9 @@ var spectator_peers: Dictionary = {}
 var spectator_last_sent_tick: Dictionary = {}
 var spectator_match_end_sent: Dictionary = {}
 var spectator_snapshot_history: Array[Dictionary] = []
+var pending_client_commands: Dictionary = {}
+var last_forwarded_event_index: int = 0
+var last_processed_command_log_index: int = 0
 
 
 func _ready() -> void:
@@ -81,6 +84,8 @@ func _ready() -> void:
 	if not errors.is_empty():
 		_fatal("match failed to start: %s" % str(errors))
 		return
+	last_forwarded_event_index = simulation.world.event_log.size()
+	last_processed_command_log_index = simulation.world.command_log.size()
 	for ai_entry in match_config.get("ai_entries", []):
 		ai_controllers.append(WarfireSimpleAIController.new(
 			simulation,
@@ -120,6 +125,7 @@ func _process(delta: float) -> void:
 		for ai_controller in ai_controllers:
 			ai_controller.update()
 		simulation.step(1)
+		_forward_command_results()
 		if simulation.world.tick % 2 == 0:
 			_broadcast_snapshots()
 		if simulation.world.match_phase == "ENDED" and not match_end_sent:
@@ -381,6 +387,42 @@ func _legacy_match_config() -> Dictionary:
 	}
 
 
+func _forward_command_results() -> void:
+	var events := simulation.world.event_log
+	if last_forwarded_event_index > events.size():
+		last_forwarded_event_index = 0
+	for event_index in range(last_forwarded_event_index, events.size()):
+		var event: Dictionary = events[event_index]
+		if str(event.get("type", "")) != "COMMAND_REJECTED":
+			continue
+		var sequence := int(event.get("sequence", 0))
+		var mapping: Dictionary = pending_client_commands.get(sequence, {})
+		if mapping.is_empty():
+			continue
+		var event_player_id := int(event.get("player_id", -1))
+		if event_player_id != int(mapping.get("player_id", -1)):
+			continue
+		var peer_id := int(mapping.get("peer_id", 0))
+		if peer_id <= 0 or not player_to_peer.has(event_player_id) or int(player_to_peer[event_player_id]) != peer_id:
+			continue
+		_send_to_peer(peer_id, WarfireGameProtocol.GAME_EVENT, {
+			"event_type": "COMMAND_REJECTED",
+			"command_id": str(mapping.get("command_id", "")),
+			"command_type": str(event.get("command_type", "")),
+			"reason": str(event.get("reason", "")),
+			"tick": simulation.world.tick,
+		})
+	last_forwarded_event_index = events.size()
+
+	var command_log := simulation.world.command_log
+	if last_processed_command_log_index > command_log.size():
+		last_processed_command_log_index = 0
+	for command_index in range(last_processed_command_log_index, command_log.size()):
+		var command: Dictionary = command_log[command_index]
+		pending_client_commands.erase(int(command.get("sequence", 0)))
+	last_processed_command_log_index = command_log.size()
+
+
 func _all_humans_connected() -> bool:
 	return required_human_count > 0 \
 		and player_to_peer.size() >= required_human_count \
@@ -424,6 +466,14 @@ func _handle_command(peer_id: int, payload: Dictionary) -> void:
 	args.erase("player_id")
 	args.erase("owner_id")
 	var result := simulation.submit_command(player_id, str(payload.get("command_type", "")), args)
+	if bool(result.get("accepted", false)):
+		var sequence := int(result.get("sequence", 0))
+		if sequence > 0:
+			pending_client_commands[sequence] = {
+				"peer_id": peer_id,
+				"player_id": player_id,
+				"command_id": command_id,
+			}
 	_send_to_peer(peer_id, WarfireGameProtocol.COMMAND_ACK, {
 		"command_id": command_id,
 		"accepted": bool(result.get("accepted", false)),

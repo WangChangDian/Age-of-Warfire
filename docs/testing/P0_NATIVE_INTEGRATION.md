@@ -81,7 +81,7 @@
 - UTS 桥接：Android 启动接口已跑通（自定义基座 `com.warfire.mobile`）；iOS 侧仍为不可用 stub。
 - Android 返回键：战斗内首下 Back 打开暂停层，PID 与前台 Activity 保持；证据 `~/.warfire/smoke/android-backqa-paused.png`。
 - Android UTS 证据：HBuilderX CLI 编译成功；`adb install` 基座成功；`GodotAppLauncher` 从 `com.warfire.mobile` 启动并带启动 extras；uiautomator 可见 `WARFIRE` / `BOOT SCENE`；返回后回到 `io.dcloud.uniappxv.UniAppActivity`。
-- iOS 证据：`com.warfire.game` 签名 IPA、Profile `bc54b8df-19e6-447e-bfec-cd7832854311`、iPhone 11 安装成功、日志 `Setting up an OpenGL ES 3.0 context`；最新 `dev-quality` 包已成功启动；`WARFIRE_LOCAL_QA=1`、`WARFIRE_REPLAY_QA=1` 与 `WARFIRE_TIME_LIMIT_QA=1` 均为 `ok=true`，完整截图与结果文件位于 `~/.warfire/smoke/ios-quality-103500/`。
+- iOS 证据：`com.warfire.game` 签名 IPA、Profile `bc54b8df-19e6-447e-bfec-cd7832854311`、iPhone 11 安装成功、日志 `Setting up an OpenGL ES 3.0 context`；最新 `dev-ci` 包已成功启动；`WARFIRE_LOCAL_QA=1`、`WARFIRE_REPLAY_QA=1` 与 `WARFIRE_TIME_LIMIT_QA=1` 均为 `ok=true`，完整截图与结果文件位于 `~/.warfire/smoke/ios-ci-114630/`。
 - 未完成项不得标记为通过；模拟器不能替代真机验收。
 
 ### Android 验证证据

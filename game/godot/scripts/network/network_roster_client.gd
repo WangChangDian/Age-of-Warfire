@@ -11,6 +11,10 @@ var finished: bool = false
 var auth_ok: bool = false
 var valid_ack: bool = false
 var forged_rejected: bool = false
+var deferred_ack: bool = false
+var deferred_rejected: bool = false
+var deferred_command_sent: bool = false
+var unexpected_private_event: bool = false
 var ping_ok: bool = false
 var snapshots: Array[Dictionary] = []
 var checks: int = 0
@@ -116,6 +120,17 @@ func server_message(packet: PackedByteArray) -> void:
 				valid_ack = bool(payload.get("accepted", false))
 			elif command_id == "roster-forged":
 				forged_rejected = not bool(payload.get("accepted", false))
+			elif command_id == _deferred_command_id():
+				deferred_ack = bool(payload.get("accepted", false))
+			_try_finish()
+		WarfireGameProtocol.GAME_EVENT:
+			var event: Dictionary = message.get("payload", {})
+			var event_command_id := str(event.get("command_id", ""))
+			if str(event.get("event_type", "")) == "COMMAND_REJECTED":
+				if event_command_id == _deferred_command_id() and str(event.get("reason", "")) == "BUILDING_CELL_OCCUPIED":
+					deferred_rejected = true
+				elif event_command_id.begins_with("roster-deferred-"):
+					unexpected_private_event = true
 			_try_finish()
 		WarfireGameProtocol.PONG:
 			ping_ok = true
@@ -134,11 +149,24 @@ func _handle_snapshot(payload: Dictionary) -> void:
 	_check(str(payload.get("server_state_hash", "")).begins_with("sha256:"), "snapshot has authoritative state hash")
 	var worker_id := _first_own_worker_id(view)
 	_check(worker_id > 0, "snapshot includes expected player's worker")
+	var base_cell := _first_own_main_base_cell(view)
+	_check(base_cell != Vector2i(-1, -1), "snapshot includes expected player's main base")
 	if worker_id > 0:
 		_send(WarfireGameProtocol.COMMAND, {
 			"command_id": "roster-valid",
 			"command_type": "MOVE",
 			"args": {"unit_ids": [worker_id], "target_cell": [24, 24]},
+		})
+	if worker_id > 0 and base_cell != Vector2i(-1, -1):
+		deferred_command_sent = true
+		_send(WarfireGameProtocol.COMMAND, {
+			"command_id": _deferred_command_id(),
+			"command_type": "BUILD",
+			"args": {
+				"unit_ids": [worker_id],
+				"building_definition_id": "building.core.house",
+				"target_cell": [base_cell.x, base_cell.y],
+			},
 		})
 	_send(WarfireGameProtocol.COMMAND, {
 		"command_id": "roster-forged",
@@ -149,9 +177,13 @@ func _handle_snapshot(payload: Dictionary) -> void:
 
 
 func _try_finish() -> void:
-	if not (valid_ack and forged_rejected and ping_ok and snapshots.size() >= 2):
+	if not (valid_ack and forged_rejected and deferred_command_sent and deferred_ack and deferred_rejected and ping_ok and snapshots.size() >= 2):
 		return
 	_finish()
+
+
+func _deferred_command_id() -> String:
+	return "roster-deferred-%d" % expected_player_id
 
 
 func _first_own_worker_id(view: Dictionary) -> int:
@@ -159,6 +191,16 @@ func _first_own_worker_id(view: Dictionary) -> int:
 		if int(entity.get("owner_id", -1)) == expected_player_id and "tag.worker" in entity.get("tags", []):
 			return int(entity.get("entity_id", 0))
 	return 0
+
+
+func _first_own_main_base_cell(view: Dictionary) -> Vector2i:
+	for entity in view.get("entities", []):
+		if int(entity.get("owner_id", -1)) != expected_player_id or "tag.main_base" not in entity.get("tags", []):
+			continue
+		var cell: Array = entity.get("cell", [])
+		if cell.size() == 2:
+			return Vector2i(int(cell[0]), int(cell[1]))
+	return Vector2i(-1, -1)
 
 
 func _send(message_type: String, payload: Dictionary) -> void:
@@ -191,10 +233,13 @@ func _finish() -> void:
 	_check(auth_ok, "roster client authenticated")
 	_check(valid_ack, "own unit command is acknowledged")
 	_check(forged_rejected, "foreign unit command is rejected")
+	_check(deferred_ack, "application-rejected command is acknowledged as queued")
+	_check(deferred_rejected, "application rejection is delivered through a filtered GAME_EVENT")
+	_check(not unexpected_private_event, "no foreign private rejection event is delivered")
 	_check(ping_ok, "PING receives PONG")
 	_check(snapshots.size() >= 2, "roster client receives advancing snapshots")
 	if failures.is_empty():
-		print("ROSTER CLIENT PASSED: player=%d team=%d checks=%d snapshots=%d" % [expected_player_id, expected_team_id, checks, snapshots.size()])
+		print("ROSTER CLIENT PASSED: player=%d team=%d checks=%d snapshots=%d deferred_rejection=true" % [expected_player_id, expected_team_id, checks, snapshots.size()])
 		if network_peer != null:
 			network_peer.close()
 		get_tree().quit(0)

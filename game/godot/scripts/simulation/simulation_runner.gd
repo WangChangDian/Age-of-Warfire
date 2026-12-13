@@ -351,7 +351,12 @@ func _apply_pending_commands() -> void:
 	for command in commands:
 		world.command_log.append(command.duplicate(true))
 		replay_recorder.record_command({"tick": world.tick, "command": command.duplicate(true)})
+		var event_start := world.event_log.size()
 		_apply_command(command)
+		for event_index in range(event_start, world.event_log.size()):
+			var event: Dictionary = world.event_log[event_index]
+			if str(event.get("type", "")) == "COMMAND_REJECTED":
+				event["sequence"] = int(command.get("sequence", 0))
 
 
 func _apply_command(command: Dictionary) -> void:

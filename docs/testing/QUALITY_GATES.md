@@ -85,11 +85,20 @@ tools/ci.sh --full   # 快速门禁 + AI smoke + Maven + 4V4/观战/Backend 全�
 快速门禁至少执行：
 
 - 内容包构建、模板/Schema 校验、内容包校验；
+- 内容包构建后 `git status --porcelain -- game/godot/data/content_packs` 必须为空，防止源文件与已提交 manifest/hash 漂移；
 - `tools/build_ui_font_subset.py --check`；
 - Simulation、Formation、Movement、Time Limit、User Settings、Safe Area、Battle UI、Grand Frontier、Replay、Protocol、Join Ticket、Snapshot Applier；
 - `git diff --check`。
 
-GitHub Actions workflow：`.github/workflows/quality-gates.yml`，在 `main` 的 push/PR 或手动触发时执行快速门禁和后端 Maven 测试。当前离线仓库主远端是 Gitee，GitHub Actions 尚未在远端实际运行；Gitee Go 尚未配置。因此本文件不把远端 CI 绿灯视为已获得。
+### PR 快速门禁
+
+`.github/workflows/quality-gates.yml`：`main` 的 push/PR 或手动触发，执行 `tools/ci.sh` 和后端 `./mvnw test`。后端 job 使用 `working-directory: backend/spring-app`。
+
+### 发布全量门禁
+
+`.github/workflows/release-quality.yml`：手动触发或 `v*` Tag，启动 PostgreSQL 16/Redis 7 service，准备 CI 专用环境变量后执行 `tools/ci.sh --full`。该 workflow 尚未在远端执行。
+
+当前离线仓库主远端是 Gitee，GitHub Actions 尚未在远端实际运行；Gitee Go 尚未配置。因此本文件不把远端 CI 绿灯视为已获得。PR 快速门禁与发布全量门禁不得混称。
 
 ## 6. 报告字段
 

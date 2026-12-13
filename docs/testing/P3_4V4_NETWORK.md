@@ -34,10 +34,10 @@
   - 每名玩家均存在可操作主基地。
 - 直接 Headless 4V4 Smoke：
   - 8 个客户端全部 `ROSTER CLIENT PASSED`；
-  - 每客户端 15 项检查；
+  - 每客户端 19 项检查；
   - 8 个认证席位分别绑定 Player 1–8 / Team 1–2；
   - 8 人 `MATCH_READY` 后服务器推进 Tick；
-  - 每人执行己方命令，越权单位命令被拒绝。
+  - 每人执行己方命令，越权单位命令被拒绝；每人收到仅属于自己的应用期 `COMMAND_REJECTED GAME_EVENT`。
 - Battle 4V4 Smoke：
   - 真实 `Battle.tscn` 作为 Player 1/Team 1；
   - 7 个 Headless 客户端占满剩余席位；

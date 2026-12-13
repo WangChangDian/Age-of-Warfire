@@ -43,6 +43,15 @@ run() {
 }
 
 run "$PYTHON_BIN" tools/build_content_pack.py game/godot/data/content_packs/core.base
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  content_drift="$(git status --porcelain -- game/godot/data/content_packs)"
+  if [[ -n "$content_drift" ]]; then
+    echo "CI FAILED: committed content pack drifted during rebuild" >&2
+    printf '%s\n' "$content_drift" >&2
+    git diff -- game/godot/data/content_packs >&2 || true
+    exit 1
+  fi
+fi
 run "$PYTHON_BIN" tools/validate_content_templates.py
 run "$PYTHON_BIN" tools/validate_content_pack.py game/godot/data/content_packs/core.base
 run "$PYTHON_BIN" tools/build_ui_font_subset.py --check

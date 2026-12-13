@@ -159,6 +159,7 @@ func _prepare_network_simulation() -> Array[String]:
 	network_client.authenticated.connect(_on_network_authenticated)
 	network_client.snapshot_applied.connect(_on_network_snapshot)
 	network_client.command_result.connect(_on_network_command_result)
+	network_client.game_event.connect(_on_network_game_event)
 	network_client.match_ended.connect(_on_network_match_ended)
 	network_client.connection_failed.connect(_on_network_connection_failed)
 	network_client.tree_entered.connect(_on_network_client_entered_tree)
@@ -746,6 +747,12 @@ func _on_network_snapshot(world: WarfireWorldState) -> void:
 		_refresh_runtime()
 	if network_qa_mode:
 		_run_network_qa_probe()
+
+
+func _on_network_game_event(event: Dictionary) -> void:
+	if str(event.get("event_type", "")) != "COMMAND_REJECTED":
+		return
+	_set_status("命令失败：" + _reason_text(str(event.get("reason", ""))), Color(1.0, 0.56, 0.42))
 
 
 func _on_network_command_result(_command_id: String, accepted: bool, reason: String) -> void:

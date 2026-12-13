@@ -53,7 +53,7 @@
 | `COMMAND_REJECTED` | 未认证、限速、非法命令或非法参数 |
 | `FULL_SNAPSHOT` | 常规权威状态快照 |
 | `RESYNC_RESPONSE` | 重连后的当前全量快照 |
-| `GAME_EVENT` | 低频关键事件（保留） |
+| `GAME_EVENT` | 低频、按玩家过滤的权威事件 |
 | `MATCH_END` | 胜负、结束原因、结束 Tick 与全量状态 Hash |
 | `PONG` | PING 响应 |
 | `SERVER_ERROR` | 协议、序号或服务器级错误 |
@@ -70,7 +70,19 @@
 }
 ```
 
-`accepted=true` 只表示命令已进入 Simulation 队列，不代表后续 Tick 的规则应用一定成功。提交期校验失败使用 `COMMAND_ACK.accepted=false` 或 `COMMAND_REJECTED`；应用期拒绝写入权威事件日志，稳定 `reason` 如下。
+`accepted=true` 只表示命令已进入 Simulation 队列，不代表后续 Tick 的规则应用一定成功。提交期校验失败使用 `COMMAND_ACK.accepted=false` 或 `COMMAND_REJECTED`；应用期拒绝由 Server 关联客户端 `command_id`，仅向命令所属玩家发送 `GAME_EVENT`：
+
+```json
+{
+  "event_type": "COMMAND_REJECTED",
+  "command_id": "cmd-1-7",
+  "command_type": "BUILD",
+  "reason": "BUILDING_CELL_OCCUPIED",
+  "tick": 321
+}
+```
+
+稳定 `reason` 如下。
 
 | 分类 | reason code |
 |---|---|
@@ -85,7 +97,7 @@
 
 - reason code 是稳定机器码；客户端不得依赖中文提示文本。
 - 未知新 reason 必须按通用“操作无效”处理，不能崩溃或静默清空选择。
-- 当前提交期 ACK 已实现；应用期拒绝已写入权威事件日志，`GAME_EVENT` 的按玩家过滤下发仍列在后续门禁中。客户端不得把 `accepted=true` 解释为应用期最终成功。
+- 应用期 `COMMAND_REJECTED` 已通过按玩家过滤的 `GAME_EVENT` 下发，并携带原 `command_id`；敌方和观战者不会收到该玩家私有命令拒绝事件。客户端不得把 `accepted=true` 解释为应用期最终成功。
 
 ## 5. 快照
 
@@ -166,4 +178,4 @@ Headless Server 可通过 `WARFIRE_MATCH_CONFIG` 读取只读 JSON：
 - 4V4 多真机、队伍协同、匹配系统、完整异常恢复与网络质量压测。
 - 二进制命令/快照编解码、Delta Snapshot、分片、拥塞控制和网络质量自适应。
 - 完整战争迷雾记忆、观战 UI/分发、观战带宽预算和 iOS 双设备真机联机验收。
-- 应用期 `COMMAND_REJECTED` 的 `GAME_EVENT` 按玩家过滤下发与客户端关联提示。
+- 战斗、建造完成、死亡、结果和回放通知等其余 `GAME_EVENT` 类型的授权过滤与客户端表现。

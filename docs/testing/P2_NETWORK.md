@@ -74,15 +74,15 @@ cd tools && python3 test_map_hashes.py
 ## 5. 当前结果
 
 - Simulation：63 项通过。
-- Battle UI/命令集成：83 项通过，含时限平局结果层、编队、操作栏与命令目标反馈。
+- Battle UI/命令集成：84 项通过，含时限平局结果层、编队、操作栏与命令目标反馈。
 - Time Limit：23 项通过，含快照字段、基地数量/生命比例/军事价值裁决、平局和后端 Draw 回调。
 - Join Ticket：7 项通过。
 - Protocol：12 项通过，含 `MATCH_READY`。
 - Snapshot/Applier：17 项通过，含玩家视野、观战完整视图、快照重建与 Catalog 篡改拒绝。
 - 单客户端 ENet：14 项通过，含换票重连和 `RESYNC_RESPONSE`。
-- 双 Roster 客户端：各 15 项通过，分别认证 Player 1/Team 1 与 Player 2/Team 2；双方己方命令 ACK，越权单位命令拒绝。
+- 双 Roster 客户端：各 19 项通过，分别认证 Player 1/Team 1 与 Player 2/Team 2；己方命令 ACK、越权命令拒绝，并验证 `BUILD` 提交 ACK 成功但应用期占用失败时收到带 `command_id` 的私有 `GAME_EVENT`。
 - 观战客户端：20 项通过；认证为 `SPECTATOR`、`player_id=0/team_id=0`，Ready 与命令均被 `SPECTATOR_READ_ONLY` 拒绝，接收双方完整延迟快照且不影响比赛开局。
-- Battle Remote QA：真实 `BattleController` 接入双人服务器，收到权威快照并成功提交采集命令。
+- Battle Remote QA：真实 `BattleController` 接入双人服务器，收到权威快照并成功提交采集命令；应用期拒绝通过私有 `GAME_EVENT` 映射为玩家可见状态。
 - Spring Boot Maven：10 项通过。
 - 真实 PostgreSQL/Redis Smoke：Room 创建/加入/双人准备/开局、两张独立票据和 HMAC 校验通过。
 - Agent Smoke：Token 鉴权、Match 校验、端口分配、进程 `RUNNING`、停止和状态查询通过。

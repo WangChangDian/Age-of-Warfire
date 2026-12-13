@@ -5,6 +5,7 @@ signal state_changed(state: String, message: String)
 signal authenticated(player_id: int, team_id: int)
 signal snapshot_applied(world: WarfireWorldState)
 signal command_result(command_id: String, accepted: bool, reason: String)
+signal game_event(event: Dictionary)
 signal match_ended(winner_team_id: int, reason: String)
 signal connection_failed(reason: String)
 
@@ -124,6 +125,10 @@ func server_message(packet: PackedByteArray) -> void:
 			_handle_snapshot(message.get("payload", {}))
 		WarfireGameProtocol.COMMAND_ACK, WarfireGameProtocol.COMMAND_REJECTED:
 			_handle_command_result(message.get("payload", {}))
+		WarfireGameProtocol.GAME_EVENT:
+			var event: Variant = message.get("payload", {})
+			if event is Dictionary:
+				game_event.emit(event)
 		WarfireGameProtocol.MATCH_END:
 			state = "ENDED"
 			var end_payload: Dictionary = message.get("payload", {})

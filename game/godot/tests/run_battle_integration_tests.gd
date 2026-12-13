@@ -45,6 +45,13 @@ func _run() -> void:
 	_check(workers.size() == 3, "initial workers selected by controller")
 	_check(controller.selected_ids.size() == 3, "controller owns initial selection")
 	_check(controller.ready_overlay.visible, "ready overlay is shown before battle")
+	controller._on_network_game_event({
+		"event_type": "COMMAND_REJECTED",
+		"command_id": "cmd-test",
+		"command_type": "BUILD",
+		"reason": "BUILDING_CELL_OCCUPIED",
+	})
+	_check("占用" in controller.status_label.text, "network game event maps application rejection to visible status")
 	var original_local_player := controller.local_player_id
 	controller.local_player_id = 2
 	controller._refresh_runtime()
