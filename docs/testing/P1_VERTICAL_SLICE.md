@@ -70,6 +70,7 @@
 - Movement：10 项检查通过，覆盖共享格容量 4、无超容量叠放、阻塞局部避让、实体总数守恒和稳定事件。
 - Pathfinding：32 项检查通过，覆盖 AStarGrid2D 直接路径、64×64 对角长路径、单目标相邻路径、建筑多目标相邻路径、缓存命中、Navigation Revision 失效、每 Tick 32 次路径请求 + 64 次目标搜索预算和多单位延迟重试。
 - Combat Targeting：17 项检查通过，覆盖空闲单位自动索敌、远距离 ATTACK 路径与伤害、ATTACK_MOVE 索敌，以及 64×64 跨地图 ATTACK。
+- Input Gesture：16 项检查通过，覆盖单指拖动/远距离抬手/回拖不误发移动、双指不误发、短点击仍发命令、鼠标拖动与点击，以及地图外 MOVE 的 `INVALID_TARGET_CELL` 拒绝。
 - 寻路性能回归：2048 node/Tick 方案在 64×64 上会使长路径永久 `DEFERRED`（1v1 AI 3000 Tick 未结束、18,940 deferred）；已改为 AStarGrid2D，当前 Grand Frontier 1v1 AI 在 Tick 2468 正常结束、0 deferred。
 - Time Limit：23 项检查通过，覆盖时限加载、基地生命比例、主基地数量、军事价值、平局、快照字段和结果原因。
 - User Settings：5 项检查通过，覆盖难度持久化、非法值拒绝、未知设置保留和文件创建。
@@ -81,7 +82,7 @@
 - Debug `WARFIRE_TIME_LIMIT_QA=1` 在同一最新 IPA 上通过，结果 `ok=true`、`reason=TIME_LIMIT`；结果文件已复制到上述证据目录。
 - 当前 iOS Debug 构建（2026-12-13 22:33）重新执行 `WARFIRE_LOCAL_QA=1`，结果 `ok=true`、`tick=27`、无 failures；准备层、暂停、编队、操作栏溢出、非法建造/研究/集结点和命令标记共 11 张截图写入 `~/.warfire/smoke/p1-ios-touch-20261213/`。这是程序化 UI smoke，不等同于真实手指触控。
 - AI 对 AI smoke（`simulation_version=0.1.2`，AStarGrid2D）：crossroads 20 Tick 预热后 Tick `2541` 结束，路径请求 258 次、缓存 1,092 次、0 deferred，p95 `0.523ms`、p99 `1.061ms`、max `4.732ms`；grand frontier Tick `2468` 结束，路径请求 367 次、缓存 2,895 次、0 deferred，p95 `0.730ms`、p99 `1.480ms`、max `8.408ms`。CI 同时跑两张图，并断言 `searches_per_tick < 2`、`deferred_per_tick < 0.1`、`deferred_ratio < 0.05`、`p95 < 40ms`、`p99 < 50ms`、`max < 100ms`。
-- iPhone 11 旧数据（0.1.1 GDScript A*）：p95 `2.5–4.5ms`、max `60–85ms`；该数据已被 AStarGrid2D + 地形预渲染取代，不能作为 0.1.2 结论，必须在当前构建上重跑 `WARFIRE_AI_PERF_QA=1` 后才能标记通过。
+- iPhone 11 当前 0.1.2 构建：`WARFIRE_RENDER_QA=1` 五次 1 秒采样 FPS `59/60/60/60/60`，最低 `59`、平均 `59.8`；Tick Rate `19.96/s`、结束 Tick 160、实体 19，`ok=true`。真实手指触控矩阵仍未完成；旧的 0.1.1 性能数据仅作历史对照。
 - Xiaomi 25019PNF3C Debug 提交 `c0900e4` 当前构建：`WARFIRE_RUNTIME_PROBE=1` + `WARFIRE_DRAW_PROBE=1` 实测 120 FPS、Tick Rate 19.8–20.0/s；crossroads 实体 19、Tick 1.5–1.9ms、地图 0.01ms、实体绘制 3.2–3.8ms；grand frontier 实体 49、Tick 2.9–3.2ms、实体绘制 6.0–6.8ms；两张图均 0 deferred、路径峰值 <0.2ms。证据目录：`~/.warfire/smoke/p1-playability-20261214/`。
 - Android 模拟器真实触控：点击“选择农民”、点击食物资源点后，食物从 `300` 增加到 `440`。
 - Xiaomi 25019PNF3C 真机真实触控：启动战斗、点击“选择农民”、点击食物资源后状态显示“采集命令已下达”，食物 `300 -> 330`；随后真实点击“暂停”进入暂停层并点击“继续作战”恢复；框选模式按钮可进入“框选模式：拖动选择己方部队”，`input touchscreen swipe` 释放后选中 1 个农民；默认模式单指拖动只平移镜头，未误发移动命令。证据目录：`~/.warfire/smoke/p1-android-touch-20261213/`（本机证据，不入库）。

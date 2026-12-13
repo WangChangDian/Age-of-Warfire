@@ -1,0 +1,163 @@
+extends SceneTree
+
+var failures: Array[String] = []
+var checks: int = 0
+
+
+func _initialize() -> void:
+	var registry := WarfireContentRegistry.new()
+	var errors := registry.load_pack("res://data/content_packs/core.base/manifest.json")
+	_check(errors.is_empty(), "content pack loads")
+	if not errors.is_empty():
+		_finish()
+		return
+
+	var runner := WarfireSimulationRunner.new()
+	var specs := [
+		{"player_id": 1, "team_id": 1, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team1.slot1", "team_slot": 1},
+		{"player_id": 2, "team_id": 2, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team2.slot1", "team_slot": 1},
+	]
+	errors = runner.start_match(registry, "map.warfire_crossroads", specs, 20261222)
+	_check(errors.is_empty(), "match starts")
+	if not errors.is_empty():
+		_finish()
+		return
+
+	var view := WarfireBattlefieldView.new()
+	view.simulation = runner
+	view.input_modes = WarfireInputModeController.new()
+	view.size = Vector2(1280, 720)
+	view.zoom = 1.0
+	view.camera_center = view.projection.cell_to_local(Vector2(24, 24))
+	root.add_child(view)
+	# Gesture tests only need geometry; remove entities so every tap is ground.
+	runner.world.entities.clear()
+
+	var tapped: Array[Vector2i] = []
+	view.ground_tapped.connect(func(cell: Vector2i) -> void: tapped.append(cell))
+	var press := view._screen_for_cell(Vector2i(20, 20))
+	_check(runner.map_state.is_inside(view._screen_to_cell(press)), "test press starts inside map")
+
+	tapped.clear()
+	view._handle_screen_touch(_touch(press, true, 0))
+	view._handle_screen_touch(_touch(press + Vector2(120, 0), false, 0))
+	_check(tapped.is_empty(), "far release without drag does not issue a command")
+
+	tapped.clear()
+	view._handle_screen_touch(_touch(press, true, 0))
+	view._handle_screen_drag(_drag(press + Vector2(60, 0), Vector2(60, 0), 0))
+	view._handle_screen_touch(_touch(press + Vector2(60, 0), false, 0))
+	_check(tapped.is_empty(), "one-finger camera drag does not issue a command")
+
+	tapped.clear()
+	view._handle_screen_touch(_touch(press, true, 0))
+	view._handle_screen_drag(_drag(press + Vector2(100, 0), Vector2(100, 0), 0))
+	view._handle_screen_drag(_drag(press + Vector2(2, 0), Vector2(-98, 0), 0))
+	view._handle_screen_touch(_touch(press + Vector2(2, 0), false, 0))
+	_check(tapped.is_empty(), "drag returning near the start still does not command")
+
+	tapped.clear()
+	view._handle_screen_touch(_touch(press, true, 0))
+	view._handle_screen_touch(_touch(press, false, 0))
+	_check(tapped.size() == 1 and runner.map_state.is_inside(tapped[0]), "short tap still emits an in-map ground command")
+
+	tapped.clear()
+	view._handle_screen_touch(_touch(Vector2(300, 300), true, 0))
+	view._handle_screen_touch(_touch(Vector2(500, 300), true, 1))
+	view._handle_screen_touch(_touch(Vector2(300, 300), false, 0))
+	view._handle_screen_touch(_touch(Vector2(500, 300), false, 1))
+	_check(tapped.is_empty(), "two-finger pinch release does not command")
+
+	var outside_position := _find_outside_screen(view, runner)
+	_check(outside_position.x >= 0, "black area maps to an out-of-map cell")
+	if outside_position.x >= 0:
+		tapped.clear()
+		view._handle_screen_touch(_touch(outside_position, true, 0))
+		view._handle_screen_touch(_touch(outside_position, false, 0))
+		_check(tapped.size() == 1 and not runner.map_state.is_inside(tapped[0]), "black-area tap carries an out-of-map cell for the controller to reject")
+
+	# Mouse path: no command after drag, command after click.
+	view._touch_guard_until_us = 0
+	tapped.clear()
+	view._handle_mouse_button(_mouse_button(press, true))
+	view._handle_mouse_motion(_mouse_motion(press + Vector2(80, 0), Vector2(80, 0)))
+	view._handle_mouse_button(_mouse_button(press + Vector2(80, 0), false))
+	_check(tapped.is_empty(), "mouse drag does not issue a command")
+
+	view._touch_guard_until_us = 0
+	tapped.clear()
+	view._handle_mouse_button(_mouse_button(press, true))
+	view._handle_mouse_button(_mouse_button(press, false))
+	_check(tapped.size() == 1, "mouse click still issues a ground command")
+
+	var move_runner := WarfireSimulationRunner.new()
+	errors = move_runner.start_match(registry, "map.warfire_crossroads", specs, 20261223)
+	_check(errors.is_empty(), "validation match starts")
+	if errors.is_empty():
+		var unit_id := move_runner.spawn_unit(1, "unit.core.villager", Vector2i(20, 20))
+		var result := move_runner.submit_command(1, "MOVE", {
+			"unit_ids": [unit_id],
+			"target_cell": [-1, -1],
+		})
+		_check(not bool(result.get("accepted", false)), "out-of-map MOVE is rejected at submission")
+		_check(str(result.get("reason", "")) == "INVALID_TARGET_CELL", "out-of-map MOVE reports INVALID_TARGET_CELL")
+		var unit := move_runner.world.get_entity(unit_id)
+		_check(unit != null and unit.path.is_empty(), "out-of-map MOVE leaves the unit without a path")
+
+	_finish()
+
+
+func _find_outside_screen(view: WarfireBattlefieldView, runner: WarfireSimulationRunner) -> Vector2:
+	var candidates := [Vector2.ZERO, Vector2(view.size.x, 0), Vector2(0, view.size.y), Vector2(view.size.x, view.size.y)]
+	for candidate in candidates:
+		if not runner.map_state.is_inside(view._screen_to_cell(candidate)):
+			return candidate
+	return Vector2(-1, -1)
+
+
+func _touch(position: Vector2, pressed: bool, index: int) -> InputEventScreenTouch:
+	var event := InputEventScreenTouch.new()
+	event.position = position
+	event.pressed = pressed
+	event.index = index
+	return event
+
+
+func _drag(position: Vector2, relative: Vector2, index: int) -> InputEventScreenDrag:
+	var event := InputEventScreenDrag.new()
+	event.position = position
+	event.relative = relative
+	event.index = index
+	return event
+
+
+func _mouse_button(position: Vector2, pressed: bool) -> InputEventMouseButton:
+	var event := InputEventMouseButton.new()
+	event.position = position
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	return event
+
+
+func _mouse_motion(position: Vector2, relative: Vector2) -> InputEventMouseMotion:
+	var event := InputEventMouseMotion.new()
+	event.position = position
+	event.relative = relative
+	return event
+
+
+func _check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures.append(message)
+
+
+func _finish() -> void:
+	if failures.is_empty():
+		print("INPUT GESTURE TESTS PASSED: %d checks" % checks)
+		quit(0)
+	else:
+		print("INPUT GESTURE TESTS FAILED: %d/%d checks failed" % [failures.size(), checks])
+		for failure in failures:
+			print(" - ", failure)
+		quit(1)

@@ -85,7 +85,7 @@ getRuntimeInfo(): GodotRuntimeInfo
 - `matchConfigJson` UTF-8 上限 16 KiB。
 - `ticket` 仅 `ONLINE` 必填；不得写入日志、崩溃上报或普通文件。
 - `payloadJson` 上限 4 KiB。
-- `onGameEvent` 首次订阅立即重放未消费事件，之后以 5 秒低频轮询接收新事件；实测 60 秒运行态 `bridgeCallCount=18`。
+- `onGameEvent` 首次订阅立即重放未消费事件；稳态以 5 秒低频轮询，启动/关闭阶段临时切到 250ms 快速轮询（最长 15 秒），收到 `LAUNCHED`/`EXITED`/`ERROR` 后回到 5 秒。稳定态仍以 `bridgeCallCount` 验证低频隔离。
 - 所有回调在主线程执行；UTS 必须持有 callback 强引用。
 - Android 正式使用 **应用级** `runtime/runtime_store.uts` 持有唯一订阅；页面只消费共享状态。`App.onExit` 调用 `disposeRuntimeStore()` / `offGameEvent`，避免页面重建造成重复订阅。页面不得再创建第二个 runtime 订阅。
 - `eventId` 单调递增，客户端必须去重。
@@ -130,7 +130,7 @@ getRuntimeInfo(): GodotRuntimeInfo
 
 稳定 `reason` 示例：
 
-`LAUNCH_ACCEPTED`、`FIRST_FRAME`、`USER_EXIT`、`BASE_DESTROYED`、`TIME_LIMIT`、`CONFIG_INVALID`、`TICKET_MISSING`、`CONTENT_MISMATCH`、`ENGINE_ERROR`。
+`LAUNCH_ACCEPTED`、`FIRST_FRAME`、`USER_EXIT`、`BASE_DESTROYED`、`TIME_LIMIT`、`CONFIG_INVALID`、`TICKET_MISSING`、`CONTENT_MISMATCH`、`LAUNCH_TIMEOUT`、`CLOSE_TIMEOUT`、`ENGINE_ERROR`。
 
 `ERROR.payloadJson` 可携带 `{"code":"...","messageKey":"..."}`；UI 文案不得依赖 `reason` 原文。
 
@@ -158,6 +158,8 @@ getRuntimeInfo(): GodotRuntimeInfo
 | `TICKET_MISSING` | ONLINE 缺少票据 |
 | `CONTENT_MISMATCH` | 内容 Catalog Hash 不一致 |
 | `LAUNCH_FAILED` | Activity 启动失败 |
+| `LAUNCH_TIMEOUT` | 10 秒内未收到首帧，看门狗结束本次启动 |
+| `CLOSE_TIMEOUT` | 关闭请求 3 秒内未完成，看门狗强制收口 |
 | `EVENT_INVALID` | 非白名单应用事件 |
 | `ALREADY_CLOSING` | 已处于关闭流程 |
 
@@ -186,12 +188,12 @@ getRuntimeInfo(): GodotRuntimeInfo
 
 | # | 用例 | 标准 |
 |---|---|---|
-| A1 | 冷启动 | ≤10s 收到 `LAUNCHED`，含 engine/contract version，非黑屏 |
+| A1 | 冷启动 | ≤10s 收到 `LAUNCHED`，含 engine/contract version，非黑屏；超时收到 `ERROR/LAUNCH_TIMEOUT` |
 | A2 | 返回大厅 | `onLaunch` 计数不变或按降级标准恢复，结果不丢 |
 | A3 | pause/resume | Tick/帧停止并恢复，连续 5 次稳定 |
 | A4 | 事件 | 4 类事件字段完整，重放不重复，`MATCH_ENDED` 在 `EXITED` 前 |
 | A5 | 高频隔离 | 60 秒对局 bridge 调用 <20 次，无输入/快照过桥 |
-| A6 | 失败处理 | 非法 config/ticket 在 10s 内 `ERROR`，无黑屏 |
+| A6 | 失败处理 | 非法 config/ticket 在 10s 内 `ERROR`，无黑屏；引擎不首帧时 10s 看门狗触发 |
 | A7 | 重复/异常 | 连续启动 10 次；双击 `ALREADY_RUNNING`；后台 5 分钟 |
 | A8 | 证据 | logcat、录屏、事件 JSON 存入 `~/.warfire/smoke/p0a-<timestamp>/` |
 
@@ -202,7 +204,7 @@ getRuntimeInfo(): GodotRuntimeInfo
 - Plugin v2 注册成功：`Initializing Godot plugin WarfireRuntimeBridge`
 - Launch Config 真机读取：`config_bytes=206`，Catalog Hash 校验通过
 - `LAUNCHED.matchId` 修复后为 `local.p0a.smoke`
-- cold launch：`ACCEPTED` 后 5.35 秒收到 `LAUNCHED`（含 5 秒低频轮询）；`matchId=local.p0a`
+- cold launch：0.1.1 证据为 `ACCEPTED` 后 5.35 秒收到 `LAUNCHED`（当时 5 秒轮询）；0.1.2 起启动阶段 250ms 轮询，需在重打基座后复测新时延
 - pause/resume：custom base 连续 5 轮 `RUNNING -> PAUSED -> RUNNING`；native-smoke 另验证暂停期间计时保持 `00:13`，恢复后推进到 `00:15`
 - Home → 前台：`APP_PAUSED` / `APP_RESUMED`，PID 保持
 - return：PID `18993 -> 19809`，`ProcessPhoenix` 后约 0.82 秒回到 `UniAppActivity`，launch 持久计数 `2`，页面显示“已返回大厅”

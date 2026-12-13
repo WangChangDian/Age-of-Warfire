@@ -43,6 +43,7 @@ run() {
 }
 
 run "$PYTHON_BIN" tools/build_content_pack.py game/godot/data/content_packs/core.base
+run "$PYTHON_BIN" tools/check_runtime_content_hash.py
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   content_drift="$(git status --porcelain -- game/godot/data/content_packs)"
   if [[ -n "$content_drift" ]]; then
@@ -64,6 +65,7 @@ GODOT_TESTS=(
   run_user_settings_tests.gd
   run_safe_area_tests.gd
   run_battle_integration_tests.gd
+  run_input_gesture_tests.gd
   run_grand_frontier_tests.gd
   run_replay_playback_tests.gd
   run_protocol_tests.gd

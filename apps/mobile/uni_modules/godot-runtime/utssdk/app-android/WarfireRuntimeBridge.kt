@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.WindowManager
 import org.godotengine.godot.Godot
 import org.godotengine.godot.GodotHost
@@ -26,6 +27,8 @@ class WarfireRuntimeBridge(godot: Godot) : GodotPlugin(godot) {
         private const val MAX_EVENTS = 32
         private const val MAX_CONFIG_BYTES = 16384
         private const val MAX_PAYLOAD_BYTES = 4096
+        private const val LAUNCH_TIMEOUT_MS = 10_000L
+        private const val CLOSE_TIMEOUT_MS = 3_000L
         private val APP_EVENT_WHITELIST = setOf(
             "APP_PAUSED",
             "APP_RESUMED",
@@ -36,11 +39,53 @@ class WarfireRuntimeBridge(godot: Godot) : GodotPlugin(godot) {
         private val callCount = AtomicInteger(0)
         private val lock = Any()
         private val mainHandler = Handler(Looper.getMainLooper())
+        private val launchTimeoutRunnable = Runnable {
+            var timedOut = false
+            synchronized(lock) {
+                if (state == "LAUNCHING" && !launchedSent) {
+                    state = "IDLE"
+                    launchRequested = false
+                    launchTimedOut = true
+                    timedOut = true
+                    enqueueEvent(
+                        "ERROR",
+                        launchConfigMatchId(),
+                        "LAUNCH_TIMEOUT",
+                        0L,
+                        JSONObject()
+                            .put("code", "LAUNCH_TIMEOUT")
+                            .put("messageKey", "runtime.LAUNCH_TIMEOUT")
+                            .toString(),
+                        synchronous = true,
+                    )
+                }
+            }
+            if (timedOut) {
+                Log.w("WarfireRuntimeBridge", "Launch watchdog fired after ${LAUNCH_TIMEOUT_MS}ms")
+                mainHandler.post { instance?.activity?.finish() }
+            }
+        }
+        private val closeTimeoutRunnable = Runnable {
+            var timedOut = false
+            synchronized(lock) {
+                if (state == "CLOSING") {
+                    state = "IDLE"
+                    pendingClose = false
+                    timedOut = true
+                }
+            }
+            if (timedOut) {
+                Log.w("WarfireRuntimeBridge", "Close watchdog fired after ${CLOSE_TIMEOUT_MS}ms")
+                mainHandler.post { instance?.activity?.finish() }
+            }
+        }
 
         @Volatile private var instance: WarfireRuntimeBridge? = null
         @Volatile private var appContext: Context? = null
         @Volatile private var state: String = "IDLE"
         @Volatile private var launchedSent: Boolean = false
+        @Volatile private var launchRequested: Boolean = false
+        @Volatile private var launchTimedOut: Boolean = false
         @Volatile private var exitedSent: Boolean = false
         @Volatile private var pendingClose: Boolean = false
         @Volatile private var closingReason: String = "USER_EXIT"
@@ -95,18 +140,25 @@ class WarfireRuntimeBridge(godot: Godot) : GodotPlugin(godot) {
             launchMode = if (mode == "ONLINE") "ONLINE" else "LOCAL"
             state = "LAUNCHING"
             launchedSent = false
+            launchRequested = true
+            launchTimedOut = false
             exitedSent = false
             pendingClose = false
             closingReason = "USER_EXIT"
             launchConfigJson = ""
             launchTicket = ""
             returnActivityClassName = ""
+            mainHandler.removeCallbacks(launchTimeoutRunnable)
+            mainHandler.removeCallbacks(closeTimeoutRunnable)
+            mainHandler.postDelayed(launchTimeoutRunnable, LAUNCH_TIMEOUT_MS)
             "ACCEPTED"
         }
 
         @JvmStatic
         fun cancelLaunch() = synchronized(lock) {
             callCount.incrementAndGet()
+            mainHandler.removeCallbacks(launchTimeoutRunnable)
+            launchRequested = false
             if (state == "LAUNCHING") {
                 state = "IDLE"
             }
@@ -128,6 +180,8 @@ class WarfireRuntimeBridge(godot: Godot) : GodotPlugin(godot) {
                 ""
             }
             synchronized(lock) {
+                mainHandler.removeCallbacks(launchTimeoutRunnable)
+                launchRequested = false
                 state = "IDLE"
                 enqueueEvent(
                     "ERROR",
@@ -150,6 +204,8 @@ class WarfireRuntimeBridge(godot: Godot) : GodotPlugin(godot) {
                 if (state == "IDLE" || state == "CLOSING") return false
                 state = "CLOSING"
                 closingReason = reason.ifBlank { "USER_EXIT" }.take(64)
+                mainHandler.removeCallbacks(closeTimeoutRunnable)
+                mainHandler.postDelayed(closeTimeoutRunnable, CLOSE_TIMEOUT_MS)
                 if (bridge == null) {
                     pendingClose = true
                     persistExitEvent()
@@ -290,9 +346,13 @@ class WarfireRuntimeBridge(godot: Godot) : GodotPlugin(godot) {
 
         private fun finalizeExit() {
             persistExitEvent()
+            mainHandler.removeCallbacks(launchTimeoutRunnable)
+            mainHandler.removeCallbacks(closeTimeoutRunnable)
             synchronized(lock) {
                 state = "IDLE"
                 pendingClose = false
+                launchRequested = false
+                launchTimedOut = false
             }
             instance = null
         }
@@ -394,12 +454,16 @@ class WarfireRuntimeBridge(godot: Godot) : GodotPlugin(godot) {
     }
 
     override fun onGLDrawFrame(gl: javax.microedition.khronos.opengles.GL10?) {
+        if (launchTimedOut) {
+            return
+        }
         syncLaunchIntent()
-        if (!launchedSent) {
+        if (launchRequested && !launchedSent) {
             synchronized(lock) {
-                if (!launchedSent) {
+                if (launchRequested && !launchTimedOut && !launchedSent) {
                     launchedSent = true
                     state = "RUNNING"
+                    mainHandler.removeCallbacks(launchTimeoutRunnable)
                     enqueueEvent(
                         "LAUNCHED",
                         launchConfigMatchId(),

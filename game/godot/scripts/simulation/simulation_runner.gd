@@ -421,6 +421,13 @@ func _apply_move(player_id: int, payload: Dictionary, order_type: String) -> voi
 	var units := _collect_owned_units(player_id, payload.get("unit_ids", []))
 	if units.is_empty():
 		return
+	if not map_state.is_inside(target_cell):
+		world.record_event("COMMAND_REJECTED", {
+			"player_id": player_id,
+			"command_type": order_type,
+			"reason": "INVALID_TARGET_CELL",
+		})
+		return
 	var formation := FormationPlanner.assign_targets(world, registry, map_state, units, target_cell)
 	var targets: Dictionary = formation.get("targets", {})
 	for entity in units:
@@ -538,7 +545,15 @@ func _apply_rally(player_id: int, payload: Dictionary) -> void:
 	if not bool(definition.get("rally_point_allowed", false)):
 		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "SET_RALLY_POINT", "reason": "RALLY_NOT_SUPPORTED"})
 		return
-	building.rally_cell = _cell_from_value(payload.get("target_cell", []))
+	var rally_cell := _cell_from_value(payload.get("target_cell", []))
+	if not map_state.is_inside(rally_cell):
+		world.record_event("COMMAND_REJECTED", {
+			"player_id": player_id,
+			"command_type": "SET_RALLY_POINT",
+			"reason": "INVALID_TARGET_CELL",
+		})
+		return
+	building.rally_cell = rally_cell
 
 
 func _apply_train_unit(player_id: int, payload: Dictionary) -> void:

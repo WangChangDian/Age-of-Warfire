@@ -7,9 +7,13 @@ type RuntimeSubscription = {
 }
 
 const EVENT_POLL_INTERVAL_MS = 5000
+const EVENT_POLL_FAST_INTERVAL_MS = 250
+const EVENT_POLL_FAST_WINDOW_MS = 15000
 let subscriptions: Array<RuntimeSubscription> = []
 let nextSubscriptionId = 1
 let pollTimer: number | null = null
+let pollerActive = false
+let fastPollUntilMs = 0
 
 function ok(code: string): GodotLaunchResult {
   return { ok: true, code } as GodotLaunchResult
@@ -48,6 +52,10 @@ function dispatchEvent(raw: string): void {
     console.log('GodotRuntime event JSON invalid:', error)
     return
   }
+  if (event.type == 'LAUNCHED' || event.type == 'EXITED' || event.type == 'ERROR') {
+    // 启动/关闭/失败已经定案，回到 5 秒稳态轮询，避免长期占用桥接调用预算。
+    fastPollUntilMs = 0
+  }
   const snapshot = subscriptions
   for (let index = 0; index < snapshot.length; index++) {
     const subscription = snapshot[index]
@@ -75,25 +83,50 @@ function pollEvents(): void {
   }
 }
 
-function ensureEventPoller(): void {
-  if (pollTimer != null) {
+function scheduleEventPoll(): void {
+  if (!pollerActive) {
     return
   }
-  pollTimer = setInterval(() => {
+  const interval = Date.now() < fastPollUntilMs ? EVENT_POLL_FAST_INTERVAL_MS : EVENT_POLL_INTERVAL_MS
+  pollTimer = setTimeout(() => {
+    pollTimer = null
     pollEvents()
-  }, EVENT_POLL_INTERVAL_MS)
+    scheduleEventPoll()
+  }, interval)
+}
+
+function ensureEventPoller(): void {
+  if (pollerActive) {
+    return
+  }
+  pollerActive = true
+  scheduleEventPoll()
+}
+
+function requestFastPolling(): void {
+  fastPollUntilMs = Date.now() + EVENT_POLL_FAST_WINDOW_MS
+  if (!pollerActive) {
+    return
+  }
+  const timer = pollTimer
+  if (timer != null) {
+    clearTimeout(timer)
+    pollTimer = null
+  }
+  scheduleEventPoll()
 }
 
 function stopEventPollerIfIdle(): void {
   if (subscriptions.length != 0) {
     return
   }
+  pollerActive = false
+  fastPollUntilMs = 0
   const timer = pollTimer
-  if (timer == null) {
-    return
+  if (timer != null) {
+    clearTimeout(timer)
+    pollTimer = null
   }
-  clearInterval(timer)
-  pollTimer = null
 }
 
 /**
@@ -111,12 +144,14 @@ export const launchGodot: LaunchGodot = function (options: GodotLaunchOptions): 
 
   if (options.contractVersion != WarfireRuntimeBridge.CONTRACT_VERSION) {
     WarfireRuntimeBridge.reportLaunchFailure(options.matchConfigJson, 'CONFIG_INVALID', 'CONFIG_INVALID')
+    requestFastPolling()
     return fail('CONFIG_INVALID')
   }
 
   const validationCode = WarfireRuntimeBridge.validateLaunch(options.mode, options.matchConfigJson, options.ticket)
   if (validationCode != 'OK') {
     WarfireRuntimeBridge.reportLaunchFailure(options.matchConfigJson, validationCode, validationCode)
+    requestFastPolling()
     return fail(validationCode)
   }
 
@@ -124,6 +159,7 @@ export const launchGodot: LaunchGodot = function (options: GodotLaunchOptions): 
   if (launchCode != 'ACCEPTED') {
     return fail(launchCode)
   }
+  requestFastPolling()
 
   const intent = new Intent()
   intent.setClassName(activity, 'com.godot.game.GodotAppLauncher')
@@ -141,13 +177,18 @@ export const launchGodot: LaunchGodot = function (options: GodotLaunchOptions): 
     console.log('GodotRuntime launch failed:', error)
     WarfireRuntimeBridge.cancelLaunch()
     WarfireRuntimeBridge.reportLaunchFailure(options.matchConfigJson, 'LAUNCH_FAILED', 'LAUNCH_FAILED')
+    requestFastPolling()
     return fail('LAUNCH_FAILED')
   }
 }
 
 export const closeGodot: CloseGodot = function (reason: string): boolean {
   ensureBridgeContext()
-  return WarfireRuntimeBridge.requestClose(reason)
+  const accepted = WarfireRuntimeBridge.requestClose(reason)
+  if (accepted) {
+    requestFastPolling()
+  }
+  return accepted
 }
 
 export const pauseGodot: PauseGodot = function (): boolean {

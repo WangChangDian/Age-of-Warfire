@@ -148,6 +148,9 @@ func _ready() -> void:
 		call_deferred("_run_local_qa")
 	if OS.is_debug_build() and OS.get_environment("WARFIRE_TIME_LIMIT_QA") == "1":
 		call_deferred("_run_time_limit_qa")
+	if OS.get_environment("WARFIRE_RENDER_QA") == "1" \
+		or FileAccess.file_exists("user://warfire_render_qa.flag"):
+		call_deferred("_run_render_qa")
 	var ai_perf_qa_enabled := OS.get_environment("WARFIRE_AI_PERF_QA") == "1" \
 		or FileAccess.file_exists("user://warfire_ai_perf_qa.flag")
 	if OS.is_debug_build() and ai_perf_qa_enabled:
@@ -929,6 +932,11 @@ func _on_entity_tapped(entity_id: int, _screen_position: Vector2) -> void:
 
 
 func _on_ground_tapped(cell: Vector2i) -> void:
+	if simulation == null or simulation.map_state == null:
+		return
+	if not simulation.map_state.is_inside(cell):
+		_set_status("请在地图内选择", Color(1.0, 0.72, 0.42))
+		return
 	match input_modes.mode:
 		WarfireInputModeController.Mode.BUILD_PLACEMENT:
 			_preview_build(cell)
@@ -2205,6 +2213,44 @@ func _qa_exit(code: int) -> void:
 		OS.kill(OS.get_process_id())
 	else:
 		get_tree().quit(code)
+
+
+func _run_render_qa() -> void:
+	_start_battle()
+	await get_tree().create_timer(3.0).timeout
+	var fps_samples: Array[float] = []
+	var start_tick := simulation.world.tick
+	var start_us := Time.get_ticks_usec()
+	for _index in range(5):
+		await get_tree().create_timer(1.0).timeout
+		fps_samples.append(Engine.get_frames_per_second())
+	var elapsed_s := float(Time.get_ticks_usec() - start_us) / 1_000_000.0
+	var tick_delta := simulation.world.tick - start_tick
+	var tick_rate := float(tick_delta) / maxf(0.001, elapsed_s)
+	var fps_min := 999.0
+	var fps_sum := 0.0
+	for sample in fps_samples:
+		fps_sum += sample
+		fps_min = minf(fps_min, sample)
+	var fps_avg := fps_sum / maxf(1.0, float(fps_samples.size()))
+	var passed := fps_min >= 30.0 and tick_rate >= 18.0
+	var result := {
+		"ok": passed,
+		"fps_samples": fps_samples,
+		"fps_min": fps_min,
+		"fps_avg": fps_avg,
+		"tick_rate": tick_rate,
+		"tick": simulation.world.tick,
+		"entities": simulation.world.entities.size(),
+		"simulation_version": WarfireWorldState.SIMULATION_VERSION,
+		"map_id": simulation.world.map_id,
+	}
+	var result_file := FileAccess.open("user://render_qa_result.json", FileAccess.WRITE)
+	if result_file != null:
+		result_file.store_string(JSON.stringify(result, "", true))
+		result_file.close()
+	print("WARFIRE_RENDER_QA %s" % JSON.stringify(result, "", false))
+	_qa_exit(0 if passed else 1)
 
 
 func _run_ai_perf_qa() -> void:

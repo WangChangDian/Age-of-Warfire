@@ -61,7 +61,7 @@
 | U3 | 低频事件 | ✅ `LAUNCHED -> MATCH_ENDED -> EXITED` 顺序和字段完整；进程重建后应用级订阅重放 EXITED；连续 10 次返回后队列为空 |
 | U4 | 高频隔离 | ✅ 运行态 60 秒实测 `bridgeCallCount=18 < 20`；输入、战斗、快照和寻路不经过 UTS Bridge |
 | U5 | 生命周期 | ✅ custom base 与 native-smoke 均连续 5 轮 `RUNNING->PAUSED->RUNNING`；战斗计时暂停/恢复正确；Home→前台收到 `APP_PAUSED`/`APP_RESUMED`，PID 保持 |
-| U6 | 失败处理 | ✅ 非法 schema → `ERROR/CONFIG_INVALID`；ONLINE 缺 ticket → `ERROR/TICKET_MISSING`；两者均在 10 秒内显示“返回大厅”，无黑屏 |
+| U6 | 失败处理 | ✅ 非法 schema → `ERROR/CONFIG_INVALID`；ONLINE 缺 ticket → `ERROR/TICKET_MISSING`；两者均在 10 秒内显示“返回大厅”，无黑屏。0.1.2 增加 10 秒 `ERROR/LAUNCH_TIMEOUT` 与 3 秒 `CLOSE_TIMEOUT` 看门狗；`LAUNCH_TIMEOUT` 负向设备验收待 `com.warfire.mobile` 基座重打 |
 
 ### 5.1 P0-A Bridge 验收矩阵
 

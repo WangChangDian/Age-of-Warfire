@@ -15,12 +15,14 @@ class WarfireRuntimeQaReceiver : BroadcastReceiver() {
         if ((context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) == 0) {
             return
         }
+        WarfireRuntimeBridge.initialize(context.applicationContext)
         val command = intent.getStringExtra("command") ?: ""
         val result = when (command) {
             "pause" -> WarfireRuntimeBridge.requestPause()
             "resume" -> WarfireRuntimeBridge.requestResume()
             "close" -> WarfireRuntimeBridge.requestClose("QA_CLOSE")
             "match_end" -> WarfireRuntimeBridge.reportQaEvent("MATCH_ENDED", "QA_MATCH_END", 42L)
+            "begin_timeout" -> WarfireRuntimeBridge.beginLaunch("LOCAL") == "ACCEPTED"
             "begin_twice" -> {
                 val first = WarfireRuntimeBridge.beginLaunch("LOCAL")
                 val second = WarfireRuntimeBridge.beginLaunch("LOCAL")

@@ -6,8 +6,9 @@ signal ground_tapped(cell: Vector2i)
 signal box_selected(entity_ids: Array)
 signal camera_changed(center: Vector2)
 
-const DRAG_THRESHOLD := 12.0
+const DRAG_THRESHOLD := 24.0
 const UNIT_HIT_RADIUS := 30.0
+const TOUCH_MOUSE_GUARD_USEC := 250000
 const TERRAIN_RENDER_SCALE := 1.5
 const TERRAIN_MAX_TEXTURE_DIM := 4096.0
 const TERRAIN_TOP_PADDING := 48.0
@@ -39,6 +40,8 @@ var _touches: Dictionary = {}
 var _press_position: Vector2 = Vector2.ZERO
 var _last_pointer: Vector2 = Vector2.ZERO
 var _drag_active: bool = false
+var _drag_max_distance: float = 0.0
+var _touch_guard_until_us: int = 0
 var _pinch_active: bool = false
 var _suppress_tap_until_release: bool = false
 var _selection_rect: Rect2 = Rect2()
@@ -166,10 +169,12 @@ func _process(delta: float) -> void:
 func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 	_last_pointer = event.position
 	if event.pressed:
+		_touch_guard_until_us = Time.get_ticks_usec() + TOUCH_MOUSE_GUARD_USEC
 		_touches[event.index] = event.position
 		if _touches.size() == 1:
 			_press_position = event.position
 			_drag_active = false
+			_drag_max_distance = 0.0
 			_pinch_active = false
 			_selection_rect = Rect2(event.position, Vector2.ZERO)
 			queue_redraw()
@@ -180,6 +185,7 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 			_selection_rect = Rect2()
 			queue_redraw()
 		return
+	_touch_guard_until_us = Time.get_ticks_usec() + TOUCH_MOUSE_GUARD_USEC
 	var was_pinch := _pinch_active
 	_touches.erase(event.index)
 	if _suppress_tap_until_release:
@@ -191,10 +197,13 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 		if _touches.size() < 2:
 			_pinch_active = false
 		return
-	if _drag_active:
+	var release_distance := event.position.distance_to(_press_position)
+	var was_drag := _drag_active or _drag_max_distance >= DRAG_THRESHOLD or release_distance >= DRAG_THRESHOLD
+	if was_drag:
 		if input_modes != null and input_modes.mode == WarfireInputModeController.Mode.BOX_SELECT:
 			_emit_box_selection(_selection_rect)
 		_drag_active = false
+		_drag_max_distance = 0.0
 		_selection_rect = Rect2()
 		queue_redraw()
 		return
@@ -202,6 +211,7 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 
 
 func _handle_screen_drag(event: InputEventScreenDrag) -> void:
+	_touch_guard_until_us = Time.get_ticks_usec() + TOUCH_MOUSE_GUARD_USEC
 	_last_pointer = event.position
 	_touches[event.index] = event.position
 	if _touches.size() >= 2:
@@ -232,7 +242,8 @@ func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 		return
 	if _touches.size() != 1:
 		return
-	if event.position.distance_to(_press_position) >= DRAG_THRESHOLD:
+	_drag_max_distance = maxf(_drag_max_distance, event.position.distance_to(_press_position))
+	if _drag_max_distance >= DRAG_THRESHOLD:
 		_drag_active = true
 	if not _drag_active:
 		return
@@ -248,20 +259,26 @@ func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 func _handle_mouse_button(event: InputEventMouseButton) -> void:
 	if event.button_index != MOUSE_BUTTON_LEFT:
 		return
+	if Time.get_ticks_usec() < _touch_guard_until_us:
+		return
 	_last_pointer = event.position
 	if event.pressed:
 		_mouse_pointer_down = true
 		_press_position = event.position
 		_drag_active = false
+		_drag_max_distance = 0.0
 		_selection_rect = Rect2(event.position, Vector2.ZERO)
 	else:
 		if not _mouse_pointer_down:
 			return
 		_mouse_pointer_down = false
-		if _drag_active:
+		var release_distance := event.position.distance_to(_press_position)
+		var was_drag := _drag_active or _drag_max_distance >= DRAG_THRESHOLD or release_distance >= DRAG_THRESHOLD
+		if was_drag:
 			if input_modes != null and input_modes.mode == WarfireInputModeController.Mode.BOX_SELECT:
 				_emit_box_selection(_selection_rect)
 			_drag_active = false
+			_drag_max_distance = 0.0
 			_selection_rect = Rect2()
 			queue_redraw()
 		else:
@@ -272,7 +289,8 @@ func _handle_mouse_motion(event: InputEventMouseMotion) -> void:
 	_last_pointer = event.position
 	if not _mouse_pointer_down:
 		return
-	if event.position.distance_to(_press_position) >= DRAG_THRESHOLD:
+	_drag_max_distance = maxf(_drag_max_distance, event.position.distance_to(_press_position))
+	if _drag_max_distance >= DRAG_THRESHOLD:
 		_drag_active = true
 	if not _drag_active:
 		return

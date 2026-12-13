@@ -102,4 +102,17 @@ Xiaomi 25019PNF3C Debug 真机（2026-12-14，3200×1440，`WARFIRE_RUNTIME_PROB
 | 路径峰值 | 0.199ms | 0.149ms |
 | Deferred | 0 | 0 |
 
-该结果证明当前 Debug 构建在 Xiaomi 上已恢复 120 FPS / 20 Tick 实时；仍不能替代 iPhone 11 复测。iPhone 11 的旧数据来自 0.1.1 GDScript A* 版本（p95 2.5–4.5ms、max 60–85ms），不能作为 0.1.2 AStarGrid2D + 地形预渲染的结论；必须在同一构建上重跑 `WARFIRE_AI_PERF_QA=1` 和真实触控矩阵后才能标记通过。
+该结果证明当前 Debug 构建在 Xiaomi 上已恢复 120 FPS / 20 Tick 实时。
+
+iPhone 11 当前 0.1.2 构建（`WARFIRE_RENDER_QA=1`，5 次 1 秒采样，crossroads）：
+
+| 指标 | 结果 |
+|---|---:|
+| FPS 采样 | 59 / 60 / 60 / 60 / 60 |
+| FPS 最低 / 平均 | 59.0 / 59.8 |
+| Tick Rate | 19.96/s |
+| 结束 Tick | 160 |
+| 实体 | 19 |
+| 判定 | `ok=true` |
+
+结论：iPhone 11 当前构建已回到 60 FPS 满帧、20 Tick 实时。旧的 0.1.1 数据（p95 2.5–4.5ms、max 60–85ms）仅作历史对照。**真实手指触控矩阵仍未完成**，不能把程序化 render QA 当作触控验收。
