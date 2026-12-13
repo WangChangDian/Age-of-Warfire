@@ -89,6 +89,15 @@ func _initialize() -> void:
 		_check(int(budget_stats.get("total_searches", 0)) == 2, "per-tick budget caps actual A-star searches")
 		_check(int(budget_stats.get("deferred", 0)) == 1, "deferred query is counted")
 
+	runner.world.mark_navigation_dirty()
+	runner.path_service.reset_statistics()
+	runner.path_service.begin_tick(6, 4, 1)
+	var node_limited := runner.path_service.find_path(runner.world, start, goal)
+	runner.path_service.end_tick()
+	var node_stats := runner.path_service.get_statistics()
+	_check(node_limited.is_empty() and runner.path_service.last_query_status == WarfirePathService.STATUS_DEFERRED, "node budget defers an oversized A-star")
+	_check(int(node_stats.get("peak_tick_search_nodes", 0)) <= 1, "node budget caps deterministic search work")
+
 	var move_runner := WarfireSimulationRunner.new()
 	errors = move_runner.start_match(registry, "map.warfire_crossroads", specs, 20261216)
 	_check(errors.is_empty(), "budget retry match starts")

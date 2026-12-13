@@ -187,9 +187,11 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - 主场景已切换为 `game/godot/scenes/game/Battle.tscn`。
 - 中文字体使用项目内 `Noto Sans SC` OFL 子集，避免依赖 iOS 系统字体；`FONT_MANIFEST.json` 固化字符集与 TTF 哈希，`tools/build_ui_font_subset.py --check` 可离线校验，重新生成固定上游 `v41`。
 - iPhone 11 真机截图：`~/.warfire/smoke/ios-battle-final5.png`（本机证据，不入库）。
-- 自动化验证：63 项 Simulation、25 项 Pathfinding、23 项 Time Limit、16 项 Formation、10 项 Movement 和 84 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 Tick 2568 完成主基地胜负结算，路径搜索 0.102 次/Tick，Tick p95 `0.692ms`、p99 `0.907ms`（Mac headless，非真机性能结论）。
-- iPhone 11 Debug `WARFIRE_AI_PERF_QA=1`：同一 AI smoke 20 Tick 预热后三次 `ok=true`，最终 p95 `1.842ms`、p99 `2.416ms`、max `72.086ms`；p95/p99/max 红线达标，max 长尾仍需关注。未预热首轮曾出现 max `126.133ms`，作为冷启动长尾保留。证据目录：`~/.warfire/smoke/p1-path-perf-20261213/`（本机证据，不入库）。
-- Xiaomi 真机本次复测未能枚举到 ADB；不得把 Mac/iPhone 结果替代 Android 设备结论，设备恢复后需重跑同一 `WARFIRE_AI_PERF_QA` 场景。
+- 自动化验证：63 项 Simulation、27 项 Pathfinding、23 项 Time Limit、16 项 Formation、10 项 Movement 和 84 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 Tick 2568 完成主基地胜负结算，路径搜索 0.103 次/Tick，Tick p95 `0.695ms`、p99 `0.968ms`（Mac headless，非真机性能结论）。
+- iPhone 11 Debug `WARFIRE_AI_PERF_QA=1`：同一 AI smoke 20 Tick 预热后三次 `ok=true`，最终 p95 `2.533ms`、p99 `7.908ms`、max `60.268ms`；p95/p99/max 红线达标，max 长尾仍需关注。未预热首轮曾出现 max `126.133ms`，作为冷启动长尾保留。证据目录：`~/.warfire/smoke/p1-path-perf-20261213/`（本机证据，不入库）。
+- Xiaomi 已恢复连接并完成触控验证与性能 QA；Android 性能结果使用 `simulation_version=0.1.1`、2048 node budget，p95/p99/max 均通过。
+- iPhone 11 当前构建执行 `WARFIRE_LOCAL_QA=1`：结果 `ok=true`、`tick=27`、无 failures；准备层、暂停、编队、操作栏溢出、非法建造/研究/集结点和命令标记截图已保存到 `~/.warfire/smoke/p1-ios-touch-20261213/`。`idb` 对物理设备拒绝 HID/UI 注入，因此真实手指矩阵仍待人工或 XCUITest。
+- Xiaomi 25019PNF3C Debug `WARFIRE_AI_PERF_QA=1`：Tick 2568、264 次搜索、0.1016 次/Tick；p95 `3.2–3.4ms`、p99 `6.7–8.2ms`、max `61.5–71.2ms`，最大 Tick 1581 的路径搜索最大约 `29.6ms`；p95/p99/max 红线通过，结果 `ok=true`。证据：`~/.warfire/smoke/p1-path-perf-20261213/android-xiaomi-ai_perf_qa_result.json`。
 
 iPhone 性能复现：
 
@@ -221,6 +223,20 @@ adb exec-out run-as "$PKG" cat files/ai_perf_qa_result.json
   - 食物从 `300` 增加到 `440`。
 - 证据截图：`~/.warfire/smoke/android-started-final.png`、`~/.warfire/smoke/android-gather-final.png`（本机证据，不入库）。
 - 修复项：显式启用 `input_devices/pointing/emulate_mouse_from_touch=true`，确保移动端 Control/Button 接收触控。
+
+### 7.2.1 P1 Xiaomi 真机触控验证
+
+- 设备：Xiaomi 25019PNF3C，Android 17 / API 37，3200×1440。
+- 安装当前 `com.warfire.host` native-smoke APK；有效 Launch Config 后启动 `Battle.tscn`。
+- 真实触控结果：
+  - 点击“开始作战”进入战斗；
+  - 点击“选择农民”；
+  - 点击食物资源点后显示“采集命令已下达”，食物 `300 -> 330`；
+  - 点击“暂停”进入暂停层，点击“继续作战”恢复；
+  - 点击“框选”进入“框选模式：拖动选择己方部队”，`input touchscreen swipe` 释放后选中 1 个农民；
+  - 默认模式单指拖动平移镜头，未误发移动命令。
+- 证据目录：`~/.warfire/smoke/p1-android-touch-20261213/`，含准备层、战斗、采集、暂停和框选模式截图。
+- 未完成：双指缩放、小屏/大字号横向滑动和“更多”按钮触控；不能用本次结果宣称全部触控矩阵通过。
 
 ### 7.3 P2 Headless 网络基线
 

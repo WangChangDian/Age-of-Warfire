@@ -8,6 +8,7 @@ const NEIGHBORS: Array[Vector2i] = [
 	Vector2i(0, -1),
 ]
 const DEFAULT_PATH_BUDGET_PER_TICK := 4
+const DEFAULT_NODE_BUDGET_PER_TICK := 2048
 const MAX_CACHE_ENTRIES := 4096
 
 const STATUS_FOUND := "FOUND"
@@ -22,6 +23,8 @@ var last_query_cache_hit: bool = false
 var total_search_count: int = 0
 var cache_hit_count: int = 0
 var deferred_count: int = 0
+var max_search_us: int = 0
+var total_search_nodes: int = 0
 
 var _blocked_cells: Dictionary = {}
 var _blocked_revision: int = -1
@@ -29,9 +32,15 @@ var _path_cache: Dictionary = {}
 var _cache_revision: int = -1
 var _budget_enabled: bool = false
 var _path_budget_per_tick: int = DEFAULT_PATH_BUDGET_PER_TICK
+var _node_budget_per_tick: int = DEFAULT_NODE_BUDGET_PER_TICK
 var _tick_search_count: int = 0
+var _tick_search_nodes: int = 0
+var _last_search_nodes: int = 0
+var _last_search_deferred: bool = false
 var _last_tick_search_count: int = 0
 var _peak_tick_search_count: int = 0
+var _last_tick_search_nodes: int = 0
+var _peak_tick_search_nodes: int = 0
 
 
 func _init(state: WarfireMapState, content_registry: WarfireContentRegistry) -> void:
@@ -39,10 +48,12 @@ func _init(state: WarfireMapState, content_registry: WarfireContentRegistry) -> 
 	registry = content_registry
 
 
-func begin_tick(_tick: int, budget: int = DEFAULT_PATH_BUDGET_PER_TICK) -> void:
+func begin_tick(_tick: int, budget: int = DEFAULT_PATH_BUDGET_PER_TICK, node_budget: int = DEFAULT_NODE_BUDGET_PER_TICK) -> void:
 	_budget_enabled = true
 	_path_budget_per_tick = maxi(0, budget)
+	_node_budget_per_tick = maxi(1, node_budget)
 	_tick_search_count = 0
+	_tick_search_nodes = 0
 
 
 func end_tick() -> void:
@@ -50,6 +61,8 @@ func end_tick() -> void:
 		return
 	_last_tick_search_count = _tick_search_count
 	_peak_tick_search_count = maxi(_peak_tick_search_count, _last_tick_search_count)
+	_last_tick_search_nodes = _tick_search_nodes
+	_peak_tick_search_nodes = maxi(_peak_tick_search_nodes, _last_tick_search_nodes)
 
 
 func reset_statistics() -> void:
@@ -58,9 +71,16 @@ func reset_statistics() -> void:
 	total_search_count = 0
 	cache_hit_count = 0
 	deferred_count = 0
+	max_search_us = 0
+	total_search_nodes = 0
 	_tick_search_count = 0
+	_tick_search_nodes = 0
+	_last_search_nodes = 0
+	_last_search_deferred = false
 	_last_tick_search_count = 0
 	_peak_tick_search_count = 0
+	_last_tick_search_nodes = 0
+	_peak_tick_search_nodes = 0
 
 
 func get_statistics() -> Dictionary:
@@ -71,6 +91,11 @@ func get_statistics() -> Dictionary:
 		"last_tick_searches": _last_tick_search_count,
 		"peak_tick_searches": _peak_tick_search_count,
 		"budget_per_tick": _path_budget_per_tick,
+		"max_search_ms": float(max_search_us) / 1000.0,
+		"node_budget_per_tick": _node_budget_per_tick,
+		"total_search_nodes": total_search_nodes,
+		"last_tick_search_nodes": _last_tick_search_nodes,
+		"peak_tick_search_nodes": _peak_tick_search_nodes,
 	}
 
 
@@ -123,13 +148,24 @@ func _query_goals(world: WarfireWorldState, start: Vector2i, goals: Array[Vector
 			return {"status": STATUS_UNREACHABLE, "path": cached_path}
 		last_query_status = STATUS_FOUND
 		return {"status": STATUS_FOUND, "path": cached_path}
-	if _budget_enabled and _tick_search_count >= _path_budget_per_tick:
+	if _budget_enabled and (_tick_search_count >= _path_budget_per_tick or _tick_search_nodes >= _node_budget_per_tick):
 		deferred_count += 1
 		last_query_status = STATUS_DEFERRED
 		return {"status": STATUS_DEFERRED, "path": [] as Array[Vector2i]}
+	var search_node_budget := _node_budget_per_tick
+	if _budget_enabled:
+		search_node_budget = _node_budget_per_tick - _tick_search_nodes
 	_tick_search_count += 1
 	total_search_count += 1
-	var path := _search_path(start, goal_set, blocked)
+	var search_started_us := Time.get_ticks_usec()
+	var path := _search_path(start, goal_set, blocked, search_node_budget)
+	max_search_us = maxi(max_search_us, Time.get_ticks_usec() - search_started_us)
+	_tick_search_nodes += _last_search_nodes
+	total_search_nodes += _last_search_nodes
+	if _last_search_deferred:
+		deferred_count += 1
+		last_query_status = STATUS_DEFERRED
+		return {"status": STATUS_DEFERRED, "path": [] as Array[Vector2i]}
 	if _path_cache.size() >= MAX_CACHE_ENTRIES:
 		_path_cache.clear()
 	_path_cache[cache_key] = path.duplicate()
@@ -206,19 +242,28 @@ func _cache_key(start: Vector2i, goals: Array[Vector2i]) -> String:
 	return "%d,%d|%s" % [start.x, start.y, "|".join(parts)]
 
 
-func _search_path(start: Vector2i, goals: Dictionary, blocked: Dictionary) -> Array[Vector2i]:
+func _search_path(start: Vector2i, goals: Dictionary, blocked: Dictionary, node_budget: int) -> Array[Vector2i]:
 	var open: Array[Dictionary] = []
 	var came_from: Dictionary = {}
 	var g_score: Dictionary = {start: 0}
 	_heap_push(open, {"cell": start, "g": 0, "f": _heuristic(start, _nearest_goal(start, goals))})
 	var closed: Dictionary = {}
+	var expanded := 0
+	_last_search_deferred = false
+	_last_search_nodes = 0
 	while not open.is_empty():
+		expanded += 1
+		if expanded > node_budget:
+			_last_search_nodes = expanded - 1
+			_last_search_deferred = true
+			return [] as Array[Vector2i]
 		var current_entry: Dictionary = _heap_pop(open)
 		var current: Vector2i = current_entry["cell"]
 		var current_g := int(current_entry["g"])
 		if closed.has(current):
 			continue
 		if goals.has(current):
+			_last_search_nodes = expanded
 			return _reconstruct(came_from, current)
 		closed[current] = true
 		for offset in NEIGHBORS:
@@ -231,6 +276,7 @@ func _search_path(start: Vector2i, goals: Dictionary, blocked: Dictionary) -> Ar
 				g_score[neighbor] = tentative
 				var h := _heuristic(neighbor, _nearest_goal(neighbor, goals))
 				_heap_push(open, {"cell": neighbor, "g": tentative, "f": tentative + h})
+	_last_search_nodes = expanded
 	return [] as Array[Vector2i]
 
 

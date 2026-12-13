@@ -57,21 +57,22 @@
   --path game/godot --script res://tests/run_ai_smoke.gd
 ```
 
-Mac Godot `4.8.stable.official.6b1d9928d` 结果：
+Mac Godot `4.8.stable.official.6b1d9928d`，`simulation_version=0.1.1` 结果：
 
 测量前执行 20 Tick 预热；预热首 Tick 单独记录，不进入 p95/p99/max 样本。
 
 | 指标 | 优化前 | 当前 |
 |---|---:|---:|
 | 结束 Tick | 2546 | 2568 |
-| 实际 A* 搜索 | 27,630 | 261 |
-| 每 Tick 搜索 | 10.85 | 0.102 |
+| 实际 A* 搜索 | 27,630 | 264 |
+| 每 Tick 搜索 | 10.85 | 0.103 |
 | 路径缓存命中 | 0（无缓存） | 1,177 |
 | 单 Tick 峰值搜索 | 未设预算 | 4 |
-| 预热首 Tick | 未采集 | 0.076ms |
-| Tick p95 | 未采集 | 0.692ms |
-| Tick p99 | 未采集 | 0.907ms |
-| Tick max | 537–944ms 单次寻路异常值 | 26.117ms |
+| Node 预算/Tick | 无 | 2,048 |
+| 预热首 Tick | 未采集 | 0.077ms |
+| Tick p95 | 未采集 | 0.695ms |
+| Tick p99 | 未采集 | 0.968ms |
+| Tick max | 537–944ms 单次寻路异常值 | 15.716ms |
 
 CI 固定断言：`searches_per_tick < 2`、Tick `p95 < 40ms`、`p99 < 50ms`，并增加 `max < 100ms` 的异常长尾红线。该结果证明 Mac headless 场景已回到预算内，但**不能替代 Xiaomi/iPhone 真机性能验收**；目标手机仍需复测同一场景并记录设备、温度、电量和构建哈希。
 
@@ -79,13 +80,26 @@ iPhone 11 Debug 真机（`WARFIRE_AI_PERF_QA=1`，三次结果）：
 
 | 指标 | 结果 |
 |---|---:|
-| 结束 Tick / 搜索 | 2568 / 261 |
+| 结束 Tick / 搜索 | 2568 / 264 |
 | 每 Tick 搜索 | 0.1016 |
-| Tick p95 | 1.842–2.110ms（最终 1.842ms） |
-| Tick p99 | 2.402–2.814ms（最终 2.416ms） |
-| Tick max | 72.086–82.621ms（最终 72.086ms） |
-| 判定 | `ok=true`；p95/p99 达标，max 长尾仍需专项定位；预热首 Tick 0.195–0.357ms |
+| Tick p95 | 2.533–4.503ms（最终 2.533ms） |
+| Tick p99 | 6.389–10.023ms（最终 7.908ms） |
+| Tick max | 60.268–85.361ms（最终 60.268ms） |
+| 判定 | `ok=true`；p95/p99 达标，max 长尾仍需专项定位；预热首 Tick 0.294–0.635ms |
 
 未预热首轮曾观测到 max `126.133ms`，超过当前 `max < 100ms` 红线；该次不计入上述预热后门禁结果，但作为冷启动长尾待办保留，不能用预热掩盖。
 
-2026-12-13 本次复测时 Xiaomi 设备未被 `adb devices` 枚举，Android 真机结果未执行；恢复连接后必须重跑，不得用 iPhone 或模拟器替代。
+2026-12-13 Xiaomi 已恢复连接并完成 Debug APK 复测；Android 结果使用当前 `simulation_version=0.1.1` 和 2048 node budget。
+
+Xiaomi 25019PNF3C Debug 真机（`WARFIRE_AI_PERF_QA=1`，2026-12-13）：
+
+| 指标 | 结果 |
+|---|---:|
+| 结束 Tick / 搜索 | 2568 / 264 |
+| 每 Tick 搜索 | 0.1016 |
+| Tick p95 | 3.2–3.4ms |
+| Tick p99 | 6.7–8.2ms |
+| Tick max | 61.5–71.2ms |
+| 最大 Tick | 1581（实体 45、事件 697） |
+| 最大路径搜索 | 约 29.6ms |
+| 判定 | `ok=true`：p95/p99/max 通过；最大 Tick 的路径搜索约 29.6ms，非路径长尾仍待观察 |

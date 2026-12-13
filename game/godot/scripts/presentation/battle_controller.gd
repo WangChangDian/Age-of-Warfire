@@ -2152,6 +2152,10 @@ func _run_ai_perf_qa() -> void:
 	var errors := perf_runner.start_match(registry, "map.warfire_crossroads", specs, 20261213)
 	var samples_us: Array[int] = []
 	var warmup_first_tick_us := 0
+	var max_sample_tick := 0
+	var max_sample_us := 0
+	var max_sample_event_count := 0
+	var max_sample_entity_count := 0
 	if errors.is_empty():
 		var ai_one := WarfireSimpleAIController.new(perf_runner, 1, 2)
 		var ai_two := WarfireSimpleAIController.new(perf_runner, 2, 1)
@@ -2163,11 +2167,17 @@ func _run_ai_perf_qa() -> void:
 			if warmup_index == 0:
 				warmup_first_tick_us = Time.get_ticks_usec() - started_us
 		for _tick in range(3000 - AI_PERF_WARMUP_TICKS):
+			var started_us := Time.get_ticks_usec()
 			ai_one.update()
 			ai_two.update()
-			var started_us := Time.get_ticks_usec()
 			perf_runner.step(1)
-			samples_us.append(Time.get_ticks_usec() - started_us)
+			var elapsed_us := Time.get_ticks_usec() - started_us
+			samples_us.append(elapsed_us)
+			if elapsed_us > max_sample_us:
+				max_sample_us = elapsed_us
+				max_sample_tick = perf_runner.world.tick
+				max_sample_event_count = perf_runner.world.event_log.size()
+				max_sample_entity_count = perf_runner.world.entities.size()
 			if perf_runner.world.match_phase == "ENDED":
 				break
 	var tick_count := maxi(1, perf_runner.world.tick if perf_runner.world != null else 0)
@@ -2188,6 +2198,9 @@ func _run_ai_perf_qa() -> void:
 		"p95_ms": p95_ms,
 		"p99_ms": p99_ms,
 		"max_ms": max_ms,
+		"max_tick": max_sample_tick,
+		"max_tick_event_count": max_sample_event_count,
+		"max_tick_entity_count": max_sample_entity_count,
 		"warmup_ticks": AI_PERF_WARMUP_TICKS,
 		"warmup_first_tick_ms": float(warmup_first_tick_us) / 1000.0,
 	}

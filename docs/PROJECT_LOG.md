@@ -62,7 +62,7 @@
 | P1 第一张地图 | `map.warfire_crossroads`、1V1、三类资源、住房/兵营/箭塔、五单位、两个时代、科技和被动 | 可完成采集到主基地胜负闭环；内容包校验通过 |
 | P1 AI 与界面 | 命令式 AI、等距地图、开局说明、HUD、选择/框选/移动/攻击/建造预览确认/生产/维修/小地图/战斗特效/受击提示 | AI 对 AI 在 Tick `2546` 完成胜负；当前 Battle 集成检查为 84 项 |
 | P1 局部避让 | 占格阻塞时单位只会原地等待 | 增加确定性侧移避让、卡住计数和按 MovementProfile 冷却重寻路；Movement 检查增至 10 项，AI 对局 Tick 2546 正常结算 |
-| P1 寻路性能阻塞 | 二叉堆缺失、每单位重建阻挡、建筑/相邻路径重复 A*，AI smoke 实测 10.85 次搜索/Tick、单次最高约 944ms | 改为二叉堆 A*、建筑多目标和相邻目标单次 A*；新增路径缓存/Navigation Revision、每 Tick 4 次预算和失败延迟重试；Pathfinding 检查 25 项，AI smoke 261 次搜索、0.102 次/Tick、p95 `0.692ms`、p99 `0.907ms`（Mac headless） |
+| P1 寻路性能阻塞 | 二叉堆缺失、每单位重建阻挡、建筑/相邻路径重复 A*，AI smoke 实测 10.85 次搜索/Tick、单次最高约 944ms | 改为二叉堆 A*、建筑多目标和相邻目标单次 A*；新增路径缓存/Navigation Revision、每 Tick 4 次预算和失败延迟重试；Pathfinding 检查 27 项；AI smoke 264 次搜索、0.103 次/Tick、p95 `0.695ms`、p99 `0.968ms`（Mac headless）；simulation_version 升级到 `0.1.1`，加入 2048 node/Tick 确定性预算 |
 | P1 群体移动 | MovementProfile 声明 FormationProfile，但运行时没有目标槽位分配 | 新增 `formation.core.box`、Registry/Validator/模板和确定性槽位规划；16 项 Formation 检查通过；内容 Catalog Hash 更新并由 Flyway V7 刷新 |
 | P1 单位占格 | MovementProfile 声明容量，但运行时单位可无限叠在同一格 | 新增确定性占格预约和 `cell_capacity` 门禁；第五单位在容量 4 的共享格前等待；9 项 Movement 检查通过 |
 | P1 生产取消 | 生产队列只能排队，UI/协议没有取消入口 | 新增 `CANCEL_PRODUCTION` 白名单、服务端队列索引校验和全额资源返还；Battle 动作栏按队列状态显示“取消生产”；Simulation 56、Battle 29、Protocol 12 项通过 |
@@ -82,6 +82,9 @@
 | iOS 中文字体缺失 | iOS 真机首版文字为空 | 改为项目内 Noto Sans SC OFL 字体子集，重新导出后真机截图文字正常 |
 | iOS P1 可玩版 | 主场景切换为 `Battle.tscn` 并安装到 iPhone 11 | 最终真机截图 `~/.warfire/smoke/ios-battle-final5.png`，OpenGL ES 3.0，无脚本错误 |
 | Android 模拟器触控 | 开局、按钮触控与战场点击链路 | “开始作战”“选择农民”与食物点点击成功，食物 `300` → `440`；证据 `android-started-final.png`、`android-gather-final.png` |
+| P1 Xiaomi 真机触控 | 需要验证原生 smoke 上的真实按钮、采集、暂停和框选拖动 | Xiaomi 25019PNF3C 真实触控完成开始作战、选择农民、食物采集（`300 -> 330`）、暂停/继续、框选拖动释放并选中 1 个农民；默认模式单指拖动仅平移镜头，未误发移动命令；证据 `~/.warfire/smoke/p1-android-touch-20261213/`；双指缩放和小屏“更多”仍待验收 |
+| P1 iPhone 自动 UI smoke | 当前 iPhone 构建需要确认准备层、暂停、操作栏和错误状态 | 2026-12-13 22:33 `WARFIRE_LOCAL_QA=1` 结果 `ok=true`、`tick=27`、无 failures；证据 `~/.warfire/smoke/p1-ios-touch-20261213/`；真实手指触控仍需人工/XCUITest |
+| P1 Xiaomi 性能 QA | 上一轮 Xiaomi ADB 不可用，Android 性能未复测 | 当前 Debug APK 使用 marker 触发 `WARFIRE_AI_PERF_QA=1`：Tick 2568、264 次搜索、0.1016 次搜索/Tick；p95 3.2–3.4ms、p99 6.7–8.2ms、max 61.5–71.2ms；最大 Tick 1581 的路径搜索约 29.6ms；p95/p99/max 红线通过，`ok=true` |
 | 移动端按钮输入 | Button 未响应 ADB 触控 | 显式启用 `emulate_mouse_from_touch=true`，Control/Button 触控恢复 |
 | 建造交互 | 单点即建造，缺少预览确认 | 改为足迹预览 + 合法性着色 + “确认建造”二次确认 |
 | 首次体验入口 | 启动即计时且 AI 立即推进 | 增加规则说明和“开始作战”按钮；准备期间 Tick 与 AI 暂停 |
@@ -177,8 +180,8 @@
 | iOS 模拟器不可用 | 不能使用模拟器验收 | 使用 arm64 真机 |
 | 证书/私钥入库风险 | p12/keystore 泄露 | 私钥不入库；公钥证书/Profile 按授权记录 |
 | iOS uni-app x 宿主未接入 | 独立 Godot App 只能退出，不能返回 uni-app 大厅 | 保留为 P0/P1 发布前门禁，后续接入 UTS/native 生命周期桥 |
-| P1 触控未全量人工验收 | 手势组合仍可能有设备差异 | 使用 iPhone 11 逐项验收并修复 |
-| P1 寻路真机性能未复测 | Mac headless 与 iPhone 11 已跑通；iPhone 三次 `ok=true`（20 Tick 预热），最终 p95 1.842ms、p99 2.416ms、max 72.086ms；未预热首轮 max 126.133ms；Xiaomi ADB 当前未枚举 | 设备恢复后重跑同一 AI smoke；定位冷启动/系统调度长尾并记录设备温度、电量和构建哈希；证据 `~/.warfire/smoke/p1-path-perf-20261213/` |
+| P1 触控未全量人工验收 | 手势组合仍可能有设备差异；Xiaomi 已完成开始/采集/暂停/框选拖动，iPhone 11 已完成程序化 UI smoke | 继续在 iPhone 做真实手指/XCUITest 矩阵，并补 Xiaomi 双指缩放和小屏“更多” |
+| P1 寻路真机性能长尾 | iPhone 分位数与 max 已通过（预热后）；Xiaomi 加入 2048 node/Tick 确定性预算后 p95/p99/max 通过，最大 Tick 1581 的 A* 约 29.6ms | 继续观察非寻路长尾并保留 `max < 100ms` 门禁；证据 `~/.warfire/smoke/p1-path-perf-20261213/android-xiaomi-ai_perf_qa_result.json` |
 | 回放 Keyframe 对拍未覆盖 | 尚不能证明完整回放一致性 | 扩展 ReplayRecorder 与命令重放测试 |
 | Agent 仍为单机开发版 | 实例状态在 Agent 内存；无服务发现、mTLS、Token 轮换和崩溃指标 | 扩展多实例私网 Agent、审计、速率限制、指标和 Supervisor/Systemd/Kubernetes 监管 |
 | iOS 双设备真机联机未验收 | 桌面 Headless Battle QA 已通过；iPhone 已弹出本地网络权限，但无人可点击；公网 UDP 也被云安全组阻断 | 用户确认权限并放行 UDP 端口，或保持 Mac 解锁后点击 LAN 权限 |

@@ -107,7 +107,7 @@ cell_y = round((v - u) / 2)
 - 动态障碍变化（建筑完工/拆除、树木被移除、桥梁状态改变）必须增加 Navigation Revision，并使受影响路径缓存失效。
 - 单位连续 `stuck_threshold_ticks` 未取得有效位移时按 MovementProfile 触发重新寻路；仍不可达则停止并向客户端返回明确状态，不能无限循环重算。
 - 首发基线使用整数网格 A* + 服务端占位预约 + 确定性局部避让；Flow Field 只在压测证明重复寻路成为瓶颈后引入。
-- 当前 P1 已实现 FormationProfile 目标槽位、`cell_capacity` 基础占格预约、短距离局部避让、卡住重寻路、二叉堆 A*、多目标相邻寻路、路径缓存/Navigation Revision 和每 Tick 寻路预算；复杂动态障碍和更大规模 Flow Field 仍按后续门禁实现。
+- 当前 P1 已实现 FormationProfile 目标槽位、`cell_capacity` 基础占格预约、短距离局部避让、卡住重寻路、二叉堆 A*、多目标相邻寻路、路径缓存/Navigation Revision，以及每 Tick 4 次搜索 + 2048 node 的确定性寻路预算；复杂动态障碍和更大规模 Flow Field 仍按后续门禁实现。
 
 ## 7. 自然装饰实例与区域生成
 
