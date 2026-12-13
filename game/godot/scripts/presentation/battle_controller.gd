@@ -23,6 +23,8 @@ var network_qa_command_sent: bool = false
 var network_qa_command_accepted: bool = false
 var local_player_id: int = 1
 var local_team_id: int = 1
+var ai_difficulty: String = "normal"
+var difficulty_buttons: Dictionary = {}
 
 var selected_ids: Array[int] = []
 var pending_build_cell: Vector2i = Vector2i(-1, -1)
@@ -108,6 +110,7 @@ func _prepare_local_simulation() -> Array[String]:
 	var errors := simulation.start_match(registry, "map.warfire_crossroads", specs, 20261213)
 	if errors.is_empty():
 		ai = WarfireSimpleAIController.new(simulation, 2, 1)
+		_apply_ai_difficulty(ai_difficulty)
 		local_player_id = 1
 		local_team_id = 1
 	return errors
@@ -462,7 +465,7 @@ func _build_ready_overlay() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ready_overlay.add_child(center)
 	var panel := _panel(Color(0.065, 0.075, 0.060, 0.985), Color(0.88, 0.68, 0.30), 2)
-	panel.custom_minimum_size = Vector2(760, 460)
+	panel.custom_minimum_size = Vector2(760, 540)
 	center.add_child(panel)
 	var margin := _margin_container(38, 30, 38, 28)
 	panel.add_child(margin)
@@ -493,6 +496,19 @@ func _build_ready_overlay() -> void:
 	controls.add_theme_font_size_override("font_size", 17)
 	controls.add_theme_color_override("font_color", Color(0.67, 0.73, 0.59))
 	box.add_child(controls)
+	if not is_network_mode:
+		var difficulty_row := HBoxContainer.new()
+		difficulty_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		difficulty_row.add_theme_constant_override("separation", 10)
+		for entry in [["easy", "轻松"], ["normal", "标准"], ["hard", "强硬"]]:
+			var difficulty_button := _text_button(str(entry[1]))
+			difficulty_button.toggle_mode = true
+			difficulty_button.custom_minimum_size = Vector2(110, 42)
+			difficulty_button.pressed.connect(_set_ai_difficulty.bind(str(entry[0])))
+			difficulty_row.add_child(difficulty_button)
+			difficulty_buttons[str(entry[0])] = difficulty_button
+		box.add_child(difficulty_row)
+		_refresh_difficulty_buttons()
 	ready_start_button = _text_button("连接战场中…" if is_network_mode else "开始作战")
 	ready_start_button.custom_minimum_size = Vector2(220, 64)
 	ready_start_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -533,6 +549,44 @@ func _start_battle() -> void:
 			print("WARFIRE_NETWORK_QA_READY player=%d team=%d" % [local_player_id, local_team_id])
 	else:
 		_set_status("先采集资源并建立经济。敌方 AI 已经开始行动。", Color(0.92, 0.82, 0.58))
+
+
+func _set_ai_difficulty(value: String) -> void:
+	if is_network_mode or ai == null:
+		return
+	ai_difficulty = value if value in ["easy", "normal", "hard"] else "normal"
+	_apply_ai_difficulty(ai_difficulty)
+	_refresh_difficulty_buttons()
+	var label := "轻松" if ai_difficulty == "easy" else "强硬" if ai_difficulty == "hard" else "标准"
+	_set_status("已选择%s AI", Color(0.82, 0.88, 0.70))
+
+
+func _apply_ai_difficulty(value: String) -> void:
+	if ai == null:
+		return
+	match value:
+		"easy":
+			ai.decision_interval = 60
+			ai.target_worker_count = 7
+			ai.next_attack_tick = 900
+			ai.min_attack_units = 8
+		"hard":
+			ai.decision_interval = 30
+			ai.target_worker_count = 12
+			ai.next_attack_tick = 240
+			ai.min_attack_units = 4
+		_:
+			ai.decision_interval = 40
+			ai.target_worker_count = 10
+			ai.next_attack_tick = 300
+			ai.min_attack_units = 5
+	ai.next_decision_tick = simulation.world.tick + ai.decision_interval
+
+
+func _refresh_difficulty_buttons() -> void:
+	for key in difficulty_buttons:
+		var button: Button = difficulty_buttons[key]
+		button.button_pressed = str(key) == ai_difficulty
 
 
 func _on_network_state_changed(_state: String, message: String) -> void:

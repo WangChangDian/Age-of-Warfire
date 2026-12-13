@@ -23,6 +23,12 @@ func _run() -> void:
 	if controller.simulation == null:
 		_finish()
 		return
+	controller._set_ai_difficulty("easy")
+	_check(controller.ai.decision_interval == 60 and controller.ai.target_worker_count == 7 and controller.ai.min_attack_units == 8, "easy AI difficulty applies")
+	controller._set_ai_difficulty("hard")
+	_check(controller.ai.decision_interval == 30 and controller.ai.target_worker_count == 12 and controller.ai.min_attack_units == 4, "hard AI difficulty applies")
+	controller._set_ai_difficulty("normal")
+	_check(controller.ai.decision_interval == 40 and controller.ai.target_worker_count == 10 and controller.ai.min_attack_units == 5, "normal AI difficulty restores defaults")
 	_check(controller._match_format_text() == "1V1", "crossroads labels match as 1V1")
 	var original_map_id := controller.simulation.world.map_id
 	controller.simulation.world.map_id = "map.warfire_grand_frontier"

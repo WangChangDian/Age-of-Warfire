@@ -49,11 +49,12 @@
 | P1 内容模型 | 新增 Gather/Production/Repair Profile，及建筑防御攻击、人口加成、攻击克制字段 | Schema、模板、Validator 和内容包哈希已同步并通过 |
 | P1 Simulation | 固定 20 Tick、整数位置、命令排序、实体稳定排序和 SHA-256 状态 Hash | 56 项 Headless 检查通过，含集结点、录制命令按 Tick 重放、多检查点 Hash 对拍与跨基地路径 |
 | P1 第一张地图 | `map.warfire_crossroads`、1V1、三类资源、住房/兵营/箭塔、五单位、两个时代、科技和被动 | 可完成采集到主基地胜负闭环；内容包校验通过 |
-| P1 AI 与界面 | 命令式 AI、等距地图、开局说明、HUD、选择/框选/移动/攻击/建造预览确认/生产/维修/小地图/战斗特效/受击提示 | AI 对 AI 在 Tick `2695` 完成胜负；33 项 Battle 集成检查通过 |
+| P1 AI 与界面 | 命令式 AI、等距地图、开局说明、HUD、选择/框选/移动/攻击/建造预览确认/生产/维修/小地图/战斗特效/受击提示 | AI 对 AI 在 Tick `2695` 完成胜负；36 项 Battle 集成检查通过 |
 | P1 群体移动 | MovementProfile 声明 FormationProfile，但运行时没有目标槽位分配 | 新增 `formation.core.box`、Registry/Validator/模板和确定性槽位规划；16 项 Formation 检查通过；内容 Catalog Hash 更新并由 Flyway V7 刷新 |
 | P1 单位占格 | MovementProfile 声明容量，但运行时单位可无限叠在同一格 | 新增确定性占格预约和 `cell_capacity` 门禁；第五单位在容量 4 的共享格前等待；9 项 Movement 检查通过 |
 | P1 生产取消 | 生产队列只能排队，UI/协议没有取消入口 | 新增 `CANCEL_PRODUCTION` 白名单、服务端队列索引校验和全额资源返还；Battle 动作栏按队列状态显示“取消生产”；Simulation 56、Battle 29、Protocol 12 项通过 |
-| P1 单机暂停 | 切到后台后 AI 仍会继续推进 | 新增暂停/继续层和 App 失焦自动暂停；后台期间单机 Tick 不推进，联机模式保持服务器权威；Battle 集成检查增至 33 项 |
+| P1 单机暂停 | 切到后台后 AI 仍会继续推进 | 新增暂停/继续层和 App 失焦自动暂停；后台期间单机 Tick 不推进，联机模式保持服务器权威；Battle 集成检查增至 36 项 |
+| P1 AI 难度 | 单机只有一套 AI 强度 | 开局界面增加轻松/标准/强硬三档，仅调整 AI 决策间隔、目标农民数和首次进攻门槛；Battle 集成检查增至 36 项 |
 | iOS final 包 | 最新代码需要重新进入 iPhone 11 | local-only Debug IPA 已重新构建、签名并安装；设备锁屏，`devicectl` 启动被系统拒绝，运行时截图待解锁 |
 | iOS 中文字体缺失 | iOS 真机首版文字为空 | 改为项目内 Noto Sans SC OFL 字体子集，重新导出后真机截图文字正常 |
 | iOS P1 可玩版 | 主场景切换为 `Battle.tscn` 并安装到 iPhone 11 | 最终真机截图 `~/.warfire/smoke/ios-battle-final5.png`，OpenGL ES 3.0，无脚本错误 |

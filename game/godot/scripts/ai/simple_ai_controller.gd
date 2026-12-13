@@ -7,6 +7,7 @@ var enemy_player_id: int = 1
 var next_decision_tick: int = 20
 var decision_interval: int = 40
 var target_worker_count: int = 10
+var min_attack_units: int = 5
 var _resource_rotation: int = 0
 var next_attack_tick: int = 300
 
@@ -168,7 +169,7 @@ func _launch_attack() -> void:
 	if enemy_base == null:
 		return
 	var army := _army_units()
-	if army.size() < 5:
+	if army.size() < min_attack_units:
 		next_attack_tick = simulation.world.tick + 60
 		return
 	var unit_ids: Array[int] = []
