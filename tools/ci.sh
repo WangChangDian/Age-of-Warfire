@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+MODE="${1:-quick}"
+if [[ "$MODE" != "quick" && "$MODE" != "--full" ]]; then
+  echo "usage: tools/ci.sh [--full]" >&2
+  exit 2
+fi
+
+PYTHON_BIN="${PYTHON_BIN:-}"
+if [[ -z "$PYTHON_BIN" ]]; then
+  if [[ -x "$ROOT/.venv/bin/python" ]]; then
+    PYTHON_BIN="$ROOT/.venv/bin/python"
+  else
+    PYTHON_BIN="$(command -v python3)"
+  fi
+fi
+
+GODOT_BIN="${GODOT_BIN:-}"
+if [[ -z "$GODOT_BIN" ]]; then
+  if [[ -x "/Applications/Godot.app/Contents/MacOS/Godot" ]]; then
+    GODOT_BIN="/Applications/Godot.app/Contents/MacOS/Godot"
+  else
+    GODOT_BIN="$(command -v godot || true)"
+  fi
+fi
+if [[ -z "$GODOT_BIN" || ! -x "$GODOT_BIN" ]]; then
+  echo "CI FAILED: Godot binary not found; set GODOT_BIN" >&2
+  exit 1
+fi
+if ! "$GODOT_BIN" --version | grep -q '^4\.8\.'; then
+  echo "CI FAILED: Godot 4.8 is required" >&2
+  "$GODOT_BIN" --version >&2
+  exit 1
+fi
+
+run() {
+  printf '\n===== %s =====\n' "$*"
+  "$@"
+}
+
+run "$PYTHON_BIN" tools/build_content_pack.py game/godot/data/content_packs/core.base
+run "$PYTHON_BIN" tools/validate_content_templates.py
+run "$PYTHON_BIN" tools/validate_content_pack.py game/godot/data/content_packs/core.base
+run "$PYTHON_BIN" tools/build_ui_font_subset.py --check
+
+GODOT_TESTS=(
+  run_simulation_tests.gd
+  run_formation_tests.gd
+  run_movement_tests.gd
+  run_time_limit_tests.gd
+  run_user_settings_tests.gd
+  run_safe_area_tests.gd
+  run_battle_integration_tests.gd
+  run_grand_frontier_tests.gd
+  run_replay_playback_tests.gd
+  run_protocol_tests.gd
+  run_join_ticket_tests.gd
+  run_network_snapshot_tests.gd
+)
+for test_script in "${GODOT_TESTS[@]}"; do
+  run "$GODOT_BIN" --headless --path game/godot --script "res://tests/$test_script"
+done
+
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  run git diff --check
+fi
+
+if [[ "$MODE" == "--full" ]]; then
+  run "$GODOT_BIN" --headless --path game/godot --script res://tests/run_ai_smoke.gd
+  run ./backend/spring-app/mvnw -f backend/spring-app/pom.xml test
+  run tools/run_network_4v4_smoke.sh
+  run tools/run_battle_4v4_smoke.sh
+  run tools/run_network_spectator_smoke.sh
+  run tools/run_backend_dev_smoke.sh
+  run tools/run_backend_4v4_smoke.sh
+  printf '\nCI FULL PASSED\n'
+else
+  printf '\nCI QUICK PASSED\n'
+fi

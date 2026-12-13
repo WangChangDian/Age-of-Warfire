@@ -35,6 +35,7 @@
 - [x] Android 返回键命令取消/暂停语义、暂停/结算退出入口与持久集结点旗帜
 - [x] 建造预览越界/阻挡/占用/解锁细分诊断与真机中文截图
 - [x] 研究/升时代失败细分反馈与研究期间按钮禁用
+- [x] 集结点服务端权限/完工状态校验与未完工真机提示
 - [x] 中文 UI 字体清单/哈希固化与离线校验，最新 iOS 编队状态真机 QA 通过
 - [x] Android 模拟器真实触控：选择农民、点击资源并完成采集交付
 - [x] P2 Headless ENet Server 基线：身份绑定命令、视野过滤快照与重连 RESYNC
@@ -99,6 +100,10 @@
 ## 常用验证
 
 ```bash
+# 快速质量门禁 / 全量质量门禁
+tools/ci.sh
+tools/ci.sh --full
+
 # 字体清单与 Schema/模板
 .venv/bin/python tools/build_ui_font_subset.py --check
 .venv/bin/python tools/validate_content_templates.py

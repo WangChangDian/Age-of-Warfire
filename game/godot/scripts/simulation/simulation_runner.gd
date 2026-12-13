@@ -447,7 +447,10 @@ func _apply_build(player_id: int, payload: Dictionary) -> void:
 	var building_id := str(payload.get("building_definition_id", ""))
 	var definition: Dictionary = registry.buildings.get(building_id, {})
 	var anchor := _cell_from_value(payload.get("target_cell", []))
-	if worker == null or definition.is_empty():
+	if worker == null:
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "BUILD", "reason": "WORKER_REQUIRED"})
+		return
+	if definition.is_empty():
 		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "BUILD", "reason": "UNKNOWN_BUILDING"})
 		return
 	if not _is_building_unlocked(player_id, building_id):
@@ -488,8 +491,20 @@ func _apply_repair(player_id: int, payload: Dictionary) -> void:
 
 func _apply_rally(player_id: int, payload: Dictionary) -> void:
 	var building := world.get_entity(int(payload.get("building_id", 0)))
-	if building != null and building.owner_id == player_id:
-		building.rally_cell = _cell_from_value(payload.get("target_cell", []))
+	if building == null or building.owner_id != player_id:
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "SET_RALLY_POINT", "reason": "INVALID_BUILDING"})
+		return
+	var definition: Dictionary = registry.buildings.get(building.definition_id, {})
+	if definition.is_empty():
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "SET_RALLY_POINT", "reason": "UNKNOWN_BUILDING"})
+		return
+	if not building.complete:
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "SET_RALLY_POINT", "reason": "BUILDING_NOT_COMPLETE"})
+		return
+	if not bool(definition.get("rally_point_allowed", false)):
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "SET_RALLY_POINT", "reason": "RALLY_NOT_SUPPORTED"})
+		return
+	building.rally_cell = _cell_from_value(payload.get("target_cell", []))
 
 
 func _apply_train_unit(player_id: int, payload: Dictionary) -> void:

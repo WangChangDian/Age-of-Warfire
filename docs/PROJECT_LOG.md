@@ -47,7 +47,7 @@
 | 私有仓库证书入库 | 用户授权提交私钥 | 公钥/Profile 已入库；p12/keystore 仍本地保存，需 ADR 安全例外后再决定是否入库 |
 | P0 iOS 前后台 | 切到 Safari 后返回 Warfire | PID 保持 `3654`，音频中断/恢复日志已记录，P0 I5 通过 |
 | P1 内容模型 | 新增 Gather/Production/Repair Profile，及建筑防御攻击、人口加成、攻击克制字段 | Schema、模板、Validator 和内容包哈希已同步并通过 |
-| P1 Simulation | 固定 20 Tick、整数位置、命令排序、实体稳定排序和 SHA-256 状态 Hash | 56 项 Headless 检查通过，含集结点、录制命令按 Tick 重放、多检查点 Hash 对拍与跨基地路径 |
+| P1 Simulation | 固定 20 Tick、整数位置、命令排序、实体稳定排序和 SHA-256 状态 Hash | 63 项 Headless 检查通过，含集结点、录制命令按 Tick 重放、多检查点 Hash 对拍与跨基地路径 |
 | P1 第一张地图 | `map.warfire_crossroads`、1V1、三类资源、住房/兵营/箭塔、五单位、两个时代、科技和被动 | 可完成采集到主基地胜负闭环；内容包校验通过 |
 | P1 AI 与界面 | 命令式 AI、等距地图、开局说明、HUD、选择/框选/移动/攻击/建造预览确认/生产/维修/小地图/战斗特效/受击提示 | AI 对 AI 在 Tick `2546` 完成胜负；当前 Battle 集成检查为 83 项 |
 | P1 局部避让 | 占格阻塞时单位只会原地等待 | 增加确定性侧移避让、卡住计数和按 MovementProfile 冷却重寻路；Movement 检查增至 10 项，AI 对局 Tick 2546 正常结算 |
@@ -120,14 +120,18 @@
 | 联机开局文案 | Grand Frontier 4V4 仍显示“1V1” | 开局副标题按地图显示 1V1/4V4，联机说明改为“所有玩家”；Battle 集成检查增至 25 项 |
 | P1 移动操作可达性 | 上下文按钮在窄屏或建筑操作较多时可能超出可视区域 | 底部操作栏改为横向滚动容器并保留滚动位置；新增窄视口溢出、翻页与手势隔离测试，溢出时显示“更多 ›”；Battle 集成检查后续增至 83 项 |
 | P1 编队与命令反馈 | 没有快捷编队，命令下发后缺少清晰的世界目标反馈 | 新增 1–4 编队保存/召回/阵亡清理、移动/攻击/采集/建造/维修/集结点目标标记、兵种角色成本标签、选择上限提示和稳定去重；Battle 集成检查增至 83 项 |
-| P1 字体子集可复现 | 字体脚本每次动态下载，无法称为确定性构建 | 固定 Noto Sans SC 上游 `v41`/`skey`，新增 `FONT_MANIFEST.json` 固化字符集和 TTF SHA-256；增加离线 `--check`，未改字符集时上游字节漂移会失败；当前 447 字形、107260 字节 |
+| P1 字体子集可复现 | 字体脚本每次动态下载，无法称为确定性构建 | 固定 Noto Sans SC 上游 `v41`/`skey`，新增 `FONT_MANIFEST.json` 固化字符集和 TTF SHA-256；增加离线 `--check`，未改字符集时上游字节漂移会失败；当前 449 字形、107676 字节 |
 | P1 编队刷新性能 | 编队按钮在运行刷新中每 Tick 重算并重设文本 | 改为选择/编队/死亡/快照事件驱动，并增加编队状态签名去重，避免无变化 UI 重排 |
-| P1 iOS 编队文案验收 | 新状态文案缺少真机截图，且真机 QA 路径曾把实体 ID 当实体对象 | 修复 QA 路径后，iPhone 11 上 `WARFIRE_LOCAL_QA=1` 以 15 项检查和 10 张本地 QA 截图通过；结果与图片位于 `~/.warfire/smoke/ios-researchreason-101530/`；最新 Time Limit QA 与结算退出按钮也通过 |
+| P1 iOS 编队文案验收 | 新状态文案缺少真机截图，且真机 QA 路径曾把实体 ID 当实体对象 | 修复 QA 路径后，iPhone 11 上 `WARFIRE_LOCAL_QA=1` 以 16 项检查和 11 张本地 QA 截图通过；结果与图片位于 `~/.warfire/smoke/ios-quality-103500/`；最新 Time Limit QA 与结算退出按钮也通过 |
 | P1 Android 返回键 | 工程默认 Back 可能直接退出游戏；命令模式与暂停没有统一返回语义 | 设置 `quit_on_go_back=false`，返回键先取消 BUILD/ATTACK_MOVE/REPAIR/RALLY/框选，再进入暂停；暂停层增加退出按钮。Battle 集成当前为 83 项，Android 14 模拟器实测首下返回打开暂停且 PID 保持 `2139` |
 | P1 结算与集结点可达性 | 对局结束后结果层无法退出；集结点设置后不可见 | 结果层新增“退出游戏”并扩大面板；选中生产建筑持续绘制集结点小旗和连线；Battle 集成当前为 83 项；iPhone 11 Time Limit QA 截图确认三个按钮完整显示 |
-| P4 回放 UI 真机验收 | 回放播放/倍速/Seek 只有 Headless 和桌面验证 | Local QA 以固定 Seed 生成 120 Tick 干净回放夹具；iPhone 11 `WARFIRE_REPLAY_QA=1` 实际播放、切 4× 并 Seek 到 Tick 60，结果 `ok=true`；证据 `~/.warfire/smoke/ios-researchreason-101530/` |
+| P4 回放 UI 真机验收 | 回放播放/倍速/Seek 只有 Headless 和桌面验证 | Local QA 以固定 Seed 生成 120 Tick 干净回放夹具；iPhone 11 `WARFIRE_REPLAY_QA=1` 实际播放、切 4× 并 Seek 到 Tick 60，结果 `ok=true`；证据 `~/.warfire/smoke/ios-quality-103500/` |
 | P1 建造失败诊断 | 建造失败只显示笼统“无法放置”，玩家无法判断原因 | 新增越界、静态阻挡、占用、未解锁、主基地不可建细分诊断；服务端拒绝保留同一原因。Battle 集成当前为 83 项；iPhone 11 非法建造截图确认中文文案完整 |
 | P1 研究失败诊断 | 研究/升时代在资源不足、建筑不匹配或已有研究时静默返回 | 新增建筑未完成、研究进行中、升级顺序、建筑类型、前置科技、已完成、时代不匹配和资源不足细分拒绝；研究期间按钮禁用。Battle 集成增至 83 项；iPhone 11 研究失败截图确认文案完整 |
+| P1 集结点权威校验 | 可给住房、箭塔或未完工建筑设置集结点 | `SET_RALLY_POINT` 现在校验己方、建筑完成状态与 `rally_point_allowed`，不支持时返回细分拒绝且不修改状态；Simulation 增至 62 项，iPhone 11 未完工集结点截图通过 |
+| P1 建造拒绝语义 | `_apply_build` 在 worker 为空时错误记录 `UNKNOWN_BUILDING` | 拆分为 `WORKER_REQUIRED` 与 `UNKNOWN_BUILDING`，新增直接应用级回归；Simulation 增至 63 项 |
+| CI 质量门禁 | 仓库没有自动化门禁，核心/字体/内容测试依赖手工执行 | 新增 `tools/ci.sh` 快速/全量模式与 GitHub Actions workflow；快速门禁和 `--full` 已在本机实际通过。远端为 Gitee，GitHub Actions 未在远端执行，Gitee Go 未配置 |
+| 2026-12-13 质量收口 Sprint | 无值守质量收口：修复建造/研究/集结点拒绝语义，补协议 reason 表与 CI，复跑 P1–P4 | `tools/ci.sh` 快速与 `--full` 均通过；完整日志 `~/.warfire/smoke/warfire-ci-full-103807.log`。最终 iPhone 包 `game/godot/build/ios/dev-quality-20261213-103418/Warfire.ipa` 的 Local/Replay/Time Limit QA 均为 `ok=true`，证据 `~/.warfire/smoke/ios-quality-103500/`。GitHub Actions 仅本地 YAML/脚本校验，远端 Gitee 未运行，Gitee Go 未配置 |
 
 ## 3. 方案调整记录
 

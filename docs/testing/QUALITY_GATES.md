@@ -73,6 +73,24 @@ Impact Analyzer 通过稳定 ID、Definition 引用、Pack 依赖和代码模块
 
 ERROR 不允许豁免。WARNING 如需在 Release 保留，必须提交负责人批准、风险描述、受影响版本、回滚措施和到期版本，并写入报告。不能通过修改阈值让测试“自动变绿”。
 
-## 5. 报告字段
+## 5. 自动化 CI 门禁
+
+仓库根目录提供可复现脚本：
+
+```bash
+tools/ci.sh          # 快速门禁：内容、字体、Schema、核心 Godot 测试
+tools/ci.sh --full   # 快速门禁 + AI smoke + Maven + 4V4/观战/Backend 全链路
+```
+
+快速门禁至少执行：
+
+- 内容包构建、模板/Schema 校验、内容包校验；
+- `tools/build_ui_font_subset.py --check`；
+- Simulation、Formation、Movement、Time Limit、User Settings、Safe Area、Battle UI、Grand Frontier、Replay、Protocol、Join Ticket、Snapshot Applier；
+- `git diff --check`。
+
+GitHub Actions workflow：`.github/workflows/quality-gates.yml`，在 `main` 的 push/PR 或手动触发时执行快速门禁和后端 Maven 测试。当前离线仓库主远端是 Gitee，GitHub Actions 尚未在远端实际运行；Gitee Go 尚未配置。因此本文件不把远端 CI 绿灯视为已获得。
+
+## 6. 报告字段
 
 `game_build_id`、Git Commit、Godot 版本、工具版本、Schema 版本、Pack ID/版本/哈希、地图 ID/版本/哈希、Simulation/Protocol 版本、设备/平台、测试集、通过/失败/跳过数、性能指标、失败日志、豁免记录和签名状态。

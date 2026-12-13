@@ -1691,6 +1691,8 @@ func _reason_text(reason: String) -> String:
 			return "当前时代无法研究该科技"
 		"RESEARCH_WRONG_BUILDING":
 			return "该建筑不能执行此研究"
+		"RALLY_NOT_SUPPORTED":
+			return "该建筑不支持设置集结点"
 		"RESEARCH_PREREQUISITE_MISSING":
 			return "前置科技尚未完成"
 		"AGE_ORDER_INVALID":
@@ -1807,6 +1809,7 @@ func _run_local_qa() -> void:
 		"group_empty": "user://local_qa_group_empty.png",
 		"build_invalid": "user://local_qa_build_invalid.png",
 		"research_error": "user://local_qa_research_error.png",
+		"rally_error": "user://local_qa_rally_error.png",
 		"action_overflow": "user://local_qa_action_overflow.png",
 		"command_marker": "user://local_qa.png",
 	}
@@ -1887,6 +1890,20 @@ func _run_local_qa() -> void:
 		await _qa_capture(captures["research_error"], "RESEARCH_ERROR", failures)
 		qa_player.research.clear()
 		_refresh_runtime()
+		var rally_test_cell := simulation._find_free_building_anchor(base.cell, "building.core.barracks", 10, local_player_id)
+		if rally_test_cell == WarfireSimulationRunner.INVALID_CELL:
+			failures.append("RALLY_ERROR_SETUP")
+		else:
+			var incomplete_rally_building := simulation.spawn_building(local_player_id, "building.core.barracks", rally_test_cell, false)
+			_set_selection([incomplete_rally_building])
+			_handle_action("rally", null)
+			_on_ground_tapped(base.cell + Vector2i(4, 4))
+			simulation.step(1)
+			_refresh_runtime()
+			if "建筑尚未完成" not in status_label.text:
+				failures.append("RALLY_ERROR_STATUS")
+			await _qa_capture(captures["rally_error"], "RALLY_ERROR", failures)
+			simulation.world.remove_entity(incomplete_rally_building)
 		var barracks_cell := simulation._find_free_building_anchor(base.cell, "building.core.barracks", 8, 1)
 		if barracks_cell == WarfireSimulationRunner.INVALID_CELL:
 			failures.append("ACTION_OVERFLOW_SETUP")
@@ -1942,7 +1959,7 @@ func _run_local_qa() -> void:
 		}, "", true))
 		result_file.close()
 	if failures.is_empty():
-		print("WARFIRE_LOCAL_QA_PASSED checks=15 captures=10 result=%s" % ProjectSettings.globalize_path(result_path))
+		print("WARFIRE_LOCAL_QA_PASSED checks=16 captures=11 result=%s" % ProjectSettings.globalize_path(result_path))
 		_qa_exit(0)
 	else:
 		print("WARFIRE_LOCAL_QA_FAILED failures=%s" % ",".join(failures))

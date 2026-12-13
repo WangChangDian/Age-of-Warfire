@@ -52,6 +52,13 @@ func _run_match_tests(runner: WarfireSimulationRunner) -> void:
 		var attack_path := runner.path_service.find_path_to_adjacent(runner.world, base_one.cell, enemy_base_for_path.cell)
 		_check(not attack_path.is_empty(), "base-to-enemy-base attack path is reachable")
 
+	runner._apply_build(1, {
+		"unit_ids": [],
+		"building_definition_id": "building.core.house",
+		"target_cell": [base_one.cell.x + 4, base_one.cell.y + 4],
+	})
+	_check(_last_rejection_reason(runner, "BUILD") == "WORKER_REQUIRED", "build without a worker reports WORKER_REQUIRED")
+
 	var food_before := int(player_one.resources.get("resource.food", 0))
 	var food_node := _find_resource(runner, "resource.food", workers[0].cell)
 	if food_node != null:
@@ -158,6 +165,22 @@ func _run_match_tests(runner: WarfireSimulationRunner) -> void:
 			var dummy := runner.world.get_entity(dummy_id)
 			runner.step(40)
 			_check(dummy == null or dummy.hp < dummy.max_hp, "tower automatically attacks nearby enemies")
+			var tower_rally_result := runner.submit_command(1, "SET_RALLY_POINT", {"building_id": tower.entity_id, "target_cell": [20, 20]})
+			_check(bool(tower_rally_result.get("accepted", false)), "unsupported rally command reaches authoritative application")
+			runner.step(1)
+			_check(_last_rejection_reason(runner, "SET_RALLY_POINT") == "RALLY_NOT_SUPPORTED", "tower rejects unsupported rally point")
+			_check(tower.rally_cell == WarfireSimulationRunner.INVALID_CELL, "unsupported rally point leaves building state unchanged")
+
+	var incomplete_rally_cell := runner._find_free_building_anchor(base_one.cell, "building.core.barracks", 12, 1)
+	if incomplete_rally_cell != WarfireSimulationRunner.INVALID_CELL:
+		var incomplete_id := runner.spawn_building(1, "building.core.barracks", incomplete_rally_cell, false)
+		var incomplete := runner.world.get_entity(incomplete_id)
+		var incomplete_result := runner.submit_command(1, "SET_RALLY_POINT", {"building_id": incomplete_id, "target_cell": [20, 20]})
+		_check(bool(incomplete_result.get("accepted", false)), "incomplete rally command reaches authoritative application")
+		runner.step(1)
+		_check(_last_rejection_reason(runner, "SET_RALLY_POINT") == "BUILDING_NOT_COMPLETE", "incomplete building rejects rally point")
+		_check(incomplete.rally_cell == WarfireSimulationRunner.INVALID_CELL, "incomplete building rally point stays unchanged")
+		runner.world.remove_entity(incomplete_id)
 
 	var enemy_base := _find_building(runner, 2, "tag.main_base")
 	if enemy_base != null:
@@ -266,6 +289,14 @@ func _check_replay_checkpoint(replay: WarfireSimulationRunner, checkpoint: Dicti
 	if actual_hash != expected_hash:
 		print("REPLAY HASH MISMATCH tick=%d actual_tick=%d expected=%s actual=%s" % [checkpoint_tick, replay.world.tick, expected_hash, actual_hash])
 	_check(actual_hash == expected_hash, "recorded command replay matches checkpoint at tick %d" % checkpoint_tick)
+
+
+func _last_rejection_reason(runner: WarfireSimulationRunner, command_type: String) -> String:
+	for index in range(runner.world.event_log.size() - 1, -1, -1):
+		var event: Dictionary = runner.world.event_log[index]
+		if str(event.get("type", "")) == "COMMAND_REJECTED" and str(event.get("command_type", "")) == command_type:
+			return str(event.get("reason", ""))
+	return ""
 
 
 func _find_units(runner: WarfireSimulationRunner, player_id: int, tag: String) -> Array[WarfireEntityState]:

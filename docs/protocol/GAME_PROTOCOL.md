@@ -58,6 +58,35 @@
 | `PONG` | PING 响应 |
 | `SERVER_ERROR` | 协议、序号或服务器级错误 |
 
+### 4.1 命令结果与 reason code
+
+`COMMAND_ACK` Payload：
+
+```json
+{
+  "command_id": "cmd-1-7",
+  "accepted": false,
+  "reason": "BUILDING_CELL_OCCUPIED"
+}
+```
+
+`accepted=true` 只表示命令已进入 Simulation 队列，不代表后续 Tick 的规则应用一定成功。提交期校验失败使用 `COMMAND_ACK.accepted=false` 或 `COMMAND_REJECTED`；应用期拒绝写入权威事件日志，稳定 `reason` 如下。
+
+| 分类 | reason code |
+|---|---|
+| 身份与限速 | `NOT_AUTHENTICATED`、`SPECTATOR_READ_ONLY`、`RATE_LIMITED`、`COMMAND_INVALID` |
+| 通用命令 | `NO_OWNED_UNITS`、`WORKER_REQUIRED`、`INVALID_TARGET_CELL`、`TARGET_NOT_FOUND`、`TARGET_NOT_ENEMY`、`TARGET_NOT_RESOURCE`、`TARGET_NOT_OWNED_BUILDING`、`INVALID_BUILDING`、`PATH_UNREACHABLE`、`UNKNOWN_COMMAND` |
+| 建造 | `UNKNOWN_BUILDING`、`BUILDING_LOCKED`、`BUILDING_NOT_BUILDABLE`、`INSUFFICIENT_RESOURCES`、`BUILDING_OUT_OF_BOUNDS`、`BUILDING_TERRAIN_BLOCKED`、`BUILDING_CELL_OCCUPIED` |
+| 生产 | `UNKNOWN_UNIT`、`UNIT_NOT_TRAINABLE`、`UNIT_LOCKED`、`QUEUE_FULL`、`POPULATION_CAP`、`PRODUCTION_QUEUE_INDEX_INVALID` |
+| 研究/升时代 | `UNKNOWN_RESEARCH`、`BUILDING_NOT_COMPLETE`、`RESEARCH_IN_PROGRESS`、`AGE_ORDER_INVALID`、`RESEARCH_WRONG_BUILDING`、`RESEARCH_WRONG_AGE`、`RESEARCH_PREREQUISITE_MISSING`、`RESEARCH_ALREADY_COMPLETED` |
+| 集结点 | `RALLY_NOT_SUPPORTED` |
+
+约束：
+
+- reason code 是稳定机器码；客户端不得依赖中文提示文本。
+- 未知新 reason 必须按通用“操作无效”处理，不能崩溃或静默清空选择。
+- 当前提交期 ACK 已实现；应用期拒绝已写入权威事件日志，`GAME_EVENT` 的按玩家过滤下发仍列在后续门禁中。客户端不得把 `accepted=true` 解释为应用期最终成功。
+
 ## 5. 快照
 
 `FULL_SNAPSHOT`/`RESYNC_RESPONSE` Payload：
@@ -137,3 +166,4 @@ Headless Server 可通过 `WARFIRE_MATCH_CONFIG` 读取只读 JSON：
 - 4V4 多真机、队伍协同、匹配系统、完整异常恢复与网络质量压测。
 - 二进制命令/快照编解码、Delta Snapshot、分片、拥塞控制和网络质量自适应。
 - 完整战争迷雾记忆、观战 UI/分发、观战带宽预算和 iOS 双设备真机联机验收。
+- 应用期 `COMMAND_REJECTED` 的 `GAME_EVENT` 按玩家过滤下发与客户端关联提示。
