@@ -500,6 +500,10 @@ func _build_ready_overlay() -> void:
 		var difficulty_row := HBoxContainer.new()
 		difficulty_row.alignment = BoxContainer.ALIGNMENT_CENTER
 		difficulty_row.add_theme_constant_override("separation", 10)
+		var difficulty_label := Label.new()
+		difficulty_label.text = "AI 难度"
+		difficulty_label.add_theme_color_override("font_color", Color(0.80, 0.80, 0.70))
+		difficulty_row.add_child(difficulty_label)
 		for entry in [["easy", "轻松"], ["normal", "标准"], ["hard", "强硬"]]:
 			var difficulty_button := _text_button(str(entry[1]))
 			difficulty_button.toggle_mode = true
