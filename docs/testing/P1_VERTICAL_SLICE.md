@@ -60,7 +60,7 @@
 - Time Limit：23 项检查通过，覆盖时限加载、基地生命比例、主基地数量、军事价值、平局、快照字段和结果原因。
 - Battle UI/命令集成：38 项检查通过，覆盖准备界面、AI 难度、场景启动、暂停/继续、初始选择、框选、小地图、资源点击、建造预览/确认、训练、生产取消、回到基地、受击提示、战斗特效路径、胜利/战败/平局原因和作战时长结算层。
 - 安全区计算：9 项检查通过，覆盖刘海横向 inset、系统手势区域、无效屏幕尺寸和空安全区回退；Battle/Replay HUD 已使用统一安全区布局。
-- 最新 local-only iOS Debug IPA 已构建、签名并安装到 iPhone 11；设备解锁并成功启动，真机准备层与战场层截图分别为 `~/.warfire/smoke/ios-timelimit-ready.png`、`~/.warfire/smoke/ios-timelimit-battle.png`。截图确认安全区、AI 难度和 03:00 时限显示；按钮点击仍需逐项人工验收。
+- 最新字形修复后的 local-only iOS Debug IPA 已构建、签名并安装到 iPhone 11；设备解锁并成功启动，真机准备层与战场层截图分别为 `~/.warfire/smoke/ios-fontfix-ready.png`、`~/.warfire/smoke/ios-fontfix-battle.png`。截图确认安全区、无方框乱码、AI 难度和 03:00 时限显示；按钮点击仍需逐项人工验收。
 - AI 对 AI smoke：Tick `2695` 完成胜负结算，证明 AI 会采集、扩建、研究、生产和进攻主基地。
 - Android 模拟器真实触控：点击“选择农民”、点击食物资源点后，食物从 `300` 增加到 `440`。
 
