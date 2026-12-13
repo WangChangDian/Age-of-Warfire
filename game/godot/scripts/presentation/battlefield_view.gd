@@ -43,6 +43,8 @@ var _drag_active: bool = false
 var _drag_max_distance: float = 0.0
 var _touch_guard_until_us: int = 0
 var _pinch_active: bool = false
+var _pinch_distance: float = 0.0
+var _pinch_midpoint: Vector2 = Vector2.ZERO
 var _suppress_tap_until_release: bool = false
 var _selection_rect: Rect2 = Rect2()
 var _mouse_pointer_down: bool = false
@@ -183,6 +185,7 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 			_suppress_tap_until_release = true
 			_drag_active = false
 			_selection_rect = Rect2()
+			_seed_pinch()
 			queue_redraw()
 		return
 	_touch_guard_until_us = Time.get_ticks_usec() + TOUCH_MOUSE_GUARD_USEC
@@ -192,10 +195,14 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 		if _touches.is_empty():
 			_suppress_tap_until_release = false
 			_pinch_active = false
+			_pinch_distance = 0.0
+			_pinch_midpoint = Vector2.ZERO
 		return
 	if was_pinch:
 		if _touches.size() < 2:
 			_pinch_active = false
+			_pinch_distance = 0.0
+			_pinch_midpoint = Vector2.ZERO
 		return
 	var release_distance := event.position.distance_to(_press_position)
 	var was_drag := _drag_active or _drag_max_distance >= DRAG_THRESHOLD or release_distance >= DRAG_THRESHOLD
@@ -223,20 +230,22 @@ func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 		if not _pinch_active:
 			_pinch_active = true
 			_press_position = midpoint
-			set_meta("pinch_distance", distance)
-			set_meta("pinch_midpoint", midpoint)
+			_seed_pinch()
 			return
-		var old_distance: float = float(get_meta("pinch_distance", distance))
-		var old_midpoint: Vector2 = get_meta("pinch_midpoint", midpoint)
-		if old_distance > 1.0 and distance > 1.0:
+		var old_distance := _pinch_distance
+		var old_midpoint := _pinch_midpoint
+		if old_distance <= 1.0:
+			_seed_pinch()
+			return
+		if distance > 1.0:
 			var local_before := _screen_to_local(old_midpoint)
 			var new_zoom := clampf(zoom * (distance / old_distance), min_zoom, max_zoom)
 			zoom = new_zoom
 			camera_center = local_before - (midpoint - size * 0.5) / zoom
 		camera_center -= (midpoint - old_midpoint) / zoom
 		_clamp_camera()
-		set_meta("pinch_distance", distance)
-		set_meta("pinch_midpoint", midpoint)
+		_pinch_distance = distance
+		_pinch_midpoint = midpoint
 		camera_changed.emit(camera_center)
 		queue_redraw()
 		return
@@ -254,6 +263,16 @@ func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 		_clamp_camera()
 		camera_changed.emit(camera_center)
 	queue_redraw()
+
+
+func _seed_pinch() -> void:
+	var points: Array = _touches.values()
+	if points.size() < 2:
+		_pinch_distance = 0.0
+		_pinch_midpoint = Vector2.ZERO
+		return
+	_pinch_distance = points[0].distance_to(points[1])
+	_pinch_midpoint = (points[0] + points[1]) * 0.5
 
 
 func _handle_mouse_button(event: InputEventMouseButton) -> void:
@@ -758,7 +777,18 @@ func _building_short_label(entity: WarfireEntityState) -> String:
 func _draw_selection_markers() -> void:
 	for entity_id in selection:
 		var entity := simulation.world.get_entity(entity_id)
-		if entity == null or entity.kind != WarfireEntityState.Kind.BUILDING:
+		if entity == null:
+			continue
+		if entity.kind == WarfireEntityState.Kind.UNIT:
+			var target := simulation.world.get_entity(entity.target_entity_id)
+			if target != null and target.team_id != human_team_id:
+				var unit_screen := _screen_for_world(Vector2(entity.pos_q) / WarfireEntityState.Q_PER_CELL)
+				var target_screen := _screen_for_entity(target)
+				var attack_color := Color(1.0, 0.36, 0.28, 0.62)
+				draw_line(unit_screen + Vector2(0, 4) * zoom, target_screen + Vector2(0, 4) * zoom, attack_color, maxf(1.0, 1.8 * zoom))
+				draw_arc(target_screen + Vector2(0, 4) * zoom, 24.0 * zoom, 0.0, TAU, 24, attack_color, maxf(1.0, 2.0 * zoom))
+			continue
+		if entity.kind != WarfireEntityState.Kind.BUILDING:
 			continue
 		var screen := _screen_for_cell(entity.cell)
 		draw_arc(screen + Vector2(0, 10) * zoom, 38.0 * zoom, 0.0, TAU, 28, Color(0.98, 0.82, 0.31, 0.8), 2.0)

@@ -68,6 +68,25 @@ func _initialize() -> void:
 	view._handle_screen_touch(_touch(Vector2(500, 300), false, 1))
 	_check(tapped.is_empty(), "two-finger pinch release does not command")
 
+	# First pinch: spread fingers far, then release.
+	view.zoom = 1.3
+	view._handle_screen_touch(_touch(Vector2(400, 300), true, 0))
+	view._handle_screen_touch(_touch(Vector2(600, 300), true, 1))
+	view._handle_screen_drag(_drag(Vector2(1000, 300), Vector2(400, 0), 1))
+	var first_pinch_zoom := view.zoom
+	view._handle_screen_touch(_touch(Vector2(400, 300), false, 0))
+	view._handle_screen_touch(_touch(Vector2(1000, 300), false, 1))
+	_check(first_pinch_zoom > 1.3, "first pinch zooms in")
+
+	# Second pinch starts close to the original spread. It must not reuse the
+	# previous gesture's distance and snap the zoom back out.
+	view._handle_screen_touch(_touch(Vector2(400, 300), true, 0))
+	view._handle_screen_touch(_touch(Vector2(600, 300), true, 1))
+	view._handle_screen_drag(_drag(Vector2(650, 300), Vector2(50, 0), 1))
+	_check(view.zoom >= first_pinch_zoom - 0.01, "second pinch seeds distance and does not zoom back out")
+	view._handle_screen_touch(_touch(Vector2(400, 300), false, 0))
+	view._handle_screen_touch(_touch(Vector2(650, 300), false, 1))
+
 	var outside_position := _find_outside_screen(view, runner)
 	_check(outside_position.x >= 0, "black area maps to an out-of-map cell")
 	if outside_position.x >= 0:

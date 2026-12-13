@@ -1356,6 +1356,20 @@ func _refresh_selection_text_only() -> void:
 			detail += "（农民）"
 		elif combat_count > 0:
 			detail += "（军队）"
+		var engaged := 0
+		var target_summary := ""
+		for entity_id in selected_ids:
+			var unit := simulation.world.get_entity(entity_id)
+			if unit == null or unit.kind != WarfireEntityState.Kind.UNIT:
+				continue
+			var target := simulation.world.get_entity(unit.target_entity_id)
+			if target == null or target.team_id == unit.team_id:
+				continue
+			engaged += 1
+			if target_summary.is_empty():
+				target_summary = "%s %d/%d" % [_entity_name(target), target.hp, target.max_hp]
+		if engaged > 0:
+			detail += "（交战 %d · %s）" % [engaged, target_summary]
 		selection_label.text = "%s  ·  %s%s" % [name, detail, mode_text]
 	elif first.kind == WarfireEntityState.Kind.BUILDING:
 		var hp_text := "%d/%d" % [first.hp, first.max_hp]
