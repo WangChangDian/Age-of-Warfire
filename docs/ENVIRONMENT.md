@@ -189,7 +189,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - iPhone 11 真机截图：`~/.warfire/smoke/ios-battle-final5.png`（本机证据，不入库）。
 - 自动化验证：63 项 Simulation、32 项 Pathfinding、17 项 Combat Targeting、23 项 Time Limit、16 项 Formation、10 项 Movement 和 84 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 crossroads Tick 2541、grand frontier Tick 2468 完成主基地胜负结算，两张图均 0 deferred；Mac headless p95 分别为 `0.523ms` / `0.730ms`（非真机性能结论）。
 - iPhone 11 的 `WARFIRE_AI_PERF_QA` 数据属于 0.1.1 GDScript A* 版本（p95 `2.533ms`、p99 `7.908ms`、max `60.268ms`）；AStarGrid2D + 地形预渲染 + `simulation_version=0.1.2` 尚未在 iPhone 当前构建复测，不能把旧数据写成通过。
-- Xiaomi 25019PNF3C 当前 Debug 构建使用 `simulation_version=0.1.2`：`WARFIRE_RUNTIME_PROBE=1` + `WARFIRE_DRAW_PROBE=1` 实测 120 FPS、Tick Rate 19.8–20.0/s；crossroads 实体 19、Tick 1.5–1.9ms、地图 0.01ms、实体绘制 3.2–3.8ms；grand frontier 实体 49、Tick 2.9–3.2ms、实体绘制 6.0–6.8ms；两张图均 0 deferred。
+- Xiaomi 25019PNF3C 提交 `c0900e4` 当前 Debug 构建使用 `simulation_version=0.1.2`：`WARFIRE_RUNTIME_PROBE=1` + `WARFIRE_DRAW_PROBE=1` 实测 120 FPS、Tick Rate 19.8–20.0/s；crossroads 实体 19、Tick 1.5–1.9ms、地图 0.01ms、实体绘制 3.2–3.8ms；grand frontier 实体 49、Tick 2.9–3.2ms、实体绘制 6.0–6.8ms；两张图均 0 deferred。证据：`~/.warfire/smoke/p1-playability-20261214/`。
 - iPhone 11 当前构建执行 `WARFIRE_LOCAL_QA=1`：结果 `ok=true`、`tick=27`、无 failures；准备层、暂停、编队、操作栏溢出、非法建造/研究/集结点和命令标记截图已保存到 `~/.warfire/smoke/p1-ios-touch-20261213/`。`idb` 对物理设备拒绝 HID/UI 注入，因此真实手指矩阵仍待人工或 XCUITest。
 - Xiaomi 上述 0.1.1 性能 JSON 仅作为历史对照；当前构建的 120 FPS/20 Tick 证据通过 `WARFIRE_RUNTIME_PROBE`/`WARFIRE_DRAW_PROBE` 实时日志采集，仍需补一份持久化结果文件。
 
