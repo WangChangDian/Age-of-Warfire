@@ -48,6 +48,7 @@
 - [x] P3 4V4 Headless 基线：64×64 地图、8 出生点、8 客户端和 Backend 4V4 全链路
 - [x] Match Result 内部回调：结局、参与者结果和 Room 状态落库
 - [x] P4 本地回放基础设施：命令回放、Seek、倍速、播放/暂停与 Replay 场景
+- [x] iPhone 11 回放 UI 自动 QA：播放推进、4× 倍速、Seek 与截图
 - [x] Replay 元数据目录：Match End 回调记录格式、Hash、大小、时长与 READY 状态
 - [x] 参与者回放元数据 API：200、非参与者 403、SERVER_LOCAL 不泄露文件路径
 - [x] P4 Headless 延迟观战：SPECTATOR 票据、默认 60 秒延迟、完整双方视图与只读拒绝

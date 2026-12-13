@@ -1,6 +1,6 @@
 # P4 回放播放基线
 
-> 状态：本地回放数据加载、Seek、播放/暂停、倍速和基础回放 UI 已实现；Headless 延迟观战流已接入，观战 UI 尚未实现。
+> 状态：本地回放数据加载、Seek、播放/暂停、倍速和基础回放 UI 已实现并在 iPhone 11 自动 QA 通过；Headless 延迟观战流已接入，观战 UI 尚未实现。
 > 依赖：`WarfireReplayRecorder` 的固定 Tick 命令记录与 Checkpoint Hash。
 
 ## 1. 当前能力
@@ -47,10 +47,11 @@ WARFIRE_REPLAY_PATH=/tmp/warfire-replay-fixture.json \
 - Replay 场景 UI Headless Smoke：场景加载、回放文件解析、控件构建通过，无脚本错误。
 - 观战 Smoke：两名玩家 + 一名观战者通过 20 项检查；观战者延迟 2 秒接收完整双方视图，Ready/命令只读拒绝，比赛仍由两名玩家正常开局。
 - 真实控制面链路 Smoke：Spring Boot 为认证非成员签发 `SPECTATOR` 票据，Agent 启动 Headless Server；观战客户端通过 20 项检查，`active=1` 且不影响双玩家开局。
+- iPhone 11 Debug `WARFIRE_REPLAY_QA=1`：Local QA 先以固定 Seed 生成 120 Tick 干净回放夹具；Replay 场景实际播放推进、切到 4×、Seek 到 Tick 60，结果 `ok=true`。证据：`~/.warfire/smoke/ios-replayqa-095840/replay_qa_result.json`、`replay_qa_start.png`、`replay_qa_mid.png`。
 
 ## 4. 当前限制
 
-- Replay UI 尚未做 iPhone/Android 真机触控验收。
+- Replay UI 已通过 iPhone 11 自动播放/倍速/Seek 截图验收；播放、速度按钮和滑杆的真实手指触控仍需人工确认。
 - 远程 Match 的回放已登记元数据，但文件仍在 Server 本机，尚未上传 OSS 或由客户端按 Match ID 下载。
 - Seek 当前从头重建，尚未使用关键帧缓存；大回放需要 Keyframe Index。
 - 回放兼容矩阵、旧 Simulation Runtime、观战 UI、观战 OSS/CDN 分发、带宽预算和真机观战尚未实现；服务端默认 60 秒延迟与 Headless Smoke 已完成。

@@ -110,6 +110,8 @@ func _ready() -> void:
 	if OS.is_debug_build() and OS.get_environment("WARFIRE_CAPTURE") == "1":
 		_start_battle()
 		call_deferred("_capture_debug_frame")
+	if OS.is_debug_build() and OS.get_environment("WARFIRE_REPLAY_QA") == "1":
+		call_deferred("_open_replay_qa")
 	if OS.is_debug_build() and OS.get_environment("WARFIRE_LOCAL_QA") == "1":
 		call_deferred("_run_local_qa")
 	if OS.is_debug_build() and OS.get_environment("WARFIRE_TIME_LIMIT_QA") == "1":
@@ -1753,6 +1755,11 @@ func _qa_capture(path: String, label: String, failures: Array) -> void:
 		failures.append("%s_SCREENSHOT_%d" % [label, error])
 
 
+func _open_replay_qa() -> void:
+	await get_tree().process_frame
+	get_tree().change_scene_to_file("res://scenes/game/Replay.tscn")
+
+
 func _run_local_qa() -> void:
 	await get_tree().process_frame
 	var failures: Array[String] = []
@@ -1864,6 +1871,7 @@ func _run_local_qa() -> void:
 		elif battlefield.command_markers.is_empty() or String(battlefield.command_markers[-1].get("kind", "")) != "GATHER":
 			failures.append("COMMAND_MARKER")
 	await _qa_capture(captures["command_marker"], "COMMAND_MARKER", failures)
+	failures.append_array(_write_qa_replay_fixture())
 	var result_path := "user://local_qa_result.json"
 	var result_file := FileAccess.open(result_path, FileAccess.WRITE)
 	if result_file == null:
@@ -1884,6 +1892,30 @@ func _run_local_qa() -> void:
 	else:
 		print("WARFIRE_LOCAL_QA_FAILED failures=%s" % ",".join(failures))
 		_qa_exit(1)
+
+
+func _write_qa_replay_fixture() -> Array[String]:
+	var errors: Array[String] = []
+	var replay_runner := WarfireSimulationRunner.new()
+	var specs := [
+		{"player_id": 1, "team_id": 1, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team1.slot1", "team_slot": 1},
+		{"player_id": 2, "team_id": 2, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team2.slot1", "team_slot": 1},
+	]
+	errors = replay_runner.start_match(registry, "map.warfire_crossroads", specs, 424242)
+	if not errors.is_empty():
+		return errors
+	var replay_ai := WarfireSimpleAIController.new(replay_runner, 2, 1)
+	for _tick in range(120):
+		replay_ai.update()
+		replay_runner.step(1)
+	replay_runner.replay_recorder.record_checkpoint(replay_runner.world, "qa_fixture_end")
+	var replay_file := FileAccess.open("user://local_match_replay.json", FileAccess.WRITE)
+	if replay_file == null:
+		errors.append("qa replay fixture file could not be opened")
+		return errors
+	replay_file.store_string(JSON.stringify(replay_runner.replay_recorder.to_dict(), "", true))
+	replay_file.close()
+	return errors
 
 
 func _local_qa_main_base() -> WarfireEntityState:

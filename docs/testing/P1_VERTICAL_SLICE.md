@@ -68,9 +68,9 @@
 - User Settings：5 项检查通过，覆盖难度持久化、非法值拒绝、未知设置保留和文件创建。
 - Battle UI/命令集成：67 项检查通过，覆盖准备界面、AI 难度、兵种角色标签、场景启动、暂停/继续、Android 返回键命令取消/暂停语义、暂停退出入口、结算层退出入口、初始选择、框选、小地图、上下文操作栏横向滚动/“更多”入口/手势隔离、1–4 编队保存/召回/失效清理、选择上限与去重、资源点击、命令目标标记及其过期、建造预览/确认、训练、生产取消、回到基地、受击提示、战斗特效路径、胜负/平局原因、时限指标明细和作战时长结算层。
 - 安全区计算：9 项检查通过，覆盖刘海横向 inset、系统手势区域、无效屏幕尺寸和空安全区回退；Battle/Replay HUD 已使用统一安全区布局。
-- 最新 local-only iOS Debug IPA：`game/godot/build/ios/dev-exitqa-20261213-095017/Warfire.ipa`；已签名并安装到 iPhone 11。
+- 最新 local-only iOS Debug IPA：`game/godot/build/ios/dev-replayqa-20261213-095656/Warfire.ipa`；已签名并安装到 iPhone 11。
 - 字体子集由 `FONT_MANIFEST.json` 固化字符集/TTF SHA-256，并固定 Noto Sans SC 上游 `v41`；`tools/build_ui_font_subset.py --check` 可离线验证，当前 430 字形、102788 字节。
-- Debug `WARFIRE_LOCAL_QA=1` 真机自动 Smoke 通过，结果 `ok=true`，13 项逻辑检查和 8 张本地 QA 状态截图覆盖：准备层、暂停层、编队保存提示、保存成功、召回成功、阵亡后空编队、兵营操作栏/集结点旗帜和采集目标标记；另有时限结算截图验证“退出游戏”。证据目录：`~/.warfire/smoke/ios-exitqa-095120/`。
+- Debug `WARFIRE_LOCAL_QA=1` 真机自动 Smoke 通过，结果 `ok=true`，13 项逻辑检查和 8 张本地 QA 状态截图覆盖：准备层、暂停层、编队保存提示、保存成功、召回成功、阵亡后空编队、兵营操作栏/集结点旗帜和采集目标标记；另有时限结算截图验证“退出游戏”。证据目录：`~/.warfire/smoke/ios-replayqa-095840/`。
 - Debug `WARFIRE_TIME_LIMIT_QA=1` 在同一最新 IPA 上通过，结果 `ok=true`、`reason=TIME_LIMIT`；结果文件已复制到上述证据目录。
 - AI 对 AI smoke：Tick `2546` 完成胜负结算，证明 AI 会采集、扩建、研究、生产和进攻主基地。
 - Android 模拟器真实触控：点击“选择农民”、点击食物资源点后，食物从 `300` 增加到 `440`。
@@ -82,7 +82,7 @@
 - Godot：`4.8.stable.official.6b1d9928d`，OpenGL ES 3.0。
 - 主场景：`game/godot/scenes/game/Battle.tscn`。
 - 真机截图：`~/.warfire/smoke/ios-battle-final5.png`（本机证据，不入库）。
-- 最新真机证据：`~/.warfire/smoke/ios-exitqa-095120/` 下 8 张本地 QA 状态截图、`local_qa_result.json`、`time_limit_qa.png` 和 `time_limit_qa_result.json`（本机证据，不入库）。
+- 最新真机证据：`~/.warfire/smoke/ios-replayqa-095840/` 下 8 张本地 QA 状态截图、`local_qa_result.json`、Replay QA 两张截图/结果、`time_limit_qa.png` 和 `time_limit_qa_result.json`（本机证据，不入库）。
 - 中文 UI 使用项目内 Noto Sans SC OFL 子集，iOS 上不再依赖系统字体。
 
 ### Android 模拟器证据
@@ -97,7 +97,7 @@
 ## 5. 尚未完成
 
 - P1 全部触控手势仍需人工在 iPhone 上逐项验收；iPhone 11 的兵营操作栏可全部容纳，真正的小屏/大字号横向滑动与“更多”按钮触控仍需小屏或人工缩放验收。
-- 回放命令重放与关键检查点 Hash 已自动对拍；播放、暂停、倍速和 Seek UI 已实现，真机触控验收待完成。
+- 回放命令重放与关键检查点 Hash 已自动对拍；iPhone 11 自动 QA 已验证播放、4× 倍速和 Seek UI，真实手指拖拽/按钮触控仍待人工确认。
 - 基础占格预约、短距离局部避让和卡住重寻路初版已实现；Navigation Revision、复杂动态障碍和完整避让策略仍未完成。
 - 战争迷雾、平衡冻结和正式发布级长时压力测试不在本轮可体验版范围内；比赛时限与平局裁决已完成。
 - iOS uni-app x 正式宿主返回大厅仍为发布前集成项。

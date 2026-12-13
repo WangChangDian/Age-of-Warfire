@@ -175,7 +175,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - 观战链路：Room `IN_MATCH` 后可为认证非成员签发 `SPECTATOR` 票据；观战者不影响 Ready/开局，接收完整双方延迟快照，命令与 Ready 均返回只读拒绝。开发默认延迟 60 秒，Smoke 使用 2 秒。
 - Battle Remote QA：`Battle.tscn` 从 Headless Snapshot 重建世界，成功执行采集命令并继续接收推进快照。
 - Battle/Replay HUD 已接入移动端安全区换算，覆盖刘海横向 inset 与底部系统手势区域；桌面 Headless 布局保持零 inset。
-- 最新 local-only IPA 已构建、签名并安装到 iPhone 11（`game/godot/build/ios/dev-exitqa-20261213-095017/Warfire.ipa`）；Local QA 与 Time Limit QA 均为 `ok=true`。8 张本地 QA 状态截图和结果文件位于 `~/.warfire/smoke/ios-exitqa-095120/`，覆盖暂停层、编队提示/保存/召回/空编队、兵营操作栏/集结点旗帜和命令目标标记；同一目录的 `time_limit_qa.png` 已验证结算层“退出游戏”按钮。
+- 最新 local-only IPA 已构建、签名并安装到 iPhone 11（`game/godot/build/ios/dev-replayqa-20261213-095656/Warfire.ipa`）；Local QA、Replay QA 与 Time Limit QA 均为 `ok=true`。证据目录 `~/.warfire/smoke/ios-replayqa-095840/` 包含 8 张本地 QA 截图、Replay QA 开始/中点截图、Time Limit 截图及三份结果 JSON，覆盖暂停/编队/操作栏/集结点、播放推进/4×/Seek Tick 60 和结算退出入口。
 - Debug 专用 `WARFIRE_LOCAL_QA=1` 已在 iPhone 11 执行通过：自动开始、选择轻松 AI、暂停/继续、训练/取消生产和截图链路均无失败，结果文件为 `ok=true`；设备 `Documents/settings.json` 同时写入 `{"ai_difficulty":"easy"}`，证明难度持久化落盘。证据 `~/.warfire/smoke/ios-localqa-pass.png`。
 - Debug 专用 `WARFIRE_TIME_LIMIT_QA=1` 已在 iPhone 11 执行通过：实际触发 TIME_LIMIT，结果层显示主基地 `1:1`、生命 `100%:0%`、军力 `0:0`，并显示胜利与回放入口；结果 `ok=true`。
 - Spring Boot 与 Godot 使用同一固定测试向量验证票据格式互操作；票据密钥只从环境变量读取。

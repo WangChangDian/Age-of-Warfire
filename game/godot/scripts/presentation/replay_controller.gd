@@ -49,6 +49,8 @@ func _ready() -> void:
 	_sync_simulation()
 	_refresh()
 	_set_status("回放已加载，点击播放或拖动进度", Color(0.90, 0.82, 0.58))
+	if OS.is_debug_build() and OS.get_environment("WARFIRE_REPLAY_QA") == "1":
+		call_deferred("_run_replay_qa")
 
 
 func _process(delta: float) -> void:
@@ -270,6 +272,76 @@ func _set_status(text: String, color: Color) -> void:
 	status_label.text = text
 	status_label.add_theme_color_override("font_color", color)
 	status_label.add_theme_font_size_override("font_size", 18)
+
+
+func _run_replay_qa() -> void:
+	await get_tree().process_frame
+	var failures: Array[String] = []
+	var max_tick := int(playback.max_tick) if playback != null else 0
+	if playback == null or simulation == null:
+		failures.append("REPLAY_LOAD")
+	if max_tick < 5:
+		failures.append("REPLAY_TOO_SHORT")
+	await _qa_capture("user://replay_qa_start.png", "REPLAY_START", failures)
+	if playback != null and simulation != null:
+		_toggle_play()
+		await get_tree().create_timer(0.35).timeout
+		if simulation.world.tick <= 0:
+			failures.append("REPLAY_PLAY")
+		_playing = false
+		_update_play_button()
+		_cycle_speed()
+		_cycle_speed()
+		if speed_button.text != "4×":
+			failures.append("REPLAY_SPEED")
+		var midpoint := maxi(0, int(max_tick / 2))
+		var errors := playback.seek_to_tick(midpoint)
+		if not errors.is_empty():
+			failures.append("REPLAY_SEEK")
+		else:
+			_sync_simulation()
+			_refresh()
+			if simulation.world.tick != midpoint:
+				failures.append("REPLAY_SEEK_TICK")
+	await _qa_capture("user://replay_qa_mid.png", "REPLAY_MID", failures)
+	var result_path := "user://replay_qa_result.json"
+	var result_file := FileAccess.open(result_path, FileAccess.WRITE)
+	if result_file == null:
+		failures.append("REPLAY_RESULT_FILE")
+	else:
+		result_file.store_string(JSON.stringify({
+			"ok": failures.is_empty(),
+			"failures": failures,
+			"max_tick": max_tick,
+			"tick": simulation.world.tick,
+			"speed": speed_button.text,
+			"captures": {
+				"start": "user://replay_qa_start.png",
+				"mid": "user://replay_qa_mid.png",
+			},
+		}, "", true))
+		result_file.close()
+	if failures.is_empty():
+		print("WARFIRE_REPLAY_QA_PASSED max_tick=%d tick=%d speed=%s" % [max_tick, simulation.world.tick, speed_button.text])
+		_qa_exit(0)
+	else:
+		print("WARFIRE_REPLAY_QA_FAILED failures=%s" % ",".join(failures))
+		_qa_exit(1)
+
+
+func _qa_capture(path: String, label: String, failures: Array) -> void:
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	var error := image.save_png(path)
+	if error != OK:
+		failures.append("%s_SCREENSHOT_%d" % [label, error])
+
+
+func _qa_exit(code: int) -> void:
+	if OS.has_feature("ios") and OS.is_debug_build():
+		OS.kill(OS.get_process_id())
+	else:
+		get_tree().quit(code)
 
 
 func _exit_replay() -> void:
