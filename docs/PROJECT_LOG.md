@@ -131,7 +131,7 @@
 | P1 集结点权威校验 | 可给住房、箭塔或未完工建筑设置集结点 | `SET_RALLY_POINT` 现在校验己方、建筑完成状态与 `rally_point_allowed`，不支持时返回细分拒绝且不修改状态；Simulation 增至 62 项，iPhone 11 未完工集结点截图通过 |
 | P1 建造拒绝语义 | `_apply_build` 在 worker 为空时错误记录 `UNKNOWN_BUILDING` | 拆分为 `WORKER_REQUIRED` 与 `UNKNOWN_BUILDING`，新增直接应用级回归；Simulation 增至 63 项 |
 | CI 质量门禁 | 仓库没有自动化门禁，核心/字体/内容测试依赖手工执行 | 新增 `tools/ci.sh` 快速/全量模式与 GitHub Actions workflow；快速门禁和 `--full` 已在本机实际通过。远端为 Gitee，GitHub Actions 未在远端执行，Gitee Go 未配置 |
-| 2026-12-13 质量收口 Sprint | 无值守质量收口：修复建造/研究/集结点拒绝语义，补协议 reason 表与 CI，复跑 P1–P4 | `tools/ci.sh` 快速与 `--full` 均通过；完整日志 `~/.warfire/smoke/warfire-ci-full-103807.log`。最终 iPhone 包 `game/godot/build/ios/dev-quality-20261213-103418/Warfire.ipa` 的 Local/Replay/Time Limit QA 均为 `ok=true`，证据 `~/.warfire/smoke/ios-quality-103500/`。GitHub Actions 仅本地 YAML/脚本校验，远端 Gitee 未运行，Gitee Go 未配置 |
+| 2026-12-13 质量收口 Sprint | 无值守质量收口：修复建造/研究/集结点拒绝语义，补协议 reason 表与 CI，复跑 P1–P4 | 提交 `4130267`。`tools/ci.sh` 快速与 `--full` 均通过；完整日志 `~/.warfire/smoke/warfire-ci-full-103807.log`。最终 iPhone 包 `game/godot/build/ios/dev-quality-20261213-103418/Warfire.ipa` 的 Local/Replay/Time Limit QA 均为 `ok=true`，证据 `~/.warfire/smoke/ios-quality-103500/`。GitHub Actions 仅本地 YAML/脚本校验，远端 Gitee 未运行，Gitee Go 未配置 |
 
 ## 3. 方案调整记录
 
