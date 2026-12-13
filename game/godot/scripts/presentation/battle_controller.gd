@@ -570,17 +570,19 @@ func _apply_ai_difficulty(value: String) -> void:
 			ai.target_worker_count = 7
 			ai.next_attack_tick = 900
 			ai.min_attack_units = 8
+			ai.next_decision_tick = simulation.world.tick + 60
 		"hard":
 			ai.decision_interval = 30
 			ai.target_worker_count = 12
 			ai.next_attack_tick = 240
 			ai.min_attack_units = 4
+			ai.next_decision_tick = simulation.world.tick + 20
 		_:
 			ai.decision_interval = 40
 			ai.target_worker_count = 10
 			ai.next_attack_tick = 300
 			ai.min_attack_units = 5
-	ai.next_decision_tick = simulation.world.tick + ai.decision_interval
+			ai.next_decision_tick = simulation.world.tick + 20
 
 
 func _refresh_difficulty_buttons() -> void:
