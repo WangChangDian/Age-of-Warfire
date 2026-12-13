@@ -34,6 +34,7 @@ var _last_attack_notice_tick: int = -1000
 var simulation_started: bool = false
 var _safe_area_reported: bool = false
 var _action_signature: String = ""
+var game_paused: bool = false
 
 var food_label: Label
 var wood_label: Label
@@ -50,6 +51,8 @@ var bottom_bar_panel: PanelContainer
 var selection_panel: PanelContainer
 var ready_overlay: ColorRect
 var ready_start_button: Button
+var pause_button: Button
+var pause_overlay: ColorRect
 var match_overlay: ColorRect
 var match_result_label: Label
 var match_summary_label: Label
@@ -152,6 +155,8 @@ func _on_network_client_entered_tree() -> void:
 func _process(delta: float) -> void:
 	if is_network_mode:
 		return
+	if game_paused:
+		return
 	if not simulation_started or simulation == null or simulation.world.match_phase != "RUNNING":
 		return
 	_tick_accumulator += delta
@@ -165,6 +170,11 @@ func _process(delta: float) -> void:
 			break
 	if steps > 0:
 		_refresh_runtime()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not is_network_mode:
+		_set_game_paused(true)
 func _build_theme() -> void:
 	theme_font = load("res://assets/fonts/WarfireUI-Regular.ttf") as Font
 	if theme_font == null:
@@ -213,6 +223,7 @@ func _build_layout() -> void:
 	_build_selection_panel()
 	_build_match_overlay()
 	_build_ready_overlay()
+	_build_pause_overlay()
 	resized.connect(_apply_safe_area_layout)
 	_apply_safe_area_layout()
 
@@ -244,6 +255,12 @@ func _build_top_bar() -> void:
 	base_button.custom_minimum_size = Vector2(104, 40)
 	base_button.pressed.connect(_focus_home)
 	bar.add_child(base_button)
+	pause_button = _text_button("暂停")
+	pause_button.custom_minimum_size = Vector2(72, 40)
+	pause_button.visible = not is_network_mode
+	pause_button.disabled = true
+	pause_button.pressed.connect(_toggle_pause)
+	bar.add_child(pause_button)
 	var exit_button := _text_button("退出")
 	exit_button.custom_minimum_size = Vector2(72, 40)
 	exit_button.pressed.connect(_exit_game)
@@ -401,6 +418,40 @@ func _build_match_overlay() -> void:
 	box.add_child(match_replay_button)
 
 
+func _build_pause_overlay() -> void:
+	pause_overlay = ColorRect.new()
+	pause_overlay.color = Color(0.015, 0.02, 0.015, 0.82)
+	pause_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_overlay.visible = false
+	pause_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(pause_overlay)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_overlay.add_child(center)
+	var panel := _panel(Color(0.065, 0.075, 0.060, 0.98), Color(0.88, 0.68, 0.30), 2)
+	panel.custom_minimum_size = Vector2(430, 230)
+	center.add_child(panel)
+	var margin := _margin_container(32, 26, 32, 26)
+	panel.add_child(margin)
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 20)
+	margin.add_child(box)
+	var title := _hud_label(box, "战斗已暂停", Color(0.98, 0.82, 0.38))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 38)
+	var note := Label.new()
+	note.text = "单机 Tick 已停止。切到后台会自动暂停。"
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.add_theme_color_override("font_color", Color(0.82, 0.82, 0.74))
+	box.add_child(note)
+	var resume := _text_button("继续作战")
+	resume.custom_minimum_size = Vector2(180, 54)
+	resume.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	resume.pressed.connect(_toggle_pause)
+	box.add_child(resume)
+
+
 func _build_ready_overlay() -> void:
 	ready_overlay = ColorRect.new()
 	ready_overlay.color = Color(0.015, 0.020, 0.016, 0.88)
@@ -470,6 +521,9 @@ func _start_battle() -> void:
 	simulation_started = true
 	if ready_overlay != null:
 		ready_overlay.visible = false
+	if pause_button != null:
+		pause_button.disabled = false
+	_set_game_paused(false)
 	_select_initial_workers()
 	_focus_home()
 	if is_network_mode:
@@ -1089,6 +1143,11 @@ func _collect_new_events() -> void:
 
 func _show_match_end() -> void:
 	_match_end_shown = true
+	game_paused = false
+	if pause_overlay != null:
+		pause_overlay.visible = false
+	if pause_button != null:
+		pause_button.disabled = true
 	if not is_network_mode and simulation != null and simulation.replay_recorder != null:
 		var replay_file := FileAccess.open("user://local_match_replay.json", FileAccess.WRITE)
 		if replay_file != null:
@@ -1107,6 +1166,25 @@ func _show_match_end() -> void:
 	match_summary_label.text += "\n作战时长  %02d:%02d" % [int(seconds / 60.0), int(seconds) % 60]
 	if match_replay_button != null:
 		match_replay_button.disabled = is_network_mode or not FileAccess.file_exists("user://local_match_replay.json")
+
+
+func _toggle_pause() -> void:
+	_set_game_paused(not game_paused)
+
+
+func _set_game_paused(paused: bool) -> void:
+	if is_network_mode or not simulation_started or simulation == null or simulation.world.match_phase != "RUNNING":
+		return
+	game_paused = paused
+	_tick_accumulator = 0.0
+	if pause_overlay != null:
+		pause_overlay.visible = paused
+	if pause_button != null:
+		pause_button.text = "继续" if paused else "暂停"
+	if paused:
+		_set_status("战斗已暂停，确认后继续作战", Color(0.92, 0.82, 0.58))
+	else:
+		_set_status("继续作战", Color(0.72, 0.92, 0.66))
 
 
 func _show_fatal_error(message: String) -> void:

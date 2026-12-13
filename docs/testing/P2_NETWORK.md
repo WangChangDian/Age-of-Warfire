@@ -74,7 +74,7 @@ cd tools && python3 test_map_hashes.py
 ## 5. 当前结果
 
 - Simulation：56 项通过。
-- Battle UI/命令集成：29 项通过。
+- Battle UI/命令集成：33 项通过。
 - Join Ticket：7 项通过。
 - Protocol：12 项通过，含 `MATCH_READY`。
 - Snapshot/Applier：17 项通过，含玩家视野、观战完整视图、快照重建与 Catalog 篡改拒绝。
