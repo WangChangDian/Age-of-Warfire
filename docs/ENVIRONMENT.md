@@ -175,7 +175,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - 观战链路：Room `IN_MATCH` 后可为认证非成员签发 `SPECTATOR` 票据；观战者不影响 Ready/开局，接收完整双方延迟快照，命令与 Ready 均返回只读拒绝。开发默认延迟 60 秒，Smoke 使用 2 秒。
 - Battle Remote QA：`Battle.tscn` 从 Headless Snapshot 重建世界，成功执行采集命令并继续接收推进快照。
 - Battle/Replay HUD 已接入移动端安全区换算，覆盖刘海横向 inset 与底部系统手势区域；桌面 Headless 布局保持零 inset。
-- 最新 local-only IPA 已构建、签名并安装到 iPhone 11（`game/godot/build/ios/dev-final-20261213-075724/Warfire.ipa`）；设备当前锁屏，启动被系统拒绝，尚未取得启动后截图或人工触控结论。
+- 最新 local-only IPA 已构建、签名并安装到 iPhone 11（`game/godot/build/ios/dev-player-20261213-080551/Warfire.ipa`）；设备当前锁屏，启动被系统拒绝，尚未取得启动后截图或人工触控结论。
 - Spring Boot 与 Godot 使用同一固定测试向量验证票据格式互操作；票据密钥只从环境变量读取。
 - `tools/run_backend_dev_smoke.sh` 已完成真实 PostgreSQL/Redis + Spring Boot API + Game Server Agent + Godot Headless 双玩家与延迟观战客户端完整链路。
 - iOS 真机已安装包含 Remote 代码的 Debug IPA；本地单机模式已验证。真机首次 LAN 连接会触发 iOS 本地网络权限，等待用户点“允许”时提示会跨重装保留，因此最终安装的是不含本地网络权限描述的 local-only IPA；设备重启后当前处于锁屏状态，需用户解锁后启动 Warfire。

@@ -56,6 +56,7 @@
 | P1 单机暂停 | 切到后台后 AI 仍会继续推进 | 新增暂停/继续层和 App 失焦自动暂停；后台期间单机 Tick 不推进，联机模式保持服务器权威；Battle 集成检查增至 36 项 |
 | P1 AI 难度 | 单机只有一套 AI 强度 | 开局界面增加轻松/标准/强硬三档，仅调整 AI 决策间隔、目标农民数和首次进攻门槛；Battle 集成检查增至 36 项 |
 | iOS final 包 | 最新代码需要重新进入 iPhone 11 | local-only Debug IPA 已重新构建、签名并安装；设备锁屏，`devicectl` 启动被系统拒绝，运行时截图待解锁 |
+| iOS 体验包 | 暂停、AI 难度和占格逻辑更新后需重新安装 | 最新 `dev-player-20261213-080551/Warfire.ipa` 已构建、签名并安装；再次启动仍被系统以 `Locked` 拒绝 |
 | iOS 中文字体缺失 | iOS 真机首版文字为空 | 改为项目内 Noto Sans SC OFL 字体子集，重新导出后真机截图文字正常 |
 | iOS P1 可玩版 | 主场景切换为 `Battle.tscn` 并安装到 iPhone 11 | 最终真机截图 `~/.warfire/smoke/ios-battle-final5.png`，OpenGL ES 3.0，无脚本错误 |
 | Android 模拟器触控 | 开局、按钮触控与战场点击链路 | “开始作战”“选择农民”与食物点点击成功，食物 `300` → `440`；证据 `android-started-final.png`、`android-gather-final.png` |
