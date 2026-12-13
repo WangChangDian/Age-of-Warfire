@@ -70,7 +70,9 @@ GODOT_TESTS=(
   run_join_ticket_tests.gd
   run_network_snapshot_tests.gd
   run_command_event_routing_tests.gd
+  run_pathfinding_tests.gd
   run_godot_runtime_bridge_tests.gd
+  run_ai_smoke.gd
 )
 for test_script in "${GODOT_TESTS[@]}"; do
   run "$GODOT_BIN" --headless --path game/godot --script "res://tests/$test_script"
@@ -81,7 +83,6 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 fi
 
 if [[ "$MODE" == "--full" ]]; then
-  run "$GODOT_BIN" --headless --path game/godot --script res://tests/run_ai_smoke.gd
   run ./backend/spring-app/mvnw -f backend/spring-app/pom.xml test
   run tools/run_network_smoke.sh
   run tools/run_network_4v4_smoke.sh

@@ -17,6 +17,7 @@ var command_log: Array[Dictionary] = []
 var rng_seed: int = 0
 var map_id: String = ""
 var catalog_hash: String = ""
+var navigation_revision: int = 0
 
 
 func add_player(player: WarfirePlayerState) -> void:
@@ -34,6 +35,8 @@ func spawn_entity(entity: WarfireEntityState) -> int:
 	else:
 		next_entity_id = maxi(next_entity_id, entity.entity_id + 1)
 	entities[entity.entity_id] = entity
+	if entity.kind != WarfireEntityState.Kind.UNIT:
+		mark_navigation_dirty()
 	return entity.entity_id
 
 
@@ -45,7 +48,13 @@ func remove_entity(entity_id: int) -> WarfireEntityState:
 	var entity := get_entity(entity_id)
 	if entity != null:
 		entities.erase(entity_id)
+		if entity.kind != WarfireEntityState.Kind.UNIT:
+			mark_navigation_dirty()
 	return entity
+
+
+func mark_navigation_dirty() -> void:
+	navigation_revision += 1
 
 
 func entity_ids_sorted(kind_filter: int = -1) -> Array[int]:

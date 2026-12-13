@@ -187,7 +187,28 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - 主场景已切换为 `game/godot/scenes/game/Battle.tscn`。
 - 中文字体使用项目内 `Noto Sans SC` OFL 子集，避免依赖 iOS 系统字体；`FONT_MANIFEST.json` 固化字符集与 TTF 哈希，`tools/build_ui_font_subset.py --check` 可离线校验，重新生成固定上游 `v41`。
 - iPhone 11 真机截图：`~/.warfire/smoke/ios-battle-final5.png`（本机证据，不入库）。
-- 自动化验证：63 项 Simulation、23 项 Time Limit、16 项 Formation、10 项 Movement 和 84 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 Tick 2546 完成主基地胜负结算。
+- 自动化验证：63 项 Simulation、25 项 Pathfinding、23 项 Time Limit、16 项 Formation、10 项 Movement 和 84 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 Tick 2568 完成主基地胜负结算，路径搜索 0.102 次/Tick，Tick p95 `0.692ms`、p99 `0.907ms`（Mac headless，非真机性能结论）。
+- iPhone 11 Debug `WARFIRE_AI_PERF_QA=1`：同一 AI smoke 20 Tick 预热后三次 `ok=true`，最终 p95 `1.842ms`、p99 `2.416ms`、max `72.086ms`；p95/p99/max 红线达标，max 长尾仍需关注。未预热首轮曾出现 max `126.133ms`，作为冷启动长尾保留。证据目录：`~/.warfire/smoke/p1-path-perf-20261213/`（本机证据，不入库）。
+- Xiaomi 真机本次复测未能枚举到 ADB；不得把 Mac/iPhone 结果替代 Android 设备结论，设备恢复后需重跑同一 `WARFIRE_AI_PERF_QA` 场景。
+
+iPhone 性能复现：
+
+```bash
+xcrun devicectl device process launch --console --terminate-existing \
+  -e '{"WARFIRE_AI_PERF_QA":"1"}' \
+  --device 00008030-0009203A263B402E com.warfire.game
+```
+
+Android 设备恢复后，可在 Debug APK 中使用同一 QA hook（`PKG` 按安装包替换，例如 `com.warfire.game` 或 `com.warfire.mobile`）：
+
+```bash
+PKG=com.warfire.game
+adb shell run-as "$PKG" sh -c 'mkdir -p files; touch files/warfire_ai_perf_qa.flag'
+adb shell am force-stop "$PKG"
+adb shell monkey -p "$PKG" 1
+# 等待结果后：
+adb exec-out run-as "$PKG" cat files/ai_perf_qa_result.json
+```
 
 ### 7.2 P1 Android 模拟器触控验证
 
@@ -405,6 +426,11 @@ python3 tools/agent/test_game_server_agent.py
 
 # 地图三哈希
 cd tools && python3 test_map_hashes.py
+
+# P1 寻路性能固定场景（含 CI 断言）
+cd /Users/wangchangdian/Desktop/gitee/Age-of-Warfire
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_pathfinding_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_ai_smoke.gd
 
 # Spring Boot + Headless 完整链路
 cd /Users/wangchangdian/Desktop/gitee/Age-of-Warfire/backend/spring-app && ./mvnw test

@@ -1,5 +1,7 @@
 extends SceneTree
 
+const WARMUP_TICKS := 20
+
 
 func _initialize() -> void:
 	var registry := WarfireContentRegistry.new()
@@ -20,10 +22,21 @@ func _initialize() -> void:
 		return
 	var ai_one := WarfireSimpleAIController.new(runner, 1, 2)
 	var ai_two := WarfireSimpleAIController.new(runner, 2, 1)
-	for _tick in range(3000):
+	var tick_samples_us: Array[int] = []
+	var warmup_first_tick_us := 0
+	for warmup_index in range(WARMUP_TICKS):
 		ai_one.update()
 		ai_two.update()
+		var tick_started_us := Time.get_ticks_usec()
 		runner.step(1)
+		if warmup_index == 0:
+			warmup_first_tick_us = Time.get_ticks_usec() - tick_started_us
+	for _tick in range(3000 - WARMUP_TICKS):
+		ai_one.update()
+		ai_two.update()
+		var tick_started_us := Time.get_ticks_usec()
+		runner.step(1)
+		tick_samples_us.append(Time.get_ticks_usec() - tick_started_us)
 		if runner.world.tick % 100 == 0:
 			print("AI TICK %d units=%d buildings=%d phase=%s" % [
 				runner.world.tick,
@@ -42,9 +55,38 @@ func _initialize() -> void:
 		runner.world.entity_ids_sorted(WarfireEntityState.Kind.RESOURCE).size(),
 	])
 	print("AI SMOKE HASH ", WarfireSnapshotSerializer.state_hash(runner.world))
+	var path_stats := runner.path_service.get_statistics()
+	var tick_count := maxi(1, runner.world.tick)
+	var path_searches_per_tick := float(path_stats.get("total_searches", 0)) / float(tick_count)
+	var p95_ms := float(_percentile_us(tick_samples_us, 0.95)) / 1000.0
+	var p99_ms := float(_percentile_us(tick_samples_us, 0.99)) / 1000.0
+	var max_ms := float(_percentile_us(tick_samples_us, 1.0)) / 1000.0
+	print("AI SMOKE PATH stats=%s searches_per_tick=%.3f p95_ms=%.3f p99_ms=%.3f max_ms=%.3f warmup_ticks=%d warmup_first_tick_ms=%.3f" % [
+		path_stats,
+		path_searches_per_tick,
+		p95_ms,
+		p99_ms,
+		max_ms,
+		WARMUP_TICKS,
+		float(warmup_first_tick_us) / 1000.0,
+	])
 	_print_army_debug(runner, 1)
 	_print_army_debug(runner, 2)
-	quit(0 if runner.world.match_phase == "ENDED" else 2)
+	var failed := runner.world.match_phase != "ENDED"
+	failed = failed or path_searches_per_tick >= 2.0
+	failed = failed or p95_ms >= 40.0
+	failed = failed or p99_ms >= 50.0
+	failed = failed or max_ms >= 100.0
+	quit(0 if not failed else 2)
+
+
+func _percentile_us(samples: Array[int], percentile: float) -> int:
+	if samples.is_empty():
+		return 0
+	var sorted := samples.duplicate()
+	sorted.sort()
+	var index := int(ceil(float(sorted.size()) * percentile)) - 1
+	return int(sorted[clampi(index, 0, sorted.size() - 1)])
 
 
 func _print_army_debug(runner: WarfireSimulationRunner, player_id: int) -> void:

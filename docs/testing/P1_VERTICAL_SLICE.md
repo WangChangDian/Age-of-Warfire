@@ -48,6 +48,8 @@
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_movement_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
+  --script res://tests/run_pathfinding_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_time_limit_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_user_settings_tests.gd
@@ -66,6 +68,7 @@
 - Simulation：63 项检查通过，覆盖启动、主基地到敌方主基地可达性、采集、生产、队列取消/退款、住房、维修、科技、时代、兵营、箭塔、集结点、战斗、胜负、多检查点 Hash，以及“录制命令 → 按 Tick 重放 → 检查点 Hash 对拍”。
 - Formation：16 项检查通过，覆盖 4 单位独立槽位、稳定实体 ID 映射、命令顺序不影响分配、单单位精确目标和事件记录。
 - Movement：10 项检查通过，覆盖共享格容量 4、无超容量叠放、阻塞局部避让、实体总数守恒和稳定事件。
+- Pathfinding：25 项检查通过，覆盖二叉堆 A*、直接路径、单目标相邻路径、建筑多目标相邻路径、缓存命中、Navigation Revision 失效、每 Tick 4 次搜索预算和多单位延迟重试。
 - Time Limit：23 项检查通过，覆盖时限加载、基地生命比例、主基地数量、军事价值、平局、快照字段和结果原因。
 - User Settings：5 项检查通过，覆盖难度持久化、非法值拒绝、未知设置保留和文件创建。
 - Battle UI/命令集成：84 项检查通过，覆盖准备界面、AI 难度、兵种角色标签、场景启动、暂停/继续、Android 返回键命令取消/暂停语义、暂停退出入口、结算层退出入口、初始选择、框选、小地图、上下文操作栏横向滚动/“更多”入口/手势隔离、1–4 编队保存/召回/失效清理、选择上限与去重、资源点击、命令目标标记及其过期、建造预览细分诊断/确认、训练、生产取消、研究/升时代失败诊断、回到基地、受击提示、战斗特效路径、胜负/平局原因、时限指标明细和作战时长结算层。
@@ -74,7 +77,8 @@
 - 字体子集由 `FONT_MANIFEST.json` 固化字符集/TTF SHA-256，并固定 Noto Sans SC 上游 `v41`；`tools/build_ui_font_subset.py --check` 可离线验证，当前 449 字形、107676 字节。
 - Debug `WARFIRE_LOCAL_QA=1` 真机自动 Smoke 通过，结果 `ok=true`，16 项逻辑检查和 11 张本地 QA 状态截图覆盖：准备层、暂停层、编队保存提示、保存成功、召回成功、阵亡后空编队、非法建造原因、研究进行中提示、未完工集结点拒绝、兵营操作栏/集结点旗帜和采集目标标记；另有时限结算截图验证“退出游戏”。证据目录：`~/.warfire/smoke/ios-reconnect-122430/`。
 - Debug `WARFIRE_TIME_LIMIT_QA=1` 在同一最新 IPA 上通过，结果 `ok=true`、`reason=TIME_LIMIT`；结果文件已复制到上述证据目录。
-- AI 对 AI smoke：Tick `2546` 完成胜负结算，证明 AI 会采集、扩建、研究、生产和进攻主基地。
+- AI 对 AI smoke：20 Tick 预热后 Tick `2568` 完成胜负结算；路径搜索 261 次、缓存命中 1177 次、每 Tick 0.102 次搜索、峰值 4 次搜索，Mac Godot 4.8 headless 的 Tick p95 `0.692ms`、p99 `0.907ms`、max `26.117ms`，同时断言 `searches_per_tick < 2`、`p95 < 40ms`、`p99 < 50ms`、`max < 100ms`。
+- iPhone 11 Debug `WARFIRE_AI_PERF_QA=1`：同一场景 20 Tick 预热后三次 `ok=true`，Tick 2568、261 次搜索、0.1016 次/Tick；最终单次 p95 `1.842ms`、p99 `2.416ms`、max `72.086ms`（三次范围 p95 `1.842–2.110ms`、p99 `2.402–2.814ms`、max `72.086–82.621ms`）。p95/p99/max 红线通过；未预热首轮曾出现 max `126.133ms`，作为冷启动长尾待办，不能用预热掩盖。证据目录：`~/.warfire/smoke/p1-path-perf-20261213/`。Xiaomi 真机当前未枚举到 ADB，Android 端复测待设备恢复连接。
 - Android 模拟器真实触控：点击“选择农民”、点击食物资源点后，食物从 `300` 增加到 `440`。
 - Android 14 模拟器返回键验证：第一下返回进入暂停层，PID 保持 `2139`、`GodotAppLauncher` 仍为 topResumed，未退出或重建；证据 `~/.warfire/smoke/android-backqa-paused.png`。
 
@@ -100,6 +104,6 @@
 
 - P1 全部触控手势仍需人工在 iPhone 上逐项验收；iPhone 11 的兵营操作栏可全部容纳，真正的小屏/大字号横向滑动与“更多”按钮触控仍需小屏或人工缩放验收。
 - 回放命令重放与关键检查点 Hash 已自动对拍；iPhone 11 自动 QA 已验证播放、4× 倍速和 Seek UI，真实手指拖拽/按钮触控仍待人工确认。
-- 基础占格预约、短距离局部避让和卡住重寻路初版已实现；Navigation Revision、复杂动态障碍和完整避让策略仍未完成。
+- 基础占格预约、短距离局部避让、卡住重寻路、二叉堆 A*、多目标建筑寻路、路径缓存/Navigation Revision 和每 Tick 搜索预算已实现；复杂动态障碍、Flow Field 和移动真机性能矩阵仍未完成。
 - 战争迷雾、平衡冻结和正式发布级长时压力测试不在本轮可体验版范围内；比赛时限与平局裁决已完成。
 - iOS uni-app x 正式宿主返回大厅仍为发布前集成项。

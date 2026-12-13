@@ -3,6 +3,7 @@ extends Control
 
 const TICKS_PER_SECOND := 20.0
 const MAX_SELECTION := 24
+const AI_PERF_WARMUP_TICKS := 20
 const SafeArea = preload("res://scripts/presentation/safe_area.gd")
 const RuntimeBridge = preload("res://scripts/native/godot_runtime_bridge.gd")
 
@@ -136,6 +137,10 @@ func _ready() -> void:
 		call_deferred("_run_local_qa")
 	if OS.is_debug_build() and OS.get_environment("WARFIRE_TIME_LIMIT_QA") == "1":
 		call_deferred("_run_time_limit_qa")
+	var ai_perf_qa_enabled := OS.get_environment("WARFIRE_AI_PERF_QA") == "1" \
+		or FileAccess.file_exists("user://warfire_ai_perf_qa.flag")
+	if OS.is_debug_build() and ai_perf_qa_enabled:
+		call_deferred("_run_ai_perf_qa")
 
 
 func _prepare_local_simulation() -> Array[String]:
@@ -2133,6 +2138,74 @@ func _qa_exit(code: int) -> void:
 		OS.kill(OS.get_process_id())
 	else:
 		get_tree().quit(code)
+
+
+func _run_ai_perf_qa() -> void:
+	var marker_path := ProjectSettings.globalize_path("user://warfire_ai_perf_qa.flag")
+	if FileAccess.file_exists(marker_path):
+		DirAccess.remove_absolute(marker_path)
+	var perf_runner := WarfireSimulationRunner.new()
+	var specs := [
+		{"player_id": 1, "team_id": 1, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team1.slot1", "team_slot": 1},
+		{"player_id": 2, "team_id": 2, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team2.slot1", "team_slot": 1},
+	]
+	var errors := perf_runner.start_match(registry, "map.warfire_crossroads", specs, 20261213)
+	var samples_us: Array[int] = []
+	var warmup_first_tick_us := 0
+	if errors.is_empty():
+		var ai_one := WarfireSimpleAIController.new(perf_runner, 1, 2)
+		var ai_two := WarfireSimpleAIController.new(perf_runner, 2, 1)
+		for warmup_index in range(AI_PERF_WARMUP_TICKS):
+			ai_one.update()
+			ai_two.update()
+			var started_us := Time.get_ticks_usec()
+			perf_runner.step(1)
+			if warmup_index == 0:
+				warmup_first_tick_us = Time.get_ticks_usec() - started_us
+		for _tick in range(3000 - AI_PERF_WARMUP_TICKS):
+			ai_one.update()
+			ai_two.update()
+			var started_us := Time.get_ticks_usec()
+			perf_runner.step(1)
+			samples_us.append(Time.get_ticks_usec() - started_us)
+			if perf_runner.world.match_phase == "ENDED":
+				break
+	var tick_count := maxi(1, perf_runner.world.tick if perf_runner.world != null else 0)
+	var path_stats := perf_runner.path_service.get_statistics() if perf_runner.path_service != null else {}
+	var searches_per_tick := float(path_stats.get("total_searches", 0)) / float(tick_count)
+	var p95_ms := float(_perf_percentile_us(samples_us, 0.95)) / 1000.0
+	var p99_ms := float(_perf_percentile_us(samples_us, 0.99)) / 1000.0
+	var max_ms := float(_perf_percentile_us(samples_us, 1.0)) / 1000.0
+	var passed := errors.is_empty() and perf_runner.world != null and perf_runner.world.match_phase == "ENDED" \
+		and searches_per_tick < 2.0 and p95_ms < 40.0 and p99_ms < 50.0 and max_ms < 100.0
+	var result := {
+		"ok": passed,
+		"errors": errors,
+		"tick": tick_count,
+		"phase": str(perf_runner.world.match_phase) if perf_runner.world != null else "",
+		"path_stats": path_stats,
+		"searches_per_tick": searches_per_tick,
+		"p95_ms": p95_ms,
+		"p99_ms": p99_ms,
+		"max_ms": max_ms,
+		"warmup_ticks": AI_PERF_WARMUP_TICKS,
+		"warmup_first_tick_ms": float(warmup_first_tick_us) / 1000.0,
+	}
+	var result_file := FileAccess.open("user://ai_perf_qa_result.json", FileAccess.WRITE)
+	if result_file != null:
+		result_file.store_string(JSON.stringify(result, "", true))
+		result_file.close()
+	print("WARFIRE_AI_PERF_QA %s" % JSON.stringify(result, "", false))
+	_qa_exit(0 if passed else 1)
+
+
+func _perf_percentile_us(samples: Array[int], percentile: float) -> int:
+	if samples.is_empty():
+		return 0
+	var sorted := samples.duplicate()
+	sorted.sort()
+	var index := int(ceil(float(sorted.size()) * percentile)) - 1
+	return int(sorted[clampi(index, 0, sorted.size() - 1)])
 
 
 func _last_time_limit_metrics() -> Dictionary:

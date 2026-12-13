@@ -62,6 +62,7 @@
 | P1 第一张地图 | `map.warfire_crossroads`、1V1、三类资源、住房/兵营/箭塔、五单位、两个时代、科技和被动 | 可完成采集到主基地胜负闭环；内容包校验通过 |
 | P1 AI 与界面 | 命令式 AI、等距地图、开局说明、HUD、选择/框选/移动/攻击/建造预览确认/生产/维修/小地图/战斗特效/受击提示 | AI 对 AI 在 Tick `2546` 完成胜负；当前 Battle 集成检查为 84 项 |
 | P1 局部避让 | 占格阻塞时单位只会原地等待 | 增加确定性侧移避让、卡住计数和按 MovementProfile 冷却重寻路；Movement 检查增至 10 项，AI 对局 Tick 2546 正常结算 |
+| P1 寻路性能阻塞 | 二叉堆缺失、每单位重建阻挡、建筑/相邻路径重复 A*，AI smoke 实测 10.85 次搜索/Tick、单次最高约 944ms | 改为二叉堆 A*、建筑多目标和相邻目标单次 A*；新增路径缓存/Navigation Revision、每 Tick 4 次预算和失败延迟重试；Pathfinding 检查 25 项，AI smoke 261 次搜索、0.102 次/Tick、p95 `0.692ms`、p99 `0.907ms`（Mac headless） |
 | P1 群体移动 | MovementProfile 声明 FormationProfile，但运行时没有目标槽位分配 | 新增 `formation.core.box`、Registry/Validator/模板和确定性槽位规划；16 项 Formation 检查通过；内容 Catalog Hash 更新并由 Flyway V7 刷新 |
 | P1 单位占格 | MovementProfile 声明容量，但运行时单位可无限叠在同一格 | 新增确定性占格预约和 `cell_capacity` 门禁；第五单位在容量 4 的共享格前等待；9 项 Movement 检查通过 |
 | P1 生产取消 | 生产队列只能排队，UI/协议没有取消入口 | 新增 `CANCEL_PRODUCTION` 白名单、服务端队列索引校验和全额资源返还；Battle 动作栏按队列状态显示“取消生产”；Simulation 56、Battle 29、Protocol 12 项通过 |
@@ -177,6 +178,7 @@
 | 证书/私钥入库风险 | p12/keystore 泄露 | 私钥不入库；公钥证书/Profile 按授权记录 |
 | iOS uni-app x 宿主未接入 | 独立 Godot App 只能退出，不能返回 uni-app 大厅 | 保留为 P0/P1 发布前门禁，后续接入 UTS/native 生命周期桥 |
 | P1 触控未全量人工验收 | 手势组合仍可能有设备差异 | 使用 iPhone 11 逐项验收并修复 |
+| P1 寻路真机性能未复测 | Mac headless 与 iPhone 11 已跑通；iPhone 三次 `ok=true`（20 Tick 预热），最终 p95 1.842ms、p99 2.416ms、max 72.086ms；未预热首轮 max 126.133ms；Xiaomi ADB 当前未枚举 | 设备恢复后重跑同一 AI smoke；定位冷启动/系统调度长尾并记录设备温度、电量和构建哈希；证据 `~/.warfire/smoke/p1-path-perf-20261213/` |
 | 回放 Keyframe 对拍未覆盖 | 尚不能证明完整回放一致性 | 扩展 ReplayRecorder 与命令重放测试 |
 | Agent 仍为单机开发版 | 实例状态在 Agent 内存；无服务发现、mTLS、Token 轮换和崩溃指标 | 扩展多实例私网 Agent、审计、速率限制、指标和 Supervisor/Systemd/Kubernetes 监管 |
 | iOS 双设备真机联机未验收 | 桌面 Headless Battle QA 已通过；iPhone 已弹出本地网络权限，但无人可点击；公网 UDP 也被云安全组阻断 | 用户确认权限并放行 UDP 端口，或保持 Mac 解锁后点击 LAN 权限 |

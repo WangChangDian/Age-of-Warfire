@@ -332,6 +332,8 @@ func step(ticks: int = 1) -> void:
 		if world == null or world.match_phase == "ENDED":
 			break
 		world.tick += 1
+		path_service.begin_tick(world.tick)
+		_update_pending_move_paths()
 		_apply_pending_commands()
 		_update_movement()
 		_update_gathers()
@@ -342,6 +344,33 @@ func step(ticks: int = 1) -> void:
 		_update_combat()
 		_update_victory()
 		_update_time_limit_victory()
+		path_service.end_tick()
+
+
+func _update_pending_move_paths() -> void:
+	for entity_id in world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var entity := world.get_entity(entity_id)
+		if entity == null or not entity.path.is_empty():
+			continue
+		var order_type := str(entity.order.get("type", ""))
+		if order_type != "MOVE" and order_type != "ATTACK_MOVE":
+			continue
+		var target := _movement_goal_cell(entity, entity.cell)
+		if target == entity.cell:
+			if order_type == "MOVE":
+				entity.order.clear()
+			continue
+		if world.tick < int(_movement_next_repath_tick.get(entity.entity_id, 0)):
+			continue
+		var path := path_service.find_path(world, entity.cell, target)
+		if path_service.last_query_status == WarfirePathService.STATUS_DEFERRED:
+			continue
+		if path.is_empty():
+			_movement_next_repath_tick[entity.entity_id] = world.tick + _movement_int_value(entity, "repath_cooldown_ticks", 10)
+			continue
+		entity.path = path
+		entity.path_index = 0
+		entity.move_progress_q = 0
 
 
 func _apply_pending_commands() -> void:
@@ -401,7 +430,7 @@ func _apply_move(player_id: int, payload: Dictionary, order_type: String) -> voi
 		entity.path = path_service.find_path(world, entity.cell, assigned_target)
 		entity.path_index = 0
 		entity.move_progress_q = 0
-		if entity.path.is_empty() and entity.cell != assigned_target:
+		if entity.path.is_empty() and entity.cell != assigned_target and path_service.last_query_status == WarfirePathService.STATUS_UNREACHABLE:
 			world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": order_type, "reason": "PATH_UNREACHABLE", "unit_id": entity.entity_id})
 	if units.size() > 1:
 		world.record_event("FORMATION_ASSIGNED", {
@@ -716,11 +745,14 @@ func _update_gathers() -> void:
 		if worker.order.get("phase", "") == "gather":
 			var capacity := int(gather_profile.get("carry_capacity", 1))
 			var rate := _effective_gather_rate(worker, gather_profile)
+			var resource_was_available := resource.resource_amount > 0
 			var amount := mini(rate, mini(capacity - worker.gather_carry, resource.resource_amount))
 			if amount > 0:
 				worker.gather_carry += amount
 				resource.resource_amount -= amount
 				worker.gather_resource_id = resource.definition_id
+			if resource_was_available and resource.resource_amount <= 0:
+				world.mark_navigation_dirty()
 			if worker.gather_carry >= capacity or resource.resource_amount <= 0:
 				worker.order["phase"] = "to_dropoff"
 				var dropoff := _find_nearest_dropoff(worker.cell, worker.owner_id)
@@ -1298,19 +1330,7 @@ func _path_to_building(from_cell: Vector2i, building: WarfireEntityState) -> Arr
 	var definition: Dictionary = registry.buildings.get(building.definition_id, {})
 	var footprint_value: Array = definition.get("footprint_cells", [1, 1])
 	var footprint := Vector2i(int(footprint_value[0]), int(footprint_value[1]))
-	var candidates := map_state.footprint_cells(building.cell, footprint)
-	var best: Array[Vector2i] = []
-	for footprint_cell in candidates:
-		for offset in WarfirePathService.NEIGHBORS:
-			var adjacent := footprint_cell + offset
-			if not map_state.is_static_walkable(adjacent):
-				continue
-			var path := path_service.find_path(world, from_cell, adjacent)
-			if (path.is_empty() and from_cell != adjacent):
-				continue
-			if best.is_empty() or path.size() < best.size():
-				best = path
-	return best
+	return path_service.find_path_to_adjacent_cells(world, from_cell, map_state.footprint_cells(building.cell, footprint))
 
 
 func _is_adjacent_to_building(cell: Vector2i, building: WarfireEntityState, range_cells: int) -> bool:
