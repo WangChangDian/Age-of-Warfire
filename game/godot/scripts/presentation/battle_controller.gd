@@ -485,7 +485,9 @@ func _build_ready_overlay() -> void:
 	line.add_theme_constant_override("separation", 12)
 	box.add_child(line)
 	var goals := Label.new()
-	goals.text = ("胜利目标：摧毁敌方主基地\n\n所有玩家进入战场后点击开始，服务器将同步权威战斗。\n\n" if is_network_mode else "胜利目标：摧毁敌方主基地\n\n") + "1  选择农民，点击食物、木材或黄金开始采集\n2  选择主基地：训练农民、研究改良工具、升级时代\n3  选择农民建造住房与兵营，再用兵营训练军队\n4  选择部队点击敌人，或用“攻击移动”向敌方推进"
+	var time_limit_text := "不限时" if simulation.world.match_time_limit_ticks <= 0 else _format_time(float(simulation.world.match_time_limit_ticks) / TICKS_PER_SECOND)
+	var objective_text := "胜利目标：摧毁敌方主基地\n比赛时限 %s；时限到达后按存活主基地、生命比例、军事单位价值依次裁决。\n\n" % time_limit_text
+	goals.text = (objective_text + "所有玩家进入战场后点击开始，服务器将同步权威战斗。\n\n" if is_network_mode else objective_text) + "1  选择农民，点击食物、木材或黄金开始采集\n2  选择主基地：训练农民、研究改良工具、升级时代\n3  选择农民建造住房与兵营，再用兵营训练军队\n4  选择部队点击敌人，或用“攻击移动”向敌方推进"
 	goals.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	goals.add_theme_font_size_override("font_size", 20)
 	goals.add_theme_color_override("font_color", Color(0.91, 0.89, 0.81))
