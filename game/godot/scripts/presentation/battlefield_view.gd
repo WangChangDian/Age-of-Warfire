@@ -8,6 +8,7 @@ signal camera_changed(center: Vector2)
 
 const DRAG_THRESHOLD := 24.0
 const UNIT_HIT_RADIUS := 30.0
+const SafeArea = preload("res://scripts/presentation/safe_area.gd")
 const TOUCH_MOUSE_GUARD_USEC := 250000
 const TERRAIN_RENDER_SCALE := 1.5
 const TERRAIN_MAX_TEXTURE_DIM := 4096.0
@@ -411,10 +412,15 @@ func _update_zoom_limits() -> void:
 	if simulation == null or simulation.map_state == null or size.x <= 1.0 or size.y <= 1.0:
 		return
 	var bounds := _map_local_bounds()
-	# Cover the viewport so the map never shrinks into a small island with
-	# large black margins. The diamond still leaves its four corner triangles.
+	# Cover the viewport, then leave a small safe margin so map corners do not
+	# sit under the notch, rounded screen edges or HUD buttons.
 	var cover := maxf(size.x / maxf(1.0, bounds.size.x), size.y / maxf(1.0, bounds.size.y))
-	min_zoom = maxf(0.05, cover * 1.001)
+	var insets := SafeArea.display_insets(size) if OS.has_feature("mobile") else {
+		"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0,
+	}
+	var max_horizontal_inset := maxf(float(insets.get("left", 0.0)), float(insets.get("right", 0.0)))
+	var margin_ratio := clampf(max_horizontal_inset * 1.5 / maxf(1.0, size.x) + 0.04, 0.06, 0.16)
+	min_zoom = maxf(0.05, cover * (1.0 - margin_ratio))
 	max_zoom = maxf(1.8, min_zoom * 1.5)
 	zoom = clampf(zoom, min_zoom, max_zoom)
 	_clamp_camera()

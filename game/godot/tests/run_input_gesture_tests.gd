@@ -209,16 +209,13 @@ func _test_min_zoom_cover(view: WarfireBattlefieldView) -> void:
 	view.size = Vector2(1280, 720)
 	view._update_zoom_limits()
 	var bounds := view._map_local_bounds()
-	_check(view.min_zoom * bounds.size.x >= 1280.0 - 0.5, "min zoom covers viewport width")
-	_check(view.min_zoom * bounds.size.y >= 720.0 - 0.5, "min zoom covers viewport height")
-	view.camera_center = bounds.get_center()
-	view.zoom = view.min_zoom
-	view._clamp_camera()
-	var half_view := view.size * 0.5 / view.zoom
-	_check(view.camera_center.x - half_view.x >= bounds.position.x - 0.5, "min zoom camera keeps map left edge on screen")
-	_check(view.camera_center.x + half_view.x <= bounds.end.x + 0.5, "min zoom camera keeps map right edge on screen")
-	_check(view.camera_center.y - half_view.y >= bounds.position.y - 0.5, "min zoom camera keeps map top edge on screen")
-	_check(view.camera_center.y + half_view.y <= bounds.end.y + 0.5, "min zoom camera keeps map bottom edge on screen")
+	var cover := maxf(1280.0 / bounds.size.x, 720.0 / bounds.size.y)
+	_check(view.min_zoom >= cover * 0.82, "min zoom is not too small")
+	_check(view.min_zoom <= cover * 0.96, "min zoom leaves a small safe margin")
+	_check(view.min_zoom * bounds.size.x >= 1280.0 * 0.85, "min zoom keeps map wide enough")
+	_check(view.min_zoom * bounds.size.y >= 720.0 * 0.85, "min zoom keeps map tall enough")
+	_check(view.min_zoom * bounds.size.x <= 1280.0 * 1.1, "min zoom does not crop too much width")
+	_check(view.min_zoom * bounds.size.y <= 720.0 * 1.1, "min zoom does not crop too much height")
 
 
 func _find_outside_screen(view: WarfireBattlefieldView, runner: WarfireSimulationRunner) -> Vector2:
