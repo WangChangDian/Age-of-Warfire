@@ -21,7 +21,7 @@ a7ff9eded73176f1903761e2890d69b3468e0bea44f09e5486d2cf3096d8b7a8  ./apps/mobile/
 5a0874601e6bdefe177602605e799eb3f69fcedf3cd31528e8df6cbe049d45bd  ./apps/mobile/uni_modules/godot-runtime/README.md
 ab72f8c60c0b6fdeaca29dfff45e09ca539f5b7ae88ce624d9907530a1c14bcd  ./apps/mobile/uni_modules/godot-runtime/native/ios/Embedding/WarfireGodotPlugins.cpp
 b5802cfe89202ed4ebf22e2164bac67f792f7ac8d270778ac919b4fc0a8834b4  ./apps/mobile/uni_modules/godot-runtime/native/ios/Embedding/WarfireIOSGodotBridge.h
-33ec1f166ebad47360ee2a7ff67d759d55b67e4b554608cc9b6773c8740f0a14  ./apps/mobile/uni_modules/godot-runtime/native/ios/Embedding/WarfireIOSGodotBridge.m
+1414a2310ab09ab0819707b34a5e3d334ad9fae16750ac6f86902cae2639d6f3  ./apps/mobile/uni_modules/godot-runtime/native/ios/Embedding/WarfireIOSGodotBridge.m
 1390972a06a1c0e95ca96e894f3783d29ae733901b181e388a50f0592da4bc6d  ./apps/mobile/uni_modules/godot-runtime/native/ios/Embedding/WarfireIOSGodotEmbedding-Info.plist
 40dbfb73b8a387214c1922e27e0427a13883391dacd8d76bb38b779de10a3704  ./apps/mobile/uni_modules/godot-runtime/native/ios/Embedding/WarfireIOSGodotEmbedding.h
 8b62c189edbc68902bd90535699a89140e60cabe3552b66bc54b416da189cb8f  ./apps/mobile/uni_modules/godot-runtime/native/ios/Embedding/WarfireIOSLifecyclePolicy.h

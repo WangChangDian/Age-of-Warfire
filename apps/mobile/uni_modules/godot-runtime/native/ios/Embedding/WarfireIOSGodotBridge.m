@@ -17,6 +17,18 @@
 - (void)stopRendering;
 @end
 
+// GDTAppDelegateService conforms to UIWindowSceneDelegate in its public
+// header, but the base implementation does not provide the optional window
+// accessor. Provide the concrete storage expected by the embedding service
+// before registering the service with GDTAppDelegate.
+@interface WarfireIOSGodotAppDelegateService : GDTAppDelegateService
+@property(nonatomic, strong, nullable) UIWindow *window;
+@end
+
+@implementation WarfireIOSGodotAppDelegateService
+@synthesize window = _hostWindow;
+@end
+
 static NSString *WarfireDocumentPath(NSString *name) {
     NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
     return [documents stringByAppendingPathComponent:name];
@@ -45,7 +57,7 @@ static UIViewController *WarfireTopViewController(void) {
 }
 
 @interface WarfireIOSGodotBridge ()
-@property(nonatomic, strong, nullable) GDTAppDelegateService *service;
+@property(nonatomic, strong, nullable) WarfireIOSGodotAppDelegateService *service;
 @property(nonatomic, strong, nullable) GDTViewController *viewController;
 @property(nonatomic, strong) NSMutableArray<NSString *> *events;
 @property(nonatomic, strong, nullable) NSTimer *lifecycleTimer;
@@ -125,9 +137,9 @@ static UIViewController *WarfireTopViewController(void) {
             return YES;
         }
         [[NSData data] writeToFile:self.commandPath options:NSDataWritingAtomic error:nil];
-        GDTAppDelegateService *service = self.service;
+        WarfireIOSGodotAppDelegateService *service = self.service;
         if (service == nil) {
-            service = [GDTAppDelegateService new];
+            service = [WarfireIOSGodotAppDelegateService new];
             self.service = service;
             [GDTAppDelegate addService:service];
         }
@@ -142,7 +154,9 @@ static UIViewController *WarfireTopViewController(void) {
             }
             if (keyWindow != nil) break;
         }
-        service.window = keyWindow;
+        if (keyWindow != nil) {
+            service.window = keyWindow;
+        }
         BOOL result = [service application:UIApplication.sharedApplication didFinishLaunchingWithOptions:nil];
         self.engineStarted = result;
         self.engineError = result ? @"" : @"ENGINE_INIT_FAILED";
@@ -223,6 +237,9 @@ static UIViewController *WarfireTopViewController(void) {
         if (presenter == nil) {
             self.state = @"IDLE";
             return NO;
+        }
+        if (presenter.view.window != nil) {
+            self.service.window = presenter.view.window;
         }
         if (![self writeCommand:@"START_MATCH" reason:@"LAUNCH"]) {
             self.state = @"IDLE";
