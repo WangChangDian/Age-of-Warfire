@@ -280,10 +280,15 @@ func _run() -> void:
 	controller.simulation.step(1)
 	_check(base.production_queue.is_empty(), "UI cancel action clears production queue")
 	_check(_find_units(controller.simulation, 1, "tag.worker").size() == workers_before_cancel, "UI cancel action does not spawn a unit")
+	# Move the camera away first so "home" has a measurable target.
+	controller.battlefield.camera_center += Vector2(260, 160)
+	controller.battlefield._clamp_camera()
 	var camera_before := controller.battlefield.get_camera_cell_center()
 	controller._focus_home()
 	var home_camera := controller.battlefield.get_camera_cell_center()
-	_check(home_camera.distance_to(camera_before) > 0.1, "home button changes camera toward base")
+	var before_distance := camera_before.distance_to(Vector2(base.cell))
+	var after_distance := home_camera.distance_to(Vector2(base.cell))
+	_check(after_distance < before_distance - 0.1, "home button changes camera toward base")
 
 	var enemy_base := _find_building(controller.simulation, 2, "tag.main_base")
 	var raider_id := controller.simulation.spawn_unit(2, "unit.core.swordsman", base.cell + Vector2i(3, 0))

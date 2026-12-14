@@ -65,6 +65,8 @@ func _ready() -> void:
 	_probe_enabled = OS.get_environment("WARFIRE_RUNTIME_PROBE") == "1" \
 		or FileAccess.file_exists("user://warfire_runtime_probe.flag")
 	_probe_last_us = Time.get_ticks_usec()
+	resized.connect(_update_zoom_limits)
+	_update_zoom_limits.call_deferred()
 
 
 func configure(runner: WarfireSimulationRunner, player_id: int, modes: WarfireInputModeController) -> void:
@@ -74,6 +76,7 @@ func configure(runner: WarfireSimulationRunner, player_id: int, modes: WarfireIn
 	_terrain_bounds = Rect2()
 	_terrain_building = false
 	_terrain_failed = false
+	_update_zoom_limits()
 	set_human_player(player_id, 1)
 	_ensure_terrain_texture()
 
@@ -241,8 +244,9 @@ func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 			var local_before := _screen_to_local(old_midpoint)
 			var new_zoom := clampf(zoom * (distance / old_distance), min_zoom, max_zoom)
 			zoom = new_zoom
+			# The anchor already includes midpoint translation. Do not subtract
+			# the midpoint delta a second time, or the map slides twice as far.
 			camera_center = local_before - (midpoint - size * 0.5) / zoom
-		camera_center -= (midpoint - old_midpoint) / zoom
 		_clamp_camera()
 		_pinch_distance = distance
 		_pinch_midpoint = midpoint
@@ -394,26 +398,44 @@ func _screen_to_cell(screen_position: Vector2) -> Vector2i:
 	return Vector2i(roundi(world.x), roundi(world.y))
 
 
+func _map_local_bounds() -> Rect2:
+	var map_size := simulation.map_state.size_cells
+	var cw := projection.cell_width
+	var ch := projection.cell_height
+	var min_local := Vector2(-map_size.y * cw * 0.5, -ch * 0.5)
+	var max_local := Vector2(map_size.x * cw * 0.5, (map_size.x + map_size.y - 1) * ch * 0.5)
+	return Rect2(min_local, max_local - min_local)
+
+
+func _update_zoom_limits() -> void:
+	if simulation == null or simulation.map_state == null or size.x <= 1.0 or size.y <= 1.0:
+		return
+	var bounds := _map_local_bounds()
+	# Cover the viewport so the map never shrinks into a small island with
+	# large black margins. The diamond still leaves its four corner triangles.
+	var cover := maxf(size.x / maxf(1.0, bounds.size.x), size.y / maxf(1.0, bounds.size.y))
+	min_zoom = maxf(0.05, cover * 1.001)
+	max_zoom = maxf(1.8, min_zoom * 1.5)
+	zoom = clampf(zoom, min_zoom, max_zoom)
+	_clamp_camera()
+	queue_redraw()
+
+
 func _clamp_camera() -> void:
 	if simulation == null or simulation.map_state == null:
 		return
-	var map_size := simulation.map_state.size_cells
-	var padding := 240.0
-	var min_x := -(map_size.y - 1) * projection.cell_width * 0.5 - padding
-	var max_x := (map_size.x - 1) * projection.cell_width * 0.5 + padding
-	var min_y := -padding
-	var max_y := (map_size.x + map_size.y - 2) * projection.cell_height * 0.5 + padding
+	var bounds := _map_local_bounds()
 	var half_view := size * 0.5 / zoom
-	var min_center := Vector2(min_x + half_view.x, min_y + half_view.y)
-	var max_center := Vector2(max_x - half_view.x, max_y - half_view.y)
+	var min_center := bounds.position + half_view
+	var max_center := bounds.end - half_view
 	if min_center.x > max_center.x:
-		min_center.x = (min_x + max_x) * 0.5
-		max_center.x = min_center.x
+		camera_center.x = bounds.get_center().x
+	else:
+		camera_center.x = clampf(camera_center.x, min_center.x, max_center.x)
 	if min_center.y > max_center.y:
-		min_center.y = (min_y + max_y) * 0.5
-		max_center.y = min_center.y
-	camera_center.x = clampf(camera_center.x, min_center.x, max_center.x)
-	camera_center.y = clampf(camera_center.y, min_center.y, max_center.y)
+		camera_center.y = bounds.get_center().y
+	else:
+		camera_center.y = clampf(camera_center.y, min_center.y, max_center.y)
 
 
 func _rect_from_points(a: Vector2, b: Vector2) -> Rect2:
@@ -457,18 +479,7 @@ func _ensure_terrain_texture() -> void:
 
 func _build_terrain_texture() -> void:
 	_terrain_building = true
-	var map_size := simulation.map_state.size_cells
-	var cw := projection.cell_width
-	var ch := projection.cell_height
-	var min_local := Vector2(
-		-(map_size.y - 1) * cw * 0.5 - cw,
-		-ch - TERRAIN_TOP_PADDING
-	)
-	var max_local := Vector2(
-		(map_size.x - 1) * cw * 0.5 + cw,
-		(map_size.x + map_size.y - 2) * ch * 0.5 + ch
-	)
-	var local_bounds := Rect2(min_local, max_local - min_local)
+	var local_bounds := _map_local_bounds()
 	var render_scale := TERRAIN_RENDER_SCALE
 	var pixel_size := local_bounds.size * render_scale
 	var max_dim := maxf(pixel_size.x, pixel_size.y)

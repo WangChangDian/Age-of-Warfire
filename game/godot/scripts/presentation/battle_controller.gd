@@ -151,6 +151,9 @@ func _ready() -> void:
 	if OS.get_environment("WARFIRE_RENDER_QA") == "1" \
 		or FileAccess.file_exists("user://warfire_render_qa.flag"):
 		call_deferred("_run_render_qa")
+	if OS.get_environment("WARFIRE_ZOOM_QA") == "1" \
+		or FileAccess.file_exists("user://warfire_zoom_qa.flag"):
+		call_deferred("_run_zoom_qa")
 	var ai_perf_qa_enabled := OS.get_environment("WARFIRE_AI_PERF_QA") == "1" \
 		or FileAccess.file_exists("user://warfire_ai_perf_qa.flag")
 	if OS.is_debug_build() and ai_perf_qa_enabled:
@@ -2227,6 +2230,31 @@ func _qa_exit(code: int) -> void:
 		OS.kill(OS.get_process_id())
 	else:
 		get_tree().quit(code)
+
+
+func _run_zoom_qa() -> void:
+	_start_battle()
+	await get_tree().create_timer(2.0).timeout
+	var min_zoom := battlefield.min_zoom
+	var max_zoom := battlefield.max_zoom
+	battlefield.zoom = min_zoom
+	battlefield.camera_center = battlefield._map_local_bounds().get_center()
+	battlefield._clamp_camera()
+	battlefield.queue_redraw()
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var min_image := get_viewport().get_texture().get_image()
+	min_image.save_png("user://zoom_qa_min.png")
+	battlefield.zoom = max_zoom
+	battlefield.camera_center = battlefield._map_local_bounds().get_center()
+	battlefield._clamp_camera()
+	battlefield.queue_redraw()
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var max_image := get_viewport().get_texture().get_image()
+	max_image.save_png("user://zoom_qa_max.png")
+	print("WARFIRE_ZOOM_QA min=%.4f max=%.4f viewport=%s" % [min_zoom, max_zoom, str(size)])
+	_qa_exit(0)
 
 
 func _run_render_qa() -> void:

@@ -87,6 +87,12 @@ func _initialize() -> void:
 	view._handle_screen_touch(_touch(Vector2(400, 300), false, 0))
 	view._handle_screen_touch(_touch(Vector2(650, 300), false, 1))
 
+	_test_pinch_anchor(view)
+	_test_max_zoom_anchor(view)
+	_test_two_finger_pan(view)
+	_test_one_finger_pinch(view)
+	_test_min_zoom_cover(view)
+
 	var outside_position := _find_outside_screen(view, runner)
 	_check(outside_position.x >= 0, "black area maps to an out-of-map cell")
 	if outside_position.x >= 0:
@@ -124,6 +130,95 @@ func _initialize() -> void:
 		_check(unit != null and unit.path.is_empty(), "out-of-map MOVE leaves the unit without a path")
 
 	_finish()
+
+
+func _test_pinch_anchor(view: WarfireBattlefieldView) -> void:
+	view.zoom = 1.2
+	view.camera_center = view._map_local_bounds().get_center()
+	view._clamp_camera()
+	var midpoint := Vector2(640, 360)
+	var anchor_before := view._screen_to_local(midpoint)
+	view._handle_screen_touch(_touch(midpoint - Vector2(80, 0), true, 0))
+	view._handle_screen_touch(_touch(midpoint + Vector2(80, 0), true, 1))
+	view._handle_screen_drag(_drag(midpoint - Vector2(40, 0), Vector2(40, 0), 0))
+	view._handle_screen_drag(_drag(midpoint + Vector2(40, 0), Vector2(-40, 0), 1))
+	var anchor_after := view._screen_to_local(midpoint)
+	_check(anchor_before.distance_to(anchor_after) < 0.5, "pinch midpoint anchor stays fixed")
+	view._handle_screen_touch(_touch(midpoint - Vector2(40, 0), false, 0))
+	view._handle_screen_touch(_touch(midpoint + Vector2(40, 0), false, 1))
+
+
+func _test_max_zoom_anchor(view: WarfireBattlefieldView) -> void:
+	view.zoom = view.max_zoom
+	view.camera_center = view._map_local_bounds().get_center()
+	view._clamp_camera()
+	var midpoint := Vector2(640, 360)
+	var anchor_before := view._screen_to_local(midpoint)
+	view._handle_screen_touch(_touch(midpoint - Vector2(40, 0), true, 0))
+	view._handle_screen_touch(_touch(midpoint + Vector2(40, 0), true, 1))
+	view._handle_screen_drag(_drag(midpoint - Vector2(140, 0), Vector2(-100, 0), 0))
+	view._handle_screen_drag(_drag(midpoint + Vector2(140, 0), Vector2(100, 0), 1))
+	var anchor_after := view._screen_to_local(midpoint)
+	_check(is_equal_approx(view.zoom, view.max_zoom), "pinch clamps at max zoom")
+	_check(anchor_before.distance_to(anchor_after) < 0.5, "max zoom keeps the midpoint anchor fixed")
+	view._handle_screen_touch(_touch(midpoint - Vector2(140, 0), false, 0))
+	view._handle_screen_touch(_touch(midpoint + Vector2(140, 0), false, 1))
+
+
+func _test_two_finger_pan(view: WarfireBattlefieldView) -> void:
+	view.zoom = 1.2
+	view.camera_center = view._map_local_bounds().get_center()
+	view._clamp_camera()
+	var midpoint := Vector2(640, 360)
+	var anchor_before := view._screen_to_local(midpoint)
+	var left := midpoint - Vector2(80, 0)
+	var right := midpoint + Vector2(80, 0)
+	view._handle_screen_touch(_touch(left, true, 0))
+	view._handle_screen_touch(_touch(right, true, 1))
+	# Move both fingers in small alternating steps so the simulated distance
+	# stays near constant, matching a real two-finger pan.
+	for _step in range(10):
+		left += Vector2(10, 0)
+		view._handle_screen_drag(_drag(left, Vector2(10, 0), 0))
+		right += Vector2(10, 0)
+		view._handle_screen_drag(_drag(right, Vector2(10, 0), 1))
+	var anchor_after := view._screen_to_local(midpoint + Vector2(100, 0))
+	_check(anchor_before.distance_to(anchor_after) < 0.5, "two-finger pan follows fingers 1:1")
+	view._handle_screen_touch(_touch(left, false, 0))
+	view._handle_screen_touch(_touch(right, false, 1))
+
+
+func _test_one_finger_pinch(view: WarfireBattlefieldView) -> void:
+	view.zoom = 1.2
+	view.camera_center = view._map_local_bounds().get_center()
+	view._clamp_camera()
+	var midpoint := Vector2(640, 360)
+	var anchor_before := view._screen_to_local(midpoint)
+	view._handle_screen_touch(_touch(midpoint - Vector2(80, 0), true, 0))
+	view._handle_screen_touch(_touch(midpoint + Vector2(80, 0), true, 1))
+	view._handle_screen_drag(_drag(midpoint + Vector2(180, 0), Vector2(100, 0), 1))
+	var moved_midpoint := midpoint + Vector2(50, 0)
+	var anchor_after := view._screen_to_local(moved_midpoint)
+	_check(anchor_before.distance_to(anchor_after) < 0.5, "one moving finger keeps the anchor under the new midpoint")
+	_check(view.zoom > 1.2, "one moving finger changes zoom")
+	view._handle_screen_touch(_touch(midpoint - Vector2(80, 0), false, 0))
+	view._handle_screen_touch(_touch(midpoint + Vector2(180, 0), false, 1))
+
+
+func _test_min_zoom_cover(view: WarfireBattlefieldView) -> void:
+	view.size = Vector2(1280, 720)
+	view._update_zoom_limits()
+	var bounds := view._map_local_bounds()
+	_check(view.min_zoom * bounds.size.x >= 1280.0 - 0.5, "min zoom covers viewport width")
+	_check(view.min_zoom * bounds.size.y >= 720.0 - 0.5, "min zoom covers viewport height")
+	view.camera_center = bounds.get_center()
+	view.zoom = view.min_zoom
+	view._clamp_camera()
+	var half_view := view.size * 0.5 / view.zoom
+	_check(view.camera_center.x - half_view.x >= bounds.position.x - 0.5, "min zoom camera keeps map left edge on screen")
+	_check(view.camera_center.x + half_view.x <= bounds.end.x + 0.5, "min zoom camera keeps map right edge on screen")
+	_check(view.camera_center.y - half_view.y >= bounds.position.y - 0.5, "min zoom camera keeps map top edge on screen")
+	_check(view.camera_center.y + half_view.y <= bounds.end.y + 0.5, "min zoom camera keeps map bottom edge on screen")
 
 
 func _find_outside_screen(view: WarfireBattlefieldView, runner: WarfireSimulationRunner) -> Vector2:
