@@ -111,7 +111,7 @@
 ## 5. 尚未完成
 
 - 用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；程序化缩放/四角 QA 已通过，但真实双指手势和小屏/大字号“更多”按钮仍需继续验收。
-- 当前 Android/iOS Debug 构建执行 `WARFIRE_ZOOM_QA=1` 通过：Android viewport `1600×720`、min `0.7760`、max `2.4`；iOS viewport `1558×720`、min `0.7308`、max `2.4`；两端均保存 min/max、四个地图角点和四个 AABB 边界截图，`zoom_qa_result.json` 为 `ok=true`，证据 `~/.warfire/smoke/p1-zoom-current6-20261214/` 与 `~/.warfire/smoke/p1-zoom-current6-ios-20261214/`。这是程序化相机验证，真实双指手指矩阵仍需人工/XCUITest。
+- 当前 Android/iOS Debug 构建执行 `WARFIRE_ZOOM_QA=1` 通过：Android viewport `1600×720`、min `0.7760`、max `2.4`；iOS viewport `1558×720`、min `0.7308`、max `2.4`；两端均保存 min/max、四个地图角点、四个 AABB 边界和主相机左移截图，`zoom_qa_result.json` 为 `ok=true`，证据 `~/.warfire/smoke/p1-zoom-current7-20261214/` 与 `~/.warfire/smoke/p1-zoom-current7-ios-20261214/`。这是程序化相机验证，真实双指手指矩阵仍需人工/XCUITest。
 - 回放命令重放与关键检查点 Hash 已自动对拍；iPhone 11 自动 QA 已验证播放、4× 倍速和 Seek UI，真实手指拖拽/按钮触控仍待人工确认。
 - 基础占格预约、短距离局部避让、卡住重寻路、AStarGrid2D 多目标寻路、路径缓存/Navigation Revision、每 Tick 请求预算和静态地形纹理预渲染已实现；复杂动态障碍、Flow Field 和 iPhone 当前构建的真机性能/触控矩阵仍未完成。
 - 战争迷雾、平衡冻结和正式发布级长时压力测试不在本轮可体验版范围内；比赛时限与平局裁决已完成。

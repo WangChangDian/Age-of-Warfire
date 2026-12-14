@@ -195,7 +195,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - 当前 0.1.2 性能验证使用 native-smoke `com.warfire.host`；`com.warfire.mobile` UTS 基座仍是旧 AAR，必须重新云打包或本地组装后才能代表 0.1.2 的性能结论。
 - 2026-12-14 已用 HBuilderX CLI `compile app-android/app-ios --uni_module godot-runtime` 本地编译 UTS 模块成功；完整自定义基座仍需云打包。
 - 2026-12-14 已使用 HBuilderX CLI 云打包 `com.warfire.mobile` 自定义基座（Android 云端证书，`iscustom=true`），安装后 `WARFIRE_RENDER_QA=1` 实测 120 FPS、19.88 Tick/s、`simulation_version=0.1.2`、`ok=true`；该证书仅用于开发调试基座，不是正式发布签名。
-- 用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；当前构建 `WARFIRE_ZOOM_QA=1` 在 Android viewport `1600×720`（min `0.7760`、max `2.4`）和 iOS viewport `1558×720`（min `0.7308`、max `2.4`）均 `ok=true`，最小缩放/四角中心/AABB 边界截图已保存。真实双指手势矩阵与小屏“更多”按钮仍待验收；证据 `~/.warfire/smoke/p1-zoom-current6-20261214/` 与 `~/.warfire/smoke/p1-zoom-current6-ios-20261214/`。
+- 用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；当前构建 `WARFIRE_ZOOM_QA=1` 在 Android viewport `1600×720`（min `0.7760`、max `2.4`）和 iOS viewport `1558×720`（min `0.7308`、max `2.4`）均 `ok=true`，最小缩放/四角中心/AABB 边界截图已保存。真实双指手势矩阵与小屏“更多”按钮仍待验收；证据 `~/.warfire/smoke/p1-zoom-current7-20261214/` 与 `~/.warfire/smoke/p1-zoom-current7-ios-20261214/`。
 
 iPhone 性能复现：
 

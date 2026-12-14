@@ -2286,6 +2286,14 @@ func _run_zoom_qa() -> void:
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("user://zoom_qa_aabb_corner_%d.png" % index)
+	battlefield.zoom = max_zoom
+	battlefield.camera_center = Vector2(bounds.position.x + 220.0, bounds.get_center().y)
+	battlefield._clamp_camera()
+	battlefield.camera_changed.emit(battlefield.camera_center)
+	battlefield.queue_redraw()
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("user://zoom_qa_pan_left.png")
 	var result := {
 		"ok": true,
 		"min_zoom": min_zoom,

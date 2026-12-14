@@ -93,6 +93,9 @@ func _draw() -> void:
 			for point in clipped_view:
 				screen_view.append(point * _scale + _offset)
 			if screen_view.size() >= 2:
+				# draw_polyline does not close the contour; explicitly append
+				# the first point so all four viewport edges stay visible.
+				screen_view.append(screen_view[0])
 				draw_polyline(screen_view, Color(0.96, 0.97, 0.88, 0.92), 1.5)
 	var camera_cell := projection.local_to_cell(camera_center)
 	var camera_point := projection.cell_to_local(camera_cell) * _scale + _offset
