@@ -42,6 +42,7 @@ func _test_auto_acquire(runner: WarfireSimulationRunner) -> void:
 	var second_cell := _find_open_cell(runner, first_cell + Vector2i(4, 0))
 	var attacker_id := runner.spawn_unit(1, "unit.core.swordsman", first_cell)
 	var target_id := runner.spawn_unit(2, "unit.core.swordsman", second_cell)
+	runner.refresh_visibility()
 	var target := runner.world.get_entity(target_id)
 	var target_hp := target.hp
 	runner.step(160)
@@ -54,6 +55,9 @@ func _test_attack_order_long_range(runner: WarfireSimulationRunner) -> void:
 	var target_cell := _find_open_cell(runner, attacker_cell + Vector2i(14, 0))
 	var attacker_id := runner.spawn_unit(1, "unit.core.swordsman", attacker_cell)
 	var target_id := runner.spawn_unit(2, "unit.core.swordsman", target_cell)
+	# A distant ATTACK is legal only when a teammate has current vision of the target.
+	runner.spawn_unit(1, "unit.core.villager", _find_open_cell(runner, target_cell + Vector2i(2, 0)))
+	runner.refresh_visibility()
 	var target := runner.world.get_entity(target_id)
 	var target_hp := target.hp
 	var result := runner.submit_command(1, "ATTACK", {
@@ -74,6 +78,7 @@ func _test_attack_move_acquire(runner: WarfireSimulationRunner) -> void:
 	var target_cell := _find_open_cell(runner, attacker_cell + Vector2i(6, 0))
 	var attacker_id := runner.spawn_unit(1, "unit.core.swordsman", attacker_cell)
 	var target_id := runner.spawn_unit(2, "unit.core.swordsman", target_cell)
+	runner.refresh_visibility()
 	var result := runner.submit_command(1, "ATTACK_MOVE", {
 		"unit_ids": [attacker_id],
 		"target_cell": [attacker_cell.x + 2, attacker_cell.y],
@@ -93,6 +98,8 @@ func _test_grand_frontier_attack(runner: WarfireSimulationRunner) -> void:
 	var target_cell := _find_open_cell(runner, base_two.cell + Vector2i(2, 0))
 	var attacker_id := runner.spawn_unit(1, "unit.core.swordsman", attacker_cell)
 	var target_id := runner.spawn_unit(2, "unit.core.swordsman", target_cell)
+	runner.spawn_unit(1, "unit.core.villager", _find_open_cell(runner, target_cell + Vector2i(2, 0)))
+	runner.refresh_visibility()
 	var result := runner.submit_command(1, "ATTACK", {
 		"unit_ids": [attacker_id],
 		"target_entity_id": target_id,

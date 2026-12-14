@@ -34,7 +34,8 @@ func _initialize() -> void:
 		runner.step(1)
 		if warmup_index == 0:
 			warmup_first_tick_us = Time.get_ticks_usec() - tick_started_us
-	for _tick in range(3000 - WARMUP_TICKS):
+	var max_ticks := maxi(4000, runner.world.match_time_limit_ticks + 100)
+	for _tick in range(max_ticks - WARMUP_TICKS):
 		var tick_started_us := Time.get_ticks_usec()
 		ai_one.update()
 		ai_two.update()

@@ -18,6 +18,10 @@
 
 已发布 ID 不可因改名而变化；若内容实质替代，应新建 ID 并保留旧 ID 的兼容/弃用策略。
 
+### 2.1 单文件内容版本
+
+`content_version` 是 Definition 自身的版本，不要求所有文件永久等于 Pack 版本。新增 Definition 使用它首次加入时对应的 Pack 版本；已有 Definition 只在自身字段或语义发生变化时升级。当前 `0.2.0` Pack 中新增或本轮修改的 Age/Unit/Building/Technology/Profile 文件统一写 `0.2.0`，未改变的旧文件可继续保留旧版本。这样既能追溯首次引入版本，又不会因 Pack MINOR 更新制造无意义的全局版本漂移。
+
 ## 3. Schema 迁移
 
 - Schema 迁移由受信任工具执行，必须有明确源版本和目标版本。

@@ -63,7 +63,7 @@ Native smoke 通过 Kotlin 插件编译 `apps/mobile/uni_modules/godot-runtime/u
 启动时传入带 Catalog Hash 的 Launch Config：
 
 ```bash
-CONFIG='{"schemaVersion":1,"matchId":"local.p0a.smoke","mapId":"map.warfire_crossroads","contentCatalogHash":"sha256:f9a3f12f737eb3078d30231c2d03d136482ba987112e33acfef6951d1f90d797","serverHost":"","serverPort":0}'
+CONFIG='{"schemaVersion":1,"matchId":"local.p0a.smoke","mapId":"map.warfire_crossroads","contentCatalogHash":"sha256:0ba3248b5f54ce7976cf0eb8bec89c1d98b31a829e1e77156cdb1c6698bcc8fe","serverHost":"","serverPort":0}'
 adb shell "am start -n com.warfire.host/.MainActivity \
   --es warfire_mode LOCAL \
   --es warfire_match_config '$CONFIG' \

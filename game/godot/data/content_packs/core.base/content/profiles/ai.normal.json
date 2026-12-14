@@ -1,0 +1,29 @@
+{
+  "id": "ai.normal",
+  "schema_version": 1,
+  "content_version": "0.2.0",
+  "difficulty": "normal",
+  "decision_interval_ticks": 40,
+  "target_worker_count": 10,
+  "min_attack_units": 5,
+  "first_attack_tick": 300,
+  "attack_interval_ticks": 240,
+  "scout_retry_ticks": 60,
+  "metadata": {
+    "author": "Warfire project",
+    "license_ref": "license_manifest.json",
+    "tags": [
+      "profile",
+      "ai",
+      "normal"
+    ]
+  },
+  "economy_unit_id": "unit.core.villager",
+  "population_building_id": "building.core.house",
+  "resource_priority": [
+    "resource.food",
+    "resource.wood",
+    "resource.gold"
+  ],
+  "military_production_queue_limit": 2
+}

@@ -4,6 +4,8 @@ extends RefCounted
 const Q_PER_CELL := 1024
 const INVALID_CELL := Vector2i(-1, -1)
 const FormationPlanner = preload("res://scripts/simulation/formation_planner.gd")
+const VisibilityService = preload("res://scripts/simulation/visibility_service.gd")
+const TeamObservation = preload("res://scripts/simulation/team_observation.gd")
 
 var registry: WarfireContentRegistry
 var world: WarfireWorldState
@@ -11,6 +13,7 @@ var map_state: WarfireMapState
 var path_service: WarfirePathService
 var command_router: WarfireCommandRouter
 var replay_recorder: WarfireReplayRecorder
+var visibility_service
 
 var _pending_commands: Array[Dictionary] = []
 var _next_command_sequence: int = 1
@@ -41,6 +44,8 @@ func start_match(content_registry: WarfireContentRegistry, map_id: String, playe
 		return errors
 	path_service = WarfirePathService.new(map_state, registry)
 	command_router = WarfireCommandRouter.new(self)
+	visibility_service = VisibilityService.new()
+	visibility_service.configure(registry, map_state)
 	replay_recorder = WarfireReplayRecorder.new()
 	_pending_commands.clear()
 	_next_command_sequence = 1
@@ -62,6 +67,7 @@ func start_match(content_registry: WarfireContentRegistry, map_id: String, playe
 			continue
 	_spawn_map_resources()
 	_apply_civilization_passives()
+	refresh_visibility()
 	world.match_phase = "RUNNING"
 	world.record_event("MATCH_STARTED", {
 		"map_id": map_id,
@@ -272,6 +278,16 @@ func submit_command(player_id: int, command_type: String, payload: Dictionary = 
 	return {"accepted": true, "sequence": command["sequence"]}
 
 
+func _is_target_visible(player_id: int, entity_id: int) -> bool:
+	var observation = get_player_observation(player_id)
+	return observation == null or observation.is_entity_visible(entity_id)
+
+
+func _is_cell_visible(player_id: int, cell: Vector2i) -> bool:
+	var observation = get_player_observation(player_id)
+	return observation == null or observation.is_cell_visible(cell)
+
+
 func _validate_submission(player_id: int, command_type: String, payload: Dictionary) -> String:
 	match command_type:
 		"MOVE", "ATTACK_MOVE", "STOP":
@@ -284,7 +300,9 @@ func _validate_submission(player_id: int, command_type: String, payload: Diction
 				return "NO_OWNED_UNITS"
 			var target := world.get_entity(int(payload.get("target_entity_id", 0)))
 			if target == null:
-				return "TARGET_NOT_FOUND"
+				return "TARGET_NOT_VISIBLE" if command_type != "REPAIR" else "TARGET_NOT_FOUND"
+			if command_type != "REPAIR" and not _is_target_visible(player_id, target.entity_id):
+				return "TARGET_NOT_VISIBLE"
 			if command_type == "ATTACK" and target.team_id == world.get_player(player_id).team_id:
 				return "TARGET_NOT_ENEMY"
 			if command_type == "GATHER":
@@ -306,6 +324,8 @@ func _validate_submission(player_id: int, command_type: String, payload: Diction
 				return "UNKNOWN_BUILDING"
 			if not _valid_cell_value(payload.get("target_cell", [])):
 				return "INVALID_TARGET_CELL"
+			if not _is_cell_visible(player_id, _cell_from_value(payload.get("target_cell", []))):
+				return "TARGET_NOT_VISIBLE"
 		"SET_RALLY_POINT", "TRAIN_UNIT", "CANCEL_PRODUCTION", "RESEARCH_TECH":
 			var building := world.get_entity(int(payload.get("building_id", 0)))
 			if building == null or building.kind != WarfireEntityState.Kind.BUILDING or building.owner_id != player_id:
@@ -345,6 +365,52 @@ func step(ticks: int = 1) -> void:
 		_update_victory()
 		_update_time_limit_victory()
 		path_service.end_tick()
+		refresh_visibility()
+
+
+func refresh_visibility() -> void:
+	if world == null or map_state == null or registry == null:
+		return
+	if visibility_service == null:
+		visibility_service = VisibilityService.new()
+		visibility_service.configure(registry, map_state)
+	visibility_service.update(world)
+
+
+func get_team_observation(team_id: int):
+	if visibility_service == null:
+		refresh_visibility()
+	return visibility_service.get_observation(team_id)
+
+
+func get_player_observation(player_id: int):
+	if world == null:
+		return null
+	var player := world.get_player(player_id)
+	if player == null:
+		return null
+	return get_team_observation(player.team_id)
+
+
+func get_enemy_spawn_cell(player_id: int) -> Vector2i:
+	if world == null or map_state == null:
+		return INVALID_CELL
+	var player := world.get_player(player_id)
+	if player == null:
+		return INVALID_CELL
+	var enemy_team_id := 0
+	for other_id in world.player_ids_sorted():
+		var other := world.get_player(other_id)
+		if other != null and other.team_id != player.team_id:
+			enemy_team_id = other.team_id
+			break
+	if enemy_team_id == 0:
+		return INVALID_CELL
+	var team_string := "team.one" if enemy_team_id == 1 else "team.two" if enemy_team_id == 2 else "team.%d" % enemy_team_id
+	for spawn in map_state.definition.get("player_spawns", []):
+		if str(spawn.get("team_id", "")) == team_string:
+			return _cell_from_value(spawn.get("cell", []))
+	return INVALID_CELL
 
 
 func _update_pending_move_paths() -> void:
@@ -391,7 +457,22 @@ func _apply_pending_commands() -> void:
 func _apply_command(command: Dictionary) -> void:
 	var player_id := int(command.get("player_id", 0))
 	var payload: Dictionary = command.get("payload", {})
-	match str(command.get("type", "")):
+	var command_type := str(command.get("type", ""))
+	if command_type in ["ATTACK", "GATHER"] and not _is_target_visible(player_id, int(payload.get("target_entity_id", 0))):
+		world.record_event("COMMAND_REJECTED", {
+			"player_id": player_id,
+			"command_type": command_type,
+			"reason": "TARGET_NOT_VISIBLE",
+		})
+		return
+	if command_type == "BUILD" and not _is_cell_visible(player_id, _cell_from_value(payload.get("target_cell", []))):
+		world.record_event("COMMAND_REJECTED", {
+			"player_id": player_id,
+			"command_type": command_type,
+			"reason": "TARGET_NOT_VISIBLE",
+		})
+		return
+	match command_type:
 		"MOVE":
 			_apply_move(player_id, payload, "MOVE")
 		"ATTACK_MOVE":
@@ -626,13 +707,21 @@ func _apply_research(player_id: int, payload: Dictionary) -> void:
 		return
 	if registry.ages.has(research_id):
 		var age: Dictionary = registry.ages[research_id]
-		var next := registry.next_age(player.age_id)
+		var next := registry.get_next_age_for_civilization(player.civilization_id, player.age_id)
 		if next.is_empty() or str(next.get("id", "")) != research_id:
 			world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "AGE_ORDER_INVALID"})
 			return
 		if not building.has_tag("tag.age_research"):
 			world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "RESEARCH_WRONG_BUILDING"})
 			return
+		for required_technology_id in registry.get_required_technology_ids_for_civilization_age(player.civilization_id, research_id):
+			if not player.completed_technology_ids.has(required_technology_id):
+				world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "RESEARCH_PREREQUISITE_MISSING"})
+				return
+		for required_building_id in registry.get_required_building_ids_for_civilization_age(player.civilization_id, research_id):
+			if not _player_has_complete_building(player_id, required_building_id):
+				world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "RESEARCH_PREREQUISITE_MISSING"})
+				return
 		if not _can_afford(player_id, age.get("upgrade_cost", {})):
 			world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "INSUFFICIENT_RESOURCES"})
 			return
@@ -657,6 +746,9 @@ func _apply_research(player_id: int, payload: Dictionary) -> void:
 		return
 	if not building.has_tag("tag.technology_research"):
 		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "RESEARCH_WRONG_BUILDING"})
+		return
+	if not registry.is_technology_in_civilization_tree(player.civilization_id, research_id):
+		world.record_event("COMMAND_REJECTED", {"player_id": player_id, "command_type": "RESEARCH_TECH", "reason": "RESEARCH_NOT_IN_TREE"})
 		return
 	for prerequisite in tech.get("prerequisite_ids", []):
 		if not player.completed_technology_ids.has(str(prerequisite)):
@@ -1486,13 +1578,17 @@ func _first_owned_unit_with_tag(player_id: int, unit_ids: Array, tag: String) ->
 	return null
 
 
-func _is_unit_unlocked(player_id: int, unit_id: String) -> bool:
-	var player := world.get_player(player_id)
-	var current_tier := int(registry.ages.get(player.age_id, {}).get("tier", 0))
-	for age in registry.ages.values():
-		if int(age.get("tier", 0)) <= current_tier and unit_id in age.get("unlock_unit_ids", []):
+func _player_has_complete_building(player_id: int, definition_id: String) -> bool:
+	for entity_id in world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
+		var building := world.get_entity(entity_id)
+		if building != null and building.owner_id == player_id and building.definition_id == definition_id and building.complete:
 			return true
 	return false
+
+
+func _is_unit_unlocked(player_id: int, unit_id: String) -> bool:
+	var player := world.get_player(player_id)
+	return unit_id in registry.get_unlocked_unit_ids_for_age(player.age_id)
 
 
 func _is_building_unlocked(player_id: int, building_id: String) -> bool:
@@ -1500,11 +1596,7 @@ func _is_building_unlocked(player_id: int, building_id: String) -> bool:
 	var building: Dictionary = registry.buildings.get(building_id, {})
 	if "tag.main_base" in building.get("tags", []):
 		return false
-	var current_tier := int(registry.ages.get(player.age_id, {}).get("tier", 0))
-	for age in registry.ages.values():
-		if int(age.get("tier", 0)) <= current_tier and building_id in age.get("unlock_building_ids", []):
-			return true
-	return false
+	return building_id in registry.get_unlocked_building_ids_for_age(player.age_id)
 
 
 func _can_afford(player_id: int, cost: Dictionary) -> bool:

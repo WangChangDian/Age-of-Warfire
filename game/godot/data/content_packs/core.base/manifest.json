@@ -2,7 +2,7 @@
   "schema_version": 1,
   "pack_id": "core.base",
   "pack_type": "content_bundle",
-  "content_version": "0.1.0",
+  "content_version": "0.2.0",
   "min_game_version": "0.1.0",
   "max_game_version": null,
   "dependencies": [],
@@ -10,16 +10,24 @@
     "content/abilities/disciplined_infantry.json",
     "content/ages/age1.json",
     "content/ages/age2.json",
+    "content/ages/age3.json",
+    "content/ages/age4.json",
     "content/buildings/barracks.json",
     "content/buildings/house.json",
     "content/buildings/main_base.json",
+    "content/buildings/siege_workshop.json",
+    "content/buildings/stable.json",
     "content/buildings/tower.json",
     "content/civilizations/warfire.json",
     "content/maps/warfire_crossroads/map.json",
     "content/maps/warfire_grand_frontier/map.json",
+    "content/profiles/ai.easy.json",
+    "content/profiles/ai.hard.json",
+    "content/profiles/ai.normal.json",
     "content/profiles/attack.bow.json",
     "content/profiles/attack.cavalry.json",
     "content/profiles/attack.none.json",
+    "content/profiles/attack.siege.json",
     "content/profiles/attack.spear.json",
     "content/profiles/attack.sword.json",
     "content/profiles/attack.tower.json",
@@ -30,17 +38,26 @@
     "content/profiles/movement.archer.json",
     "content/profiles/movement.cavalry.json",
     "content/profiles/movement.infantry.json",
+    "content/profiles/movement.siege.json",
     "content/profiles/movement.villager.json",
     "content/profiles/production.barracks.json",
     "content/profiles/production.base.json",
+    "content/profiles/production.siege_workshop.json",
+    "content/profiles/production.stable.json",
     "content/profiles/repair.basic.json",
     "content/resources/food.json",
     "content/resources/gold.json",
     "content/resources/wood.json",
     "content/starting/standard.json",
+    "content/technologies/drill.json",
+    "content/technologies/heavy_armor.json",
     "content/technologies/improved_tools.json",
+    "content/technologies/siege_engineering.json",
+    "content/technology_trees/warfire.json",
     "content/units/archer.json",
+    "content/units/heavy_cavalry.json",
     "content/units/light_cavalry.json",
+    "content/units/siege_ram.json",
     "content/units/spearman.json",
     "content/units/swordsman.json",
     "content/units/villager.json"
@@ -60,8 +77,20 @@
     },
     {
       "path": "content/ages/age2.json",
-      "size_bytes": 429,
-      "sha256": "baf434d9edb55e4ea51a86fbcc04707bbd4ed25a07862da16406032e50a0c60a",
+      "size_bytes": 446,
+      "sha256": "76bc38c18c1d05683d1b3f4f1d81ae26e7c4641c975ccbdffb50abbc0469f186",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/ages/age3.json",
+      "size_bytes": 494,
+      "sha256": "b65248b616404d85bb590187b36a2376de4b3785b481cc992996195ffdc1808c",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/ages/age4.json",
+      "size_bytes": 503,
+      "sha256": "07dc68290cad3a2eac95a6ef7005c214cc2bbe9f0dee8590a3185ed96f61b364",
       "media_type": "application/json"
     },
     {
@@ -83,6 +112,18 @@
       "media_type": "application/json"
     },
     {
+      "path": "content/buildings/siege_workshop.json",
+      "size_bytes": 733,
+      "sha256": "cc295c1d65c02dc6a90ff891db0e6874ee1976d2ec15965f8b909a2787c3ce6d",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/buildings/stable.json",
+      "size_bytes": 692,
+      "sha256": "64a4e8b5c31e22fd63678f8506a5d095988dc0284155d6d23d8b33b6d05c816c",
+      "media_type": "application/json"
+    },
+    {
       "path": "content/buildings/tower.json",
       "size_bytes": 653,
       "sha256": "c424d5e2567ca85fb6c4c8415d2915bf63ceb9ec336e104fa08329bd6437e3b0",
@@ -90,14 +131,14 @@
     },
     {
       "path": "content/civilizations/warfire.json",
-      "size_bytes": 769,
-      "sha256": "a8d4202b148f94a8bc654de67de5ffbbb0a13f4d76612d1a946e896796be0102",
+      "size_bytes": 891,
+      "sha256": "b83e679de2fec471312472a82dbfb9b4926484f71389d55b476200daa0a51e4d",
       "media_type": "application/json"
     },
     {
       "path": "content/localization/zh-CN.json",
-      "size_bytes": 2009,
-      "sha256": "969e46ed1d6ef71eae3d60aa46f501a41a81502ac82669d00026c778174ece32",
+      "size_bytes": 3102,
+      "sha256": "d3212c23c90d92c8d1d8b77f9853812b9e9123bcb913a33b46134266e8bf56cf",
       "media_type": "application/json"
     },
     {
@@ -137,6 +178,24 @@
       "media_type": "application/json"
     },
     {
+      "path": "content/profiles/ai.easy.json",
+      "size_bytes": 658,
+      "sha256": "52b2d45b36463062dd6070d0ff570c9832c9e91651d547e4c506840be17e5846",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/ai.hard.json",
+      "size_bytes": 659,
+      "sha256": "8a7f786e3cdbb5ffb9bd420405c17eaeff2da1260916fbb0202cbae00e20ea30",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/ai.normal.json",
+      "size_bytes": 665,
+      "sha256": "7172d3d26aee994622292bd8ddc308e5f51d205947a3e8b673c54a9d1fed19d6",
+      "media_type": "application/json"
+    },
+    {
       "path": "content/profiles/attack.bow.json",
       "size_bytes": 263,
       "sha256": "f93cff79092dee2700bcef89f2e9a803d73a1df3d41fb47c786e1d4d1e8b5b58",
@@ -152,6 +211,12 @@
       "path": "content/profiles/attack.none.json",
       "size_bytes": 238,
       "sha256": "34f006c1b640a28740ebcfb8b051353e545f790236b05af34d9f463b4f31ddbe",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/attack.siege.json",
+      "size_bytes": 340,
+      "sha256": "c229d2c53314abf1806fc4d7bb29b113c42c867f76b042e08b07a72f94d6940b",
       "media_type": "application/json"
     },
     {
@@ -174,14 +239,14 @@
     },
     {
       "path": "content/profiles/balance.1v1.prototype.json",
-      "size_bytes": 428,
-      "sha256": "f6f73a7d2aa84cff111d072e0a88800dbc769f1dd5282a30b88b8871678c7ee2",
+      "size_bytes": 497,
+      "sha256": "3b020a47520d5572bcffc35375e07b7362f3a427c42ae6f70ee6aa93bcfe2748",
       "media_type": "application/json"
     },
     {
       "path": "content/profiles/balance.4v4.prototype.json",
-      "size_bytes": 428,
-      "sha256": "b9ea0a265bc78be15798af989710ee311c70204af38d13793a62073acf934cae",
+      "size_bytes": 497,
+      "sha256": "c08885590e77fa3c34da5be06c917dbc99ff8c1660f440885d42dbdf5e8bb8a3",
       "media_type": "application/json"
     },
     {
@@ -215,6 +280,12 @@
       "media_type": "application/json"
     },
     {
+      "path": "content/profiles/movement.siege.json",
+      "size_bytes": 439,
+      "sha256": "fcde15e7841ee54fecda9e61a22c3c6bceee0022b3c8d1d0b2d28e614f90b58f",
+      "media_type": "application/json"
+    },
+    {
       "path": "content/profiles/movement.villager.json",
       "size_bytes": 442,
       "sha256": "6f0bd1f72bebe851123f8664767b286c62d3a67be04a315c91ccbe1eb1fa565f",
@@ -230,6 +301,18 @@
       "path": "content/profiles/production.base.json",
       "size_bytes": 244,
       "sha256": "f5ffd633734a474d543bf561fa8e7cb3ef15dbf0faec6cdb80e5d0511b0f3375",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/production.siege_workshop.json",
+      "size_bytes": 250,
+      "sha256": "54e290290a62d3cd30aeeab0d0f8b5ebe98a9e71d3e253adaf69a6b77f7b0177",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/profiles/production.stable.json",
+      "size_bytes": 246,
+      "sha256": "c6ddcca05f41a7114944fb557b7c7a7dc89f9273ba6de9f1593bd72a6f348305",
       "media_type": "application/json"
     },
     {
@@ -263,9 +346,33 @@
       "media_type": "application/json"
     },
     {
+      "path": "content/technologies/drill.json",
+      "size_bytes": 519,
+      "sha256": "83571e2456eb9806fde1345529361ff0ea386233a9a2605450441e60faa8b2ee",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/technologies/heavy_armor.json",
+      "size_bytes": 520,
+      "sha256": "be1444bfb5b9345393c9c8c4e87e0e42b2fc5d4cf9e7f4acc1660e03fe975e51",
+      "media_type": "application/json"
+    },
+    {
       "path": "content/technologies/improved_tools.json",
       "size_bytes": 514,
       "sha256": "d6cd4e134cfbcb0360ca07f522b9cb91fdb65bd06fae2ffc4332b303c92cad11",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/technologies/siege_engineering.json",
+      "size_bytes": 553,
+      "sha256": "6c4dbc20d13dc0da21c0dde348bf6714a50739581aaa7a226de4bb4e89717ad4",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/technology_trees/warfire.json",
+      "size_bytes": 1295,
+      "sha256": "459779f481437c592404ba057fb6ee632f9864641732b0f22a85697d9c6ed78d",
       "media_type": "application/json"
     },
     {
@@ -275,9 +382,21 @@
       "media_type": "application/json"
     },
     {
+      "path": "content/units/heavy_cavalry.json",
+      "size_bytes": 669,
+      "sha256": "0feecf9e6cfd30d628f41183d6b080a4fed446bfe726266615cfccdeee9a7c31",
+      "media_type": "application/json"
+    },
+    {
       "path": "content/units/light_cavalry.json",
       "size_bytes": 585,
       "sha256": "bd92d725a0e0923b855738b9f1c2fd2e921aece069071cd2dd6788c6896a898a",
+      "media_type": "application/json"
+    },
+    {
+      "path": "content/units/siege_ram.json",
+      "size_bytes": 620,
+      "sha256": "4e1c0a0067997ff0702e444a219a89303c30acf40ef08d5bd1fd33cd4dd2727e",
       "media_type": "application/json"
     },
     {
@@ -305,7 +424,7 @@
       "media_type": "application/json"
     }
   ],
-  "root_hash": "sha256:f9a3f12f737eb3078d30231c2d03d136482ba987112e33acfef6951d1f90d797",
+  "root_hash": "sha256:0ba3248b5f54ce7976cf0eb8bec89c1d98b31a829e1e77156cdb1c6698bcc8fe",
   "authoring_tool_version": "warfire-tools-0.1.0",
   "art_profile_version": "art.isometric_prototype.1",
   "license_manifest_ref": "license_manifest.json"

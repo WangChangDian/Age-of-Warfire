@@ -16,6 +16,7 @@ DEFINITION_DIRS = {
     "civilizations": "CivilizationDefinition",
     "ages": "AgeDefinition",
     "technologies": "TechnologyDefinition",
+    "technology_trees": "TechnologyTreeDefinition",
     "abilities": "AbilityDefinition",
 }
 

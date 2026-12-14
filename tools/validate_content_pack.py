@@ -19,6 +19,7 @@ PREFIX_SCHEMA = {
     "movement.": "movement-profile.schema.json",
     "formation.": "formation-profile.schema.json",
     "balance.": "balance-profile.schema.json",
+    "ai.": "ai-profile.schema.json",
     "attack.": "attack-profile.schema.json",
     "gather.": "gather-profile.schema.json",
     "production.": "production-profile.schema.json",
@@ -29,6 +30,7 @@ PREFIX_SCHEMA = {
     "civ.": "civilization.schema.json",
     "age.": "age.schema.json",
     "tech.": "technology.schema.json",
+    "technology_tree.": "technology-tree.schema.json",
     "ability.": "ability.schema.json",
     "effect.": "effect.schema.json",
     "map.": "map.schema.json",
@@ -57,6 +59,203 @@ def root_hash(files: list[dict[str, object]]) -> str:
 def schema_validator(name: str, registry: Registry) -> Draft202012Validator:
     data = json.loads((SCHEMAS / name).read_text(encoding="utf-8"))
     return Draft202012Validator(data, registry=registry)
+
+
+def _as_string_list(value: object) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    return [str(item) for item in value]
+
+
+def validate_technology_tree_definition(
+    tree_id: str,
+    tree: dict[str, object],
+    definitions: dict[str, dict[str, object]],
+) -> list[str]:
+    """Validate the cross-reference graph that JSON Schema cannot express."""
+    errors: list[str] = []
+    ages = {key: value for key, value in definitions.items() if key.startswith("age.")}
+    technologies = {key: value for key, value in definitions.items() if key.startswith("tech.")}
+    buildings = {key: value for key, value in definitions.items() if key.startswith("building.")}
+    node_by_id: dict[str, dict[str, object]] = {}
+    age_node_ids: dict[str, str] = {}
+
+    nodes = tree.get("nodes", [])
+    if not isinstance(nodes, list):
+        return [f"{tree_id}: nodes must be an array"]
+
+    for raw_node in nodes:
+        if not isinstance(raw_node, dict):
+            errors.append(f"{tree_id}: node must be an object")
+            continue
+        node = raw_node
+        node_id = str(node.get("id", ""))
+        age_id = str(node.get("age_id", ""))
+        if not node_id:
+            errors.append(f"{tree_id}: node missing id")
+            continue
+        if node_id in node_by_id:
+            errors.append(f"{tree_id}: duplicate node id {node_id}")
+            continue
+        node_by_id[node_id] = node
+        if age_id not in ages:
+            errors.append(f"{tree_id}/{node_id}: unknown age_id {age_id}")
+        elif age_id in age_node_ids:
+            errors.append(f"{tree_id}: age {age_id} has multiple nodes {age_node_ids[age_id]} and {node_id}")
+        else:
+            age_node_ids[age_id] = node_id
+
+        for technology_id in _as_string_list(node.get("technology_ids", [])):
+            technology = technologies.get(technology_id)
+            if technology is None:
+                errors.append(f"{tree_id}/{node_id}: unknown technology_id {technology_id}")
+            elif str(technology.get("age_id", "")) != age_id:
+                errors.append(f"{tree_id}/{node_id}: technology {technology_id} belongs to {technology.get('age_id')} not {age_id}")
+
+        target_tier = int(ages.get(age_id, {}).get("tier", 0))
+        for technology_id in _as_string_list(node.get("required_technology_ids", [])):
+            technology = technologies.get(technology_id)
+            if technology is None:
+                errors.append(f"{tree_id}/{node_id}: unknown required technology {technology_id}")
+                continue
+            prerequisite_age_id = str(technology.get("age_id", ""))
+            prerequisite_tier = int(ages.get(prerequisite_age_id, {}).get("tier", 0))
+            if prerequisite_tier <= 0 or prerequisite_tier >= target_tier:
+                errors.append(f"{tree_id}/{node_id}: required technology {technology_id} must belong to an earlier age")
+
+        for building_id in _as_string_list(node.get("required_building_ids", [])):
+            if building_id not in buildings:
+                errors.append(f"{tree_id}/{node_id}: unknown required building {building_id}")
+
+    roots = _as_string_list(tree.get("root_node_ids", []))
+    if len(roots) != 1:
+        errors.append(f"{tree_id}: expected exactly one root node, found {len(roots)}")
+    for root_id in roots:
+        if root_id not in node_by_id:
+            errors.append(f"{tree_id}: unknown root node {root_id}")
+            continue
+        root_age_id = str(node_by_id[root_id].get("age_id", ""))
+        if root_age_id in ages and ages[root_age_id].get("prerequisite_age_id") is not None:
+            errors.append(f"{tree_id}: root node {root_id} uses non-root age {root_age_id}")
+
+    incoming: dict[str, list[str]] = {node_id: [] for node_id in node_by_id}
+    for node_id, node in node_by_id.items():
+        parent_age_id = str(node.get("age_id", ""))
+        for next_node_id in _as_string_list(node.get("next_node_ids", [])):
+            if next_node_id not in node_by_id:
+                errors.append(f"{tree_id}/{node_id}: unknown next node {next_node_id}")
+                continue
+            incoming[next_node_id].append(node_id)
+            child_age_id = str(node_by_id[next_node_id].get("age_id", ""))
+            child_age = ages.get(child_age_id, {})
+            if child_age.get("prerequisite_age_id") != parent_age_id:
+                errors.append(
+                    f"{tree_id}/{node_id}->{next_node_id}: age prerequisite mismatch "
+                    f"{child_age_id}.prerequisite_age_id={child_age.get('prerequisite_age_id')!r}, parent={parent_age_id!r}"
+                )
+    for node_id, parents in incoming.items():
+        if node_id not in roots and len(parents) != 1:
+            errors.append(f"{tree_id}/{node_id}: expected exactly one parent, found {len(parents)}")
+
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def visit(node_id: str) -> None:
+        if node_id in visiting:
+            errors.append(f"{tree_id}: cycle detected at {node_id}")
+            return
+        if node_id in visited:
+            return
+        visiting.add(node_id)
+        for next_node_id in _as_string_list(node_by_id[node_id].get("next_node_ids", [])):
+            if next_node_id in node_by_id:
+                visit(next_node_id)
+        visiting.remove(node_id)
+        visited.add(node_id)
+
+    for node_id in sorted(node_by_id):
+        visit(node_id)
+
+    reachable: set[str] = set()
+    stack = [root_id for root_id in roots if root_id in node_by_id]
+    while stack:
+        node_id = stack.pop()
+        if node_id in reachable:
+            continue
+        reachable.add(node_id)
+        stack.extend(next_id for next_id in _as_string_list(node_by_id[node_id].get("next_node_ids", [])) if next_id in node_by_id)
+    for node_id in sorted(set(node_by_id) - reachable):
+        errors.append(f"{tree_id}/{node_id}: unreachable from root")
+
+    return errors
+
+
+def validate_age_and_technology_graphs(definitions: dict[str, dict[str, object]]) -> list[str]:
+    errors: list[str] = []
+    ages = {key: value for key, value in definitions.items() if key.startswith("age.")}
+    technologies = {key: value for key, value in definitions.items() if key.startswith("tech.")}
+
+    for age_id, age in ages.items():
+        prerequisite = age.get("prerequisite_age_id")
+        if prerequisite is None:
+            continue
+        prerequisite = str(prerequisite)
+        if prerequisite not in ages:
+            errors.append(f"{age_id}: unknown prerequisite_age_id {prerequisite}")
+            continue
+        if prerequisite == age_id:
+            errors.append(f"{age_id}: age cannot require itself")
+        if int(ages[prerequisite].get("tier", 0)) >= int(age.get("tier", 0)):
+            errors.append(f"{age_id}: prerequisite age {prerequisite} must have a lower tier")
+
+    for technology_id, technology in technologies.items():
+        age_id = str(technology.get("age_id", ""))
+        if age_id not in ages:
+            errors.append(f"{technology_id}: unknown age_id {age_id}")
+            continue
+        current_tier = int(ages[age_id].get("tier", 0))
+        for prerequisite in _as_string_list(technology.get("prerequisite_ids", [])):
+            if prerequisite not in technologies:
+                errors.append(f"{technology_id}: unknown prerequisite technology {prerequisite}")
+                continue
+            if prerequisite == technology_id:
+                errors.append(f"{technology_id}: technology cannot require itself")
+            prerequisite_age_id = str(technologies[prerequisite].get("age_id", ""))
+            prerequisite_tier = int(ages.get(prerequisite_age_id, {}).get("tier", 0))
+            if prerequisite_tier <= 0 or prerequisite_tier > current_tier:
+                errors.append(f"{technology_id}: prerequisite {prerequisite} belongs to a later age")
+
+    def has_cycle(edges: dict[str, list[str]], label: str) -> None:
+        state: dict[str, int] = {}
+
+        def visit(node_id: str) -> None:
+            marker = state.get(node_id, 0)
+            if marker == 1:
+                errors.append(f"{label} cycle detected at {node_id}")
+                return
+            if marker == 2:
+                return
+            state[node_id] = 1
+            for next_id in edges.get(node_id, []):
+                if next_id in edges:
+                    visit(next_id)
+            state[node_id] = 2
+
+        for node_id in sorted(edges):
+            visit(node_id)
+
+    age_edges = {
+        age_id: [str(age.get("prerequisite_age_id"))]
+        for age_id, age in ages.items()
+        if age.get("prerequisite_age_id") is not None
+    }
+    technology_edges = {
+        technology_id: _as_string_list(technology.get("prerequisite_ids", []))
+        for technology_id, technology in technologies.items()
+    }
+    has_cycle(age_edges, "age prerequisite")
+    has_cycle(technology_edges, "technology prerequisite")
+    return errors
 
 
 def validate_pack(pack_root: Path) -> list[str]:
@@ -123,6 +322,32 @@ def validate_pack(pack_root: Path) -> list[str]:
         definition_paths[content_id] = path
 
     resources = {key for key in definitions if key.startswith("resource.")}
+    technology_trees = {
+        key: value for key, value in definitions.items() if key.startswith("technology_tree.")
+    }
+    for tree_id, tree in technology_trees.items():
+        errors.extend(validate_technology_tree_definition(tree_id, tree, definitions))
+    errors.extend(validate_age_and_technology_graphs(definitions))
+
+    referenced_ages = {
+        str(node.get("age_id", ""))
+        for tree in technology_trees.values()
+        for node in tree.get("nodes", [])
+        if isinstance(node, dict)
+    }
+    referenced_technologies = {
+        technology_id
+        for tree in technology_trees.values()
+        for node in tree.get("nodes", [])
+        if isinstance(node, dict)
+        for technology_id in _as_string_list(node.get("technology_ids", []))
+    }
+    for age_id in sorted(key for key in definitions if key.startswith("age.")):
+        if age_id not in referenced_ages:
+            fail(errors, f"{age_id}: not referenced by any technology tree")
+    for technology_id in sorted(key for key in definitions if key.startswith("tech.")):
+        if technology_id not in referenced_technologies:
+            fail(errors, f"{technology_id}: not referenced by any technology tree")
 
     def require(reference: object, owner: str, label: str) -> None:
         if reference is None:
@@ -173,6 +398,7 @@ def validate_pack(pack_root: Path) -> list[str]:
                     fail(errors, f"{content_id}: unknown initial resource {resource_id}")
         elif content_id.startswith("civ."):
             require(data.get("starting_profile_id"), content_id, "starting_profile_id")
+            require(data.get("technology_tree_id"), content_id, "technology_tree_id")
             for field in ("unit_roster", "building_roster", "passive_ability_ids"):
                 for reference in data.get(field, []):
                     require(reference, content_id, field)
@@ -184,6 +410,12 @@ def validate_pack(pack_root: Path) -> list[str]:
             require(data.get("age_id"), content_id, "age_id")
             for prerequisite in data.get("prerequisite_ids", []):
                 require(prerequisite, content_id, "prerequisite_id")
+        elif content_id.startswith("ai."):
+            require(data.get("economy_unit_id"), content_id, "economy_unit_id")
+            require(data.get("population_building_id"), content_id, "population_building_id")
+            for resource_id in data.get("resource_priority", []):
+                if resource_id not in resources:
+                    fail(errors, f"{content_id}: unknown resource_priority {resource_id}")
 
     for content_id, data in definitions.items():
         if not content_id.startswith("map."):

@@ -1,13 +1,15 @@
 {
   "id": "balance.4v4.prototype",
   "schema_version": 1,
-  "content_version": "0.1.0",
-  "match_time_limit_ticks": 6000,
+  "content_version": "0.2.0",
+  "match_time_limit_ticks": 18000,
   "military_unit_values": {
     "unit.core.swordsman": 100,
     "unit.core.spearman": 110,
     "unit.core.archer": 105,
-    "unit.core.light_cavalry": 160
+    "unit.core.light_cavalry": 160,
+    "unit.core.heavy_cavalry": 280,
+    "unit.core.siege_ram": 220
   },
   "metadata": {
     "author": "Warfire project",

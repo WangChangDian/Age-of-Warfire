@@ -83,7 +83,7 @@ cell_y = round((v - u) / 2)
 ## 5. 表现与逻辑绑定规则
 
 - `terrain_id` 用于逻辑地形；`visual_tile_id` 仅指定表现资源。
-- `walkable`、`move_cost`、`buildable` 和 `blocks_sight` 显式存储或通过经过审核的地形定义引用，不允许从图片名称推断。
+- `walkable`、`move_cost`、`buildable` 和 `blocks_sight` 显式存储或通过经过审核的地形定义引用，不允许从图片名称推断。P1-A MVP 只启用距离视野，`blocks_sight` 暂不参与运行时计算；不得在 Validator 或文档中声称地形遮挡已生效。
 - 对象实例含 `asset_id`、`anchor_cell`、`offset_world`、`render_layer`、`sort_anchor`、`scale_variant` 和可选的 `visual_overrides`。
 - 阻挡范围使用逻辑 cell 列表或 `collision_profile_id`；树冠、阴影、透明像素不自动产生阻挡。
 - 资源节点必须配置 `resource_type_id`、初始数量、采集锚点/交互位置、重生策略（若适用）和可见规则。

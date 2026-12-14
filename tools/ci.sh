@@ -54,6 +54,7 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   fi
 fi
 run "$PYTHON_BIN" tools/validate_content_templates.py
+run "$PYTHON_BIN" tools/test_technology_tree_validation.py
 run "$PYTHON_BIN" tools/validate_content_pack.py game/godot/data/content_packs/core.base
 run "$PYTHON_BIN" tools/build_ui_font_subset.py --check
 
@@ -66,6 +67,8 @@ GODOT_TESTS=(
   run_safe_area_tests.gd
   run_battle_integration_tests.gd
   run_input_gesture_tests.gd
+  run_visibility_tests.gd
+  run_technology_tree_tests.gd
   run_grand_frontier_tests.gd
   run_replay_playback_tests.gd
   run_protocol_tests.gd

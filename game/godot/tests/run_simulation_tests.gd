@@ -118,12 +118,20 @@ func _run_match_tests(runner: WarfireSimulationRunner) -> void:
 	runner.step(380)
 	_check(player_one.completed_technology_ids.has("tech.core.improved_tools"), "technology completes")
 
+	var age_requirement_cell := runner._find_free_building_anchor(base_one.cell, "building.core.barracks", 10, 1)
+	_check(age_requirement_cell != WarfireSimulationRunner.INVALID_CELL, "age requirement barracks placement found")
+	var age_requirement_barracks := 0
+	if age_requirement_cell != WarfireSimulationRunner.INVALID_CELL:
+		age_requirement_barracks = runner.spawn_building(1, "building.core.barracks", age_requirement_cell, true)
+		_check(age_requirement_barracks != 0, "age requirement barracks spawns complete")
 	player_one.resources["resource.food"] = 1000
 	player_one.resources["resource.gold"] = 1000
 	var age_result := runner.submit_command(1, "RESEARCH_TECH", {"building_id": base_one.entity_id, "technology_id": "age.2"})
 	_check(bool(age_result.get("accepted", false)), "age upgrade accepted")
 	runner.step(620)
 	_check(player_one.age_id == "age.2", "age two research completes")
+	if age_requirement_barracks != 0:
+		runner.world.remove_entity(age_requirement_barracks)
 	var spearman_result := runner.submit_command(1, "TRAIN_UNIT", {"building_id": base_one.entity_id, "unit_id": "unit.core.spearman"})
 	runner.step(1)
 	_check(base_one.production_queue.is_empty(), "base cannot train barracks-only units")
@@ -187,6 +195,7 @@ func _run_match_tests(runner: WarfireSimulationRunner) -> void:
 		enemy_base.hp = 8
 		var attacker_cell := enemy_base.cell + Vector2i(3, 0)
 		var attacker_id := runner.spawn_unit(1, "unit.core.swordsman", attacker_cell)
+		runner.refresh_visibility()
 		var attack_result := runner.submit_command(1, "ATTACK", {"unit_ids": [attacker_id], "target_entity_id": enemy_base.entity_id})
 		_check(bool(attack_result.get("accepted", false)), "attack command accepted")
 		runner.step(20)

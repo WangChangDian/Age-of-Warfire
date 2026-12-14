@@ -124,6 +124,7 @@ return viewController
 - **不采用私有 API。**
 - **不把 `OS.kill` 带入 Release。**
 - **不修改 Simulation/Protocol/内容包。**
+- **Engine-resident 语义已批准：** 2026-12-14 项目负责人批准 ADR-0011；在 P0-B 2 天 spike 完成前 `apps/mobile/.../app-ios/index.uts` 继续保持 `BRIDGE_UNAVAILABLE`，不得提前接入未实现语义。
 
 ## 7. 2026-12-13 真机 Spike 结果
 

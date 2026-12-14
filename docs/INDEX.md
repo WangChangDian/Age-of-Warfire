@@ -18,7 +18,12 @@
 | 新增单位/建筑/资源 | `gameplay/GAMEPLAY_SPEC.md`、相关 JSON Schema、`art/ART_DIRECTION.md`、`art/ASSET_SPECIFICATION.md`、`art/ANIMATION_GUIDELINES.md`、`studio/ENTITY_EDITOR_SPEC.md` |
 | 新增文明 | 蓝图附录 A、`content/CONTENT_PACK_SPEC.md`、`content/CONTENT_SCHEMA.md`、`content/CONTENT_VERSIONING.md`、`content/CONTENT_VALIDATION.md`、`testing/REGRESSION_TESTS.md` |
 | 新增技能/被动/科技效果 | 蓝图附录 A、`content/CONTENT_SCHEMA.md`、对应 Schema、`content/CONTENT_VALIDATION.md`、`studio/RULE_EDITOR_SPEC.md`、`testing/QUALITY_GATES.md` |
+| 修改时代/科技树/科技前置 | `gameplay/GAMEPLAY_SPEC.md`、`content/CONTENT_SCHEMA.md`、`adr/0010-technology-tree-definition.md`、对应 Schema、`content/CONTENT_VALIDATION.md`、`testing/REGRESSION_TESTS.md` |
+| 四时代推进/解锁/AI 策略 | `gameplay/AGE_PROGRESSION_SPEC.md`、`gameplay/GAMEPLAY_SPEC.md`、`content/CONTENT_SCHEMA.md`、`adr/0010-technology-tree-definition.md`、对应 Schema、`testing/REGRESSION_TESTS.md` |
+| P1 平衡/性能/双端收口 | `testing/P1_D_ACCEPTANCE.md`、`testing/PERFORMANCE_BUDGET.md`、`testing/REGRESSION_TESTS.md`、`testing/QUALITY_GATES.md` |
 | 修改玩家触控/相机/选择 | `gameplay/MOBILE_RTS_INPUT_SPEC.md`、`gameplay/GAMEPLAY_SPEC.md`、`testing/REGRESSION_TESTS.md` |
+| 修改战斗信息/目标面板/命令反馈 | `gameplay/COMBAT_UX_SPEC.md`、`gameplay/MOBILE_RTS_INPUT_SPEC.md`、`gameplay/VISIBILITY_SPEC.md`、`testing/REGRESSION_TESTS.md` |
+| 修改可见性/迷雾/目标授权 | `gameplay/VISIBILITY_SPEC.md`、`gameplay/GAMEPLAY_SPEC.md`、`adr/0009-visibility-team-observation.md`、`testing/P1_VERTICAL_SLICE.md`、`testing/REGRESSION_TESTS.md` |
 | 修改单位移动/寻路/占位 | `maps/MAP_DATA_SPEC.md`、`gameplay/GAMEPLAY_SPEC.md`、`testing/REGRESSION_TESTS.md` |
 | 修改模拟/回放 | 蓝图 §6/§8/§29、`testing/REGRESSION_TESTS.md`、`content/CONTENT_VERSIONING.md` |
 | 修改 Warfire Studio | `studio/WARFIRE_STUDIO_SPEC.md` 和对应子编辑器规格、Schema、`content/CONTENT_VALIDATION.md` |
@@ -30,7 +35,10 @@
 
 ### 产品与玩法
 - `gameplay/GAMEPLAY_SPEC.md`：标准发展战、经济、时代、建筑、兵种、战斗、胜负、数值工作流。
+- `gameplay/AGE_PROGRESSION_SPEC.md`：四时代解锁矩阵、科技/建筑门槛、生产内容与 AI 策略契约。
 - `gameplay/MOBILE_RTS_INPUT_SPEC.md`：触控手势、选择、框选、命令模式、建造、生产、编队和相机。
+- `gameplay/VISIBILITY_SPEC.md`：P1-A 权威可见性、团队共享、已探索记忆、AI/命令授权和验收。
+- `gameplay/COMBAT_UX_SPEC.md`：P1-C 选择信息、目标面板、攻击移动、命令反馈、编队和小屏动作栏验收。
 
 ### 美术与表现
 - `art/ART_DIRECTION.md`：全局美术方向、投影、轮廓、色彩、缩放和验收。
@@ -61,8 +69,10 @@
 - `testing/P0_NATIVE_INTEGRATION.md`：Android/iOS/uni-app x 原生嵌入验收用例与证据要求。
 - `native/GODOT_RUNTIME_CONTRACT.md`：UTS、Android Plugin v2、GDScript 与生命周期/事件契约。
 - `native/IOS_EMBED_SPIKE.md`：Godot 4.8 iOS `GDTViewController` 嵌入可行性、语义差异与 1–2 天 PoC 闸门。
+- `adr/0011-ios-engine-resident-host.md`：iOS Engine-resident 宿主语义、close/EXITED 差异和 P0-B 实施门禁。
 - `testing/P1_VERTICAL_SLICE.md`：第一张 1V1 地图的可玩范围、自动化测试、真机证据与剩余门禁。
 - `testing/REGRESSION_TESTS.md`：固定 Seed、状态 Hash、移动/战斗/回放及跨版本回归。
+- `testing/P1_D_ACCEPTANCE.md`：四时代闭环、寻路/客户端性能、双端证据和回放的 P1-D 验收契约。
 - `testing/PERFORMANCE_BUDGET.md`：设备档位、场景基准、指标和阈值管理。
 - `testing/P2_NETWORK.md`：Room 控制面、Trusted Roster、Battle Remote、命令授权、过滤快照和重连验收。
 - `testing/BACKEND_SMOKE.md`：Spring Boot 健康、Flyway、游客鉴权、Room 开局与 API→Agent→Headless 完整链路。
@@ -81,7 +91,7 @@
 ### 模板、决策与历史
 - `templates/`：Manifest、地图、单位、建筑、文明、技能、科技及地图任务模板。
 - `adr/ADR_TEMPLATE.md`：架构决策记录模板。
-- `adr/0001`–`0008`：视觉、地图分离、Studio、内容交付、玩法基线、移动操作、机器 Schema/确定性约束、PostgreSQL 版本基线。
+- `adr/0001`–`0009`：视觉、地图分离、Studio、内容交付、玩法基线、移动操作、机器 Schema/确定性约束、PostgreSQL 版本基线、权威可见性与 TeamObservation。
 - `archive/`：原始 v1.2 和 v1.3 归档，供追溯，不作为当前规范入口。
 
 ## 4. 规范用语

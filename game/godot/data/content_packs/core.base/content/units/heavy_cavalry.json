@@ -1,0 +1,24 @@
+{
+  "id": "unit.core.heavy_cavalry",
+  "schema_version": 1,
+  "content_version": "0.2.0",
+  "name_key": "unit.core.heavy_cavalry.name",
+  "description_key": "unit.core.heavy_cavalry.description",
+  "tags": ["tag.unit", "tag.cavalry", "tag.melee", "tag.heavy"],
+  "cost": {
+    "resource.food": 110,
+    "resource.wood": 20,
+    "resource.gold": 70
+  },
+  "hp": 300,
+  "attributes": {
+    "attack": 24,
+    "armor": 4,
+    "sight_cells": 8,
+    "gather_rate": 0
+  },
+  "attack_profile_id": "attack.core.cavalry",
+  "movement_profile_id": "movement.core.cavalry",
+  "collision_profile_id": "collision.core.unit",
+  "visual_profile_id": "visual.unit.core.heavy_cavalry"
+}

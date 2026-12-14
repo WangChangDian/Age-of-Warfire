@@ -1,0 +1,40 @@
+{
+  "id": "technology_tree.core.warfire",
+  "schema_version": 1,
+  "content_version": "0.2.0",
+  "root_node_ids": ["technology_node.core.age1"],
+  "nodes": [
+    {
+      "id": "technology_node.core.age1",
+      "age_id": "age.1",
+      "technology_ids": ["tech.core.improved_tools"],
+      "required_technology_ids": [],
+      "required_building_ids": [],
+      "next_node_ids": ["technology_node.core.age2"]
+    },
+    {
+      "id": "technology_node.core.age2",
+      "age_id": "age.2",
+      "technology_ids": ["tech.core.drill"],
+      "required_technology_ids": ["tech.core.improved_tools"],
+      "required_building_ids": ["building.core.barracks"],
+      "next_node_ids": ["technology_node.core.age3"]
+    },
+    {
+      "id": "technology_node.core.age3",
+      "age_id": "age.3",
+      "technology_ids": ["tech.core.heavy_armor"],
+      "required_technology_ids": ["tech.core.drill"],
+      "required_building_ids": ["building.core.barracks"],
+      "next_node_ids": ["technology_node.core.age4"]
+    },
+    {
+      "id": "technology_node.core.age4",
+      "age_id": "age.4",
+      "technology_ids": ["tech.core.siege_engineering"],
+      "required_technology_ids": ["tech.core.heavy_armor"],
+      "required_building_ids": ["building.core.stable"],
+      "next_node_ids": []
+    }
+  ]
+}

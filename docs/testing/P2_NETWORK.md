@@ -74,7 +74,7 @@ cd tools && python3 test_map_hashes.py
 ## 5. 当前结果
 
 - Simulation：63 项通过。
-- Battle UI/命令集成：84 项通过，含时限平局结果层、编队、操作栏与命令目标反馈。
+- 上一轮 Battle UI/命令集成：90 项通过，含时限平局结果层、编队、操作栏、命令目标反馈和科技树时代前置按钮状态；P1-B1 四时代内容变更后尚未复跑。
 - Time Limit：23 项通过，含快照字段、基地数量/生命比例/军事价值裁决、平局和后端 Draw 回调。
 - Join Ticket：7 项通过。
 - Protocol：12 项通过，含 `MATCH_READY`。

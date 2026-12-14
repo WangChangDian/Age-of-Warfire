@@ -20,6 +20,7 @@ const PAN_INERTIA_DECAY := 6.0
 const PAN_INERTIA_VELOCITY_SMOOTHING := 0.35
 
 var simulation: WarfireSimulationRunner
+var team_observation
 var human_player_id: int = 1
 var human_team_id: int = 1
 var input_modes: WarfireInputModeController
@@ -94,6 +95,7 @@ func configure(runner: WarfireSimulationRunner, player_id: int, modes: WarfireIn
 func set_human_player(player_id: int, team_id: int) -> void:
 	human_player_id = player_id
 	human_team_id = team_id
+	_refresh_team_observation()
 	if simulation == null or simulation.world == null:
 		return
 	var base := _find_main_base(human_player_id)
@@ -177,6 +179,18 @@ func _gui_input(event: InputEvent) -> void:
 		_handle_mouse_button(event)
 	elif event is InputEventMouseMotion:
 		_handle_mouse_motion(event)
+
+
+func set_team_observation(value) -> void:
+	team_observation = value
+	queue_redraw()
+
+
+func _refresh_team_observation() -> void:
+	if simulation == null:
+		team_observation = null
+		return
+	team_observation = simulation.get_team_observation(human_team_id)
 
 
 func _process(delta: float) -> void:
@@ -414,7 +428,12 @@ func _hit_test(screen_position: Vector2) -> int:
 	var best_id := 0
 	var best_distance := INF
 	var best_priority := 99
-	for entity_id in simulation.world.entity_ids_sorted():
+	var interactive_ids: Array[int] = []
+	if team_observation != null:
+		interactive_ids = team_observation.get_interactive_entity_ids_sorted()
+	else:
+		interactive_ids = simulation.world.entity_ids_sorted()
+	for entity_id in interactive_ids:
 		var entity := simulation.world.get_entity(entity_id)
 		if entity == null:
 			continue
@@ -602,6 +621,7 @@ func _draw() -> void:
 		_draw_map_tiles()
 	else:
 		_draw_terrain_texture()
+	_draw_fog_overlay()
 	var map_us := Time.get_ticks_usec() - map_started_us if _probe_enabled else 0
 	var entities_started_us := Time.get_ticks_usec() if _probe_enabled else 0
 	_draw_entities()
@@ -697,6 +717,53 @@ func _flush_draw_probe(draw_started_us: int, map_us: int, entities_us: int) -> v
 	_probe_tiles = 0
 
 
+func _draw_fog_overlay() -> void:
+	if team_observation == null or simulation == null or simulation.map_state == null:
+		return
+	var map_size := simulation.map_state.size_cells
+	var corners := [
+		_screen_to_cell(Vector2.ZERO),
+		_screen_to_cell(Vector2(size.x, 0)),
+		_screen_to_cell(Vector2(0, size.y)),
+		_screen_to_cell(Vector2(size.x, size.y)),
+	]
+	var min_x := map_size.x
+	var max_x := -1
+	var min_y := map_size.y
+	var max_y := -1
+	for corner in corners:
+		min_x = mini(min_x, corner.x)
+		max_x = maxi(max_x, corner.x)
+		min_y = mini(min_y, corner.y)
+		max_y = maxi(max_y, corner.y)
+	for y in range(maxi(0, min_y - 2), mini(map_size.y - 1, max_y + 2) + 1):
+		var x := maxi(0, min_x - 2)
+		var row_end := mini(map_size.x - 1, max_x + 2)
+		while x <= row_end:
+			var state: int = team_observation.get_cell_state(Vector2i(x, y))
+			var start_x := x
+			x += 1
+			while x <= row_end and team_observation.get_cell_state(Vector2i(x, y)) == state:
+				x += 1
+			if int(state) == 2:
+				continue
+			var color := Color(0.01, 0.01, 0.01, 0.92) if int(state) == 0 else Color(0.03, 0.04, 0.03, 0.58)
+			draw_colored_polygon(_fog_run_polygon(start_x, x - 1, y), color)
+
+
+func _fog_run_polygon(start_x: int, end_x: int, y: int) -> PackedVector2Array:
+	var left := float(start_x) - 0.5
+	var right := float(end_x) + 0.5
+	var top := float(y) - 0.5
+	var bottom := float(y) + 0.5
+	return PackedVector2Array([
+		_screen_for_world(Vector2(left, top)),
+		_screen_for_world(Vector2(right, top)),
+		_screen_for_world(Vector2(right, bottom)),
+		_screen_for_world(Vector2(left, bottom)),
+	])
+
+
 func _draw_map_tiles() -> void:
 	var map_size := simulation.map_state.size_cells
 	var corners := [
@@ -757,8 +824,13 @@ func _draw_tile_decor(cell: Vector2i, center: Vector2, color: Color) -> void:
 
 func _draw_entities() -> void:
 	var entities: Array[WarfireEntityState] = []
-	for entity_id in simulation.world.entity_ids_sorted():
-		var entity := simulation.world.get_entity(entity_id)
+	var render_ids: Array[int] = []
+	if team_observation != null:
+		render_ids = team_observation.get_render_entity_ids_sorted()
+	else:
+		render_ids = simulation.world.entity_ids_sorted()
+	for entity_id in render_ids:
+		var entity = team_observation.get_view_entity(entity_id, simulation.world) if team_observation != null else simulation.world.get_entity(entity_id)
 		if entity != null:
 			entities.append(entity)
 	entities.sort_custom(func(a: WarfireEntityState, b: WarfireEntityState) -> bool:

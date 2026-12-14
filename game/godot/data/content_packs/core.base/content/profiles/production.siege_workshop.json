@@ -1,0 +1,13 @@
+{
+  "id": "production.core.siege_workshop",
+  "schema_version": 1,
+  "content_version": "0.2.0",
+  "queue_size": 3,
+  "entries": [
+    {
+      "unit_id": "unit.core.siege_ram",
+      "training_time_ticks": 480,
+      "population_cost": 3
+    }
+  ]
+}

@@ -23,6 +23,7 @@
 | 单位 | `unit.china.archer` |
 | 建筑 | `building.rome.barracks` |
 | 科技 | `tech.egypt.stone_working` |
+| 科技树 | `technology_tree.core.warfire` |
 | 技能 | `ability.mongol.mounted_mobility` |
 | 效果 | `effect.common.attribute_multiply` |
 | 资源 | `resource.wood` |
@@ -55,23 +56,31 @@ ID 统一格式为“类型前缀 + 一个或多个语义段”：`<type>.<name>
 
 最低字段：`id`、`cost`、`research_time_ticks`、`prerequisite_ids`、`effects` 和可选本地化/表现字段。
 
-### 4.5 AbilityDefinition
+`age_id` 为必填字段，表示科技属于哪个时代；Validator 必须检查该 Age 存在，并拒绝时代不匹配的科技树引用。
+
+### 4.5 TechnologyTreeDefinition
+
+最低字段：`id`、`root_node_ids`、`nodes`；每个节点必须包含 `id`、`age_id`、`technology_ids`、`required_technology_ids`、`required_building_ids`、`next_node_ids`。
+
+MVP 每个树恰好一个根节点且每个时代一个节点。Validator 必须拒绝重复节点/Age、未知 Age/Technology/Building、科技与节点时代不匹配、多个父节点、不可达节点、前置科技不属于更早时代、Age 前置不一致和有环图。Civilization 的 `technology_tree_id` 必须引用已注册科技树；Age 和 Technology 定义必须被至少一个树节点覆盖。
+
+### 4.6 AbilityDefinition
 
 最低字段：`id`、`trigger`、`conditions`、`target_selector`、`effects`；主动技能按类型要求 `cooldown_ticks`、`cast_range`、`duration_ticks`、`resource_cost` 等。
 
-### 4.6 EffectDefinition
+### 4.7 EffectDefinition
 
 最低字段：`id`、`operation`、`target_selector`、`parameters`、`stacking_policy`。`operation` 必须由核心代码显式注册，参数通过对应 Schema 验证。
 
-### 4.7 AssetDefinition / VisualProfile
+### 4.8 AssetDefinition / VisualProfile
 
 至少记录资源 ID、源文件相对路径、资源类型、视觉锚点、帧/动画引用、可用缩放档、逻辑碰撞/占地引用（如适用）、渲染层和授权元数据。
 
-### 4.8 MapDefinition
+### 4.9 MapDefinition
 
 遵循 `docs/maps/MAP_DATA_SPEC.md`，不得在地图编辑器中发明私有字段。
 
-### 4.9 Profile Definitions
+### 4.10 Profile Definitions
 
 - `MovementProfile`：移动速度量化单位、占格策略、重寻路与卡住阈值。
 - `FormationProfile`：目标槽位布局、间距、稳定实体 ID 分配和非法槽位回退半径。
@@ -80,6 +89,7 @@ ID 统一格式为“类型前缀 + 一个或多个语义段”：`<type>.<name>
 - `GatherProfile`：可采资源、每 Tick 采集量、携带容量与交互距离。
 - `ProductionProfile`：建筑队列长度，以及每个单位的训练时间和人口成本。
 - `RepairProfile`：每 Tick 修复量、维修资源类型、资源消耗与交互距离。
+- `AIProfile`：难度枚举、决策间隔、目标农民数、经济单位/人口建筑 ID、资源优先级、军事生产队列上限、首次进攻 Tick、进攻重试间隔和侦察重试间隔；AI 行为参数不得散落在 BattleController/Simulation 代码。
 
 新增 Profile 字段必须同时更新机器 Schema、模板、运行时 Registry、构建期 Validator 和回归测试。
 

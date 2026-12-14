@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warfire.invalid/schemas/v1/technology-tree.schema.json",
+  "title": "Warfire TechnologyTreeDefinition",
+  "type": "object",
+  "$ref": "#/$defs/technologyTreeDefinition",
+  "$defs": {
+    "technologyTreeDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "content_version": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "root_node_ids": {
+          "$ref": "common.schema.json#/$defs/idArray"
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/technologyTreeNode"
+          }
+        },
+        "metadata": {
+          "$ref": "common.schema.json#/$defs/metadata"
+        }
+      },
+      "required": [
+        "id",
+        "schema_version",
+        "content_version",
+        "root_node_ids",
+        "nodes"
+      ]
+    },
+    "technologyTreeNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "age_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "technology_ids": {
+          "$ref": "common.schema.json#/$defs/idArray"
+        },
+        "required_technology_ids": {
+          "$ref": "common.schema.json#/$defs/idArray"
+        },
+        "required_building_ids": {
+          "$ref": "common.schema.json#/$defs/idArray"
+        },
+        "next_node_ids": {
+          "$ref": "common.schema.json#/$defs/idArray"
+        }
+      },
+      "required": [
+        "id",
+        "age_id",
+        "technology_ids",
+        "required_technology_ids",
+        "required_building_ids",
+        "next_node_ids"
+      ]
+    }
+  }
+}

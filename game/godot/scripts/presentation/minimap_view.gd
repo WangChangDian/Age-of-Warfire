@@ -4,6 +4,7 @@ extends Control
 signal camera_cell_requested(cell: Vector2i)
 
 var simulation: WarfireSimulationRunner
+var team_observation
 var human_player_id: int = 1
 var human_team_id: int = 1
 var camera_center: Vector2 = Vector2.ZERO
@@ -32,6 +33,11 @@ func set_human_player(player_id: int, team_id: int) -> void:
 func set_camera(center: Vector2, view_rect: Rect2 = Rect2()) -> void:
 	camera_center = center
 	camera_view_rect = view_rect
+	queue_redraw()
+
+
+func set_observation(value) -> void:
+	team_observation = value
 	queue_redraw()
 
 
@@ -69,17 +75,20 @@ func _draw() -> void:
 		corners.append(point * _scale + _offset)
 	draw_colored_polygon(corners, Color(0.20, 0.30, 0.19, 0.9))
 	draw_polyline(PackedVector2Array([corners[0], corners[1], corners[2], corners[3], corners[0]]), Color(0.62, 0.67, 0.49, 0.7), 1.0)
-	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.RESOURCE):
-		var resource := simulation.world.get_entity(entity_id)
-		_draw_dot(resource.cell, Color(0.90, 0.72, 0.23, 0.9), 1.8)
-	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
-		var building := simulation.world.get_entity(entity_id)
-		var color := Color(0.28, 0.58, 0.95) if building.team_id == human_team_id else Color(0.95, 0.32, 0.25)
-		_draw_dot(building.cell, color, 4.0)
-	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
-		var unit := simulation.world.get_entity(entity_id)
-		var color := Color(0.50, 0.75, 1.0) if unit.team_id == human_team_id else Color(1.0, 0.55, 0.42)
-		_draw_dot(Vector2i(roundi(float(unit.pos_q.x) / WarfireEntityState.Q_PER_CELL), roundi(float(unit.pos_q.y) / WarfireEntityState.Q_PER_CELL)), color, 1.7)
+	if team_observation != null:
+		_draw_fog_cells()
+	for entity_id in _render_entity_ids():
+		var entity := _view_entity(entity_id)
+		if entity == null:
+			continue
+		if entity.kind == WarfireEntityState.Kind.RESOURCE:
+			_draw_dot(entity.cell, Color(0.90, 0.72, 0.23, 0.9), 1.8)
+		elif entity.kind == WarfireEntityState.Kind.BUILDING:
+			var color := Color(0.28, 0.58, 0.95) if entity.team_id == human_team_id else Color(0.95, 0.32, 0.25)
+			_draw_dot(entity.cell, color, 4.0)
+		else:
+			var color := Color(0.50, 0.75, 1.0) if entity.team_id == human_team_id else Color(1.0, 0.55, 0.42)
+			_draw_dot(Vector2i(roundi(float(entity.pos_q.x) / WarfireEntityState.Q_PER_CELL), roundi(float(entity.pos_q.y) / WarfireEntityState.Q_PER_CELL)), color, 1.7)
 	if camera_view_rect.size.x > 0.0 and camera_view_rect.size.y > 0.0:
 		var view_local := PackedVector2Array([
 			camera_view_rect.position,
@@ -107,6 +116,50 @@ func _draw() -> void:
 		camera_point + Vector2(0, -7),
 	])
 	draw_polyline(marker, Color(1.0, 0.86, 0.36, 0.95), 2.0)
+
+
+func _render_entity_ids() -> Array[int]:
+	if team_observation != null:
+		return team_observation.get_render_entity_ids_sorted()
+	var ids: Array[int] = []
+	for entity_id in simulation.world.entity_ids_sorted():
+		ids.append(entity_id)
+	return ids
+
+
+func _view_entity(entity_id: int) -> WarfireEntityState:
+	if team_observation != null:
+		return team_observation.get_view_entity(entity_id, simulation.world)
+	return simulation.world.get_entity(entity_id)
+
+
+func _draw_fog_cells() -> void:
+	var map_size := simulation.map_state.size_cells
+	for y in range(map_size.y):
+		var x := 0
+		while x < map_size.x:
+			var state: int = team_observation.get_cell_state(Vector2i(x, y))
+			var start_x := x
+			x += 1
+			while x < map_size.x and team_observation.get_cell_state(Vector2i(x, y)) == state:
+				x += 1
+			if int(state) == 2:
+				continue
+			var color := Color(0.02, 0.025, 0.02, 0.92) if int(state) == 0 else Color(0.06, 0.08, 0.06, 0.48)
+			draw_colored_polygon(_fog_run_polygon(start_x, x - 1, y), color)
+
+
+func _fog_run_polygon(start_x: int, end_x: int, y: int) -> PackedVector2Array:
+	var left := float(start_x) - 0.5
+	var right := float(end_x) + 0.5
+	var top := float(y) - 0.5
+	var bottom := float(y) + 0.5
+	return PackedVector2Array([
+		projection.cell_to_local(Vector2(left, top)) * _scale + _offset,
+		projection.cell_to_local(Vector2(right, top)) * _scale + _offset,
+		projection.cell_to_local(Vector2(right, bottom)) * _scale + _offset,
+		projection.cell_to_local(Vector2(left, bottom)) * _scale + _offset,
+	])
 
 
 func _compute_transform() -> void:

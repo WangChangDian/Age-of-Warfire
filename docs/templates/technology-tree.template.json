@@ -1,0 +1,34 @@
+{
+  "id": "technology_tree.example",
+  "schema_version": 1,
+  "content_version": "1.0.0",
+  "root_node_ids": [
+    "technology_node.example.age1"
+  ],
+  "nodes": [
+    {
+      "id": "technology_node.example.age1",
+      "age_id": "age.1",
+      "technology_ids": [
+        "tech.example.improved_tools"
+      ],
+      "required_technology_ids": [],
+      "required_building_ids": [],
+      "next_node_ids": [
+        "technology_node.example.age2"
+      ]
+    },
+    {
+      "id": "technology_node.example.age2",
+      "age_id": "age.2",
+      "technology_ids": [],
+      "required_technology_ids": [
+        "tech.example.improved_tools"
+      ],
+      "required_building_ids": [
+        "building.example.barracks"
+      ],
+      "next_node_ids": []
+    }
+  ]
+}

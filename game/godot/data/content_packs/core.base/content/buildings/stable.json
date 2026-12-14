@@ -1,0 +1,23 @@
+{
+  "id": "building.core.stable",
+  "schema_version": 1,
+  "content_version": "0.2.0",
+  "name_key": "building.core.stable.name",
+  "description_key": "building.core.stable.description",
+  "tags": ["tag.building", "tag.military", "tag.production"],
+  "cost": {
+    "resource.wood": 180,
+    "resource.gold": 60
+  },
+  "footprint_cells": [3, 3],
+  "hp": 1300,
+  "construction_time_ticks": 260,
+  "production_profile_id": "production.core.stable",
+  "attack_profile_id": null,
+  "population_bonus": 0,
+  "technology_profile_id": null,
+  "collision_profile_id": "collision.core.building",
+  "visual_profile_id": "visual.building.core.stable",
+  "sight_cells": 5,
+  "rally_point_allowed": true
+}

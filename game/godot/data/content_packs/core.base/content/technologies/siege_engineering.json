@@ -1,0 +1,22 @@
+{
+  "id": "tech.core.siege_engineering",
+  "schema_version": 1,
+  "content_version": "0.2.0",
+  "name_key": "technology.core.siege_engineering.name",
+  "description_key": "technology.core.siege_engineering.description",
+  "cost": {
+    "resource.wood": 250,
+    "resource.gold": 180
+  },
+  "research_time_ticks": 700,
+  "prerequisite_ids": ["tech.core.heavy_armor"],
+  "effects": [
+    {
+      "operation": "ATTRIBUTE_MULTIPLY",
+      "attribute": "attack",
+      "value": 1.15,
+      "stacking_policy": "UNIQUE_SOURCE"
+    }
+  ],
+  "age_id": "age.4"
+}

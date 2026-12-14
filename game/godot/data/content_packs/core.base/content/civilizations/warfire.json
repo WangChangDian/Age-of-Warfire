@@ -1,7 +1,7 @@
 {
   "id": "civ.warfire",
   "schema_version": 1,
-  "content_version": "0.1.0",
+  "content_version": "0.2.0",
   "name_key": "civilization.core.warfire.name",
   "description_key": "civilization.core.warfire.description",
   "faction_tags": ["faction.core.warfire"],
@@ -11,13 +11,17 @@
     "unit.core.swordsman",
     "unit.core.archer",
     "unit.core.spearman",
-    "unit.core.light_cavalry"
+    "unit.core.light_cavalry",
+    "unit.core.heavy_cavalry",
+    "unit.core.siege_ram"
   ],
   "building_roster": [
     "building.core.main_base",
     "building.core.house",
     "building.core.barracks",
-    "building.core.tower"
+    "building.core.tower",
+    "building.core.stable",
+    "building.core.siege_workshop"
   ],
   "technology_tree_id": "technology_tree.core.warfire",
   "passive_ability_ids": ["ability.core.disciplined_infantry"],

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warfire.invalid/schemas/v1/ai-profile.schema.json",
+  "title": "Warfire AIProfile",
+  "type": "object",
+  "$ref": "#/$defs/root",
+  "$defs": {
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "schema_version": { "const": 1 },
+        "content_version": { "$ref": "common.schema.json#/$defs/semver" },
+        "difficulty": { "enum": ["easy", "normal", "hard"] },
+        "decision_interval_ticks": { "type": "integer", "minimum": 1 },
+        "target_worker_count": { "type": "integer", "minimum": 0 },
+        "economy_unit_id": { "$ref": "common.schema.json#/$defs/id" },
+        "population_building_id": { "$ref": "common.schema.json#/$defs/id" },
+        "resource_priority": { "$ref": "common.schema.json#/$defs/idArray" },
+        "military_production_queue_limit": { "type": "integer", "minimum": 1 },
+        "min_attack_units": { "type": "integer", "minimum": 1 },
+        "first_attack_tick": { "type": "integer", "minimum": 0 },
+        "attack_interval_ticks": { "type": "integer", "minimum": 1 },
+        "scout_retry_ticks": { "type": "integer", "minimum": 1 },
+        "metadata": { "$ref": "common.schema.json#/$defs/metadata" }
+      },
+      "required": [
+        "id",
+        "schema_version",
+        "content_version",
+        "difficulty",
+        "decision_interval_ticks",
+        "target_worker_count",
+        "economy_unit_id",
+        "population_building_id",
+        "resource_priority",
+        "military_production_queue_limit",
+        "min_attack_units",
+        "first_attack_tick",
+        "attack_interval_ticks",
+        "scout_retry_ticks"
+      ]
+    }
+  }
+}

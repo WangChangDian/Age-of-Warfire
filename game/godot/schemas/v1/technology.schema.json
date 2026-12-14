@@ -59,7 +59,8 @@
         "cost",
         "research_time_ticks",
         "prerequisite_ids",
-        "effects"
+        "effects",
+        "age_id"
       ]
     }
   }

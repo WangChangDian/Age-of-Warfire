@@ -9,11 +9,15 @@ func _initialize() -> void:
 	var errors := registry.load_pack("res://data/content_packs/core.base/manifest.json")
 	_check(errors.is_empty(), "content pack loads")
 	var profile: Dictionary = registry.balance_profiles.get("balance.4v4.prototype", {})
-	_check(int(profile.get("match_time_limit_ticks", -1)) == 6000, "balance profile supplies match time limit")
+	var one_v_one_profile: Dictionary = registry.balance_profiles.get("balance.1v1.prototype", {})
+	var expected_team_limit := int(one_v_one_profile.get("match_time_limit_ticks", -1))
+	var expected_large_team_limit := int(profile.get("match_time_limit_ticks", -1))
+	_check(expected_team_limit == 12000, "1v1 balance profile supplies the P1-D time limit")
+	_check(expected_large_team_limit == 18000, "4v4 balance profile supplies the P1-D time limit")
 	_check(int(profile.get("military_unit_values", {}).get("unit.core.swordsman", -1)) == 100, "balance profile supplies military value")
 
 	var hp_runner := _new_match(registry)
-	_check(hp_runner.world.match_time_limit_ticks == 6000, "match loads time limit from balance profile")
+	_check(hp_runner.world.match_time_limit_ticks == expected_large_team_limit, "match loads time limit from balance profile")
 	hp_runner.world.match_time_limit_ticks = 1
 	var hp_teams := _team_players(hp_runner)
 	_set_base_hp(hp_runner, hp_teams[1][0], 0.75)

@@ -26,6 +26,7 @@ TEMPLATE_MAP = {
     "attack-profile.template.json": "attack-profile.schema.json",
     "formation-profile.template.json": "formation-profile.schema.json",
     "balance-profile.template.json": "balance-profile.schema.json",
+    "ai-profile.template.json": "ai-profile.schema.json",
     "civilization.template.json": "civilization.schema.json",
     "ability.template.json": "ability.schema.json",
     "gather-profile.template.json": "gather-profile.schema.json",
@@ -33,6 +34,7 @@ TEMPLATE_MAP = {
     "repair-profile.template.json": "repair-profile.schema.json",
     "starting-profile.template.json": "starting-profile.schema.json",
     "technology.template.json": "technology.schema.json",
+    "technology-tree.template.json": "technology-tree.schema.json",
     "content-manifest.template.json": "content-pack.schema.json",
 }
 
@@ -62,6 +64,8 @@ negative_cases = [
     ("unit.schema.json", {"id": "Unit.Bad", "schema_version": 1}, "uppercase/short invalid Unit ID"),
     ("ability.schema.json", {"id": "ability.test.invalid_scope", "schema_version": 1, "content_version": "1.0.0", "trigger": "UNIT_CREATED", "conditions": [], "target_selector": {"scope": "OWNER_UNIT"}, "effects": [{"operation": "ATTRIBUTE_MULTIPLY", "attribute": "attack", "value": 1.1}]}, "legacy OWNER_UNIT scope must be rejected"),
     ("effect.schema.json", {"operation": "RUN_SCRIPT", "script": "print(1)"}, "unknown executable effect must be rejected"),
+    ("ai-profile.schema.json", {"id": "ai.test.invalid", "schema_version": 1, "content_version": "0.1.0", "difficulty": "nightmare", "decision_interval_ticks": 40, "target_worker_count": 10, "min_attack_units": 5, "first_attack_tick": 300, "attack_interval_ticks": 240, "scout_retry_ticks": 60}, "unsupported AI difficulty must be rejected"),
+    ("technology-tree.schema.json", {"id": "technology_tree.test.invalid", "schema_version": 1, "content_version": "0.1.0", "root_node_ids": [], "nodes": []}, "technology tree missing roots/nodes must be rejected"),
 ]
 for schema_name, instance, label in negative_cases:
     validator = Draft202012Validator(schema_data[schema_name], registry=registry)

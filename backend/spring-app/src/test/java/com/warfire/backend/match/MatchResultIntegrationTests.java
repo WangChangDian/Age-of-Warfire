@@ -63,7 +63,7 @@ class MatchResultIntegrationTests {
 					id, room_id, status, protocol_version, simulation_version, game_build,
 					ruleset_version, content_catalog_hash, map_id, map_revision, map_sha256,
 					map_logical_hash, map_presentation_hash, map_root_hash, rng_seed, tick_rate, started_at
-				) VALUES (?, ?, 'RUNNING', 1, '0.1.2', 'test', 'v1.4-p1',
+				) VALUES (?, ?, 'RUNNING', 1, '0.1.3', 'test', 'v1.4-p1',
 					'sha256:1111111111111111111111111111111111111111111111111111111111111111',
 					'map.warfire_crossroads', 1,
 					'5f973ce4be85aebebae9be574702c5a9a4bcab1bb858d579b21cac1b3b7a679f',

@@ -47,7 +47,7 @@ public class RoomService {
 			JoinTicketService joinTicketService,
 			GameServerAllocator gameServerAllocator,
 			@Value("${warfire.content.catalog-hash:}") String contentCatalogHash,
-			@Value("${warfire.match.simulation-version:0.1.2}") String simulationVersion,
+			@Value("${warfire.match.simulation-version:0.1.3}") String simulationVersion,
 			@Value("${warfire.match.game-build:0.1.0-dev}") String gameBuild,
 			@Value("${warfire.match.ruleset-version:v1.4-p1}") String rulesetVersion,
 			@Value("${warfire.match.tick-rate:20}") int tickRate,

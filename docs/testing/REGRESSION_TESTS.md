@@ -59,18 +59,44 @@
 
 新增 `civ.test_dummy` 只能新增内容包和资源，不允许修改核心 Simulation/Domain/Content Loader/Registry/Validator 实现、Backend 专属逻辑或数据库结构。必须证明它能被扫描、校验、注册、选用、生成实体、完成单机/服务端比赛、观战和回放；移除后既有文明仍正常。
 
-## 5. 战斗与网络测试
+### 4.1 科技树与时代前置
+
+- `TechnologyTreeDefinition` 必须单根、每个 Age 一个节点、每个节点最多一个父节点且从根可达；重复节点、未知引用、科技时代不匹配、前置倒置和有环图必须失败。
+- 每个 Technology 必须被至少一个树节点引用，每个 Age 必须被至少一个树节点覆盖；Civilization 的 `technology_tree_id` 必须存在。
+- 时代升级必须同时校验节点声明的已完成科技和已完成建筑；缺任一项返回稳定的 `RESEARCH_PREREQUISITE_MISSING`，不得只靠 UI 禁用。
+- 只存在于 Registry、但不在当前文明科技树中的 Technology 必须返回 `RESEARCH_NOT_IN_TREE`。
+- `BattleController`、SimpleAI 和 Simulation 不得硬编码具体 Age/Technology ID；研究按钮、时代成本/名称、AI 科技/升时代/兵种选择和时代解锁必须来自 Definition/Registry。
+- 四时代链路必须覆盖 `age.1 -> age.2 -> age.3 -> age.4` 的完整升级顺序、各时代科技、马厩/攻城工坊建造、重装骑兵/攻城槌训练和 AI 生产建筑选择；缺少前置科技或建筑时不得升级。
+- 建造菜单必须按当前 Age 的 `unlock_building_ids` 生成；生产菜单必须按建筑的 `production_profile_id` 生成；新增建筑/单位不得只出现在数据中而无法被 UI/AI 消费。
+- 测试覆盖可升级/不可升级、科技树外研究、AI 侦察后的完整对局、固定 Seed 结果 Hash 和 iOS/Android UI 文案。
+
+## 5. 可见性与目标授权测试
+
+P1-A1 新增固定测试集，至少覆盖：
+
+- `sight_cells` 距离视野和队伍共享的确定性；
+- 当前可见 / 已探索 / 未知三态；
+- 当前不可见敌方单位不进入主视图、小地图、hit-test、AI 当前目标和攻击/攻击移动命令；
+- 己方/盟友实体始终可见；
+- 敌方建筑与中立资源只保留最后已知观察值；
+- 可见性状态在相同 Tick/命令序列下可复现并进入回放检查点；
+- 16/24/32/48/64/96 逻辑格合成地图的网格、内存和每 Tick 更新预算；
+- `SnapshotFilter` 复用相同可见性判定，不新增网络协议字段；`run_visibility_tests.gd` 用临时 `WarfireMapState` 覆盖 16/24/32/48/64/96 逻辑格，不得修改 canonical 地图。
+
+## 6. 战斗与网络测试
 
 固定测试集：移动、攻击、攻击移动、射程、冷却、护甲、治疗、控制状态、死亡/移除、建筑生产、资源消耗、科技效果、技能触发、权限验证、迷雾过滤、重连和回放 Seek。网络测试覆盖延迟、丢包、乱序、重复命令和协议版本不匹配。
 
-## 6. 回放测试
+P1-C 交互测试还必须覆盖：单选单位的生命/角色/攻甲视野/命令、目标当前可见与最后已知状态、已探索建筑隐藏实时 HP/队列、建造/研究动作的可见性门禁、混合选择的攻击移动可用性、编队召回后的当前观察校验，以及小屏动作栏“更多”入口和滚动位置保持。
+
+## 7. 回放测试
 
 每个基准比赛固定 Header、Content Hash、Seed、命令日志和关键帧。至少验证：播放、暂停、倍速、Seek、从 Keyframe 继续、最终状态哈希、内容哈希不匹配拒绝，以及不兼容旧版本提示。
 
-## 7. 回放分歧定位
+## 8. 回放分歧定位
 
 回放校验除最终结果外，必须校验关键检查点 Hash。测试可从前一 Keyframe 重新执行，定位首次分歧 Tick。跨 `simulation_version` 的旧回放只允许使用明确登记的兼容运行时/兼容规则；禁止静默使用最新内容。
 
-## 8. 结果管理
+## 9. 结果管理
 
 测试结果按 Git Commit、Game Build、Simulation Version、Content Catalog Hash 和 Fixture Version 保存。失败样例可导出复现包，不包含用户 Token、隐私或线上密钥。

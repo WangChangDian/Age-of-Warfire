@@ -185,17 +185,18 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 ### 7.1 P1 iOS 可玩版验证
 
 - 主场景已切换为 `game/godot/scenes/game/Battle.tscn`。
-- 中文字体使用项目内 `Noto Sans SC` OFL 子集，避免依赖 iOS 系统字体；`FONT_MANIFEST.json` 固化字符集与 TTF 哈希，`tools/build_ui_font_subset.py --check` 可离线校验，重新生成固定上游 `v41`。
+- 中文字体使用项目内 `Noto Sans SC` OFL 子集，避免依赖 iOS 系统字体；`FONT_MANIFEST.json` 固化字符集与 TTF 哈希，重新生成固定上游 `v41`。当前 UI 子集为 476 字形、115048 字节，`--check` 已通过。
 - iPhone 11 真机截图：`~/.warfire/smoke/ios-battle-final5.png`（本机证据，不入库）。
-- 自动化验证：63 项 Simulation、32 项 Pathfinding、17 项 Combat Targeting、62 项 Input Gesture、23 项 Time Limit、16 项 Formation、10 项 Movement 和 84 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 crossroads Tick 2541、grand frontier Tick 2468 完成主基地胜负结算，两张图均 0 deferred；Mac headless p95 分别为 `0.523ms` / `0.730ms`（非真机性能结论）。
-- iPhone 11 当前 0.1.2 构建：`WARFIRE_RENDER_QA=1` 五次 1 秒采样 FPS `59/60/60/60/60`（最低 59、平均 59.8），Tick Rate `19.96/s`，结束 Tick 160，实体 19，`ok=true`；证据 `~/.warfire/smoke/p1-playability-20261214/iphone11-render-qa.json`。真实手指触控矩阵仍未完成。旧的 0.1.1 `WARFIRE_AI_PERF_QA` 数据仅作历史对照。
-- Xiaomi 25019PNF3C 提交 `c0900e4` 当前 Debug 构建使用 `simulation_version=0.1.2`：`WARFIRE_RUNTIME_PROBE=1` + `WARFIRE_DRAW_PROBE=1` 实测 120 FPS、Tick Rate 19.8–20.0/s；crossroads 实体 19、Tick 1.5–1.9ms、地图 0.01ms、实体绘制 3.2–3.8ms；grand frontier 实体 49、Tick 2.9–3.2ms、实体绘制 6.0–6.8ms；两张图均 0 deferred。证据：`~/.warfire/smoke/p1-playability-20261214/`。
+- 2026-12-14 当前 `0.2.0` 修复批次：65 项 Simulation、61 项 Visibility、24 项 Time Limit、22 项 Technology Tree、32 项 Pathfinding、17 项 Combat Targeting、62 项 Input Gesture、16 项 Formation、10 项 Movement 和 90 项 Battle UI/命令集成通过；AI smoke crossroads Tick 2568、grand frontier Tick 2409，均 0 deferred；后端 Maven 10 项通过。以下 0.1.2/0.1.3 数据仅保留为历史性能基线。
+- iPhone 11 上一 0.1.2 构建：`WARFIRE_RENDER_QA=1` 五次 1 秒采样 FPS `59/60/60/60/60`（最低 59、平均 59.8），Tick Rate `19.96/s`，结束 Tick 160，实体 19，`ok=true`；证据 `~/.warfire/smoke/p1-playability-20261214/iphone11-render-qa.json`。真实手指触控矩阵仍未完成。旧的 0.1.1 `WARFIRE_AI_PERF_QA` 数据仅作历史对照。
+- Xiaomi 25019PNF3C 提交 `c0900e4` 上一 0.1.2 Debug 构建使用 `simulation_version=0.1.2`：`WARFIRE_RUNTIME_PROBE=1` + `WARFIRE_DRAW_PROBE=1` 实测 120 FPS、Tick Rate 19.8–20.0/s；crossroads 实体 19、Tick 1.5–1.9ms、地图 0.01ms、实体绘制 3.2–3.8ms；grand frontier 实体 49、Tick 2.9–3.2ms、实体绘制 6.0–6.8ms；两张图均 0 deferred。证据：`~/.warfire/smoke/p1-playability-20261214/`。
 - iPhone 11 当前构建执行 `WARFIRE_LOCAL_QA=1`：结果 `ok=true`、`tick=27`、无 failures；准备层、暂停、编队、操作栏溢出、非法建造/研究/集结点和命令标记截图已保存到 `~/.warfire/smoke/p1-ios-touch-20261213/`。`idb` 对物理设备拒绝 HID/UI 注入，因此真实手指矩阵仍待人工或 XCUITest。
 - 上述 0.1.1 性能 JSON 仅作为历史对照；当前构建的 120 FPS/20 Tick 证据通过 `WARFIRE_RUNTIME_PROBE`/`WARFIRE_DRAW_PROBE` 实时日志采集，持久化结果见 `~/.warfire/smoke/p1-playability-20261214/`。
-- 当前 0.1.2 性能验证使用 native-smoke `com.warfire.host`；`com.warfire.mobile` UTS 基座仍是旧 AAR，必须重新云打包或本地组装后才能代表 0.1.2 的性能结论。
+- 0.1.2 性能验证使用 native-smoke `com.warfire.host`；该数据只代表上一构建。0.1.3 真机性能、研究和升时代 UI 仍需基于新包复测。
 - 2026-12-14 已用 HBuilderX CLI `compile app-android/app-ios --uni_module godot-runtime` 本地编译 UTS 模块成功；完整自定义基座仍需云打包。
-- 2026-12-14 已使用 HBuilderX CLI 云打包 `com.warfire.mobile` 自定义基座（Android 云端证书，`iscustom=true`），安装后 `WARFIRE_RENDER_QA=1` 实测 120 FPS、19.88 Tick/s、`simulation_version=0.1.2`、`ok=true`；该证书仅用于开发调试基座，不是正式发布签名。
-- 用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；当前构建 `WARFIRE_ZOOM_QA=1` 在 Android viewport `1600×720`（min `0.7760`、max `2.4`）和 iOS viewport `1558×720`（min `0.7308`、max `2.4`）均 `ok=true`，最小缩放/四角中心/AABB 边界截图已保存。真实双指手势矩阵与小屏“更多”按钮仍待验收；证据 `~/.warfire/smoke/p1-zoom-current7-20261214/` 与 `~/.warfire/smoke/p1-zoom-current7-ios-20261214/`。
+- 2026-12-14 已使用 HBuilderX CLI 云打包 `com.warfire.mobile` 上一 0.1.2 自定义基座（Android 云端证书，`iscustom=true`），安装后 `WARFIRE_RENDER_QA=1` 实测 120 FPS、19.88 Tick/s、`simulation_version=0.1.2`、`ok=true`；该证书仅用于开发调试基座，不是正式发布签名。0.1.3 新包待重打。
+- P1-B1 四时代契约/内容骨架：`AGE_PROGRESSION_SPEC.md`、四时代 Age、科技、单位、建筑和科技树已写入内容包；建造菜单与 AI 军事生产按 Age/ProductionProfile 生成。当前内容包 60 文件、content version `0.2.0`，Schema/内容/字体/Godot/Maven 快速验证已通过；双端真机复测仍待后续统一验证。
+- 用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；当前构建 `WARFIRE_ZOOM_QA=1` 在 Android viewport `1600×720`（min `0.7760`、max `2.4`）和 iOS viewport `1558×720`（min `0.7308`、max `2.4`）均 `ok=true`，最小缩放/四角中心/AABB 边界截图已保存。真实双指手势矩阵与小屏“更多”按钮仍待验收；证据 `~/.warfire/smoke/p1-zoom-current7-20261214/` 与 `~/.warfire/smoke/p1-zoom-current7-ios-20261214/`。可见性/迷雾 Android 当前包执行 `WARFIRE_VISIBILITY_QA=1` 结果为 `ok=true`，未知/当前可见/已探索截图见 `~/.warfire/smoke/p1-visibility-qa-20261214/`；iOS 当前 Debug 包同项 QA 也为 `ok=true`（`own_base=[8,8]`、`enemy_base=[39,39]`、`scout_id=19`），证据见 `~/.warfire/smoke/p1-visibility-qa-ios-20261214/`；真实手指迷雾矩阵仍待人工/XCUITest。
 
 iPhone 性能复现：
 
@@ -259,7 +260,7 @@ adb exec-out run-as "$PKG" cat files/ai_perf_qa_result.json
 - iOS 真机已安装包含 Remote 代码的 Debug IPA；本地单机模式已验证。真机首次 LAN 连接会触发 iOS 本地网络权限，等待用户点“允许”时提示会跨重装保留，因此最终安装的是不含本地网络权限描述的 local-only IPA；设备重启后当前处于锁屏状态，需用户解锁后启动 Warfire。
 - 公网服务器临时 Headless Smoke 已验证 Godot Linux 容器可启动，但云安全组未放行 UDP 高位端口，真机/本地公网 ENet 无法接入；临时容器和文件已清理。桌面双客户端和 Battle Remote QA 不受影响。
 - ENet 已显式绑定 `WARFIRE_SERVER_BIND_IP=0.0.0.0`，修复 Linux 容器只监听 UDP6 的问题。
-- 内容包当前为 43 个文件；BalanceProfile/FormationProfile 已进入 Registry/Validator，内容 Catalog Hash 更新为 `sha256:f9a3f12f737eb3078d30231c2d03d136482ba987112e33acfef6951d1f90d797`。
+- 内容包当前为 60 个文件，content version `0.2.0`；AIProfile、四时代 Age/Technology 与 `TechnologyTreeDefinition` 已进入内容目录，`simulation_version=0.1.3`，内容 Catalog Hash 为 `sha256:0ba3248b5f54ce7976cf0eb8bec89c1d98b31a829e1e77156cdb1c6698bcc8fe`。当前 Schema、内容包、字体和 Godot/Maven 快速验证已通过；正式 `tools/ci.sh` 在提交后复跑。
 
 ## 7. Python / Schema
 
@@ -274,7 +275,7 @@ adb exec-out run-as "$PKG" cat files/ai_perf_qa_result.json
 实际执行结果：
 
 ```text
-SCHEMA VALIDATION PASSED: 20 schemas, 14 templates, 3 negative cases
+SCHEMA VALIDATION PASSED: 21 schemas, 15 templates, 4 negative cases
 ```
 
 ## 8. 远程开发依赖

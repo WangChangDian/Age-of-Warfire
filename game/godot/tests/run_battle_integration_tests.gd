@@ -39,6 +39,8 @@ func _run() -> void:
 	controller.simulation.world.map_id = "map.warfire_grand_frontier"
 	_check(controller._match_format_text() == "4V4", "grand frontier labels match as 4V4")
 	controller.simulation.world.map_id = original_map_id
+	_check(controller.battlefield.team_observation != null, "battlefield observation is attached")
+	_check(controller.minimap.team_observation != null, "minimap observation is attached")
 	var base := _find_building(controller.simulation, 1, "tag.main_base")
 	var workers := _find_units(controller.simulation, 1, "tag.worker")
 	_check(base != null, "human main base exists")
@@ -186,6 +188,13 @@ func _run() -> void:
 	_check(rejection_reason == "BUILDING_CELL_OCCUPIED", "authoritative build rejection preserves the placement reason")
 	controller._handle_action("cancel", null)
 	var player_one := controller.simulation.world.get_player(1)
+	var age_requirement_cell := controller.simulation._find_free_building_anchor(base.cell, "building.core.barracks", 10, 1)
+	_check(age_requirement_cell != WarfireSimulationRunner.INVALID_CELL, "age resource test barracks placement found")
+	var age_requirement_barracks := 0
+	var previous_completed_ids: Array[String] = player_one.completed_technology_ids.duplicate()
+	if age_requirement_cell != WarfireSimulationRunner.INVALID_CELL:
+		age_requirement_barracks = controller.simulation.spawn_building(1, "building.core.barracks", age_requirement_cell, true)
+		player_one.completed_technology_ids.append("tech.core.improved_tools")
 	var saved_resources: Dictionary = player_one.resources.duplicate(true)
 	for resource_id in player_one.resources:
 		player_one.resources[resource_id] = 0
@@ -195,6 +204,9 @@ func _run() -> void:
 	controller._refresh_runtime()
 	_check("资源不足" in controller.status_label.text and player_one.research.is_empty(), "age research reports insufficient resources")
 	player_one.resources = saved_resources
+	player_one.completed_technology_ids = previous_completed_ids
+	if age_requirement_barracks != 0:
+		controller.simulation.world.remove_entity(age_requirement_barracks)
 
 	var research_building_cell := controller.simulation._find_free_building_anchor(base.cell, "building.core.barracks", 10, 1)
 	_check(research_building_cell != WarfireSimulationRunner.INVALID_CELL, "research test barracks placement found")
@@ -236,6 +248,22 @@ func _run() -> void:
 	controller.simulation.step(1)
 	controller._refresh_runtime()
 	_check("已经完成" in controller.status_label.text, "research reports completed technology")
+	player_one.completed_technology_ids.erase("tech.core.improved_tools")
+	controller._refresh_runtime()
+
+	player_one.completed_technology_ids.append("tech.core.improved_tools")
+	controller._set_selection([base.entity_id])
+	controller._refresh_runtime()
+	_check(not _action_button_enabled(controller, "升级第二时代"), "age action waits for required buildings")
+	var age_gate_cell := controller.simulation._find_free_building_anchor(base.cell, "building.core.barracks", 14, 1)
+	_check(age_gate_cell != WarfireSimulationRunner.INVALID_CELL, "age gate barracks placement found")
+	var age_gate_barracks := 0
+	if age_gate_cell != WarfireSimulationRunner.INVALID_CELL:
+		age_gate_barracks = controller.simulation.spawn_building(1, "building.core.barracks", age_gate_cell, true)
+		controller._refresh_runtime()
+		_check(_action_button_enabled(controller, "升级第二时代"), "age action enables when required buildings complete")
+	if age_gate_barracks != 0:
+		controller.simulation.world.remove_entity(age_gate_barracks)
 	player_one.completed_technology_ids.erase("tech.core.improved_tools")
 	controller._refresh_runtime()
 
@@ -292,11 +320,13 @@ func _run() -> void:
 
 	var enemy_base := _find_building(controller.simulation, 2, "tag.main_base")
 	var raider_id := controller.simulation.spawn_unit(2, "unit.core.swordsman", base.cell + Vector2i(3, 0))
+	controller.simulation.refresh_visibility()
 	controller.simulation.submit_command(2, "ATTACK", {"unit_ids": [raider_id], "target_entity_id": base.entity_id})
 	controller.simulation.step(20)
 	controller._refresh_runtime()
 	_check("遭到攻击" in controller.status_label.text, "under-attack alert is shown")
 	var marker_attacker_id := controller.simulation.spawn_unit(1, "unit.core.swordsman", base.cell + Vector2i(0, 3))
+	controller.simulation.refresh_visibility()
 	controller._set_selection([marker_attacker_id])
 	controller._issue_attack(raider_id)
 	_check(_last_command_marker_kind(controller.battlefield) == "ATTACK", "accepted attack command shows a target marker")
@@ -307,6 +337,7 @@ func _run() -> void:
 	if enemy_base != null:
 		enemy_base.hp = 1
 		var attacker_id := controller.simulation.spawn_unit(1, "unit.core.swordsman", enemy_base.cell + Vector2i(3, 0))
+		controller.simulation.refresh_visibility()
 		controller.simulation.submit_command(1, "ATTACK", {"unit_ids": [attacker_id], "target_entity_id": enemy_base.entity_id})
 		controller.simulation.step(20)
 		controller._refresh_runtime()
@@ -340,6 +371,13 @@ func _last_command_marker_kind(view: WarfireBattlefieldView) -> String:
 	if view.command_markers.is_empty():
 		return ""
 	return String(view.command_markers[-1].get("kind", ""))
+
+
+func _action_button_enabled(controller, text_fragment: String) -> bool:
+	for child in controller.action_bar.get_children():
+		if child is Button and text_fragment in child.text:
+			return not child.disabled
+	return false
 
 
 func _find_units(sim: WarfireSimulationRunner, player_id: int, tag: String) -> Array[WarfireEntityState]:

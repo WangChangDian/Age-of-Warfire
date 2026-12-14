@@ -10,7 +10,7 @@
 | Godot 客户端工程 | `game/godot/` | 已创建 |
 | Android 工程 AAR 导出预设 | `game/godot/export_presets.cfg` → `Android AAR` | 已创建并导出成功 |
 | Android 原生宿主 smoke | `apps/native-smoke/android/` | standalone 通过；已接入同一份 Runtime Bridge 源码和 Debug QA receiver |
-| iOS 原生宿主 smoke | `apps/native-smoke/ios/`（独立 UIKit/XcodeGen 嵌入宿主） | 编译、签名、iPhone 11 安装通过；引擎启动并创建 `GDTViewController`，触控/生命周期/uni-app x 接入待验 |
+| iOS 原生宿主 smoke | `apps/native-smoke/ios/`（独立 UIKit/XcodeGen 嵌入宿主） | 编译、签名、iPhone 11 安装通过；引擎启动并创建 `GDTViewController`；Engine-resident 正式语义已由 ADR-0011 批准，触控/生命周期/uni-app x 接入待验 |
 | uni-app x App 外壳 | `apps/mobile/` | 已创建，待接 native-view |
 | GodotRuntime UTS 插件 | `apps/mobile/uni_modules/godot-runtime/` | Android v1 API/Bridge 已实现；当前基座真机收到 `LAUNCHED`；最终 v13 基座待重打 |
 
@@ -100,7 +100,7 @@
 - Android 真机安装与运行：已完成，A1–A8 通过。
 - iOS 宿主：Xcode 工程、签名 IPA、iPhone 11 安装和启动通过；触控、前后台、退出均已确认。uni-app x iOS 宿主仍未接入。
 - iOS Apple Embedded Spike：`apps/native-smoke/ios/` 已完成 XcodeGen 工程、签名、安装、引擎启动和 `GDTViewController` 创建；复现时必须在引擎初始化后创建视图，并保持可执行文件 basename 与 `Warfire.pck` 一致。视觉、触控、安全区、显隐循环和正式 `UTSiOSHookProxy` 接入未完成，详见 `docs/native/IOS_EMBED_SPIKE.md`。
-- UTS 桥接：Android v1 接口、应用级 runtime store 与原生 Bridge 已实现；本地 QA 基座完成 launch/pause/resume/close、ProcessPhoenix 返回、事件重放、10 次循环和 60 秒调用计数验证。官方 v13 基座待云打包额度恢复后复验；iOS 侧仍为 `BRIDGE_UNAVAILABLE` stub。
+- UTS 桥接：Android v1 接口、应用级 runtime store 与原生 Bridge 已实现；本地 QA 基座完成 launch/pause/resume/close、ProcessPhoenix 返回、事件重放、10 次循环和 60 秒调用计数验证。官方 v13 基座待云打包额度恢复后复验；iOS 侧仍为 `BRIDGE_UNAVAILABLE` stub，ADR-0011 已批准，下一步按 2 天 timebox 实现并验证。
 - Android 返回键：战斗内首下 Back 打开暂停层，PID 与前台 Activity 保持；证据 `~/.warfire/smoke/android-backqa-paused.png`。
 - Android UTS 证据：HBuilderX CLI 编译成功；`adb install` 基座成功；`GodotAppLauncher` 从 `com.warfire.mobile` 启动并带启动 extras；uiautomator 可见 `WARFIRE` / `BOOT SCENE`；返回后回到 `io.dcloud.uniappxv.UniAppActivity`。
 - Android Bridge 事件证据：`WARFIRE_RUNTIME_BRIDGE available=true mode=LOCAL config_bytes=206`；`WARFIRE_RUNTIME_EVENT` JSON 含 `eventId/type/matchId/reason/tick/payloadJson`；SharedPreferences 顺序 `LAUNCHED -> MATCH_ENDED -> EXITED`。

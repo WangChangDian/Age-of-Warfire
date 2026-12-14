@@ -1,0 +1,23 @@
+{
+  "id": "building.core.siege_workshop",
+  "schema_version": 1,
+  "content_version": "0.2.0",
+  "name_key": "building.core.siege_workshop.name",
+  "description_key": "building.core.siege_workshop.description",
+  "tags": ["tag.building", "tag.military", "tag.production"],
+  "cost": {
+    "resource.wood": 220,
+    "resource.gold": 100
+  },
+  "footprint_cells": [3, 3],
+  "hp": 1200,
+  "construction_time_ticks": 320,
+  "production_profile_id": "production.core.siege_workshop",
+  "attack_profile_id": null,
+  "population_bonus": 0,
+  "technology_profile_id": null,
+  "collision_profile_id": "collision.core.building",
+  "visual_profile_id": "visual.building.core.siege_workshop",
+  "sight_cells": 5,
+  "rally_point_allowed": true
+}

@@ -57,6 +57,8 @@
 | 地形/阻挡/导航变化 | 完整 Map Validator、寻路、出生与资源连通、对称/公平性（如适用） |
 | 新地图 | 地图全量测试、标准模式/Headless 加载、地图性能和发布回归 |
 | 单位/建筑变化 | Schema、成本/生产、碰撞/占地、寻路/战斗、受影响文明回归 |
+| 时代/科技树/科技前置变化 | TechnologyTree Schema/负向图校验、Registry/Civ 引用、研究/升时代命令、AI 选择、UI 文案、回放 Hash |
+| 四时代内容/生产解锁变化 | Age/TechnologyTree/ProductionProfile 引用、Age3/4 升级链路、建造菜单、AI 军事建筑、单位训练、回放 Hash |
 | 新文明 | 文明插件门禁、AI/模拟测试、对战、观战、回放和全文明注册回归 |
 | 新技能/Effect 参数 | 规则校验、确定性、效果单测、战斗模拟和性能预算 |
 | 新 Trigger/Condition/Effect | L3 审核、Registry/Schema、权限/确定性/性能测试、跨文明完整回归 |
@@ -88,7 +90,7 @@ tools/ci.sh --full   # 发布前全量：快速门禁 + AI + Maven + 重连/4V4/
 - 内容包构建后 `git status --porcelain -- game/godot/data/content_packs` 必须为空，防止源文件与已提交 manifest/hash 漂移；
 - `python tools/check_runtime_content_hash.py` 必须通过，页面 Launch Config 与桥接测试 fixture 必须和当前 `manifest.json.root_hash` 一致；
 - `tools/build_ui_font_subset.py --check`；
-- Simulation、Formation、Movement、Pathfinding、Combat Targeting、Input Gesture、Time Limit、User Settings、Safe Area、Battle UI、Grand Frontier、Replay、Protocol、Join Ticket、Snapshot Applier、命令事件路由、GodotRuntime Launch Config；
+- Simulation、Technology Tree、Formation、Movement、Pathfinding、Combat Targeting、Input Gesture、Visibility、Time Limit、User Settings、Safe Area、Battle UI、Grand Frontier、Replay、Protocol、Join Ticket、Snapshot Applier、命令事件路由、GodotRuntime Launch Config；
 - AI 对 AI 固定场景必须同时跑 48×48 crossroads 与 64×64 grand frontier，并断言 `searches_per_tick < 2`、`deferred_per_tick < 0.1`、`deferred_ratio < 0.05`、Tick `p95 < 40ms`、`p99 < 50ms`、`max < 100ms`；输出路径请求/缓存/AStarGrid2D 目标搜索/32 请求 + 64 目标预算指标；
 - 渲染性能必须在目标 Android 真机上用 `WARFIRE_RUNTIME_PROBE=1` + `WARFIRE_DRAW_PROBE=1` 记录 FPS、Tick Rate、模拟耗时、地形绘制和实体绘制；地形必须走静态纹理，不允许每帧重画全地图；
 - `git diff --check`。
@@ -96,6 +98,8 @@ tools/ci.sh --full   # 发布前全量：快速门禁 + AI + Maven + 重连/4V4/
 Android Runtime Bridge 的原生生命周期不能由 Headless 测试替代：发布前还必须执行 `apps/native-smoke/android` 的 pause/resume/close/事件顺序、`LAUNCH_TIMEOUT` 负向验收，并在最终 uni-app 自定义基座上复验。
 
 没有执行 `tools/ci.sh` 或 `tools/ci.sh --full` 的任务，不得声称通过对应质量门禁。发布候选必须保留本地全量门禁日志、Git Commit、设备证据和未验证项。
+
+当前“单机基础玩法优先”阶段：`tools/ci.sh` 是每次提交/PR 的快速门禁；`tools/ci.sh --full` 在 Sprint 收口或发布候选执行。网络 Smoke、4V4、观战和 Backend Agent 仅用于防退化，不阻塞单机小改动，也不作为“多真机联网已完成”的证据。
 
 ### 5.1 远端 CI 状态
 

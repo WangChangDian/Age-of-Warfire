@@ -1,0 +1,22 @@
+{
+  "id": "tech.core.drill",
+  "schema_version": 1,
+  "content_version": "0.2.0",
+  "name_key": "technology.core.drill.name",
+  "description_key": "technology.core.drill.description",
+  "cost": {
+    "resource.food": 120,
+    "resource.gold": 60
+  },
+  "research_time_ticks": 420,
+  "prerequisite_ids": ["tech.core.improved_tools"],
+  "effects": [
+    {
+      "operation": "ATTRIBUTE_MULTIPLY",
+      "attribute": "attack",
+      "value": 1.08,
+      "stacking_policy": "UNIQUE_SOURCE"
+    }
+  ],
+  "age_id": "age.2"
+}

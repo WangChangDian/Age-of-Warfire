@@ -90,7 +90,7 @@
 | 通用命令 | `NO_OWNED_UNITS`、`WORKER_REQUIRED`、`INVALID_TARGET_CELL`、`TARGET_NOT_FOUND`、`TARGET_NOT_ENEMY`、`TARGET_NOT_RESOURCE`、`TARGET_NOT_OWNED_BUILDING`、`INVALID_BUILDING`、`PATH_UNREACHABLE`、`UNKNOWN_COMMAND` |
 | 建造 | `UNKNOWN_BUILDING`、`BUILDING_LOCKED`、`BUILDING_NOT_BUILDABLE`、`INSUFFICIENT_RESOURCES`、`BUILDING_OUT_OF_BOUNDS`、`BUILDING_TERRAIN_BLOCKED`、`BUILDING_CELL_OCCUPIED` |
 | 生产 | `UNKNOWN_UNIT`、`UNIT_NOT_TRAINABLE`、`UNIT_LOCKED`、`QUEUE_FULL`、`POPULATION_CAP`、`PRODUCTION_QUEUE_INDEX_INVALID` |
-| 研究/升时代 | `UNKNOWN_RESEARCH`、`BUILDING_NOT_COMPLETE`、`RESEARCH_IN_PROGRESS`、`AGE_ORDER_INVALID`、`RESEARCH_WRONG_BUILDING`、`RESEARCH_WRONG_AGE`、`RESEARCH_PREREQUISITE_MISSING`、`RESEARCH_ALREADY_COMPLETED` |
+| 研究/升时代 | `UNKNOWN_RESEARCH`、`BUILDING_NOT_COMPLETE`、`RESEARCH_IN_PROGRESS`、`AGE_ORDER_INVALID`、`RESEARCH_WRONG_BUILDING`、`RESEARCH_WRONG_AGE`、`RESEARCH_NOT_IN_TREE`、`RESEARCH_PREREQUISITE_MISSING`、`RESEARCH_ALREADY_COMPLETED` |
 | 集结点 | `RALLY_NOT_SUPPORTED` |
 
 约束：
@@ -123,7 +123,7 @@
 - 观战快照的 `view.viewer_role=SPECTATOR`、`viewer_player_id=0`，包含双方玩家、资源和全部实体；Payload 额外包含 `server_tick` 与 `delay_ticks`，其中 `tick` 始终不晚于 `server_tick-delay_ticks`。
 - `match_time_limit_ticks` 来自比赛锁定的 BalanceProfile；`match_end_reason` 为 `BASE_DESTROYED`、`TIME_LIMIT` 或空字符串。`MATCH_END` Payload 同时携带 `reason`。
 - Headless Server 默认保留 60 秒延迟快照历史，按 `WARFIRE_SPECTATOR_SNAPSHOT_INTERVAL_TICKS` 采样；观战者重连或新入只收到当前允许公开的历史快照。
-- 当前 P2 基线按单位/建筑 `sight_cells` 过滤当前可见对象，尚未实现“已探索但当前不可见”的迷雾记忆。
+- 当前 P2 基线按单位/建筑 `sight_cells` 过滤当前可见对象，尚未实现“已探索但当前不可见”的迷雾记忆。P1-A 先实现单机 `VisibilityService`/`TeamObservation`；A1 只复用可见性判定，不新增网络协议字段，完整迷雾快照/Delta 后置。
 
 ## 6. 安全与限速
 

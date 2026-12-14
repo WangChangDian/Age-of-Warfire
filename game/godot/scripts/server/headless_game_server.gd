@@ -503,7 +503,8 @@ func _send_snapshot(peer_id: int, message_type: String) -> void:
 	var player_id := int(peer_to_player.get(peer_id, 0))
 	if player_id == 0:
 		return
-	var view := WarfireSnapshotFilter.for_player(simulation.world, registry, player_id)
+	var observation = simulation.get_player_observation(player_id)
+	var view := WarfireSnapshotFilter.for_player(simulation.world, registry, player_id, observation)
 	var payload := {
 		"tick": simulation.world.tick,
 		"server_state_hash": WarfireSnapshotSerializer.state_hash(simulation.world),

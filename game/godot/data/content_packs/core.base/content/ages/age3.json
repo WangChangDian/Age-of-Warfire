@@ -1,0 +1,18 @@
+{
+  "id": "age.3",
+  "schema_version": 1,
+  "content_version": "0.2.0",
+  "tier": 3,
+  "name_key": "age.core.three.name",
+  "description_key": "age.core.three.description",
+  "prerequisite_age_id": "age.2",
+  "upgrade_cost": {
+    "resource.food": 350,
+    "resource.wood": 150,
+    "resource.gold": 150
+  },
+  "upgrade_time_ticks": 900,
+  "unlock_unit_ids": ["unit.core.heavy_cavalry"],
+  "unlock_building_ids": ["building.core.stable"],
+  "unlock_technology_ids": ["tech.core.heavy_armor"]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "tech.core.heavy_armor",
+  "schema_version": 1,
+  "content_version": "0.2.0",
+  "name_key": "technology.core.heavy_armor.name",
+  "description_key": "technology.core.heavy_armor.description",
+  "cost": {
+    "resource.food": 180,
+    "resource.gold": 120
+  },
+  "research_time_ticks": 520,
+  "prerequisite_ids": ["tech.core.drill"],
+  "effects": [
+    {
+      "operation": "ATTRIBUTE_ADD",
+      "attribute": "armor",
+      "value": 2,
+      "stacking_policy": "UNIQUE_SOURCE"
+    }
+  ],
+  "age_id": "age.3"
+}

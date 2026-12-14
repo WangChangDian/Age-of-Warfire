@@ -1,0 +1,18 @@
+{
+  "id": "age.4",
+  "schema_version": 1,
+  "content_version": "0.2.0",
+  "tier": 4,
+  "name_key": "age.core.four.name",
+  "description_key": "age.core.four.description",
+  "prerequisite_age_id": "age.3",
+  "upgrade_cost": {
+    "resource.food": 500,
+    "resource.wood": 250,
+    "resource.gold": 300
+  },
+  "upgrade_time_ticks": 1200,
+  "unlock_unit_ids": ["unit.core.siege_ram"],
+  "unlock_building_ids": ["building.core.siege_workshop"],
+  "unlock_technology_ids": ["tech.core.siege_engineering"]
+}

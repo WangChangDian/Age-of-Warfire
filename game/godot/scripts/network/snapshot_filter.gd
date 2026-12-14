@@ -2,7 +2,7 @@ class_name WarfireSnapshotFilter
 extends RefCounted
 
 
-static func for_player(world: WarfireWorldState, registry: WarfireContentRegistry, viewer_player_id: int) -> Dictionary:
+static func for_player(world: WarfireWorldState, registry: WarfireContentRegistry, viewer_player_id: int, observation = null) -> Dictionary:
 	var viewer := world.get_player(viewer_player_id)
 	if viewer == null:
 		return {}
@@ -23,7 +23,10 @@ static func for_player(world: WarfireWorldState, registry: WarfireContentRegistr
 	var entity_views: Array[Dictionary] = []
 	for entity_id in world.entity_ids_sorted():
 		var entity := world.get_entity(entity_id)
-		if _is_visible_to_player(world, registry, viewer_player_id, entity):
+		if observation != null:
+			if observation.is_entity_visible(entity_id):
+				entity_views.append(entity.to_dict())
+		elif _is_visible_to_player(world, registry, viewer_player_id, entity):
 			entity_views.append(entity.to_dict())
 	return {
 		"simulation_version": WarfireWorldState.SIMULATION_VERSION,

@@ -2,12 +2,21 @@ class_name WarfireSimpleAIController
 extends RefCounted
 
 var simulation: WarfireSimulationRunner
+var observation
 var player_id: int = 2
 var enemy_player_id: int = 1
 var next_decision_tick: int = 20
 var decision_interval: int = 40
 var target_worker_count: int = 10
+var economy_unit_id: String = "unit.core.villager"
+var population_building_id: String = "building.core.house"
+var resource_priority: Array[String] = ["resource.food", "resource.wood", "resource.gold"]
+var military_production_queue_limit: int = 2
 var min_attack_units: int = 5
+var attack_interval_ticks: int = 240
+var scout_retry_ticks: int = 60
+var last_known_enemy_cell: Vector2i = Vector2i(-1, -1)
+var last_known_enemy_tick: int = -1
 var _resource_rotation: int = 0
 var next_attack_tick: int = 300
 
@@ -23,11 +32,13 @@ func update() -> void:
 		return
 	if simulation.world.tick < next_decision_tick:
 		return
+	observation = simulation.get_player_observation(player_id)
+	_refresh_enemy_memory()
 	next_decision_tick = simulation.world.tick + decision_interval
 	_assign_idle_workers()
 	_train_economy()
 	_manage_population()
-	_manage_barracks()
+	_manage_military_production()
 	_manage_research()
 	_launch_attack()
 
@@ -43,7 +54,11 @@ func _assign_idle_workers() -> void:
 
 
 func _choose_resource_for_worker(worker: WarfireEntityState) -> WarfireEntityState:
-	var desired: Array[String] = ["resource.food", "resource.wood", "resource.gold"]
+	var desired: Array[String] = []
+	for resource_id in resource_priority:
+		desired.append(str(resource_id))
+	if desired.is_empty():
+		return null
 	var resource_id: String = desired[_resource_rotation % desired.size()]
 	_resource_rotation += 1
 	var candidates := _resource_entities(resource_id)
@@ -64,12 +79,12 @@ func _train_economy() -> void:
 	var base := _main_base()
 	if base == null or not base.production_queue.is_empty():
 		return
-	var unit_definition: Dictionary = simulation.registry.units.get("unit.core.villager", {})
+	var unit_definition: Dictionary = simulation.registry.units.get(economy_unit_id, {})
 	if not _can_afford(unit_definition.get("cost", {})):
 		return
 	if simulation.get_population_used(player_id) + simulation.get_reserved_population(player_id) >= simulation.world.get_player(player_id).population_cap:
 		return
-	simulation.submit_command(player_id, "TRAIN_UNIT", {"building_id": base.entity_id, "unit_id": "unit.core.villager"})
+	simulation.submit_command(player_id, "TRAIN_UNIT", {"building_id": base.entity_id, "unit_id": economy_unit_id})
 
 
 func _manage_population() -> void:
@@ -81,7 +96,7 @@ func _manage_population() -> void:
 	var house_count := 0
 	var under_construction := 0
 	for building in _entities_for_player(player_id, WarfireEntityState.Kind.BUILDING):
-		if building.definition_id == "building.core.house":
+		if building.definition_id == population_building_id:
 			if building.complete:
 				house_count += 1
 			else:
@@ -92,90 +107,164 @@ func _manage_population() -> void:
 	var worker := _any_worker()
 	if base == null or worker == null:
 		return
-	var house_definition: Dictionary = simulation.registry.buildings.get("building.core.house", {})
+	var house_definition: Dictionary = simulation.registry.buildings.get(population_building_id, {})
 	if not _can_afford(house_definition.get("cost", {})):
 		return
-	var anchor := simulation._find_free_building_anchor(base.cell, "building.core.house", 9, player_id)
+	var anchor := simulation._find_free_building_anchor(base.cell, population_building_id, 9, player_id)
 	if anchor != WarfireSimulationRunner.INVALID_CELL:
 		simulation.submit_command(player_id, "BUILD", {
 			"unit_ids": [worker.entity_id],
-			"building_definition_id": "building.core.house",
+			"building_definition_id": population_building_id,
 			"target_cell": [anchor.x, anchor.y],
 		})
 
 
-func _manage_barracks() -> void:
-	if _barracks() != null:
-		_train_army()
+func _manage_military_production() -> void:
+	var player := simulation.world.get_player(player_id)
+	if player == null:
 		return
-	for building in _entities_for_player(player_id, WarfireEntityState.Kind.BUILDING):
-		if building.definition_id == "building.core.barracks":
+	var production_building_ids: Array[String] = []
+	for building_id in simulation.registry.get_unlocked_building_ids_for_age(player.age_id):
+		var definition: Dictionary = simulation.registry.buildings.get(building_id, {})
+		if definition.is_empty():
+			continue
+		if "tag.military" not in definition.get("tags", []):
+			continue
+		if str(definition.get("production_profile_id", "")).is_empty():
+			continue
+		production_building_ids.append(building_id)
+
+	for building_id in production_building_ids:
+		if _has_building_or_construction(building_id):
+			continue
+		if _build_military_building(building_id):
 			return
+
+	for building_id in production_building_ids:
+		for building in _entities_for_player(player_id, WarfireEntityState.Kind.BUILDING):
+			if building.definition_id != building_id or not building.complete or building.production_queue.size() >= military_production_queue_limit:
+				continue
+			if _train_from_production_building(building):
+				return
+
+
+func _build_military_building(building_id: String) -> bool:
 	var base := _main_base()
 	var worker := _any_worker()
 	if base == null or worker == null:
-		return
-	var barracks_definition: Dictionary = simulation.registry.buildings.get("building.core.barracks", {})
-	if not _can_afford(barracks_definition.get("cost", {})):
-		return
-	var anchor := simulation._find_free_building_anchor(base.cell, "building.core.barracks", 10, player_id)
-	if anchor != WarfireSimulationRunner.INVALID_CELL:
-		var result := simulation.submit_command(player_id, "BUILD", {
-			"unit_ids": [worker.entity_id],
-			"building_definition_id": "building.core.barracks",
-			"target_cell": [anchor.x, anchor.y],
-		})
-		if bool(result.get("accepted", false)):
-			simulation.world.record_event("AI_BUILD_ORDER", {"player_id": player_id, "building": "barracks"})
+		return false
+	var definition: Dictionary = simulation.registry.buildings.get(building_id, {})
+	if definition.is_empty() or not _can_afford(definition.get("cost", {})):
+		return false
+	var anchor := simulation._find_free_building_anchor(base.cell, building_id, 12, player_id)
+	if anchor == WarfireSimulationRunner.INVALID_CELL:
+		return false
+	var result := simulation.submit_command(player_id, "BUILD", {
+		"unit_ids": [worker.entity_id],
+		"building_definition_id": building_id,
+		"target_cell": [anchor.x, anchor.y],
+	})
+	if bool(result.get("accepted", false)):
+		simulation.world.record_event("AI_BUILD_ORDER", {"player_id": player_id, "building": building_id})
+		return true
+	return false
 
 
-func _train_army() -> void:
-	var barracks := _barracks()
-	if barracks == null or not barracks.complete or barracks.production_queue.size() >= 2:
-		return
+func _train_from_production_building(building: WarfireEntityState) -> bool:
 	var player := simulation.world.get_player(player_id)
-	var choices := ["unit.core.swordsman", "unit.core.archer"]
-	if player.age_id == "age.2":
-		choices = ["unit.core.spearman", "unit.core.light_cavalry", "unit.core.archer"]
-	var index := simulation.world.tick / decision_interval
-	var unit_id: String = choices[int(index) % choices.size()]
-	var unit_definition: Dictionary = simulation.registry.units.get(unit_id, {})
-	if not _can_afford(unit_definition.get("cost", {})):
-		return
-	simulation.submit_command(player_id, "TRAIN_UNIT", {"building_id": barracks.entity_id, "unit_id": unit_id})
+	if player == null:
+		return false
+	var definition: Dictionary = simulation.registry.buildings.get(building.definition_id, {})
+	var production_profile_id := str(definition.get("production_profile_id", ""))
+	for unit_id in simulation.registry.get_unlocked_unit_ids_for_age(player.age_id):
+		var unit_definition: Dictionary = simulation.registry.units.get(unit_id, {})
+		if unit_definition.is_empty() or "tag.worker" in unit_definition.get("tags", []):
+			continue
+		if simulation.registry.get_training_entry(production_profile_id, unit_id).is_empty():
+			continue
+		if not _can_afford(unit_definition.get("cost", {})):
+			continue
+		var result := simulation.submit_command(player_id, "TRAIN_UNIT", {"building_id": building.entity_id, "unit_id": unit_id})
+		if bool(result.get("accepted", false)):
+			return true
+	return false
 
 
 func _manage_research() -> void:
 	var player := simulation.world.get_player(player_id)
-	var base := _main_base()
-	if player == null or base == null or not player.research.is_empty():
+	if player == null or not player.research.is_empty():
 		return
-	if player.age_id == "age.1" and not player.completed_technology_ids.has("tech.core.improved_tools"):
-		if not _can_afford(simulation.registry.technologies.get("tech.core.improved_tools", {}).get("cost", {})):
+	var technology_ids := simulation.registry.get_technology_ids_for_civilization_age(player.civilization_id, player.age_id)
+	for technology_id in technology_ids:
+		if player.completed_technology_ids.has(technology_id):
+			continue
+		var technology: Dictionary = simulation.registry.technologies.get(technology_id, {})
+		var prerequisites_met := true
+		for prerequisite_id in technology.get("prerequisite_ids", []):
+			if not player.completed_technology_ids.has(str(prerequisite_id)):
+				prerequisites_met = false
+				break
+		if not prerequisites_met:
+			continue
+		var research_building := _first_complete_building_with_tag("tag.technology_research")
+		if research_building == null:
 			return
-		simulation.submit_command(player_id, "RESEARCH_TECH", {"building_id": base.entity_id, "technology_id": "tech.core.improved_tools"})
+		if not _can_afford(technology.get("cost", {})):
+			return
+		simulation.submit_command(player_id, "RESEARCH_TECH", {"building_id": research_building.entity_id, "technology_id": technology_id})
 		return
-	if player.age_id == "age.1" and player.completed_technology_ids.has("tech.core.improved_tools") and _barracks() != null:
-		if not _can_afford(simulation.registry.ages.get("age.2", {}).get("upgrade_cost", {})):
+	var next_age := simulation.registry.get_next_age_for_civilization(player.civilization_id, player.age_id)
+	if next_age.is_empty():
+		return
+	var next_age_id := str(next_age.get("id", ""))
+	for required_technology_id in simulation.registry.get_required_technology_ids_for_civilization_age(player.civilization_id, next_age_id):
+		if not player.completed_technology_ids.has(required_technology_id):
 			return
-		simulation.submit_command(player_id, "RESEARCH_TECH", {"building_id": base.entity_id, "technology_id": "age.2"})
+	for required_building_id in simulation.registry.get_required_building_ids_for_civilization_age(player.civilization_id, next_age_id):
+		if not _has_complete_building(required_building_id):
+			return
+	var age_building := _first_complete_building_with_tag("tag.age_research")
+	if age_building == null or not _can_afford(next_age.get("upgrade_cost", {})):
+		return
+	simulation.submit_command(player_id, "RESEARCH_TECH", {"building_id": age_building.entity_id, "technology_id": next_age_id})
+
+
+func _refresh_enemy_memory() -> void:
+	if observation == null:
+		return
+	for entity_id in observation.get_visible_entity_ids_sorted():
+		var entity := simulation.world.get_entity(entity_id)
+		if entity == null or entity.owner_id != enemy_player_id or entity.kind != WarfireEntityState.Kind.BUILDING:
+			continue
+		if entity.has_tag("tag.main_base") or last_known_enemy_cell == Vector2i(-1, -1):
+			last_known_enemy_cell = entity.cell
+			last_known_enemy_tick = simulation.world.tick
 
 
 func _launch_attack() -> void:
 	if simulation.world.tick < next_attack_tick:
 		return
-	next_attack_tick = simulation.world.tick + 240
-	var enemy_base := _enemy_main_base()
-	if enemy_base == null:
-		return
+	next_attack_tick = simulation.world.tick + attack_interval_ticks
 	var army := _army_units()
 	if army.size() < min_attack_units:
-		next_attack_tick = simulation.world.tick + 60
+		next_attack_tick = simulation.world.tick + scout_retry_ticks
 		return
 	var unit_ids: Array[int] = []
 	for unit in army:
 		unit_ids.append(unit.entity_id)
-	simulation.submit_command(player_id, "ATTACK", {"unit_ids": unit_ids, "target_entity_id": enemy_base.entity_id})
+	var enemy_base := _enemy_main_base()
+	if enemy_base != null:
+		simulation.submit_command(player_id, "ATTACK", {"unit_ids": unit_ids, "target_entity_id": enemy_base.entity_id})
+		return
+	# A2 uses the last observed enemy structure cell first; the map's static
+	# spawn is only a fallback for the initial scouting push. Neither path
+	# reads a hidden entity's current state.
+	var target_cell := last_known_enemy_cell
+	if target_cell == Vector2i(-1, -1):
+		target_cell = simulation.get_enemy_spawn_cell(player_id)
+	if target_cell != WarfireSimulationRunner.INVALID_CELL:
+		simulation.submit_command(player_id, "ATTACK_MOVE", {"unit_ids": unit_ids, "target_cell": [target_cell.x, target_cell.y]})
+		simulation.world.record_event("AI_SCOUT_ORDER", {"player_id": player_id, "target_cell": [target_cell.x, target_cell.y]})
 
 
 func _main_base() -> WarfireEntityState:
@@ -185,16 +274,34 @@ func _main_base() -> WarfireEntityState:
 
 
 func _enemy_main_base() -> WarfireEntityState:
-	for building in _entities_for_player(enemy_player_id, WarfireEntityState.Kind.BUILDING, "tag.main_base"):
-		return building
+	if observation == null:
+		return null
+	for entity_id in observation.get_visible_entity_ids_sorted():
+		var entity := simulation.world.get_entity(entity_id)
+		if entity != null and entity.owner_id == enemy_player_id and entity.kind == WarfireEntityState.Kind.BUILDING and entity.has_tag("tag.main_base"):
+			return entity
 	return null
 
 
-func _barracks() -> WarfireEntityState:
+func _has_building_or_construction(definition_id: String) -> bool:
 	for building in _entities_for_player(player_id, WarfireEntityState.Kind.BUILDING):
-		if building.definition_id == "building.core.barracks" and building.complete:
+		if building.definition_id == definition_id:
+			return true
+	return false
+
+
+func _first_complete_building_with_tag(tag: String) -> WarfireEntityState:
+	for building in _entities_for_player(player_id, WarfireEntityState.Kind.BUILDING, tag):
+		if building.complete:
 			return building
 	return null
+
+
+func _has_complete_building(definition_id: String) -> bool:
+	for building in _entities_for_player(player_id, WarfireEntityState.Kind.BUILDING):
+		if building.definition_id == definition_id and building.complete:
+			return true
+	return false
 
 
 func _any_worker() -> WarfireEntityState:
@@ -208,7 +315,8 @@ func _army_units() -> Array[WarfireEntityState]:
 	for unit in _entities_for_player(player_id, WarfireEntityState.Kind.UNIT):
 		if unit.has_tag("tag.worker"):
 			continue
-		if unit.order.is_empty() or unit.order.get("type", "") == "ATTACK":
+		var order_type := str(unit.order.get("type", ""))
+		if order_type.is_empty() or order_type == "ATTACK" or order_type == "ATTACK_MOVE" or order_type == "MOVE":
 			result.append(unit)
 	return result
 
@@ -224,8 +332,12 @@ func _entities_for_player(target_player_id: int, kind: WarfireEntityState.Kind, 
 
 func _resource_entities(resource_id: String) -> Array[WarfireEntityState]:
 	var result: Array[WarfireEntityState] = []
-	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.RESOURCE):
-		var entity := simulation.world.get_entity(entity_id)
+	if observation == null:
+		return result
+	for entity_id in observation.get_visible_entity_ids_sorted():
+		var entity: WarfireEntityState = observation.get_view_entity(entity_id, simulation.world)
+		if entity == null or entity.kind != WarfireEntityState.Kind.RESOURCE:
+			continue
 		if entity.definition_id == resource_id and entity.resource_amount > 0:
 			result.append(entity)
 	return result

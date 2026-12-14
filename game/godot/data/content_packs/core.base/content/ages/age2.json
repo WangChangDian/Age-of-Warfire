@@ -1,7 +1,7 @@
 {
   "id": "age.2",
   "schema_version": 1,
-  "content_version": "0.1.0",
+  "content_version": "0.2.0",
   "tier": 2,
   "name_key": "age.core.two.name",
   "description_key": "age.core.two.description",
@@ -10,5 +10,5 @@
   "upgrade_time_ticks": 600,
   "unlock_unit_ids": ["unit.core.spearman", "unit.core.light_cavalry"],
   "unlock_building_ids": [],
-  "unlock_technology_ids": []
+  "unlock_technology_ids": ["tech.core.drill"]
 }

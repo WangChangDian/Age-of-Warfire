@@ -1,6 +1,6 @@
 # GodotRuntime Contract v1
 
-**状态：Android v1 已实现并通过 native-smoke 真机验证；最终 uni-app 自定义基座待重打。iOS 实现后置。**
+**状态：Android v1 已实现并通过 native-smoke 真机验证；最终 uni-app 自定义基座待重打。iOS 正式宿主语义已由 ADR-0011 批准，实现待 P0-B spike。**
 **适用范围：uni-app x 页面与 GodotRuntime 之间的低频原生桥接。**
 
 ## 1. 边界
@@ -218,4 +218,16 @@ getRuntimeInfo(): GodotRuntimeInfo
 
 ## 11. iOS
 
-P0-B 在 P0-A 契约和证据通过前不得开工。iOS 必须复用本契约；`OS.kill` 只允许 Debug QA，release 不可达。
+### 11.1 已批准的 Engine-resident 语义
+
+ADR-0011（已批准）规定 iOS 采用 Engine-resident：App 启动后引擎常驻，`launchGodot` 展示 `GDTViewController`，`closeGodot` dismiss 视图并发送 `EXITED`，不销毁 App/引擎进程。详细边界见 `docs/adr/0011-ios-engine-resident-host.md`。
+
+在 P0-B spike 完成前，`apps/mobile/uni_modules/godot-runtime/utssdk/app-ios/index.uts` 必须继续返回 `BRIDGE_UNAVAILABLE`，不得用未实现的语义启动游戏或伪造 Android 式关闭。
+
+### 11.2 固定约束
+
+- P0-B 在 P0-A 契约和证据通过前不得开工。
+- iOS 必须复用本契约的字段、事件队列、Launch Config 和低频边界。
+- `OS.kill` 只允许 Debug QA 或用户明确点击大厅“退出游戏”的路径；比赛内关闭、错误和静默异常禁止使用，Release 使用前必须独立验证。
+- 大厅“退出游戏”按钮必须在 Android/iOS 都真正结束 App 进程；比赛内关闭视图和错误路径不得使用 `OS.kill`。若 iOS Release 无法满足该语义，必须停止并报告，不得静默改成隐藏视图。
+- 不允许私有 selector、运行时反射或未版本化 Godot 内部 API。

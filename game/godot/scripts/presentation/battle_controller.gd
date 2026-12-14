@@ -65,6 +65,8 @@ var age_label: Label
 var time_label: Label
 var status_label: Label
 var selection_label: Label
+var combat_detail_label: Label
+var team_observation: WarfireTeamObservation
 var control_group_toggle: Button
 var action_bar: HBoxContainer
 var action_scroll: ScrollContainer
@@ -157,6 +159,9 @@ func _ready() -> void:
 	if OS.get_environment("WARFIRE_ZOOM_QA") == "1" \
 		or FileAccess.file_exists("user://warfire_zoom_qa.flag"):
 		call_deferred("_run_zoom_qa")
+	if OS.get_environment("WARFIRE_VISIBILITY_QA") == "1" \
+		or FileAccess.file_exists("user://warfire_visibility_qa.flag"):
+		call_deferred("_run_visibility_qa")
 	var ai_perf_qa_enabled := OS.get_environment("WARFIRE_AI_PERF_QA") == "1" \
 		or FileAccess.file_exists("user://warfire_ai_perf_qa.flag")
 	if OS.is_debug_build() and ai_perf_qa_enabled:
@@ -512,21 +517,33 @@ func _build_selection_panel() -> void:
 	panel.anchor_top = 1.0
 	panel.anchor_bottom = 1.0
 	panel.offset_left = 12
-	panel.offset_top = -166
+	panel.offset_top = -212
 	panel.offset_right = 620
 	panel.offset_bottom = -104
 	add_child(panel)
 	var margin := _margin_container(12, 8, 12, 8)
 	panel.add_child(margin)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 2)
+	margin.add_child(box)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
-	margin.add_child(row)
+	box.add_child(row)
 	selection_label = Label.new()
 	selection_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	selection_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	selection_label.add_theme_font_size_override("font_size", 16)
 	selection_label.add_theme_color_override("font_color", Color(0.90, 0.88, 0.80))
 	row.add_child(selection_label)
+	combat_detail_label = Label.new()
+	combat_detail_label.name = "CombatDetail"
+	combat_detail_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	combat_detail_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	combat_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	combat_detail_label.max_lines_visible = 2
+	combat_detail_label.add_theme_font_size_override("font_size", 13)
+	combat_detail_label.add_theme_color_override("font_color", Color(0.74, 0.80, 0.66))
+	box.add_child(combat_detail_label)
 	control_group_toggle = _text_button("编队")
 	control_group_toggle.toggle_mode = true
 	control_group_toggle.custom_minimum_size = Vector2(64, 44)
@@ -570,7 +587,7 @@ func _apply_safe_area_layout() -> void:
 	if selection_panel != null:
 		selection_panel.offset_left = 12.0 + left
 		selection_panel.offset_right = 620.0 + left
-		selection_panel.offset_top = -166.0 - bottom
+		selection_panel.offset_top = -212.0 - bottom
 		selection_panel.offset_bottom = -104.0 - bottom
 	if status_label != null:
 		status_label.offset_top = 68.0 + top
@@ -579,6 +596,7 @@ func _apply_safe_area_layout() -> void:
 		battlefield.set_camera_frame_bottom_inset(BOTTOM_BAR_TOP_OFFSET + bottom + CAMERA_HUD_CLEARANCE)
 	if minimap != null and battlefield != null:
 		minimap.set_camera(battlefield.camera_center, battlefield.get_camera_view_rect())
+	_sync_observations()
 	_queue_action_scroll_refresh()
 
 
@@ -780,27 +798,27 @@ func _set_ai_difficulty(value: String) -> void:
 
 
 func _apply_ai_difficulty(value: String) -> void:
-	if ai == null:
+	if ai == null or simulation == null or simulation.registry == null:
 		return
-	match value:
-		"easy":
-			ai.decision_interval = 60
-			ai.target_worker_count = 7
-			ai.next_attack_tick = 900
-			ai.min_attack_units = 8
-			ai.next_decision_tick = simulation.world.tick + 60
-		"hard":
-			ai.decision_interval = 30
-			ai.target_worker_count = 12
-			ai.next_attack_tick = 240
-			ai.min_attack_units = 4
-			ai.next_decision_tick = simulation.world.tick + 20
-		_:
-			ai.decision_interval = 40
-			ai.target_worker_count = 10
-			ai.next_attack_tick = 300
-			ai.min_attack_units = 5
-			ai.next_decision_tick = simulation.world.tick + 20
+	var profile: Dictionary = simulation.registry.ai_profiles.get("ai." + value, {})
+	if profile.is_empty():
+		return
+	ai.decision_interval = int(profile.get("decision_interval_ticks", ai.decision_interval))
+	ai.target_worker_count = int(profile.get("target_worker_count", ai.target_worker_count))
+	ai.economy_unit_id = str(profile.get("economy_unit_id", ai.economy_unit_id))
+	ai.population_building_id = str(profile.get("population_building_id", ai.population_building_id))
+	var configured_priority: Array = profile.get("resource_priority", [])
+	if not configured_priority.is_empty():
+		var normalized_priority: Array[String] = []
+		for resource_id in configured_priority:
+			normalized_priority.append(str(resource_id))
+		ai.resource_priority = normalized_priority
+	ai.military_production_queue_limit = int(profile.get("military_production_queue_limit", ai.military_production_queue_limit))
+	ai.min_attack_units = int(profile.get("min_attack_units", ai.min_attack_units))
+	ai.attack_interval_ticks = int(profile.get("attack_interval_ticks", ai.attack_interval_ticks))
+	ai.scout_retry_ticks = int(profile.get("scout_retry_ticks", ai.scout_retry_ticks))
+	ai.next_attack_tick = maxi(simulation.world.tick + 1, int(profile.get("first_attack_tick", ai.next_attack_tick)))
+	ai.next_decision_tick = simulation.world.tick + ai.decision_interval
 
 
 func _refresh_difficulty_buttons() -> void:
@@ -823,11 +841,14 @@ func _on_network_authenticated(player_id: int, team_id: int) -> void:
 		battlefield.set_human_player(player_id, team_id)
 	if minimap != null:
 		minimap.set_human_player(player_id, team_id)
+	_sync_observations()
 
 
 func _on_network_snapshot(world: WarfireWorldState) -> void:
 	var first_snapshot := not network_snapshot_received
 	simulation.world = world
+	simulation.refresh_visibility()
+	_sync_observations()
 	network_snapshot_received = true
 	network_qa_snapshot_count += 1
 	if first_snapshot:
@@ -967,6 +988,18 @@ func _on_box_selected(entity_ids: Array) -> void:
 	if input_modes.mode == WarfireInputModeController.Mode.BOX_SELECT:
 		input_modes.cancel()
 	_set_selection(entity_ids)
+
+
+func _sync_observations() -> void:
+	if simulation == null:
+		return
+	team_observation = simulation.get_player_observation(local_player_id)
+	if battlefield != null:
+		battlefield.set_team_observation(team_observation)
+	if minimap != null:
+		minimap.set_observation(team_observation)
+	if minimap != null and battlefield != null:
+		minimap.set_camera(battlefield.camera_center, battlefield.get_camera_view_rect())
 
 
 func _on_camera_changed(center: Vector2) -> void:
@@ -1298,6 +1331,7 @@ func _refresh_all() -> void:
 
 
 func _refresh_runtime() -> void:
+	_sync_observations()
 	var player := simulation.world.get_player(local_player_id)
 	if player != null:
 		food_label.text = "食物 %d" % int(player.resources.get("resource.food", 0))
@@ -1307,7 +1341,7 @@ func _refresh_runtime() -> void:
 		if not player.research.is_empty():
 			age_label.text = "研究 %s %dT" % [_definition_name(str(player.research.get("id", ""))), int(player.research.get("remaining_ticks", 0))]
 		else:
-			age_label.text = "第一时代" if player.age_id == "age.1" else "第二时代" if player.age_id == "age.2" else player.age_id
+			age_label.text = _definition_name(player.age_id)
 	var elapsed_text := _format_time(float(simulation.world.tick) / TICKS_PER_SECOND)
 	if simulation.world.match_time_limit_ticks > 0:
 		time_label.text = "%s / %s" % [elapsed_text, _format_time(float(simulation.world.match_time_limit_ticks) / TICKS_PER_SECOND)]
@@ -1327,8 +1361,12 @@ func _refresh_action_state_if_needed() -> void:
 	if player == null:
 		return
 	var signature := "%s|%s|%s|%s" % [str(selected_ids), player.age_id, str(player.completed_technology_ids), str(player.research)]
+	var next_age := registry.get_next_age_for_civilization(player.civilization_id, player.age_id)
+	if not next_age.is_empty():
+		for required_building_id in registry.get_required_building_ids_for_civilization_age(player.civilization_id, str(next_age.get("id", ""))):
+			signature += "|req_building:%s:%s" % [required_building_id, _has_complete_building(required_building_id)]
 	var building := _single_selected_building()
-	if building != null:
+	if building != null and _is_entity_currently_visible(building.entity_id):
 		var queue: Array[String] = []
 		for item in building.production_queue:
 			queue.append(str(item.get("unit_id", "")))
@@ -1347,10 +1385,11 @@ func _refresh_selection() -> void:
 func _refresh_selection_text_only() -> void:
 	if selection_label == null:
 		return
+	combat_detail_label.text = ""
 	if selected_ids.is_empty():
 		selection_label.text = "未选择单位。点击己方农民或建筑，或使用框选。"
 		return
-	var first := simulation.world.get_entity(selected_ids[0])
+	var first := _view_entity(selected_ids[0])
 	if first == null:
 		selection_label.text = "选择已失效"
 		return
@@ -1369,31 +1408,118 @@ func _refresh_selection_text_only() -> void:
 		var engaged := 0
 		var target_summary := ""
 		for entity_id in selected_ids:
-			var unit := simulation.world.get_entity(entity_id)
+			var unit := _view_entity(entity_id)
 			if unit == null or unit.kind != WarfireEntityState.Kind.UNIT:
 				continue
-			var target := simulation.world.get_entity(unit.target_entity_id)
+			var target := _view_entity(unit.target_entity_id)
 			if target == null or target.team_id == unit.team_id:
 				continue
 			engaged += 1
 			if target_summary.is_empty():
-				target_summary = "%s %d/%d" % [_entity_name(target), target.hp, target.max_hp]
+				target_summary = _target_detail_text(unit.target_entity_id)
 		if engaged > 0:
-			detail += "（交战 %d · %s）" % [engaged, target_summary]
+			var target_part := ""
+			if not target_summary.is_empty():
+				target_part = " · " + target_summary
+			detail += "（交战 %d%s）" % [engaged, target_part]
 		selection_label.text = "%s  ·  %s%s" % [name, detail, mode_text]
+		combat_detail_label.text = _unit_selection_detail(first)
 	elif first.kind == WarfireEntityState.Kind.BUILDING:
-		var hp_text := "%d/%d" % [first.hp, first.max_hp]
+		var building_visible := _is_entity_currently_visible(first.entity_id)
+		var hp_text := "%d/%d" % [first.hp, first.max_hp] if building_visible else "最后已知"
 		var queue_text := ""
-		if not first.production_queue.is_empty():
+		if building_visible and not first.production_queue.is_empty():
 			var current: Dictionary = first.production_queue[0]
 			queue_text = "  ·  队列 %d · %s %d Tick" % [first.production_queue.size(), _definition_name(String(current.get("unit_id", ""))), int(current.get("remaining_ticks", 0))]
 		selection_label.text = "%s  ·  生命 %s%s%s" % [name, hp_text, queue_text, mode_text]
+		combat_detail_label.text = _building_detail_text(first, building_visible)
 	else:
 		if first.kind == WarfireEntityState.Kind.RESOURCE:
-			selection_label.text = "%s  ·  剩余 %d%s" % [name, first.resource_amount, mode_text]
+			var resource_visible := _is_entity_currently_visible(first.entity_id)
+			var amount_text := str(first.resource_amount) if resource_visible else "最后已知"
+			selection_label.text = "%s  ·  剩余 %s%s" % [name, amount_text, mode_text]
 		else:
 			selection_label.text = name + mode_text
 
+
+func _unit_selection_detail(unit: WarfireEntityState) -> String:
+	var definition: Dictionary = registry.units.get(unit.definition_id, {})
+	var attributes: Dictionary = definition.get("attributes", {})
+	var parts: Array[String] = [
+		"%s · 生命 %d/%d · 攻击 %d · 护甲 %d · 视野 %d" % [
+			_unit_role_text(definition),
+			unit.hp,
+			unit.max_hp,
+			int(attributes.get("attack", 0)),
+			int(attributes.get("armor", 0)),
+			int(attributes.get("sight_cells", 0)),
+		]
+	]
+	if selected_ids.size() == 1:
+		parts.append("命令 " + _order_text(unit.order))
+	var target_text := _target_detail_text(unit.target_entity_id)
+	if not target_text.is_empty():
+		parts.append(target_text)
+	return " · ".join(parts)
+
+
+func _building_detail_text(building: WarfireEntityState, currently_visible: bool) -> String:
+	if not currently_visible:
+		return "建筑 · 最后观察记忆"
+	var parts: Array[String] = ["建筑", "已完成" if building.complete else "施工中", "队列 %d" % building.production_queue.size()]
+	if building.rally_cell.x >= 0 and building.rally_cell.y >= 0:
+		parts.append("集结点 %d,%d" % [building.rally_cell.x, building.rally_cell.y])
+	return " · ".join(parts)
+
+
+func _target_detail_text(target_id: int) -> String:
+	if target_id <= 0 or simulation == null or simulation.world == null:
+		return ""
+	var target := _view_entity(target_id)
+	if target == null:
+		return ""
+	if _is_entity_currently_visible(target_id):
+		return "目标 %s %d/%d" % [_entity_name(target), target.hp, target.max_hp]
+	if _is_entity_remembered(target_id):
+		return "目标 %s（最后已知）" % _entity_name(target)
+	return "目标不可见"
+
+
+func _view_entity(entity_id: int) -> WarfireEntityState:
+	if simulation == null or simulation.world == null:
+		return null
+	if team_observation != null:
+		return team_observation.get_view_entity(entity_id, simulation.world)
+	return simulation.world.get_entity(entity_id)
+
+
+func _is_entity_currently_visible(entity_id: int) -> bool:
+	return team_observation != null and team_observation.is_entity_visible(entity_id)
+
+
+func _is_entity_remembered(entity_id: int) -> bool:
+	return team_observation != null and team_observation.has_remembered_entity(entity_id)
+
+
+func _order_text(order: Dictionary) -> String:
+	match str(order.get("type", "")):
+		"":
+			return "待命"
+		"MOVE":
+			return "移动"
+		"ATTACK":
+			return "攻击"
+		"ATTACK_MOVE":
+			return "攻击移动"
+		"GATHER":
+			return "采集"
+		"BUILD":
+			return "建造"
+		"REPAIR":
+			return "维修"
+		"STOP":
+			return "停止"
+	return str(order.get("type", "待命"))
 
 func _rebuild_actions() -> void:
 	if action_bar == null:
@@ -1411,9 +1537,14 @@ func _rebuild_actions() -> void:
 		_add_action("确认建造", "confirm_build", null, pending_build_valid)
 
 	if _selected_has_workers():
-		_add_action("住房\n50木", "build", "building.core.house", _is_building_unlocked("building.core.house"))
-		_add_action("兵营\n150木", "build", "building.core.barracks", _is_building_unlocked("building.core.barracks"))
-		_add_action("箭塔\n100木 25金", "build", "building.core.tower", _is_building_unlocked("building.core.tower"))
+		var worker_player := simulation.world.get_player(local_player_id)
+		if worker_player != null:
+			for building_id in registry.get_unlocked_building_ids_for_age(worker_player.age_id):
+				var building_definition: Dictionary = registry.buildings.get(building_id, {})
+				if building_definition.is_empty() or "tag.main_base" in building_definition.get("tags", []):
+					continue
+				var building_label := "%s\n%s" % [_definition_name(building_id), _cost_text(building_definition.get("cost", {}))]
+				_add_action(building_label, "build", building_id, _is_building_unlocked(building_id))
 		_add_action("维修", "repair", null, true)
 
 	var building := _single_selected_building()
@@ -1429,10 +1560,34 @@ func _rebuild_actions() -> void:
 					_add_action("取消生产", "cancel_production", null, true)
 		var player := simulation.world.get_player(local_player_id)
 		var research_active := not player.research.is_empty()
-		if building.has_tag("tag.technology_research") and not player.completed_technology_ids.has("tech.core.improved_tools"):
-			_add_action("改良工具\n100食 100木", "research", "tech.core.improved_tools", not research_active)
-		if building.has_tag("tag.age_research") and player.age_id == "age.1":
-			_add_action("升级第二时代\n200食 100金", "research", "age.2", not research_active)
+		if building.has_tag("tag.technology_research"):
+			for technology_id in registry.get_technology_ids_for_civilization_age(player.civilization_id, player.age_id):
+				var technology: Dictionary = registry.technologies.get(technology_id, {})
+				if technology.is_empty() or player.completed_technology_ids.has(technology_id):
+					continue
+				var prerequisites_met := true
+				for prerequisite_id in technology.get("prerequisite_ids", []):
+					if not player.completed_technology_ids.has(str(prerequisite_id)):
+						prerequisites_met = false
+						break
+				var label := "%s\n%s" % [_definition_name(technology_id), _cost_text(technology.get("cost", {}))]
+				_add_action(label, "research", technology_id, not research_active and prerequisites_met)
+		if building.has_tag("tag.age_research"):
+			var next_age := registry.get_next_age_for_civilization(player.civilization_id, player.age_id)
+			if not next_age.is_empty():
+				var next_age_id := str(next_age.get("id", ""))
+				var age_prerequisites_met := true
+				for required_technology_id in registry.get_required_technology_ids_for_civilization_age(player.civilization_id, next_age_id):
+					if not player.completed_technology_ids.has(required_technology_id):
+						age_prerequisites_met = false
+						break
+				if age_prerequisites_met:
+					for required_building_id in registry.get_required_building_ids_for_civilization_age(player.civilization_id, next_age_id):
+						if not _has_complete_building(required_building_id):
+							age_prerequisites_met = false
+							break
+				var age_label_text := "升级%s\n%s" % [_definition_name(next_age_id), _cost_text(next_age.get("upgrade_cost", {}))]
+				_add_action(age_label_text, "research", next_age_id, not research_active and age_prerequisites_met)
 		if bool(definition.get("rally_point_allowed", false)):
 			_add_action("集结点", "rally", null, true)
 	_add_action("选择农民", "select_workers", null, true)
@@ -1736,20 +1891,22 @@ func _is_unit_unlocked(unit_id: String) -> bool:
 	if simulation == null:
 		return false
 	var player := simulation.world.get_player(local_player_id)
-	var current_tier := int(registry.ages.get(player.age_id, {}).get("tier", 0))
-	for age in registry.ages.values():
-		if int(age.get("tier", 0)) <= current_tier and unit_id in age.get("unlock_unit_ids", []):
-			return true
-	return false
+	return unit_id in registry.get_unlocked_unit_ids_for_age(player.age_id)
 
 
 func _is_building_unlocked(building_id: String) -> bool:
 	if simulation == null:
 		return false
 	var player := simulation.world.get_player(local_player_id)
-	var current_tier := int(registry.ages.get(player.age_id, {}).get("tier", 0))
-	for age in registry.ages.values():
-		if int(age.get("tier", 0)) <= current_tier and building_id in age.get("unlock_building_ids", []):
+	return building_id in registry.get_unlocked_building_ids_for_age(player.age_id)
+
+
+func _has_complete_building(definition_id: String) -> bool:
+	if simulation == null or simulation.world == null:
+		return false
+	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
+		var building := simulation.world.get_entity(entity_id)
+		if building != null and building.owner_id == local_player_id and building.definition_id == definition_id and building.complete:
 			return true
 	return false
 
@@ -1796,6 +1953,8 @@ func _unit_role_text(definition: Dictionary) -> String:
 		return "经济"
 	if "tag.anti_cavalry" in tags:
 		return "反骑"
+	if "tag.siege" in tags:
+		return "攻城"
 	if "tag.cavalry" in tags:
 		return "机动"
 	if "tag.ranged" in tags:
@@ -1853,6 +2012,8 @@ func _reason_text(reason: String) -> String:
 			return "该科技已经完成"
 		"RESEARCH_WRONG_AGE":
 			return "当前时代无法研究该科技"
+		"RESEARCH_NOT_IN_TREE":
+			return "当前时代无法研究该科技"
 		"RESEARCH_WRONG_BUILDING":
 			return "该建筑不能执行此研究"
 		"RALLY_NOT_SUPPORTED":
@@ -1867,6 +2028,8 @@ func _reason_text(reason: String) -> String:
 			return "该建筑不能训练此单位"
 		"TARGET_NOT_ENEMY", "TARGET_NOT_FOUND":
 			return "目标无效"
+		"TARGET_NOT_VISIBLE":
+			return "目标不在当前视野内"
 		"UNKNOWN_BUILDING", "UNKNOWN_UNIT", "UNKNOWN_RESEARCH":
 			return "内容定义无效"
 		_:
@@ -2063,7 +2226,11 @@ func _run_local_qa() -> void:
 		var qa_player := simulation.world.get_player(local_player_id)
 		qa_player.research = {"kind": "technology", "id": "manual.pending", "building_id": base.entity_id, "remaining_ticks": 5}
 		_set_selection([base.entity_id])
-		_research("tech.core.improved_tools")
+		var qa_technology_ids := registry.get_technology_ids_for_civilization_age(qa_player.civilization_id, qa_player.age_id)
+		if qa_technology_ids.is_empty():
+			failures.append("RESEARCH_ERROR_SETUP")
+		else:
+			_research(qa_technology_ids[0])
 		simulation.step(1)
 		_refresh_runtime()
 		if "已有研究或时代升级" not in status_label.text:
@@ -2230,6 +2397,52 @@ func _run_time_limit_qa() -> void:
 	else:
 		print("WARFIRE_TIME_LIMIT_QA_FAILED failures=%s" % ",".join(failures))
 		_qa_exit(1)
+
+
+func _run_visibility_qa() -> void:
+	_start_battle()
+	await get_tree().create_timer(2.0).timeout
+	var own_base := _qa_main_base(local_player_id)
+	var enemy_base := _qa_main_base(2)
+	if own_base == null or enemy_base == null:
+		print("WARFIRE_VISIBILITY_QA_FAILED missing main base")
+		_qa_exit(1)
+		return
+	_sync_observations()
+	battlefield.focus_cell(own_base.cell)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("user://visibility_qa_unknown.png")
+	var scout_id := simulation.spawn_unit(local_player_id, "unit.core.swordsman", enemy_base.cell + Vector2i(2, 0))
+	simulation.refresh_visibility()
+	_sync_observations()
+	battlefield.focus_cell(enemy_base.cell)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("user://visibility_qa_current.png")
+	var scout := simulation.world.get_entity(scout_id)
+	if scout != null:
+		scout.cell = own_base.cell + Vector2i(2, 0)
+		scout.pos_q = scout.cell * WarfireEntityState.Q_PER_CELL
+	simulation.refresh_visibility()
+	_sync_observations()
+	battlefield.focus_cell(enemy_base.cell)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("user://visibility_qa_explored.png")
+	var observation = simulation.get_player_observation(local_player_id)
+	var result := {
+		"ok": observation != null and not observation.is_entity_visible(enemy_base.entity_id) and observation.has_remembered_entity(enemy_base.entity_id),
+		"own_base": [own_base.cell.x, own_base.cell.y],
+		"enemy_base": [enemy_base.cell.x, enemy_base.cell.y],
+		"scout_id": scout_id,
+	}
+	var result_file := FileAccess.open("user://visibility_qa_result.json", FileAccess.WRITE)
+	if result_file != null:
+		result_file.store_string(JSON.stringify(result, "", true))
+		result_file.close()
+	print("WARFIRE_VISIBILITY_QA %s" % JSON.stringify(result))
+	_qa_exit(0 if bool(result.get("ok", false)) else 1)
 
 
 func _qa_exit(code: int) -> void:
