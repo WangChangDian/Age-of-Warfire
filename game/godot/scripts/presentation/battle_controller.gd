@@ -4,6 +4,9 @@ extends Control
 const TICKS_PER_SECOND := 20.0
 const MAX_SELECTION := 24
 const AI_PERF_WARMUP_TICKS := 20
+const BOTTOM_BAR_TOP_OFFSET := 92.0
+const BOTTOM_BAR_BOTTOM_OFFSET := 10.0
+const CAMERA_HUD_CLEARANCE := 8.0
 const SafeArea = preload("res://scripts/presentation/safe_area.gd")
 const RuntimeBridge = preload("res://scripts/native/godot_runtime_bridge.gd")
 
@@ -469,8 +472,8 @@ func _build_bottom_bar() -> void:
 	panel.anchor_bottom = 1.0
 	panel.offset_left = 10
 	panel.offset_right = -10
-	panel.offset_top = -92
-	panel.offset_bottom = -10
+	panel.offset_top = -BOTTOM_BAR_TOP_OFFSET
+	panel.offset_bottom = -BOTTOM_BAR_BOTTOM_OFFSET
 	add_child(panel)
 	var margin := _margin_container(10, 8, 10, 8)
 	panel.add_child(margin)
@@ -562,8 +565,8 @@ func _apply_safe_area_layout() -> void:
 	if bottom_bar_panel != null:
 		bottom_bar_panel.offset_left = 10.0 + left
 		bottom_bar_panel.offset_right = -10.0 - right
-		bottom_bar_panel.offset_top = -92.0 - bottom
-		bottom_bar_panel.offset_bottom = -10.0 - bottom
+		bottom_bar_panel.offset_top = -BOTTOM_BAR_TOP_OFFSET - bottom
+		bottom_bar_panel.offset_bottom = -BOTTOM_BAR_BOTTOM_OFFSET - bottom
 	if selection_panel != null:
 		selection_panel.offset_left = 12.0 + left
 		selection_panel.offset_right = 620.0 + left
@@ -572,6 +575,10 @@ func _apply_safe_area_layout() -> void:
 	if status_label != null:
 		status_label.offset_top = 68.0 + top
 		status_label.offset_bottom = 104.0 + top
+	if battlefield != null:
+		battlefield.set_camera_frame_bottom_inset(BOTTOM_BAR_TOP_OFFSET + bottom + CAMERA_HUD_CLEARANCE)
+	if minimap != null and battlefield != null:
+		minimap.set_camera(battlefield.camera_center, battlefield.get_camera_view_rect())
 	_queue_action_scroll_refresh()
 
 
@@ -964,7 +971,7 @@ func _on_box_selected(entity_ids: Array) -> void:
 
 func _on_camera_changed(center: Vector2) -> void:
 	if minimap != null:
-		minimap.set_camera(center)
+		minimap.set_camera(center, battlefield.get_camera_view_rect())
 
 
 func _on_minimap_camera_requested(cell: Vector2i) -> void:
@@ -2241,6 +2248,7 @@ func _run_zoom_qa() -> void:
 	battlefield.zoom = min_zoom
 	battlefield.camera_center = bounds.get_center()
 	battlefield._clamp_camera()
+	battlefield.camera_changed.emit(battlefield.camera_center)
 	battlefield.queue_redraw()
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
@@ -2248,6 +2256,7 @@ func _run_zoom_qa() -> void:
 	battlefield.zoom = max_zoom
 	battlefield.camera_center = bounds.get_center()
 	battlefield._clamp_camera()
+	battlefield.camera_changed.emit(battlefield.camera_center)
 	battlefield.queue_redraw()
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
@@ -2256,10 +2265,27 @@ func _run_zoom_qa() -> void:
 	for index in range(corners.size()):
 		battlefield.camera_center = corners[index]
 		battlefield._clamp_camera()
+		battlefield.camera_changed.emit(battlefield.camera_center)
 		battlefield.queue_redraw()
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("user://zoom_qa_corner_%d.png" % index)
+	var aabb_corners := [
+		bounds.position,
+		Vector2(bounds.end.x, bounds.position.y),
+		Vector2(bounds.position.x, bounds.end.y),
+		bounds.end,
+	]
+	var aabb_clamped: Array[Vector2] = []
+	for index in range(aabb_corners.size()):
+		battlefield.camera_center = aabb_corners[index]
+		battlefield._clamp_camera()
+		aabb_clamped.append(battlefield.camera_center)
+		battlefield.camera_changed.emit(battlefield.camera_center)
+		battlefield.queue_redraw()
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("user://zoom_qa_aabb_corner_%d.png" % index)
 	var result := {
 		"ok": true,
 		"min_zoom": min_zoom,
@@ -2267,6 +2293,7 @@ func _run_zoom_qa() -> void:
 		"viewport": [size.x, size.y],
 		"map_bounds": {"position": [bounds.position.x, bounds.position.y], "end": [bounds.end.x, bounds.end.y]},
 		"corner_centers": corners.map(func(corner: Vector2) -> Array: return [corner.x, corner.y]),
+		"aabb_clamped_centers": aabb_clamped.map(func(center: Vector2) -> Array: return [center.x, center.y]),
 	}
 	var result_file := FileAccess.open("user://zoom_qa_result.json", FileAccess.WRITE)
 	if result_file != null:

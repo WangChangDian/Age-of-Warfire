@@ -91,9 +91,13 @@ func _initialize() -> void:
 	_test_max_zoom_anchor(view)
 	_test_min_zoom_anchor(view)
 	_test_camera_corner_centering(view)
+	_test_camera_cannot_leave_map(view)
+	_test_camera_map_size_profiles(view)
+	_test_pan_inertia(view)
 	_test_two_finger_pan(view)
 	_test_one_finger_pinch(view)
-	_test_min_zoom_cover(view)
+	_test_min_zoom_frame_recenter(view)
+	_test_pinch_anchor_at_frame_boundary(view)
 
 	var outside_position := _find_outside_screen(view, runner)
 	_check(outside_position.x >= 0, "black area maps to an out-of-map cell")
@@ -166,6 +170,78 @@ func _test_max_zoom_anchor(view: WarfireBattlefieldView) -> void:
 	_check(anchor_before.distance_to(anchor_after) < 0.5, "max zoom keeps the midpoint anchor fixed")
 	view._handle_screen_touch(_touch(midpoint - Vector2(140, 0), false, 0))
 	view._handle_screen_touch(_touch(midpoint + Vector2(140, 0), false, 1))
+
+
+func _test_camera_cannot_leave_map(view: WarfireBattlefieldView) -> void:
+	view.size = Vector2(1280, 720)
+	view.set_camera_frame_bottom_inset(100.0)
+	view._update_zoom_limits()
+	view.zoom = view.max_zoom
+	var bounds := view._map_local_bounds()
+	var aabb_corners := [
+		bounds.position,
+		Vector2(bounds.end.x, bounds.position.y),
+		Vector2(bounds.position.x, bounds.end.y),
+		bounds.end,
+	]
+	for aabb_corner in aabb_corners:
+		view.camera_center = aabb_corner
+		view._clamp_camera()
+		var visible_corner := false
+		for corner in view._map_corner_points():
+			var corner_screen := view.size * 0.5 + (corner - view.camera_center) * view.zoom
+			if Rect2(Vector2.ZERO, view.size).has_point(corner_screen):
+				visible_corner = true
+				break
+		_check(visible_corner, "max zoom keeps at least one map corner visible")
+
+
+func _test_camera_map_size_profiles(view: WarfireBattlefieldView) -> void:
+	var original_size := view.simulation.map_state.size_cells
+	view.size = Vector2(1280, 720)
+	view.set_camera_frame_bottom_inset(100.0)
+	for map_side in [16, 24, 32, 48, 64, 96]:
+		view.simulation.map_state.size_cells = Vector2i(map_side, map_side)
+		view._update_zoom_limits()
+		var bounds := view._map_local_bounds()
+		var frame := view._camera_frame_rect()
+		var screen_size := bounds.size * view.min_zoom
+		var fits := screen_size.x <= frame.size.x + 0.5 and screen_size.y <= frame.size.y + 0.5
+		var tight := is_equal_approx(screen_size.x, frame.size.x) or is_equal_approx(screen_size.y, frame.size.y)
+		_check(fits and tight, "map size %d gets a valid minimum-zoom frame" % map_side)
+		view.camera_center = bounds.get_center()
+		view.zoom = view.max_zoom
+		view._clamp_camera()
+		_check(view.simulation.map_state.is_inside(view._screen_to_cell(view.size * 0.5)), "map size %d keeps center content at max zoom" % map_side)
+	view.simulation.map_state.size_cells = original_size
+	view.set_camera_frame_bottom_inset(0.0)
+	view.camera_center = view._map_local_bounds().get_center()
+	view.zoom = 1.2
+	view._clamp_camera()
+	var view_rect := view.get_camera_view_rect()
+	_check(view_rect.size.distance_to(view.size / view.zoom) < 0.5, "camera view rect matches the main viewport")
+
+
+func _test_pan_inertia(view: WarfireBattlefieldView) -> void:
+	view.size = Vector2(1280, 720)
+	view.set_camera_frame_bottom_inset(100.0)
+	view.zoom = 1.2
+	view.camera_center = view._map_local_bounds().get_center()
+	view._clamp_camera()
+	view._pan_velocity = Vector2.ZERO
+	view._pan_inertia_active = false
+	var point := view.size * 0.5
+	view._handle_screen_touch(_touch(point, true, 0))
+	for step in range(4):
+		point += Vector2(28, 0)
+		view._handle_screen_drag(_drag(point, Vector2(28, 0), 0))
+	view._handle_screen_touch(_touch(point, false, 0))
+	_check(view._pan_inertia_active, "fast pan starts inertia on release")
+	var before := view.camera_center
+	view._process(0.05)
+	_check(view.camera_center.x < before.x, "pan inertia continues in the drag direction")
+	view._pan_inertia_active = false
+	view._pan_velocity = Vector2.ZERO
 
 
 func _test_two_finger_pan(view: WarfireBattlefieldView) -> void:
@@ -256,17 +332,52 @@ func _test_camera_corner_centering(view: WarfireBattlefieldView) -> void:
 	view._handle_screen_touch(_touch(midpoint + Vector2(120, 0), false, 1))
 
 
-func _test_min_zoom_cover(view: WarfireBattlefieldView) -> void:
+func _test_pinch_anchor_at_frame_boundary(view: WarfireBattlefieldView) -> void:
 	view.size = Vector2(1280, 720)
+	view.set_camera_frame_bottom_inset(100.0)
 	view._update_zoom_limits()
+	var corner := view._map_corner_points()[0]
+	view.zoom = view.min_zoom
+	view.camera_center = corner
+	var midpoint := view.size * 0.5
+	var anchor_before := view._screen_to_local(midpoint)
+	view._handle_screen_touch(_touch(midpoint - Vector2(80, 0), true, 0))
+	view._handle_screen_touch(_touch(midpoint + Vector2(80, 0), true, 1))
+	view._handle_screen_drag(_drag(midpoint - Vector2(140, 0), Vector2(-60, 0), 0))
+	view._handle_screen_drag(_drag(midpoint + Vector2(140, 0), Vector2(60, 0), 1))
+	var anchor_after := view._screen_to_local(midpoint)
+	_check(anchor_before.distance_to(anchor_after) < 0.5, "pinch keeps the midpoint anchor at a frame boundary")
+	_check(view.camera_center.distance_to(corner) < 0.5, "active pinch does not clamp the camera away from its anchor")
+	view._handle_screen_touch(_touch(midpoint - Vector2(140, 0), false, 0))
+	view._handle_screen_touch(_touch(midpoint + Vector2(140, 0), false, 1))
+
+
+func _test_min_zoom_frame_recenter(view: WarfireBattlefieldView) -> void:
+	view.size = Vector2(1280, 720)
+	view.set_camera_frame_bottom_inset(100.0)
 	var bounds := view._map_local_bounds()
-	var cover := maxf(1280.0 / bounds.size.x, 720.0 / bounds.size.y)
-	_check(view.min_zoom >= cover * 0.999, "min zoom covers the viewport")
-	_check(view.min_zoom <= cover * 1.01, "min zoom does not intentionally shrink the map")
-	view.camera_center = bounds.get_center()
+	var frame := view._camera_frame_rect()
+	# Start at a corner and zoom all the way out. The camera must pull back so
+	# the map remains framed above the bottom HUD instead of shrinking into a
+	# corner that leaves the player looking at mostly black background.
+	view.zoom = view.max_zoom
+	view.camera_center = view._map_corner_points()[0]
+	view._clamp_camera()
 	view.zoom = view.min_zoom
 	view._clamp_camera()
-	_check(view.camera_center == bounds.get_center(), "min zoom keeps the map centered when starting")
+	var screen_min := view.size * 0.5 + (bounds.position - view.camera_center) * view.zoom
+	var screen_end := view.size * 0.5 + (bounds.end - view.camera_center) * view.zoom
+	_check(screen_min.x >= frame.position.x - 0.5 and screen_end.x <= frame.end.x + 0.5, "min zoom keeps the whole map inside the horizontal frame")
+	_check(screen_min.y >= frame.position.y - 0.5 and screen_end.y <= frame.end.y + 0.5, "min zoom keeps the whole map above the bottom HUD")
+	var covers_frame := is_equal_approx(screen_end.x - screen_min.x, frame.size.x) or is_equal_approx(screen_end.y - screen_min.y, frame.size.y)
+	_check(covers_frame, "min zoom fits the map tightly inside the playable frame")
+	_check(view.camera_center.distance_to(bounds.get_center()) > 1.0, "min zoom recenters the map for the HUD-clearance frame")
+
+	# The zoomed-in corner framing remains available at maximum zoom.
+	view.zoom = view.max_zoom
+	view.camera_center = view._map_corner_points()[0]
+	view._clamp_camera()
+	_check(view.camera_center.distance_to(view._map_corner_points()[0]) < 0.5, "max zoom still permits map-corner centering")
 
 
 func _find_outside_screen(view: WarfireBattlefieldView, runner: WarfireSimulationRunner) -> Vector2:

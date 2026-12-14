@@ -13,6 +13,11 @@ const TERRAIN_RENDER_SCALE := 1.5
 const TERRAIN_MAX_TEXTURE_DIM := 4096.0
 const TERRAIN_TOP_PADDING := 48.0
 const BASE_MAX_ZOOM := 2.4
+const CAMERA_FRAME_MARGIN := 12.0
+const PAN_INERTIA_MIN_SPEED := 35.0
+const PAN_INERTIA_MAX_SPEED := 1800.0
+const PAN_INERTIA_DECAY := 6.0
+const PAN_INERTIA_VELOCITY_SMOOTHING := 0.35
 
 var simulation: WarfireSimulationRunner
 var human_player_id: int = 1
@@ -33,6 +38,7 @@ var attack_effects: Array[Dictionary] = []
 var command_markers: Array[Dictionary] = []
 
 var camera_center: Vector2 = Vector2.ZERO
+var camera_frame_bottom_inset: float = 0.0
 var zoom: float = 1.3
 var min_zoom: float = 0.45
 var max_zoom: float = 1.8
@@ -56,6 +62,9 @@ var _probe_map_us: int = 0
 var _probe_entities_us: int = 0
 var _probe_draws: int = 0
 var _probe_tiles: int = 0
+var _pan_velocity: Vector2 = Vector2.ZERO
+var _pan_last_usec: int = 0
+var _pan_inertia_active: bool = false
 
 
 func _ready() -> void:
@@ -136,6 +145,11 @@ func add_command_marker(cell: Vector2i, kind: String) -> void:
 	queue_redraw()
 
 
+func set_camera_frame_bottom_inset(value: float) -> void:
+	camera_frame_bottom_inset = maxf(0.0, value)
+	_update_zoom_limits()
+
+
 func focus_cell(cell: Vector2i) -> void:
 	camera_center = projection.cell_to_local(Vector2(cell))
 	_clamp_camera()
@@ -145,6 +159,13 @@ func focus_cell(cell: Vector2i) -> void:
 
 func get_camera_cell_center() -> Vector2:
 	return projection.local_to_cell(camera_center)
+
+
+func get_camera_view_rect() -> Rect2:
+	if zoom <= 0.0:
+		return Rect2()
+	var visible_size := size / zoom
+	return Rect2(camera_center - visible_size * 0.5, visible_size)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -159,8 +180,21 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if attack_effects.is_empty() and command_markers.is_empty():
+	if not _pan_inertia_active and attack_effects.is_empty() and command_markers.is_empty():
 		return
+	if _pan_inertia_active:
+		var before := camera_center
+		camera_center += _pan_velocity * delta
+		_clamp_camera()
+		if camera_center.distance_squared_to(before) < 0.0001:
+			_pan_velocity = Vector2.ZERO
+			_pan_inertia_active = false
+		else:
+			_pan_velocity *= exp(-PAN_INERTIA_DECAY * delta)
+			if _pan_velocity.length() < PAN_INERTIA_MIN_SPEED:
+				_pan_velocity = Vector2.ZERO
+				_pan_inertia_active = false
+			camera_changed.emit(camera_center)
 	for index in range(attack_effects.size() - 1, -1, -1):
 		attack_effects[index]["life"] = float(attack_effects[index].get("life", 0.0)) - delta
 		if float(attack_effects[index]["life"]) <= 0.0:
@@ -176,6 +210,9 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 	_last_pointer = event.position
 	if event.pressed:
 		_touch_guard_until_us = Time.get_ticks_usec() + TOUCH_MOUSE_GUARD_USEC
+		_pan_inertia_active = false
+		_pan_velocity = Vector2.ZERO
+		_pan_last_usec = Time.get_ticks_usec()
 		_touches[event.index] = event.position
 		if _touches.size() == 1:
 			_press_position = event.position
@@ -213,6 +250,8 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 	if was_drag:
 		if input_modes != null and input_modes.mode == WarfireInputModeController.Mode.BOX_SELECT:
 			_emit_box_selection(_selection_rect)
+		else:
+			_start_pan_inertia()
 		_drag_active = false
 		_drag_max_distance = 0.0
 		_selection_rect = Rect2()
@@ -248,7 +287,10 @@ func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 			# The anchor already includes midpoint translation. Do not subtract
 			# the midpoint delta a second time, or the map slides twice as far.
 			camera_center = local_before - (midpoint - size * 0.5) / zoom
-		_clamp_camera()
+			# Pinch anchor is authoritative. Clamping here would move the
+			# world point under the midpoint and make the map feel offset.
+			# Boundary recovery belongs to one-finger pan/focus, not an
+			# active two-finger zoom.
 		_pinch_distance = distance
 		_pinch_midpoint = midpoint
 		camera_changed.emit(camera_center)
@@ -264,7 +306,13 @@ func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 	if input_modes != null and input_modes.mode == WarfireInputModeController.Mode.BOX_SELECT:
 		_selection_rect = _rect_from_points(_press_position, event.position)
 	else:
-		camera_center -= event.relative / zoom
+		var now_usec := Time.get_ticks_usec()
+		var delta_seconds := maxf(float(now_usec - _pan_last_usec) / 1000000.0, 0.001)
+		var delta_local := -event.relative / zoom
+		var instant_velocity := (delta_local / delta_seconds).limit_length(PAN_INERTIA_MAX_SPEED)
+		camera_center += delta_local
+		_pan_velocity = _pan_velocity.lerp(instant_velocity, PAN_INERTIA_VELOCITY_SMOOTHING)
+		_pan_last_usec = now_usec
 		_clamp_camera()
 		camera_changed.emit(camera_center)
 	queue_redraw()
@@ -278,6 +326,19 @@ func _seed_pinch() -> void:
 		return
 	_pinch_distance = points[0].distance_to(points[1])
 	_pinch_midpoint = (points[0] + points[1]) * 0.5
+
+
+func _start_pan_inertia() -> void:
+	if input_modes == null or input_modes.mode != WarfireInputModeController.Mode.DEFAULT:
+		_pan_velocity = Vector2.ZERO
+		_pan_inertia_active = false
+		return
+	if _pan_velocity.length() < PAN_INERTIA_MIN_SPEED:
+		_pan_velocity = Vector2.ZERO
+		_pan_inertia_active = false
+		return
+	_pan_velocity = _pan_velocity.limit_length(PAN_INERTIA_MAX_SPEED)
+	_pan_inertia_active = true
 
 
 func _handle_mouse_button(event: InputEventMouseButton) -> void:
@@ -420,30 +481,107 @@ func _map_corner_points() -> Array[Vector2]:
 	]
 
 
+func _camera_frame_rect() -> Rect2:
+	var margin := minf(CAMERA_FRAME_MARGIN, minf(size.x, size.y) * 0.25)
+	var height := maxf(1.0, size.y - camera_frame_bottom_inset - margin * 2.0)
+	return Rect2(Vector2(margin, margin), Vector2(maxf(1.0, size.x - margin * 2.0), height))
+
+
+func _camera_center_limits() -> Array[Vector2]:
+	var bounds := _map_local_bounds()
+	var frame := _camera_frame_rect()
+	var screen_center := size * 0.5
+	var safe_zoom := maxf(zoom, 0.0001)
+	# Limits that keep the whole map inside the playable frame. When the map
+	# is larger than the frame, use the complementary cover limits instead.
+	var inside_min := bounds.end - (frame.end - screen_center) / safe_zoom
+	var inside_max := bounds.position + (screen_center - frame.position) / safe_zoom
+	var cover_min := bounds.position + (screen_center - frame.position) / safe_zoom
+	var cover_max := bounds.end - (frame.end - screen_center) / safe_zoom
+	var map_on_screen := bounds.size * safe_zoom
+	var lower := Vector2.ZERO
+	var upper := Vector2.ZERO
+	if map_on_screen.x <= frame.size.x:
+		lower.x = inside_min.x
+		upper.x = inside_max.x
+	else:
+		lower.x = cover_min.x
+		upper.x = cover_max.x
+	if map_on_screen.y <= frame.size.y:
+		lower.y = inside_min.y
+		upper.y = inside_max.y
+	else:
+		lower.y = cover_min.y
+		upper.y = cover_max.y
+	# At minimum zoom the map is framed between the HUD clearance lines. As
+	# zoom grows, progressively permit the camera center to reach the map AABB
+	# corners, allowing corners to be centered with map-external background.
+	var blend := smoothstep(0.0, 1.0, clampf(inverse_lerp(min_zoom, max_zoom, safe_zoom), 0.0, 1.0))
+	var min_center := lower.lerp(bounds.position, blend)
+	var max_center := upper.lerp(bounds.end, blend)
+	min_center.x = maxf(min_center.x, bounds.position.x)
+	min_center.y = maxf(min_center.y, bounds.position.y)
+	max_center.x = minf(max_center.x, bounds.end.x)
+	max_center.y = minf(max_center.y, bounds.end.y)
+	if min_center.x > max_center.x:
+		var center_x := (min_center.x + max_center.x) * 0.5
+		min_center.x = center_x
+		max_center.x = center_x
+	if min_center.y > max_center.y:
+		var center_y := (min_center.y + max_center.y) * 0.5
+		min_center.y = center_y
+		max_center.y = center_y
+	return [min_center, max_center]
+
+
 func _update_zoom_limits() -> void:
 	if simulation == null or simulation.map_state == null or size.x <= 1.0 or size.y <= 1.0:
 		return
 	var bounds := _map_local_bounds()
-	# Cover the viewport. Safe-area handling belongs to HUD layout, not camera
-	# zoom; shrinking the map here creates the black border the mobile spec
-	# explicitly forbids.
-	var cover := maxf(size.x / maxf(1.0, bounds.size.x), size.y / maxf(1.0, bounds.size.y))
-	min_zoom = maxf(0.05, cover * 1.001)
+	var frame := _camera_frame_rect()
+	# Fit the whole map into the playable frame at minimum zoom. This keeps
+	# the HUD clearance outside the map instead of letting the map drift into
+	# a corner and leaving a mostly-black viewport.
+	var fit := minf(frame.size.x / maxf(1.0, bounds.size.x), frame.size.y / maxf(1.0, bounds.size.y))
+	min_zoom = maxf(0.05, fit)
 	max_zoom = maxf(BASE_MAX_ZOOM, min_zoom * 1.5)
 	zoom = clampf(zoom, min_zoom, max_zoom)
 	_clamp_camera()
 	queue_redraw()
 
 
+func _map_shape_polygon() -> PackedVector2Array:
+	var corners := _map_corner_points()
+	return PackedVector2Array([corners[0], corners[1], corners[3], corners[2]])
+
+
+func _clamp_to_map_shape(point: Vector2) -> Vector2:
+	var polygon := _map_shape_polygon()
+	if Geometry2D.is_point_in_polygon(point, polygon):
+		return point
+	var closest := polygon[0]
+	var closest_distance := INF
+	for index in range(polygon.size()):
+		var candidate := Geometry2D.get_closest_point_to_segment(point, polygon[index], polygon[(index + 1) % polygon.size()])
+		var distance := point.distance_squared_to(candidate)
+		if distance < closest_distance:
+			closest_distance = distance
+			closest = candidate
+	return closest
+
+
 func _clamp_camera() -> void:
 	if simulation == null or simulation.map_state == null:
 		return
-	var bounds := _map_local_bounds()
-	# Keep the camera center inside the map AABB, but do not force the whole
-	# viewport inside it. This lets map corners reach screen center; the
-	# uncovered area is intentional map-external background.
-	camera_center.x = clampf(camera_center.x, bounds.position.x, bounds.end.x)
-	camera_center.y = clampf(camera_center.y, bounds.position.y, bounds.end.y)
+	var limits := _camera_center_limits()
+	var bounded := Vector2(
+		clampf(camera_center.x, limits[0].x, limits[1].x),
+		clampf(camera_center.y, limits[0].y, limits[1].y)
+	)
+	# AABB corners can lie outside the diamond map. Clamp the camera center to
+	# the actual map polygon so at least the center of the viewport remains on
+	# map content instead of allowing a fully black screen.
+	camera_center = _clamp_to_map_shape(bounded)
 
 
 func _rect_from_points(a: Vector2, b: Vector2) -> Rect2:

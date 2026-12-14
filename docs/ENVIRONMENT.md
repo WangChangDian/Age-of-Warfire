@@ -187,7 +187,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - 主场景已切换为 `game/godot/scenes/game/Battle.tscn`。
 - 中文字体使用项目内 `Noto Sans SC` OFL 子集，避免依赖 iOS 系统字体；`FONT_MANIFEST.json` 固化字符集与 TTF 哈希，`tools/build_ui_font_subset.py --check` 可离线校验，重新生成固定上游 `v41`。
 - iPhone 11 真机截图：`~/.warfire/smoke/ios-battle-final5.png`（本机证据，不入库）。
-- 自动化验证：63 项 Simulation、32 项 Pathfinding、17 项 Combat Targeting、39 项 Input Gesture、23 项 Time Limit、16 项 Formation、10 项 Movement 和 84 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 crossroads Tick 2541、grand frontier Tick 2468 完成主基地胜负结算，两张图均 0 deferred；Mac headless p95 分别为 `0.523ms` / `0.730ms`（非真机性能结论）。
+- 自动化验证：63 项 Simulation、32 项 Pathfinding、17 项 Combat Targeting、62 项 Input Gesture、23 项 Time Limit、16 项 Formation、10 项 Movement 和 84 项 Battle UI/命令集成检查通过；AI 对 AI smoke 在 crossroads Tick 2541、grand frontier Tick 2468 完成主基地胜负结算，两张图均 0 deferred；Mac headless p95 分别为 `0.523ms` / `0.730ms`（非真机性能结论）。
 - iPhone 11 当前 0.1.2 构建：`WARFIRE_RENDER_QA=1` 五次 1 秒采样 FPS `59/60/60/60/60`（最低 59、平均 59.8），Tick Rate `19.96/s`，结束 Tick 160，实体 19，`ok=true`；证据 `~/.warfire/smoke/p1-playability-20261214/iphone11-render-qa.json`。真实手指触控矩阵仍未完成。旧的 0.1.1 `WARFIRE_AI_PERF_QA` 数据仅作历史对照。
 - Xiaomi 25019PNF3C 提交 `c0900e4` 当前 Debug 构建使用 `simulation_version=0.1.2`：`WARFIRE_RUNTIME_PROBE=1` + `WARFIRE_DRAW_PROBE=1` 实测 120 FPS、Tick Rate 19.8–20.0/s；crossroads 实体 19、Tick 1.5–1.9ms、地图 0.01ms、实体绘制 3.2–3.8ms；grand frontier 实体 49、Tick 2.9–3.2ms、实体绘制 6.0–6.8ms；两张图均 0 deferred。证据：`~/.warfire/smoke/p1-playability-20261214/`。
 - iPhone 11 当前构建执行 `WARFIRE_LOCAL_QA=1`：结果 `ok=true`、`tick=27`、无 failures；准备层、暂停、编队、操作栏溢出、非法建造/研究/集结点和命令标记截图已保存到 `~/.warfire/smoke/p1-ios-touch-20261213/`。`idb` 对物理设备拒绝 HID/UI 注入，因此真实手指矩阵仍待人工或 XCUITest。
@@ -195,7 +195,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - 当前 0.1.2 性能验证使用 native-smoke `com.warfire.host`；`com.warfire.mobile` UTS 基座仍是旧 AAR，必须重新云打包或本地组装后才能代表 0.1.2 的性能结论。
 - 2026-12-14 已用 HBuilderX CLI `compile app-android/app-ios --uni_module godot-runtime` 本地编译 UTS 模块成功；完整自定义基座仍需云打包。
 - 2026-12-14 已使用 HBuilderX CLI 云打包 `com.warfire.mobile` 自定义基座（Android 云端证书，`iscustom=true`），安装后 `WARFIRE_RENDER_QA=1` 实测 120 FPS、19.88 Tick/s、`simulation_version=0.1.2`、`ok=true`；该证书仅用于开发调试基座，不是正式发布签名。
-- 用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；当前构建 `WARFIRE_ZOOM_QA=1` 在 Android viewport `1600×720`（min `1.0427`、max `2.4`）和 iOS viewport `1558×720`（min `1.0153`、max `2.4`）均 `ok=true`，四角中心截图已保存。真实双指手势矩阵与小屏“更多”按钮仍待验收；证据 `~/.warfire/smoke/p1-zoom-20261214/`。
+- 用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；当前构建 `WARFIRE_ZOOM_QA=1` 在 Android viewport `1600×720`（min `0.7760`、max `2.4`）和 iOS viewport `1558×720`（min `0.7308`、max `2.4`）均 `ok=true`，最小缩放/四角中心/AABB 边界截图已保存。真实双指手势矩阵与小屏“更多”按钮仍待验收；证据 `~/.warfire/smoke/p1-zoom-current6-20261214/` 与 `~/.warfire/smoke/p1-zoom-current6-ios-20261214/`。
 
 iPhone 性能复现：
 

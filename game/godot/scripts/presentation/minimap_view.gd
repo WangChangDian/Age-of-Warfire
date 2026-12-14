@@ -7,6 +7,7 @@ var simulation: WarfireSimulationRunner
 var human_player_id: int = 1
 var human_team_id: int = 1
 var camera_center: Vector2 = Vector2.ZERO
+var camera_view_rect := Rect2()
 var projection := WarfireMapProjection.new()
 var _scale: float = 1.0
 var _offset: Vector2 = Vector2.ZERO
@@ -28,8 +29,9 @@ func set_human_player(player_id: int, team_id: int) -> void:
 	queue_redraw()
 
 
-func set_camera(center: Vector2) -> void:
+func set_camera(center: Vector2, view_rect: Rect2 = Rect2()) -> void:
 	camera_center = center
+	camera_view_rect = view_rect
 	queue_redraw()
 
 
@@ -56,12 +58,15 @@ func _draw() -> void:
 		return
 	_compute_transform()
 	var map_size := simulation.map_state.size_cells
-	var corners := PackedVector2Array([
-		projection.cell_to_local(Vector2(-0.5, -0.5)) * _scale + _offset,
-		projection.cell_to_local(Vector2(map_size.x - 0.5, -0.5)) * _scale + _offset,
-		projection.cell_to_local(Vector2(map_size.x - 0.5, map_size.y - 0.5)) * _scale + _offset,
-		projection.cell_to_local(Vector2(-0.5, map_size.y - 0.5)) * _scale + _offset,
+	var map_local_corners := PackedVector2Array([
+		projection.cell_to_local(Vector2(-0.5, -0.5)),
+		projection.cell_to_local(Vector2(map_size.x - 0.5, -0.5)),
+		projection.cell_to_local(Vector2(map_size.x - 0.5, map_size.y - 0.5)),
+		projection.cell_to_local(Vector2(-0.5, map_size.y - 0.5)),
 	])
+	var corners := PackedVector2Array()
+	for point in map_local_corners:
+		corners.append(point * _scale + _offset)
 	draw_colored_polygon(corners, Color(0.20, 0.30, 0.19, 0.9))
 	draw_polyline(PackedVector2Array([corners[0], corners[1], corners[2], corners[3], corners[0]]), Color(0.62, 0.67, 0.49, 0.7), 1.0)
 	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.RESOURCE):
@@ -75,6 +80,20 @@ func _draw() -> void:
 		var unit := simulation.world.get_entity(entity_id)
 		var color := Color(0.50, 0.75, 1.0) if unit.team_id == human_team_id else Color(1.0, 0.55, 0.42)
 		_draw_dot(Vector2i(roundi(float(unit.pos_q.x) / WarfireEntityState.Q_PER_CELL), roundi(float(unit.pos_q.y) / WarfireEntityState.Q_PER_CELL)), color, 1.7)
+	if camera_view_rect.size.x > 0.0 and camera_view_rect.size.y > 0.0:
+		var view_local := PackedVector2Array([
+			camera_view_rect.position,
+			Vector2(camera_view_rect.end.x, camera_view_rect.position.y),
+			camera_view_rect.end,
+			Vector2(camera_view_rect.position.x, camera_view_rect.end.y),
+		])
+		var clipped_views := Geometry2D.intersect_polygons(map_local_corners, view_local)
+		for clipped_view in clipped_views:
+			var screen_view := PackedVector2Array()
+			for point in clipped_view:
+				screen_view.append(point * _scale + _offset)
+			if screen_view.size() >= 2:
+				draw_polyline(screen_view, Color(0.96, 0.97, 0.88, 0.92), 1.5)
 	var camera_cell := projection.local_to_cell(camera_center)
 	var camera_point := projection.cell_to_local(camera_cell) * _scale + _offset
 	var marker := PackedVector2Array([

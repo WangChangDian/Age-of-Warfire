@@ -70,7 +70,7 @@
 - Movement：10 项检查通过，覆盖共享格容量 4、无超容量叠放、阻塞局部避让、实体总数守恒和稳定事件。
 - Pathfinding：32 项检查通过，覆盖 AStarGrid2D 直接路径、64×64 对角长路径、单目标相邻路径、建筑多目标相邻路径、缓存命中、Navigation Revision 失效、每 Tick 32 次路径请求 + 64 次目标搜索预算和多单位延迟重试。
 - Combat Targeting：17 项检查通过，覆盖空闲单位自动索敌、远距离 ATTACK 路径与伤害、ATTACK_MOVE 索敌，以及 64×64 跨地图 ATTACK。
-- Input Gesture：39 项检查通过，覆盖单指拖动/远距离抬手/回拖不误发移动、双指不误发、第二次 pinch 不回弹、双指中点锚定、两指 1:1 平移、单指移动缩放、最小/最大缩放不漂移、最小缩放铺满视口、四角居中、角落 pinch 锚定、短点击仍发命令、鼠标拖动与点击，以及地图外 MOVE 的 `INVALID_TARGET_CELL` 拒绝。
+- Input Gesture：62 项检查通过，覆盖单指拖动/远距离抬手/回拖不误发移动、双指不误发、第二次 pinch 不回弹、双指中点锚定、边界处 active pinch 不漂移、两指 1:1 平移、单指移动缩放、单指快速拖动惯性、最小/最大缩放不漂移、HUD 可玩区域内的最小缩放取景、微/小/中/大/巨型地图尺寸矩阵、小地图视野框几何、最大缩放四角居中且不会把地图拖成全黑、短点击仍发命令、鼠标拖动与点击，以及地图外 MOVE 的 `INVALID_TARGET_CELL` 拒绝。
 - 战斗反馈：选中部队的攻击目标会显示目标环/连线，选择面板显示“交战 N · 目标生命”。
 - 寻路性能回归：2048 node/Tick 方案在 64×64 上会使长路径永久 `DEFERRED`（1v1 AI 3000 Tick 未结束、18,940 deferred）；已改为 AStarGrid2D，当前 Grand Frontier 1v1 AI 在 Tick 2468 正常结束、0 deferred。
 - Time Limit：23 项检查通过，覆盖时限加载、基地生命比例、主基地数量、军事价值、平局、快照字段和结果原因。
@@ -111,7 +111,7 @@
 ## 5. 尚未完成
 
 - 用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；程序化缩放/四角 QA 已通过，但真实双指手势和小屏/大字号“更多”按钮仍需继续验收。
-- 当前 Android/iOS Debug 构建执行 `WARFIRE_ZOOM_QA=1` 通过：Android viewport `1600×720`、min `1.0427`、max `2.4`；iOS viewport `1558×720`、min `1.0153`、max `2.4`；两端均保存 min/max 和四个地图角点截图，`zoom_qa_result.json` 为 `ok=true`，证据 `~/.warfire/smoke/p1-zoom-20261214/`。这是程序化相机验证，真实双指手指矩阵仍需人工/XCUITest。
+- 当前 Android/iOS Debug 构建执行 `WARFIRE_ZOOM_QA=1` 通过：Android viewport `1600×720`、min `0.7760`、max `2.4`；iOS viewport `1558×720`、min `0.7308`、max `2.4`；两端均保存 min/max、四个地图角点和四个 AABB 边界截图，`zoom_qa_result.json` 为 `ok=true`，证据 `~/.warfire/smoke/p1-zoom-current6-20261214/` 与 `~/.warfire/smoke/p1-zoom-current6-ios-20261214/`。这是程序化相机验证，真实双指手指矩阵仍需人工/XCUITest。
 - 回放命令重放与关键检查点 Hash 已自动对拍；iPhone 11 自动 QA 已验证播放、4× 倍速和 Seek UI，真实手指拖拽/按钮触控仍待人工确认。
 - 基础占格预约、短距离局部避让、卡住重寻路、AStarGrid2D 多目标寻路、路径缓存/Navigation Revision、每 Tick 请求预算和静态地形纹理预渲染已实现；复杂动态障碍、Flow Field 和 iPhone 当前构建的真机性能/触控矩阵仍未完成。
 - 战争迷雾、平衡冻结和正式发布级长时压力测试不在本轮可体验版范围内；比赛时限与平局裁决已完成。
