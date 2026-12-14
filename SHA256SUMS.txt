@@ -125,9 +125,9 @@ f8e585819e96128a5c5456bc6c7acd952b4a669e0d1a76fb1fb8a22b8c5b533f  ./backend/spri
 d6037eecce2e13fcaa3f888f3134294a9814d8cafc91f71d4dd45cb3a447365e  ./contracts/http-openapi.yaml
 57eb5432ddc979536a7b4717e0efd9798f3ce8ee415bd4a1f6d8d89fbf4e6977  ./contracts/ios-export-options.plist
 fc67c4a7406f613f3ac82ee5040b793dc391628b877b32113b281bc3778dd2d2  ./docs/BUILD_SIGNING.md
-91333398b5de23e7eca14539162094fd1dd741b0c5560c06ee99d120fdb44c0a  ./docs/ENVIRONMENT.md
+75a2c3e135b3943067255d2115e5c5ad6d4784f468d318ccdf43b79fe1f6d249  ./docs/ENVIRONMENT.md
 83634ae99e4faa86ced69a262fadb2129ec7fe79477ceff79615d48f4a9b9d48  ./docs/INDEX.md
-45cfb14b9ba8e8e147845268da5e704a022ab768d789dc3002e66beabfa18fda  ./docs/PROJECT_LOG.md
+0f0805fd296d3fb44f07db800049cff7aea85d94aead6e20ee368f80d095b87d  ./docs/PROJECT_LOG.md
 c44533ab457aa5c8260f7c429af07a06b62f14dc4a714ef49a28c49acf4a5659  ./docs/adr/0001-visual-direction.md
 ff033bd183565ffbe528e833d51f54b204eba1eeea035e6e69df5679768e0398  ./docs/adr/0002-map-data-separation.md
 3f944227e637c2c385b3e417d8c72a51fdc155758757fcc535e899cff62ec978  ./docs/adr/0003-warfire-studio.md
@@ -191,7 +191,7 @@ a0d2d28d8b0b6d75da0573f4c962c8f271cb6bb6e0a62e9b61f46b6c7e21062b  ./docs/templat
 f9658c6b5dc7bbad12bdd9077a87f49006d061dfa00988ded7486e797a85ab63  ./docs/templates/unit.template.json
 876574f7c956546f6becd5a73ffb7be0df708a7c8ab80f6be2f647d5f9337411  ./docs/testing/BACKEND_SMOKE.md
 96eddc92b70c9f6fda5a51f27e96597a7b099d67e15bec76b6844a174dcc89fe  ./docs/testing/GAME_SERVER_AGENT.md
-13f10618ac0481580995bdea1b1e47d2f4304c5dc4c25d827af9262963e5f457  ./docs/testing/P0_NATIVE_INTEGRATION.md
+1e5f08453d132bbaeb7b6039929e0f18428071c9f1316093a007d390d00a72f3  ./docs/testing/P0_NATIVE_INTEGRATION.md
 afd942d4adbe34cd33bddb854dd70a6397a3894f41c4357ed4a146d0b384af45  ./docs/testing/P1_D_ACCEPTANCE.md
 188bf3e08c5208cb18d1f8bf4ad4876b4de4c901bb2901cf97fcc0754629fdb0  ./docs/testing/P1_VERTICAL_SLICE.md
 61c23d1b3eab9d01e1ebd5d1e4a41ecd5a057ca249f6038b09da0b5fb8e7ed18  ./docs/testing/P2_NETWORK.md
