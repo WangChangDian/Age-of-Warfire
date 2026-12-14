@@ -30,6 +30,9 @@
         "usingComponents" : true
     },
     "vueVersion" : "3",
+    "uniStatistics" : {
+        "enable" : false
+    },
     "app" : {
         "distribute" : {
             "icons" : {

@@ -4,6 +4,7 @@
 #import "godot_view_controller.h"
 #import "WarfireIOSLifecyclePolicy.h"
 
+#import <objc/runtime.h>
 #import <stdlib.h>
 
 // The exported Godot embedding framework does not vendor GDTView's public
@@ -28,6 +29,50 @@
 @implementation WarfireIOSGodotAppDelegateService
 @synthesize window = _hostWindow;
 @end
+
+static char WarfireAppDelegateWindowKey;
+
+static UIWindow *WarfirePreferredKeyWindow(void) {
+    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+        if (![scene isKindOfClass:UIWindowScene.class]) {
+            continue;
+        }
+        UIWindowScene *windowScene = (UIWindowScene *)scene;
+        for (UIWindow *candidate in windowScene.windows) {
+            if (candidate.isKeyWindow) {
+                return candidate;
+            }
+        }
+    }
+    return UIApplication.sharedApplication.windows.firstObject;
+}
+
+static UIWindow *WarfireHostAppDelegateWindow(id self, SEL _cmd) {
+    UIWindow *stored = objc_getAssociatedObject(self, &WarfireAppDelegateWindowKey);
+    return stored != nil ? stored : WarfirePreferredKeyWindow();
+}
+
+static void WarfireHostAppDelegateSetWindow(id self, SEL _cmd, UIWindow *window) {
+    objc_setAssociatedObject(self, &WarfireAppDelegateWindowKey, window, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
+// Scene-based uni-app x hosts keep the key window on a UISceneDelegate and use
+// an AppDelegate without UIApplicationDelegate's optional window accessor.
+// Godot Apple Embedded still expects [UIApplication.sharedApplication.delegate
+// window], so add a public-runtime compatibility accessor when it is absent.
+static void WarfireEnsureHostAppDelegateWindowAccessor(void) {
+    id appDelegate = UIApplication.sharedApplication.delegate;
+    if (appDelegate == nil) {
+        return;
+    }
+    Class delegateClass = object_getClass(appDelegate);
+    if (!class_respondsToSelector(delegateClass, @selector(window))) {
+        class_addMethod(delegateClass, @selector(window), (IMP)WarfireHostAppDelegateWindow, "@@:");
+    }
+    if (!class_respondsToSelector(delegateClass, @selector(setWindow:))) {
+        class_addMethod(delegateClass, @selector(setWindow:), (IMP)WarfireHostAppDelegateSetWindow, "v@:@");
+    }
+}
 
 static NSString *WarfireDocumentPath(NSString *name) {
     NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
@@ -136,6 +181,7 @@ static UIViewController *WarfireTopViewController(void) {
         if (self.engineStarted) {
             return YES;
         }
+        WarfireEnsureHostAppDelegateWindowAccessor();
         [[NSData data] writeToFile:self.commandPath options:NSDataWritingAtomic error:nil];
         WarfireIOSGodotAppDelegateService *service = self.service;
         if (service == nil) {
@@ -238,6 +284,7 @@ static UIViewController *WarfireTopViewController(void) {
             self.state = @"IDLE";
             return NO;
         }
+        WarfireEnsureHostAppDelegateWindowAccessor();
         if (presenter.view.window != nil) {
             self.service.window = presenter.view.window;
         }

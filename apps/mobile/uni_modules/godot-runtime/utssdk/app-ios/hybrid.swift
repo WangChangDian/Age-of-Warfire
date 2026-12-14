@@ -10,6 +10,21 @@ public final class WarfireIOSRuntimeHost: NSObject {
         bridge.startEngine()
     }
 
+    public static func scheduleStartEngine() {
+        // Let the host UIApplication finish creating its window before the
+        // embedded engine initializes; launchGodot still starts synchronously
+        // if the user enters the game first.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            _ = startEngine()
+        }
+    }
+
+    /// Debug/device QA only: when launched with WARFIRE_IOS_QA_LAUNCH_CONFIG,
+    /// the lobby forwards this config to the normal launchGodot path.
+    public static func qaAutoEnterConfigJson() -> String {
+        return ProcessInfo.processInfo.environment["WARFIRE_IOS_QA_LAUNCH_CONFIG"] ?? ""
+    }
+
     public static func prepareLaunch(_ configJson: String, _ mode: String, _ ticket: String) {
         bridge.prepareLaunch(configJson, mode: mode, ticket: ticket)
     }

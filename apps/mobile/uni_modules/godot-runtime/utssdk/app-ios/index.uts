@@ -192,6 +192,20 @@ export const launchGodot: LaunchGodot = function (options: GodotLaunchOptions): 
   return ok('ACCEPTED')
 }
 
+function scheduleQaAutoEnter(): void {
+  const config = WarfireIOSRuntimeHost.qaAutoEnterConfigJson()
+  if (config.length === 0) return
+  setTimeout(() => {
+    const result = launchGodot({
+      contractVersion: 1,
+      mode: 'LOCAL',
+      matchConfigJson: config,
+      ticket: '',
+    })
+    console.log(`WARFIRE_IOS_QA_AUTO_ENTER ${JSON.stringify(result)}`)
+  }, 1500)
+}
+
 export const closeGodot: CloseGodot = function (_reason: string): boolean {
   if (runtimeState != 'RUNNING' && runtimeState != 'PAUSED' && runtimeState != 'LAUNCHING') {
     return false
@@ -279,7 +293,8 @@ export class WarfireIOSLifecycleHook implements UTSiOSHookProxy {
   ): boolean {
     // Engine failure must not prevent the uni-app x lobby from starting.
     // launchGodot retries and returns ENGINE_INIT_FAILED when unavailable.
-    WarfireIOSRuntimeHost.startEngine()
+    WarfireIOSRuntimeHost.scheduleStartEngine()
+    scheduleQaAutoEnter()
     return true
   }
 
