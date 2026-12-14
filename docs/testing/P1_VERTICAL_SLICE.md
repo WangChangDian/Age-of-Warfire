@@ -77,7 +77,7 @@
 - Time Limit：24 项检查通过，1v1/4v4 时限分别读取 `12000`/`18000` Tick。
 - Technology Tree：22 项检查通过。
 - Battle UI/命令集成：90 项检查通过。
-- AI smoke：crossroads Tick `2568`、grand frontier Tick `2409`，两张图均 0 deferred；p95 分别 `1.948ms` / `2.366ms`（Mac headless）。
+- AI smoke（使用内容包 `AIProfile`，新增 age/tech/building/unit 日志）：crossroads Tick `2588`、grand frontier Tick `2429`，两张图均 `deferred=0`；p95 分别 `1.797ms` / `2.350ms`（Mac headless）。两局均未到 `age.4`，见 P1-D 阻塞记录。
 - 后端 Maven：10 项测试通过，默认 `simulation_version=0.1.3`。
 - 安全区计算：9 项检查通过，覆盖刘海横向 inset、系统手势区域、无效屏幕尺寸和空安全区回退；Battle/Replay HUD 已使用统一安全区布局。
 - 最新 local-only iOS Debug IPA：`game/godot/build/ios/dev-reconnect-20261213-122330/Warfire.ipa`；已签名并安装到 iPhone 11。
@@ -114,15 +114,15 @@
 
 ## 5. 尚未完成
 
-- **P1-A2 程序化双端迷雾 QA 已通过，真实手指矩阵仍待验收**：`VisibilityService`/`TeamObservation` 已接入主视图、小地图、hit-test、命令校验、AI 和网络快照；AIProfile、最后已知敌方建筑位置和优先侦察已接入；Visibility 25 项与 Battle 90 项通过。Android/iOS 当前 Debug 包执行 `WARFIRE_VISIBILITY_QA=1` 均为 `ok=true`，未知、当前可见和已探索三态截图与小地图一致；这只是程序化截图 QA，真实手指迷雾操作仍待人工/XCUITest。
-- **P1-B1 四时代契约与内容骨架已完成，待统一测试**：新增 `docs/gameplay/AGE_PROGRESSION_SPEC.md`、`age.3`/`age.4`、四时代科技/单位/建筑与科技树节点；建造菜单和 AI 军事生产改为按 Age 解锁列表与 ProductionProfile 生成。当前内容包 60 文件、root hash 已更新；按负责人要求本轮不执行测试，测试统一延后。
-- **P1-C 战斗/交互契约已完成，待统一测试**：新增 `docs/gameplay/COMBAT_UX_SPEC.md`，冻结选择面板、目标面板、攻击/攻击移动反馈、小屏动作栏、编队和权威战斗事件的 UI 边界；本轮不执行测试。
-- **P1-C 选择/目标信息已实现，待统一测试**：选择面板增加 `CombatDetail` 行，单位显示生命、角色、攻击、护甲、视野、命令和可见/记忆目标；建筑/资源只在当前可见时显示实时 HP/队列/余量；本轮未执行测试，字体校验延后。
-- **P1-D 平衡/性能验收契约已完成，待统一测试**：新增 `docs/testing/P1_D_ACCEPTANCE.md`，冻结固定 Seed/内容 Hash、四时代闭环、寻路/Tick/客户端性能、Android/iPhone 证据、回放 Hash 和失败判定；本轮不执行测试。
+- **P1-A2 程序化双端迷雾 QA 已通过，真实手指矩阵仍待验收**：`VisibilityService`/`TeamObservation` 已接入主视图、小地图、hit-test、命令校验、AI 和网络快照；AIProfile、最后已知敌方建筑位置和优先侦察已接入；Visibility 61 项与 Battle 90 项通过。Android 当前基座 `WARFIRE_VISIBILITY_QA` 与 iOS 已有 QA 均为 `ok=true`，未知、当前可见和已探索三态截图与小地图一致；真实手指迷雾操作仍待人工/XCUITest。
+- **P1-B1 四时代契约与内容骨架已完成并执行基础测试**：新增 `docs/gameplay/AGE_PROGRESSION_SPEC.md`、`age.3`/`age.4`、四时代科技/单位/建筑与科技树节点；建造菜单和 AI 军事生产改为按 Age 解锁列表与 ProductionProfile 生成。内容包 60 文件、root hash `sha256:0ba3248b...bcc8fe`，Schema/内容/字体/Simulation 65/Technology Tree 22 已通过；标准 1V1 AI 到 `age.4` 的闭环因资源预算阻塞，见 P1-D 与 ADR-0012 提议。
+- **P1-C 战斗/交互契约已完成并执行基础测试**：新增 `docs/gameplay/COMBAT_UX_SPEC.md`，冻结选择面板、目标面板、攻击/攻击移动反馈、小屏动作栏、编队和权威战斗事件的 UI 边界；Battle 90 项、Input Gesture 62 项、Formation 16 项、Combat Targeting 17 项通过，真实手指矩阵仍待人工验收。
+- **P1-C 选择/目标信息已实现并通过集成回归**：选择面板增加 `CombatDetail` 行，单位显示生命、角色、攻击、护甲、视野、命令和可见/记忆目标；建筑/资源只在当前可见时显示实时 HP/队列/余量；目标详情统一读取 `TeamObservation`，Battle 90 项通过。
+- **P1-D 平衡/性能验收探测已执行并阻塞在资源预算**：固定 Seed `20261213`、内容 Hash `0.2.0`、`simulation_version=0.1.3`；crossroads Tick `2588` 双方 `age.2`、grand frontier Tick `2429` 玩家 2 `age.3`/玩家 1 升级中。资源审计显示双方到 `age.4` 缺食物 200、缺黄金 280，提议见 `docs/adr/0012-four-age-economy-budget.md`；阈值未降低。
 - **P1-B0 是上一轮自动化基线**：科技树契约、Simulation 65、Battle 90、Technology Tree 22 和双端可见性 QA 证据保留；其真机复测仍需在新内容包上重新执行。
 - 用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；程序化缩放/四角 QA 已通过，但真实双指手势和小屏/大字号“更多”按钮仍需继续验收。
 - 当前 Android/iOS Debug 构建执行 `WARFIRE_ZOOM_QA=1` 通过：Android viewport `1600×720`、min `0.7760`、max `2.4`；iOS viewport `1558×720`、min `0.7308`、max `2.4`；两端均保存 min/max、四个地图角点、四个 AABB 边界和主相机左移截图，`zoom_qa_result.json` 为 `ok=true`，证据 `~/.warfire/smoke/p1-zoom-current7-20261214/` 与 `~/.warfire/smoke/p1-zoom-current7-ios-20261214/`。这是程序化相机验证，真实双指手势矩阵仍需人工/XCUITest；迷雾三态证据见上一条。
 - 回放命令重放与关键检查点 Hash 已自动对拍；iPhone 11 自动 QA 已验证播放、4× 倍速和 Seek UI，真实手指拖拽/按钮触控仍待人工确认。
 - 基础占格预约、短距离局部避让、卡住重寻路、AStarGrid2D 多目标寻路、路径缓存/Navigation Revision、每 Tick 请求预算和静态地形纹理预渲染已实现；复杂动态障碍、Flow Field 和 iPhone 当前构建的真机性能/触控矩阵仍未完成。
 - 平衡冻结和正式发布级长时压力测试不在本轮可体验版范围内；比赛时限与平局裁决已完成。
-- iOS uni-app x 正式宿主返回大厅仍为发布前集成项。
+- iOS uni-app x Engine-resident 宿主已接入并通过程序化首帧/性能 QA；真实手指返回大厅、前后台、显隐循环与大厅退出按钮仍为人工验收项（ADR-0011）。

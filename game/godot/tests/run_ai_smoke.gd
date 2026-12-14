@@ -25,6 +25,13 @@ func _initialize() -> void:
 		return
 	var ai_one := WarfireSimpleAIController.new(runner, 1, 2)
 	var ai_two := WarfireSimpleAIController.new(runner, 2, 1)
+	var ai_profile: Dictionary = registry.ai_profiles.get("ai.normal", {})
+	if ai_profile.is_empty():
+		print("AI SMOKE FAILED: ai.normal profile is missing")
+		quit(1)
+		return
+	ai_one.apply_profile(ai_profile)
+	ai_two.apply_profile(ai_profile)
 	var tick_samples_us: Array[int] = []
 	var warmup_first_tick_us := 0
 	for warmup_index in range(WARMUP_TICKS):
@@ -48,6 +55,8 @@ func _initialize() -> void:
 				runner.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING).size(),
 				runner.world.match_phase,
 			])
+			print("AI PROGRESS " + _format_progress(runner, 1))
+			print("AI PROGRESS " + _format_progress(runner, 2))
 		if runner.world.match_phase == "ENDED":
 			break
 	print("AI SMOKE RESULT tick=%d phase=%s winner=%d units=%d buildings=%d resources=%d" % [
@@ -70,6 +79,8 @@ func _initialize() -> void:
 	var p99_ms := float(_percentile_us(tick_samples_us, 0.99)) / 1000.0
 	var max_ms := float(_percentile_us(tick_samples_us, 1.0)) / 1000.0
 	print("AI SMOKE MAP %s" % map_id)
+	print("AI SMOKE AGE_SUMMARY " + _format_progress(runner, 1))
+	print("AI SMOKE AGE_SUMMARY " + _format_progress(runner, 2))
 	print("AI SMOKE PATH stats=%s searches_per_tick=%.3f deferred_per_tick=%.3f deferred_ratio=%.4f p95_ms=%.3f p99_ms=%.3f max_ms=%.3f warmup_ticks=%d warmup_first_tick_ms=%.3f" % [
 		path_stats,
 		path_searches_per_tick,
@@ -127,3 +138,32 @@ func _print_army_debug(runner: WarfireSimulationRunner, player_id: int) -> void:
 	print("AI ARMY player=%d count=%d orders=%s min=%s max=%s base_hp=%d" % [
 		player_id, army_count, str(orders), str(min_cell), str(max_cell), base.hp if base != null else -1
 	])
+
+
+func _format_progress(runner: WarfireSimulationRunner, player_id: int) -> String:
+	var player := runner.world.get_player(player_id)
+	if player == null:
+		return "player=%d missing" % player_id
+	var building_counts: Dictionary = {}
+	for entity_id in runner.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
+		var building := runner.world.get_entity(entity_id)
+		if building == null or building.owner_id != player_id:
+			continue
+		var key := building.definition_id + ("" if building.complete else "(building)")
+		building_counts[key] = int(building_counts.get(key, 0)) + 1
+	var unit_counts: Dictionary = {}
+	for entity_id in runner.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var unit := runner.world.get_entity(entity_id)
+		if unit == null or unit.owner_id != player_id:
+			continue
+		unit_counts[unit.definition_id] = int(unit_counts.get(unit.definition_id, 0)) + 1
+	var technology_ids := player.completed_technology_ids.duplicate()
+	technology_ids.sort()
+	return "player=%d age=%s research=%s techs=%s buildings=%s units=%s" % [
+		player_id,
+		player.age_id,
+		str(player.research),
+		str(technology_ids),
+		str(building_counts),
+		str(unit_counts),
+	]

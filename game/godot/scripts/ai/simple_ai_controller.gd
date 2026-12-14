@@ -27,6 +27,28 @@ func _init(runner: WarfireSimulationRunner, controlled_player_id: int, opposing_
 	enemy_player_id = opposing_player_id
 
 
+func apply_profile(profile: Dictionary) -> void:
+	if profile.is_empty():
+		return
+	decision_interval = int(profile.get("decision_interval_ticks", decision_interval))
+	target_worker_count = int(profile.get("target_worker_count", target_worker_count))
+	economy_unit_id = str(profile.get("economy_unit_id", economy_unit_id))
+	population_building_id = str(profile.get("population_building_id", population_building_id))
+	var configured_priority: Array = profile.get("resource_priority", [])
+	if not configured_priority.is_empty():
+		var normalized_priority: Array[String] = []
+		for resource_id in configured_priority:
+			normalized_priority.append(str(resource_id))
+		resource_priority = normalized_priority
+	military_production_queue_limit = int(profile.get("military_production_queue_limit", military_production_queue_limit))
+	min_attack_units = int(profile.get("min_attack_units", min_attack_units))
+	attack_interval_ticks = int(profile.get("attack_interval_ticks", attack_interval_ticks))
+	scout_retry_ticks = int(profile.get("scout_retry_ticks", scout_retry_ticks))
+	var current_tick := simulation.world.tick if simulation != null and simulation.world != null else 0
+	next_attack_tick = maxi(current_tick + 1, int(profile.get("first_attack_tick", next_attack_tick)))
+	next_decision_tick = current_tick + decision_interval
+
+
 func update() -> void:
 	if simulation == null or simulation.world == null or simulation.world.match_phase != "RUNNING":
 		return

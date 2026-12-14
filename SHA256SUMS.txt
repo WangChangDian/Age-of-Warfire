@@ -125,9 +125,9 @@ f8e585819e96128a5c5456bc6c7acd952b4a669e0d1a76fb1fb8a22b8c5b533f  ./backend/spri
 d6037eecce2e13fcaa3f888f3134294a9814d8cafc91f71d4dd45cb3a447365e  ./contracts/http-openapi.yaml
 57eb5432ddc979536a7b4717e0efd9798f3ce8ee415bd4a1f6d8d89fbf4e6977  ./contracts/ios-export-options.plist
 fc67c4a7406f613f3ac82ee5040b793dc391628b877b32113b281bc3778dd2d2  ./docs/BUILD_SIGNING.md
-057dfebc4f897c1c42a8ab063f82aa8dab0782c687066ddd352828ddb38ae897  ./docs/ENVIRONMENT.md
+91333398b5de23e7eca14539162094fd1dd741b0c5560c06ee99d120fdb44c0a  ./docs/ENVIRONMENT.md
 83634ae99e4faa86ced69a262fadb2129ec7fe79477ceff79615d48f4a9b9d48  ./docs/INDEX.md
-8c246d0b78542b7784c418c8d8b1a9b085014641d13600af9aceb8f00031f50f  ./docs/PROJECT_LOG.md
+45cfb14b9ba8e8e147845268da5e704a022ab768d789dc3002e66beabfa18fda  ./docs/PROJECT_LOG.md
 c44533ab457aa5c8260f7c429af07a06b62f14dc4a714ef49a28c49acf4a5659  ./docs/adr/0001-visual-direction.md
 ff033bd183565ffbe528e833d51f54b204eba1eeea035e6e69df5679768e0398  ./docs/adr/0002-map-data-separation.md
 3f944227e637c2c385b3e417d8c72a51fdc155758757fcc535e899cff62ec978  ./docs/adr/0003-warfire-studio.md
@@ -139,6 +139,7 @@ c328d7f30e8cef2eb02f402b29cc1e95916357801c52bd740d18a353c9259469  ./docs/adr/000
 9e3065fad925ec4f592639a4db98cf99f906cc1237bb47abb80db61cabd9a154  ./docs/adr/0009-visibility-team-observation.md
 b7295dadd8e79d60429569656eaf9f7893f53469776c5cc3bed923285e89fa00  ./docs/adr/0010-technology-tree-definition.md
 2b982bce3aff1749dd542e9df1a241245195e76e2fbbb3024a397aa3fab46c06  ./docs/adr/0011-ios-engine-resident-host.md
+1c0c60c28047db1abf6230859ad988a4b2f6e6486dd7ecccea0da551ef45ff8c  ./docs/adr/0012-four-age-economy-budget.md
 31fed1cf51fff00e923df750c9accceecba891bc78b41cd118a90c7b5b61fd30  ./docs/adr/ADR_TEMPLATE.md
 9660f40052733acb948fd7e457688b3650ad5c74495c5cf7eb667199b7624a78  ./docs/art/ANIMATION_GUIDELINES.md
 0c68b656b508c3f85798d9e72af21dc1bb4958a3a66a834e8671c39c13b5b36a  ./docs/art/ART_DIRECTION.md
@@ -190,9 +191,9 @@ a0d2d28d8b0b6d75da0573f4c962c8f271cb6bb6e0a62e9b61f46b6c7e21062b  ./docs/templat
 f9658c6b5dc7bbad12bdd9077a87f49006d061dfa00988ded7486e797a85ab63  ./docs/templates/unit.template.json
 876574f7c956546f6becd5a73ffb7be0df708a7c8ab80f6be2f647d5f9337411  ./docs/testing/BACKEND_SMOKE.md
 96eddc92b70c9f6fda5a51f27e96597a7b099d67e15bec76b6844a174dcc89fe  ./docs/testing/GAME_SERVER_AGENT.md
-4c0025b286e88af41881c0aad9fde6f3919595ef865618df8b1edc546be4f032  ./docs/testing/P0_NATIVE_INTEGRATION.md
-76096cc5cd627f35902f69591dc17b7cacbea2f0547411ac1513b74ef8b373e1  ./docs/testing/P1_D_ACCEPTANCE.md
-08404a86411bcf23f6eed57374b9a096333fb14c8a115a77a6fc84aac38c8cc8  ./docs/testing/P1_VERTICAL_SLICE.md
+13f10618ac0481580995bdea1b1e47d2f4304c5dc4c25d827af9262963e5f457  ./docs/testing/P0_NATIVE_INTEGRATION.md
+afd942d4adbe34cd33bddb854dd70a6397a3894f41c4357ed4a146d0b384af45  ./docs/testing/P1_D_ACCEPTANCE.md
+188bf3e08c5208cb18d1f8bf4ad4876b4de4c901bb2901cf97fcc0754629fdb0  ./docs/testing/P1_VERTICAL_SLICE.md
 61c23d1b3eab9d01e1ebd5d1e4a41ecd5a057ca249f6038b09da0b5fb8e7ed18  ./docs/testing/P2_NETWORK.md
 37007f0a861476601a406fa86cb1107eb3d45041ddc8d33b84e90a06c3f8a691  ./docs/testing/P3_4V4_NETWORK.md
 12fdc8c3304e027abe477a5393c2a24fb332c283dcd5cef6e80a081a41939b6d  ./docs/testing/P4_REPLAY.md
@@ -333,7 +334,7 @@ f8e57cc3d545d3c00c1a57623c25f43ce7c45f375277b011d97f593af1125907  ./game/godot/s
 d302697e9d6e0ae3a1b76335541891aa30f9e47ac74c1c2580909c6235ee3b46  ./game/godot/schemas/v1/technology-tree.schema.json
 484e7129fda8e9f3baa0ff03591b221b1a48e24fe9f6f4b2e78669ddca7a4d6a  ./game/godot/schemas/v1/technology.schema.json
 f644b6ce6c5e965c9c643ea814a930be8ce966e2b81176475fe064f953306084  ./game/godot/schemas/v1/unit.schema.json
-fc7f2e648fd09156dbd087a2828eb554f7ef8a3ab243e3770c3f372cf2ed164b  ./game/godot/scripts/ai/simple_ai_controller.gd
+791d3b977d4232c23ca8050a24e0887c9f431953d1441953dfbc472e70b1aa4b  ./game/godot/scripts/ai/simple_ai_controller.gd
 c7ad3c2ce47cd59109318e48887cd991d5974eb19c6faa79b1e87da7d0a290e1  ./game/godot/scripts/ai/simple_ai_controller.gd.uid
 42547bb23747c65b774f411353a34bd9ed9dcadc93a0e857e8c5fef9128a7aeb  ./game/godot/scripts/boot/Boot.gd
 0485be65934c8647e0b6b170c97c91dc0bb0ce79060a83206fe3675342174366  ./game/godot/scripts/boot/Boot.gd.uid
@@ -357,7 +358,7 @@ b28f9271ed6b14bf7e3b280c1b8e9c088ef2cbd5f92c97f1702c1ac9b0bdafe2  ./game/godot/s
 0de537ccc496d027c3614fef9c2911453a1eedb06466556943a3be989086815e  ./game/godot/scripts/network/remote_snapshot_applier.gd.uid
 769e4391a9502680d077e9cef29ba7a315084c11992bbefa8d88908133503dd0  ./game/godot/scripts/network/snapshot_filter.gd
 9ad64b84991a2a92e3a2913fd9ad88eb410cc0730d953e4f3ea7ff2e1f466b44  ./game/godot/scripts/network/snapshot_filter.gd.uid
-a4ed1ef96a938b250f4ea5dc837d409df280e887f5d9b091b4e5538470f53a7a  ./game/godot/scripts/presentation/battle_controller.gd
+8d47fd8f4137517d6dee87683396f3af2e8a529432416ac91b715a980cf0227f  ./game/godot/scripts/presentation/battle_controller.gd
 08f72c6f6e4908a9f4a3717adcfc37367218e729fb8b66003faf96f0f1b59090  ./game/godot/scripts/presentation/battle_controller.gd.uid
 3c82bad5e03f3305c54d7a8e181761d25b69919633f14b6946703eab4e3ecd12  ./game/godot/scripts/presentation/battlefield_view.gd
 ad4af67b86cf9ac179271eb0bb38f9014e81f2f4949c3a0d7b9ddeea96b171ef  ./game/godot/scripts/presentation/battlefield_view.gd.uid
@@ -415,7 +416,7 @@ b99f79cde0b398a3735dcdd319dcda7a20a96913d789282d378f4a3187bf56bb  ./game/godot/t
 97ab718088cb9e405071d4f67a2c00720d19530e978b46e2ca2c9633c8dd7a42  ./game/godot/tests/network_roster_client_main.gd.uid
 17faec3912606806582893221b5ff29c863d6872ab739af0cf045f437a0fd48a  ./game/godot/tests/network_spectator_client_main.gd
 e2babab24e32948b745ada6ea988240c7200bfba6965afeac840530a2d300017  ./game/godot/tests/network_spectator_client_main.gd.uid
-83a1c20ba78903d7239044fc8e54faebe3457767a53d382a119045fd34535a0f  ./game/godot/tests/run_ai_smoke.gd
+d059cf6f0d3f531a48647ec8aa28f4f650ebe2af98ab46ccdc41994e025c84e4  ./game/godot/tests/run_ai_smoke.gd
 ba6adb08cccca659aa5c6bcf7f178be02ea5ef11dc5e8a6a0daad388cab9cec6  ./game/godot/tests/run_ai_smoke.gd.uid
 b87592d0523ec0d71f6c742fd428030c7b1c55276b88f5d5c4107537a416d8b3  ./game/godot/tests/run_battle_integration_tests.gd
 543279cc41b5a59c01dbdffe16f997cbdd038ca7f6d584db2ffd77c56e9a12d5  ./game/godot/tests/run_battle_integration_tests.gd.uid

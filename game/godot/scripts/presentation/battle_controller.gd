@@ -890,22 +890,7 @@ func _apply_ai_difficulty(value: String) -> void:
 	var profile: Dictionary = simulation.registry.ai_profiles.get("ai." + value, {})
 	if profile.is_empty():
 		return
-	ai.decision_interval = int(profile.get("decision_interval_ticks", ai.decision_interval))
-	ai.target_worker_count = int(profile.get("target_worker_count", ai.target_worker_count))
-	ai.economy_unit_id = str(profile.get("economy_unit_id", ai.economy_unit_id))
-	ai.population_building_id = str(profile.get("population_building_id", ai.population_building_id))
-	var configured_priority: Array = profile.get("resource_priority", [])
-	if not configured_priority.is_empty():
-		var normalized_priority: Array[String] = []
-		for resource_id in configured_priority:
-			normalized_priority.append(str(resource_id))
-		ai.resource_priority = normalized_priority
-	ai.military_production_queue_limit = int(profile.get("military_production_queue_limit", ai.military_production_queue_limit))
-	ai.min_attack_units = int(profile.get("min_attack_units", ai.min_attack_units))
-	ai.attack_interval_ticks = int(profile.get("attack_interval_ticks", ai.attack_interval_ticks))
-	ai.scout_retry_ticks = int(profile.get("scout_retry_ticks", ai.scout_retry_ticks))
-	ai.next_attack_tick = maxi(simulation.world.tick + 1, int(profile.get("first_attack_tick", ai.next_attack_tick)))
-	ai.next_decision_tick = simulation.world.tick + ai.decision_interval
+	ai.apply_profile(profile)
 
 
 func _refresh_difficulty_buttons() -> void:

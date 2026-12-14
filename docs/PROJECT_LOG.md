@@ -175,6 +175,9 @@
 | 2026-12-14 手机拖动误发移动 | 单指拖动地图后抬手被识别为点击，已选部队朝手指释放点移动；地图外黑色区域仍会提交 MOVE 并显示“命令失败” | 单指拖动阈值 12→24px，按下到释放距离/过程最大距离超阈值均按拖动处理；触摸期间屏蔽模拟鼠标重复事件；点击黑色区域在地图逻辑范围外时直接提示“请在地图内选择”且不下发 MOVE/BUILD/ATTACK_MOVE/RALLY；服务端仍以 `INVALID_TARGET_CELL` 兜底；新增 16 项 Input Gesture 回归 |
 | 2026-12-14 可玩性/渲染阻塞 | 手机实测 3–4 FPS、Tick 仅 10/s；2048 node/Tick 在 64×64 上让长路径永久 `DEFERRED`，1v1 AI 3000 Tick 未结束、18,940 deferred | 提交 `c0900e4`。寻路改为 `AStarGrid2D`（C++）+ 32 请求/64 目标搜索确定预算；静态地形一次性渲染到 `ImageTexture`，地图绘制 125ms→0.01ms；Xiaomi 实测 120 FPS、20 Tick/s、0 deferred；新增 64×64 长路径/长移动/Combat Targeting 回归；`simulation_version=0.1.2`，旧回放不兼容；证据 `~/.warfire/smoke/p1-playability-20261214/` |
 | 2026-12-15 P0-B iOS UTS/生命周期闭环 | HBuilderX 缺 `swift-parser-cli`；本地 `Package.swift` 不被 UTS 主工程消费；事件文件未读；关闭未停 Tick/音频/网络；再次进入可能复用旧局；后端 Smoke 因 V8 Catalog 旧哈希返回 409 | 用 DCloud 官方插件包补齐并校验 `swift-parser-cli`；改为 ObjC 桥 `XCFramework` + HBuilderX `Frameworks/`，新增 `tools/build_ios_godot_runtime.sh`、`tools/compile_ios_uts.sh` 日志门禁；主场景改 Boot，增加双向 command/control/event JSONL，并按 uni-app x 基座 executable `UniAppX` 从当前 Godot 源码重新导出并物化 `UniAppX.pck`；`GDTAppDelegate.addService`、首帧后 `LAUNCHED`、Launch/Close timeout、暂停 Tick 冻结/静音、停止网络/Tick、回 Boot、不同 Launch Config 重进局、引擎失败不阻断大厅、exitApp 仅 IDLE；iOS 云打包输入改为预链接 device-arm64 动态 ObjC framework，避开静态 `libgodot.a` 体积和云端 Swift 模块版本问题；新增 `tools/test_ios_runtime_file_bridge.py` 并纳入快速门禁；新增 V9 Flyway 刷新两地图 Catalog 到 `sha256:0ba3...`；HBuilderX iOS UTS 编译通过，`tools/ci.sh --full`（含 Maven、网络/4V4/观战、Backend 全链路和 Android/iOS UTS 日志门禁）通过，日志 `~/.warfire/smoke/p0b-ci-full-final-20261215-012126.log`；正式 iOS 基座/真机生命周期与 Release 退出仍未验证 |
+| 2026-12-15 iOS 正式基座启动/首帧修复 | 首次真机启动崩溃 `-[GDTAppDelegateService setWindow:]`；修复后又出现 `-[UniAppX.AppDelegate window]` 首帧崩溃；旧 `Documents/uni-app-x` 缓存导致覆盖安装黑屏；DCloud 免费云打包额度耗尽 | 本地提交 `acaf178`（窗口服务子类）、`a2fbbd6`（scene-based AppDelegate `window` 运行时适配、0.5s 引擎初始化、Debug QA 自动进入、关闭 uni 统计）；fresh install 后大厅正常显示，`WARFIRE_IOS_QA_AUTO_ENTER ACCEPTED`、OpenGL ES 3.0、`LAUNCHED`（`ios.qa.20261215`），`WARFIRE_RENDER_QA` `ok=true`（FPS 60、Tick 19.99/s、`simulation_version=0.1.3`、entities=19）；证据 `~/.warfire/smoke/p0b-ios-final-20261215/`；最终工作区 IPA SHA-256 `1938b7c25cab3fc1053402a0aeb085721b2ad3fadae6ce94b73ea92a17105881`；云打包额度恢复后需补纯云包归档 |
+| 2026-12-15 Android P0-B 正式基座自动化验收 | 需要确认 0.2.0 内容下大厅/进入游戏/Back/Home/退出/重进/退出 App | 用 `bc064c3` 云打包 APK（SHA-256 `58182da6...`，versionCode 13）复验：`LAUNCHED`、真实 adb 触控、Back 暂停冻结/恢复、Home 62 秒暂停/恢复 PID 14071 保持、4 次重进到 `launch #5`、大厅退出 App 进程结束；`WARFIRE_VISIBILITY_QA` 与 `WARFIRE_RENDER_QA` `ok=true`（119–121 FPS、19.90 Tick/s、0.1.3）；比赛内退出按 ADR-0011 走 ProcessPhoenix，PID 14071→24494，引擎非常驻；证据 `~/.warfire/smoke/p0b-android-current-20261215/` |
+| 2026-12-15 P1-D 四时代探测与资源预算阻塞 | 标准 1V1 AI 未到 `age.4`；需要判断是 AI 节奏、时限还是内容成本 | AI smoke 改用内容包 `AIProfile` 并记录 age/tech/building/unit：crossroads Tick `2588` 双方 `age.2`，grand frontier Tick `2429` 玩家 2 `age.3`/玩家 1 升级 `age.3`；仅调整 AI 优先级的试验可达双方 `age.3`，但食物/黄金耗尽后无法 `age.4`；资源审计显示双方到 `age.4` 缺食物 200、缺黄金 280，研究/升级仅约 4000 Tick；按任务要求停止并提交 `docs/adr/0012-four-age-economy-budget.md` 提议，不改地图/不降阈值；证据 `~/.warfire/smoke/p1d-age-probe-20261215.log`、`p1d-economy-audit-20261215.txt` |
 
 ## 3. 方案调整记录
 
@@ -197,13 +200,15 @@
 
 | 问题 | 影响 | 处理 |
 |---|---|---|
-| Android 返回时大厅重建 | v12 基座实测进程重建；最终 Bridge 已在 close 前同步保存 `EXITED`，但 v13 基座行为待复验 | 重打 v13 后记录 PID/onLaunch；仍重建则改 native-view 或独立进程 |
-| P0-A 最终自定义基座未重打 | v12 基座未包含最终 close 包装；不能据此宣称 uni-app 容器生命周期闭环 | 云打包额度恢复后重打 `versionCode=13`，复验 U1–U6、B4/B7 |
-| iOS 已退出，但独立 App 直接结束 | 正式宿主需返回大厅 | 独立 UIKit spike 已能启动并创建 `GDTViewController`；uni-app x/UTS 生命周期桥和真机验收未完成 |
+| Android 返回时大厅重建 | 2026-12-15 v13 云基座复验确认仍走 `ProcessPhoenix`（PID `14071→24494`）；ADR-0011 明确 Android 语义保持不变 | 功能可用且 EXITED 事件已持久化；`native-view`/常驻引擎作为后续优化，不在 P0-B 契约中声称 Android 常驻 |
+| P0 最终自定义基座 | 2026-12-15 Android v13 云基座已完成 U1–U6 自动化；iOS 已用云基座 + 本机授权重签修复版完成程序化 `LAUNCHED`/渲染 QA | DCloud 当日云打包次数已用尽；额度恢复后对最终 `a2fbbd6` 补一次纯云打包归档，并保留 iOS 人工验收 |
+| iOS 已退出，但独立 App 直接结束 | 正式宿主需返回大厅 | 正式 Engine-resident 宿主已接入并通过程序化首帧/渲染 QA；真实手指关闭视图返回大厅、大厅退出 App 仍待人工验收 |
 | Android/iOS 包名不一致 | Android `com.warfire.mobile`，iOS `com.warfire.game` | 发版前统一，需同时调整自定义基座和 Profile |
 | iOS 模拟器不可用 | 不能使用模拟器验收 | 使用 arm64 真机 |
 | 证书/私钥入库风险 | p12/keystore 泄露 | 私钥不入库；公钥证书/Profile 按授权记录 |
-| iOS uni-app x 宿主未接入 | 独立 Godot App 只能退出，不能返回 uni-app 大厅 | 保留为 P0/P1 发布前门禁，后续接入 UTS/native 生命周期桥 |
+| iOS uni-app x Engine-resident 宿主 | 已接入并通过程序化 `LAUNCHED` 与 `WARFIRE_RENDER_QA`；真实手指显隐循环、前后台恢复、返回大厅和退出按钮尚未人工验收 | 按 ADR-0011 人工验收；首次启动如遇系统“无线数据”弹窗，选择“不允许”即可 |
+| iOS 覆盖安装旧调试资源缓存 | 保留 `Documents/uni-app-x` 旧资源时，覆盖安装后可能出现黑屏；fresh uninstall + install 正常 | DCloud 调试资源缓存失效策略待确认；设备 QA 统一卸载重装或清理应用数据，云正式包不受影响 |
+| P1-D 四时代资源预算 | crossroads 双方到 `age.4` 缺食物 200、缺黄金 280；标准 1V1 AI smoke 卡在 `age.2/3` | 已提交 ADR-0012 提议（调整地图资源量、不缩短研究/升级时间、不降 12000 Tick 门槛），等待批准 |
 | P1 触控未全量人工验收 | 手势组合仍可能有设备差异；Xiaomi 已完成开始/采集/暂停/框选拖动，iPhone 11 已完成程序化 UI smoke；双指缩放四角 QA 已通过 | 继续做真实双指手势/XCUITest 矩阵，并补小屏“更多” |
 | P1 寻路真机性能长尾 | iPhone 分位数与 max 已通过（预热后）；Xiaomi 加入 2048 node/Tick 确定性预算后 p95/p99/max 通过，最大 Tick 1581 的 A* 约 29.6ms | 继续观察非寻路长尾并保留 `max < 100ms` 门禁；证据 `~/.warfire/smoke/p1-path-perf-20261213/android-xiaomi-ai_perf_qa_result.json`。该 0.1.1/2048 数据已被 2026-12-14 的 0.1.2 AStarGrid2D/地形纹理复测取代 |
 | 回放 Keyframe 对拍未覆盖 | 尚不能证明完整回放一致性 | 扩展 ReplayRecorder 与命令重放测试 |
@@ -213,7 +218,7 @@
 | 结算回放资产未上传 | Replay 元数据已落库，但文件仍为 Server 本机 `SERVER_LOCAL` 路径 | 增加回放 OSS 上传、下载授权、哈希/大小校验和 replay-ready 回调 |
 | 回放 UI 真实手指触控 | iPhone 自动 QA 已验证播放、4×、Seek 和截图 | 仍需人工确认滑杆拖动、播放/速度按钮触控手感 |
 | Snapshot 仍为全量 JSON | 带宽和移动网络成本未达正式预算 | 增加 Delta、二进制编码、分片和拥塞策略 |
-| 无完整迷雾记忆 | 当前只过滤“当前可见”对象 | 增加已探索区域记忆与按玩家授权增量 |
+| 迷雾 MVP 未含地形遮挡 | 已实现距离视野、队伍共享、已探索记忆与资源最后已知量；`blocks_sight` 按 ADR-0009 后置 | 后续单独做地形遮挡 Schema/地图数据/Validator/测试，不在文档中声称已生效 |
 | 断线超时规则未冻结 | 90 秒后托管/退出/判负未定义 | 由玩法规范确认后再实现，不在 Java/客户端复制规则 |
 | 其余 GAME_EVENT 未接入 | 应用期命令拒绝已按玩家下发；战斗、建造完成、死亡、结果与回放通知仍主要依靠快照 | 扩展事件分类、授权过滤和客户端表现 |
 

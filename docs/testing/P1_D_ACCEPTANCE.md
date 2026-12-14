@@ -2,7 +2,7 @@
 
 **级别：MUST（P1 单机原型）**  
 **执行时机：契约与策略批次完成并获负责人放行后**  
-**当前状态：契约已冻结，测试未执行**
+**当前状态：2026-12-15 探测阻塞于四时代资源预算（见 §9 与 ADR-0012 提议），门槛未降低**
 
 ## 1. 目标
 
@@ -90,6 +90,11 @@
 
 ## 9. 当前执行状态
 
-- 本文件只冻结验收契约，不表示任何测试已执行。
-- P1-B1 内容包 `0.2.0` 已生成；P1-C 战斗 UX 和 P1-D 性能/平衡门槛已冻结。
-- 下一阶段由负责人统一放行后，按 `REGRESSION_TESTS.md`、`QUALITY_GATES.md` 和本文件执行测试与设备证据归档。
+- 2026-12-15 执行 P1-D 探测：固定 Seed `20261213`、内容包 `0.2.0`、`simulation_version=0.1.3`，AI smoke 实际使用内容包 `AIProfile` 并新增 age/tech/building/unit 日志。
+- 阻塞证据：
+  - `~/.warfire/smoke/p1d-age-probe-20261215.log`：crossroads Tick `2588` 结束，双方均 `age.2`，未达到 `age.4`。
+  - `~/.warfire/smoke/p1d-age-probe-grand-frontier-20261215.log`：grand frontier Tick `2429` 结束，玩家 2 为 `age.3`、玩家 1 为 `age.2`（升级 `age.3` 剩 71 Tick）。
+  - `~/.warfire/smoke/p1d-age-trial-6.log`、`p1d-age-trial-10c.log`、`p1d-age-trial-11.log`：不改变地图/内容数值、仅试验优先时代与采集策略时，双方可到 `age.3`，但地图黄金/食物耗尽后停在 `age.4` 前；无永久 `RESEARCH_TECH`。
+  - `~/.warfire/smoke/p1d-economy-audit-20261215.txt`：双方到 `age.4` 需食物 `3600`、黄金 `1580`，而 crossroads 可用总量为食物 `3400`、黄金 `1300`（缺口食物 `200`、黄金 `280`）；研究/升级时间合计约 `4000` Tick，远小于 `12000` Tick 时限。
+- 结论：当前阻塞主因是内容/地图资源预算，而不是研究时间、12000 Tick 时限或纯 AI 节奏；按任务要求停止继续堆叠未验收 AI 策略，提交 `docs/adr/0012-four-age-economy-budget.md` 作为契约修订提议，等待项目负责人批准后再修改地图数值并重新执行本文件全部门槛。
+- 2026-12-15 双端内容/性能采样（不替代四时代闭环门槛）：Android `WARFIRE_RENDER_QA` 为 120 FPS / `19.90` Tick/s，iPhone 11 `WARFIRE_RENDER_QA` 为 60 FPS / `19.99` Tick/s，均为 `ok=true`、`simulation_version=0.1.3`、`entities=19`；证据见 `docs/ENVIRONMENT.md` 与 `docs/PROJECT_LOG.md`。四时代 `run_age_progression_tests.gd` 因资源预算提议未批准而未作为通过项提交；没有用降低门槛、替换地图或关闭迷雾/AI 来换取绿灯。
