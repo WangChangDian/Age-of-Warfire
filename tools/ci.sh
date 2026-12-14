@@ -84,6 +84,7 @@ for test_script in "${GODOT_TESTS[@]}"; do
   run "$GODOT_BIN" --headless --path game/godot --script "res://tests/$test_script"
 done
 run env WARFIRE_AI_MAP=map.warfire_grand_frontier "$GODOT_BIN" --headless --path game/godot --script res://tests/run_ai_smoke.gd
+run env GODOT_BIN="$GODOT_BIN" "$PYTHON_BIN" tools/test_ios_runtime_file_bridge.py
 
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   run git diff --check
@@ -97,6 +98,13 @@ if [[ "$MODE" == "--full" ]]; then
   run tools/run_network_spectator_smoke.sh
   run tools/run_backend_dev_smoke.sh
   run tools/run_backend_4v4_smoke.sh
+  if [[ -x "/Applications/HBuilderX.app/Contents/MacOS/cli" ]]; then
+    run tools/compile_android_uts.sh
+    run tools/build_ios_godot_runtime.sh --check
+    run tools/compile_ios_uts.sh
+  else
+    echo "CI FULL: Android/iOS UTS module compile skipped (HBuilderX is not installed)" >&2
+  fi
   printf '\nCI FULL PASSED\n'
 else
   printf '\nCI QUICK PASSED\n'

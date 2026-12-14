@@ -270,6 +270,9 @@ class WarfireRuntimeBridge(godot: Godot) : GodotPlugin(godot) {
         }
 
         @JvmStatic
+        fun isIdle(): Boolean = synchronized(lock) { state == "IDLE" }
+
+        @JvmStatic
         fun getRuntimeInfoJson(): String = JSONObject()
             .put("platform", "android")
             .put("engineVersion", "4.8.stable")

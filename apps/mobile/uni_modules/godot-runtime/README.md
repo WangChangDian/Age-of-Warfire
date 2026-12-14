@@ -6,6 +6,7 @@
 import {
   launchGodot,
   closeGodot,
+  exitApp,
   pauseGodot,
   resumeGodot,
   sendAppEvent,
@@ -63,4 +64,19 @@ tools/export_android_aar.sh
 
 ## iOS
 
-`app-ios/index.uts` 当前明确返回 `BRIDGE_UNAVAILABLE`。iOS 正式宿主仍属于 P0-B，不得复用 Android 的 Activity 生命周期假设。
+`app-ios/index.uts` 已按 ADR-0011 实现 Engine-resident 最小桥：
+
+- `launchGodot` 展示 `GDTViewController`，引擎常驻；
+- `closeGodot` dismiss 游戏视图并发送 `EXITED`，返回大厅；
+- `exitApp` 只由大厅“退出 App”按钮调用，比赛内不得使用；
+- Swift 门面位于 `utssdk/app-ios/hybrid.swift`；ObjC/C++ 源码位于 `native/ios/Embedding/`；
+- `tools/build_ios_godot_runtime.sh` 将桥接源码与同版本 Godot/MoltenVK/AccessKit 静态库预链接为 device-arm64 动态 `WarfireIOSGodotEmbedding.framework`，执行符号裁剪并从当前 Godot 工程重新导出 PCK；正式 uni-app x 基座 executable 为 `UniAppX`，因此同时生成 `UniAppX.pck`，独立 smoke 继续使用 `Warfire.pck`；
+- `UTSiOSHookProxy` 调 `GDTAppDelegate.addService`，引擎常驻；主场景 Boot 通过 command/control/event JSONL 完成启动、暂停、停止和再次进入；
+- HBuilderX 本地 UTS 编译使用：
+
+```bash
+tools/build_ios_godot_runtime.sh
+tools/compile_ios_uts.sh
+```
+
+当前 P0-B 已完成本地 UTS 编译与文件桥生命周期回归，尚未完成正式基座、真机触控、音频、显隐循环、内存和 Release 退出验证。

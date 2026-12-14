@@ -56,6 +56,8 @@ var _runtime_probe_last_tick: int = 0
 var _runtime_probe_frames: int = 0
 var _runtime_probe_steps: int = 0
 var _runtime_probe_sim_us: int = 0
+var _runtime_launched_reported: bool = false
+var _native_stop_started: bool = false
 
 var food_label: Label
 var wood_label: Label
@@ -96,6 +98,7 @@ var _button_disabled: StyleBoxFlat
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_theme()
 	RuntimeBridge.connect_app_event(self, &"_on_runtime_app_event")
 	# QA-only probe; no runtime behavior is changed. Keep it available in the
@@ -147,6 +150,8 @@ func _ready() -> void:
 	if OS.is_debug_build() and OS.get_environment("WARFIRE_CAPTURE") == "1":
 		_start_battle()
 		call_deferred("_capture_debug_frame")
+	if OS.is_debug_build() and not is_network_mode and OS.get_environment("WARFIRE_AUTO_START") == "1":
+		_start_battle()
 	if OS.is_debug_build() and OS.get_environment("WARFIRE_REPLAY_QA") == "1":
 		call_deferred("_open_replay_qa")
 	if OS.is_debug_build() and OS.get_environment("WARFIRE_LOCAL_QA") == "1":
@@ -166,6 +171,8 @@ func _ready() -> void:
 		or FileAccess.file_exists("user://warfire_ai_perf_qa.flag")
 	if OS.is_debug_build() and ai_perf_qa_enabled:
 		call_deferred("_run_ai_perf_qa")
+	if RuntimeBridge.is_ios_file_bridge_available():
+		call_deferred("_report_launched_after_first_frame")
 
 
 func _prepare_local_simulation() -> Array[String]:
@@ -235,8 +242,88 @@ func _exit_tree() -> void:
 	RuntimeBridge.disconnect_app_event(self, &"_on_runtime_app_event")
 
 
+func _report_launched_after_first_frame() -> void:
+	if _runtime_launched_reported or _native_stop_started:
+		return
+	if OS.is_debug_build() and OS.get_environment("WARFIRE_TEST_SKIP_LAUNCHED") == "1":
+		return
+	if DisplayServer.get_name() == "headless":
+		await get_tree().process_frame
+	else:
+		await RenderingServer.frame_post_draw
+	if _runtime_launched_reported or _native_stop_started:
+		return
+	_runtime_launched_reported = true
+	var tick := simulation.world.tick if simulation != null and simulation.world != null else 0
+	RuntimeBridge.report_runtime_event("LAUNCHED", _runtime_match_id, "FIRST_FRAME", tick, {
+		"engine": "4.8",
+		"contractVersion": 1,
+	})
+	if OS.is_debug_build() \
+		and OS.get_environment("WARFIRE_TEST_END_MATCH") == "1" \
+		and _runtime_match_id == "local.filebridge.two" \
+		and simulation != null and simulation.world != null:
+		simulation.world.match_phase = "ENDED"
+		simulation.world.match_end_reason = "QA_MATCH_END"
+		simulation.world.winner_team_id = 1
+		_show_match_end()
+
+
+func _handle_native_command(command: Dictionary) -> bool:
+	var type := str(command.get("type", ""))
+	var reason := str(command.get("reason", ""))
+	match type:
+		"STOP_MATCH":
+			_stop_for_native_host(reason)
+			return true
+		"PAUSE_MATCH":
+			_set_native_paused(true, reason)
+			return true
+		"RESUME_MATCH":
+			_set_native_paused(false, reason)
+			return false
+	return false
+
+
+func _set_native_paused(paused: bool, reason: String) -> void:
+	get_tree().paused = paused
+	AudioServer.set_bus_mute(0, paused)
+	var tick := simulation.world.tick if simulation != null and simulation.world != null else 0
+	RuntimeBridge.ack_ios_control("PAUSED" if paused else "RESUMED", reason, tick)
+
+
+func _stop_for_native_host(reason: String) -> void:
+	if _native_stop_started:
+		return
+	_native_stop_started = true
+	simulation_started = false
+	var tick := simulation.world.tick if simulation != null and simulation.world != null else 0
+	if network_client != null:
+		network_client.shutdown()
+		network_client.queue_free()
+		network_client = null
+	AudioServer.set_bus_mute(0, true)
+	get_tree().paused = true
+	var error := get_tree().change_scene_to_file("res://scenes/boot/Boot.tscn")
+	if error == OK:
+		if not (OS.is_debug_build() and OS.get_environment("WARFIRE_TEST_SKIP_STOP_ACK") == "1"):
+			RuntimeBridge.ack_ios_control("MATCH_STOPPED", reason, tick)
+	else:
+		RuntimeBridge.ack_ios_control("STOP_FAILED", "SCENE_LOAD_FAILED", tick)
+		RuntimeBridge.report_runtime_event("ERROR", _runtime_match_id, "SCENE_LOAD_FAILED", tick, {
+			"code": "SCENE_LOAD_FAILED",
+			"scene": "res://scenes/boot/Boot.tscn",
+		})
+
+
 func _process(delta: float) -> void:
+	var native_command := RuntimeBridge.poll_ios_command() if RuntimeBridge.is_ios_file_bridge_available() else {}
+	if not native_command.is_empty() and _handle_native_command(native_command):
+		return
 	var probe_start_us := Time.get_ticks_usec() if _runtime_probe_enabled else 0
+	if get_tree().paused:
+		_flush_runtime_probe(probe_start_us, 0)
+		return
 	if is_network_mode:
 		_flush_runtime_probe(probe_start_us, 0)
 		return

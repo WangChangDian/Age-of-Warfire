@@ -1,5 +1,6 @@
-import { GodotLaunchOptions, LaunchGodot, CloseGodot, PauseGodot, ResumeGodot, SendAppEvent, OnGameEvent, OffGameEvent, GetRuntimeInfo, GodotLaunchResult, GodotRuntimeEvent, GodotRuntimeInfo, GodotGameEventCallback, GodotRuntimeEventType, GodotRuntimeState } from '../interface.uts'
+import { GodotLaunchOptions, LaunchGodot, CloseGodot, PauseGodot, ResumeGodot, SendAppEvent, ExitApp, OnGameEvent, OffGameEvent, GetRuntimeInfo, GodotLaunchResult, GodotRuntimeEvent, GodotRuntimeInfo, GodotGameEventCallback, GodotRuntimeEventType, GodotRuntimeState } from '../interface.uts'
 import { Intent } from 'android.content'
+import { Process } from 'android.os'
 
 type RuntimeSubscription = {
   id: string
@@ -204,6 +205,20 @@ export const resumeGodot: ResumeGodot = function (): boolean {
 export const sendAppEvent: SendAppEvent = function (eventType: string): boolean {
   ensureBridgeContext()
   return WarfireRuntimeBridge.sendAppEvent(eventType)
+}
+
+/**
+ * 仅由大厅“退出 App”按钮调用。先结束宿主任务栈，再结束当前进程。
+ * 比赛内退出必须走 closeGodot，不能调用此 API。
+ */
+export const exitApp: ExitApp = function (): boolean {
+  const activity = UTSAndroid.getUniActivity()
+  if (activity == null || !WarfireRuntimeBridge.isIdle()) {
+    return false
+  }
+  activity.finishAffinity()
+  Process.killProcess(Process.myPid())
+  return true
 }
 
 export const onGameEvent: OnGameEvent = function (callback: GodotGameEventCallback): string {

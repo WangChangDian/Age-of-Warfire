@@ -80,4 +80,19 @@ tools/export_android_aar.sh
 
 ## iOS
 
-当前 `app-ios/index.uts` 返回 `false`。iOS 原生宿主 Xcode 工程已生成并通过设备 arm64 未签名构建，但真机签名需要 Apple ID / Provisioning Profile；完成后实现 iOS 桥接。
+ADR-0011 已批准 iOS Engine-resident 方向，`app-ios/index.uts` 已接入最小 Swift/ObjC 宿主桥：
+
+- `launchGodot` 展示 `GDTViewController`，`closeGodot` dismiss 并返回大厅；
+- 比赛内退出只关闭视图，引擎常驻；再次进入重新读取 Launch Config/ticket；
+- 大厅“退出 App”按钮走独立 `exitApp`，Android/iOS 都真正结束进程；
+- `WARFIRE_IOS_EVENT_FILE` / `WARFIRE_IOS_CONTROL_FILE` / `WARFIRE_IOS_COMMAND_FILE` / `WARFIRE_IOS_LAUNCH_FILE` 承载低频事件、停止确认、宿主命令和每次重新读取的 Launch Config；
+- 正式 iOS 插件使用预链接的 device-arm64 动态框架，云端不再接收完整静态 `libgodot.a`；
+- `project.godot` 主场景为 Boot，引擎空闲时常驻并暂停，首次/再次进入才加载 Battle 和新 Launch Config；
+- HBuilderX 本地 iOS UTS 编译：
+
+```bash
+tools/build_ios_godot_runtime.sh
+tools/compile_ios_uts.sh
+```
+
+编译已通过；正式 iOS 基座和真机触控、音频、显隐循环、Release 退出验证尚未完成，不能宣称 P0-B 通过。

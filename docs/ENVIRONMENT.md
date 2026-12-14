@@ -155,8 +155,8 @@
 P0-B 嵌入约束：
 
 - Godot 引擎必须先完成 `apple_embedded_main` 初始化，再创建 `GDTViewController`；否则 `GDTView` 初始化会访问未建立的 Godot 全局状态并崩溃。
-- 嵌入式启动器按可执行文件 basename 查找 pck；当前宿主固定 `EXECUTABLE_NAME=Warfire`，对应 `Warfire.pck`。
-- 当前只证明原生宿主可启动并创建 Godot 视图，尚未完成真机视觉、触控、前后台、显隐循环和 `UTSiOSHookProxy` 接入，不能标记 P0-B 通过。
+- 嵌入式启动器按可执行文件 basename 查找 pck；独立 smoke 使用 `Warfire`/`Warfire.pck`，uni-app x 正式基座 executable 为 `UniAppX`，因此 `tools/build_ios_godot_runtime.sh` 同时物化内容一致的 `UniAppX.pck`。
+- 2026-12-15 已用 DCloud 官方 `uts-development-ios` 插件包补齐缺失的 `static/tots/swift-parser-cli`（包 MD5 `2bdd39b549c960e1ab87b064b044683b`，parser MD5 `508aff78f2e5c1faa15acc61f064f8d6`，Apple Developer ID 签名有效）；HBuilderX 本地 iOS UTS 模块编译已通过，文件桥生命周期回归通过。正式 iOS 基座、触控、音频和显隐循环仍未真机验收，不能标记 P0-B 通过。
 
 Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认。
 
@@ -173,7 +173,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 
 - Android P0 通过 `com.godot.game.GodotAppLauncher` 全屏 Activity 启动 Godot；AAR 已放入插件 `utssdk/app-android/libs/`。
 - UTS v1 已实现 `launch/close/pause/resume/sendAppEvent/onGameEvent/offGameEvent/getRuntimeInfo`；Android Plugin v2 与 GDScript 客户端共用 `docs/native/GODOT_RUNTIME_CONTRACT.md` 契约。
-- iOS 侧当前明确返回 `BRIDGE_UNAVAILABLE`，待 P0-B 原生宿主与 XCFramework 桥接完成。
+- iOS 侧 Engine-resident Swift/ObjC/UTS 桥和 `exitApp` 已落盘；桥接源码位于 `native/ios/Embedding/`，由 `tools/build_ios_godot_runtime.sh` 生成忽略入库的 device-arm64 动态 `WarfireIOSGodotEmbedding.framework`：脚本先将同版本 Godot/MoltenVK/AccessKit 静态库预链接进动态框架，再执行 `strip -S -x`；当前 raw 54,423,184 bytes、gzip 21,331,358 bytes。框架使用 ObjC Clang module，不携带本地 Swift `.swiftmodule`，避免云端 Xcode/Swift 版本不兼容；PCK 每次从当前 Godot 工程重新导出。`tools/compile_ios_uts.sh` 已通过，但正式基座与真机验证仍待完成。
 - **v12 自定义基座已通过 HBuilderX CLI 云打包成功**：
   - 包名：`com.warfire.mobile`
   - 产物：`apps/mobile/unpackage/debug/android_debug_vapor.apk`（约 44 MB）
@@ -193,7 +193,8 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - iPhone 11 当前构建执行 `WARFIRE_LOCAL_QA=1`：结果 `ok=true`、`tick=27`、无 failures；准备层、暂停、编队、操作栏溢出、非法建造/研究/集结点和命令标记截图已保存到 `~/.warfire/smoke/p1-ios-touch-20261213/`。`idb` 对物理设备拒绝 HID/UI 注入，因此真实手指矩阵仍待人工或 XCUITest。
 - 上述 0.1.1 性能 JSON 仅作为历史对照；当前构建的 120 FPS/20 Tick 证据通过 `WARFIRE_RUNTIME_PROBE`/`WARFIRE_DRAW_PROBE` 实时日志采集，持久化结果见 `~/.warfire/smoke/p1-playability-20261214/`。
 - 0.1.2 性能验证使用 native-smoke `com.warfire.host`；该数据只代表上一构建。0.1.3 真机性能、研究和升时代 UI 仍需基于新包复测。
-- 2026-12-14 已用 HBuilderX CLI `compile app-android/app-ios --uni_module godot-runtime` 本地编译 UTS 模块成功；完整自定义基座仍需云打包。
+- 2026-12-14 HBuilderX CLI `compile app-android --uni_module godot-runtime` 编译成功；当时 `compile app-ios` 被本机 HBuilderX 缺失 `swift-parser-cli` 阻塞。
+- 2026-12-15 `swift-parser-cli` 已按官方插件包修复；`tools/build_ios_godot_runtime.sh && tools/compile_ios_uts.sh` 通过，HBuilderX 日志无 `编译失败/error:/Undefined symbols`。编译脚本会主动检查日志，不能只信 HBuilderX CLI 退出码。
 - 2026-12-14 已使用 HBuilderX CLI 云打包 `com.warfire.mobile` 上一 0.1.2 自定义基座（Android 云端证书，`iscustom=true`），安装后 `WARFIRE_RENDER_QA=1` 实测 120 FPS、19.88 Tick/s、`simulation_version=0.1.2`、`ok=true`；该证书仅用于开发调试基座，不是正式发布签名。0.1.3 新包待重打。
 - P1-B1 四时代契约/内容骨架：`AGE_PROGRESSION_SPEC.md`、四时代 Age、科技、单位、建筑和科技树已写入内容包；建造菜单与 AI 军事生产按 Age/ProductionProfile 生成。当前内容包 60 文件、content version `0.2.0`，Schema/内容/字体/Godot/Maven 快速验证已通过；双端真机复测仍待后续统一验证。
 - 用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；当前构建 `WARFIRE_ZOOM_QA=1` 在 Android viewport `1600×720`（min `0.7760`、max `2.4`）和 iOS viewport `1558×720`（min `0.7308`、max `2.4`）均 `ok=true`，最小缩放/四角中心/AABB 边界截图已保存。真实双指手势矩阵与小屏“更多”按钮仍待验收；证据 `~/.warfire/smoke/p1-zoom-current7-20261214/` 与 `~/.warfire/smoke/p1-zoom-current7-ios-20261214/`。可见性/迷雾 Android 当前包执行 `WARFIRE_VISIBILITY_QA=1` 结果为 `ok=true`，未知/当前可见/已探索截图见 `~/.warfire/smoke/p1-visibility-qa-20261214/`；iOS 当前 Debug 包同项 QA 也为 `ok=true`（`own_base=[8,8]`、`enemy_base=[39,39]`、`scout_id=19`），证据见 `~/.warfire/smoke/p1-visibility-qa-ios-20261214/`；真实手指迷雾矩阵仍待人工/XCUITest。
@@ -403,7 +404,8 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 - [ ] Android：HBuilderX 自定义基座真机验证“大厅 → Godot → 返回大厅”。
 - [ ] Android：`native-view` 页内嵌入（P0 后优化）。
 - [ ] iOS：为真实工程补齐图标、Bundle ID、Team ID、Provisioning Profile，完成 Xcode 真机启动。
-- [ ] iOS：验证 `libgodot.ios.release.xcframework` 在 uni-app x 宿主中的全屏嵌入、前后台、音频、触控和内存释放；独立 UIKit spike 已启动，正式接入未开始。
+- [x] iOS：Engine-resident Swift/ObjC/UTS 桥在本机 HBuilderX 中编译通过；文件命令/控制/事件通道覆盖首次进入、暂停/恢复、停止、进程常驻和重进局。
+- [ ] iOS：正式基座验证全屏嵌入、前后台、音频、触控、内存和 Release 退出；独立 UIKit spike 已启动，正式真机接入未完成。
 - [x] 创建 uni-app x 蒸汽模式工程（`apps/mobile/`）。
 - [ ] 创建 GodotRuntime UTS 接口与 `native-view` 桥接。
 - [x] 创建 Godot `project.godot`、最小启动场景和 Android/iOS export presets（`game/godot/`）。

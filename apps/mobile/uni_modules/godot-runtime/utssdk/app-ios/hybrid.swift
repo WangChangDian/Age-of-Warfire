@@ -1,0 +1,45 @@
+import Foundation
+import UIKit
+import WarfireIOSGodotEmbedding
+
+/// UTS 只接触字符串和基础状态；GDTViewController、启动服务和事件队列留在原生桥内。
+public final class WarfireIOSRuntimeHost: NSObject {
+    private static let bridge = WarfireIOSGodotBridge.shared()
+
+    public static func startEngine() -> Bool {
+        bridge.startEngine()
+    }
+
+    public static func prepareLaunch(_ configJson: String, _ mode: String, _ ticket: String) {
+        bridge.prepareLaunch(configJson, mode: mode, ticket: ticket)
+    }
+
+    public static func presentGame() -> Bool {
+        bridge.presentGame()
+    }
+
+    public static func dismissGame(_ reason: String) {
+        bridge.requestStopMatch(reason)
+    }
+
+    public static func pauseGame() {
+        bridge.pauseGame()
+    }
+
+    public static func resumeGame() {
+        bridge.resumeGame()
+    }
+
+    public static func pollEventJson() -> String {
+        bridge.pollEventJson()
+    }
+
+    public static func runtimeInfoJson() -> String {
+        bridge.runtimeInfoJson()
+    }
+
+    /// 只由大厅“退出 App”按钮调用；比赛内关闭视图不得调用此方法。
+    public static func exitApp() {
+        bridge.exitApp()
+    }
+}

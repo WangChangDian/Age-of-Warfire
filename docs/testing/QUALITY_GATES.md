@@ -90,10 +90,12 @@ tools/ci.sh --full   # 发布前全量：快速门禁 + AI + Maven + 重连/4V4/
 - 内容包构建后 `git status --porcelain -- game/godot/data/content_packs` 必须为空，防止源文件与已提交 manifest/hash 漂移；
 - `python tools/check_runtime_content_hash.py` 必须通过，页面 Launch Config 与桥接测试 fixture 必须和当前 `manifest.json.root_hash` 一致；
 - `tools/build_ui_font_subset.py --check`；
-- Simulation、Technology Tree、Formation、Movement、Pathfinding、Combat Targeting、Input Gesture、Visibility、Time Limit、User Settings、Safe Area、Battle UI、Grand Frontier、Replay、Protocol、Join Ticket、Snapshot Applier、命令事件路由、GodotRuntime Launch Config；
+- Simulation、Technology Tree、Formation、Movement、Pathfinding、Combat Targeting、Input Gesture、Visibility、Time Limit、User Settings、Safe Area、Battle UI、Grand Frontier、Replay、Protocol、Join Ticket、Snapshot Applier、命令事件路由、GodotRuntime Launch Config、iOS 文件命令通道与 Engine-resident 重进局；
 - AI 对 AI 固定场景必须同时跑 48×48 crossroads 与 64×64 grand frontier，并断言 `searches_per_tick < 2`、`deferred_per_tick < 0.1`、`deferred_ratio < 0.05`、Tick `p95 < 40ms`、`p99 < 50ms`、`max < 100ms`；输出路径请求/缓存/AStarGrid2D 目标搜索/32 请求 + 64 目标预算指标；
 - 渲染性能必须在目标 Android 真机上用 `WARFIRE_RUNTIME_PROBE=1` + `WARFIRE_DRAW_PROBE=1` 记录 FPS、Tick Rate、模拟耗时、地形绘制和实体绘制；地形必须走静态纹理，不允许每帧重画全地图；
 - `git diff --check`。
+
+Android/iOS UTS 模块本地编译分别执行 `tools/compile_android_uts.sh` 与 `tools/build_ios_godot_runtime.sh --check && tools/compile_ios_uts.sh`。HBuilderX CLI 可能在实际编译失败时仍返回 0，因此不能用退出码代替日志门禁；脚本必须检查 `编译失败`、`error:`、`Undefined symbols`、`BUILD FAILED`，且找到成功标记。`--full` 在安装 HBuilderX 的机器上会执行两平台编译；该检查不等于正式自定义基座或真机通过。
 
 Android Runtime Bridge 的原生生命周期不能由 Headless 测试替代：发布前还必须执行 `apps/native-smoke/android` 的 pause/resume/close/事件顺序、`LAUNCH_TIMEOUT` 负向验收，并在最终 uni-app 自定义基座上复验。
 

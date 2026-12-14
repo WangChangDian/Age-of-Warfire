@@ -1,6 +1,6 @@
 # GodotRuntime Contract v1
 
-**状态：Android v1 已实现并通过 native-smoke 真机验证；最终 uni-app 自定义基座待重打。iOS 正式宿主语义已由 ADR-0011 批准，实现待 P0-B spike。**
+**状态：Android v1 已实现并通过 native-smoke 真机验证；最终 uni-app 自定义基座待重打。iOS 正式宿主语义已由 ADR-0011 批准，Swift/ObjC/UTS 桥已通过 HBuilderX 本地模块编译和文件桥生命周期回归，待正式 iOS 基座与真机验证。**
 **适用范围：uni-app x 页面与 GodotRuntime 之间的低频原生桥接。**
 
 ## 1. 边界
@@ -75,6 +75,7 @@ closeGodot(reason): boolean
 pauseGodot(): boolean
 resumeGodot(): boolean
 sendAppEvent(type): boolean
+exitApp(): boolean
 onGameEvent(callback): string
 offGameEvent(subscriptionId): void
 getRuntimeInfo(): GodotRuntimeInfo
@@ -91,6 +92,7 @@ getRuntimeInfo(): GodotRuntimeInfo
 - `eventId` 单调递增，客户端必须去重。
 - `GodotRuntimeInfo.bridgeCallCount` 是 QA/性能观测字段；每次 `beginLaunch` 重置，用于验证低频隔离。
 - `MATCH_ENDED` 必须先于 `EXITED`。
+- `exitApp` 只能由大厅“退出游戏”按钮调用；比赛内关闭必须使用 `closeGodot`。Android/iOS 必须真正结束 App 进程；iOS 若 Release 无法满足，必须停止并报告，不得静默隐藏视图。
 - 事件队列有界，至少保留 32 条；持久化后未消费事件可跨页面重建恢复。
 
 ## 5. Launch Config v1
@@ -154,6 +156,7 @@ getRuntimeInfo(): GodotRuntimeInfo
 | `ALREADY_RUNNING` | runtime 已启动或正在启动 |
 | `NOT_RUNNING` | 当前没有可控制 runtime |
 | `BRIDGE_UNAVAILABLE` | Bridge 未注册 |
+| `ENGINE_INIT_FAILED` | iOS 引擎初始化失败；大厅仍可继续使用 |
 | `CONFIG_INVALID` | JSON、schemaVersion、大小或必填字段非法 |
 | `TICKET_MISSING` | ONLINE 缺少票据 |
 | `CONTENT_MISMATCH` | 内容 Catalog Hash 不一致 |
@@ -222,12 +225,28 @@ getRuntimeInfo(): GodotRuntimeInfo
 
 ADR-0011（已批准）规定 iOS 采用 Engine-resident：App 启动后引擎常驻，`launchGodot` 展示 `GDTViewController`，`closeGodot` dismiss 视图并发送 `EXITED`，不销毁 App/引擎进程。详细边界见 `docs/adr/0011-ios-engine-resident-host.md`。
 
-在 P0-B spike 完成前，`apps/mobile/uni_modules/godot-runtime/utssdk/app-ios/index.uts` 必须继续返回 `BRIDGE_UNAVAILABLE`，不得用未实现的语义启动游戏或伪造 Android 式关闭。
+`apps/mobile/uni_modules/godot-runtime/utssdk/app-ios/index.uts` 已接入 Engine-resident 实现：`GDTViewController` 显隐、文件事件/控制通道和 `exitApp`。`native/ios/Embedding/` 的 ObjC/C++ 源码由 `tools/build_ios_godot_runtime.sh` 在本地链接为 device-arm64 动态 `WarfireIOSGodotEmbedding.framework`；它是 ObjC Clang module，不携带本地 Swift `.swiftmodule`，避免云端 Xcode/Swift 版本不兼容。静态 Godot/MoltenVK/AccessKit 库已提前链接进动态框架，不再上传完整静态 `libgodot.a`。
+
+iOS 文件桥协议：
+
+- `WARFIRE_IOS_EVENT_FILE`：Godot -> 宿主，JSONL；`LAUNCHED` 由 Battle 首帧后写入，顺序必须先于 `MATCH_ENDED`/`ERROR`；宿主 dismiss 完成后只写一次 `EXITED`。
+- `WARFIRE_IOS_CONTROL_FILE`：Godot -> 宿主，JSONL；承载 `CLOSE_REQUEST`、`PAUSED`、`RESUMED`、`MATCH_STOPPED`、`STOP_FAILED`。
+- `WARFIRE_IOS_COMMAND_FILE`：宿主 -> Godot，JSONL；承载 `START_MATCH`、`STOP_MATCH`、`PAUSE_MATCH`、`RESUME_MATCH`。
+- `WARFIRE_IOS_LAUNCH_FILE`：宿主每次 `prepareLaunch` 原子写入本次 Launch Config/mode/ticket；Battle 每次加载都重新读取，不能依赖进程启动时的旧环境变量。
+- `project.godot` 主场景为 Boot。常驻引擎空闲时停在 Boot、暂停 SceneTree 并静音 Master；`START_MATCH` 才切换 Battle 并重新读取 Launch Config/ticket。
+- Godot Embedded 按宿主 executable basename 查找 PCK。uni-app x iOS 基座 executable 为 `UniAppX`，构建脚本必须同时生成 `UniAppX.pck` 与独立 smoke 使用的 `Warfire.pck`，两者内容必须一致。
+- `PAUSE_MATCH` 必须暂停 SceneTree、停止 Tick/AI/网络发送、静音音频；`RESUME_MATCH` 才恢复。
+- `closeGodot` 是异步受理：宿主先写 `PAUSE_MATCH` 再写 `STOP_MATCH`；确认暂停后 Battle 停止网络/音频并回 Boot，写 `MATCH_STOPPED`，宿主再 dismiss 并写 `EXITED`。
+- 3 秒内没有 `MATCH_STOPPED` 时发送 `ERROR/CLOSE_TIMEOUT`，保持游戏视图安全暂停并可重试，不得直接 dismiss。
+- 10 秒内没有首帧 `LAUNCHED` 时发送 `ERROR/LAUNCH_TIMEOUT`，随后安全停止并返回大厅。
+- Godot App 生命周期 hook 不得因引擎初始化失败阻断大厅；`launchGodot` 返回 `ENGINE_INIT_FAILED`，再次启动前可重试。
+
+`tools/build_ios_godot_runtime.sh --check` 和 `tools/compile_ios_uts.sh` 已通过；`tools/test_ios_runtime_file_bridge.py` 覆盖首次进入、暂停/恢复、停止、进程常驻和再次进入。正式 iOS 基座、触控、音频恢复、显隐循环和 Release 退出仍未真机验收；在验证前不得宣称 P0-B 或 Release 通过。
 
 ### 11.2 固定约束
 
 - P0-B 在 P0-A 契约和证据通过前不得开工。
 - iOS 必须复用本契约的字段、事件队列、Launch Config 和低频边界。
 - `OS.kill` 只允许 Debug QA 或用户明确点击大厅“退出游戏”的路径；比赛内关闭、错误和静默异常禁止使用，Release 使用前必须独立验证。
-- 大厅“退出游戏”按钮必须在 Android/iOS 都真正结束 App 进程；比赛内关闭视图和错误路径不得使用 `OS.kill`。若 iOS Release 无法满足该语义，必须停止并报告，不得静默改成隐藏视图。
+- 大厅“退出游戏”按钮必须在 Android/iOS 都真正结束 App 进程；比赛内关闭视图和错误路径不得使用 `OS.kill`。`exitApp` 仅在 runtime `IDLE` 时返回成功，页面要求二次确认。若 iOS Release 无法满足该语义，必须停止并报告，不得静默改成隐藏视图。
 - 不允许私有 selector、运行时反射或未版本化 Godot 内部 API。

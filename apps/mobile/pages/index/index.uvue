@@ -14,6 +14,7 @@
 
 		<view class="actions">
 			<button class="enter-button" @click="onLaunchGame">进入游戏</button>
+			<button v-if="runtimePhase == 'IDLE'" class="exit-button" @click="onExitApp">退出 App</button>
 		</view>
 
 		<view class="footer">
@@ -28,7 +29,9 @@
 		initializeRuntimeStore,
 		launchCount,
 		launchLocalMatch,
+		exitWarfireApp,
 		runtimeNote,
+		runtimePhase,
 		runtimeStatus,
 	} from '../../runtime/runtime_store.uts'
 
@@ -48,6 +51,28 @@
 				icon: 'none'
 			})
 		}
+	}
+
+	function onExitApp() {
+		if (runtimePhase.value != 'IDLE') {
+			uni.showToast({
+				title: '请先返回大厅',
+				icon: 'none'
+			})
+			return
+		}
+		uni.showModal({
+			title: '退出游戏',
+			content: '确认结束 App 进程？',
+			success: (res) => {
+				if (res.confirm && !exitWarfireApp()) {
+					uni.showToast({
+						title: '当前无法退出',
+						icon: 'none'
+					})
+				}
+			}
+		})
 	}
 </script>
 
@@ -117,6 +142,15 @@
 		font-size: 18px;
 		font-weight: bold;
 		border-radius: 4px;
+	}
+
+	.exit-button {
+		margin-top: 16px;
+		background-color: transparent;
+		color: #b98a4a;
+		border-width: 1px;
+		border-color: #5f4b2d;
+		font-size: 16px;
 	}
 
 	.footer {

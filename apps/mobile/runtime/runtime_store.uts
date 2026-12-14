@@ -2,19 +2,22 @@ import { ref } from 'vue'
 import {
   getRuntimeInfo,
   launchGodot,
+  exitApp,
   offGameEvent,
   onGameEvent,
   sendAppEvent,
   GodotLaunchResult,
   GodotRuntimeEvent,
+  GodotRuntimeState,
 } from '@/uni_modules/godot-runtime'
 
 const APP_LAUNCH_COUNT_KEY = 'warfire.app.launch_count'
 const LAST_MATCH_RESULT_KEY = 'warfire.runtime.last_match_result'
 const LAST_ERROR_KEY = 'warfire.runtime.last_error'
 
-export const runtimeStatus = ref('Android 已接入')
-export const runtimeNote = ref('GodotRuntime 通过全屏 Godot Activity 启动；iOS 宿主仍在签名验证中。')
+export const runtimeStatus = ref('GodotRuntime 已接入')
+export const runtimeNote = ref('Android 使用全屏宿主；iOS 使用 Engine-resident 宿主。')
+export const runtimePhase = ref<GodotRuntimeState>('IDLE')
 export const launchCount = ref(0)
 
 let subscriptionId = ''
@@ -35,6 +38,9 @@ function loadPersistedState(): void {
 
 function applyRuntimeEvent(event: GodotRuntimeEvent): void {
   if (event.type == 'LAUNCHED') {
+    if (runtimePhase.value != 'PAUSED') {
+      runtimePhase.value = 'RUNNING'
+    }
     uni.removeStorageSync(LAST_ERROR_KEY)
     runtimeStatus.value = 'Godot 运行中'
     runtimeNote.value = `引擎 ${event.payloadJson}`
@@ -45,10 +51,12 @@ function applyRuntimeEvent(event: GodotRuntimeEvent): void {
     runtimeNote.value = `结果事件：${event.reason}`
     sendAppEvent('MATCH_RESULT_ACK')
   } else if (event.type == 'ERROR') {
+    runtimePhase.value = event.reason == 'CLOSE_TIMEOUT' ? 'PAUSED' : 'IDLE'
     uni.setStorageSync(LAST_ERROR_KEY, event.reason)
     runtimeStatus.value = '启动失败'
     runtimeNote.value = `错误码：${event.reason}`
   } else if (event.type == 'EXITED') {
+    runtimePhase.value = 'IDLE'
     runtimeStatus.value = '已返回大厅'
     runtimeNote.value = lastMatchResult == '' ? `退出原因：${event.reason}` : `上局结果：${lastMatchResult}`
   }
@@ -71,6 +79,7 @@ export function initializeRuntimeStore(): void {
     console.log(`WARFIRE_RUNTIME_STORE_SUBSCRIBED id=${subscriptionId}`)
   }
   const info = getRuntimeInfo()
+  runtimePhase.value = info.state
   if (info.state == 'RUNNING' || info.state == 'PAUSED' || info.state == 'LAUNCHING') {
     runtimeStatus.value = 'Godot 运行中'
   }
@@ -101,6 +110,7 @@ export function launchLocalMatch(contentCatalogHash: string): GodotLaunchResult 
   console.log(`WARFIRE_RUNTIME_LAUNCH_RESULT ${JSON.stringify(result)}`)
   if (!result.ok) {
     uni.setStorageSync(LAST_ERROR_KEY, result.code)
+    runtimePhase.value = 'IDLE'
     runtimeStatus.value = '启动失败'
     runtimeNote.value = `错误码：${result.code}`
   } else {
@@ -108,8 +118,16 @@ export function launchLocalMatch(contentCatalogHash: string): GodotLaunchResult 
     lastMatchResult = ''
     uni.removeStorageSync(LAST_MATCH_RESULT_KEY)
     uni.removeStorageSync(LAST_ERROR_KEY)
+    runtimePhase.value = 'LAUNCHING'
     runtimeStatus.value = '正在启动'
     runtimeNote.value = '启动请求已接受，等待首帧 LAUNCHED 事件。'
   }
   return result
+}
+
+export function exitWarfireApp(): boolean {
+  if (runtimePhase.value != 'IDLE') {
+    return false
+  }
+  return exitApp()
 }

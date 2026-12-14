@@ -44,6 +44,7 @@ export type CloseGodot = (reason: string) => boolean
 export type PauseGodot = () => boolean
 export type ResumeGodot = () => boolean
 export type SendAppEvent = (eventType: string) => boolean
+export type ExitApp = () => boolean
 export type OnGameEvent = (callback: GodotGameEventCallback) => string
 export type OffGameEvent = (subscriptionId: string) => void
 export type GetRuntimeInfo = () => GodotRuntimeInfo

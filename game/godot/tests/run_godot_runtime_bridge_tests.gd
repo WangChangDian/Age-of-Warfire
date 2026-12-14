@@ -40,6 +40,52 @@ func _init() -> void:
 	var map_result := RuntimeBridge.validate_launch_config(JSON.stringify(bad_map), "LOCAL", "", registry)
 	_check(str(map_result.get("error", "")) == "CONFIG_INVALID", "unknown map rejected")
 
+	var old_event_file := OS.get_environment("WARFIRE_IOS_EVENT_FILE")
+	var old_control_file := OS.get_environment("WARFIRE_IOS_CONTROL_FILE")
+	var old_command_file := OS.get_environment("WARFIRE_IOS_COMMAND_FILE")
+	OS.set_environment("WARFIRE_IOS_EVENT_FILE", ProjectSettings.globalize_path("user://ios_runtime_events_test.jsonl"))
+	OS.set_environment("WARFIRE_IOS_CONTROL_FILE", ProjectSettings.globalize_path("user://ios_runtime_control_test.jsonl"))
+	OS.set_environment("WARFIRE_IOS_COMMAND_FILE", ProjectSettings.globalize_path("user://ios_runtime_commands_test.jsonl"))
+	_check(RuntimeBridge.is_ios_file_bridge_available(), "file bridge enabled by explicit test paths")
+	_check(RuntimeBridge.report_runtime_event("LAUNCHED", "match.test", "FIRST_FRAME", 7, {"ok": true}), "file bridge writes runtime event")
+	_check(RuntimeBridge.ack_ios_control("PAUSED", "TEST_PAUSE", 7), "file bridge writes control acknowledgement")
+	var event_file := FileAccess.open("user://ios_runtime_events_test.jsonl", FileAccess.READ)
+	var event_line := event_file.get_line() if event_file != null else ""
+	var event_parsed: Variant = JSON.parse_string(event_line) if not event_line.is_empty() else null
+	_check(event_parsed is Dictionary and str(event_parsed.get("type", "")) == "LAUNCHED", "event file preserves LAUNCHED")
+	var control_file := FileAccess.open("user://ios_runtime_control_test.jsonl", FileAccess.READ)
+	var control_line := control_file.get_line() if control_file != null else ""
+	var control_parsed: Variant = JSON.parse_string(control_line) if not control_line.is_empty() else null
+	_check(control_parsed is Dictionary and str(control_parsed.get("type", "")) == "PAUSED", "control file preserves acknowledgement")
+	var command_file := FileAccess.open("user://ios_runtime_commands_test.jsonl", FileAccess.WRITE)
+	command_file.store_line(JSON.stringify({"type": "OLD_COMMAND", "reason": "IGNORED"}))
+	command_file.close()
+	RuntimeBridge.reset_ios_command_cursor()
+	command_file = FileAccess.open("user://ios_runtime_commands_test.jsonl", FileAccess.READ_WRITE)
+	command_file.seek_end()
+	command_file.store_line(JSON.stringify({"type": "START_MATCH", "reason": "LAUNCH"}))
+	command_file.store_line(JSON.stringify({"type": "STOP_MATCH", "reason": "USER_EXIT"}))
+	command_file.close()
+	var start_command := RuntimeBridge.poll_ios_command()
+	var stop_command := RuntimeBridge.poll_ios_command()
+	_check(str(start_command.get("type", "")) == "START_MATCH", "command cursor skips pre-reset data")
+	_check(str(stop_command.get("type", "")) == "STOP_MATCH", "command cursor advances deterministically")
+	_check(RuntimeBridge.poll_ios_command().is_empty(), "command cursor drains file")
+	if old_event_file.is_empty():
+		OS.unset_environment("WARFIRE_IOS_EVENT_FILE")
+	else:
+		OS.set_environment("WARFIRE_IOS_EVENT_FILE", old_event_file)
+	if old_control_file.is_empty():
+		OS.unset_environment("WARFIRE_IOS_CONTROL_FILE")
+	else:
+		OS.set_environment("WARFIRE_IOS_CONTROL_FILE", old_control_file)
+	if old_command_file.is_empty():
+		OS.unset_environment("WARFIRE_IOS_COMMAND_FILE")
+	else:
+		OS.set_environment("WARFIRE_IOS_COMMAND_FILE", old_command_file)
+	for path in ["user://ios_runtime_events_test.jsonl", "user://ios_runtime_control_test.jsonl", "user://ios_runtime_commands_test.jsonl"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
 	if failures.is_empty():
 		print("GODOT RUNTIME BRIDGE TESTS PASSED")
 		quit(0)

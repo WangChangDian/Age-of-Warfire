@@ -28,7 +28,7 @@ iOS 采用 **Engine-resident** 宿主：
 11. 关闭游戏视图后必须停止 Tick、渲染、音频和网络；再次进入游戏必须重新读取 Launch Config/ticket 并开新局，不得复用上一局；引擎初始化失败时大厅仍可用，`launchGodot` 返回稳定错误。
 12. 官方 iOS 系统手势退出仍保留为正常系统路径，但它不是大厅按钮语义的替代品。
 
-本次不实现正式 iOS UTS 桥、不改 Simulation/Protocol/内容包、不启用私有 selector 或反射访问引擎内部。
+本次实现最小 iOS UTS/宿主桥用于 spike；不改 Simulation/Protocol/内容包，不启用私有 selector 或反射访问引擎内部。正式 Release 验收和审核风险仍需后续完成。
 
 ## 备选方案
 

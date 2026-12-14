@@ -171,7 +171,8 @@ iPhone 首次连接 LAN 游戏服务器时会显示“允许查找本地网络�
   - 已确认 APK 内含 `com.godot.game.GodotAppLauncher`、`WarfireRuntimeBridge` metadata、`assets/godot/`、`lib/arm64-v8a/libgodot_android.so`
   - `apps/mobile/manifest.json` 已提升到 `versionCode=13`；最终 P0-A 基座因 2026-12-13 云打包额度耗尽尚未重打
 - Android 编译：HBuilderX CLI 编译成功（`项目 mobile 编译成功`，UTS 插件 `godot-runtime` 已识别）
-- 2026-12-14 UTS Android/iOS 模块本地编译通过（`cli compile app-android/app-ios --uni_module godot-runtime`）；包含启动/关闭看门狗与快速事件轮询。
+- 2026-12-14 Android UTS 模块本地编译通过；2026-12-15 已用 DCloud 官方插件包补齐 HBuilderX 缺失的 `swift-parser-cli`，`tools/build_ios_godot_runtime.sh && tools/compile_ios_uts.sh` 通过。
+- iOS 桥接使用本地预链接的 device-arm64 动态 `WarfireIOSGodotEmbedding.framework`（ObjC Clang module），Godot/MoltenVK/AccessKit 静态库不再作为独立云打包输入；`Warfire.pck` 每次从当前工程导出。生成物位于忽略目录，不提交 Git；正式 iOS 基座签名和 Release 退出仍需真机验证。
 - 2026-12-14 `com.warfire.mobile` 自定义基座已用 HBuilderX CLI 云打包成功（Android **云端证书**、`iscustom=true`）；APK 已安装，`WARFIRE_RENDER_QA=1` 实测 120 FPS/19.88 Tick。云端证书仅用于开发调试基座，不是正式发布签名；正式发布仍需项目专用 keystore。
 - Android 自定义基座安装：HBuilderX CLI 自动安装时被 HyperOS 安装弹窗拦截（`INSTALL_FAILED_USER_RESTRICTED`），已用 `adb install -r -d -t` 手动安装成功（`com.warfire.mobile` 已在设备上）
 - Android 真机运行：已验证

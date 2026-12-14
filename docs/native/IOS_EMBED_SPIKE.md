@@ -124,7 +124,7 @@ return viewController
 - **不采用私有 API。**
 - **不把 `OS.kill` 带入 Release。**
 - **不修改 Simulation/Protocol/内容包。**
-- **Engine-resident 语义已批准：** 2026-12-14 项目负责人批准 ADR-0011；在 P0-B 2 天 spike 完成前 `apps/mobile/.../app-ios/index.uts` 继续保持 `BRIDGE_UNAVAILABLE`，不得提前接入未实现语义。
+- **Engine-resident 实现已进入本地编译闭环：** 2026-12-14 项目负责人批准 ADR-0011；2026-12-15 修复 HBuilderX 官方 iOS UTS 插件缺件后，`tools/compile_ios_uts.sh` 通过。Swift/ObjC 源码位于 `native/ios/Embedding/`，构建产物不入库；文件桥首次进入、暂停/恢复、停止、进程常驻和再次进入已由 Headless 文件桥测试覆盖。正式 iOS 基座和真机验收仍未完成，不能宣称 P0-B 通过。
 
 ## 7. 2026-12-13 真机 Spike 结果
 
@@ -159,3 +159,13 @@ xcodebuild -project WarfireEmbedSmoke.xcodeproj \
 ```
 
 `project.yml` 生成的 `.xcodeproj` 是构建产物，不提交 Git。真机安装和 `WARFIRE_SMOKE_AUTO_SHOW=1` 启动方式见同目录 `README.md`。
+
+## 9. 2026-12-15 HBuilderX/文件桥更新
+
+- HBuilderX 5.39 的 `uts-development-ios` 官方插件包 MD5 `2bdd39b549c960e1ab87b064b044683b` 已核对；缺失的 `swift-parser-cli` MD5 `508aff78f2e5c1faa15acc61f064f8d6`，Apple Developer ID 签名有效。
+- 本地 `Package.swift` 不会被当前 UTS iOS 工程自动消费；正式布局改为 `utssdk/app-ios/Frameworks/` 下的预生成 XCFramework。
+- `tools/build_ios_godot_runtime.sh` 用 XcodeGen 将桥接源码与同版本 Godot/MoltenVK/AccessKit 静态库预链接为 device-arm64 动态 `WarfireIOSGodotEmbedding.framework`，执行 `strip -S -x` 后再调用 Godot `--export-pack iOS` 从当前源码重新导出 PCK（不信任旧构建产物）；`tools/compile_ios_uts.sh` 检查 HBuilderX 日志，避免 CLI 假通过。
+- `project.godot` 主场景改为 Boot；宿主通过 `WARFIRE_IOS_COMMAND_FILE` 控制 `START_MATCH/STOP_MATCH/PAUSE_MATCH/RESUME_MATCH`，Godot 通过 control/event 文件回传确认与事件。
+- `tools/test_ios_runtime_file_bridge.py` 已纳入 `tools/ci.sh` 快速门禁。
+- 文件桥测试覆盖首帧、暂停 Tick 冻结/恢复、停止、进程常驻和不同 Launch Config 重进局；这是 macOS Headless 协议测试，不是 ObjC/UTS 真机测试。
+- 尚未完成：正式 iOS uni-app x 基座打包、timeout 注入、iPhone 触控/音频/安全区、显隐循环 5 次、5 分钟前后台、内存水位和 Release `exitApp`。
