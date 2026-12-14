@@ -89,6 +89,8 @@ func _initialize() -> void:
 
 	_test_pinch_anchor(view)
 	_test_max_zoom_anchor(view)
+	_test_min_zoom_anchor(view)
+	_test_camera_corner_centering(view)
 	_test_two_finger_pan(view)
 	_test_one_finger_pinch(view)
 	_test_min_zoom_cover(view)
@@ -149,6 +151,7 @@ func _test_pinch_anchor(view: WarfireBattlefieldView) -> void:
 
 
 func _test_max_zoom_anchor(view: WarfireBattlefieldView) -> void:
+	view._update_zoom_limits()
 	view.zoom = view.max_zoom
 	view.camera_center = view._map_local_bounds().get_center()
 	view._clamp_camera()
@@ -205,17 +208,65 @@ func _test_one_finger_pinch(view: WarfireBattlefieldView) -> void:
 	view._handle_screen_touch(_touch(midpoint + Vector2(180, 0), false, 1))
 
 
+func _test_min_zoom_anchor(view: WarfireBattlefieldView) -> void:
+	view.size = Vector2(1280, 720)
+	view._update_zoom_limits()
+	view.zoom = view.min_zoom
+	view.camera_center = view._map_local_bounds().get_center()
+	view._clamp_camera()
+	var midpoint := Vector2(640, 360)
+	var anchor_before := view._screen_to_local(midpoint)
+	view._handle_screen_touch(_touch(midpoint - Vector2(160, 0), true, 0))
+	view._handle_screen_touch(_touch(midpoint + Vector2(160, 0), true, 1))
+	view._handle_screen_drag(_drag(midpoint - Vector2(80, 0), Vector2(80, 0), 0))
+	view._handle_screen_drag(_drag(midpoint + Vector2(80, 0), Vector2(-80, 0), 1))
+	var anchor_after := view._screen_to_local(midpoint)
+	_check(is_equal_approx(view.zoom, view.min_zoom), "pinch clamps at min zoom")
+	_check(anchor_before.distance_to(anchor_after) < 0.5, "min zoom keeps the midpoint anchor fixed")
+	view._handle_screen_touch(_touch(midpoint - Vector2(80, 0), false, 0))
+	view._handle_screen_touch(_touch(midpoint + Vector2(80, 0), false, 1))
+
+
+func _test_camera_corner_centering(view: WarfireBattlefieldView) -> void:
+	view.size = Vector2(1280, 720)
+	view._update_zoom_limits()
+	view.zoom = view.max_zoom
+	var corners := view._map_corner_points()
+	for corner in corners:
+		view.camera_center = corner
+		view._clamp_camera()
+		_check(view.camera_center.distance_to(corner) < 0.5, "camera can center a map corner")
+		var corner_on_screen := view.size * 0.5 + (corner - view.camera_center) * view.zoom
+		_check(corner_on_screen.distance_to(view.size * 0.5) < 0.5, "centered map corner reaches screen center")
+	_check(view.max_zoom >= 2.39, "max zoom allows closer corner inspection")
+
+	# Keep the pinch anchor valid even while the camera is centered on a corner.
+	var corner := corners[0]
+	view.camera_center = corner
+	view._clamp_camera()
+	var midpoint := view.size * 0.5
+	var anchor_before := view._screen_to_local(midpoint)
+	view._handle_screen_touch(_touch(midpoint - Vector2(40, 0), true, 0))
+	view._handle_screen_touch(_touch(midpoint + Vector2(40, 0), true, 1))
+	view._handle_screen_drag(_drag(midpoint - Vector2(120, 0), Vector2(-80, 0), 0))
+	view._handle_screen_drag(_drag(midpoint + Vector2(120, 0), Vector2(80, 0), 1))
+	var anchor_after := view._screen_to_local(midpoint)
+	_check(anchor_before.distance_to(anchor_after) < 0.5, "corner pinch keeps the midpoint anchor fixed")
+	view._handle_screen_touch(_touch(midpoint - Vector2(120, 0), false, 0))
+	view._handle_screen_touch(_touch(midpoint + Vector2(120, 0), false, 1))
+
+
 func _test_min_zoom_cover(view: WarfireBattlefieldView) -> void:
 	view.size = Vector2(1280, 720)
 	view._update_zoom_limits()
 	var bounds := view._map_local_bounds()
 	var cover := maxf(1280.0 / bounds.size.x, 720.0 / bounds.size.y)
-	_check(view.min_zoom >= cover * 0.82, "min zoom is not too small")
-	_check(view.min_zoom <= cover * 0.96, "min zoom leaves a small safe margin")
-	_check(view.min_zoom * bounds.size.x >= 1280.0 * 0.85, "min zoom keeps map wide enough")
-	_check(view.min_zoom * bounds.size.y >= 720.0 * 0.85, "min zoom keeps map tall enough")
-	_check(view.min_zoom * bounds.size.x <= 1280.0 * 1.1, "min zoom does not crop too much width")
-	_check(view.min_zoom * bounds.size.y <= 720.0 * 1.1, "min zoom does not crop too much height")
+	_check(view.min_zoom >= cover * 0.999, "min zoom covers the viewport")
+	_check(view.min_zoom <= cover * 1.01, "min zoom does not intentionally shrink the map")
+	view.camera_center = bounds.get_center()
+	view.zoom = view.min_zoom
+	view._clamp_camera()
+	_check(view.camera_center == bounds.get_center(), "min zoom keeps the map centered when starting")
 
 
 func _find_outside_screen(view: WarfireBattlefieldView, runner: WarfireSimulationRunner) -> Vector2:

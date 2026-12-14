@@ -70,7 +70,7 @@
 - Movement：10 项检查通过，覆盖共享格容量 4、无超容量叠放、阻塞局部避让、实体总数守恒和稳定事件。
 - Pathfinding：32 项检查通过，覆盖 AStarGrid2D 直接路径、64×64 对角长路径、单目标相邻路径、建筑多目标相邻路径、缓存命中、Navigation Revision 失效、每 Tick 32 次路径请求 + 64 次目标搜索预算和多单位延迟重试。
 - Combat Targeting：17 项检查通过，覆盖空闲单位自动索敌、远距离 ATTACK 路径与伤害、ATTACK_MOVE 索敌，以及 64×64 跨地图 ATTACK。
-- Input Gesture：30 项检查通过，覆盖单指拖动/远距离抬手/回拖不误发移动、双指不误发、第二次 pinch 不回弹、双指中点锚定、两指 1:1 平移、单指移动缩放、最大缩放不漂移、最小缩放留安全边距、短点击仍发命令、鼠标拖动与点击，以及地图外 MOVE 的 `INVALID_TARGET_CELL` 拒绝。
+- Input Gesture：39 项检查通过，覆盖单指拖动/远距离抬手/回拖不误发移动、双指不误发、第二次 pinch 不回弹、双指中点锚定、两指 1:1 平移、单指移动缩放、最小/最大缩放不漂移、最小缩放铺满视口、四角居中、角落 pinch 锚定、短点击仍发命令、鼠标拖动与点击，以及地图外 MOVE 的 `INVALID_TARGET_CELL` 拒绝。
 - 战斗反馈：选中部队的攻击目标会显示目标环/连线，选择面板显示“交战 N · 目标生命”。
 - 寻路性能回归：2048 node/Tick 方案在 64×64 上会使长路径永久 `DEFERRED`（1v1 AI 3000 Tick 未结束、18,940 deferred）；已改为 AStarGrid2D，当前 Grand Frontier 1v1 AI 在 Tick 2468 正常结束、0 deferred。
 - Time Limit：23 项检查通过，覆盖时限加载、基地生命比例、主基地数量、军事价值、平局、快照字段和结果原因。
@@ -78,7 +78,7 @@
 - Battle UI/命令集成：84 项检查通过，覆盖准备界面、AI 难度、兵种角色标签、场景启动、暂停/继续、Android 返回键命令取消/暂停语义、暂停退出入口、结算层退出入口、初始选择、框选、小地图、上下文操作栏横向滚动/“更多”入口/手势隔离、1–4 编队保存/召回/失效清理、选择上限与去重、资源点击、命令目标标记及其过期、建造预览细分诊断/确认、训练、生产取消、研究/升时代失败诊断、回到基地、受击提示、战斗特效路径、胜负/平局原因、时限指标明细和作战时长结算层。
 - 安全区计算：9 项检查通过，覆盖刘海横向 inset、系统手势区域、无效屏幕尺寸和空安全区回退；Battle/Replay HUD 已使用统一安全区布局。
 - 最新 local-only iOS Debug IPA：`game/godot/build/ios/dev-reconnect-20261213-122330/Warfire.ipa`；已签名并安装到 iPhone 11。
-- 字体子集由 `FONT_MANIFEST.json` 固化字符集/TTF SHA-256，并固定 Noto Sans SC 上游 `v41`；`tools/build_ui_font_subset.py --check` 可离线验证，当前 449 字形、107676 字节。
+- 字体子集由 `FONT_MANIFEST.json` 固化字符集/TTF SHA-256，并固定 Noto Sans SC 上游 `v41`；`tools/build_ui_font_subset.py --check` 可离线验证，当前 450 字形、107828 字节。
 - Debug `WARFIRE_LOCAL_QA=1` 真机自动 Smoke 通过，结果 `ok=true`，16 项逻辑检查和 11 张本地 QA 状态截图覆盖：准备层、暂停层、编队保存提示、保存成功、召回成功、阵亡后空编队、非法建造原因、研究进行中提示、未完工集结点拒绝、兵营操作栏/集结点旗帜和采集目标标记；另有时限结算截图验证“退出游戏”。证据目录：`~/.warfire/smoke/ios-reconnect-122430/`。
 - Debug `WARFIRE_TIME_LIMIT_QA=1` 在同一最新 IPA 上通过，结果 `ok=true`、`reason=TIME_LIMIT`；结果文件已复制到上述证据目录。
 - 当前 iOS Debug 构建（2026-12-13 22:33）重新执行 `WARFIRE_LOCAL_QA=1`，结果 `ok=true`、`tick=27`、无 failures；准备层、暂停、编队、操作栏溢出、非法建造/研究/集结点和命令标记共 11 张截图写入 `~/.warfire/smoke/p1-ios-touch-20261213/`。这是程序化 UI smoke，不等同于真实手指触控。
@@ -110,7 +110,8 @@
 
 ## 5. 尚未完成
 
-- 用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；双指缩放、小屏/大字号“更多”按钮仍需继续验收。
+- 用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；程序化缩放/四角 QA 已通过，但真实双指手势和小屏/大字号“更多”按钮仍需继续验收。
+- 当前 Android/iOS Debug 构建执行 `WARFIRE_ZOOM_QA=1` 通过：Android viewport `1600×720`、min `1.0427`、max `2.4`；iOS viewport `1558×720`、min `1.0153`、max `2.4`；两端均保存 min/max 和四个地图角点截图，`zoom_qa_result.json` 为 `ok=true`，证据 `~/.warfire/smoke/p1-zoom-20261214/`。这是程序化相机验证，真实双指手指矩阵仍需人工/XCUITest。
 - 回放命令重放与关键检查点 Hash 已自动对拍；iPhone 11 自动 QA 已验证播放、4× 倍速和 Seek UI，真实手指拖拽/按钮触控仍待人工确认。
 - 基础占格预约、短距离局部避让、卡住重寻路、AStarGrid2D 多目标寻路、路径缓存/Navigation Revision、每 Tick 请求预算和静态地形纹理预渲染已实现；复杂动态障碍、Flow Field 和 iPhone 当前构建的真机性能/触控矩阵仍未完成。
 - 战争迷雾、平衡冻结和正式发布级长时压力测试不在本轮可体验版范围内；比赛时限与平局裁决已完成。

@@ -2237,22 +2237,41 @@ func _run_zoom_qa() -> void:
 	await get_tree().create_timer(2.0).timeout
 	var min_zoom := battlefield.min_zoom
 	var max_zoom := battlefield.max_zoom
+	var bounds := battlefield._map_local_bounds()
 	battlefield.zoom = min_zoom
-	battlefield.camera_center = battlefield._map_local_bounds().get_center()
+	battlefield.camera_center = bounds.get_center()
 	battlefield._clamp_camera()
 	battlefield.queue_redraw()
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
-	var min_image := get_viewport().get_texture().get_image()
-	min_image.save_png("user://zoom_qa_min.png")
+	get_viewport().get_texture().get_image().save_png("user://zoom_qa_min.png")
 	battlefield.zoom = max_zoom
-	battlefield.camera_center = battlefield._map_local_bounds().get_center()
+	battlefield.camera_center = bounds.get_center()
 	battlefield._clamp_camera()
 	battlefield.queue_redraw()
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
-	var max_image := get_viewport().get_texture().get_image()
-	max_image.save_png("user://zoom_qa_max.png")
+	get_viewport().get_texture().get_image().save_png("user://zoom_qa_max.png")
+	var corners := battlefield._map_corner_points()
+	for index in range(corners.size()):
+		battlefield.camera_center = corners[index]
+		battlefield._clamp_camera()
+		battlefield.queue_redraw()
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("user://zoom_qa_corner_%d.png" % index)
+	var result := {
+		"ok": true,
+		"min_zoom": min_zoom,
+		"max_zoom": max_zoom,
+		"viewport": [size.x, size.y],
+		"map_bounds": {"position": [bounds.position.x, bounds.position.y], "end": [bounds.end.x, bounds.end.y]},
+		"corner_centers": corners.map(func(corner: Vector2) -> Array: return [corner.x, corner.y]),
+	}
+	var result_file := FileAccess.open("user://zoom_qa_result.json", FileAccess.WRITE)
+	if result_file != null:
+		result_file.store_string(JSON.stringify(result, "", true))
+		result_file.close()
 	print("WARFIRE_ZOOM_QA min=%.4f max=%.4f viewport=%s" % [min_zoom, max_zoom, str(size)])
 	_qa_exit(0)
 

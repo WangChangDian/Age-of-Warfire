@@ -135,7 +135,7 @@
 | 联机开局文案 | Grand Frontier 4V4 仍显示“1V1” | 开局副标题按地图显示 1V1/4V4，联机说明改为“所有玩家”；Battle 集成检查增至 25 项 |
 | P1 移动操作可达性 | 上下文按钮在窄屏或建筑操作较多时可能超出可视区域 | 底部操作栏改为横向滚动容器并保留滚动位置；新增窄视口溢出、翻页与手势隔离测试，溢出时显示“更多 ›”；Battle 集成检查后续增至 84 项 |
 | P1 编队与命令反馈 | 没有快捷编队，命令下发后缺少清晰的世界目标反馈 | 新增 1–4 编队保存/召回/阵亡清理、移动/攻击/采集/建造/维修/集结点目标标记、兵种角色成本标签、选择上限提示和稳定去重；Battle 集成检查增至 84 项 |
-| P1 字体子集可复现 | 字体脚本每次动态下载，无法称为确定性构建 | 固定 Noto Sans SC 上游 `v41`/`skey`，新增 `FONT_MANIFEST.json` 固化字符集和 TTF SHA-256；增加离线 `--check`，未改字符集时上游字节漂移会失败；当前 449 字形、107676 字节 |
+| P1 字体子集可复现 | 字体脚本每次动态下载，无法称为确定性构建 | 固定 Noto Sans SC 上游 `v41`/`skey`，新增 `FONT_MANIFEST.json` 固化字符集和 TTF SHA-256；增加离线 `--check`，未改字符集时上游字节漂移会失败；当前 450 字形、107828 字节 |
 | P1 编队刷新性能 | 编队按钮在运行刷新中每 Tick 重算并重设文本 | 改为选择/编队/死亡/快照事件驱动，并增加编队状态签名去重，避免无变化 UI 重排 |
 | P1 iOS 编队文案验收 | 新状态文案缺少真机截图，且真机 QA 路径曾把实体 ID 当实体对象 | 修复 QA 路径后，iPhone 11 上 `WARFIRE_LOCAL_QA=1` 以 16 项检查和 11 张本地 QA 截图通过；结果与图片位于 `~/.warfire/smoke/ios-reconnect-122430/`；最新 Time Limit QA 与结算退出按钮也通过 |
 | P1 Android 返回键 | 工程默认 Back 可能直接退出游戏；命令模式与暂停没有统一返回语义 | 设置 `quit_on_go_back=false`，返回键先取消 BUILD/ATTACK_MOVE/REPAIR/RALLY/框选，再进入暂停；暂停层增加退出按钮。Battle 集成当前为 84 项，Android 14 模拟器实测首下返回打开暂停且 PID 保持 `2139` |
@@ -151,7 +151,7 @@
 | 2026-12-13 门禁策略决定 | 远端 Gitee Go、GitHub Actions 暂不接入当前阻断链路 | 提交 `0aa13c2`。**决定：暂不配置 Gitee Go，使用本地手动 `tools/ci.sh` / `tools/ci.sh --full` 作为当前正式质量门禁。** GitHub workflows 仅保留为未来镜像备份，不作为当前质量结论；启用时再对齐 PostgreSQL 16.15 / Redis 6.0.20 |
 | 2026-12-13 CI/GAME_EVENT 收口 | 修复 workflow 后端路径、内容包漂移门禁，并补齐应用期命令拒绝网络闭环 | 提交 `d3ce560`。PR quick job 使用 backend/spring-app 工作目录；新增 Release full workflow；内容漂移负向测试通过；双人/4V4/Backend 每客户端 19 项、观战 21 项、Battle 84 项通过；完整日志 `~/.warfire/smoke/warfire-ci-full-122259.log`；最终 iPhone 包 `game/godot/build/ios/dev-reconnect-20261213-122330/Warfire.ipa` 的 Local/Replay/Time Limit QA 均为 `ok=true`，证据 `~/.warfire/smoke/ios-reconnect-122430/`。GitHub Actions/Gitee Go 仍未远端执行 |
 | 2026-12-13 质量收口 Sprint | 无值守质量收口：修复建造/研究/集结点拒绝语义，补协议 reason 表与 CI，复跑 P1–P4 | 提交 `4130267`。`tools/ci.sh` 快速与 `--full` 均通过；完整日志 `~/.warfire/smoke/warfire-ci-full-103807.log`。最终 iPhone 包 `game/godot/build/ios/dev-quality-20261213-103418/Warfire.ipa` 的 Local/Replay/Time Limit QA 均为 `ok=true`，证据 `~/.warfire/smoke/ios-quality-103500/`。GitHub Actions 仅本地 YAML/脚本校验，远端 Gitee 未运行，Gitee Go 未配置 |
-| 2026-12-14 双指缩放偏移/最小缩放过小 | 缩放时地图不跟手，最大缩放附近漂移；最小缩放 0.45 导致四周大面积黑边 | 移除中点平移的第二次减法，缩放严格以双指中点为锚；最小缩放改为按地图菱形包围盒覆盖视口并留刘海/圆角安全边距（48×48 无刘海约 0.98，有刘海约 0.92），最大缩放保持 1.8；相机 clamp 改为精确地图边界；新增 30 项 Input Gesture 回归；`WARFIRE_ZOOM_QA` 截图验证最小/最大缩放 |
+| 2026-12-14 双指缩放偏移/最小缩放过小 | 缩放时地图不跟手，最大缩放附近漂移；最小缩放 0.45 导致四周大面积黑边；镜头边界限制使四角无法拖到中心 | 保留双指中点锚定公式，缩放后仅按地图 AABB 限制镜头中心；最小缩放覆盖视口，安全区只约束 HUD；最大缩放提高到 2.4；新增 39 项 Input Gesture 回归（含最小/最大缩放锚定、四角中心化/角落 pinch）；`WARFIRE_ZOOM_QA` 在 Android/iOS 两端 `ok=true`，四角截图和结果 JSON 已保存到 `~/.warfire/smoke/p1-zoom-20261214/`；真实双指手势仍需人工/XCUITest |
 | 2026-12-14 双指缩放回弹 | 第一次 pinch 放大后，第二次 pinch 会沿用上一轮 pinch 距离，首次拖动把缩放拉回旧值 | 每次第二指按下/新手势开始重新 seed `pinch_distance`/`pinch_midpoint`，改用类型化字段，移除 `set_meta/get_meta`；新增 18 项 Input Gesture 回归；选中部队增加目标环/连线与交战目标生命显示 |
 | 2026-12-14 正式 UTS 基座重打 | `com.warfire.mobile` 仍是旧 AAR，用户在 Android 复测仍得到 PPT 级卡顿 | 使用 HBuilderX CLI 云打包（Android 云端证书、`iscustom=true`）成功并安装；`com.warfire.mobile` 内 `WARFIRE_RENDER_QA=1` 实测 120 FPS、19.88 Tick/s、`simulation_version=0.1.2`、`ok=true`。确认旧基座卡顿来自旧 AAR，不是新构建回归；云端证书仅用于开发调试基座 |
 | 2026-12-14 用户真机确认 | 之前手机卡顿如 PPT，无法正常游玩 | 用户确认 Xiaomi 25019PNF3C 上 0.1.2 构建“不卡了、很顺滑”；随后按用户反馈修复拖动误发移动与地图外点击，并保留 120 FPS/20 Tick 证据 |
@@ -188,7 +188,7 @@
 | iOS 模拟器不可用 | 不能使用模拟器验收 | 使用 arm64 真机 |
 | 证书/私钥入库风险 | p12/keystore 泄露 | 私钥不入库；公钥证书/Profile 按授权记录 |
 | iOS uni-app x 宿主未接入 | 独立 Godot App 只能退出，不能返回 uni-app 大厅 | 保留为 P0/P1 发布前门禁，后续接入 UTS/native 生命周期桥 |
-| P1 触控未全量人工验收 | 手势组合仍可能有设备差异；Xiaomi 已完成开始/采集/暂停/框选拖动，iPhone 11 已完成程序化 UI smoke | 继续在 iPhone 做真实手指/XCUITest 矩阵，并补 Xiaomi 双指缩放和小屏“更多” |
+| P1 触控未全量人工验收 | 手势组合仍可能有设备差异；Xiaomi 已完成开始/采集/暂停/框选拖动，iPhone 11 已完成程序化 UI smoke；双指缩放四角 QA 已通过 | 继续做真实双指手势/XCUITest 矩阵，并补小屏“更多” |
 | P1 寻路真机性能长尾 | iPhone 分位数与 max 已通过（预热后）；Xiaomi 加入 2048 node/Tick 确定性预算后 p95/p99/max 通过，最大 Tick 1581 的 A* 约 29.6ms | 继续观察非寻路长尾并保留 `max < 100ms` 门禁；证据 `~/.warfire/smoke/p1-path-perf-20261213/android-xiaomi-ai_perf_qa_result.json`。该 0.1.1/2048 数据已被 2026-12-14 的 0.1.2 AStarGrid2D/地形纹理复测取代 |
 | 回放 Keyframe 对拍未覆盖 | 尚不能证明完整回放一致性 | 扩展 ReplayRecorder 与命令重放测试 |
 | Agent 仍为单机开发版 | 实例状态在 Agent 内存；无服务发现、mTLS、Token 轮换和崩溃指标 | 扩展多实例私网 Agent、审计、速率限制、指标和 Supervisor/Systemd/Kubernetes 监管 |

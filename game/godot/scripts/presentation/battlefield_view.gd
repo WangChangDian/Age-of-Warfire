@@ -8,11 +8,11 @@ signal camera_changed(center: Vector2)
 
 const DRAG_THRESHOLD := 24.0
 const UNIT_HIT_RADIUS := 30.0
-const SafeArea = preload("res://scripts/presentation/safe_area.gd")
 const TOUCH_MOUSE_GUARD_USEC := 250000
 const TERRAIN_RENDER_SCALE := 1.5
 const TERRAIN_MAX_TEXTURE_DIM := 4096.0
 const TERRAIN_TOP_PADDING := 48.0
+const BASE_MAX_ZOOM := 2.4
 
 var simulation: WarfireSimulationRunner
 var human_player_id: int = 1
@@ -408,20 +408,28 @@ func _map_local_bounds() -> Rect2:
 	return Rect2(min_local, max_local - min_local)
 
 
+func _map_corner_points() -> Array[Vector2]:
+	var map_size := simulation.map_state.size_cells
+	var cw := projection.cell_width
+	var ch := projection.cell_height
+	return [
+		Vector2(0, -ch * 0.5),
+		Vector2(map_size.x * cw * 0.5, (map_size.x - 1) * ch * 0.5),
+		Vector2(-map_size.y * cw * 0.5, (map_size.y - 1) * ch * 0.5),
+		Vector2((map_size.x - map_size.y) * cw * 0.5, (map_size.x + map_size.y - 1) * ch * 0.5),
+	]
+
+
 func _update_zoom_limits() -> void:
 	if simulation == null or simulation.map_state == null or size.x <= 1.0 or size.y <= 1.0:
 		return
 	var bounds := _map_local_bounds()
-	# Cover the viewport, then leave a small safe margin so map corners do not
-	# sit under the notch, rounded screen edges or HUD buttons.
+	# Cover the viewport. Safe-area handling belongs to HUD layout, not camera
+	# zoom; shrinking the map here creates the black border the mobile spec
+	# explicitly forbids.
 	var cover := maxf(size.x / maxf(1.0, bounds.size.x), size.y / maxf(1.0, bounds.size.y))
-	var insets := SafeArea.display_insets(size) if OS.has_feature("mobile") else {
-		"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0,
-	}
-	var max_horizontal_inset := maxf(float(insets.get("left", 0.0)), float(insets.get("right", 0.0)))
-	var margin_ratio := clampf(max_horizontal_inset * 1.5 / maxf(1.0, size.x) + 0.04, 0.06, 0.16)
-	min_zoom = maxf(0.05, cover * (1.0 - margin_ratio))
-	max_zoom = maxf(1.8, min_zoom * 1.5)
+	min_zoom = maxf(0.05, cover * 1.001)
+	max_zoom = maxf(BASE_MAX_ZOOM, min_zoom * 1.5)
 	zoom = clampf(zoom, min_zoom, max_zoom)
 	_clamp_camera()
 	queue_redraw()
@@ -431,17 +439,11 @@ func _clamp_camera() -> void:
 	if simulation == null or simulation.map_state == null:
 		return
 	var bounds := _map_local_bounds()
-	var half_view := size * 0.5 / zoom
-	var min_center := bounds.position + half_view
-	var max_center := bounds.end - half_view
-	if min_center.x > max_center.x:
-		camera_center.x = bounds.get_center().x
-	else:
-		camera_center.x = clampf(camera_center.x, min_center.x, max_center.x)
-	if min_center.y > max_center.y:
-		camera_center.y = bounds.get_center().y
-	else:
-		camera_center.y = clampf(camera_center.y, min_center.y, max_center.y)
+	# Keep the camera center inside the map AABB, but do not force the whole
+	# viewport inside it. This lets map corners reach screen center; the
+	# uncovered area is intentional map-external background.
+	camera_center.x = clampf(camera_center.x, bounds.position.x, bounds.end.x)
+	camera_center.y = clampf(camera_center.y, bounds.position.y, bounds.end.y)
 
 
 func _rect_from_points(a: Vector2, b: Vector2) -> Rect2:
