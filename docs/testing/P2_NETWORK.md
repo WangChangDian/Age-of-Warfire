@@ -1,7 +1,7 @@
 # P2 Headless 网络与控制面验收
 
-> 更新时间：2026-12-13
-> 状态：1V1、4V4 与 Headless 延迟观战闭环已打通；本机 Agent 自动开服已接入，生产多实例 Agent、观战 UI 与多真机体验仍未完成。
+> 更新时间：2026-12-16
+> 状态：1V1、4V4 与 Headless 延迟观战闭环已打通；本机 Agent 自动开服已接入；P2-A Godot 客户端控制面 API/游客会话基础层已实现（137 项 fake-transport 回归）。联机大厅/房间 UI、Battle 重连与真实局域网双端联调仍属后续阶段；生产多实例 Agent、观战 UI 与多真机体验未完成。
 
 ## 1. 当前范围
 
@@ -73,9 +73,9 @@ cd tools && python3 test_map_hashes.py
 
 ## 5. 当前结果
 
-- Simulation：63 项通过。
-- 上一轮 Battle UI/命令集成：90 项通过，含时限平局结果层、编队、操作栏、命令目标反馈和科技树时代前置按钮状态；P1-B1 四时代内容变更后尚未复跑。
-- Time Limit：23 项通过，含快照字段、基地数量/生命比例/军事价值裁决、平局和后端 Draw 回调。
+- Simulation：65 项通过。
+- Battle UI/命令集成：100 项通过，含时限平局结果层、编队、操作栏、命令目标反馈、四时代 UI 与科技树时代前置按钮状态。
+- Time Limit：24 项通过，含快照字段、基地数量/生命比例/军事价值裁决、平局和后端 Draw 回调。
 - Join Ticket：7 项通过。
 - Protocol：12 项通过，含 `MATCH_READY`。
 - Snapshot/Applier：17 项通过，含玩家视野、观战完整视图、快照重建与 Catalog 篡改拒绝。
@@ -84,12 +84,13 @@ cd tools && python3 test_map_hashes.py
 - 双 Roster 客户端：各 19 项通过，分别认证 Player 1/Team 1 与 Player 2/Team 2；己方命令 ACK、越权命令拒绝，并验证 `BUILD` 提交 ACK 成功但应用期占用失败时收到带 `command_id` 的私有 `GAME_EVENT`。
 - 观战客户端：21 项通过；认证为 `SPECTATOR`、`player_id=0/team_id=0`，Ready 与命令均被 `SPECTATOR_READ_ONLY` 拒绝，接收双方完整延迟快照且不影响比赛开局，并显式确认收不到玩家私有 `COMMAND_REJECTED` 事件。
 - Battle Remote QA：真实 `BattleController` 接入双人服务器，收到权威快照并成功提交采集命令；应用期拒绝通过私有 `GAME_EVENT` 映射为玩家可见状态。
-- Spring Boot Maven：10 项通过。
+- Spring Boot Maven：11 项通过（新增 OpenAPI ErrorResponse 业务错误映射回归）。
+- P2-A Godot 控制面客户端：137 项 fake-transport 测试通过；真实 Spring Boot 控制面双客户端联调通过，详见 `P2_CLIENT.md` 与 `~/.warfire/smoke/p2-client-control-api-20261216/EVIDENCE.md`。
 - 真实 PostgreSQL/Redis Smoke：Room 创建/加入/双人准备/开局、两张独立票据和 HMAC 校验通过。
 - Agent Smoke：Token 鉴权、Match 校验、端口分配、进程 `RUNNING`、停止和状态查询通过。
 - 完整链路 Smoke：Spring Boot → Game Server Agent → Headless Server；Agent 签发的两张 PLAYER 票据与一张 SPECTATOR 票据被 Server 接受，双玩家完成 Ready/Tick/命令授权，观战者完成延迟完整视图与只读拒绝检查。
-- P3 4V4 基线：`run_grand_frontier_tests.gd` 24 项通过；直接 8 客户端和 Backend 4V4 全链路均通过。
-- Flyway：V1–V8 已真实应用。
+- P3 4V4 基线：`run_grand_frontier_tests.gd` 29 项通过；直接 8 客户端和 Backend 4V4 全链路均通过。
+- Flyway：V1–V10 已真实应用；V10 将地图 Catalog 刷新到内容 `0.2.1`（`sha256:c516d5d1...d1913`）。
 
 ## 6. 本机联机会话配置
 
@@ -117,7 +118,7 @@ cd tools && python3 test_map_hashes.py
 
 - 将当前本机 Agent 扩展为私网多实例 Agent：服务发现、Token 轮换、审计、指标、崩溃回收与端口池治理。
 - 4V4 地图、八席位 Room、本机 Agent 与 8 客户端 Headless 网络基线已通过；多真机联机、队伍协同和网络质量压测尚未完成。
-- 手机上的联机模式已通过桌面 Headless Scene QA；iOS 已安装带 Remote 代码的真机包，但首次 LAN 连接需要用户在 iPhone 上点击本地网络权限，公网 UDP 还需云安全组放行，目前真机双设备联机仍待人工/基础设施验收。
+- 当前 iOS 独立 App 已安装 Release 配置 QA 包（`0dae65cc...`）并完成自动门禁与战斗 UI 验证；阶段 6 将构建非 local-only 联机 QA 包并做真实 Backend→Agent→Headless 局域网联调。当前尚未宣称完成真机联机验收；历史 hybrid 真机记录只作归档。
 - 二进制协议、Delta Snapshot、分片、拥塞控制、丢包模拟和带宽预算。
 - 完整“已探索但当前不可见”迷雾记忆；观战仅完成 Headless 延迟流，尚无观战 UI、带宽预算和真机验收。
 - 断线超时后的托管/退出/判负规则需按玩法规范冻结。

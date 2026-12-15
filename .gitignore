@@ -56,3 +56,4 @@ captures/
 # Local live-match credentials
 game/godot/network_session.local.json
 network_session.local.json
+game/godot/backend.local.json

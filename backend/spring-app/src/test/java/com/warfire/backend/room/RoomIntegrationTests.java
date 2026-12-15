@@ -107,6 +107,47 @@ class RoomIntegrationTests {
 	}
 
 	@Test
+	void businessErrorsUseOpenApiErrorResponse() {
+		RestClient client = RestClient.create("http://127.0.0.1:" + port);
+		Guest owner = guest(client);
+
+		assertThatThrownBy(() -> client.post()
+				.uri("/api/v1/rooms")
+				.header(HttpHeaders.AUTHORIZATION, bearer(owner.token()))
+				.contentType(MediaType.APPLICATION_JSON)
+				.body(Map.of("mapId", "map.not_found", "mapRevision", 1, "slotsPerTeam", 1))
+				.retrieve()
+				.toBodilessEntity())
+				.isInstanceOf(HttpClientErrorException.NotFound.class)
+				.satisfies(error -> assertThat(((HttpClientErrorException) error).getResponseBodyAsString())
+						.contains("\"error\":\"MAP_NOT_FOUND\""));
+
+		createRoom(client, owner.token());
+
+		assertThatThrownBy(() -> client.post()
+				.uri("/api/v1/rooms")
+				.header(HttpHeaders.AUTHORIZATION, bearer(owner.token()))
+				.contentType(MediaType.APPLICATION_JSON)
+				.body(Map.of("mapId", "map.warfire_crossroads", "mapRevision", 1, "slotsPerTeam", 1))
+				.retrieve()
+				.toBodilessEntity())
+				.isInstanceOf(HttpClientErrorException.Conflict.class)
+				.satisfies(error -> assertThat(((HttpClientErrorException) error).getResponseBodyAsString())
+						.contains("\"error\":\"ALREADY_IN_ROOM\""));
+
+		assertThatThrownBy(() -> client.post()
+				.uri("/api/v1/rooms")
+				.header(HttpHeaders.AUTHORIZATION, bearer(owner.token()))
+				.contentType(MediaType.APPLICATION_JSON)
+				.body(Map.of())
+				.retrieve()
+				.toBodilessEntity())
+				.isInstanceOf(HttpClientErrorException.BadRequest.class)
+				.satisfies(error -> assertThat(((HttpClientErrorException) error).getResponseBodyAsString())
+						.contains("\"error\":\"BAD_REQUEST\""));
+	}
+
+	@Test
 	void ownerLeavePromotesRemainingMemberAndEmptyRoomCloses() {
 		RestClient client = RestClient.create("http://127.0.0.1:" + port);
 		Guest owner = guest(client);

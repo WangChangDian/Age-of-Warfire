@@ -16,6 +16,7 @@
 - **iOS 工具链已就绪**：Xcode 27.2、iOS 27.2 SDK、CocoaPods 1.17.0、真机 iPhone 11、5 个有效签名证书；iOS 导出可生成 Xcode 工程和 XCFramework，暂无工具链缺失。
 - **iOS 0.2.1 真机复验（自动项）**：iPhone 11（UDID `00008030-0009203A263B402E`）当前已 fresh uninstall 后安装 Release 配置 QA IPA `0dae65cc...`（Development 签名，非正式发布包），安装后 `Documents` 为空；冷启动大厅、隐藏“退出 App”按钮、旧退出区域点击无响应/无 `OS.kill`、QA flag/环境变量与 iOS 文件桥门禁、进入实战并退出返回大厅均自动验证通过。上一轮 Debug IPA `ac095967...` 的 Render/Visibility/Age4 UI/P1 Combat/Repair/Local（附加 Zoom/Replay）自动 QA 保留为旧基线证据。真实手指系统手势退出、raw 双指缩放、音频/安全区/横屏/中文文案与小屏或大字号“更多”仍待项目负责人人工验收，P1 完整收官未勾选。
 - **P1 三档平衡冻结（2026-12-16）**：按现有三档矩阵冻结定位，不改内容包、AIProfile、阈值或已有 APK/IPA：`ai.normal` 为标准四时代 P1-D 主线（3 Seed 均在 Tick `10092` 结束、双方 `age.4`、无研究死锁、性能预算通过）；`ai.easy` 为低压力快节奏早期决战（约 Tick `3348` / 双方 `age.3`），不承担四时代展示职责；`ai.hard` 为更早扩军/进攻的早期决战（约 Tick `2544` / 双方 `age.2`）。P1 完整收官仍因真实手指等人工项未确认而不勾选。
+- **P2-A 客户端控制面基础层已实现**：新增 `WarfireBackendConfig`、`WarfireBackendSession`、`WarfireBackendClient`、可注入的 HTTPRequest transport 与严格 OpenAPI DTO 校验；fake-transport 回归 137 项通过，真实 Spring Boot 控制面联调通过。当前只是配置/API/会话基础层，联机大厅 UI 与 Battle 联调在后续阶段。
 - **远程 PostgreSQL/Redis 可用**：已创建独立数据库 `warfire_dev`，Redis 使用独立 DB 11。项目基线已定为 PostgreSQL 16.15，允许范围 16–18 受支持主版本（见 ADR-0008）。
 - **工程骨架已开始**：`game/godot/`、P1 本地可玩主场景、P2 Headless ENet 基线和 `backend/spring-app/` 均已创建；Spring Boot 已连接 `warfire_dev` 并完成 Flyway 基线迁移。
 - 本文件只记录环境和当前验证状态；本机 Game Server Agent 与 4V4 Headless 网络基线已可用，生产多实例 Agent、4V4 多真机联机仍未完成。Godot 独立 App 的双端构建与设备验证状态以本文件当前章节和 P0 文档为准。
@@ -309,7 +310,7 @@ adb exec-out run-as "$PKG" cat files/ai_perf_qa_result.json
 
 - 启动命令：`./tools/run_network_smoke.sh`
 - 协议：`docs/protocol/GAME_PROTOCOL.md`
-- 当前通过：Join Ticket 7 项、Protocol 12 项、Snapshot/Applier 17 项、Time Limit 24 项、单客户端 ENet 14 项、双 Roster 客户端各 19 项、观战客户端 21 项。
+- 当前通过：Join Ticket 7 项、Protocol 12 项、Snapshot/Applier 17 项、Time Limit 24 项、单客户端 ENet 14 项、双 Roster 客户端各 19 项、观战客户端 21 项；P2-A 客户端控制面 fake-transport **137 项**通过。
 - 双人链路：Spring Boot Room 创建/加入/准备/开始、两名玩家独立票据、Headless Trusted Roster、`MATCH_READY`、Identity-bound 命令和伪造命令拒绝。
 - 观战链路：Room `IN_MATCH` 后可为认证非成员签发 `SPECTATOR` 票据；观战者不影响 Ready/开局，接收完整双方延迟快照，命令与 Ready 均返回只读拒绝。开发默认延迟 60 秒，Smoke 使用 2 秒。
 - Battle Remote QA：`Battle.tscn` 从 Headless Snapshot 重建世界，成功执行采集命令并继续接收推进快照。
@@ -322,7 +323,14 @@ adb exec-out run-as "$PKG" cat files/ai_perf_qa_result.json
 - 历史（旧 Debug IPA）：iOS 真机已安装包含 Remote 代码的 Debug IPA；本地单机模式已验证。真机首次 LAN 连接会触发 iOS 本地网络权限，等待用户点“允许”时提示会跨重装保留，因此最终安装的是不含本地网络权限描述的 local-only IPA；设备重启后当前处于锁屏状态，需用户解锁后启动 Warfire。
 - 公网服务器临时 Headless Smoke 已验证 Godot Linux 容器可启动，但云安全组未放行 UDP 高位端口，真机/本地公网 ENet 无法接入；临时容器和文件已清理。桌面双客户端和 Battle Remote QA 不受影响。
 - ENet 已显式绑定 `WARFIRE_SERVER_BIND_IP=0.0.0.0`，修复 Linux 容器只监听 UDP6 的问题。
-- 内容包当前为 60 个文件，content version `0.2.1`；AIProfile（含时代优先/最低防御/最低人口/最新时代单位字段）、四时代 Age/Technology 与 `TechnologyTreeDefinition` 已进入内容目录，`simulation_version=0.1.3`，内容 Catalog Hash 为 `sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913`。Schema、内容包、字体 `--check`、预算 `--strict`、四时代闭环 83 项、双地图 AI smoke、Maven 10 项与后端 V10 全链路均通过；基线 `df2c524` 的干净工作区执行 `tools/ci.sh --full` 结果 `CI FULL PASSED`，日志 `~/.warfire/smoke/p1d-four-age-ci-full-20261215.log`；本轮验收状态见 `docs/testing/P1_ACCEPTANCE_REPORT.md`。
+- 内容包当前为 60 个文件，content version `0.2.1`；AIProfile（含时代优先/最低防御/最低人口/最新时代单位字段）、四时代 Age/Technology 与 `TechnologyTreeDefinition` 已进入内容目录，`simulation_version=0.1.3`，内容 Catalog Hash 为 `sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913`。Schema、内容包、字体 `--check`、预算 `--strict`、四时代闭环 83 项、双地图 AI smoke、Maven 11 项与后端 V10 全链路均通过；基线 `df2c524` 的干净工作区执行 `tools/ci.sh --full` 结果 `CI FULL PASSED`，日志 `~/.warfire/smoke/p1d-four-age-ci-full-20261215.log`；本轮验收状态见 `docs/testing/P1_ACCEPTANCE_REPORT.md`。
+
+### 7.4 P2-A 客户端控制面配置（2026-12-16）
+
+- 配置来源优先级：`WARFIRE_BACKEND_BASE_URL` → `user://backend_config.json` → `res://backend.local.json`（工作区 `game/godot/backend.local.json`，已 `.gitignore`）。本地文件格式为 `{"base_url":"http://127.0.0.1:8080"}`（示例仅本地开发）。
+- 未配置或非法配置 fail-closed 返回 `BACKEND_NOT_CONFIGURED` / `BACKEND_URL_INVALID`，不阻断离线单人；禁止在代码或仓库中写死局域网/生产地址、账号或密钥。
+- 游客会话存于应用私有 `user://backend_session.json`，字段 `playerId/nickname/accessToken`；日志只记方法/路径/状态，不打印 accessToken/joinTicket/Authorization。
+- 回归：`Godot --headless --path game/godot --script res://tests/run_backend_client_tests.gd` → `BACKEND CLIENT TESTS PASSED: 137 checks`；真实 HTTPRequest GET/取消/超时与真实 Spring Boot 控制面双客户端联调证据 `~/.warfire/smoke/p2-client-control-api-20261216/EVIDENCE.md`。详细契约和错误映射见 `docs/testing/P2_CLIENT.md`。
 
 ## 7. Python / Schema
 
@@ -425,7 +433,7 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 | 编译目标 | Java 17（本机运行时 JDK 21.0.11） |
 | 构建 | Maven Wrapper 3.10.3 |
 | 依赖 | Web MVC、Validation、Actuator、JDBC、Flyway、PostgreSQL、Redis |
-| 测试 | `./mvnw test` 通过（10 项：上下文、游客/资料、Join Ticket、Room/Match Result/Draw 等集成测试） |
+| 测试 | `./mvnw test` 通过（11 项：上下文、游客/资料、Join Ticket、Room/Match Result/Draw 与 OpenAPI ErrorResponse 回归） |
 | 开发库迁移 | Flyway V1–V10 已成功应用；V10 将 `game_map` 刷至 `0.2.1` / `sha256:c516d5d1...d1913`（2026-12-15 日志 `~/.warfire/smoke/p1d-backend-dev-smoke-v10-20261215.log`） |
 | 健康检查 | `/actuator/health` 总体 UP，PostgreSQL 与 Redis 均为 UP |
 | 业务 API | 游客登录、Bearer 鉴权、个人资料读取/修改；令牌仅以 SHA-256 Key 存 Redis |
@@ -511,6 +519,7 @@ redis-cli -h "$WARFIRE_REDIS_HOST" -p "$WARFIRE_REDIS_PORT" -a "$WARFIRE_REDIS_P
 ./tools/run_network_smoke.sh
 ./tools/run_network_roster_smoke.sh
 ./tools/run_battle_network_smoke.sh
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_backend_client_tests.gd
 python3 tools/agent/test_game_server_agent.py
 
 # 地图三哈希

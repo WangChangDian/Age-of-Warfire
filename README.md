@@ -27,6 +27,7 @@
 - [x] 中文 UI 字体子集固化与离线哈希校验
 - [x] 本地回放：播放、暂停、倍速、Seek 与 Checkpoint Hash
 - [x] P2 1V1 Headless 权威网络、Join Ticket、重连与 Game Event 闭环（保留防退化）
+- [x] P2-A Godot 客户端控制面 API 基础层：后端配置、游客会话、可注入 HTTPRequest transport、严格 OpenAPI DTO 校验、401 单次重建与中文错误映射（137 项 fake-transport 测试）
 - [x] Spring Boot 控制面、PostgreSQL/Flyway、Redis 与 Game Server Agent 基线
 - [x] 4V4 Headless、延迟观战与 Backend 全链路 Smoke（保留防退化）
 - [x] Android/iOS 构建、测试、字体与内容包本地完整门禁
@@ -141,7 +142,17 @@ xcrun devicectl device uninstall app --device <iPhone-UDID> com.warfire.game
 
 ## 联机会话
 
-联机会话通过环境变量或已忽略的 `game/godot/network_session.local.json` 注入。无配置时始终进入本地 AI 模式；短时 Join Ticket 禁止提交到仓库。
+开发期 ENet 联机会话通过环境变量或已忽略的 `game/godot/network_session.local.json` 注入；无配置时始终进入本地 AI 模式，短时 Join Ticket 禁止提交到仓库。
+
+## P2 客户端控制面配置（阶段 4）
+
+Godot 客户端已新增 `WarfireBackendConfig`、`WarfireBackendSession`、`WarfireBackendClient` 与可注入的 `WarfireBackendTransport` / `WarfireBackendHttpTransport`；本轮只提供控制面基础层，联机大厅 UI 在下一阶段接入，离线单人入口不受影响。
+
+- 后端地址通过 `WARFIRE_BACKEND_BASE_URL`，或应用私有 `user://backend_config.json`，或已忽略的 `game/godot/backend.local.json` 配置；文件内容为 `{"base_url":"http://127.0.0.1:8080"}`。
+- 缺失/非法配置 fail-closed 返回稳定错误码，不写死局域网或生产地址；`game/godot/backend.local.json` 已加入 `.gitignore`。
+- 游客会话保存在应用私有 `user://backend_session.json`；`accessToken`、`joinTicket` 不写日志、不提交仓库；401 会清理会话并最多重建一次游客身份。
+- 覆盖游客登录、资料、房间列表/创建/详情/加入/离开/准备/开始、玩家票据与观战票据接口，成功响应按 `contracts/http-openapi.yaml` 严格校验字段与类型，业务错误映射中文提示。
+- 测试：`/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_backend_client_tests.gd`（137 项通过）；详见 [P2_CLIENT.md](docs/testing/P2_CLIENT.md)。
 
 ## 必读文档
 
@@ -154,3 +165,4 @@ xcrun devicectl device uninstall app --device <iPhone-UDID> com.warfire.game
 - `docs/gameplay/GAMEPLAY_SPEC.md`、`docs/gameplay/MOBILE_RTS_INPUT_SPEC.md`：玩法与输入规范
 - `docs/testing/QUALITY_GATES.md`：本地质量门禁与分层
 - `docs/testing/P1_ACCEPTANCE_REPORT.md`：P1 可体验版收官验收、AI 三档矩阵与 Android/iOS 0.2.1 证据汇总
+- `docs/testing/P2_CLIENT.md`：P2 客户端控制面配置、会话/错误映射与 fake-transport 回归

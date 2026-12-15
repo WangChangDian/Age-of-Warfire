@@ -3,7 +3,7 @@
 ## 覆盖范围
 
 - Spring Boot 4.2.0 上下文启动。
-- Flyway V1–V8：控制面基线、Room Membership、地图 Catalog、Room Server Endpoint、4V4 Grand Frontier 地图、Formation Catalog Hash 与 Balance Catalog Hash 刷新。
+- Flyway V1–V10：控制面基线、Room Membership、地图 Catalog、Room Server Endpoint、4V4 Grand Frontier 地图、Catalog Hash 刷新与 P1-D 0.2.1 经济预算迁移。
 - PostgreSQL 与 Redis Actuator 健康检查。
 - 游客身份创建与 Redis 短期 Token 签发。
 - 未携带 Bearer 时返回 401。
@@ -39,7 +39,7 @@ cd ../..
 
 ## 当前结果
 
-- Maven 测试：10 项通过，新增 Match Result 幂等/鉴权/结局持久化和时限平局测试。
+- Maven 测试：11 项通过，包含 Match Result 幂等/鉴权/结局持久化、时限平局和 OpenAPI `ErrorResponse` 业务错误映射测试。
 - Actuator：总体 `UP`，PostgreSQL `UP`，Redis `UP`。
 - API Smoke：登录 `201`、未授权 `401`、资料读取/修改 `200`、Room 创建 `201`、加入/准备/开局 `200`。
 - Join Ticket：两张票据 Player/Team 独立，HMAC 与 claims 校验通过。
@@ -48,7 +48,9 @@ cd ../..
 - Replay Catalog：参与者读取元数据 200、`downloadAvailable=false`，非参与者和无 Token 路径由鉴权/服务校验覆盖。
 - Spectator Ticket：Room `IN_MATCH` 前返回 `409`，开局后认证非成员返回 `role=SPECTATOR` 和独立短时票据；H2 集成测试通过。
 - 完整链路：Backend → Agent → Headless Server；Agent 分配端口并启动进程，Spring Boot API 票据被 Server 接受，双 PLAYER 各 19 项、SPECTATOR 21 项检查全部通过。
-- Flyway：真实 `warfire_dev` 已迁移至 V8。
+- Flyway：真实 `warfire_dev` 已迁移至 V10，地图 Catalog Hash 为内容 `0.2.1` / `sha256:c516d5d1...d1913`。
+
+- 错误响应：`ControlPlaneExceptionHandler` 将 `ResponseStatusException` 的 reason 序列化为 `{"error":"<CODE>","message":"<CODE>"}`，参数校验/不可解析请求体返回 `BAD_REQUEST`；客户端可稳定映射 `MAP_NOT_FOUND`、`ALREADY_IN_ROOM`、`ROOM_NOT_OPEN` 等业务码。
 
 ## 安全边界
 
