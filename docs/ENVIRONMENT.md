@@ -67,7 +67,7 @@
 | JDK | OpenJDK 17.0.20.1（Godot 使用）；系统默认 JDK 21 |
 | 调试签名 | `~/.android/debug.keystore` 已存在 |
 
-### 4.1 已连接真机
+### 4.1 真机环境检查（历史，2026-12-13；当前 0.2.1 设备见 §6）
 
 | 项目 | 当前值 |
 |---|---|
@@ -82,7 +82,9 @@
 
 首次安装时曾被 HyperOS 以 `INSTALL_FAILED_USER_RESTRICTED` 拒绝；在手机“设置 → 更多设置 → 开发者选项”中开启 **USB 调试、USB 安装、USB 调试（安全设置）** 后，安装和启动均成功。换机或重装系统后需重新确认这些开关。
 
-### 4.2 Android 原生宿主嵌入（GodotFragment）
+### 4.2 历史归档：Android 原生宿主嵌入（GodotFragment，ADR-0013 已移除）
+
+> 以下仅记录旧嵌入宿主验证，不是当前 Godot 完整 App 的产品入口或验收依据。
 
 路径：`apps/native-smoke/android/`
 
@@ -270,7 +272,7 @@ adb shell monkey -p "$PKG" 1
 adb exec-out run-as "$PKG" cat files/ai_perf_qa_result.json
 ```
 
-### 7.2 P1 Android 模拟器触控验证
+### 7.2 历史：P1 Android 模拟器触控验证
 
 - AVD：`Resizable_Experimental`，arm64，Android 14 / api 34。
 - 主场景以横屏 OpenGL ES 3.1 启动，`GodotAppLauncher` 为前台 Activity。
@@ -282,7 +284,7 @@ adb exec-out run-as "$PKG" cat files/ai_perf_qa_result.json
 - 证据截图：`~/.warfire/smoke/android-started-final.png`、`~/.warfire/smoke/android-gather-final.png`（本机证据，不入库）。
 - 修复项：显式启用 `input_devices/pointing/emulate_mouse_from_touch=true`，确保移动端 Control/Button 接收触控。
 
-### 7.2.1 P1 Xiaomi 真机触控验证
+### 7.2.1 历史：P1 Xiaomi 真机触控验证（旧 native-smoke 包）
 
 - 设备：Xiaomi 25019PNF3C，Android 17 / API 37，3200×1440。
 - 安装当前 `com.warfire.host` native-smoke APK；有效 Launch Config 后启动 `Battle.tscn`。

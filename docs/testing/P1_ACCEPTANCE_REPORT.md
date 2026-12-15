@@ -26,6 +26,8 @@
 
 基线提交后的全量门禁日志：`~/.warfire/smoke/p1d-four-age-ci-full-20261215.log`，结论 `CI FULL PASSED`。
 
+本轮文档与诊断脚本落盘后的复跑日志：`~/.warfire/smoke/p1-acceptance-ci-full-20261215.log`，同样以 `CI FULL PASSED` 结束。
+
 | 门禁/测试 | 结果 |
 |---|---|
 | Schema / 模板 / 负向用例 | 22 schemas、16 templates、5 negative cases 通过 |
@@ -97,23 +99,47 @@ WARFIRE_MATRIX_SEEDS=20261213,20261214,20261215 \
 ```
 
 日志：`~/.warfire/smoke/p1-ai-difficulty-matrix-20261215.log`。
-范围：`map.warfire_crossroads`、标准 1V1、Seed `20261213/20261214/20261215`、`ai.easy`/`ai.normal`/`ai.hard`；共 **9/9 局完成、0 技术失败、`ai.normal` 门禁 3/3 通过**。
+范围：`map.warfire_crossroads`、标准 1V1、Seed `20261213/20261214/20261215`、`ai.easy`/`ai.normal`/`ai.hard`；共 **9/9 局完成、0 技术失败、`ai.normal` 门禁 3/3 通过**。全部 9 局结束原因均为 `BASE_DESTROYED`，均无 `RESEARCH_TECH` 死锁，`deferred=0`，p95/p99/max 均在预算内。
 
-| 难度 | Seed | 结束 Tick | 胜者 | 结束时双方时代 | 首次进攻 Tick（profile） | 研究最长 Tick | p95 / p99 / max | `normal` 门禁 |
-|---|---|---:|---:|---|---|---:|---|---|
-| `ai.easy` | 20261213 | 3348 | 2 | age.3 / age.3 | 2221（900） | 899 / 899 | 2.219 / 2.998 / 9.220 ms | N/A |
-| `ai.easy` | 20261214 | 3348 | 2 | age.3 / age.3 | 2221（900） | 899 / 899 | 2.365 / 3.218 / 10.032 ms | N/A |
-| `ai.easy` | 20261215 | 3348 | 2 | age.3 / age.3 | 2221（900） | 899 / 899 | 2.416 / 3.253 / 10.335 ms | N/A |
-| `ai.normal` | 20261213 | 10092 | 1 | age.4 / age.4 | 9001（9000） | 1199 / 1199 | 3.421 / 9.138 / 15.312 ms | ✅ |
-| `ai.normal` | 20261214 | 10092 | 1 | age.4 / age.4 | 9001（9000） | 1199 / 1199 | 3.509 / 9.448 / 15.524 ms | ✅ |
-| `ai.normal` | 20261215 | 10092 | 1 | age.4 / age.4 | 9001（9000） | 1199 / 1199 | 3.567 / 9.613 / 15.580 ms | ✅ |
-| `ai.hard` | 20261213 | 2544 | 2 | age.2 / age.2 | 1201（240） | 834 / 624 | 2.651 / 5.029 / 12.348 ms | N/A |
-| `ai.hard` | 20261214 | 2544 | 2 | age.2 / age.2 | 1201（240） | 834 / 624 | 2.688 / 5.122 / 12.439 ms | N/A |
-| `ai.hard` | 20261215 | 2544 | 2 | age.2 / age.2 | 1201（240） | 834 / 624 | 2.808 / 5.212 / 12.898 ms | N/A |
+| 难度 | Seed | 结束 Tick / 原因 | 胜者 | 双方时代 | 首次进攻（profile） | 最长研究 Tick | p95 / p99 / max | 死锁 / deferred | `normal` 门禁 |
+|---|---|---:|---:|---|---|---:|---|---|---|
+| `ai.easy` | 20261213 | 3348 / `BASE_DESTROYED` | 2 | age.3 / age.3 | 2221（900） | 899 / 899 | 2.219 / 2.998 / 9.220 ms | 否 / 0 | N/A |
+| `ai.easy` | 20261214 | 3348 / `BASE_DESTROYED` | 2 | age.3 / age.3 | 2221（900） | 899 / 899 | 2.365 / 3.218 / 10.032 ms | 否 / 0 | N/A |
+| `ai.easy` | 20261215 | 3348 / `BASE_DESTROYED` | 2 | age.3 / age.3 | 2221（900） | 899 / 899 | 2.416 / 3.253 / 10.335 ms | 否 / 0 | N/A |
+| `ai.normal` | 20261213 | 10092 / `BASE_DESTROYED` | 1 | age.4 / age.4 | 9001（9000） | 1199 / 1199 | 3.421 / 9.138 / 15.312 ms | 否 / 0 | ✅ |
+| `ai.normal` | 20261214 | 10092 / `BASE_DESTROYED` | 1 | age.4 / age.4 | 9001（9000） | 1199 / 1199 | 3.509 / 9.448 / 15.524 ms | 否 / 0 | ✅ |
+| `ai.normal` | 20261215 | 10092 / `BASE_DESTROYED` | 1 | age.4 / age.4 | 9001（9000） | 1199 / 1199 | 3.567 / 9.613 / 15.580 ms | 否 / 0 | ✅ |
+| `ai.hard` | 20261213 | 2544 / `BASE_DESTROYED` | 2 | age.2 / age.2 | 1201（240） | 834 / 624 | 2.651 / 5.029 / 12.348 ms | 否 / 0 | N/A |
+| `ai.hard` | 20261214 | 2544 / `BASE_DESTROYED` | 2 | age.2 / age.2 | 1201（240） | 834 / 624 | 2.688 / 5.122 / 12.439 ms | 否 / 0 | N/A |
+| `ai.hard` | 20261215 | 2544 / `BASE_DESTROYED` | 2 | age.2 / age.2 | 1201（240） | 834 / 624 | 2.808 / 5.212 / 12.898 ms | 否 / 0 | N/A |
 
-三 Seed 的结束 Tick、时代与节奏完全一致；最终状态 Hash 随 Seed 变化，符合 Seed 参与权威状态的要求。9 局均无研究死锁、无 `RESEARCH_TECH` 死锁、`deferred=0`，且 p95/p99/max 均在预算内。
+三 Seed 的结束 Tick、时代、最终资源/科技/建筑/单位和节奏完全一致；最终状态 Hash 随 Seed 变化，符合 Seed 参与权威状态的要求。
 
-### 4.1 发现
+### 4.1 各难度最终权威状态（Seed 20261213；Seed 20261214/15 同结构）
+
+- `ai.easy` P1：`age.3`，正在研究 `tech.core.heavy_armor`（剩余 52 Tick）；已学科技 `tech.core.drill`、`tech.core.improved_tools`；最终建筑 `building.core.barracks:1`、`building.core.house:2`、`building.core.stable(building):1`（已完成兵营 1、住房 2）；最终单位 `unit.core.swordsman:5`、`unit.core.villager:3`；累计训练 `unit.core.swordsman:13`、`unit.core.villager:8`；余量 食物 `500` / 黄金 `760` / 木材 `770`；累计采集 食物 `2500` / 黄金 `1100` / 木材 `1500`。
+- `ai.easy` P2：`age.3`，研究为空；已学科技 `tech.core.drill`、`tech.core.heavy_armor`、`tech.core.improved_tools`；最终建筑 `building.core.barracks:1`、`building.core.house:2`、`building.core.main_base:1`、`building.core.stable:1`；最终单位 `unit.core.swordsman:6`、`unit.core.villager:3`；累计训练 `unit.core.swordsman:13`、`unit.core.villager:9`；余量 食物 `40` / 黄金 `150` / 木材 `750`；累计采集 食物 `2150` / 黄金 `560` / 木材 `1500`。
+- `ai.normal` P1：`age.4`，研究为空；已学科技 `tech.core.drill`、`tech.core.heavy_armor`、`tech.core.improved_tools`；最终建筑 `building.core.barracks:1`、`building.core.house:2`、`building.core.main_base:1`、`building.core.stable:1`（已完成兵营 1、住房 3、马厩 1、攻城工坊 1）；最终单位 `unit.core.heavy_cavalry:1`、`unit.core.siege_ram:2`、`unit.core.swordsman:4`、`unit.core.villager:4`；累计训练 `unit.core.heavy_cavalry:2`、`unit.core.siege_ram:2`、`unit.core.swordsman:6`、`unit.core.villager:10`；余量 食物 `100` / 黄金 `60` / 木材 `30`；累计采集 食物 `2500` / 黄金 `1100` / 木材 `1500`。
+- `ai.normal` P2：`age.4`，研究为空；已学科技 `tech.core.drill`、`tech.core.heavy_armor`、`tech.core.improved_tools`；最终建筑 `building.core.barracks:1`、`building.core.house:3`、`building.core.siege_workshop:1`、`building.core.stable:1`（全部已完成）；最终单位 `unit.core.archer:1`、`unit.core.siege_ram:2`、`unit.core.swordsman:4`、`unit.core.villager:10`；累计训练 `unit.core.archer:1`、`unit.core.heavy_cavalry:2`、`unit.core.siege_ram:2`、`unit.core.swordsman:5`、`unit.core.villager:7`；余量 食物 `300` / 黄金 `60` / 木材 `5`；累计采集 食物 `2480` / 黄金 `1100` / 木材 `1500`。
+- `ai.hard` P1：`age.2`，正在升级 `age.3`（剩余 66 Tick）；已学科技 `tech.core.drill`、`tech.core.improved_tools`；最终建筑 `building.core.barracks:1`、`building.core.house:3`；最终单位 `unit.core.swordsman:7`、`unit.core.villager:12`；累计训练 `unit.core.swordsman:10`、`unit.core.villager:10`；余量 食物 `810` / 黄金 `940` / 木材 `960`；累计采集 食物 `2500` / 黄金 `1100` / 木材 `1500`。
+- `ai.hard` P2：`age.2`，正在升级 `age.3`（剩余 276 Tick）；已学科技 `tech.core.drill`、`tech.core.improved_tools`；最终建筑 `building.core.barracks:1`、`building.core.house:3`、`building.core.main_base:1`；最终单位 `unit.core.archer:1`、`unit.core.swordsman:7`、`unit.core.villager:11`；累计训练 `unit.core.archer:1`、`unit.core.swordsman:9`、`unit.core.villager:14`；余量 食物 `110` / 黄金 `880` / 木材 `955`；累计采集 食物 `1920` / 黄金 `1040` / 木材 `1500`。
+
+### 4.2 资源 / 采集 / 生产曲线摘要
+
+下表摘录 Seed `20261213` 的关键里程碑；完整每 500 Tick 与结束 Tick 的双方曲线（204 条 `MATRIX CURVE`）及 18 条 `MATRIX FINAL` 原始记录见矩阵日志。
+
+| 难度 | Tick | P1：时代 / 军队 / 累计采集（食/木/金） / 累计训练 | P2：时代 / 军队 / 累计采集（食/木/金） / 累计训练 |
+|---|---:|---|---|
+| `ai.easy` | 1000 | age.1 / 2 / 1230/1300/0 / 剑士2、农民4 | age.1 / 2 / 610/1300/0 / 剑士2、农民4 |
+| `ai.easy` | 2000 | age.2 / 7 / 2500/1500/820 / 剑士7、农民4 | age.2 / 7 / 1730/1500/300 / 剑士7、农民4 |
+| `ai.easy` | 3000 | age.3 / 6 / 2500/1500/1100 / 剑士12、农民6 | age.3 / 6 / 2080/1500/550 / 剑士12、农民7 |
+| `ai.normal` | 1500 | age.2 / 4 / 2500/1500/370 / 剑士4、农民7 | age.2 / 4 / 1120/1500/150 / 弓兵1、剑士3、农民7 |
+| `ai.normal` | 3000 | age.3 / 6 / 2500/1500/1100 / 剑士6、农民7 | age.3 / 6 / 2480/1500/1100 / 弓兵1、剑士5、农民7 |
+| `ai.normal` | 6000 | age.4 / 10 / 2500/1500/1100 / 重装骑兵2、攻城槌2、剑士6、农民7 | age.4 / 10 / 2480/1500/1100 / 弓兵1、重装骑兵2、攻城槌2、剑士5、农民7 |
+| `ai.hard` | 1000 | age.1 / 3 / 1370/1360/0 / 剑士3、农民5 | age.1 / 3 / 670/1360/0 / 剑士3、农民5 |
+| `ai.hard` | 2000 | age.2 / 4 / 2500/1500/1100 / 剑士7、农民10 | age.2 / 5 / 1760/1500/540 / 弓兵1、剑士6、农民11 |
+
+### 4.3 发现
 
 1. **`ai.normal` 仍满足 P1-D**：三 Seed 均在 Tick `10092` 结束、双方 `age.4`、不超过 `12000` Tick；双方均完成 `stable` 和 `siege_workshop` 并训练 `heavy_cavalry`、`siege_ram`。以 Seed `20261213` 为例：P1 最终有 `heavy_cavalry:1 + siege_ram:2`，P2 有 `siege_ram:2`；双方训练记录都包含 `heavy_cavalry:2`、`siege_ram:2`。
 2. **`ai.easy` 仍偏早期决战**：三 Seed 都在 Tick `3348` 结束于双方 `age.3`，没有进入 `age.4`。当前 Profile 的 `prioritize_age_progression=false`、`minimum_defense_units=0`、`first_attack_tick=900`，因此只能作为低压力早期对局，不是四时代展示局。
