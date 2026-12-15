@@ -7,7 +7,7 @@
 ## 1. 目标与边界
 
 - `age.1`、`age.2`、`age.3`、`age.4` 是稳定内容 ID；展示名称和描述只能来自本地化键。
-- 首发玩法保留四个时代；本轮先冻结四时代数据骨架、科技门槛、解锁语义和 AI 策略，不冻结最终平衡数值。
+- 首发玩法保留四个时代；2026-12-16 P1 三档矩阵冻结决定确认：0.2.1 四时代数据、科技门槛、解锁语义与三档 AI 节奏作为当前 P1 基线冻结（不改数值）；后续调整须另立变更记录并给出固定 Seed 证据。
 - AgeDefinition 负责资源成本、研究 Tick、时代顺序和可解锁内容清单；TechnologyTreeDefinition 负责时代节点、当前时代科技、进入下一时代所需科技/建筑和图边。
 - 任何 Age/Technology ID、时代成本、解锁单位/建筑和研究项必须来自 Definition/Registry，不得在 Simulation、BattleController、SimpleAI 或协议代码中写死。
 - 本契约不新增文明专属分支、任意脚本、运行时表达式或 PCK 热加载。
@@ -21,7 +21,7 @@
 | `age.3` | `age.2` | 食物 350、木材 150、黄金 150 | 900 | `unit.core.heavy_cavalry` | `building.core.stable` | `tech.core.heavy_armor` |
 | `age.4` | `age.3` | 食物 500、木材 250、黄金 300 | 1200 | `unit.core.siege_ram` | `building.core.siege_workshop` | `tech.core.siege_engineering` |
 
-上述成本与 Tick 是原型基线，不是最终平衡承诺。平衡冻结必须另立变更记录并给出固定 Seed 对局证据。
+上述成本与 Tick 在 2026-12-16 P1 三档平衡冻结中保留为 0.2.1 原型平衡基线（未改数值）；后续平衡修订须另立变更记录并给出固定 Seed 对局证据。
 
 原型比赛时限：`balance.1v1.prototype` 为 `12000` Tick（10 分钟），`balance.4v4.prototype` 为 `18000` Tick（15 分钟）。原因是四时代科技/升级顺序本身至少需要约 `4700` Tick，旧 3 分钟/5 分钟时限会使四时代在正常对局中不可达；该时限仍属于原型基线，后续平衡单独修订。
 
@@ -114,4 +114,4 @@ AI 策略参数由 `AIProfile` 提供：经济单位、人口建筑、资源优�
 - 科技树、Civilization roster、Age unlock 列表、ProductionProfile 和 BalanceProfile 同步，不出现悬空引用或时代归属冲突。
 - BattleController 建造/研究/时代按钮与 SimpleAI 经济/科技/生产/升时代决策均读取 Definition/Registry/AIProfile，不保留四时代专属 ID 分支。
 - 内容包版本、Catalog Hash、Runtime Launch Config、字体子集和 PROJECT_LOG 同步更新。
-- 测试清单已冻结并记录在 `REGRESSION_TESTS.md`、`QUALITY_GATES.md` 和 `P1_VERTICAL_SLICE.md`；执行结果在下一阶段统一补齐。
+- 测试清单已冻结并记录在 `REGRESSION_TESTS.md`、`QUALITY_GATES.md` 和 `P1_VERTICAL_SLICE.md`；执行结果已归档于 `docs/testing/P1_ACCEPTANCE_REPORT.md` 与 `docs/testing/P1_D_ACCEPTANCE.md`。

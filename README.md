@@ -4,13 +4,13 @@
 
 > 2026-12-15 架构调整：已移除 `uni-app x`、UTS、HBuilderX、DCloud 云/离线打包与 Engine-resident 宿主链。旧宿主实现和产物仅在 Git 历史及本机归档中保留，不再属于当前产品路径或构建要求。
 
-## 当前验收状态（2026-12-15）
+## 当前验收状态（2026-12-16 更新）
 
-- 验收基线：`8309297`；本轮在其上修复 Release QA 入口门禁、新增 Release 配置 QA 构建入口并完成真机自动验证；内容包 `0.2.1`（Catalog Hash `sha256:c516d5d1...d1913`）、`simulation_version=0.1.3` 未变。
-- 自动化：`tools/ci.sh --full` 为 `CI FULL PASSED`；AI 三档矩阵 9 局完成，`ai.normal` 3/3 通过，`ai.easy`/`ai.hard` 仍偏早期决战待决策。
+- 上一轮验收基线 `8309297`，Release QA 门禁修复见 `aa6f772`；2026-12-16 仅冻结三档平衡与文档状态。内容包 `0.2.1`（Catalog Hash `sha256:c516d5d1...d1913`）、`simulation_version=0.1.3`、阈值与现有产物均未改。
+- 自动化：`tools/ci.sh --full` 为 `CI FULL PASSED`。**三档平衡已按 2026-12-16 决策冻结（不改内容/Profile/阈值/产物）**：`ai.normal` 为标准四时代 P1-D 主线（3 Seed 均在 Tick `10092` 结束、双方 `age.4`、无研究死锁、性能预算通过）；`ai.easy` 为低压力快节奏早期决战（约 Tick `3348` / 双方 `age.3`），不承担四时代展示职责；`ai.hard` 为更早扩军/进攻的早期决战（约 Tick `2544` / 双方 `age.2`）。
 - Android 0.2.1：Xiaomi 已完成 Render/Visibility/四时代 UI/战斗维修 QA；OPPO PFVM10 已完成当前 APK 的 Replay UI 1×/暂停/4×/Seek 复测。
 - 上一轮 iOS 0.2.1 Debug IPA（`ac095967...`）自动 QA（Render/Visibility/Age4 UI/P1 Combat/Repair/Local，附加 Zoom/Replay）全部 `ok=true`，作为历史基线保留；当前 iPhone 11 已 fresh uninstall 后安装 Release 配置 QA IPA（`0dae65cc...`，Development 签名、非正式发布包），自动验证隐藏退出按钮、旧退出区域无响应/无 `OS.kill`、QA flag/环境变量不生效、进入实战并退出返回大厅，冷启动横屏/安全区/中文正常。
-- **P1 完整收官仍未勾选**：iOS Release 配置 QA 包真实手指系统手势退出、真实手指生命周期/退出确认、raw 双指硬件矩阵、小屏/大字号“更多”与平衡冻结待完成；正式 Distribution 发布包未开始。详见 [P1_ACCEPTANCE_REPORT.md](docs/testing/P1_ACCEPTANCE_REPORT.md)。
+- **P1 完整收官仍未勾选**：三档平衡已冻结；仍待项目负责人确认当前 Release 配置 QA 包真实手指系统手势退出、真实手指生命周期/退出确认、raw 双指硬件矩阵、小屏/大字号“更多”等人工项；正式 Distribution 发布包未开始。详见 [P1_ACCEPTANCE_REPORT.md](docs/testing/P1_ACCEPTANCE_REPORT.md)。
 
 ## 当前能力
 
@@ -30,7 +30,7 @@
 - [x] Spring Boot 控制面、PostgreSQL/Flyway、Redis 与 Game Server Agent 基线
 - [x] 4V4 Headless、延迟观战与 Backend 全链路 Smoke（保留防退化）
 - [x] Android/iOS 构建、测试、字体与内容包本地完整门禁
-- [ ] P1 完整收官：iOS 0.2.1 真实手指生命周期/退出确认、raw 双指硬件矩阵、小屏/大字号“更多”、iOS Release 隐藏退出按钮与平衡冻结（四时代自动化、Android 0.2.1 主要 QA 与 iOS 0.2.1 自动 QA 已完成）
+- [ ] P1 完整收官：真实手指系统手势退出、Debug/Release 生命周期/退出确认/前后台/音频/安全区/横屏/中文文案、raw 双指硬件矩阵、小屏/大字号“更多”等人工项（三档平衡已冻结；四时代自动化、Android 0.2.1 主要 QA、iOS Release 配置 QA 的隐藏退出按钮/旧区域无响应/QA 门禁与进入实战返回大厅自动验证均已完成）
 - [ ] 正式发布 ID、发布签名、商店配置与生产部署（当前开发阶段暂不处理）
 
 ## 目录结构

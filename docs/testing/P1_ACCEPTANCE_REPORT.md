@@ -1,8 +1,8 @@
 # P1 可体验版收官验收报告
 
-**日期：** 2026-12-15
-**验收基线：** `8309297`（本轮在其上修复 Release QA 入口门禁、新增 Release 配置 QA 构建入口并完成真机自动验证；内容包/玩法阈值/网络协议不变）
-**结论：** P1 自动化闭环、Android 0.2.1 主要真机 QA、上一轮 iOS 0.2.1 Debug IPA 自动 QA 与当前 Release 配置 QA IPA 自动门禁通过；AI 三档矩阵已补齐；iOS 真实手指系统手势退出、真实手指生命周期/退出确认、raw 双指硬件矩阵、小屏/大字号“更多”和平衡冻结仍未完成，**P1 完整收官尚未勾选**。
+**日期：** 2026-12-15（2026-12-16 平衡冻结更新）
+**验收基线：** 上一轮自动验收基线 `8309297`，Release QA 门禁修复见 `aa6f772`；2026-12-16 仅冻结三档平衡与文档状态，不改产品代码、内容包、AIProfile、阈值或现有 APK/IPA。
+**结论：** P1 自动化闭环、Android 0.2.1 主要真机 QA、上一轮 iOS 0.2.1 Debug IPA 自动 QA 与当前 Release 配置 QA IPA 自动门禁通过；AI 三档矩阵已按当前结果冻结（`ai.normal` 四时代主线，`ai.easy`/`ai.hard` 早期决战）；iOS 真实手指系统手势退出、真实手指生命周期/退出确认、raw 双指硬件矩阵、小屏/大字号“更多”等人工项仍未完成，**P1 完整收官尚未勾选**。
 
 ## 1. 版本与产物
 
@@ -93,7 +93,7 @@
 - 结论：**高帧率 Replay 卡在 0 的问题在当前 0.2.1 APK 上复测通过**。本项使用 ADB 注入设备触控事件，不是人工手指，也不是引擎内 QA 钩子。
 - 未执行：小屏/大字号操作栏“更多”专项（当前设备为 1600×720 逻辑横屏）；raw 双指硬件矩阵仍待人工。
 
-## 4. AI 三档难度/平衡矩阵
+## 4. AI 三档难度/平衡矩阵（2026-12-16 已冻结）
 
 运行命令：
 
@@ -148,7 +148,7 @@ WARFIRE_MATRIX_SEEDS=20261213,20261214,20261215 \
 1. **`ai.normal` 仍满足 P1-D**：三 Seed 均在 Tick `10092` 结束、双方 `age.4`、不超过 `12000` Tick；双方均完成 `stable` 和 `siege_workshop` 并训练 `heavy_cavalry`、`siege_ram`。以 Seed `20261213` 为例：P1 最终有 `heavy_cavalry:1 + siege_ram:2`，P2 有 `siege_ram:2`；双方训练记录都包含 `heavy_cavalry:2`、`siege_ram:2`。
 2. **`ai.easy` 仍偏早期决战**：三 Seed 都在 Tick `3348` 结束于双方 `age.3`，没有进入 `age.4`。当前 Profile 的 `prioritize_age_progression=false`、`minimum_defense_units=0`、`first_attack_tick=900`，因此只能作为低压力早期对局，不是四时代展示局。
 3. **`ai.hard` 更早决战**：三 Seed 都在 Tick `2544` 结束，双方仅到 `age.2`（P1/P2 在结束时分别还差 66/276 Tick 完成 `age.3`）。当前 Profile 的 `first_attack_tick=240`、`prioritize_age_progression=false`、`minimum_defense_units=0` 直接导致快速进攻。
-4. **本轮不修改 Profile/内容/阈值**。是否要让 easy/hard 也能展示四时代，需下一轮由项目负责人决定：可以明确保留“低难度/高难度偏早期决战”的产品定位，也可以在批准后为各难度分别设计时代优先、防御与首次进攻参数，不能只改 `ai.normal` 或降低门槛。
+4. **平衡冻结决定（2026-12-16）**：按当前三档矩阵冻结定位，不改 AIProfile、内容、阈值或现有 APK/IPA：`ai.normal` 为标准四时代 P1-D 主线（3 Seed 均在 Tick `10092` 结束、双方 `age.4`、无研究死锁、性能预算通过）；`ai.easy` 为低压力快节奏早期决战（约 Tick `3348` / 双方 `age.3`），不承担四时代展示职责；`ai.hard` 为更早扩军/进攻的早期决战（约 Tick `2544` / 双方 `age.2`），保持与 `normal` 的节奏差异。矩阵原始结果保留为证据。
 
 ## 5. iOS 0.2.1 真机自动 QA、Release QA 与人工复检清单
 
@@ -200,7 +200,7 @@ WARFIRE_MATRIX_SEEDS=20261213,20261214,20261215 \
 | 全量本地门禁（Release QA 门禁修复后） | ✅ `CI FULL PASSED`（日志 `~/.warfire/smoke/p1-ios-release-qa-ci-full-20261215.log`） |
 | Android 0.2.1 APK：Render / Visibility / 四时代 UI / 战斗维修 | ✅ 通过（Xiaomi） |
 | Android 0.2.1 Replay UI 1× / 暂停 / 4× / Seek | ✅ 通过（OPPO PFVM10，ADB 设备触控） |
-| AI 三档矩阵 | ✅ 9 局完成；`ai.normal` 3/3 通过；`ai.easy`/`ai.hard` 偏早期决战待决策 |
+| AI 三档矩阵 | ✅ 9 局完成；已冻结：`ai.normal` 3/3 四时代主线（Tick 10092、双方 age.4），`ai.easy` 约 Tick 3348/双方 age.3 低压力早期决战，`ai.hard` 约 Tick 2544/双方 age.2 更早扩军进攻 |
 | iOS 上一 Debug IPA 安装、冷启动大厅与自动 QA（Render/Visibility/Age4 UI/P1 Combat/Repair/Local + Zoom/Replay） | ✅ 通过（iPhone 11，历史基线证据 `~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`） |
 | iOS 当前 Release 配置 QA IPA 构建/安装/隐藏退出按钮/旧区域无 `OS.kill`/QA flag 与环境变量门禁/进入实战并返回大厅 | ✅ 通过（iPhone 11，证据 `~/.warfire/smoke/p1-ios-release-qa-20261215/EVIDENCE.md`） |
 | iOS Release 配置 QA 包真实手指系统手势退出 | ⏳ 待项目负责人人工确认 |
@@ -208,6 +208,6 @@ WARFIRE_MATRIX_SEEDS=20261213,20261214,20261215 \
 | raw 双指硬件矩阵 | ⏳ 待人工 |
 | 小屏/大字号“更多”按钮 | ⏳ 待人工/专项设备 |
 | iOS 正式 Distribution Release 包/商店配置 | ⏳ 未开始（发布阶段处理） |
-| 平衡冻结 | ⏳ 待负责人结合三档矩阵决策 |
+| 平衡冻结 | ✅ 2026-12-16 已冻结（不改内容/AIProfile/阈值/现有 APK·IPA） |
 
-**P1 完整收官仍未勾选；本轮 iOS 0.2.1 自动 QA 结果不等同于项目负责人真实手指确认，未执行的人工项保持待人工。**
+**P1 完整收官仍未勾选：三档平衡已冻结，剩余阻塞为真实手指人工项（当前 Release QA 包系统手势退出、Debug/Release 生命周期/退出确认、raw 双指、小屏/大字号“更多”等）；本轮自动 QA 与 HID 注入不等同于项目负责人真实手指确认。**

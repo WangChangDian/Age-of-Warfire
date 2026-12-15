@@ -15,6 +15,7 @@
 - **Android 真机已验证**：Xiaomi 25019PNF3C（HyperOS OS4.0 / Android 17）已安装当前 0.2.1 APK 并完成 Render/Visibility/四时代 UI/战斗维修 QA；OPPO PFVM10（Android 12）完成当前 0.2.1 APK 的 Replay UI 1×/暂停/4×/Seek 复测。历史 `GodotFragment`/Runtime Bridge/native-smoke 嵌入只作归档，不是当前产品路径。
 - **iOS 工具链已就绪**：Xcode 27.2、iOS 27.2 SDK、CocoaPods 1.17.0、真机 iPhone 11、5 个有效签名证书；iOS 导出可生成 Xcode 工程和 XCFramework，暂无工具链缺失。
 - **iOS 0.2.1 真机复验（自动项）**：iPhone 11（UDID `00008030-0009203A263B402E`）当前已 fresh uninstall 后安装 Release 配置 QA IPA `0dae65cc...`（Development 签名，非正式发布包），安装后 `Documents` 为空；冷启动大厅、隐藏“退出 App”按钮、旧退出区域点击无响应/无 `OS.kill`、QA flag/环境变量与 iOS 文件桥门禁、进入实战并退出返回大厅均自动验证通过。上一轮 Debug IPA `ac095967...` 的 Render/Visibility/Age4 UI/P1 Combat/Repair/Local（附加 Zoom/Replay）自动 QA 保留为旧基线证据。真实手指系统手势退出、raw 双指缩放、音频/安全区/横屏/中文文案与小屏或大字号“更多”仍待项目负责人人工验收，P1 完整收官未勾选。
+- **P1 三档平衡冻结（2026-12-16）**：按现有三档矩阵冻结定位，不改内容包、AIProfile、阈值或已有 APK/IPA：`ai.normal` 为标准四时代 P1-D 主线（3 Seed 均在 Tick `10092` 结束、双方 `age.4`、无研究死锁、性能预算通过）；`ai.easy` 为低压力快节奏早期决战（约 Tick `3348` / 双方 `age.3`），不承担四时代展示职责；`ai.hard` 为更早扩军/进攻的早期决战（约 Tick `2544` / 双方 `age.2`）。P1 完整收官仍因真实手指等人工项未确认而不勾选。
 - **远程 PostgreSQL/Redis 可用**：已创建独立数据库 `warfire_dev`，Redis 使用独立 DB 11。项目基线已定为 PostgreSQL 16.15，允许范围 16–18 受支持主版本（见 ADR-0008）。
 - **工程骨架已开始**：`game/godot/`、P1 本地可玩主场景、P2 Headless ENet 基线和 `backend/spring-app/` 均已创建；Spring Boot 已连接 `warfire_dev` 并完成 Flyway 基线迁移。
 - 本文件只记录环境和当前验证状态；本机 Game Server Agent 与 4V4 Headless 网络基线已可用，生产多实例 Agent、4V4 多真机联机仍未完成。Godot 独立 App 的双端构建与设备验证状态以本文件当前章节和 P0 文档为准。
@@ -424,12 +425,12 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 | 编译目标 | Java 17（本机运行时 JDK 21.0.11） |
 | 构建 | Maven Wrapper 3.10.3 |
 | 依赖 | Web MVC、Validation、Actuator、JDBC、Flyway、PostgreSQL、Redis |
-| 测试 | `./mvnw test` 通过（4 项：上下文、游客/资料集成、Join Ticket 正负测试） |
+| 测试 | `./mvnw test` 通过（10 项：上下文、游客/资料、Join Ticket、Room/Match Result/Draw 等集成测试） |
 | 开发库迁移 | Flyway V1–V10 已成功应用；V10 将 `game_map` 刷至 `0.2.1` / `sha256:c516d5d1...d1913`（2026-12-15 日志 `~/.warfire/smoke/p1d-backend-dev-smoke-v10-20261215.log`） |
 | 健康检查 | `/actuator/health` 总体 UP，PostgreSQL 与 Redis 均为 UP |
 | 业务 API | 游客登录、Bearer 鉴权、个人资料读取/修改；令牌仅以 SHA-256 Key 存 Redis |
 | Join Ticket | HMAC-SHA256、120 秒默认有效、绑定 Match/Player/Team/Role/Content Hash/Nonce |
-| 一键验证 | `./tools/run_backend_dev_smoke.sh`（健康 + 真实游客登录/资料流） |
+| 一键验证 | `./tools/run_backend_dev_smoke.sh`（健康、游客/资料、Room、Agent 启动 Headless、双 PLAYER 与延迟 SPECTATOR 全链路） |
 
 ## 9. Git LFS 与大文件策略
 
@@ -465,7 +466,8 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 - [x] 历史：上一 Debug IPA `22d83b94...` 构建、签名、iPhone 11 fresh install/启动，以及项目负责人 2026-12-15 人工生命周期验收（进入/返回大厅/重进新局/前后台 5 分钟/退出确认/音频/安全区/横屏/中文文案）。
 - [x] 上一轮 0.2.1 Debug IPA `ac095967...` SHA 校验、fresh uninstall/安装、冷启动大厅与 iPhone 11 自动 QA（Render/Visibility/Age4 UI/P1 Combat/Repair/Local，附加 Zoom/Replay）均通过（证据保留，已被当前 Release QA 替换安装）。
 - [x] 当前 0.2.1 iOS Release 配置 QA IPA `0dae65cc...` 构建/签名、iPhone 11 fresh install、隐藏退出按钮、旧退出区域点击无 `OS.kill`、QA flag/env/文件桥门禁关闭、进入实战并退出返回大厅自动验证通过。
-- [ ] 当前 Release 配置 QA 包真实手指系统手势退出；真实手指生命周期/前后台 5 分钟/音频/安全区/横屏/中文文案、raw 双指硬件触控矩阵、小屏/大字号操作栏“更多”专项；平衡冻结待决策。正式 Distribution 发布包未构建。
+- [x] 2026-12-16 P1 三档平衡冻结：按现有矩阵保留 `ai.normal` 四时代主线、`ai.easy` 低压力快节奏早期决战、`ai.hard` 更早扩军进攻；不改内容/AIProfile/阈值/产物。
+- [ ] 当前 Release 配置 QA 包真实手指系统手势退出；真实手指生命周期/前后台 5 分钟/音频/安全区/横屏/中文文案、raw 双指硬件触控矩阵、小屏/大字号操作栏“更多”专项；正式 Distribution 发布包未构建。
 - [x] 创建 Spring Boot 4.2 后端骨架，使用 Maven Wrapper，连接 `warfire_dev` 并执行 Flyway 基线。
 - [x] 实现 Room 创建/加入/准备/开始，并由开始流程自动签发 Join Ticket。
 - [x] 手机 `Battle.tscn` 接入 Headless Snapshot/Command 模式，并保留本地单机回退。

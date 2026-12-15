@@ -2,13 +2,13 @@
 
 **级别：MUST（P1 单机原型）**  
 **执行时机：契约与策略批次完成并获负责人放行后**  
-**当前状态：2026-12-15 已批准并落地 ADR-0012，P1-D 自动化闭环通过；Android 0.2.1 APK 已在 Xiaomi 完成四时代/战斗维修 QA、在 OPPO PFVM10 完成 Replay UI 复测；AI 三档矩阵 9 局完成（`ai.normal` 3/3 通过）；iOS 0.2.1 Debug IPA 已在 iPhone 11 安装并完成冷启动与自动 QA（Render/Visibility/Age4 UI/P1 Combat/Repair/Local，附加 Zoom/Replay），真实手指仍待人工，P1 完整收官仍未勾选；基线 `df2c524` 的 `tools/ci.sh --full` 通过**
+**当前状态：2026-12-16 三档平衡按现有矩阵冻结（不改 AIProfile/内容/阈值）；P1-D 自动化闭环通过；Android 0.2.1 APK 已在 Xiaomi 完成四时代/战斗维修 QA、在 OPPO PFVM10 完成 Replay UI 复测；iPhone 11 当前安装 Release 配置 QA IPA `0dae65cc...` 并完成隐藏退出按钮/旧区域无响应/QA 门禁/进入实战返回大厅自动验证，上一 Debug IPA `ac095967...` 的 Render/Visibility/Age4 UI/P1 Combat/Repair/Local（附加 Zoom/Replay）自动 QA 保留为历史基线；真实手指系统手势退出与生命周期等人工项仍待确认，P1 完整收官仍未勾选；最近完整门禁日志 `~/.warfire/smoke/p1-ios-release-qa-ci-full-20261215.log` 通过**
 
 ## 1. 目标
 
 把 P1-B/C 的四时代内容、AI、交互和回放收口为可重复的验收批次，避免测试时临时调整阈值、替换地图、降低 Tick/FPS 或把旧构建证据当作新内容结论。
 
-本契约不冻结最终平衡胜负比例，只冻结“可玩闭环、可复现、性能不退化”的最小门槛。
+本契约不冻结最终平衡胜负比例，只冻结“可玩闭环、可复现、性能不退化”的最小门槛；2026-12-16 另行冻结 0.2.1 P1 三档原型定位（不改 Profile/内容/阈值），不改变首发最终平衡仍需另立变更记录并给出固定 Seed 证据的原则。
 
 ## 2. 固定输入
 
@@ -90,7 +90,7 @@
 
 ## 9. 当前执行状态
 
-**结论（2026-12-15）：ADR-0012 已批准并落地；P1-D 自动化闭环与 `tools/ci.sh --full` 通过，Android 0.2.1 APK 已完成四时代/战斗维修真机 QA；iOS 0.2.1 Debug IPA 已在 iPhone 11 完成安装与自动 QA（证据 `~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`），真实手指生命周期/退出确认与 raw 双指人工矩阵仍待补。**
+**结论（2026-12-16 更新）：ADR-0012 已批准并落地，三档平衡按现有矩阵冻结（不改 AIProfile/内容/阈值）；P1-D 自动化闭环与 `tools/ci.sh --full` 通过，Android 0.2.1 APK 已完成四时代/战斗维修真机 QA；iPhone 11 当前安装 Release 配置 QA IPA `0dae65cc...` 并完成隐藏退出按钮/旧区域无响应/QA 门禁/进入实战返回大厅自动验证，上一 Debug IPA `ac095967...` 的自动 QA 保留为历史基线；真实手指系统手势退出/生命周期与 raw 双指人工矩阵仍待确认，P1 完整收官仍未勾选。**
 
 ### 9.1 ADR-0012 批准与内容/后端落地
 
@@ -107,19 +107,19 @@
   - crossroads：Tick `10092` 结束，`searches_per_tick=0.028`、`deferred=0`、p95 `3.279ms`、p99 `8.971ms`、max `24.363ms`；日志 `~/.warfire/smoke/p1d-ai-smoke-crossroads-20261215.log`。
   - grand frontier：Tick `9796` 结束，`searches_per_tick=0.086`、`deferred=0`、p95 `5.050ms`、p99 `6.197ms`、max `23.493ms`；日志 `~/.warfire/smoke/p1d-ai-smoke-grand-frontier-20261215.log`。
 - 回放/校验：自动检查点覆盖 `match_start`、`age.2`、`age.3`、`age.4`、建筑完成、主基地摧毁和 `match_end`；回放测试 15 项、Pathfinding 36 项、Battle 100 项通过；**当前 0.2.1 APK 在 OPPO PFVM10 真机上复测 Replay UI**：`Tick 0→49`（1×）→暂停 `55`→4× `257`→暂停 `281`→Seek `916/2172`，并确认回放头为内容 `0.2.1`/Catalog Hash `c516d5d1...`；证据 `~/.warfire/smoke/p1-android-021-replay-20261215/EVIDENCE.md`。
-- AI 三档矩阵（Seed `20261213/14/15`、`map.warfire_crossroads`、标准 1V1）：9/9 完成、0 技术失败；`ai.normal` 3/3 通过，每局 Tick `10092`、双方 `age.4`、无研究死锁，双方均建成马厩/攻城工坊并训练重装骑兵/攻城槌；`ai.easy` 固定在 Tick `3348` 结束于双方 `age.3`，`ai.hard` 固定在 Tick `2544` 结束于双方 `age.2`，均无研究死锁且性能预算通过；日志 `~/.warfire/smoke/p1-ai-difficulty-matrix-20261215.log`，结论见 `P1_ACCEPTANCE_REPORT.md`。本轮未修改 AIProfile/内容/阈值。
+- AI 三档矩阵（Seed `20261213/14/15`、`map.warfire_crossroads`、标准 1V1）：9/9 完成、0 技术失败；`ai.normal` 3/3 通过，每局 Tick `10092`、双方 `age.4`、无研究死锁，双方均建成马厩/攻城工坊并训练重装骑兵/攻城槌；`ai.easy` 固定在 Tick `3348` 结束于双方 `age.3`，`ai.hard` 固定在 Tick `2544` 结束于双方 `age.2`，均无研究死锁且性能预算通过；日志 `~/.warfire/smoke/p1-ai-difficulty-matrix-20261215.log`。2026-12-16 决定冻结上述三档定位（`ai.normal` 标准四时代主线、`ai.easy` 低压力快节奏早期决战、`ai.hard` 更早扩军进攻），不改 AIProfile/内容/阈值。
 - 后端 Maven：10 项通过；`tools/run_backend_dev_smoke.sh` 通过；`run_backend_4v4_smoke.sh` 与其余网络/观战/4V4 Smoke 由 `tools/ci.sh --full` 继续防退化。
 - 字体：`FONT CHECK PASSED: 498 chars, 121632 bytes, sha256=97a6079c465c0db5d7fceaa488119f6d48daa78d60ca69c7fde325d68a6f059c`。
-- 独立构建：Android `game/godot/build/android/lobby-20261215-173501/Warfire.apk`（SHA-256 `8b3a220fc36ffad2fa28c59ab7129262af0a013cf4ceb19228318c58c7b284b3`）；iOS Debug `game/godot/build/ios/lobby-20261215-173519/Warfire.ipa`（SHA-256 `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7`，`com.warfire.game` 0.1.0 (1)）。
+- 独立构建：Android `game/godot/build/android/lobby-20261215-173501/Warfire.apk`（SHA-256 `8b3a220fc36ffad2fa28c59ab7129262af0a013cf4ceb19228318c58c7b284b3`）；iOS 上一轮 Debug `game/godot/build/ios/lobby-20261215-173519/Warfire.ipa`（SHA-256 `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7`，`com.warfire.game` 0.1.0 (1)）；iOS 当前 Release 配置 QA `game/godot/build/ios/release-qa-20261215-232751/Warfire.ipa`（SHA-256 `0dae65cca920bc475ffa909a666d8005abe811098d360d3c622da74c475ee7d0`，Development 签名，非正式发布包）。
 - Android 当前 0.2.1 APK 真机 QA（`8b3a220f...`，Xiaomi）：`WARFIRE_RENDER_QA` `ok=true`（五次 `120 FPS`、`19.9896 Tick/s`、实体 19）；`WARFIRE_VISIBILITY_QA` `ok=true`；四时代 UI QA `ok=true`/5 检查（age.3 `重甲`+`升级第四时代`、age.4 `攻城工程`、`马厩/攻城工坊` 建造、`重装骑兵/攻城槌` 生产）；战斗/维修/引擎内双触点 QA `ok=true`/4 检查（剑士攻击 180→162、住房维修 133→293、缩放 1.3→2.4 锚点漂移 0.0）；证据 `~/.warfire/smoke/p1d-android-qa-20261215/EVIDENCE.md`。
 - **历史：** Android 旧 `037b1d00...` APK 补测（来源 `0f9e37e`，非 0.2.1 包）：`WARFIRE_RENDER_QA` `ok=true`（FPS 118–121）、`WARFIRE_VISIBILITY_QA` `ok=true`、Replay 真机复测 `Tick 0→51→59→267→597`；证据 `~/.warfire/smoke/android-p1-supplement-20261215/EVIDENCE.md`，不替代当前 0.2.1 APK 结果。
 
 ### 9.3 未完成项与限制
 
 - 当前 0.2.1 APK 已在 Xiaomi 完成四时代 UI/战斗/维修程序化真机 QA，并在 OPPO PFVM10 完成 Replay UI 1×/暂停/4×/Seek 真机复测；`adb shell sendevent` 注入内核级双指被 SELinux 拒绝（`raw-pinch-injection-attempt.log`），因此 **raw two-finger 人工复测仍待补**，不得把引擎内双触点事件写成 raw 触摸通过。小屏/大字号“更多”专项未执行。
-- 当前 0.2.1 Debug IPA（`ac095967...`）已在连接中的 iPhone 11 上校验 SHA、fresh uninstall 后安装；冷启动大厅与 Render/Visibility/Age4 UI/P1 Combat/Repair/Local（附加 Zoom/Replay）自动 QA 均 `ok=true`（证据 `~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`）。真实手指生命周期/退出确认/前后台/音频/安全区/横屏/中文文案/小屏或大字号“更多”仍待项目负责人人工复检；上一 Debug IPA `22d83b94...` 的人工验收结论只对应旧 hash，不覆盖 0.2.1。
-- iPhone 11 由项目负责人于 2026-12-15 人工验收 Debug IPA 通过（进入/退出返回大厅/重进新局/前后台 5 分钟/退出确认取消与确定/音频/安全区/横屏/中文文案）；记录见 `~/.warfire/smoke/godot-exit-confirm-ios-20261215/EVIDENCE.md`，来源为人工验收，不是 Codex 自动化日志。
-- iOS Release 隐藏退出 App 按钮仅通过策略测试；Release 构建与 Release 真机行为仍待验证；正式 Bundle ID/发布配置仍按项目阶段后置。
-- 当前 P1 未完成项：iOS 0.2.1 真实手指生命周期/退出确认、raw 双指硬件矩阵、小屏/大字号“更多”按钮、iOS Release 隐藏退出按钮构建/真机验证、平衡冻结；详见 `P1_ACCEPTANCE_REPORT.md`。
+- iPhone 11 当前已 fresh uninstall 后安装 Release 配置 QA IPA `game/godot/build/ios/release-qa-20261215-232751/Warfire.ipa`（SHA-256 `0dae65cca920bc475ffa909a666d8005abe811098d360d3c622da74c475ee7d0`，Development 签名，非正式发布包）；冷启动大厅、隐藏“退出 App”按钮、旧退出区域无响应/无 `OS.kill`、QA flag/环境变量/文件桥门禁、进入实战并退出返回大厅自动验证通过（证据 `~/.warfire/smoke/p1-ios-release-qa-20261215/EVIDENCE.md`）。真实手指系统手势退出、Debug/Release 生命周期/退出确认、raw 双指、小屏或大字号“更多”等人工项仍待项目负责人确认。
+- 上一轮 0.2.1 Debug IPA `ac095967...` 的自动 QA（Render/Visibility/Age4 UI/P1 Combat/Repair/Local，附加 Zoom/Replay，证据 `~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`）与旧 Debug IPA `22d83b94...` 的 2026-12-15 人工验收（`~/.warfire/smoke/godot-exit-confirm-ios-20261215/EVIDENCE.md`）分别保留为历史基线/旧包记录，不覆盖当前 Release QA 包。
+- iOS Release 配置 QA 包的隐藏退出按钮、旧区域无响应、QA 门禁与进入实战并返回大厅已自动通过；正式 Distribution 发布包、商店配置与真实手指系统手势退出仍待后续/人工确认。
+- 当前 P1 未完成项：真实手指系统手势退出、真实手指生命周期/退出确认、raw 双指硬件矩阵、小屏/大字号“更多”按钮；三档平衡已于 2026-12-16 冻结（`ai.normal` 四时代主线、`ai.easy`/`ai.hard` 早期决战；不改 Profile/内容/阈值）。详见 `P1_ACCEPTANCE_REPORT.md`。
 - 新增 Debug QA 入口：`WARFIRE_AGE4_UI_QA=1` 或 `user://warfire_age4_ui_qa.flag`（四时代科技/升级/建造/生产 UI 截图），`WARFIRE_P1_COMBAT_UI_QA=1` 或 `user://warfire_p1_combat_ui_qa.flag`（剑士攻击、受损建筑维修前后、引擎内双触点缩放）；两者均以 `OS.is_debug_build()` 门禁，Release 不启用。
-- 2026-12-15 在 P1-D 提交后的干净工作区执行 `tools/ci.sh --full`：✅ `CI FULL PASSED`（含全部 Godot 测试、双地图 AI smoke、Maven、网络/4V4/观战 Smoke、Backend dev/4V4 全链路），日志 `~/.warfire/smoke/p1d-four-age-ci-full-20261215.log`；首次提交 `41e4677` 的通过日志备份为 `~/.warfire/smoke/p1d-four-age-ci-full-41e4677-20261215.log`。
+- 2026-12-15 在 P1-D 提交后的干净工作区执行 `tools/ci.sh --full`：✅ `CI FULL PASSED`（含全部 Godot 测试、双地图 AI smoke、Maven、网络/4V4/观战 Smoke、Backend dev/4V4 全链路），日志 `~/.warfire/smoke/p1d-four-age-ci-full-20261215.log`；首次提交 `41e4677` 的通过日志备份为 `~/.warfire/smoke/p1d-four-age-ci-full-41e4677-20261215.log`。2026-12-16 Release QA 门禁修复后的最近全量日志为 `~/.warfire/smoke/p1-ios-release-qa-ci-full-20261215.log`（`CI FULL PASSED`）。
