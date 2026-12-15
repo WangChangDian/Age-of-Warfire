@@ -35,9 +35,6 @@ export_credentials.cfg
 android/build/
 game/godot/android/.build_version
 
-# uni-app x
-unpackage/
-
 # Android
 local.properties
 *.keystore

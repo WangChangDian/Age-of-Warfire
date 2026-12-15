@@ -1,20 +1,22 @@
 # 烽火纪元开发环境现状
 
 > 更新时间：2026-12-15
-> 适用阶段：P1 可玩垂直切片、P2 1V1 权威网络、Room 控制面与手机 Remote 模式
+> 适用阶段：Godot 完整客户端 App（ADR-0013）、P1 可玩垂直切片、P2 1V1 权威网络与 Room 控制面
 > 依据：`AGENTS.md`、`Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md` §1/§12/§15、`docs/testing/PERFORMANCE_BUDGET.md`
 
 > **当前阶段说明（2026-12-15）**：项目仍在开发，**暂不进入发布准备**。正式 Android applicationId / iOS Bundle ID、发布签名、商店资料与审核配置均未确定，由项目负责人到发布阶段另行指定。当前 `com.warfire.mobile`、`com.warfire.game` 只是开发调试标识，不作为正式发布 ID；“双端包名未统一”不构成当前开发阻塞。
 
+> **架构修订（2026-12-15，ADR-0013）**：客户端已改为 Godot 4.8 完整 App（Boot 大厅 + Battle + Replay）。uni-app x、UTS、HBuilderX、DCloud 云/离线打包、Engine-resident 宿主与 Android ProcessPhoenix 返回链已从产品路径移除；相关章节只作历史环境记录。
+
 ## 1. 结论
 
-- **开发机整体满足要求**：Apple Silicon、Godot 4.8 Stable、HBuilderX 蒸汽模式、Xcode/CocoaPods、Android SDK/JDK 17 均已就绪。
+- **开发机整体满足要求**：Apple Silicon、Godot 4.8 Stable、Xcode/CocoaPods、Android SDK/JDK 17 均已就绪。
 - **Godot 4.8 导出模板已安装**：Android 与 iOS 模板路径、版本均已确认。
 - **Android 真机已验证**：Xiaomi 25019PNF3C（HyperOS OS4.0 / Android 17）已成功安装并启动 Godot smoke APK；独立 Android 原生宿主已通过 `GodotFragment` 嵌入 Godot AAR，并进一步验证 Runtime Bridge 的启动、pause、resume、close、事件队列和非法配置错误界面。
 - **iOS 工具链已就绪**：Xcode 27.2、iOS 27.2 SDK、CocoaPods 1.17.0、真机 iPhone 11、5 个有效签名证书；iOS 导出可生成 Xcode 工程和 XCFramework，暂无工具链缺失。
 - **远程 PostgreSQL/Redis 可用**：已创建独立数据库 `warfire_dev`，Redis 使用独立 DB 11。项目基线已定为 PostgreSQL 16.15，允许范围 16–18 受支持主版本（见 ADR-0008）。
 - **工程骨架已开始**：`game/godot/`、P1 本地可玩主场景、P2 Headless ENet 基线和 `backend/spring-app/` 均已创建；Spring Boot 已连接 `warfire_dev` 并完成 Flyway 基线迁移。
-- 本文件只记录环境和当前验证状态；本机 Game Server Agent 与 4V4 Headless 网络基线已可用，生产多实例 Agent、iOS uni-app x 正式宿主、4V4 多真机联机仍未完成。
+- 本文件只记录环境和当前验证状态；本机 Game Server Agent 与 4V4 Headless 网络基线已可用，生产多实例 Agent、4V4 多真机联机仍未完成。Godot 独立 App 的双端构建与设备验证状态以本文件当前章节和 P0 文档为准。
 
 ## 2. 开发机
 
@@ -137,24 +139,26 @@
 | iOS SDK | 27.2 |
 | CocoaPods | 1.17.0 |
 | 模拟器 | iOS 27.0 运行时可用 |
-| 真机 | iPhone 11 已连接（物理设备） |
+| 真机 | iPhone 11 `available (paired)`，iOS 27.2.1；当前独立 IPA 已安装并启动进程 |
 | 签名 | 5 个有效证书，含 Distribution 证书 |
 | Godot iOS 导出 | 成功生成 `Warfire.xcodeproj`、XCFramework、pck、图标和签名 IPA |
 | 签名 Profile | `WarfireGame_Development_iPhone11`，UUID `bc54b8df-19e6-447e-bfec-cd7832854311` |
 | 设备 arm64 构建 | 成功签名并导出 `Warfire.ipa`（`com.warfire.game`） |
-| 真机安装 | 已安装到 iPhone 11，启动进程 PID 3607，日志 `Setting up an OpenGL ES 3.0 context` |
-| 已确认 | 触控、iOS EXIT（调试版 `OS.kill`）、前后台恢复（PID 保持） |
-| Apple Embedded smoke | `apps/native-smoke/ios/` 已用 XcodeGen 编译、签名并在 iPhone 11 启动；引擎启动后创建 `GDTViewController`，进入 `Setting up an OpenGL ES 3.0 context` |
-| 待完成 | 触控/安全区/显隐循环/音频恢复验证，uni-app x iOS 正式宿主返回大厅 |
+| 真机安装 | 当前 `com.warfire.game` 0.1.0 (1) 已安装到 iPhone 11；devicectl 启动成功，进程存在 |
+| 已确认 | 当前独立 App IPA 构建、codesign、安装和进程启动；大厅视觉截图受锁屏/显示抓取状态影响 |
+| 历史 Apple Embedded smoke | `apps/native-smoke/ios/` 记录仅为历史嵌入调查，不属于当前产品路径 |
+| 待完成 | 当前独立 App 的真实手指大厅、进入/返回/退出、触控、安全区和前后台恢复验证 |
 
 已知限制：
 
-- Godot 4.8 `ios.zip` 的模拟器切片存在架构不匹配：`Warfire.xcframework` 的 simulator `libgodot.a` 只有 x86_64，而 AccessKit 的 simulator 切片只有 arm64。因此 iOS 模拟器无法完成链接；P0 以 **arm64 真机**为准。
+- Godot 4.8 `ios.zip` 的模拟器切片存在架构不匹配：simulator `libgodot.a` 为 x86_64，AccessKit simulator 切片只有 arm64；ARM64 构建缺少 `_main`，x86_64 构建缺少 `accesskit_*`，因此当前 iOS 模拟器无法完成链接。证据见 `~/.warfire/smoke/godot-standalone-ios-20261215/ios-simulator-blocker.txt`。
 - 旧的 5 个 Provisioning Profile 归属 `com.fhnotary.ExistingEvidence`，不能用于 `com.warfire.game`；已使用新创建的 `WarfireGame_Development_iPhone11` Profile 完成签名。
 - 签名材料存放在本机 `signing/ios/`（已加入 `.gitignore`，不提交）：mobileprovision、development.cer、CSR。
 - Profile 已安装到 `~/Library/MobileDevice/Provisioning Profiles/`。
 
-P0-B 嵌入约束：
+历史 P0-B 嵌入约束（ADR-0013 已移除）：
+
+> 以下只用于追溯旧 Engine-resident/UTS 宿主链，不是当前 Godot 独立 App 的构建要求。
 
 - Godot 引擎必须先完成 `apple_embedded_main` 初始化，再创建 `GDTViewController`；否则 `GDTView` 初始化会访问未建立的 Godot 全局状态并崩溃。
 - 嵌入式启动器按可执行文件 basename 查找 pck；独立 smoke 使用 `Warfire`/`Warfire.pck`，uni-app x 正式基座 executable 为 `UniAppX`，因此 `tools/build_ios_godot_runtime.sh` 同时物化内容一致的 `UniAppX.pck`。
@@ -162,7 +166,36 @@ P0-B 嵌入约束：
 
 Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认。
 
-## 6. uni-app x
+## 6. Godot 完整客户端 App（当前，ADR-0013）
+
+| 项目 | 当前值/入口 |
+|---|---|
+| 启动入口 | `game/godot/scenes/boot/Boot.tscn` |
+| 大厅行为 | 停留大厅；AI 难度持久化；进入 Battle；大厅退出 App |
+| 比赛退出 | 停止模拟/网络/音频，恢复 pause/audio 状态后返回 Boot |
+| Android 构建 | `./tools/build_android_debug_apk.sh` → `game/godot/build/android/lobby-<timestamp>/Warfire.apk` |
+| iOS 构建 | `WARFIRE_IOS_LOCAL_ONLY=1 ./tools/build_ios_debug_ipa.sh` → `game/godot/build/ios/lobby-<timestamp>/Warfire.ipa` |
+| 开发包名 | Android/iOS 当前均为 `com.warfire.game`；正式 ID 未配置 |
+| Android 设备 | `Pixel_10_Pro` AVD / `emulator-5556`，Android 17 / API 37，已完成安装与大厅导航 |
+| iOS 设备 | iPhone 11 已安装当前 IPA 并启动进程；屏幕抓取因锁屏/显示状态返回黑屏，视觉人工项待补 |
+| Android 产物 | `game/godot/build/android/lobby-20261215-135508/Warfire.apk`，SHA-256 `84c1fdcf...` |
+| iOS 产物 | `game/godot/build/ios/lobby-20261215-140500/Warfire.ipa`，SHA-256 `6a488b80...` |
+| 当前证据 | Android `~/.warfire/smoke/godot-standalone-android-final-20261215/`；iOS `~/.warfire/smoke/godot-standalone-ios-20261215/` |
+| 全量门禁 | `tools/ci.sh --full` 通过，日志 `~/.warfire/smoke/godot-client-ci-full-20261215-2.log` |
+| 当前验收矩阵 | `docs/testing/P0_NATIVE_INTEGRATION.md` 的 Godot 独立 App 章节 |
+
+大厅测试命令：
+
+```bash
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
+  --script res://tests/run_lobby_tests.gd
+```
+
+构建检查会拒绝旧 uni-app/UTS 宿主标记；标准 Godot 引擎自身模板中的内部 Activity/类不属于旧宿主链，不得混写成“已完全移除 Godot 引擎组件”。
+
+### 6.1 历史归档：uni-app x / UTS / HBuilderX（ADR-0013 已移除）
+
+> 以下 HBuilderX、DCloud、UTS、AAR、云基座和 hybrid 记录仅用于追溯历史环境和证据，不再作为当前构建、运行或验收入口。
 
 | 项目 | 当前值 |
 |---|---|
@@ -412,17 +445,13 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 
 ## 11. 未完成项与下一步
 
-- [x] Android：真机安装并启动 smoke APK（Godot 4.8 / OpenGL3 正常）。
-- [x] Android：建立独立原生宿主嵌入 Godot Demo（AAR + `GodotFragment`），真机验证通过。
-- [x] Android：创建 GodotRuntime UTS 启动插件，复用 AAR 内的 `GodotAppLauncher` 全屏 Activity。
-- [ ] Android：HBuilderX 自定义基座真机验证“大厅 → Godot → 返回大厅”。
-- [ ] Android：`native-view` 页内嵌入（P0 后优化）。
-- [ ] iOS：为真实工程补齐图标、Bundle ID、Team ID、Provisioning Profile，完成 Xcode 真机启动。
-- [x] iOS：Engine-resident Swift/ObjC/UTS 桥在本机 HBuilderX 中编译通过；文件命令/控制/事件通道覆盖首次进入、暂停/恢复、停止、进程常驻和重进局。
-- [ ] iOS：pure cloud/正式基座验证全屏嵌入、前后台、音频、触控、内存和 Release 退出；当前 hybrid Debug QA 已完成程序化首帧/渲染和文件协议测试，真实手指与 Release 仍待验收。
-- [x] 创建 uni-app x 蒸汽模式工程（`apps/mobile/`）。
-- [ ] 创建 GodotRuntime UTS 接口与 `native-view` 桥接。
-- [x] 创建 Godot `project.godot`、最小启动场景和 Android/iOS export presets（`game/godot/`）。
+- [x] 创建 Godot 4.8 `project.godot`、Boot 大厅、Battle/Replay 场景与 Android/iOS export presets。
+- [x] Boot 大厅停留、AI 难度持久化、进入 Battle、Back/各退出入口返回大厅、pause/audio 清理自动化测试通过。
+- [x] 创建 Godot 独立 Android APK / iOS IPA 构建脚本。
+- [x] 执行当前 HEAD 的 Android APK 构建、签名、模拟器安装与“大厅 → 进入 → 返回 → 新局 → 退出 App”闭环。
+- [x] 执行当前 HEAD 的 iOS IPA 构建、签名、iPhone 11 安装与进程启动。
+- [ ] 完成 iPhone 11 独立 App 的可读大厅截图、真实手指进入/返回/退出和前后台验收。
+- [ ] iPhone/Android 真实手指大厅、触控、前后台和字体/安全区矩阵复核。
 - [x] 创建 Spring Boot 4.2 后端骨架，使用 Maven Wrapper，连接 `warfire_dev` 并执行 Flyway 基线。
 - [x] 实现 Room 创建/加入/准备/开始，并由开始流程自动签发 Join Ticket。
 - [x] 手机 `Battle.tscn` 接入 Headless Snapshot/Command 模式，并保留本地单机回退。
@@ -437,7 +466,6 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 ```bash
 # 工具版本
 /Applications/Godot.app/Contents/MacOS/Godot --version
-/Applications/HBuilderX.app/Contents/MacOS/cli --version
 python3 --version
 node --version
 xcodebuild -version
@@ -445,8 +473,15 @@ xcodebuild -version
 # Schema 校验
 .venv/bin/python tools/validate_content_templates.py
 
+# Godot 独立大厅测试与双端构建
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_lobby_tests.gd
+./tools/build_android_debug_apk.sh
+WARFIRE_IOS_LOCAL_ONLY=1 ./tools/build_ios_debug_ipa.sh
+
 # Android 真机
 ~/Library/Android/sdk/platform-tools/adb devices -l
+~/Library/Android/sdk/emulator/emulator -list-avds
+xcrun simctl list devices available
 
 # Godot 模板
 cat "$HOME/Library/Application Support/Godot/export_templates/4.8.stable/version.txt"

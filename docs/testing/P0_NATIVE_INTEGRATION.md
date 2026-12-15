@@ -1,11 +1,61 @@
 # P0 原生集成验收清单
 
+> 适用范围：Godot 4.8 完整客户端 App（Boot 大厅 + Battle + Replay），Android/iOS 独立导出。
+> 依据：ADR-0013、技术蓝图 §12/§15、`docs/gameplay/MOBILE_RTS_INPUT_SPEC.md`、`docs/testing/QUALITY_GATES.md`。
+
+> **阶段说明（2026-12-15）**：项目仍在开发，暂不进入发布准备。正式 Bundle ID / applicationId、发布签名和商店资料尚未配置，由项目负责人发布时另行指定；当前 `com.warfire.game` 只是开发调试标识。
+
+> **架构归档说明**：uni-app x / UTS / HBuilderX / DCloud / Engine-resident 宿主验收已由 ADR-0013 取代。本文 §1–§2 是当前 Godot 独立 App 验收；§3 之后全部为历史归档，仅用于追溯，不再作为当前构建或发布门禁。
+
+## 1. 当前交付物与构建前置
+
+| 交付物 | 路径/入口 | 状态 |
+|---|---|---|
+| Godot 完整客户端 | `game/godot/`：Boot + Battle + Replay | ✅ 已实现 |
+| 大厅自动化测试 | `game/godot/tests/run_lobby_tests.gd` | ✅ 44 项通过 |
+| Battle 退出回归 | `game/godot/tests/run_battle_integration_tests.gd` | ✅ 94 项通过 |
+| Android 独立 APK | `game/godot/build/android/lobby-20261215-135508/Warfire.apk` | ✅ 构建/签名/模拟器导航通过 |
+| iOS 独立 IPA | `game/godot/build/ios/lobby-20261215-140500/Warfire.ipa` | ✅ 构建/签名/iPhone 11 安装启动；视觉/交互待确认 |
+| Android 设备/模拟器 | `emulator-5556`，`sdk_gphone64_arm64`，Android 17 / API 37 | ✅ 已安装并完成大厅导航/退出 |
+| iOS 设备/模拟器 | iPhone 11 `iPhone12,1`，iOS 27.2.1；iPhone 17 / iOS 27 模拟器 | ⚠️ 真机安装/进程启动；锁屏导致截图不可读，模拟器架构不匹配 |
+
+构建前置：Godot 4.8 Stable、Android SDK/build-tools、`~/.android/debug.keystore`、Xcode 27.2、`WarfireGame_Development_iPhone11` Development Profile。测试前确认 `docs/ENVIRONMENT.md` 的当前设备状态；真机不可用时允许使用模拟器，但必须与真机证据分开记录。
+
+## 2. 当前 Godot 独立 App 验收矩阵
+
+| # | 用例 | 通过标准 | 当前状态/证据 |
+|---|---|---|---|
+| L1 | Boot 大厅 | 启动后停留大厅；显示标题、英文名、副标题、版本、AI 难度、进入与退出按钮；不暂停 SceneTree、不静音音频 | ✅ `run_lobby_tests.gd` 44 项 |
+| L2 | AI 难度 | 轻松/标准/强硬选择写入 `user://settings.json`，重载大厅后恢复 | ✅ 自动化 44 项；Android 模拟器持久化为 `hard` |
+| L3 | 进入 Battle | 大厅“进入游戏”切换到 Battle，准备层可见，不自动开始 | ✅ 自动化 44 项；Android 模拟器实测 |
+| L4 | 比赛内退出 | 顶部/准备/暂停/结算/Back 退出均返回 Boot；停止网络、音频和模拟；恢复 `paused=false` 与音频总线 | ✅ Lobby 44 项 + Battle 94 项；Android Back/顶部退出实测 |
+| L5 | 再次进入新局 | 返回大厅后再次进入创建新的 Battle，不复用旧局 | ✅ 自动化 44 项；Android 日志三次 Battle 场景重建 |
+| L6 | 大厅退出 App | Android/桌面 `quit()`；iOS Debug QA 明确点击允许 `OS.kill`；iOS Release 隐藏按钮 | ✅ 自动化策略回归；Android 模拟器进程结束；⚠️ iOS 真实点击待确认 |
+| L7 | Android 构建 | `com.warfire.game`、versionCode 1、Debug 签名、ARM64 运行库、无旧 uni-app/UTS DEX 标记 | ✅ APK SHA-256 `84c1fdcf...`，apksigner v2/v3 通过 |
+| L8 | iOS 构建 | codesign 通过、Bundle ID `com.warfire.game`、0.1.0 (1)、无旧宿主文件/符号 | ✅ IPA SHA-256 `6a488b80...`，iPhone 11 安装成功 |
+| L9 | 设备/模拟器闭环 | 大厅 → 进入 → 返回大厅 → 再进新局 → 大厅退出 App；截图/日志归入证据目录 | ✅ Android 模拟器完成；⚠️ iOS 视觉/交互未确认 |
+
+> 已知平台事实：Godot 标准 Android/iOS 导出模板内部自带 `GodotAppLauncher`、`ProcessPhoenix`、`GDTViewController` 等引擎组件，不能把这些引擎内部类本身当作旧 uni-app 宿主痕迹。当前验收要求是：产品路径不再经过 uni-app/UTS/Engine-resident 宿主，APK/IPA 不含旧项目的 `WarfireRuntimeBridge`、`WarfireIOSGodotEmbedding`、`unimoduleGodotRuntime`、`UniAppX.pck` 等接入产物。
+
+### 2.1 本轮构建与设备证据
+
+- Android APK：`game/godot/build/android/lobby-20261215-135508/Warfire.apk`，SHA-256 `84c1fdcf48112f6c3778a08e403f5990bceb1d6933980a46471aed88fc686451`；包名 `com.warfire.game`、versionCode `1`；Linux/arm64 模拟器安装和完整导航闭环通过。证据 `~/.warfire/smoke/godot-standalone-android-final-20261215/`。
+- iOS IPA：`game/godot/build/ios/lobby-20261215-140500/Warfire.ipa`，SHA-256 `6a488b80127d3af8c8c5651ed444ab54d24a063577e9004bec73a630052557be`；codesign、Bundle ID `com.warfire.game`、版本 `0.1.0 (1)` 通过；已用 `devicectl` 安装到 iPhone 11 并启动进程，但设备锁屏导致截图不可读，真实手指视觉/交互仍待确认。证据 `~/.warfire/smoke/godot-standalone-ios-20261215/`。
+- iOS 模拟器：ARM64 与 x86_64 均因 Godot 4.8 `ios.zip` 的 `libgodot.a` 与 `AccessKit` simulator slice 架构不匹配而链接失败；详见上述证据目录的 `ios-simulator-blocker.txt` 和 `simulator-x86_64-build.log`，不得写成模拟器通过。
+- `tools/ci.sh --full`：✅ `CI FULL PASSED`，日志 `~/.warfire/smoke/godot-client-ci-full-20261215-2.log`。
+- 真机人工项：如设备保持离线，必须写“未真机验证”；模拟器结果不得替代真机结论。
+
+## 3. 历史归档（ADR-0013 之前的 uni-app x / UTS / Engine-resident 记录）
+
+> 以下内容从原 P0 文档原样保留（仅调整标题层级），用于追溯历史证据，不代表当前产品路径。
+
+
 > 适用范围：Android/iOS 宿主嵌入 Godot，并由 uni-app x 蒸汽模式外壳启动全屏 GodotRuntime。
 > 依据：技术蓝图 §12/§15、`docs/gameplay/MOBILE_RTS_INPUT_SPEC.md`、`docs/testing/QUALITY_GATES.md`。
 
 > **阶段说明（2026-12-15）**：项目仍在开发，暂不进入发布准备。正式 Bundle ID / applicationId、发布签名和商店资料尚未配置，由项目负责人发布时另行指定；本文中的 `com.warfire.mobile` / `com.warfire.game` 只是开发调试标识，相关发布项不作为当前开发阻塞。
 
-## 1. 交付物
+### 历史 1. 交付物
 
 | 交付物 | 路径 | 状态 |
 |---|---|---|
@@ -16,7 +66,7 @@
 | uni-app x App 外壳 | `apps/mobile/` | 已创建，待接 native-view |
 | GodotRuntime UTS 插件 | `apps/mobile/uni_modules/godot-runtime/` | Android v1 API/Bridge 与 iOS Swift/ObjC/UTS Engine-resident 桥均已编译通过；Android 自动化闭环已通过，iOS hybrid Debug QA 程序化首帧/渲染 QA 已通过，纯云包和人工交互验收待完成 |
 
-## 2. 构建前置
+### 历史 2. 构建前置
 
 - Godot 4.8 Stable，导出模板版本一致。
 - JDK 17、Android SDK 36 / build-tools 36.1.0、NDK 29.0.14206865。
@@ -24,7 +74,7 @@
 - 真机：Android Xiaomi 25019PNF3C（Android 17 / API 37）、iPhone 11。
 - 测试前确认 `docs/ENVIRONMENT.md` 中的环境状态和凭据引用。
 
-## 3. Android 验收用例
+### 历史 3. Android 验收用例
 
 | # | 用例 | 通过标准 |
 |---|---|---|
@@ -37,7 +87,7 @@
 | A7 | 冷启动重复 | ✅ 连续启动/退出 3 次，无 fatal exception |
 | A8 | 日志 | ✅ `renderingDevice: opengl3`，无 Godot fatal error |
 
-## 4. iOS 验收用例
+### 历史 4. iOS 验收用例
 
 | # | 用例 | 通过标准 |
 |---|---|---|
@@ -54,7 +104,7 @@
 
 > iOS 模拟器不可用于本阶段：Godot 4.8 导出模板的 simulator `libgodot.a` 为 x86_64，而 AccessKit simulator 切片为 arm64，无法链接。P0 以 arm64 真机为准。
 
-## 5. uni-app x / UTS 桥接验收用例
+### 历史 5. uni-app x / UTS 桥接验收用例
 
 | # | 用例 | 通过标准 |
 |---|---|---|
@@ -67,7 +117,7 @@
 | U5 | 生命周期 | Android ✅ / iOS ⏳（文件协议/策略单测通过，原生 timeout/真机待人工）。Android 当前云基座真机：Back 暂停冻结/恢复、Home 后台 62 秒 Tick 不推进、恢复后继续；custom base 与 native-smoke 均完成 5 轮状态切换。iOS 自动生命周期由文件协议回归覆盖，真机前后台/显隐循环待人工 |
 | U6 | 失败处理 | Android ✅ / iOS ⏳（文件协议/策略单测通过，原生 timeout/真机待人工）。非法 schema → `ERROR/CONFIG_INVALID`；ONLINE 缺 ticket → `ERROR/TICKET_MISSING`；Android 均在 10 秒内显示“返回大厅”。iOS 10 秒 `ERROR/LAUNCH_TIMEOUT` 与 3 秒 `ERROR/CLOSE_TIMEOUT` 策略、超时后安全重试由文件桥测试覆盖，原生 overlay 真机点击待人工 |
 
-### 5.1 P0-A Bridge 验收矩阵
+#### 历史 5.1 P0-A Bridge 验收矩阵
 
 | # | 用例 | 状态 | 证据 |
 |---|---|---|---|
@@ -80,14 +130,14 @@
 | B7 | 重复启动/异常 | ✅ 主要路径 | 连续 10 次启动/退出；双击只产生一个 Godot 实例；后台 5 分钟 PID 保持；低内存 stress 和干净 `ALREADY_RUNNING` 专项仍待补 |
 | B8 | 证据目录 | ✅ | `~/.warfire/smoke/p0a-20261213-154442/`，含截图、logcat、事件 XML、30 秒 MP4 |
 
-### 5.2 P0-A 当前限制
+#### 历史 5.2 P0-A 当前限制
 
 - 2026-12-13 历史记录：HBuilderX 云打包额度曾耗尽，当时官方 `versionCode=13` 自定义基座尚未生成；该状态已于 2026-12-15 被 `bc064c3` 云打包 APK 取代，但该 APK 不是当前 HEAD，不能写成“当前 HEAD Android 通过”。
 - 为继续验证，本次使用本地组装 QA 基座：在原 v12 基座中装入最终 UTS classes.dex 与当前 `warfire.aar`，用于真机验证；该本地 QA APK 不作为发布产物。
 - `bc064c3` 的 `com.warfire.mobile` v13 云基座已复验大厅/进入/Back/Home/退出/重进/退出 App；当前 HEAD 若继续修改宿主或运行时，仍需从当前 HEAD 重打包后复跑，尤其是设备族兼容、签名和包内容一致性。
 - 后台 5 分钟已完成，PID 保持且只收到 `APP_PAUSED`/`APP_RESUMED`；低内存回收和直接 `ALREADY_RUNNING` 返回码仍需专项测试，双击已确认不会产生第二个 Godot 实例。
 
-### 5.3 QA-only Hook 门禁
+#### 历史 5.3 QA-only Hook 门禁
 
 以下 hook 只允许 Debug/开发签名 QA 使用，Release/App Store 不启用：
 
@@ -100,7 +150,7 @@
 
 验证：`tools/test_ios_lifecycle_policy.m` 覆盖 Development/Distribution/损坏 Profile 判定；`tools/test_ios_runtime_file_bridge.py` 覆盖 Debug 环境变量门禁与 `WARFIRE_TEST_SKIP_STOP_ACK` 后安全重试。日志：`~/.warfire/smoke/p0b-qa-profile-check-20261215.log`、`~/.warfire/smoke/p0b-close-retry-filebridge-20261215.log`。
 
-## 6. 证据记录
+### 历史 6. 证据记录
 
 每个用例记录：
 
@@ -110,7 +160,7 @@
 - 截图/录屏路径
 - 通过/失败/跳过及原因
 
-## 7. 当前状态
+### 历史 7. 当前状态
 
 - Godot AAR 导出：已完成，产物 `game/godot/build/android/warfire.aar`（不提交 Git）。
 - Android 宿主源码：已完成，Gradle 构建成功。
@@ -131,7 +181,7 @@
 - 2026-12-15 新 iOS hybrid Debug QA（对应代码 `a7e3856`）已本地重签并解包校验：`apps/mobile/unpackage/debug/iOS_debug_vapor.ipa` SHA-256 `1aff74dea264bf66e706da03bdb1320b6cb345f89be243e834af42f875f71e40`，含 `CLOSE_RETRY`/`closeRetryPending`/`developmentQaEnabled`/`get-task-allow` 及新 UTS framework；证据 `~/.warfire/smoke/p0b-ios-hybrid-a7e3856-20261215/`。**该包今天未安装、未真机测试，计划明天测试。** Replay 高帧率播放修复晚于该包，未包含在 `1aff74...` 中；明天测试前如需带上该修复须重新本地重签。
 - 未完成项不得标记为通过；模拟器不能替代真机验收。
 
-### Android 验证证据
+#### 历史 Android 验证证据
 
 - 设备：Xiaomi 25019PNF3C，HyperOS OS4.0，Android 17 / API 37，arm64-v8a
 - Activity：`com.warfire.host/.MainActivity`

@@ -47,6 +47,10 @@ func _run() -> void:
 	_check(workers.size() == 3, "initial workers selected by controller")
 	_check(controller.selected_ids.size() == 3, "controller owns initial selection")
 	_check(controller.ready_overlay.visible, "ready overlay is shown before battle")
+	_check(controller.top_exit_button != null and controller.top_exit_button.pressed.is_connected(Callable(controller, "_exit_game")), "top exit button returns to lobby")
+	_check(controller.ready_exit_button != null and controller.ready_exit_button.pressed.is_connected(Callable(controller, "_exit_game")), "ready overlay exit button returns to lobby")
+	_check(controller.pause_exit_button != null and controller.pause_exit_button.pressed.is_connected(Callable(controller, "_exit_game")), "pause overlay exit button returns to lobby")
+	_check(controller.match_exit_button != null and controller.match_exit_button.pressed.is_connected(Callable(controller, "_exit_game")), "match overlay exit button returns to lobby")
 	controller._on_network_game_event({
 		"event_type": "COMMAND_REJECTED",
 		"command_id": "cmd-test",

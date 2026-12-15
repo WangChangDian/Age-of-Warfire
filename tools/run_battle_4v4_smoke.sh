@@ -37,7 +37,7 @@ if ! rg -q 'WARFIRE_SERVER_READY.*players=8 humans=8' "$SERVER_LOG"; then cat "$
 # Battle UI player 1.
 T1=$(python3 tools/create_dev_join_ticket.py --secret "$SECRET" --match-id "$MATCH_ID" --player-id 90000001-0000-4000-8000-000000000001 --team-id 1 --content-catalog-hash "$CATALOG" --nonce battle4v4-1)
 WARFIRE_JOIN_TICKET="$T1" WARFIRE_MATCH_ID="$MATCH_ID" WARFIRE_MAP_ID=map.warfire_grand_frontier WARFIRE_SERVER_HOST=127.0.0.1 WARFIRE_SERVER_PORT="$PORT" WARFIRE_NETWORK_QA=1 WARFIRE_AUTO_START=1 WARFIRE_NETWORK_TRACE=1 \
-timeout 16 "$GODOT_BIN" --headless --path "$ROOT/game/godot" >"$TMP/battle.log" 2>&1 &
+timeout 16 "$GODOT_BIN" --headless --path "$ROOT/game/godot" res://scenes/game/Battle.tscn >"$TMP/battle.log" 2>&1 &
 PIDS+=($!)
 
 # Headless seats 2..8.

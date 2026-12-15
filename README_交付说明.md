@@ -2,6 +2,8 @@
 
 **版本：v1.4 | 基准日期：2026-12-12 | 用途：提交给研发同事与 Codex 作为实施依据**
 
+> **架构修订（2026-12-15，ADR-0013）：** 当前客户端为 Godot 4.8 完整 App（Boot 大厅 + Battle + Replay）；原 uni-app x 外壳、UTS、HBuilderX、DCloud 云/离线打包和 Engine-resident 宿主链已移除。本文以下 uni-app x/GodotRuntime 表述仅作为 v1.4 历史规范记录，当前入口以 `README.md`、`AGENTS.md` 和 `docs/INDEX.md` 为准。
+
 ## 1. 交付定位
 
 本包以用户提供的 v1.3 ZIP 为底稿升级，保留 v1.3 的技术架构、视觉规范、地图逻辑/表现分离、Warfire Studio、WCP/PCK 内容交付、文明插件化和质量门禁。v1.4 的主要新增是首发玩法合同、移动端触控合同、机器可执行 JSON Schema，以及更明确的确定性回放和多单位移动验收。
@@ -16,7 +18,7 @@
 - `docs/gameplay/GAMEPLAY_SPEC.md`：首发标准发展战玩法规则。
 - `docs/gameplay/MOBILE_RTS_INPUT_SPEC.md`：移动端触控操作规范。
 - `game/godot/schemas/v1/`：正式机器可执行 JSON Schema Draft 2020-12，包含基础 Definition 和常用玩法 Profile。
-- `docs/adr/0005`–`0008`：玩法、移动操作、Schema/确定性、PostgreSQL 版本基线决策。
+- `docs/adr/0005`–`0013`：玩法、移动操作、Schema/确定性、PostgreSQL 版本基线、可见性/科技树/宿主历史决策、预算与 Godot 完整客户端决策。
 
 ## 3. 推荐仓库整合方式
 
@@ -47,7 +49,7 @@
 ## 6. 建议落实顺序
 
 1. 产品玩法与移动端操作规则定稿；同时准备 Schema 和测试夹具。
-2. **先通过 Android/iOS GodotRuntime 原生集成 PoC（P0）**：真机启动/退出、横屏、触控、前后台、音频、内存释放及商店构建链路验证通过前，不进入完整客户端玩法开发。
+2. **Godot 完整 App 双端导出与设备验证（P0，ADR-0013）**：独立 Android/iOS 构建、签名、大厅停留、进入 Battle、比赛内退出返回大厅、前后台/音频及大厅退出 App 验证通过后，再扩展正式内容。
 3. JSON Schema + Validator + 模板正/负向测试落地。
 4. 关键 Tick 状态 Hash、回放校验及多单位寻路/占位/局部避让 PoC。
 5. 第一张完整地图与最小文明/兵种集，完成可从开局发展到胜负的 1V1 垂直切片。

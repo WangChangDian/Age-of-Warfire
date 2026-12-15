@@ -1,8 +1,10 @@
 # iOS GodotRuntime 嵌入可行性 Spike
 
 **日期：** 2026-12-13
-**状态：** Go / 原生宿主首帧 PoC 已跑通，uni-app x 正式接入未开始
+**状态：** 已归档（2026-12-15，ADR-0013 移除 uni-app x 嵌入宿主，改由 Godot 独立 App 导出）
 **依据：** 技术蓝图 §12.3、Godot 4.8 `drivers/apple_embedded/` 源码、本地 `Warfire.xcframework` 符号与 uni-app x `UTSiOSHookProxy`。
+
+> **归档说明：** 本文仅记录 2026-12-13～15 的 iOS 嵌入可行性调查与 PoC 结论，不再是当前产品路线。当前 iOS 构建入口见 `docs/BUILD_SIGNING.md` 与 `tools/build_ios_debug_ipa.sh`。
 
 ## 1. 结论
 

@@ -125,4 +125,4 @@
 - 回放命令重放与关键检查点 Hash 已自动对拍；iPhone 11 自动 QA 已验证播放、4× 倍速和 Seek UI，真实手指拖拽/按钮触控仍待人工确认。
 - 基础占格预约、短距离局部避让、卡住重寻路、AStarGrid2D 多目标寻路、路径缓存/Navigation Revision、每 Tick 请求预算和静态地形纹理预渲染已实现；复杂动态障碍、Flow Field 和 iPhone 当前构建的真机性能/触控矩阵仍未完成。
 - 平衡冻结和正式发布级长时压力测试不在本轮可体验版范围内；比赛时限与平局裁决已完成。
-- iOS uni-app x Engine-resident 宿主已接入并通过程序化首帧/性能 QA；真实手指返回大厅、前后台、显隐循环与大厅退出按钮仍为人工验收项（ADR-0011）。
+- 2026-12-15 ADR-0013 起，客户端改为 Godot 完整 App；原 iOS uni-app x Engine-resident 宿主记录归档，不再作为当前构建或验收路径。当前大厅返回、安卓/iOS 独立导出与未完成人工项见 `docs/testing/P0_NATIVE_INTEGRATION.md`。

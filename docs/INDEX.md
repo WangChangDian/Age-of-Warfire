@@ -66,10 +66,11 @@
 - `pack/PACK_BUILDER_SPEC.md`：差异计算、WCP/PCK、签名、集成和发布流程。
 - `testing/QUALITY_GATES.md`：内容门禁与发布门禁。
 - `testing/SCHEMA_VALIDATION.md`：机器 Schema 正/负向测试与 CI 要求。
-- `testing/P0_NATIVE_INTEGRATION.md`：Android/iOS/uni-app x 原生嵌入验收用例与证据要求。
-- `native/GODOT_RUNTIME_CONTRACT.md`：UTS、Android Plugin v2、GDScript 与生命周期/事件契约。
-- `native/IOS_EMBED_SPIKE.md`：Godot 4.8 iOS `GDTViewController` 嵌入可行性、语义差异与 1–2 天 PoC 闸门。
-- `adr/0011-ios-engine-resident-host.md`：iOS Engine-resident 宿主语义、close/EXITED 差异和 P0-B 实施门禁。
+- `testing/P0_NATIVE_INTEGRATION.md`：Godot 独立客户端 App（Boot 大厅 / Battle 返回大厅 / 双端导出）当前验收矩阵，以及历史宿主记录归档。
+- `native/GODOT_RUNTIME_CONTRACT.md`：历史归档：uni-app x / UTS / Engine-resident 宿主桥契约（ADR-0013 已移除）。
+- `native/IOS_EMBED_SPIKE.md`：历史归档：Godot 4.8 iOS 嵌入可行性调查（ADR-0013 已改为独立 App）。
+- `adr/0011-ios-engine-resident-host.md`：历史归档：iOS Engine-resident 宿主语义（被 ADR-0013 取代）。
+- `adr/0013-godot-complete-client.md`：当前架构决策：移除 uni-app x，Godot 成为完整客户端 App（大厅 + 战斗 + 回放）。
 - `testing/P1_VERTICAL_SLICE.md`：第一张 1V1 地图的可玩范围、自动化测试、真机证据与剩余门禁。
 - `testing/REGRESSION_TESTS.md`：固定 Seed、状态 Hash、移动/战斗/回放及跨版本回归。
 - `testing/P1_D_ACCEPTANCE.md`：四时代闭环、寻路/客户端性能、双端证据和回放的 P1-D 验收契约。
@@ -85,13 +86,13 @@
 
 ### 工程与环境
 - `ENVIRONMENT.md`：开发机、Godot/Android/iOS 工具链、远程 PostgreSQL/Redis 和未完成项。
-- `BUILD_SIGNING.md`：Android/iOS 构建、证书、签名和 HBuilderX CLI 云打包流程。
+- `BUILD_SIGNING.md`：Godot 独立 Android APK / iOS IPA 构建、证书和签名；HBuilderX 云打包仅作历史归档。
 - `PROJECT_LOG.md`：任务、改动、验证、问题和方案调整日志。
 
 ### 模板、决策与历史
 - `templates/`：Manifest、地图、单位、建筑、文明、技能、科技及地图任务模板。
 - `adr/ADR_TEMPLATE.md`：架构决策记录模板。
-- `adr/0001`–`0009`：视觉、地图分离、Studio、内容交付、玩法基线、移动操作、机器 Schema/确定性约束、PostgreSQL 版本基线、权威可见性与 TeamObservation。
+- `adr/0001`–`0013`：视觉、地图分离、Studio、内容交付、玩法基线、移动操作、机器 Schema/确定性约束、PostgreSQL 版本基线、权威可见性与 TeamObservation、科技树、iOS 宿主历史决策、四时代预算与 Godot 完整客户端。
 - `archive/`：原始 v1.2 和 v1.3 归档，供追溯，不作为当前规范入口。
 
 ## 4. 规范用语

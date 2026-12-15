@@ -1,5 +1,7 @@
 # Android 原生宿主 Smoke Test
 
+> **历史归档（ADR-0013）：** 当前客户端为 Godot 独立 App，本目录仅保留为历史嵌入验证参考，不属于当前产品构建链或 CI 门禁。
+
 最小 Android 宿主，用于验证 Godot 4.8 AAR 嵌入、全屏 Fragment 生命周期、横屏和返回。
 
 ## 依赖版本

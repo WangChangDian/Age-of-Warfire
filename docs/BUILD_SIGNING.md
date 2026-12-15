@@ -4,17 +4,19 @@
 
 > **当前阶段说明（2026-12-15）**：项目尚未进入发布阶段，正式 Android applicationId / iOS Bundle ID 尚未配置或确认。本文出现的 `com.warfire.mobile`、`com.warfire.game` 均为开发调试标识，不代表正式发布包名；正式 ID、发布证书和商店配置由项目负责人发布时指定，再单独执行配置、打包和验收。
 
+> **架构修订（2026-12-15，ADR-0013）**：当前客户端是 **Godot 完整客户端 App**，不再使用 uni-app x、UTS、HBuilderX、DCloud 云/离线打包或 Engine-resident 宿主。当前构建入口为 `tools/build_android_debug_apk.sh` 与 `tools/build_ios_debug_ipa.sh`；本文中的 HBuilderX/云基座/hybrid 记录均标为历史归档，不得作为当前构建要求。
+
 ## 1. Android
 
 ### 1.1 产物与包名
 
 | 产物 | 包名 | 用途 |
 |---|---|---|
-| Godot 原生宿主 smoke | `com.warfire.host` | 验证 AAR/Fragment 嵌入 |
-| Godot standalone APK | `com.warfire.game` | 验证 Godot 导出 |
-| uni-app x App / 自定义基座 | `com.warfire.mobile`（开发调试标识，非正式发布 ID） | P0 开发调试外壳 |
+| Godot 独立 Android Debug APK | `com.warfire.game`（开发调试标识，非正式发布 ID） | 当前产品构建 |
+| Godot 原生宿主 smoke（历史归档） | `com.warfire.host` | 仅验证历史 AAR/Fragment 嵌入，不属当前产品 |
+| uni-app x 自定义基座（历史归档） | `com.warfire.mobile` | 已移除，不再构建 |
 
-`com.warfire.mobile` 需要在 DCloud 开发者中心添加为 Android 测试包名；首次打包时 DCloud 会提示可自动添加。
+`com.warfire.mobile` 仅作为历史调试标识保留记录；正式 applicationId 在发布阶段另行配置。
 
 ### 1.2 证书
 
@@ -23,7 +25,24 @@
 - 证书库密码/私钥密码：见交接文档或本地密码库，不写入仓库
 - 该证书只作为开发测试证书使用；正式发布前应生成项目专用 keystore 并安全备份
 
-### 1.3 HBuilderX CLI 自定义基座
+### 1.3 Godot 独立 Android Debug APK（当前）
+
+```bash
+./tools/build_android_debug_apk.sh
+```
+
+默认输出：`game/godot/build/android/lobby-<timestamp>/Warfire.apk`。脚本使用 Godot 4.8 `Android` 预设，Debug 使用本机 `~/.android/debug.keystore`，并校验：
+
+- 包名 `com.warfire.game` 与 versionCode `1`；
+- APK Debug 签名可验证；
+- `lib/arm64-v8a/libgodot_android.so` 与游戏资源存在；
+- DEX 中不含旧 `uts.sdk.modules.godotRuntime`、`WarfireRuntimeBridge`、`io.dcloud.uniappxv`、`UniAppX` 宿主标记。
+
+标准 Godot Android 模板内部仍包含引擎自带的启动入口组件；项目不再通过 uni-app 宿主跨 Activity 跳转，也不使用 ProcessPhoenix 返回旧大厅。大厅“退出 App”在 Android 上由 `get_tree().quit()` 结束进程。
+
+### 1.4 历史归档：HBuilderX CLI 自定义基座（ADR-0013 已移除）
+
+> 以下内容仅用于追溯 2026-12-13～15 的旧宿主链，不再执行，也不作为当前质量门禁。
 
 ```bash
 /Applications/HBuilderX.app/Contents/MacOS/cli pack \
@@ -130,7 +149,9 @@ Apple Development: changdian wang (YH3Y4HRKHM)
 - iOS p12：可以复用
 - iOS mobileprovision：不能直接复用；必须为烽火纪元的 Bundle ID 新建 Profile，或让 Xcode 自动签名生成
 
-### 2.4 HBuilderX 云打包 iOS
+### 2.4 历史归档：HBuilderX 云打包 iOS（ADR-0013 已移除）
+
+> 以下内容仅用于追溯旧 DCloud 云打包流程，不再执行；当前 iOS 构建见 §2.5。
 
 在拥有匹配 Profile 后：
 
@@ -148,13 +169,17 @@ Apple Development: changdian wang (YH3Y4HRKHM)
 
 当前不能执行 `com.warfire.mobile` 纯云包，因为还没有该 Bundle ID 的 iOS Profile。项目已有 `com.warfire.game` Development Profile（`WarfireGame_Development_iPhone11`，UUID `bc54b8df-19e6-447e-bfec-cd7832854311`，SHA-256 `7a1f5003196c5e4ae4e259c41b7b1a14cc718e146d64e35b294f734eecb3c337`）；用户 2026-12-15 重新下载的 `/Users/wangchangdian/Downloads/WarfireGame_Development_iPhone11.mobileprovision` 与仓库文件逐字节一致，无需重复入库。当前开发 QA 暂保留 `com.warfire.game`，正式包名统一列为发布前待办；2026-12-15 从干净提交 `e20d66e` 重试 `.game` 纯云包时 DCloud 仍返回当日额度耗尽（“明天再来”），日志 `~/.warfire/smoke/p0b-pure-cloud-e20d66e-20261215.log`；现有本地重签 hybrid 包只作 Debug QA，纯云包待额度恢复补打。
 
-### 2.5 可复现 iOS Debug IPA
+### 2.5 当前：Godot 独立 iOS Debug IPA
 
 ```bash
-./tools/build_ios_debug_ipa.sh "$PWD/game/godot/build/ios/debug-$(date +%Y%m%d-%H%M%S)"
+WARFIRE_IOS_LOCAL_ONLY=1 ./tools/build_ios_debug_ipa.sh
 ```
 
-脚本会执行 Godot iOS 导出、补入 `NSLocalNetworkUsageDescription`、Xcode Archive、Development 导出、IPA 解包校验和 codesign 校验。生成的输出目录被 `.gitignore` 排除，不包含私钥。若只需要本地单机包，使用 `WARFIRE_IOS_LOCAL_ONLY=1`，脚本不会加入本地网络权限描述，避免设备首次启动出现无关权限提示。
+默认输出：`game/godot/build/ios/lobby-<timestamp>/Warfire.ipa`。脚本执行 Godot iOS 导出、Xcode Archive、Development 导出、IPA 解包、`codesign --verify --deep --strict`、Bundle ID `com.warfire.game` 与版本 `0.1.0 (1)` 校验，并检查旧 `WarfireIOSGodotEmbedding` / `unimoduleGodotRuntime` / `UniAppX.pck` 宿主残留。输出目录被 `.gitignore` 排除，不包含私钥。
+
+`WARFIRE_IOS_LOCAL_ONLY=1` 不加入 `NSLocalNetworkUsageDescription`，避免本地单机体验首次启动出现无关权限提示。联机测试需要去掉该变量并由用户允许本地网络权限。
+
+iOS 大厅“退出 App”仅在 Debug QA 且用户明确点击时允许 `OS.kill`；Release 隐藏该按钮并保留系统手势退出。比赛内退出只返回 Godot 大厅，不调用 `OS.kill`。
 
 iPhone 首次连接 LAN 游戏服务器时会显示“允许查找本地网络中的设备”，必须由用户点击“允许”；这不影响无联机会话时的本地单机模式。
 
@@ -166,6 +191,18 @@ iPhone 首次连接 LAN 游戏服务器时会显示“允许查找本地网络�
 - 交接证书只用于当前开发验证，不作为最终发布证书
 
 ## 4. 当前状态
+
+### 4.1 当前 Godot 独立 App（ADR-0013）
+
+- Android APK：`game/godot/build/android/lobby-20261215-135508/Warfire.apk`，SHA-256 `84c1fdcf48112f6c3778a08e403f5990bceb1d6933980a46471aed88fc686451`，包名 `com.warfire.game`、versionCode `1`、versionName `0.1.0`；apksigner v2/v3 通过；Android 17/API 37 arm64 模拟器完成大厅 → Battle → Back/顶部退出回大厅 → 新局 → 大厅退出 App。
+- iOS IPA：`game/godot/build/ios/lobby-20261215-140500/Warfire.ipa`，SHA-256 `6a488b80127d3af8c8c5651ed444ab54d24a063577e9004bec73a630052557be`，`com.warfire.game`、0.1.0 (1)；`codesign --verify --deep --strict` 通过；已通过 `devicectl` 安装到 iPhone 11 并成功启动进程，但设备锁屏/显示抓取使大厅视觉截图不可读，真实手指交互仍待补。
+- iOS 模拟器 ARM64/x86_64 均因 Godot 4.8 simulator `libgodot.a` 与 `AccessKit` slice 架构不匹配无法链接；证据 `~/.warfire/smoke/godot-standalone-ios-20261215/ios-simulator-blocker.txt`。
+- 当前开发调试标识：Android/iOS 均为 `com.warfire.game`；正式 ID 未配置。
+- 比赛内退出返回 Godot Boot 大厅，不再通过 ProcessPhoenix、UTS 或 Engine-resident 宿主桥；`GDTViewController` 仍存在于 Godot 4.8 引擎二进制中，属于引擎内部类，不是旧 uni-app 自定义宿主。
+
+### 4.2 历史归档（uni-app x / UTS / hybrid，ADR-0011）
+
+> 以下均为 2026-12-13～15 的历史状态，已被 ADR-0013 取代；旧产物已从仓库移除，仅在本机 `~/.warfire/archive/uni-app-mobile-20261215/` 和既有 smoke 证据中保留。
 
 - Android 自定义基座：v12 历史云打包成功；2026-12-15 已由 `bc064c3` 云打包生成 `com.warfire.mobile` v13（APK SHA-256 `58182da6c21ffd1594c159c529f69459d4bd8f65a4c972c69cfd7b3aa08ed5aa`）
   - 产物：`apps/mobile/unpackage/debug/android_debug_vapor.apk`（约 44 MB）

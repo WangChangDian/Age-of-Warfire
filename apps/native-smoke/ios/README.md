@@ -1,5 +1,7 @@
 # iOS 原生嵌入 Smoke 宿主
 
+> **历史归档（ADR-0013）：** 当前客户端为 Godot 独立 App，本目录仅保留为历史嵌入验证参考，不属于当前产品构建链或 CI 门禁。
+
 本目录用于验证 Godot 4.8 Apple Embedded 视图能否嵌入现有 UIKit host，不等同于正式 uni-app x 宿主。正式结论、契约差异和未完成项见 `docs/native/IOS_EMBED_SPIKE.md`。
 
 ## 前置产物

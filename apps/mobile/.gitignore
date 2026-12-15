@@ -1,9 +1,0 @@
-unpackage/
-.DS_Store
-.hbuilderx/
-.hbuilderv/
-.build/
-uni_modules/godot-runtime/.build/
-uni_modules/godot-runtime/utssdk/app-ios/Frameworks/
-uni_modules/godot-runtime/utssdk/app-ios/Resources/Warfire.pck
-uni_modules/godot-runtime/utssdk/app-ios/Resources/UniAppX.pck

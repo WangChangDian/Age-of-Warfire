@@ -84,7 +84,7 @@ WARFIRE_MAP_ID="map.warfire_crossroads" \
 WARFIRE_SERVER_HOST="127.0.0.1" \
 WARFIRE_SERVER_PORT="$PORT" \
 WARFIRE_NETWORK_QA=1 \
-timeout 12 "$GODOT_BIN" --headless --path "$ROOT/game/godot" >"$BATTLE_LOG" 2>&1 &
+timeout 12 "$GODOT_BIN" --headless --path "$ROOT/game/godot" res://scenes/game/Battle.tscn >"$BATTLE_LOG" 2>&1 &
 BATTLE_PID=$!
 
 WARFIRE_JOIN_TICKET="$TICKET_TWO" \

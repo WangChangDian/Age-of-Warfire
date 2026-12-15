@@ -9,6 +9,8 @@
 **状态：** 已确认架构方向，可进入技术验证与后续开发计划编制  
 **目标平台：** Android、iOS（暂不包含 HarmonyOS）
 
+> **架构修订（2026-12-15，ADR-0013）：** 客户端改为 **Godot 4.8 完整客户端 App（Boot 大厅 + Battle + Replay）**，不再保留 uni-app x 外壳、UTS 桥、HBuilderX/DCloud 打包和 Engine-resident 宿主链。本文相关客户端、目录、运行流程和 P0 集成段落已按 ADR-0013 修订；历史实现仅保留在 Git 与归档文档中。
+
 ---
 
 ## 0. 文档目的
@@ -48,9 +50,9 @@
 | 项目 | 决策 |
 |---|---|
 | 游戏类型 | 2D 即时战略 RTS |
-| 客户端应用框架 | uni-app x 蒸汽模式 |
+| 客户端应用框架 | Godot 4.8 完整客户端 App（ADR-0013） |
 | 游戏引擎 | Godot 4.x；当前基线建议 Godot 4.8 Stable |
-| App 与游戏关系 | uni-app x 负责大厅及非游戏业务；开始游戏后进入全屏 GodotRuntime；游戏过程由 Godot 独立负责交互和画面 |
+| App 与游戏关系 | Godot 直接承载大厅、设置、战斗和回放；Boot 大厅显式进入 Battle，比赛内退出返回同一 Godot 大厅 |
 | 移动平台 | Android、iOS；HarmonyOS 暂不纳入当前范围 |
 | 服务端业务框架 | Spring Boot |
 | 游戏权威服务器 | Godot Dedicated / Headless Server |
@@ -81,7 +83,7 @@
 
 ### 1.2 Godot 版本策略
 
-Godot 4.8 Stable 于 2026-12-10 发布。新项目可用 4.8 作为基线，但由于版本刚发布且本项目有嵌入式集成要求，必须先通过 Android 与 iOS 技术验证。项目仓库固定 Godot Editor、Export Templates、Android AAR、iOS 导出模板的同一版本，禁止开发机随意升级。若 4.8 的平台集成出现阻断问题，可评估回退到仍受支持的 4.7.2，并重新跑完整兼容性测试。
+Godot 4.8 Stable 于 2026-12-10 发布。项目使用 Godot 4.8 作为完整客户端与服务端基线。仓库固定 Godot Editor、Export Templates 与 Android/iOS 导出产物的同一版本，禁止开发机随意升级。若 4.8 的导出或运行出现阻断问题，可评估回退到仍受支持的 4.7.2，并重新跑完整兼容性测试。
 
 ## 2. 产品范围与非目标
 
@@ -105,21 +107,17 @@ Godot 4.8 Stable 于 2026-12-10 发布。新项目可用 4.8 作为基线，但�
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
-│                  uni-app x Vapor App                         │
-│  登录 / 大厅 / 房间 / 个人资料 / 战绩 / 回放列表 / 设置       │
-└──────────────────────────────┬──────────────────────────────┘
-                               │ UTS Native Bridge
-                     ┌─────────▼─────────┐
-                     │   GodotRuntime    │
-                     │  Android / iOS    │
-                     └─────────┬─────────┘
-                               │ ENet / UDP
-                     ┌─────────▼─────────┐
-                     │ Godot Game Server │
-                     │ Headless / 权威模拟│
-                     └─────────┬─────────┘
-                               │ 内部控制面
-┌──────────────────────────────▼──────────────────────────────┐
+│            Godot 完整客户端 App（Android / iOS）              │
+│  Boot 大厅 / 设置 / Battle / Replay / 回放列表 / 网络客户端   │
+└───────────────┬──────────────────────────────┬───────────────┘
+                │ HTTPS（业务控制面）            │ ENet / UDP
+                │                              │
+                │                    ┌─────────▼─────────┐
+                │                    │ Godot Game Server │
+                │                    │ Headless / 权威模拟│
+                │                    └─────────┬─────────┘
+                │                              │ 内部控制面
+┌───────────────▼──────────────────────────────▼───────────────┐
 │ Spring Boot Backend                                         │
 │ Auth / Lobby / Room / Match / Replay Catalog / Profile      │
 └─────────────┬──────────────────────┬────────────────────────┘
@@ -139,9 +137,9 @@ Godot 4.8 Stable 于 2026-12-10 发布。新项目可用 4.8 作为基线，但�
 
 ### 3.1 职责边界
 
-**uni-app x：** 只负责 App 外围业务和页面导航，不参与高频单位模拟，不处理游戏内每次点击、单位移动、攻击判定或画面帧更新。
+**Godot Boot/大厅：** 负责启动、AI 难度设置、进入对局、退出 App 和后续客户端业务入口；大厅始终是可交互场景，不暂停 SceneTree，不静音音频。
 
-**Godot 客户端：** 负责所有游戏内画面、触控、地图相机、单位表现、客户端 UI、预测性视觉反馈、网络连接和回放呈现。它不是权威数据来源。
+**Godot 客户端：** 负责大厅、全部游戏内画面、触控、地图相机、单位表现、客户端 UI、预测性视觉反馈、网络连接和回放呈现。它不是权威数据来源。
 
 **Godot Game Server：** 负责唯一可信的比赛状态，包括资源、单位、建筑、指令合法性、移动结果、攻击、伤害、胜负、观战数据和回放记录。
 
@@ -157,15 +155,15 @@ Godot 4.8 Stable 于 2026-12-10 发布。新项目可用 4.8 作为基线，但�
 
 ### 4.1 从大厅进入比赛
 
-1. App 向 Spring Boot 登录，取得业务访问令牌。
+1. Godot 大厅向 Spring Boot 登录，取得业务访问令牌。
 2. 玩家创建房间或加入房间。房间设置 2 个队伍，每队最多 4 个玩家，总玩家上限 8。
 3. Spring Boot 请求 Game Server Agent 分配 Godot Headless 实例、UDP 端口和比赛配置。
 4. Backend 为玩家签发短时、单房间、单角色连接票据（Join Ticket）。票据包含 `match_id`、`player_id`、`team_id`、`role=PLAYER`、`exp`、`nonce` 和协议版本，不包含长期业务令牌。
-5. uni-app x 调用 UTS Bridge，启动全屏 GodotRuntime，并将连接地址与 Join Ticket 交给 Godot。
-6. Godot 连接 ENet/UDP，服务器校验票据、占用席位并发送初始完整快照。
+5. Godot 客户端在启动 Battle 时取得本地配置，或通过控制面取得连接地址与 Join Ticket，并建立 ENet/UDP 会话。
+6. 服务器校验票据、占用席位并发送初始完整快照；未配置联机会话时进入本地 AI 对局。
 7. 达到房间开始条件后，服务器确定随机种子、规则版本和地图版本，开始固定 Tick 模拟。
 8. 比赛结束时，服务器结算结果、关闭命令入口、完成回放封装并通知 Backend。
-9. GodotRuntime 结束后返回 uni-app x 大厅；App 拉取比赛结果和回放索引。
+9. Battle 退出时停止模拟、音频和网络并返回 Godot Boot 大厅；大厅读取比赛结果和回放索引。
 
 ### 4.2 断线重连
 
@@ -194,22 +192,12 @@ Godot 4.8 Stable 于 2026-12-10 发布。新项目可用 4.8 作为基线，但�
 
 ```text
 repo/
-├── apps/
-│   └── mobile/                         # uni-app x 蒸汽模式 App
-│       ├── pages/                      # 登录、大厅、房间、个人资料、回放
-│       ├── components/
-│       ├── services/                   # REST / Lobby WebSocket
-│       └── uni_modules/godot-runtime/  # UTS 原生桥接组件
-│           ├── components/godot-view/
-│           └── utssdk/
-│               ├── interface.uts
-│               ├── app-android/
-│               └── app-ios/
-│
 ├── game/
 │   └── godot/
 │       ├── project.godot
-│       ├── scenes/                     # Client scenes / UI scenes
+│       ├── scenes/
+│       │   ├── boot/                   # Boot 大厅（启动入口）
+│       │   └── game/                   # Battle / Replay
 │       ├── scripts/
 │       │   ├── core/                   # ID、时钟、配置、事件总线
 │       │   ├── world/                  # World 模块
@@ -692,35 +680,27 @@ Replay Header 至少保存与 `game_match` 同样的 Game/Simulation/Protocol/Ru
 
 玩家资产、比赛最终结果、回放索引等长期数据必须写入 PostgreSQL；比赛内实时状态保存在 Godot 游戏服务器内存中，并通过快照/回放持久化。
 
-## 12. 客户端与原生集成路线
+## 12. 客户端与独立 App 导出路线（ADR-0013）
 
-### 12.1 统一抽象
+### 12.1 Godot 完整客户端
 
-在 uni-app x 侧定义统一 `GodotRuntime` 接口，至少提供：
+Godot 4.8 直接承载完整客户端 App：`Boot.tscn` 是唯一启动入口，负责 AI 难度设置（`WarfireUserSettings`）、进入 Battle 和大厅退出 App；`Battle.tscn` 承载单机/联机对局；`Replay.tscn` 承载回放播放。项目不保留 uni-app x 外壳、UTS Bridge、Android 宿主跳转或 iOS Engine-resident 宿主。
 
-- `launch(matchConfig, ticket)`：启动全屏游戏；
-- `pause()` / `resume()`：生命周期通知；
-- `sendAppEvent(event)`：少量 App 到游戏事件；
-- `onGameEvent(callback)`：接收退出、比赛结束、错误等事件；
-- `close(reason)`：结束游戏并释放资源。
-
-游戏内的高频输入和网络包不通过 UTS Bridge 转发。Bridge 只传递启动参数、生命周期和低频业务结果。
+大厅启动后停留在大厅，不自动进入 Battle，不暂停 SceneTree，不静音音频。Battle 中顶部退出、准备层/暂停层/结算层退出以及 Back 触发的退出统一停止模拟、音频和网络，清理暂停状态后返回 Godot 大厅；比赛内退出不得结束 App。
 
 ### 12.2 Android
 
-Godot 官方 Android Library 以 AAR 方式提供，并支持嵌入已有 Android 应用。官方示例使用 `GodotFragment`/`GodotHost` 管理引擎生命周期，也支持宿主与 Godot 双向通信。实现顺序：先独立 Android 原生 Demo 嵌入 Godot，再接入 uni-app x `native-view`/UTS 插件。
-
-限制必须落实：一个 Android 进程只支持一个 Godot Engine 实例；官方文档还提示自动方向/尺寸配置事件可能导致崩溃，需要固定横屏或正确处理 Activity `configChanges`。本项目游戏建议横屏运行，切入游戏时锁横屏，退出恢复 App 所需方向。
+Android 使用 Godot 标准 `Android` 导出预设生成本地 Debug APK，不经过旧 uni-app/UTS 宿主或 ProcessPhoenix 返回链路。构建脚本为 `tools/build_android_debug_apk.sh`，输出到 `game/godot/build/android/lobby-<timestamp>/Warfire.apk`，并校验包名、versionCode、ARM64 Godot 运行库及旧宿主标记。Android 大厅“退出 App”使用 `get_tree().quit()` 真正结束进程。
 
 ### 12.3 iOS
 
-iOS 官方导出流程生成 Xcode 工程；Godot 4.8 也提供从源码构建 iOS 模板与 `apple_embedded_xcode` 工程模板的方式。将 Godot 作为 uni-app x 宿主内的全屏原生渲染视图，需要自定义 iOS 宿主控制器/视图生命周期，并与 `native-view` 的 `bindIOSView` 对接。
+iOS 使用 Godot 标准 `iOS` 导出预设生成 Xcode 工程，再由 `tools/build_ios_debug_ipa.sh` 使用当前 Development Profile 签名导出独立 Debug IPA，输出到 `game/godot/build/ios/lobby-<timestamp>/Warfire.ipa`。脚本校验 codesign、Bundle ID、版本与旧宿主残留。
 
-这不是可跳过验证的普通配置步骤。必须先做 iOS 原生宿主 PoC，验证启动/销毁、前后台、音频、触控、旋转、内存释放和 App Store 构建，再确定最终桥接实现。若嵌入式方案不稳定，备用方案是由宿主以全屏原生控制器承载 Godot，而不是强行把引擎塞进普通页面层级。
+iOS 大厅的“退出 App”只在 Debug QA 且用户明确点击时允许调用 `OS.kill`；iOS Release 隐藏该按钮，保留系统手势退出。比赛内返回大厅永远只关闭当前 Battle 场景，不调用 `OS.kill`。当前使用开发调试标识 `com.warfire.game`，正式 Bundle ID 和发布签名在发布阶段另行确定。
 
 ### 12.4 构建约束
 
-Godot Editor、Godot 导出模板、Android AAR 和 iOS XCFramework 必须同版本。所有构建通过脚本自动执行；不要把手工复制产物作为正式流程。Android 与 iOS 必须分别保留原生 smoke test 工程，以便排查 uni-app x 集成层问题。
+Godot Editor、Godot 导出模板与 Android/iOS 导出产物必须同版本。所有正式构建必须通过脚本自动执行，禁止依赖 HBuilderX、DCloud 云/离线打包或手工替换宿主 Framework/PCK。`apps/native-smoke/` 与 `godot_runtime_bridge.gd` 仅作为历史兼容和测试 fixture 保留，不是产品构建路径。
 
 ## 13. 阿里云 Linux 部署方案
 
@@ -798,14 +778,14 @@ Backend：API 延迟、错误率、房间创建/加入成功率、Agent 分配�
 
 | 阶段 | 目标 | 通过标准 |
 |---|---|---|
-| P0 原生集成 PoC | Android/iOS 中 uni-app x 启动全屏 Godot | 两端真机启动、触控、横屏、返回 App、内存释放正常；双向低频事件可通 |
+| P0 独立客户端 App | Godot Boot 大厅 + Battle + Replay 在 Android/iOS 独立运行 | 双端构建/签名通过；大厅停留、难度持久化、进入游戏、比赛内返回大厅、再进新局和大厅退出 App 符合 ADR-0013 |
 | P1 单机核心 | 一张地图完成采集、建造、训练、移动和基础战斗 | 可从开始玩到胜负结算；规则由 Simulation 层驱动 |
 | P2 服务器权威 | Headless Server 接受命令并同步状态 | 客户端不能伪造资源、伤害、位置和胜负；重连全量快照成功 |
 | P3 4V4 网络 | 8 玩家完整房间 | 4V4 可开始、持续对战、正确结算；网络异常有明确恢复策略 |
 | P4 观战/回放 | 同局观战、赛后回放 | 观战只读且有延迟；回放可播放、暂停、倍速、Seek 和校验 |
 | P5 运营可运维 | 阿里云 Linux 部署 | 自动部署、日志、健康检查、备份恢复和服务器进程监管可用 |
 
-**最高风险优先级：** P0 iOS Godot 嵌入式宿主验证。Android 官方 AAR 嵌入路径较明确；iOS 需要自定义集成。不要在 iOS 宿主未验证前投入大量大厅页面或完整游戏内容开发。
+**最高风险优先级：** 保持双端独立导出、字体/安全区与真机生命周期稳定。ADR-0013 已移除嵌入式宿主风险，但每次 Godot/导出模板升级仍需完成 Android 与 iOS 独立 App 构建、启动、返回大厅和退出验证。
 
 ## 16. Codex 执行约定
 
@@ -818,7 +798,7 @@ Codex 开始写代码前必须先阅读本蓝图，并按 P0 → P1 → P2 → P
 5. 游戏网络协议必须有版本号、消息长度、序号、输入校验和明确错误码。
 6. 数据库变更必须通过 Flyway 或 Liquibase 迁移文件提交，禁止只在本地手工改库。
 7. 所有时间、随机种子、地图/规则版本、回放版本必须可追踪。
-8. Android/iOS 原生代码分别放在平台目录；公共接口通过 `GodotRuntime` 抽象，不在页面代码里写平台分支。
+8. Android/iOS 使用 Godot 导出预设与脚本构建；平台差异（例如 iOS 大厅退出策略）封装在客户端小范围辅助函数中，不在玩法/模拟层写平台分支。
 9. 每个阶段必须包含自动化测试、构建结果和真机验收记录；未通过 P0 不开始完整玩法开发。
 10. 不添加 HarmonyOS、支付、广告、商城等当前明确排除的功能。
 
@@ -841,14 +821,14 @@ v1.4 已明确首发主模式、经济资源类型、四阶段结构、主基地
 1. 项目负责人确认 `GAMEPLAY_SPEC.md` 的主基地胜负、单玩家基地被毁后的存续规则和比赛时限结算。
 2. 项目负责人确认 `MOBILE_RTS_INPUT_SPEC.md` 的显式框选模式、单指/双指镜头语义和建造操作。
 3. 首轮垂直切片验证 2:1 投影在 Android/iOS 目标尺寸下的可读性。
-4. iOS GodotRuntime 嵌入 PoC 按第15章 P0 通过后，才能进入完整客户端玩法实现；玩法设计和无引擎的文档/Schema 工作可以并行。
+4. Godot 独立客户端 Boot 大厅、Battle 返回大厅与 Android/iOS 导出链路按第15章 P0 验收后，后续客户端发布仍需重新执行双端构建和真机门禁。
 5. 数值不需要在规范阶段全部定死，但第一张可玩地图必须有可运行的 StartingProfile、EconomyProfile、Age/Technology Profile 和 Balance Profile。
 
 ## 18. 主要风险与应对
 
 | 风险 | 级别 | 应对 |
 |---|---|---|
-| iOS Godot 嵌入式运行与 uni-app x 原生视图组合不确定 | 高 | 先做原生宿主 PoC；必要时使用全屏原生控制器承载 |
+| Godot 独立 App 在 Android/iOS 导出、生命周期或签名上出现平台回归 | 中 | 固定 Godot 与导出模板版本；每次升级使用独立 App 构建脚本和双端启动/返回/退出回归 |
 | RTS 大量单位寻路造成 Tick 超时 | 高 | 逻辑与渲染分离；路径缓存；后续 Flow Field；持续压测 |
 | 观战暴露实时战术信息 | 中 | 默认延迟观战；服务端角色隔离；权限按视角裁剪 |
 | 回放跨版本不兼容 | 中 | 记录 sim_version、规则哈希、关键帧和回放格式版本 |
@@ -867,14 +847,14 @@ v1.4 已明确首发主模式、经济资源类型、四阶段结构、主基地
 4. Godot 嵌入 Android 项目：https://docs.godotengine.org/en/stable/tutorials/platform/android/embedding_in_android_projects.html
 5. Godot 4.8 iOS 导出：https://docs.godotengine.org/en/4.8/tutorials/export/exporting_for_ios.html
 6. Godot 4.8 iOS 编译与 apple_embedded_xcode：https://docs.godotengine.org/en/4.8/engine_details/development/compiling/compiling_for_ios.html
-7. DCloud uni-app x `native-view` 文档：https://doc.dcloud.net.cn/uni-app-x/component/native-view.html
+7. Godot 4.8 Android 导出：https://docs.godotengine.org/en/4.8/tutorials/export/exporting_for_android.html
 8. PostgreSQL 版本策略与支持状态：https://www.postgresql.org/support/versioning/
 9. PostgreSQL 19.0 发布说明：https://www.postgresql.org/docs/19/release-19.html
 10. PostgreSQL 16.15 发布说明：https://www.postgresql.org/docs/16/release-16-15.html
 
 ---
 
-**架构结论：** 以 uni-app x 作为 App 外壳，以 Godot 作为完整 2D RTS 客户端和 Headless 服务端，以 Spring Boot 管理业务，以 PostgreSQL/Redis 保存业务数据与缓存，以阿里云 ECS 承载业务和比赛进程、OSS 保存回放。首要技术门禁是 Android 与 iOS 原生嵌入 PoC，随后才进入游戏核心开发。
+**架构结论：** 以 Godot 4.8 完整客户端 App（Boot 大厅 + Battle + Replay）同时承载 2D RTS 客户端和 Headless 服务端，以 Spring Boot 管理业务，以 PostgreSQL/Redis 保存业务数据与缓存，以阿里云 ECS 承载业务和比赛进程、OSS 保存回放（ADR-0013）。
 
 
 # 附录 A：文明插件化架构正式技术规范（v1.2）
@@ -1563,7 +1543,7 @@ v1.4 新增：
 5. Godot 4.8 PCKPacker：https://docs.godotengine.org/en/4.8/classes/class_pckpacker.html
 6. Godot 4.8 ProjectSettings（资源包加载）：https://docs.godotengine.org/en/4.8/classes/class_projectsettings.html
 
-**v1.3 基础架构结论：** 以原有 uni-app x + Godot + Spring Boot + PostgreSQL/Redis + 阿里云部署架构为底座；以轻写实手绘伪等距视觉系统统一所有资产；以独立地图逻辑模型保证表现与模拟解耦；以 Warfire Studio 统一内容创作；以 Warfire Content Pack、版本/哈希/签名和 CI 门禁保证内容可追踪、可复现、可安全交付。新增地图必须同时遵循美术方向、地图美术、地图数据和内容包规范；新增文明继续遵循附录 A 的强制插件化架构。
+**v1.3 基础架构结论（客户端外壳部分由 ADR-0013 修订）：** 以 Godot 完整客户端 + Spring Boot + PostgreSQL/Redis + 阿里云部署架构为底座；以轻写实手绘伪等距视觉系统统一所有资产；以独立地图逻辑模型保证表现与模拟解耦；以 Warfire Studio 统一内容创作；以 Warfire Content Pack、版本/哈希/签名和 CI 门禁保证内容可追踪、可复现、可安全交付。新增地图必须同时遵循美术方向、地图美术、地图数据和内容包规范；新增文明继续遵循附录 A 的强制插件化架构。
 
 # 27. v1.4 核心玩法与移动端操作基线
 
@@ -1612,5 +1592,5 @@ v1.4 的开发范围不要求实现完整传输加密体系、STUN/TURN、客户
 - JSON Schema Draft 2020-12：https://json-schema.org/draft/2020-12
 - Godot 4.8 文档：https://docs.godotengine.org/en/4.8/
 
-**v1.4 架构结论：** 保留 v1.3 的 uni-app x + Godot + Spring Boot + PostgreSQL/Redis + Headless 权威模拟、4V4、观战、回放、视觉规范、地图数据、Warfire Studio 和内容包体系；新增玩法与触控的产品规则，补齐可执行 Schema，并强化模拟回放与群体移动验收。数值持续数据驱动；公网安全、反作弊增强及运营商业化不阻塞当前核心开发。
+**v1.4 架构结论：** 保留 v1.3 的 Godot + Spring Boot + PostgreSQL/Redis + Headless 权威模拟、4V4、观战、回放、视觉规范、地图数据、Warfire Studio 和内容包体系；客户端外壳由 ADR-0013 改为 Godot 完整客户端 App。新增玩法与触控的产品规则，补齐可执行 Schema，并强化模拟回放与群体移动验收。数值持续数据驱动；公网安全、反作弊增强及运营商业化不阻塞当前核心开发。
 

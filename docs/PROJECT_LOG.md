@@ -182,6 +182,8 @@
 | 2026-12-15 ADR-0012 预算修订（待批准） | 旧 +200 食物/+280 黄金只覆盖最低科技路线，未覆盖标准 AI 的房子、部队和 age.4 新建筑/单位 | 新增 `tools/check_p1d_age_budget.py` + `tools/fixtures/p1d_age_budget_scenario.json`，按 2 房 + 6 剑士 + 1 重骑 + 1 攻城槌 + 18% margin 复算：每玩家食物 2330/木材 1470/黄金 1040，建议地图总量 4900/3000/2200；明确 AI 节奏（延迟首次进攻、保留最低防御、优先 age.3/4）必须同批调整；未改 `initial_amount`、content version 或任何门槛；详细证据 `~/.warfire/smoke/p1d-age-diag-20261215.log`、`~/.warfire/smoke/p1d-age-budget-audit-20261215.txt` |
 | 2026-12-15 Android 真机手动验收与回放 Bug 修复 | 需要在 `bc064c3` v13 基座上完成 P0-B 真实点击及 P1 手动体验，并记录设备断开前发现的问题 | 使用 `cli launch app-android --customType device` 下发当前调试资源（不云打包）；完成大厅/LAUNCHED、农民选择、食物/木材采集、暂停/恢复、Back、Home 64 秒（`APP_PAUSED`→`APP_RESUMED`、PID 30264、00:02 冻结）、比赛内退出（ProcessPhoenix、`EXITED`/`USER_EXIT`）、3 次重进（launch #4/#5/#6）、大厅退出 App、Visibility/Render QA `ok=true`；P1 手动验证框选、编队、移动/攻击移动/停止、建造兵营、训练剑士、小地图跳转、维修模式、结算层/回放入口；发现 120 FPS 下 Replay `_accumulator` 每帧清零导致 Tick 停在 0/2255，已修复 `replay_controller.gd` 并补 120 FPS 回归（Replay 13 项、`tools/ci.sh` 快速门禁通过）；证据 `~/.warfire/smoke/android-manual-20261215/`；设备约 11:50 断开，真机回放复测、双指缩放、实际点击敌人攻击和受损建筑实际回血待补 |
 | 2026-12-15 iOS hybrid Debug QA a7e3856 准备 | 明天需要测试新 UTS/`CLOSE_TIMEOUT` 重试/Profile 门禁，但今天不能云打包、不安装设备 | 本地重新导出当前 Godot PCK/`WarfireIOSGodotEmbedding.framework`、编译当前 `unimoduleGodotRuntime.framework`，替换旧 hybrid 基座并用 `WarfireGame_Development_iPhone11` 重签；新 IPA `apps/mobile/unpackage/debug/iOS_debug_vapor.ipa` SHA-256 `1aff74dea264bf66e706da03bdb1320b6cb345f89be243e834af42f875f71e40`；`codesign --verify --deep --strict`、Profile/entitlements、框架字符串和解包资源校验通过；未安装/未测试，计划 2026-12-16 上 iPhone 11；Replay 高帧率修复晚于该包，未包含在此 IPA；证据 `~/.warfire/smoke/p0b-ios-hybrid-a7e3856-20261215/` |
+| 2026-12-15 ADR-0013 架构迁移 | 需要停止 uni-app x / UTS / HBuilderX / DCloud 宿主链，避免双工程和 Engine-resident 生命周期维护成本 | 新增 `docs/adr/0013-godot-complete-client.md`；Godot 成为完整客户端 App（Boot 大厅 + Battle + Replay）；删除 `apps/mobile`、UTS/HBuilderX 宿主脚本；Boot 大厅和比赛内返回大厅闭环落地；旧宿主记录归档 |
+| 2026-12-15 Godot 独立 App 双端构建/验收 | 需要从当前 HEAD 生成不依赖旧宿主的 Android APK 和 iOS IPA，并验证大厅导航 | Android APK `game/godot/build/android/lobby-20261215-135508/Warfire.apk` SHA-256 `84c1fdcf48112f6c3778a08e403f5990bceb1d6933980a46471aed88fc686451`，模拟器完成大厅→Battle→Back/顶部退出→新局→退出 App；iOS IPA `game/godot/build/ios/lobby-20261215-140500/Warfire.ipa` SHA-256 `6a488b80127d3af8c8c5651ed444ab54d24a063577e9004bec73a630052557be`，codesign/Profile/Bundle ID/版本通过并安装到 iPhone 11；设备锁屏导致大厅截图不可读，真实交互待补；首次全量门禁发现 Battle UI Smoke 仍启动主场景，已改为显式加载 `Battle.tscn`，`tools/ci.sh --full` 复跑通过，日志 `~/.warfire/smoke/godot-client-ci-full-20261215-2.log` |
 
 ## 3. 方案调整记录
 
@@ -200,11 +202,16 @@
 | 2026-12-13 | iOS 包默认加入本地网络权限描述 | 联机测试包默认加入；最终本地可玩包使用 `WARFIRE_IOS_LOCAL_ONLY=1` 去除描述 | iOS 权限提示会跨重装覆盖本地单机，必须区分联机 Debug 与本地体验包 |
 | 2026-12-13 | 4V4 地图先等待正式编辑器 | 先使用确定性生成器与 Schema/Validator 校验的 headless 地图资产；Studio 美术编辑留作后续 | 不阻断 P3 权威网络基线，同时保持地图数据可复现 |
 | 2026-12-15 | 把正式 Bundle ID、发布签名、商店配置和双端包名统一作为当前待办 | 明确当前仍在开发阶段，不进入发布准备；正式 applicationId/Bundle ID、发布签名与商店资料由项目负责人发布时另行指定；当前调试标识不作为发布决策 | 用户明确项目未开发完毕，暂时不考虑发布，避免把发布配置误写成当前阻塞 |
+| 2026-12-15 | uni-app x 蒸汽模式 + GodotRuntime/UTS 宿主 | Godot 4.8 完整客户端 App（Boot 大厅 + Battle + Replay）；移除 HBuilderX/DCloud/Engine-resident/ProcessPhoenix 产品路径 | ADR-0013；薄大厅收益不足、离线/云打包和双端宿主维护成本过高 |
 
 ## 4. 已知问题与待办
 
+> 2026-12-15 ADR-0013 起，下表涉及 uni-app x、UTS、Engine-resident、GodotAppLauncher/ProcessPhoenix 云基座的行均只作历史记录，不再代表当前构建或验收路径。
+
 | 问题 | 影响 | 处理 |
 |---|---|---|
+| 当前 Godot 独立 App iOS 视觉验收 | IPA 已安装并启动进程，但设备锁屏/显示抓取导致大厅截图不可读 | 解锁 iPhone 11 后重新启动当前 `com.warfire.game`，补真实手指大厅、进入/返回、前后台与退出证据；不得把当前进程启动写成视觉通过 |
+| 旧 uni-app x / UTS 宿主链 | 已由 ADR-0013 从当前产品路径移除；历史脚本和 ignored 产物不再维护 | 旧源码从 Git `4817461` 回溯；旧 ignored 产物归档在 `~/.warfire/archive/uni-app-mobile-20261215/`；当前构建使用 `tools/build_android_debug_apk.sh` 与 `tools/build_ios_debug_ipa.sh` |
 | Android 返回时大厅重建 | 2026-12-15 v13 云基座复验确认仍走 `ProcessPhoenix`（PID `14071→24494`）；ADR-0011 明确 Android 语义保持不变 | 功能可用且 EXITED 事件已持久化；`native-view`/常驻引擎作为后续优化，不在 P0-B 契约中声称 Android 常驻 |
 | P0 最终自定义基座 | 2026-12-15 Android `bc064c3` v13 云基座已完成主要自动化；iOS 当前只有 hybrid Debug QA（最近云基座 + 本机重编重签）完成程序化 `LAUNCHED`/渲染 QA；从干净提交 `e20d66e` 重试 iOS `.game` 纯云包仍被 DCloud 当日额度拒绝（`~/.warfire/smoke/p0b-pure-cloud-e20d66e-20261215.log`），未覆盖 hybrid IPA | DCloud 额度重置精确时间未知（提示“明天再来”），恢复后从当前 HEAD 补 Android APK 与 iOS 纯云包归档，并保留 iOS 人工验收；Android 当前无连接设备，不能写成当前 HEAD 安装通过 |
 | iOS 已退出，但独立 App 直接结束 | 正式宿主需返回大厅 | Engine-resident hybrid Debug QA 已接入并通过程序化首帧/渲染 QA；真实手指关闭视图返回大厅、大厅退出 App 仍待人工验收 |
@@ -236,8 +243,9 @@
 - iOS Team：`TKHFWTT3L9`
 - iOS Profile：`WarfireGame_Development_iPhone11`，UUID `bc54b8df-19e6-447e-bfec-cd7832854311`
 - iOS 签名身份：`Apple Development: changdian wang (YH3Y4HRKHM)`
-- Android 自定义基座包名：`com.warfire.mobile`
-- Android keystore：交接 `test.keystore`，别名 `testalias`
+- Android 当前独立 App 包名：`com.warfire.game`（开发调试标识；正式 applicationId 未配置）
+- Android 历史自定义基座包名：`com.warfire.mobile`（ADR-0013 归档）
+- Android Debug APK：使用本机 `~/.android/debug.keystore`；历史自定义基座使用交接 `test.keystore`，别名 `testalias`
 - 私钥/证书密码：本地安全存储；不写入本日志或代码
 
 > 安全说明：p12/keystore 包含私钥，不建议提交 Git；公钥证书和 Profile 可按项目负责人授权记录。当前 `signing/` 为本地目录，私钥不入库。

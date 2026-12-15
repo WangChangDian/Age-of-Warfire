@@ -7,7 +7,9 @@ const AI_PERF_WARMUP_TICKS := 20
 const BOTTOM_BAR_TOP_OFFSET := 92.0
 const BOTTOM_BAR_BOTTOM_OFFSET := 10.0
 const CAMERA_HUD_CLEARANCE := 8.0
+const LOBBY_SCENE := "res://scenes/boot/Boot.tscn"
 const SafeArea = preload("res://scripts/presentation/safe_area.gd")
+# Legacy compatibility for native-smoke/remote launch configs; product entry is Boot.
 const RuntimeBridge = preload("res://scripts/native/godot_runtime_bridge.gd")
 
 var registry: WarfireContentRegistry
@@ -57,7 +59,7 @@ var _runtime_probe_frames: int = 0
 var _runtime_probe_steps: int = 0
 var _runtime_probe_sim_us: int = 0
 var _runtime_launched_reported: bool = false
-var _native_stop_started: bool = false
+var _returning_to_lobby: bool = false
 
 var food_label: Label
 var wood_label: Label
@@ -79,6 +81,8 @@ var minimap_panel: PanelContainer
 var bottom_bar_panel: PanelContainer
 var selection_panel: PanelContainer
 var ready_overlay: ColorRect
+var top_exit_button: Button
+var ready_exit_button: Button
 var ready_start_button: Button
 var pause_button: Button
 var pause_overlay: ColorRect
@@ -101,8 +105,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_theme()
 	RuntimeBridge.connect_app_event(self, &"_on_runtime_app_event")
-	# QA-only probe; no runtime behavior is changed. Keep it available in the
-	# release AAR used by the native smoke host, gated only by an explicit marker.
+	# QA-only probe; no runtime behavior is changed. Kept for archived device
+	# performance probes, gated only by an explicit marker.
 	_runtime_probe_enabled = OS.get_environment("WARFIRE_RUNTIME_PROBE") == "1" \
 		or FileAccess.file_exists("user://warfire_runtime_probe.flag")
 	_runtime_probe_last_us = Time.get_ticks_usec()
@@ -243,7 +247,7 @@ func _exit_tree() -> void:
 
 
 func _report_launched_after_first_frame() -> void:
-	if _runtime_launched_reported or _native_stop_started:
+	if _runtime_launched_reported:
 		return
 	if OS.is_debug_build() and OS.get_environment("WARFIRE_TEST_SKIP_LAUNCHED") == "1":
 		return
@@ -251,7 +255,7 @@ func _report_launched_after_first_frame() -> void:
 		await get_tree().process_frame
 	else:
 		await RenderingServer.frame_post_draw
-	if _runtime_launched_reported or _native_stop_started:
+	if _runtime_launched_reported:
 		return
 	_runtime_launched_reported = true
 	var tick := simulation.world.tick if simulation != null and simulation.world != null else 0
@@ -269,56 +273,8 @@ func _report_launched_after_first_frame() -> void:
 		_show_match_end()
 
 
-func _handle_native_command(command: Dictionary) -> bool:
-	var type := str(command.get("type", ""))
-	var reason := str(command.get("reason", ""))
-	match type:
-		"STOP_MATCH":
-			_stop_for_native_host(reason)
-			return true
-		"PAUSE_MATCH":
-			_set_native_paused(true, reason)
-			return true
-		"RESUME_MATCH":
-			_set_native_paused(false, reason)
-			return false
-	return false
-
-
-func _set_native_paused(paused: bool, reason: String) -> void:
-	get_tree().paused = paused
-	AudioServer.set_bus_mute(0, paused)
-	var tick := simulation.world.tick if simulation != null and simulation.world != null else 0
-	RuntimeBridge.ack_ios_control("PAUSED" if paused else "RESUMED", reason, tick)
-
-
-func _stop_for_native_host(reason: String) -> void:
-	if _native_stop_started:
-		return
-	_native_stop_started = true
-	simulation_started = false
-	var tick := simulation.world.tick if simulation != null and simulation.world != null else 0
-	if network_client != null:
-		network_client.shutdown()
-		network_client.queue_free()
-		network_client = null
-	AudioServer.set_bus_mute(0, true)
-	get_tree().paused = true
-	var error := get_tree().change_scene_to_file("res://scenes/boot/Boot.tscn")
-	if error == OK:
-		if not (OS.is_debug_build() and OS.get_environment("WARFIRE_TEST_SKIP_STOP_ACK") == "1"):
-			RuntimeBridge.ack_ios_control("MATCH_STOPPED", reason, tick)
-	else:
-		RuntimeBridge.ack_ios_control("STOP_FAILED", "SCENE_LOAD_FAILED", tick)
-		RuntimeBridge.report_runtime_event("ERROR", _runtime_match_id, "SCENE_LOAD_FAILED", tick, {
-			"code": "SCENE_LOAD_FAILED",
-			"scene": "res://scenes/boot/Boot.tscn",
-		})
-
-
 func _process(delta: float) -> void:
-	var native_command := RuntimeBridge.poll_ios_command() if RuntimeBridge.is_ios_file_bridge_available() else {}
-	if not native_command.is_empty() and _handle_native_command(native_command):
+	if _returning_to_lobby:
 		return
 	var probe_start_us := Time.get_ticks_usec() if _runtime_probe_enabled else 0
 	if get_tree().paused:
@@ -510,10 +466,10 @@ func _build_top_bar() -> void:
 	pause_button.disabled = true
 	pause_button.pressed.connect(_toggle_pause)
 	bar.add_child(pause_button)
-	var exit_button := _text_button("退出")
-	exit_button.custom_minimum_size = Vector2(72, 40)
-	exit_button.pressed.connect(_exit_game)
-	bar.add_child(exit_button)
+	top_exit_button = _text_button("退出")
+	top_exit_button.custom_minimum_size = Vector2(72, 40)
+	top_exit_button.pressed.connect(_exit_game)
+	bar.add_child(top_exit_button)
 
 	status_label = Label.new()
 	status_label.anchor_left = 0.5
@@ -838,12 +794,12 @@ func _build_ready_overlay() -> void:
 	ready_start_button.disabled = is_network_mode
 	ready_start_button.pressed.connect(_start_battle)
 	box.add_child(ready_start_button)
-	var exit_button := _text_button("退出游戏")
-	exit_button.custom_minimum_size = Vector2(140, 42)
-	exit_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	exit_button.add_theme_font_size_override("font_size", 16)
-	exit_button.pressed.connect(_exit_game)
-	box.add_child(exit_button)
+	ready_exit_button = _text_button("退出游戏")
+	ready_exit_button.custom_minimum_size = Vector2(140, 42)
+	ready_exit_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ready_exit_button.add_theme_font_size_override("font_size", 16)
+	ready_exit_button.pressed.connect(_exit_game)
+	box.add_child(ready_exit_button)
 
 
 func _start_battle() -> void:
@@ -2173,14 +2129,49 @@ func _on_runtime_app_event(event_type: String) -> void:
 
 
 func _exit_game() -> void:
-	if network_client != null:
+	_return_to_lobby()
+
+
+func _return_to_lobby() -> int:
+	if _returning_to_lobby:
+		return OK
+	_returning_to_lobby = true
+	simulation_started = false
+	game_paused = false
+	_tick_accumulator = 0.0
+	if pause_overlay != null:
+		pause_overlay.visible = false
+	if pause_button != null:
+		pause_button.disabled = true
+	if network_client != null and is_instance_valid(network_client):
 		network_client.shutdown()
-	if RuntimeBridge.request_close("USER_EXIT"):
-		return
-	if OS.has_feature("ios") and OS.is_debug_build():
-		OS.kill(OS.get_process_id())
-	else:
-		get_tree().quit()
+		network_client.queue_free()
+	network_client = null
+	_stop_scene_audio()
+	get_tree().paused = false
+	AudioServer.set_bus_mute(0, false)
+	var error := get_tree().change_scene_to_file(LOBBY_SCENE)
+	if error != OK:
+		_returning_to_lobby = false
+		print("WARFIRE_RETURN_TO_LOBBY_FAILED error=%d" % error)
+		_set_status("返回大厅失败，请重试", Color(1.0, 0.55, 0.42))
+	return error
+
+
+func _stop_scene_audio() -> void:
+	for child in get_children():
+		_stop_audio_in_subtree(child)
+
+
+func _stop_audio_in_subtree(node: Node) -> void:
+	if node is AudioStreamPlayer:
+		(node as AudioStreamPlayer).stop()
+	elif node is AudioStreamPlayer2D:
+		(node as AudioStreamPlayer2D).stop()
+	elif node is AudioStreamPlayer3D:
+		(node as AudioStreamPlayer3D).stop()
+	for child in node.get_children():
+		_stop_audio_in_subtree(child)
 
 
 func _capture_debug_frame() -> void:

@@ -23,8 +23,8 @@
 
 - 项目：烽火纪元（Age of Warfire），内部标识 `warfire`。
 - 类型：移动端 2D RTS，首版目标 Android/iOS，4V4、观战和数据回放。
-- 客户端框架：uni-app x 蒸汽模式；游戏内由 GodotRuntime 独立负责。
-- 引擎基线：Godot 4.8；编辑器、导出模板、Android/iOS 原生集成产物必须版本一致。升级需 ADR 和完整回归。
+- 客户端框架：Godot 4.8 完整客户端 App（Boot 大厅 + Battle + Replay）；不保留 uni-app x 宿主（ADR-0013）。
+- 引擎基线：Godot 4.8；编辑器、导出模板与 Android/iOS 导出产物必须版本一致。升级需 ADR 和完整回归。
 - 服务端：Godot Headless 权威模拟；Spring Boot 只处理账号、房间、匹配、结算目录等业务控制面。
 - 实时网络：ENet/UDP；服务端权威。
 - 数据：PostgreSQL 持久业务数据，Redis 短期缓存，OSS 存放回放等大文件。
@@ -127,7 +127,7 @@
 ## 8. 禁止事项
 
 - 禁止未经 ADR 改变 2D 投影、美术方向、坐标语义、网络模型、权威归属、内容安全策略和回放兼容策略。
-- 禁止在 Java/uni-app x 中复制游戏权威模拟规则。
+- 禁止在 Spring Boot Java 或客户端表现层复制游戏权威模拟规则。
 - 禁止让客户端时间、渲染帧率、全局随机数或网络到达时刻决定权威模拟结果。
 - 禁止未经 `GAMEPLAY_SPEC.md` 定义的兵种行为、建筑规则、命令优先级或胜负规则直接进入代码。
 - 禁止在普通单指拖动、框选、镜头平移之间使用不明确的输入冲突规则；必须由 InputModeController 处理。

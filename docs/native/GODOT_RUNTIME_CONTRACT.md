@@ -1,5 +1,7 @@
 # GodotRuntime Contract v1
 
+> **历史归档（2026-12-15，ADR-0013）：** 本文描述 uni-app x / UTS / Engine-resident 宿主桥契约。产品已切换为 Godot 完整客户端 App，本契约不再用于当前构建或验收；`game/godot/scripts/native/godot_runtime_bridge.gd` 仅作为 legacy/测试兼容保留。
+
 **状态：Android v1 已实现，`bc064c3` 的 `com.warfire.mobile` v13 云基座已完成主要真机自动化（当前 HEAD 仍需重打）；iOS 正式宿主语义已由 ADR-0011 批准，Swift/ObjC/UTS 桥已通过 HBuilderX 编译和文件桥生命周期回归，iOS hybrid Debug QA 已通过程序化首帧/渲染，纯云正式基座与真实手指/Release 验收待完成。**
 **适用范围：uni-app x 页面与 GodotRuntime 之间的低频原生桥接。**
 

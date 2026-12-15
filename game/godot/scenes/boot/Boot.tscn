@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/boot/Boot.gd" id="1_boot"]
+[ext_resource type="Texture2D" path="res://icon.png" id="2_icon"]
 
 [node name="Boot" type="Control"]
 layout_mode = 3
@@ -19,40 +20,151 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.07, 0.06, 0.05, 1)
+color = Color(0.055, 0.05, 0.043, 1)
 
-[node name="Center" type="VBoxContainer" parent="."]
+[node name="HeroBackdrop" type="ColorRect" parent="."]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -360.0
-offset_top = -100.0
-offset_right = 360.0
-offset_bottom = 100.0
+anchors_preset = 9
+anchor_right = 0.58
+anchor_bottom = 1.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.13, 0.11, 0.078, 0.34)
+
+[node name="TopAccent" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 4.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.62, 0.44, 0.19, 0.9)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 18
-alignment = 1
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 28
 
-[node name="Title" type="Label" parent="Center"]
+[node name="Layout" type="HBoxContainer" parent="SafeArea"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.78, 0.45, 1)
-theme_override_font_sizes/font_size = 72
-text = "WARFIRE"
+theme_override_constants/separation = 48
+
+[node name="Hero" type="VBoxContainer" parent="SafeArea/Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 10
+
+[node name="BrandRow" type="HBoxContainer" parent="SafeArea/Layout/Hero"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Crest" type="TextureRect" parent="SafeArea/Layout/Hero/BrandRow"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+texture = ExtResource("2_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Titles" type="VBoxContainer" parent="SafeArea/Layout/Hero/BrandRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="EnglishTitleLabel" type="Label" parent="SafeArea/Layout/Hero/BrandRow/Titles"]
+layout_mode = 2
+text = "AGE OF WARFIRE"
+
+[node name="TitleLabel" type="Label" parent="SafeArea/Layout/Hero/BrandRow/Titles"]
+layout_mode = 2
+text = "烽火纪元"
+
+[node name="Divider" type="ColorRect" parent="SafeArea/Layout/Hero"]
+custom_minimum_size = Vector2(368, 2)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(0.66, 0.47, 0.2, 0.72)
+
+[node name="SubtitleLabel" type="Label" parent="SafeArea/Layout/Hero"]
+layout_mode = 2
+text = "移动端 2D 即时战略 · 标准发展战"
+
+[node name="ModeLabel" type="Label" parent="SafeArea/Layout/Hero"]
+layout_mode = 2
+text = "离线 AI 对局 · 1V1 标准发展战"
+
+[node name="Gap" type="Control" parent="SafeArea/Layout/Hero"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="FooterHintLabel" type="Label" parent="SafeArea/Layout/Hero"]
+layout_mode = 2
+text = "拖动地图 · 双指缩放 · 编队作战"
+
+[node name="VersionLabel" type="Label" parent="SafeArea/Layout/Hero"]
+layout_mode = 2
+text = "v0.1.0 · 单机垂直切片"
+
+[node name="MenuPanel" type="PanelContainer" parent="SafeArea/Layout"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="PanelMargin" type="MarginContainer" parent="SafeArea/Layout/MenuPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="MenuBox" type="VBoxContainer" parent="SafeArea/Layout/MenuPanel/PanelMargin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PrepLabel" type="Label" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
+layout_mode = 2
+text = "作战准备"
+
+[node name="DifficultyHeadingLabel" type="Label" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
+layout_mode = 2
+text = "选择 AI 难度"
+
+[node name="DifficultyRow" type="HBoxContainer" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DifficultyNoteLabel" type="Label" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "标准节奏，推荐首次对局"
+autowrap_mode = 3
+
+[node name="MenuGap" type="Control" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EnterButton" type="Button" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+text = "进入游戏"
+
+[node name="ExitAppButton" type="Button" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "退出 App"
+
+[node name="FeedbackLabel" type="Label" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
 horizontal_alignment = 1
-
-[node name="Subtitle" type="Label" parent="Center"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.65, 0.55, 1)
-theme_override_font_sizes/font_size = 24
-text = "BOOT SCENE"
-horizontal_alignment = 1
-
-[node name="ExitButton" type="Button" parent="Center"]
-custom_minimum_size = Vector2(200, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "EXIT"
+text = ""

@@ -1,3 +1,6 @@
+# Legacy native-host compatibility bridge (ADR-0013).
+# The product client is the standalone Godot app (Boot + Battle + Replay); this
+# file remains only for archived native-smoke and launch-config test fixtures.
 class_name WarfireGodotRuntimeBridge
 extends RefCounted
 

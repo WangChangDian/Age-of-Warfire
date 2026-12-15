@@ -70,14 +70,7 @@ P1-A MVP 的边界是：
 
 ### 7. iOS spike 提前但不阻塞 P1
 
-P1-A2 后安排一个 2 天 timebox 的 iOS 宿主 spike：
-
-- uni-app x 启动/关闭；
-- pause/resume；
-- 返回大厅；
-- 生命周期事件。
-
-不要求 P1-A 内完成正式 host；2 天不通即按蓝图 §12.3 评估全屏 UTS 原生控制器，不无限试错。正式 P0-B 仍按路线图后置。
+> **2026-12-15 更新（ADR-0013）：** 原计划在 P1-A2 后执行的 uni-app x iOS 宿主 spike 已取消。客户端改为 Godot 完整 App；大厅、暂停/恢复、返回大厅和生命周期均由 Godot 场景直接负责，当前不再建设 UTS/Engine-resident 宿主。
 
 ## 2. 阶段拆分
 

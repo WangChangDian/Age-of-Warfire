@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify that runtime/test launch-config hashes match the committed content pack."""
+"""Verify content pack hashes used by the legacy bridge compatibility fixture."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "game/godot/data/content_packs/core.base/manifest.json"
-PAGE = ROOT / "apps/mobile/pages/index/index.uvue"
 BRIDGE_TEST = ROOT / "game/godot/tests/run_godot_runtime_bridge_tests.gd"
 
 HASH_RE = re.compile(r"sha256:[0-9a-f]{64}")
@@ -26,18 +25,6 @@ def main() -> int:
     expected = str(manifest.get("root_hash", ""))
     if not HASH_RE.fullmatch(expected):
         return fail(f"{MANIFEST} has invalid root_hash: {expected!r}")
-
-    page_source = PAGE.read_text(encoding="utf-8")
-    page_match = re.search(
-        r"CONTENT_CATALOG_HASH\s*=\s*['\"](sha256:[0-9a-f]{64})['\"]",
-        page_source,
-    )
-    if page_match is None:
-        return fail(f"{PAGE} does not declare CONTENT_CATALOG_HASH")
-    if page_match.group(1) != expected:
-        return fail(
-            f"{PAGE} hash {page_match.group(1)} != manifest {expected}"
-        )
 
     test_source = BRIDGE_TEST.read_text(encoding="utf-8")
     test_hashes = HASH_RE.findall(test_source)
