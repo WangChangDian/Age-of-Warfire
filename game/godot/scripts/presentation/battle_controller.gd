@@ -91,6 +91,7 @@ var ready_overlay: ColorRect
 var top_exit_button: Button
 var ready_exit_button: Button
 var ready_start_button: Button
+var ready_network_status_label: Label
 var pause_button: Button
 var pause_overlay: ColorRect
 var pause_exit_button: Button
@@ -907,6 +908,14 @@ func _build_ready_overlay() -> void:
 	controls.add_theme_font_size_override("font_size", 17)
 	controls.add_theme_color_override("font_color", Color(0.67, 0.73, 0.59))
 	box.add_child(controls)
+	if is_network_mode:
+		ready_network_status_label = Label.new()
+		ready_network_status_label.text = "正在连接战场服务器…"
+		ready_network_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ready_network_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ready_network_status_label.add_theme_font_size_override("font_size", 17)
+		ready_network_status_label.add_theme_color_override("font_color", Color(0.72, 0.88, 1.0))
+		box.add_child(ready_network_status_label)
 	if not is_network_mode:
 		var difficulty_row := HBoxContainer.new()
 		difficulty_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1004,6 +1013,22 @@ func _on_network_state_changed(next_state: String, message: String) -> void:
 		elif next_state == WarfireBattleNetworkClient.STATE_LIVE:
 			color = Color(0.72, 0.92, 0.66)
 		_set_status(message, color)
+	if ready_network_status_label != null and ready_overlay != null and ready_overlay.visible and not simulation_started:
+		match next_state:
+			WarfireBattleNetworkClient.STATE_CONNECTING:
+				ready_network_status_label.text = "正在连接战场服务器…"
+			WarfireBattleNetworkClient.STATE_AUTHENTICATING:
+				ready_network_status_label.text = "正在验证联机票据…"
+			WarfireBattleNetworkClient.STATE_AUTHENTICATED:
+				ready_network_status_label.text = "身份验证完成，等待首个权威快照…"
+			WarfireBattleNetworkClient.STATE_LIVE:
+				ready_network_status_label.text = "正在同步权威快照…"
+			WarfireBattleNetworkClient.STATE_RECONNECTING:
+				ready_network_status_label.text = "连接中断，正在重连…"
+			WarfireBattleNetworkClient.STATE_FAILED:
+				ready_network_status_label.text = "联机连接失败，请返回大厅"
+			WarfireBattleNetworkClient.STATE_ENDED:
+				ready_network_status_label.text = "对局已结束"
 	match next_state:
 		WarfireBattleNetworkClient.STATE_RECONNECTING:
 			_show_network_status("联机重连中", message + "\n重连期间无法下达新命令，请稍候。")
@@ -1115,6 +1140,8 @@ func _on_network_snapshot(world: WarfireWorldState) -> void:
 	if ready_start_button != null and not simulation_started:
 		ready_start_button.disabled = false
 		ready_start_button.text = "进入战场"
+	if ready_network_status_label != null and ready_overlay != null and ready_overlay.visible and not simulation_started:
+		ready_network_status_label.text = "已连接权威战场，点击进入战场"
 	if first_snapshot:
 		_refresh_all()
 	else:
@@ -1175,6 +1202,8 @@ func _on_network_connection_failed(reason: String) -> void:
 		return
 	var message := _network_failure_message(reason)
 	_set_status(message, Color(1.0, 0.45, 0.34))
+	if ready_network_status_label != null and ready_overlay != null and ready_overlay.visible and not simulation_started:
+		ready_network_status_label.text = "联机连接失败，请返回大厅"
 	_show_network_status("联机连接失败", message + "\n请返回大厅后重新创建或加入房间。")
 
 

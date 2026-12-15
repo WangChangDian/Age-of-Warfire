@@ -544,6 +544,11 @@ func _test_member_join_owner_transfer_and_handoff(registry: WarfireContentRegist
 	panel._return_to_room_list()
 	await _wait_frames(8)
 	_check(panel.join_buttons.has(room_id), "open room appears in list for joining member")
+	var card_labels: Dictionary = panel.room_card_labels.get(room_id, {})
+	var primary_label := card_labels.get("primary", null) as Label
+	var secondary_label := card_labels.get("secondary", null) as Label
+	_check(primary_label != null and primary_label.text.contains("房间码：") and primary_label.text.contains("ROOM0001") and primary_label.text.contains("1V1") and primary_label.text.contains("开放"), "room card shows code, mode and status")
+	_check(secondary_label != null and secondary_label.text.contains("房主：11111111") and secondary_label.text.contains("烽火十字路") and secondary_label.text.contains("2/2"), "room card shows owner, map and member count")
 	panel.join_buttons[room_id].emit_signal("pressed")
 	await _wait_frames(8)
 	_check(panel.current_view == "room" and not panel._is_local_owner(), "joined member sees non-owner room controls")

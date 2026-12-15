@@ -4,7 +4,7 @@
   "weight": 400,
   "upstream_version": "v41",
   "upstream_skey": "cf0bb10b5602fdc3",
-  "chars_sha256": "33ba38fd11134ca2c4a4645094c263c7adbc666ec2a7fbbcd517b3f34e904466",
-  "font_sha256": "c91b773cb60085f17b3bb87fcc1aff4a470d737d2227ad4e1c1ad5585bb445c1",
-  "font_bytes": 143024
+  "chars_sha256": "1d10f1ac533d35c836bd0be7d8b586463dccac1e8c7a25bff6e47c726a3900db",
+  "font_sha256": "05f1614838a050fcbb584129fa9f16415ee054d123926bcca69f7e9d0c481253",
+  "font_bytes": 143340
 }

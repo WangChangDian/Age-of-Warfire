@@ -28,6 +28,7 @@ const SLOTS_HEADING_TEXT := "每队席位"
 const MAP_REVISION_TEMPLATE := "%s · 修订 %d"
 const NO_MAP_TEXT := "没有可用地图"
 const ROOM_TITLE_TEMPLATE := "房间 %s"
+const ROOM_CODE_PREFIX := "房间码："
 const OWNER_PREFIX := "房主："
 const STATUS_PREFIX := "状态："
 const MAP_PREFIX := "地图："
@@ -83,6 +84,7 @@ var selected_slots_per_team: int = 1
 var map_buttons: Dictionary = {}
 var slot_buttons: Dictionary = {}
 var join_buttons: Dictionary = {}
+var room_card_labels: Dictionary = {}
 var poll_timer: Timer
 
 var return_button: Button
@@ -717,6 +719,7 @@ func _apply_room_list(rooms: Array) -> void:
 		room_list_container.remove_child(child)
 		child.queue_free()
 	join_buttons.clear()
+	room_card_labels.clear()
 	_room_entries.clear()
 	var open_rooms: Array[Dictionary] = []
 	for entry in rooms:
@@ -749,19 +752,35 @@ func _apply_room_list(rooms: Array) -> void:
 		info_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info_box.add_theme_constant_override("separation", 2)
 		row.add_child(info_box)
+		var member_count := int(room.get("memberCount", 0))
+		var max_players := int(room.get("maxPlayers", 0))
+		var room_status := str(room.get("status", "OPEN"))
 		var primary := Label.new()
-		primary.text = "%s %s · %s" % [OWNER_PREFIX, str(room.get("roomCode", "")), _mode_text(int(room.get("slotsPerTeam", 1)))]
+		primary.text = "%s%s · %s · %s" % [
+			ROOM_CODE_PREFIX,
+			str(room.get("roomCode", "")),
+			_mode_text(int(room.get("slotsPerTeam", 1))),
+			_status_text(room_status),
+		]
 		primary.add_theme_font_size_override("font_size", 16)
 		primary.add_theme_color_override("font_color", Color(0.94, 0.87, 0.72))
 		primary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		primary.clip_text = true
 		info_box.add_child(primary)
 		var secondary := Label.new()
-		var member_count := int(room.get("memberCount", 0))
-		var max_players := int(room.get("maxPlayers", 0))
-		secondary.text = "%s · %d/%d" % [_map_display_name(str(room.get("mapId", ""))), member_count, max_players]
+		secondary.text = "%s%s · %s · %d/%d" % [
+			OWNER_PREFIX,
+			_owner_display(str(room.get("ownerPlayerId", ""))),
+			_map_display_name(str(room.get("mapId", ""))),
+			member_count,
+			max_players,
+		]
 		secondary.add_theme_font_size_override("font_size", 14)
 		secondary.add_theme_color_override("font_color", Color(0.67, 0.69, 0.60))
+		secondary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		secondary.clip_text = true
 		info_box.add_child(secondary)
+		room_card_labels[room_id] = {"primary": primary, "secondary": secondary}
 		var join_button := Button.new()
 		join_button.text = JOIN_ROOM_TEXT
 		join_button.focus_mode = Control.FOCUS_NONE

@@ -1,7 +1,7 @@
 # P2 Headless 网络与控制面验收
 
 > 更新时间：2026-12-16
-> 状态：1V1、4V4 与 Headless 延迟观战闭环已打通；本机 Agent 自动开服已接入；P2-A 控制面 API/游客会话、P2-B Boot 联机大厅/房间 UI 与 P2-C 正式 Battle 重连/清理已实现（客户端回归 98 + 48 项），并完成本机两独立 Godot Boot/Battle UI 进程经真实 Spring Boot→Agent→Headless 的联调。多物理设备 LAN/4V4 真机、弱网质量、生产多实例 Agent、观战 UI 与移动端联机体验未完成。
+> 状态：1V1、4V4 与 Headless 延迟观战闭环已打通；本机 Agent 自动开服已接入；P2-A 控制面 API/游客会话、P2-B Boot 联机大厅/房间 UI 与 P2-C 正式 Battle 重连/清理已实现（客户端回归 98 + 55 项），并完成本机两独立 Godot Boot/Battle UI 进程经真实 Spring Boot→Agent→Headless 的联调。多物理设备 LAN/4V4 真机、弱网质量、生产多实例 Agent、观战 UI 与移动端联机体验未完成。
 
 ## 1. 当前范围
 
@@ -94,7 +94,7 @@ cd tools && python3 test_map_hashes.py
 - 观战客户端：21 项通过；认证为 `SPECTATOR`、`player_id=0/team_id=0`，Ready 与命令均被 `SPECTATOR_READ_ONLY` 拒绝，接收双方完整延迟快照且不影响比赛开局，并显式确认收不到玩家私有 `COMMAND_REJECTED` 事件。
 - Battle Remote QA：真实 `BattleController` 接入双人服务器，收到权威快照并成功提交采集命令；应用期拒绝通过私有 `GAME_EVENT` 映射为玩家可见状态。
 - Spring Boot Maven：11 项通过（新增 OpenAPI ErrorResponse 业务错误映射回归）。
-- P2-A/P2-B/P2-C Godot 客户端：`run_backend_client_tests.gd` 142 项、`run_online_lobby_tests.gd` 79 项、`run_lobby_tests.gd` 71 项、`run_battle_network_client_tests.gd` 98 项、`run_battle_network_lifecycle_tests.gd` 48 项通过；覆盖游客会话、401 恢复、房间列表/创建/加入/准备/离开/开局票据交接、轮询清理、单人隔离、鲜票换票重连、RESYNC 恢复、重连上限、MATCH_END/退出清理与网络 UI 结果层。P2-A/B 历史证据见 `~/.warfire/smoke/p2-client-control-api-20261216/`、`~/.warfire/smoke/p2-client-lobby-ui-20261216/`；P2-C 真实本机双 UI 链路证据见 `~/.warfire/smoke/p2-client-lan-20261216/EVIDENCE.md`。
+- P2-A/P2-B/P2-C Godot 客户端：`run_backend_client_tests.gd` 142 项、`run_online_lobby_tests.gd` 81 项、`run_lobby_tests.gd` 71 项、`run_battle_network_client_tests.gd` 98 项、`run_battle_network_lifecycle_tests.gd` 55 项通过；覆盖游客会话、401 恢复、房间列表/创建/加入/准备/离开/开局票据交接、轮询清理、单人隔离、鲜票换票重连、RESYNC 恢复、重连上限、MATCH_END/退出清理与网络 UI 结果层。P2-A/B 历史证据见 `~/.warfire/smoke/p2-client-control-api-20261216/`、`~/.warfire/smoke/p2-client-lobby-ui-20261216/`；P2-C 真实本机双 UI 链路证据见 `~/.warfire/smoke/p2-client-lan-20261216/EVIDENCE.md`，完成审计补缺与最终全量门禁见 `~/.warfire/smoke/p2-completion-audit-20261216/EVIDENCE.md`。
 - 真实 PostgreSQL/Redis Smoke：Room 创建/加入/双人准备/开局、两张独立票据和 HMAC 校验通过。
 - Agent Smoke：Token 鉴权、Match 校验、端口分配、进程 `RUNNING`、停止和状态查询通过。
 - 完整链路 Smoke：Spring Boot → Game Server Agent → Headless Server；Agent 签发的两张 PLAYER 票据与一张 SPECTATOR 票据被 Server 接受，双玩家完成 Ready/Tick/命令授权，观战者完成延迟完整视图与只读拒绝检查。
