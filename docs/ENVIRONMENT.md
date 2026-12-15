@@ -89,7 +89,7 @@
 
 > 以下仅记录旧嵌入宿主验证，不是当前 Godot 完整 App 的产品入口或验收依据。
 
-路径：`apps/native-smoke/android/`
+原路径：`apps/native-smoke/android/`（已从仓库移除；完整本机归档：`~/.warfire/archive/native-smoke-20261216/android/`）
 
 | 项目 | 当前值 |
 |---|---|
@@ -98,7 +98,7 @@
 | JDK | OpenJDK 17.0.20.1 |
 | Godot 库 | `org.godotengine:godot:4.8.0.stable` |
 | Godot 工程 AAR | `game/godot/build/android/warfire.aar`（约 722 KB，构建产物不提交；插件内副本随仓库提交） |
-| 宿主 APK | `apps/native-smoke/android/app/build/outputs/apk/debug/app-debug.apk`（arm64 debug，约 67 MB） |
+| 宿主 APK | `~/.warfire/archive/native-smoke-20261216/android/app/build/outputs/apk/debug/app-debug.apk`（本机归档；arm64 debug，约 67 MB，不入库） |
 | 全屏 | 状态栏/导航栏隐藏，横屏 |
 | 触控 | 验证通过，日志 `Warfire touch received` |
 | 前后台 | PID 保持不变，无崩溃 |
@@ -153,7 +153,7 @@
 | 设备 arm64 构建 | 成功签名并导出 `Warfire.ipa`（`com.warfire.game`） |
 | 真机安装 | 当前 Release 配置 QA IPA `0dae65cc...`（Xcode Release/`--export-release`，Apple Development 签名）已 fresh uninstall 后安装到 iPhone 11；安装后 `Documents` 为空；Info.plist / codesign / `WarfireGame_Development_iPhone11` Profile 校验通过 |
 | 已确认 | 当前 Release QA 包冷启动大厅横屏/中文/安全区正常、无崩溃；无“退出 App”按钮（`OS.is_debug_build()==false` 行为检查），旧按钮物理位置点击后画面逐字节不变且无 `OS.kill`；8 个 QA flag、三组 QA 环境变量及 `WARFIRE_IOS_*` 文件桥变量均不生效；可进入实战并退出返回大厅。证据 `~/.warfire/smoke/p1-ios-release-qa-20261215/EVIDENCE.md`。上一轮 Debug IPA `ac095967...` 的自动 QA 证据保留在 `~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`；`22d83b94...` 人工验收只对应旧包 |
-| 历史 Apple Embedded smoke | `apps/native-smoke/ios/` 记录仅为历史嵌入调查，不属于当前产品路径 |
+| 历史 Apple Embedded smoke | `apps/native-smoke/ios/` 已从仓库移除；完整本机归档 `~/.warfire/archive/native-smoke-20261216/ios/`，仅为历史嵌入调查，不属于当前产品路径 |
 | 待完成 | 当前 Release 配置 QA 包真实手指系统手势退出；Debug/Release 均仍需项目负责人确认的真实手指生命周期、raw 双指缩放、音频/安全区/横屏/中文文案、小屏或大字号“更多”；正式 Distribution 发布包未构建 |
 
 已知限制：

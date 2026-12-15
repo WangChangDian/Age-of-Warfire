@@ -66,8 +66,7 @@
 │   ├── build_ios_debug_ipa.sh        # Godot 独立 iOS Debug IPA
 │   └── agent/game_server_agent.py    # 私有 Headless 进程 Agent
 ├── contracts/                        # OpenAPI、Game Protocol、Replay 契约
-├── docs/                             # 规范、ADR、环境、测试与证据记录
-└── apps/native-smoke/                # 历史原生嵌入 smoke（归档，不是产品入口）
+└── docs/                             # 规范、ADR、环境、测试与证据记录
 ```
 
 ## 常用验证

@@ -700,7 +700,7 @@ iOS 大厅的“退出 App”只在 Debug QA 且用户明确点击时允许调�
 
 ### 12.4 构建约束
 
-Godot Editor、Godot 导出模板与 Android/iOS 导出产物必须同版本。所有正式构建必须通过脚本自动执行，禁止依赖 HBuilderX、DCloud 云/离线打包或手工替换宿主 Framework/PCK。`apps/native-smoke/` 与 `godot_runtime_bridge.gd` 仅作为历史兼容和测试 fixture 保留，不是产品构建路径。
+Godot Editor、Godot 导出模板与 Android/iOS 导出产物必须同版本。所有正式构建必须通过脚本自动执行，禁止依赖 HBuilderX、DCloud 云/离线打包或手工替换宿主 Framework/PCK。`apps/native-smoke/` 已从仓库移除并转为本机历史归档；`godot_runtime_bridge.gd` 仅作为历史兼容和测试 fixture 保留，不是产品构建路径。
 
 ## 13. 阿里云 Linux 部署方案
 

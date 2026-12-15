@@ -88,3 +88,9 @@
 - 迁移注意：覆盖安装会保留旧 `Documents/uni-app-x` 数据并导致黑屏；从 hybrid/uni-app 包切换必须 fresh uninstall 后再安装独立 IPA。
 - iOS 模拟器：Godot 4.8 simulator `libgodot.a` 与 `AccessKit` slice 架构不匹配，ARM64/x86_64 构建均链接失败并已记录。
 - 全量：`tools/ci.sh --full` 通过，日志 `~/.warfire/smoke/godot-client-ci-full-20261215-2.log`。
+
+
+## 后续清理（2026-12-16）
+
+- 历史 `apps/native-smoke/` 已从当前仓库移除；完整目录仅保存在本机 `~/.warfire/archive/native-smoke-20261216/`，不再属于产品入口、构建链或当前验收门禁。
+- `game/godot/scripts/native/godot_runtime_bridge.gd` 继续保留，因为 Battle 的远程启动配置兼容与相关测试仍使用它；该文件不改变 Godot 完整客户端的产品入口决策。

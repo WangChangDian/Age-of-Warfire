@@ -130,7 +130,7 @@ return viewController
 
 ## 7. 2026-12-13 真机 Spike 结果
 
-`apps/native-smoke/ios/` 已作为独立验证宿主落地，使用 XcodeGen 生成工程，链接固定 Godot 4.8 `Warfire.xcframework`、`MoltenVK.xcframework` 和 `AccessKit.xcframework`。
+`apps/native-smoke/ios/` 已作为独立验证宿主落地（该目录已从当前仓库移除，完整副本归档于 `~/.warfire/archive/native-smoke-20261216/ios/`），使用 XcodeGen 生成工程，链接固定 Godot 4.8 `Warfire.xcframework`、`MoltenVK.xcframework` 和 `AccessKit.xcframework`。
 
 已验证：
 
@@ -152,7 +152,7 @@ iPhone 11（`00008030-0009203A263B402E`）上完成 Debug 签名、安装和启�
 ## 8. 复现入口
 
 ```bash
-cd <repo-root>/apps/native-smoke/ios
+cd ~/.warfire/archive/native-smoke-20261216/ios
 xcodegen generate --spec project.yml
 xcodebuild -project WarfireEmbedSmoke.xcodeproj \
   -scheme WarfireEmbedSmoke -configuration Debug \

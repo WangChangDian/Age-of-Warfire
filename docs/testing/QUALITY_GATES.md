@@ -105,7 +105,7 @@ Lobby 测试至少覆盖：启动停留大厅、不自动进入 Battle、标题/
 
 Battle UI 网络/4V4 Smoke 必须显式加载 `res://scenes/game/Battle.tscn`，不得依赖主场景自动进入 Battle；主场景 `Boot.tscn` 保持大厅并禁止 auto-enter。
 
-`apps/native-smoke/`、`docs/native/GODOT_RUNTIME_CONTRACT.md` 和 `docs/native/IOS_EMBED_SPIKE.md` 只作为历史归档，不是当前产品构建链或发布门禁。
+`apps/native-smoke/` 已从当前仓库移除，原完整目录仅保留在本机 `~/.warfire/archive/native-smoke-20261216/`；`docs/native/GODOT_RUNTIME_CONTRACT.md`、`docs/native/IOS_EMBED_SPIKE.md` 与 `game/godot/scripts/native/godot_runtime_bridge.gd` 继续作为历史说明/兼容测试 fixture，不属于当前产品构建链或发布门禁。
 
 没有执行 `tools/ci.sh` 或 `tools/ci.sh --full` 的任务，不得声称通过对应质量门禁。发布候选必须保留本地全量门禁日志、Git Commit、设备证据和未验证项。
 

@@ -105,8 +105,8 @@
 |---|---|---|
 | Godot 客户端工程 | `game/godot/` | 已创建 |
 | Android 工程 AAR 导出预设 | `game/godot/export_presets.cfg` → `Android AAR` | 已创建并导出成功 |
-| Android 原生宿主 smoke | `apps/native-smoke/android/` | standalone 通过；已接入同一份 Runtime Bridge 源码和 Debug QA receiver |
-| iOS 原生宿主 smoke | `apps/native-smoke/ios/`（独立 UIKit/XcodeGen 嵌入宿主） | 编译、签名、iPhone 11 安装通过；uni-app x Engine-resident hybrid Debug QA 已完成程序化 `LAUNCHED`/渲染 QA；纯云正式包与真实手指显隐/前后台/退出仍待补 |
+| Android 原生宿主 smoke（历史归档，仓库已移除） | `~/.warfire/archive/native-smoke-20261216/android/` | standalone 通过；已接入同一份 Runtime Bridge 源码和 Debug QA receiver |
+| iOS 原生宿主 smoke（历史归档，仓库已移除） | `~/.warfire/archive/native-smoke-20261216/ios/`（独立 UIKit/XcodeGen 嵌入宿主） | 编译、签名、iPhone 11 安装通过；uni-app x Engine-resident hybrid Debug QA 已完成程序化 `LAUNCHED`/渲染 QA；纯云正式包与真实手指显隐/前后台/退出仍待补 |
 | uni-app x App 外壳 | `apps/mobile/` | 已创建，待接 native-view |
 | GodotRuntime UTS 插件 | `apps/mobile/uni_modules/godot-runtime/` | Android v1 API/Bridge 与 iOS Swift/ObjC/UTS Engine-resident 桥均已编译通过；Android 自动化闭环已通过，iOS hybrid Debug QA 程序化首帧/渲染 QA 已通过，纯云包和人工交互验收待完成 |
 
@@ -210,7 +210,7 @@
 - Android 宿主源码：已完成，Gradle 构建成功。
 - Android 真机安装与运行：已完成，A1–A8 通过。
 - iOS 宿主：独立 Xcode 工程、签名 IPA、iPhone 11 安装和启动通过；2026-12-15 iOS hybrid Debug QA 已启动大厅、首帧 `LAUNCHED` 和程序化渲染 QA 通过。真实手指触控、显隐循环、前后台恢复、关闭返回大厅与大厅退出 App 仍待人工验收；纯云正式包待 DCloud 额度恢复后补打。
-- iOS Apple Embedded Spike：`apps/native-smoke/ios/` 已完成 XcodeGen 工程、签名、安装、引擎启动和 `GDTViewController` 创建；复现时必须在引擎初始化后创建视图，并保持可执行文件 basename 与 `Warfire.pck` 一致。`UTSiOSHookProxy` 已接入 hybrid Debug QA，真实触控、安全区、显隐循环和前后台仍未验收，详见 `docs/native/IOS_EMBED_SPIKE.md`。
+- iOS Apple Embedded Spike：`apps/native-smoke/ios/` 已完成 XcodeGen 工程、签名、安装、引擎启动和 `GDTViewController` 创建（原目录已从仓库移除，完整本机归档 `~/.warfire/archive/native-smoke-20261216/ios/`）；复现时必须在引擎初始化后创建视图，并保持可执行文件 basename 与 `Warfire.pck` 一致。`UTSiOSHookProxy` 已接入 hybrid Debug QA，真实触控、安全区、显隐循环和前后台仍未验收，详见 `docs/native/IOS_EMBED_SPIKE.md`。
 - UTS 桥接：Android/iOS v1 接口、应用级 runtime store 与原生 Bridge 均已实现。Android `com.warfire.mobile` 云打包 APK（versionCode 13、来源提交 `bc064c3`，不是当前 HEAD）完成大厅 → Godot → `LAUNCHED`、Back/暂停、Home 62 秒后台、退出回大厅、4 次重进新局与大厅退出 App（进程结束）；退出回大厅仍按 ADR-0011 使用 `ProcessPhoenix`，PID 会重建、引擎非常驻。iOS `com.warfire.game` Engine-resident hybrid Debug QA 完成编译、真机 fresh install、大厅显示、程序化 `LAUNCHED` 与 `WARFIRE_RENDER_QA`；`tools/test_ios_runtime_file_bridge.py` 覆盖首次进入、暂停/恢复、停止、进程常驻、再次进入以及 `CLOSE_TIMEOUT` 后安全重试。iOS 真实手指显隐/前后台/退出与 Release 退出仍待人工验收。
 - Android 返回键：战斗内首下 Back 打开暂停层，PID 与前台 Activity 保持；证据 `~/.warfire/smoke/android-backqa-paused.png`。
 - Android UTS 证据：HBuilderX CLI 编译成功；`adb install` 基座成功；`GodotAppLauncher` 从 `com.warfire.mobile` 启动并带启动 extras；uiautomator 可见 `WARFIRE` / `BOOT SCENE`；返回后回到 `io.dcloud.uniappxv.UniAppActivity`。
@@ -233,4 +233,4 @@
 - 触控日志：`Warfire touch received: (600.0, 270.0)`
 - 引擎销毁日志：`GodotRenderer: Destroying Godot Engine`
 - 截图（本机不入库）：`~/.warfire/smoke/android-host-fullscreen.png`、`~/.warfire/smoke/android-host-touch.png`
-- AAR 和 APK 构建产物不提交 Git；`apps/native-smoke/android/README.md` 记录复现命令。
+- AAR 和 APK 构建产物不提交 Git；`apps/native-smoke/` 已从仓库移除，原复现说明随完整归档保存在 `~/.warfire/archive/native-smoke-20261216/android/README.md`。
