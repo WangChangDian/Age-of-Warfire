@@ -15,6 +15,10 @@ const DIFFICULTY_OPTIONS := [
 ]
 const ENTER_BATTLE_TEXT := "进入游戏"
 const EXIT_APP_TEXT := "退出 App"
+const EXIT_CONFIRM_TITLE_TEXT := "退出游戏"
+const EXIT_CONFIRM_MESSAGE_TEXT := "确认结束 App 进程？"
+const EXIT_CONFIRM_CANCEL_TEXT := "取消"
+const EXIT_CONFIRM_CONFIRM_TEXT := "确定退出"
 const FOOTER_HINT_TEXT := "拖动地图 · 双指缩放 · 编队作战"
 const VERSION_TEMPLATE := "v%s  ·  单机垂直切片"
 const SCENE_LOAD_FAILED_TEXT := "无法进入战场，请重试"
@@ -40,6 +44,13 @@ const SafeArea = preload("res://scripts/presentation/safe_area.gd")
 @onready var enter_button: Button = $SafeArea/Layout/MenuPanel/PanelMargin/MenuBox/EnterButton
 @onready var exit_app_button: Button = $SafeArea/Layout/MenuPanel/PanelMargin/MenuBox/ExitAppButton
 @onready var feedback_label: Label = $SafeArea/Layout/MenuPanel/PanelMargin/MenuBox/FeedbackLabel
+@onready var exit_confirm_overlay: ColorRect = $ExitConfirmOverlay
+@onready var exit_confirm_safe_area: MarginContainer = $ExitConfirmOverlay/ExitConfirmSafeArea
+@onready var exit_confirm_panel: PanelContainer = $ExitConfirmOverlay/ExitConfirmSafeArea/ExitConfirmCenter/ExitConfirmPanel
+@onready var exit_confirm_title_label: Label = $ExitConfirmOverlay/ExitConfirmSafeArea/ExitConfirmCenter/ExitConfirmPanel/ExitConfirmMargin/ExitConfirmBox/ExitConfirmTitle
+@onready var exit_confirm_message_label: Label = $ExitConfirmOverlay/ExitConfirmSafeArea/ExitConfirmCenter/ExitConfirmPanel/ExitConfirmMargin/ExitConfirmBox/ExitConfirmMessage
+@onready var cancel_exit_button: Button = $ExitConfirmOverlay/ExitConfirmSafeArea/ExitConfirmCenter/ExitConfirmPanel/ExitConfirmMargin/ExitConfirmBox/ExitConfirmButtons/CancelExitButton
+@onready var confirm_exit_button: Button = $ExitConfirmOverlay/ExitConfirmSafeArea/ExitConfirmCenter/ExitConfirmPanel/ExitConfirmMargin/ExitConfirmBox/ExitConfirmButtons/ConfirmExitButton
 
 var ai_difficulty: String = "normal"
 var difficulty_buttons: Dictionary = {}
@@ -48,6 +59,7 @@ var ui_theme: Theme
 var _difficulty_group: ButtonGroup
 var _entering_battle := false
 var _exit_requested := false
+var _exit_confirmation_open := false
 var _safe_area_reported := false
 
 
@@ -62,11 +74,8 @@ func _ready() -> void:
 	if not ai_difficulty in WarfireUserSettings.VALID_AI_DIFFICULTIES:
 		ai_difficulty = "normal"
 	_refresh_difficulty_buttons()
-	exit_app_button.visible = should_show_exit_button(
-		OS.get_name(),
-		OS.is_debug_build(),
-		bool(ProjectSettings.get_setting("warfire/debug_exit_button", true))
-	)
+	exit_app_button.visible = _exit_button_allowed()
+	exit_confirm_overlay.visible = false
 	_apply_safe_area_layout()
 	resized.connect(_apply_safe_area_layout)
 	print("Warfire lobby ready: v%s difficulty=%s exit_visible=%s" % [
@@ -109,6 +118,10 @@ func _apply_copy_and_buttons() -> void:
 	version_label.text = VERSION_TEMPLATE % APP_VERSION
 	enter_button.text = ENTER_BATTLE_TEXT
 	exit_app_button.text = EXIT_APP_TEXT
+	exit_confirm_title_label.text = EXIT_CONFIRM_TITLE_TEXT
+	exit_confirm_message_label.text = EXIT_CONFIRM_MESSAGE_TEXT
+	cancel_exit_button.text = EXIT_CONFIRM_CANCEL_TEXT
+	confirm_exit_button.text = EXIT_CONFIRM_CONFIRM_TEXT
 	feedback_label.text = ""
 
 	_style_label(english_title_label, 20, Color(0.78, 0.58, 0.29))
@@ -121,8 +134,11 @@ func _apply_copy_and_buttons() -> void:
 	_style_label(difficulty_heading_label, 25, Color(0.95, 0.89, 0.77))
 	_style_label(difficulty_note_label, 17, Color(0.71, 0.69, 0.61))
 	_style_label(feedback_label, 15, Color(0.95, 0.58, 0.43))
+	_style_label(exit_confirm_title_label, 36, Color(0.96, 0.87, 0.68))
+	_style_label(exit_confirm_message_label, 22, Color(0.82, 0.80, 0.72))
 
 	menu_panel.add_theme_stylebox_override("panel", _make_panel_style())
+	exit_confirm_panel.add_theme_stylebox_override("panel", _make_panel_style())
 	_difficulty_group = ButtonGroup.new()
 	difficulty_buttons.clear()
 	for option in DIFFICULTY_OPTIONS:
@@ -147,6 +163,12 @@ func _apply_copy_and_buttons() -> void:
 	_apply_secondary_button_style(exit_app_button)
 	exit_app_button.add_theme_font_size_override("font_size", 19)
 	exit_app_button.pressed.connect(_on_exit_app_pressed)
+	_apply_secondary_button_style(cancel_exit_button)
+	cancel_exit_button.add_theme_font_size_override("font_size", 20)
+	cancel_exit_button.pressed.connect(_on_cancel_exit_pressed)
+	_apply_primary_button_style(confirm_exit_button)
+	confirm_exit_button.add_theme_font_size_override("font_size", 20)
+	confirm_exit_button.pressed.connect(_on_confirm_exit_pressed)
 
 
 func _style_label(label: Label, font_size: int, color: Color) -> void:
@@ -249,6 +271,8 @@ func _apply_secondary_button_style(button: Button) -> void:
 
 
 func _set_ai_difficulty(value: String) -> void:
+	if _exit_confirmation_open:
+		return
 	if not value in WarfireUserSettings.VALID_AI_DIFFICULTIES:
 		return
 	ai_difficulty = value
@@ -267,7 +291,7 @@ func _refresh_difficulty_buttons() -> void:
 
 
 func _enter_battle() -> void:
-	if _entering_battle:
+	if _entering_battle or _exit_confirmation_open:
 		return
 	_entering_battle = true
 	enter_button.disabled = true
@@ -281,14 +305,58 @@ func _enter_battle() -> void:
 	print("WARFIRE_LOBBY_ENTER_FAILED error=%d" % error)
 
 
+func _exit_button_allowed() -> bool:
+	return should_show_exit_button(
+		OS.get_name(),
+		OS.is_debug_build(),
+		bool(ProjectSettings.get_setting("warfire/debug_exit_button", true))
+	)
+
+
 func _on_exit_app_pressed() -> void:
-	if _exit_requested:
+	if _exit_requested or _exit_confirmation_open:
+		return
+	if not exit_app_button.visible or not _exit_button_allowed():
+		return
+	_show_exit_confirmation()
+
+
+func _show_exit_confirmation() -> void:
+	if _exit_requested or _exit_confirmation_open:
+		return
+	_exit_confirmation_open = true
+	exit_confirm_overlay.visible = true
+	feedback_label.text = ""
+	_set_lobby_input_disabled(true)
+	print("WARFIRE_EXIT_CONFIRM_OPEN")
+
+
+func _cancel_exit_confirmation() -> void:
+	if not _exit_confirmation_open:
+		return
+	_exit_confirmation_open = false
+	exit_confirm_overlay.visible = false
+	_set_lobby_input_disabled(false)
+	print("WARFIRE_EXIT_CONFIRM_CANCELLED")
+
+
+func _on_cancel_exit_pressed() -> void:
+	_cancel_exit_confirmation()
+
+
+func _on_confirm_exit_pressed() -> void:
+	if _exit_requested or not _exit_confirmation_open:
 		return
 	var action := exit_action_for(OS.get_name(), OS.is_debug_build())
 	if action == "disabled":
+		_cancel_exit_confirmation()
 		feedback_label.text = EXIT_FAILED_TEXT
 		return
 	_exit_requested = true
+	_exit_confirmation_open = false
+	exit_confirm_overlay.visible = false
+	_set_lobby_input_disabled(true)
+	print("WARFIRE_EXIT_CONFIRM_ACCEPTED")
 	print("Warfire app exit requested")
 	if action == "kill":
 		# Debug QA only: iOS Release hides the button behind an explicit platform policy.
@@ -296,9 +364,28 @@ func _on_exit_app_pressed() -> void:
 		print("Warfire iOS app exit kill result: %s" % kill_result)
 		if kill_result != OK:
 			_exit_requested = false
+			_set_lobby_input_disabled(false)
 			feedback_label.text = EXIT_FAILED_TEXT
 		return
 	get_tree().quit()
+
+
+func _set_lobby_input_disabled(disabled: bool) -> void:
+	enter_button.disabled = disabled or _entering_battle
+	exit_app_button.disabled = disabled
+	for button in difficulty_buttons.values():
+		(button as Button).disabled = disabled
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and _exit_confirmation_open:
+		_cancel_exit_confirmation()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _exit_confirmation_open and event.is_action_pressed("ui_cancel"):
+		_cancel_exit_confirmation()
+		get_viewport().set_input_as_handled()
 
 
 func _apply_safe_area_layout() -> void:
@@ -314,6 +401,10 @@ func _apply_safe_area_layout() -> void:
 	safe_area.add_theme_constant_override("margin_top", BASE_MARGIN_VERTICAL + int(round(float(insets.get("top", 0.0)))))
 	safe_area.add_theme_constant_override("margin_right", BASE_MARGIN_HORIZONTAL + int(round(float(insets.get("right", 0.0)))))
 	safe_area.add_theme_constant_override("margin_bottom", BASE_MARGIN_VERTICAL + int(round(float(insets.get("bottom", 0.0)))))
+	exit_confirm_safe_area.add_theme_constant_override("margin_left", BASE_MARGIN_HORIZONTAL + int(round(float(insets.get("left", 0.0)))))
+	exit_confirm_safe_area.add_theme_constant_override("margin_top", BASE_MARGIN_VERTICAL + int(round(float(insets.get("top", 0.0)))))
+	exit_confirm_safe_area.add_theme_constant_override("margin_right", BASE_MARGIN_HORIZONTAL + int(round(float(insets.get("right", 0.0)))))
+	exit_confirm_safe_area.add_theme_constant_override("margin_bottom", BASE_MARGIN_VERTICAL + int(round(float(insets.get("bottom", 0.0)))))
 	if OS.has_feature("mobile") and not _safe_area_reported:
 		_safe_area_reported = true
 		print("WARFIRE_SAFE_AREA scene=Boot viewport=%s window=%s safe=%s insets=%s" % [

@@ -64,6 +64,51 @@ func _run() -> void:
 	_check(WarfireBoot.exit_action_for("Android", true) == "quit", "Android lobby exit quits the app")
 	_check(WarfireBoot.exit_action_for("iOS", true) == "kill", "iOS debug QA exit uses debug kill path")
 	_check(WarfireBoot.exit_action_for("iOS", false) == "disabled", "iOS release exit is disabled")
+	_check(not boot.exit_confirm_overlay.visible, "exit confirmation starts hidden")
+	_check(boot.exit_confirm_overlay.mouse_filter == Control.MOUSE_FILTER_STOP, "exit confirmation blocks lobby input")
+	_check(boot.exit_confirm_title_label.text == WarfireBoot.EXIT_CONFIRM_TITLE_TEXT, "exit confirmation title is exact")
+	_check(boot.exit_confirm_message_label.text == WarfireBoot.EXIT_CONFIRM_MESSAGE_TEXT, "exit confirmation message is exact")
+	_check(boot.cancel_exit_button.text == WarfireBoot.EXIT_CONFIRM_CANCEL_TEXT, "exit confirmation exposes cancel")
+	_check(boot.confirm_exit_button.text == WarfireBoot.EXIT_CONFIRM_CONFIRM_TEXT, "exit confirmation exposes confirm")
+	_check(boot.exit_app_button.pressed.is_connected(Callable(boot, "_on_exit_app_pressed")), "exit App button opens confirmation handler")
+	_check(boot.cancel_exit_button.pressed.is_connected(Callable(boot, "_on_cancel_exit_pressed")), "cancel button is wired to confirmation cancel")
+	_check(boot.confirm_exit_button.pressed.is_connected(Callable(boot, "_on_confirm_exit_pressed")), "confirm button is wired to exit handler")
+
+	boot.exit_app_button.emit_signal("pressed")
+	_check(boot.exit_confirm_overlay.visible, "exit App opens confirmation instead of quitting immediately")
+	_check(boot._exit_confirmation_open, "confirmation state is open")
+	_check(not boot._exit_requested, "opening confirmation does not request exit")
+	_check(boot.enter_button.disabled and boot.exit_app_button.disabled, "confirmation disables lobby controls")
+	for difficulty_button in boot.difficulty_buttons.values():
+		_check((difficulty_button as Button).disabled, "confirmation disables difficulty buttons")
+	boot.exit_app_button.emit_signal("pressed")
+	_check(boot.exit_confirm_overlay.visible, "repeated exit tap does not bypass confirmation")
+	boot.enter_button.emit_signal("pressed")
+	await process_frame
+	_check(current_scene == boot, "enter handler cannot bypass open confirmation")
+
+	boot.cancel_exit_button.emit_signal("pressed")
+	_check(not boot.exit_confirm_overlay.visible, "cancel hides exit confirmation")
+	_check(not boot._exit_confirmation_open, "cancel clears confirmation state")
+	_check(not boot.enter_button.disabled and not boot.exit_app_button.disabled, "cancel re-enables lobby buttons")
+	_check(current_scene == boot, "cancel stays in lobby")
+
+	boot.exit_app_button.emit_signal("pressed")
+	var cancel_event := InputEventAction.new()
+	cancel_event.action = "ui_cancel"
+	cancel_event.pressed = true
+	boot._unhandled_input(cancel_event)
+	_check(not boot.exit_confirm_overlay.visible, "ui_cancel cancels exit confirmation")
+
+	boot.exit_app_button.emit_signal("pressed")
+	boot._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(not boot.exit_confirm_overlay.visible, "Android Back notification cancels exit confirmation")
+
+	boot.exit_app_button.visible = false
+	boot._on_exit_app_pressed()
+	_check(not boot.exit_confirm_overlay.visible, "hidden iOS release exit button does not open confirmation")
+	boot.exit_app_button.visible = true
+	boot._set_lobby_input_disabled(false)
 
 	boot.enter_button.emit_signal("pressed")
 	await process_frame

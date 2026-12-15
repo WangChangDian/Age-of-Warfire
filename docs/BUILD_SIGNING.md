@@ -186,7 +186,7 @@ xcrun devicectl device uninstall app --device <iPhone-UDID> com.warfire.game
 xcrun devicectl device install app --device <iPhone-UDID> path/to/Warfire.app
 ```
 
-iOS 大厅“退出 App”仅在 Debug QA 且用户明确点击时允许 `OS.kill`；Release 隐藏该按钮并保留系统手势退出。比赛内退出只返回 Godot 大厅，不调用 `OS.kill`。
+iOS 大厅“退出 App”仅在 Debug QA 且用户明确点击确认后允许 `OS.kill`；点击后必须先显示“退出游戏 / 确认结束 App 进程？ / 取消 / 确定退出”确认层。Release 隐藏该按钮、不显示确认层并保留系统手势退出。比赛内退出只返回 Godot 大厅，不调用 `OS.kill`。
 
 iPhone 首次连接 LAN 游戏服务器时会显示“允许查找本地网络中的设备”，必须由用户点击“允许”；这不影响无联机会话时的本地单机模式。
 
@@ -201,8 +201,9 @@ iPhone 首次连接 LAN 游戏服务器时会显示“允许查找本地网络�
 
 ### 4.1 当前 Godot 独立 App（ADR-0013）
 
-- Android APK：`game/godot/build/android/lobby-20261215-135508/Warfire.apk`，SHA-256 `84c1fdcf48112f6c3778a08e403f5990bceb1d6933980a46471aed88fc686451`，包名 `com.warfire.game`、versionCode `1`、versionName `0.1.0`；apksigner v2/v3 通过；Android 17/API 37 arm64 模拟器完成大厅 → Battle → Back/顶部退出回大厅 → 新局 → 大厅退出 App。
-- iOS IPA：`game/godot/build/ios/lobby-20261215-140500/Warfire.ipa`，SHA-256 `6a488b80127d3af8c8c5651ed444ab54d24a063577e9004bec73a630052557be`，`com.warfire.game`、0.1.0 (1)；`codesign --verify --deep --strict` 通过；fresh uninstall 后已安装到 iPhone 11，Boot 大厅截图确认标题、难度、进入和退出 App 完整显示；真实手指进入/返回/前后台仍待补。
+- Android APK：`game/godot/build/android/lobby-20261215-155110/Warfire.apk`，SHA-256 `037b1d00f1dca1058b5c61a57c59c544920c24c6a347c531c710a8ab6190c369`，包名 `com.warfire.game`、versionCode `1`、versionName `0.1.0`；apksigner v2/v3 通过；Xiaomi 25019PNF3C 真机完成退出二次确认弹出/取消/Back 取消、进入 Battle、返回大厅、再次进入新局和确认退出回桌面。
+- iOS IPA：`game/godot/build/ios/lobby-20261215-155200/Warfire.ipa`，SHA-256 `22d83b94949c708ba7c04f62228adff7c4c03e8178ce21d0187352643233fafd`，`com.warfire.game`、0.1.0 (1)；`codesign --verify --deep --strict` 通过；fresh uninstall 后已安装到 iPhone 11，`01-ios-lobby-new-ipa.png` 确认 Boot 大厅显示；真实手指进入/返回/退出 App/前后台仍待人工。
+- 大厅退出策略：Android/桌面确认后 `get_tree().quit()`；iOS Debug QA 确认后 `OS.kill(OS.get_process_id())`；iOS Release 隐藏“退出 App”按钮且不显示确认层，使用系统手势退出。确认层显示时阻止大厅其他按钮输入，Android Back / `ui_cancel` 取消，重复点击不会绕过确认。
 - iOS 模拟器 ARM64/x86_64 均因 Godot 4.8 simulator `libgodot.a` 与 `AccessKit` slice 架构不匹配无法链接；证据 `~/.warfire/smoke/godot-standalone-ios-20261215/ios-simulator-blocker.txt`。
 - 当前开发调试标识：Android/iOS 均为 `com.warfire.game`；正式 ID 未配置。
 - 比赛内退出返回 Godot Boot 大厅，不再通过 ProcessPhoenix、UTS 或 Engine-resident 宿主桥；`GDTViewController` 仍存在于 Godot 4.8 引擎二进制中，属于引擎内部类，不是旧 uni-app 自定义宿主。

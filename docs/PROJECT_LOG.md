@@ -185,6 +185,8 @@
 | 2026-12-15 ADR-0013 架构迁移 | 需要停止 uni-app x / UTS / HBuilderX / DCloud 宿主链，避免双工程和 Engine-resident 生命周期维护成本 | 新增 `docs/adr/0013-godot-complete-client.md`；Godot 成为完整客户端 App（Boot 大厅 + Battle + Replay）；删除 `apps/mobile`、UTS/HBuilderX 宿主脚本；Boot 大厅和比赛内返回大厅闭环落地；旧宿主记录归档 |
 | 2026-12-15 Godot 独立 App 双端构建/验收 | 需要从当前 HEAD 生成不依赖旧宿主的 Android APK 和 iOS IPA，并验证大厅导航 | Android APK `game/godot/build/android/lobby-20261215-135508/Warfire.apk` SHA-256 `84c1fdcf48112f6c3778a08e403f5990bceb1d6933980a46471aed88fc686451`，模拟器完成大厅→Battle→Back/顶部退出→新局→退出 App；iOS IPA `game/godot/build/ios/lobby-20261215-140500/Warfire.ipa` SHA-256 `6a488b80127d3af8c8c5651ed444ab54d24a063577e9004bec73a630052557be`，codesign/Profile/Bundle ID/版本通过；旧 hybrid 数据 fresh uninstall 后安装到 iPhone 11，`08-fresh-install-lobby.png` 确认 Boot 大厅显示，真实手势生命周期待人工；首次全量门禁发现 Battle UI Smoke 仍启动主场景，已改为显式加载 `Battle.tscn`，`tools/ci.sh --full` 复跑通过，日志 `~/.warfire/smoke/godot-client-ci-full-20261215-2.log` |
 
+| 2026-12-15 大厅退出二次确认与双端重建 | Android 大厅点击退出 App 直接 quit，iOS Debug QA 也缺少确认；需要同步构建并做真机验收 | Boot 新增“退出游戏 / 确认结束 App 进程？ / 取消 / 确定退出”确认层，阻止底层误触并处理 Android Back / `ui_cancel` 取消；Android/桌面确认后 `quit()`，iOS Debug 确认后 `OS.kill`，iOS Release 隐藏按钮且不显示确认层；Lobby 测试增至 69 项；Xiaomi 25019PNF3C 真机通过确认/取消/Back/进入/返回/重入/确认退出；新 APK `game/godot/build/android/lobby-20261215-155110/Warfire.apk` SHA-256 `037b1d00f1dca1058b5c61a57c59c544920c24c6a347c531c710a8ab6190c369`，新 IPA `game/godot/build/ios/lobby-20261215-155200/Warfire.ipa` SHA-256 `22d83b94949c708ba7c04f62228adff7c4c03e8178ce21d0187352643233fafd`；iPhone 11 fresh install 后大厅截图通过；`tools/ci.sh --full` 通过，日志 `~/.warfire/smoke/godot-exit-confirm-ci-full-20261215.log`；证据 `~/.warfire/smoke/godot-exit-confirm-android-20261215/EVIDENCE.md`、`~/.warfire/smoke/godot-exit-confirm-ios-20261215/EVIDENCE.md` |
+
 ## 3. 方案调整记录
 
 | 日期 | 原方案 | 调整后 | 原因 |
@@ -210,7 +212,7 @@
 
 | 问题 | 影响 | 处理 |
 |---|---|---|
-| 当前 Godot 独立 App iOS 手势生命周期 | fresh install 后 Boot 大厅已显示；真实手指进入/返回、前后台与退出 App 尚未完成 | 在 iPhone 11 上继续补人工矩阵；覆盖安装前必须先清理旧 `Documents/uni-app-x`，否则会黑屏 |
+| 当前 Godot 独立 App iOS 手势生命周期 | 新 IPA fresh install 后 Boot 大厅已显示；真实手指进入/返回、前后台与退出 App 尚未完成 | 在 iPhone 11 上继续补人工矩阵；大厅退出确认层已由 Lobby 69 项自动化 + Xiaomi 真机验证，iOS 真机点击待确认 |
 | 旧 hybrid 覆盖安装黑屏 | 旧 `Documents/uni-app-x` 与 runtime 数据会保留，即使已切换独立 IPA | fresh uninstall + install；当前证据 `~/.warfire/smoke/godot-standalone-ios-20261215/08-fresh-install-lobby.png` |
 | 旧 uni-app x / UTS 宿主链 | 已由 ADR-0013 从当前产品路径移除；历史脚本和 ignored 产物不再维护 | 旧源码从 Git `4817461` 回溯；旧 ignored 产物归档在 `~/.warfire/archive/uni-app-mobile-20261215/`；当前构建使用 `tools/build_android_debug_apk.sh` 与 `tools/build_ios_debug_ipa.sh` |
 | Android 返回时大厅重建 | 2026-12-15 v13 云基座复验确认仍走 `ProcessPhoenix`（PID `14071→24494`）；ADR-0011 明确 Android 语义保持不变 | 功能可用且 EXITED 事件已持久化；`native-view`/常驻引擎作为后续优化，不在 P0-B 契约中声称 Android 常驻 |

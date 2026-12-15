@@ -168,3 +168,71 @@ custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 horizontal_alignment = 1
 text = ""
+
+[node name="ExitConfirmOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.015, 0.02, 0.015, 0.84)
+
+[node name="ExitConfirmSafeArea" type="MarginContainer" parent="ExitConfirmOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 28
+
+[node name="ExitConfirmCenter" type="CenterContainer" parent="ExitConfirmOverlay/ExitConfirmSafeArea"]
+layout_mode = 2
+
+[node name="ExitConfirmPanel" type="PanelContainer" parent="ExitConfirmOverlay/ExitConfirmSafeArea/ExitConfirmCenter"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+
+[node name="ExitConfirmMargin" type="MarginContainer" parent="ExitConfirmOverlay/ExitConfirmSafeArea/ExitConfirmCenter/ExitConfirmPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 28
+
+[node name="ExitConfirmBox" type="VBoxContainer" parent="ExitConfirmOverlay/ExitConfirmSafeArea/ExitConfirmCenter/ExitConfirmPanel/ExitConfirmMargin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="ExitConfirmTitle" type="Label" parent="ExitConfirmOverlay/ExitConfirmSafeArea/ExitConfirmCenter/ExitConfirmPanel/ExitConfirmMargin/ExitConfirmBox"]
+layout_mode = 2
+text = "退出游戏"
+horizontal_alignment = 1
+
+[node name="ExitConfirmMessage" type="Label" parent="ExitConfirmOverlay/ExitConfirmSafeArea/ExitConfirmCenter/ExitConfirmPanel/ExitConfirmMargin/ExitConfirmBox"]
+layout_mode = 2
+text = "确认结束 App 进程？"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ExitConfirmButtons" type="HBoxContainer" parent="ExitConfirmOverlay/ExitConfirmSafeArea/ExitConfirmCenter/ExitConfirmPanel/ExitConfirmMargin/ExitConfirmBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="CancelExitButton" type="Button" parent="ExitConfirmOverlay/ExitConfirmSafeArea/ExitConfirmCenter/ExitConfirmPanel/ExitConfirmMargin/ExitConfirmBox/ExitConfirmButtons"]
+custom_minimum_size = Vector2(176, 56)
+layout_mode = 2
+text = "取消"
+
+[node name="ConfirmExitButton" type="Button" parent="ExitConfirmOverlay/ExitConfirmSafeArea/ExitConfirmCenter/ExitConfirmPanel/ExitConfirmMargin/ExitConfirmBox/ExitConfirmButtons"]
+custom_minimum_size = Vector2(176, 56)
+layout_mode = 2
+text = "确定退出"

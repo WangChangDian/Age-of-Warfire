@@ -100,7 +100,7 @@ tools/ci.sh --full
 adb install -r -d -t game/godot/build/android/lobby-<timestamp>/Warfire.apk
 ```
 
-大厅入口：停留大厅 → 选择 AI 难度 → 进入游戏 → 比赛内退出返回大厅 → 再次进入新局 → 大厅“退出 App”结束进程。
+大厅入口：停留大厅 → 选择 AI 难度 → 进入游戏 → 比赛内退出返回大厅 → 再次进入新局 → 大厅“退出 App” → 二次确认后结束进程。确认层支持“取消”和 Android Back / `ui_cancel` 取消。
 
 ## iOS 独立 Debug IPA
 
@@ -116,7 +116,7 @@ WARFIRE_IOS_LOCAL_ONLY=1 ./tools/build_ios_debug_ipa.sh
 xcrun devicectl device uninstall app --device <iPhone-UDID> com.warfire.game
 ```
 
-大厅“退出 App”在 iOS Debug QA 允许通过明确点击结束 QA 进程；iOS Release 隐藏该按钮并保留系统手势退出。比赛内退出只返回 Godot 大厅，不结束 App。正式 Bundle ID、发布签名和 App Store 配置在发布阶段另行确定。
+大厅“退出 App”在 iOS Debug QA 允许通过“退出游戏 / 确认结束 App 进程？ / 取消 / 确定退出”二次确认后结束 QA 进程；iOS Release 隐藏该按钮并保留系统手势退出。比赛内退出只返回 Godot 大厅，不结束 App。正式 Bundle ID、发布签名和 App Store 配置在发布阶段另行确定。
 
 ## 联机会话
 

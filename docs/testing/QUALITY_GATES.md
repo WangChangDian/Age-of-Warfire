@@ -101,7 +101,7 @@ tools/ci.sh --full   # 发布前全量：快速门禁 + AI + Maven + 重连/4V4/
 - iOS：`tools/build_ios_debug_ipa.sh`，校验 codesign、Bundle ID、版本、旧宿主文件/符号以及可解包 IPA；
 - 设备/模拟器可用时执行大厅 → 进入游戏 → 比赛内退出回大厅 → 再次进入新局 → 大厅退出 App 的人工或自动化验证；不可用时必须明确标记“未真机验证”。
 
-Lobby 测试至少覆盖：启动停留大厅、不自动进入 Battle、标题/副标题/版本、三档 AI 难度持久化、进入 Battle、Back/准备层/暂停层/结算层退出返回大厅、退出时关闭网络、停止音频、恢复 `paused=false` 和音频总线未静音。
+Lobby 测试至少覆盖：启动停留大厅、不自动进入 Battle、标题/副标题/版本、三档 AI 难度持久化、进入 Battle、Back/准备层/暂停层/结算层退出返回大厅、退出时关闭网络、停止音频、恢复 `paused=false` 和音频总线未静音，以及大厅退出 App 二次确认的取消/Back/`ui_cancel`/确认按钮与平台策略。
 
 Battle UI 网络/4V4 Smoke 必须显式加载 `res://scenes/game/Battle.tscn`，不得依赖主场景自动进入 Battle；主场景 `Boot.tscn` 保持大厅并禁止 auto-enter。
 

@@ -12,12 +12,12 @@
 | 交付物 | 路径/入口 | 状态 |
 |---|---|---|
 | Godot 完整客户端 | `game/godot/`：Boot + Battle + Replay | ✅ 已实现 |
-| 大厅自动化测试 | `game/godot/tests/run_lobby_tests.gd` | ✅ 44 项通过 |
+| 大厅自动化测试 | `game/godot/tests/run_lobby_tests.gd` | ✅ 69 项通过（含退出二次确认） |
 | Battle 退出回归 | `game/godot/tests/run_battle_integration_tests.gd` | ✅ 94 项通过 |
-| Android 独立 APK | `game/godot/build/android/lobby-20261215-135508/Warfire.apk` | ✅ 构建/签名/模拟器导航通过 |
-| iOS 独立 IPA | `game/godot/build/ios/lobby-20261215-140500/Warfire.ipa` | ✅ 构建/签名/iPhone 11 fresh install + 大厅显示；交互待确认 |
-| Android 设备/模拟器 | `emulator-5556`，`sdk_gphone64_arm64`，Android 17 / API 37 | ✅ 已安装并完成大厅导航/退出 |
-| iOS 设备/模拟器 | iPhone 11 `iPhone12,1`，iOS 27.2.1；iPhone 17 / iOS 27 模拟器 | ✅ fresh install 后 Boot 大厅已显示；模拟器架构不匹配 |
+| Android 独立 APK | `game/godot/build/android/lobby-20261215-155110/Warfire.apk` | ✅ 构建/签名/Xiaomi 真机验收通过 |
+| iOS 独立 IPA | `game/godot/build/ios/lobby-20261215-155200/Warfire.ipa` | ✅ 构建/签名/iPhone 11 fresh install + 大厅显示；真实手指待人工 |
+| Android 设备 | Xiaomi 25019PNF3C `e0ca50c3`，Android 17 / API 37，3200×1440 | ✅ 真机完成退出二次确认与大厅导航闭环 |
+| iOS 设备/模拟器 | iPhone 11 `iPhone12,1`，iOS 27.2.1；iPhone 17 / iOS 27 模拟器 | ✅ 新 IPA fresh install 后 Boot 大厅显示；模拟器架构不匹配 |
 
 构建前置：Godot 4.8 Stable、Android SDK/build-tools、`~/.android/debug.keystore`、Xcode 27.2、`WarfireGame_Development_iPhone11` Development Profile。测试前确认 `docs/ENVIRONMENT.md` 的当前设备状态；真机不可用时允许使用模拟器，但必须与真机证据分开记录。
 
@@ -25,24 +25,24 @@
 
 | # | 用例 | 通过标准 | 当前状态/证据 |
 |---|---|---|---|
-| L1 | Boot 大厅 | 启动后停留大厅；显示标题、英文名、副标题、版本、AI 难度、进入与退出按钮；不暂停 SceneTree、不静音音频 | ✅ `run_lobby_tests.gd` 44 项 |
-| L2 | AI 难度 | 轻松/标准/强硬选择写入 `user://settings.json`，重载大厅后恢复 | ✅ 自动化 44 项；Android 模拟器持久化为 `hard` |
-| L3 | 进入 Battle | 大厅“进入游戏”切换到 Battle，准备层可见，不自动开始 | ✅ 自动化 44 项；Android 模拟器实测 |
-| L4 | 比赛内退出 | 顶部/准备/暂停/结算/Back 退出均返回 Boot；停止网络、音频和模拟；恢复 `paused=false` 与音频总线 | ✅ Lobby 44 项 + Battle 94 项；Android Back/顶部退出实测 |
-| L5 | 再次进入新局 | 返回大厅后再次进入创建新的 Battle，不复用旧局 | ✅ 自动化 44 项；Android 日志三次 Battle 场景重建 |
-| L6 | 大厅退出 App | Android/桌面 `quit()`；iOS Debug QA 明确点击允许 `OS.kill`；iOS Release 隐藏按钮 | ✅ 自动化策略回归；Android 模拟器进程结束；⚠️ iOS 真实点击待确认 |
-| L7 | Android 构建 | `com.warfire.game`、versionCode 1、Debug 签名、ARM64 运行库、无旧 uni-app/UTS DEX 标记 | ✅ APK SHA-256 `84c1fdcf...`，apksigner v2/v3 通过 |
-| L8 | iOS 构建 | codesign 通过、Bundle ID `com.warfire.game`、0.1.0 (1)、无旧宿主文件/符号 | ✅ IPA SHA-256 `6a488b80...`，fresh install 后 iPhone 11 大厅显示 |
-| L9 | 设备/模拟器闭环 | 大厅 → 进入 → 返回大厅 → 再进新局 → 大厅退出 App；截图/日志归入证据目录 | ✅ Android 模拟器完成；✅ iOS 大厅视觉确认；⚠️ iOS 手势生命周期待人工 |
+| L1 | Boot 大厅 | 启动后停留大厅；显示标题、英文名、副标题、版本、AI 难度、进入与退出按钮；不暂停 SceneTree、不静音音频 | ✅ `run_lobby_tests.gd` 69 项 |
+| L2 | AI 难度 | 轻松/标准/强硬选择写入 `user://settings.json`，重载大厅后恢复 | ✅ 自动化 69 项；Android 持久化验证通过 |
+| L3 | 进入 Battle | 大厅“进入游戏”切换到 Battle，准备层可见，不自动开始 | ✅ 自动化 69 项；Xiaomi 真机实测 |
+| L4 | 比赛内退出 | 顶部/准备/暂停/结算/Back 退出均返回 Boot；停止网络、音频和模拟；恢复 `paused=false` 与音频总线 | ✅ Lobby 69 项 + Battle 94 项；Xiaomi 真机 Back 返回实测 |
+| L5 | 再次进入新局 | 返回大厅后再次进入创建新的 Battle，不复用旧局 | ✅ 自动化 69 项；Xiaomi 真机再次进入 Battle 实测 |
+| L6 | 大厅退出二次确认 | 点击“退出 App”先显示“退出游戏 / 确认结束 App 进程？ / 取消 / 确定退出”；取消、Android Back、`ui_cancel` 均停留大厅；确认层阻挡大厅输入并防重复；Android/桌面确认后 `quit()`，iOS Debug 确认后 `OS.kill`，iOS Release 隐藏按钮且不显示确认层 | ✅ Lobby 69 项 + Xiaomi 真机弹出/取消/Back/确认退出全过程；iOS 策略回归通过，iOS 真实手指待人工 |
+| L7 | Android 构建 | `com.warfire.game`、versionCode 1、Debug 签名、ARM64 运行库、无旧 uni-app/UTS DEX 标记 | ✅ APK SHA-256 `037b1d00...`，apksigner v2/v3 通过 |
+| L8 | iOS 构建 | codesign 通过、Bundle ID `com.warfire.game`、0.1.0 (1)、无旧宿主文件/符号 | ✅ IPA SHA-256 `22d83b94...`，fresh install 后 iPhone 11 大厅显示 |
+| L9 | 设备闭环 | 大厅 → 进入 → 返回大厅 → 再进新局 → 大厅退出二次确认与退出；截图/日志归入证据目录 | ✅ Xiaomi 真机完成全流程；✅ iPhone 新 IPA 大厅显示；⚠️ iOS 真实手指生命周期待人工 |
 
 > 已知平台事实：Godot 标准 Android/iOS 导出模板内部自带 `GodotAppLauncher`、`ProcessPhoenix`、`GDTViewController` 等引擎组件，不能把这些引擎内部类本身当作旧 uni-app 宿主痕迹。当前验收要求是：产品路径不再经过 uni-app/UTS/Engine-resident 宿主，APK/IPA 不含旧项目的 `WarfireRuntimeBridge`、`WarfireIOSGodotEmbedding`、`unimoduleGodotRuntime`、`UniAppX.pck` 等接入产物。
 
 ### 2.1 本轮构建与设备证据
 
-- Android APK：`game/godot/build/android/lobby-20261215-135508/Warfire.apk`，SHA-256 `84c1fdcf48112f6c3778a08e403f5990bceb1d6933980a46471aed88fc686451`；包名 `com.warfire.game`、versionCode `1`；Linux/arm64 模拟器安装和完整导航闭环通过。证据 `~/.warfire/smoke/godot-standalone-android-final-20261215/`。
-- iOS IPA：`game/godot/build/ios/lobby-20261215-140500/Warfire.ipa`，SHA-256 `6a488b80127d3af8c8c5651ed444ab54d24a063577e9004bec73a630052557be`；codesign、Bundle ID `com.warfire.game`、版本 `0.1.0 (1)` 通过；旧 hybrid 数据 fresh uninstall 后安装到 iPhone 11，截图 `08-fresh-install-lobby.png` 已确认 Boot 大厅完整显示。证据 `~/.warfire/smoke/godot-standalone-ios-20261215/`。
+- Android APK：`game/godot/build/android/lobby-20261215-155110/Warfire.apk`，SHA-256 `037b1d00f1dca1058b5c61a57c59c544920c24c6a347c531c710a8ab6190c369`；包名 `com.warfire.game`、versionCode `1`。Xiaomi 25019PNF3C 真机完成：退出确认弹出、取消停留、Back 取消、取消后仍留大厅、进入 Battle、Back 返回大厅、再次进入新局、确认退出后 PID `<none>` 并回到 MIUI 桌面。证据 `~/.warfire/smoke/godot-exit-confirm-android-20261215/`（含 `EVIDENCE.md`、截图与 logcat）。
+- iOS IPA：`game/godot/build/ios/lobby-20261215-155200/Warfire.ipa`，SHA-256 `22d83b94949c708ba7c04f62228adff7c4c03e8178ce21d0187352643233fafd`；codesign、Bundle ID `com.warfire.game`、版本 `0.1.0 (1)` 通过；fresh uninstall 后安装到 iPhone 11，截图 `01-ios-lobby-new-ipa.png` 已确认 Boot 大厅完整显示，旧 `Documents/uni-app-x` 未残留。证据 `~/.warfire/smoke/godot-exit-confirm-ios-20261215/`（含 `EVIDENCE.md`）。真实手指退出确认/进入/返回/前后台仍待人工。
 - iOS 模拟器：ARM64 与 x86_64 均因 Godot 4.8 `ios.zip` 的 `libgodot.a` 与 `AccessKit` simulator slice 架构不匹配而链接失败；详见上述证据目录的 `ios-simulator-blocker.txt` 和 `simulator-x86_64-build.log`，不得写成模拟器通过。
-- `tools/ci.sh --full`：✅ `CI FULL PASSED`，日志 `~/.warfire/smoke/godot-client-ci-full-20261215-2.log`。
+- `tools/ci.sh --full`：✅ `CI FULL PASSED`，日志 `~/.warfire/smoke/godot-exit-confirm-ci-full-20261215.log`。
 - 真机人工项：如设备保持离线，必须写“未真机验证”；模拟器结果不得替代真机结论。
 
 ## 3. 历史归档（ADR-0013 之前的 uni-app x / UTS / Engine-resident 记录）
