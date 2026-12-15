@@ -311,7 +311,7 @@ adb exec-out run-as "$PKG" cat files/ai_perf_qa_result.json
 - iOS 真机已安装包含 Remote 代码的 Debug IPA；本地单机模式已验证。真机首次 LAN 连接会触发 iOS 本地网络权限，等待用户点“允许”时提示会跨重装保留，因此最终安装的是不含本地网络权限描述的 local-only IPA；设备重启后当前处于锁屏状态，需用户解锁后启动 Warfire。
 - 公网服务器临时 Headless Smoke 已验证 Godot Linux 容器可启动，但云安全组未放行 UDP 高位端口，真机/本地公网 ENet 无法接入；临时容器和文件已清理。桌面双客户端和 Battle Remote QA 不受影响。
 - ENet 已显式绑定 `WARFIRE_SERVER_BIND_IP=0.0.0.0`，修复 Linux 容器只监听 UDP6 的问题。
-- 内容包当前为 60 个文件，content version `0.2.1`；AIProfile（含时代优先/最低防御/最低人口/最新时代单位字段）、四时代 Age/Technology 与 `TechnologyTreeDefinition` 已进入内容目录，`simulation_version=0.1.3`，内容 Catalog Hash 为 `sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913`。Schema、内容包、字体 `--check`、预算 `--strict`、四时代闭环 83 项、双地图 AI smoke、Maven 10 项与后端 V10 全链路均通过；完整门禁结果见提交后 `tools/ci.sh --full` 日志。
+- 内容包当前为 60 个文件，content version `0.2.1`；AIProfile（含时代优先/最低防御/最低人口/最新时代单位字段）、四时代 Age/Technology 与 `TechnologyTreeDefinition` 已进入内容目录，`simulation_version=0.1.3`，内容 Catalog Hash 为 `sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913`。Schema、内容包、字体 `--check`、预算 `--strict`、四时代闭环 83 项、双地图 AI smoke、Maven 10 项与后端 V10 全链路均通过；提交后的干净工作区已执行 `tools/ci.sh --full`，结果 `CI FULL PASSED`，日志 `~/.warfire/smoke/p1d-four-age-ci-full-20261215.log`。
 
 ## 7. Python / Schema
 

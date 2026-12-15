@@ -2,7 +2,7 @@
 
 **级别：MUST（P1 单机原型）**  
 **执行时机：契约与策略批次完成并获负责人放行后**  
-**当前状态：2026-12-15 已批准并落地 ADR-0012，P1-D 自动化闭环通过；Android 0.2.1 新 APK 已在 Xiaomi 完成四时代/战斗维修 QA，iOS 新 IPA 待安装**
+**当前状态：2026-12-15 已批准并落地 ADR-0012，P1-D 自动化闭环通过；Android 0.2.1 新 APK 已在 Xiaomi 完成四时代/战斗维修 QA，iOS 新 IPA 待安装；`tools/ci.sh --full` 通过**
 
 ## 1. 目标
 
@@ -90,7 +90,7 @@
 
 ## 9. 当前执行状态
 
-**结论（2026-12-15）：ADR-0012 已批准并落地；P1-D 自动化闭环通过，Android 0.2.1 新 APK 已完成四时代/战斗维修真机 QA；iOS 0.2.1 新 IPA 待安装，raw 双指人工矩阵仍待补。**
+**结论（2026-12-15）：ADR-0012 已批准并落地；P1-D 自动化闭环与 `tools/ci.sh --full` 通过，Android 0.2.1 新 APK 已完成四时代/战斗维修真机 QA；iOS 0.2.1 新 IPA 待安装，raw 双指人工矩阵仍待补。**
 
 ### 9.1 ADR-0012 批准与内容/后端落地
 
@@ -120,4 +120,4 @@
 - iPhone 11 由项目负责人于 2026-12-15 人工验收 Debug IPA 通过（进入/退出返回大厅/重进新局/前后台 5 分钟/退出确认取消与确定/音频/安全区/横屏/中文文案）；记录见 `~/.warfire/smoke/godot-exit-confirm-ios-20261215/EVIDENCE.md`，来源为人工验收，不是 Codex 自动化日志。
 - iOS Release 隐藏退出 App 按钮仅通过策略测试；Release 构建与 Release 真机行为仍待验证；正式 Bundle ID/发布配置仍按项目阶段后置。
 - 新增 Debug QA 入口：`WARFIRE_AGE4_UI_QA=1` 或 `user://warfire_age4_ui_qa.flag`（四时代科技/升级/建造/生产 UI 截图），`WARFIRE_P1_COMBAT_UI_QA=1` 或 `user://warfire_p1_combat_ui_qa.flag`（剑士攻击、受损建筑维修前后、引擎内双触点缩放）；两者均以 `OS.is_debug_build()` 门禁，Release 不启用。
-- 最终 `tools/ci.sh --full` 在提交后的干净工作区执行，日志路径 `~/.warfire/smoke/p1d-four-age-ci-full-20261215.log`；若日志与本节不符，以日志和后续修复提交为准。
+- 2026-12-15 在 P1-D 提交后的干净工作区执行 `tools/ci.sh --full`：✅ `CI FULL PASSED`（含全部 Godot 测试、双地图 AI smoke、Maven、网络/4V4/观战 Smoke、Backend dev/4V4 全链路），日志 `~/.warfire/smoke/p1d-four-age-ci-full-20261215.log`；首次提交 `41e4677` 的通过日志备份为 `~/.warfire/smoke/p1d-four-age-ci-full-41e4677-20261215.log`。
