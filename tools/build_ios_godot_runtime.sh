@@ -20,6 +20,8 @@ NATIVE_FILES=(
   "$NATIVE/WarfireGodotPlugins.cpp"
   "$NATIVE/WarfireIOSLifecyclePolicy.h"
   "$NATIVE/WarfireIOSLifecyclePolicy.m"
+  "$NATIVE/WarfireIOSQaPolicy.h"
+  "$NATIVE/WarfireIOSQaPolicy.m"
   "$NATIVE/WarfireIOSGodotEmbedding.h"
   "$NATIVE/WarfireIOSGodotEmbedding-Info.plist"
   "$NATIVE/exported_symbols.txt"

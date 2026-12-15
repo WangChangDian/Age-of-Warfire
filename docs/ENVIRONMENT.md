@@ -123,9 +123,9 @@
 
 环境约束：
 
-- 2026-12-13 HBuilderX 云打包每日额度已耗尽，`apps/mobile/manifest.json` 的 `versionCode=13` 官方自定义基座尚未重打。
+- 2026-12-13 历史记录：HBuilderX 云打包每日额度已耗尽，当时 `apps/mobile/manifest.json` 的 `versionCode=13` 官方自定义基座尚未重打；2026-12-15 已由 `bc064c3` 云打包生成 `com.warfire.mobile` v13 APK，但该 APK 不是当前 HEAD，当前 HEAD 产物对齐仍待云打包额度恢复后重打。
 - 为继续验证，本次以本地组装 QA 基座装入最终 UTS DEX 与当前 AAR，完成了 U1–U6 的平台集成检查；该 APK 仅为测试产物。
-- 额度恢复后必须重打官方 v13 基座并复跑同一证据集；后台 5 分钟和低内存压力仍待专项。
+- 2026-12-15 已对 `bc064c3` 的官方 v13 基座复跑主要证据；当前 HEAD 变化后仍需重打并从新产物复跑，后台 5 分钟已完成，低内存压力仍待专项。
 
 ## 5. iOS
 
@@ -173,14 +173,14 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 
 - Android P0 通过 `com.godot.game.GodotAppLauncher` 全屏 Activity 启动 Godot；AAR 已放入插件 `utssdk/app-android/libs/`。
 - UTS v1 已实现 `launch/close/pause/resume/sendAppEvent/onGameEvent/offGameEvent/getRuntimeInfo`；Android Plugin v2 与 GDScript 客户端共用 `docs/native/GODOT_RUNTIME_CONTRACT.md` 契约。
-- iOS 侧 Engine-resident Swift/ObjC/UTS 桥和 `exitApp` 已落盘；桥接源码位于 `native/ios/Embedding/`，由 `tools/build_ios_godot_runtime.sh` 生成忽略入库的 device-arm64 动态 `WarfireIOSGodotEmbedding.framework`：脚本先将同版本 Godot/MoltenVK/AccessKit 静态库预链接进动态框架，再执行 `strip -S -x`；当前 raw 54,423,184 bytes、gzip 21,331,358 bytes。框架使用 ObjC Clang module，不携带本地 Swift `.swiftmodule`，避免云端 Xcode/Swift 版本不兼容；PCK 每次从当前 Godot 工程重新导出。`tools/compile_ios_uts.sh` 已通过，但正式基座与真机验证仍待完成。
+- iOS 侧 Engine-resident Swift/ObjC/UTS 桥和 `exitApp` 已落盘；桥接源码位于 `native/ios/Embedding/`，由 `tools/build_ios_godot_runtime.sh` 生成忽略入库的 device-arm64 动态 `WarfireIOSGodotEmbedding.framework`：脚本先将同版本 Godot/MoltenVK/AccessKit 静态库预链接进动态框架，再执行 `strip -S -x`。框架使用 ObjC Clang module，不携带本地 Swift `.swiftmodule`，避免云端 Xcode/Swift 版本不兼容；PCK 每次从当前 Godot 工程重新导出。`tools/compile_ios_uts.sh` 已通过；hybrid Debug QA 已完成程序化真机验证，纯云正式基座与人工交互验收仍待完成。
 - **v12 自定义基座已通过 HBuilderX CLI 云打包成功**：
   - 包名：`com.warfire.mobile`
   - 产物：`apps/mobile/unpackage/debug/android_debug_vapor.apk`（约 44 MB）
   - APK 已确认包含 `com.godot.game.GodotAppLauncher`、`assets/godot/` 和 `libgodot_android.so`
 - HBuilderX CLI 编译成功；v12 自定义基座已手动安装（`com.warfire.mobile`）；真机已验证“大厅 → `GodotAppLauncher` → Battle”。当前基座已能在页面侧收到 `LAUNCHED` 事件。
 - 本地 QA 基座已包含最终 `closeRuntime/getRuntimeState` 包装和宿主回跳，实测 close 后可返回大厅。
-- 官方 `versionCode=13` 基座因当日云打包额度耗尽未生成；`native-view` 内嵌方案仍未实现。P0 当前采用“可证据化进程重建 + 事件/状态恢复”的降级方案。
+- 2026-12-13 历史记录：官方 `versionCode=13` 基座曾因当日额度耗尽未生成；2026-12-15 已由 `bc064c3` 云打包生成并验证，但仍需从当前 HEAD 重打。`native-view` 内嵌方案仍未实现；Android P0 当前采用“可证据化进程重建 + 事件/状态恢复”的降级方案。
 
 ### 7.1 P1 iOS 可玩版验证
 
@@ -196,9 +196,15 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - 2026-12-14 HBuilderX CLI `compile app-android --uni_module godot-runtime` 编译成功；当时 `compile app-ios` 被本机 HBuilderX 缺失 `swift-parser-cli` 阻塞。
 - 2026-12-15 `swift-parser-cli` 已按官方插件包修复；`tools/build_ios_godot_runtime.sh && tools/compile_ios_uts.sh` 通过，HBuilderX 日志无 `编译失败/error:/Undefined symbols`。编译脚本会主动检查日志，不能只信 HBuilderX CLI 退出码。
 - 2026-12-14 已使用 HBuilderX CLI 云打包 `com.warfire.mobile` 上一 0.1.2 自定义基座（Android 云端证书，`iscustom=true`），安装后 `WARFIRE_RENDER_QA=1` 实测 120 FPS、19.88 Tick/s、`simulation_version=0.1.2`、`ok=true`；该证书仅用于开发调试基座，不是正式发布签名。
-- 2026-12-15 Android 正式自定义基座（干净提交 `bc064c3` 云打包，`com.warfire.mobile` versionCode `13`，APK SHA-256 `58182da6c21ffd1594c159c529f69459d4bd8f65a4c972c69cfd7b3aa08ed5aa`）真机验证：大厅 → 全屏 `GodotAppLauncher` → `LAUNCHED`（`matchId=local.p0a`）；真实 adb 点击开始作战；Back 进入暂停层、计时冻结 `00:45→00:45`、继续后恢复 `00:48`；Home 后台 62 秒收到 `APP_PAUSED`→`APP_RESUMED`，PID 保持 `14071`，恢复后从 `01:10` 继续到 `01:13`；比赛内退出回大厅显示“已返回大厅 / USER_EXIT”，按 ADR-0011 使用 `ProcessPhoenix`（PID `14071→24494`，引擎非常驻）；连续重进到 `launch #5` 每次重新启动；大厅退出 App 后进程结束并回到桌面。`WARFIRE_VISIBILITY_QA` `ok=true`；`WARFIRE_RENDER_QA` `ok=true`、FPS `119–121`、平均 `120.2`、Tick Rate `19.90/s`、`simulation_version=0.1.3`、`entities=19`。证据：`~/.warfire/smoke/p0b-android-current-20261215/`。
-- 2026-12-15 iOS P0-B 修复：补上 `GDTAppDelegateService` 子类窗口属性与 scene-based `UniAppX.AppDelegate.window` 公共运行时适配，修复启动崩溃与首帧呈现崩溃；引擎初始化为 0.5 秒主队列调度，Debug QA 支持 `WARFIRE_IOS_QA_LAUNCH_CONFIG` 自动进入同一 `launchGodot` 路径；关闭 uni 统计以移除启动期网络噪音。提交 `acaf178`、`a2fbbd6`、`d1bcd93` 仅在本地，未 push；`tools/build_ios_godot_runtime.sh`、`tools/compile_ios_uts.sh` 通过。
-- 2026-12-15 iOS 正式基座真机验证：iPhone 11 fresh install（先卸载清掉旧 `Documents/uni-app-x` 缓存）后大厅正常显示，首次系统“允许使用无线数据？”弹窗在点选前停留（不阻塞本地模式）；卸载/重装时若保留旧 Documents 调试资源会黑屏，后续统一用 fresh install 或清理应用数据。程序化自动进入同一 `launchGodot` 路径日志 `WARFIRE_IOS_QA_AUTO_ENTER ACCEPTED`、`Setting up an OpenGL ES 3.0 context`、`WARFIRE_RUNTIME_EVENT LAUNCHED`（`matchId=ios.qa.20261215`）；`WARFIRE_RENDER_QA=1` 结果 `ok=true`、FPS `60/60/60/60/60`、Tick Rate `19.99/s`、`simulation_version=0.1.3`、`entities=19`、`tick=160`。证据：`~/.warfire/smoke/p0b-ios-final-d1bcd93/`（`qa-console.log`、`render_qa_result.json`、`lobby.png`）。由于 DCloud 当日云打包次数已用尽，最终 `a2fbbd6` 修复版以最近一次云打包 IPA 为基座、替换本机重编框架和 H5 调试资源后使用授权开发 Profile/证书重签，工作区产物 `apps/mobile/unpackage/debug/iOS_debug_vapor.ipa` SHA-256 `849118fcc06622c16eabf08bfb90df116966e378849904b778e00f03e9a50fdd`；额度恢复后需补一次完整云打包归档。
+- 2026-12-15 Android 官方自定义基座（干净提交 `bc064c3` 云打包，`com.warfire.mobile` versionCode `13`，APK SHA-256 `58182da6c21ffd1594c159c529f69459d4bd8f65a4c972c69cfd7b3aa08ed5aa`）真机验证：大厅 → 全屏 `GodotAppLauncher` → `LAUNCHED`（`matchId=local.p0a`）；真实 adb 点击开始作战；Back 进入暂停层、计时冻结 `00:45→00:45`、继续后恢复 `00:48`；Home 后台 62 秒收到 `APP_PAUSED`→`APP_RESUMED`，PID 保持 `14071`，恢复后从 `01:10` 继续到 `01:13`；比赛内退出回大厅显示“已返回大厅 / USER_EXIT”，按 ADR-0011 使用 `ProcessPhoenix`（PID `14071→24494`，引擎非常驻）；连续重进到 `launch #5` 每次重新启动；大厅退出 App 后进程结束并回到桌面。`WARFIRE_VISIBILITY_QA` `ok=true`；`WARFIRE_RENDER_QA` `ok=true`、FPS `119–121`、平均 `120.2`、Tick Rate `19.90/s`、`simulation_version=0.1.3`、`entities=19`。证据：`~/.warfire/smoke/p0b-android-current-20261215/`。该 APK 来源是 `bc064c3`，不是当前 HEAD；DCloud 额度未恢复前不得写成“当前 HEAD Android 通过”。
+- 2026-12-15 iOS P0-B 修复：补上 `GDTAppDelegateService` 子类窗口属性与 scene-based `UniAppX.AppDelegate.window` 公共运行时适配，修复启动崩溃与首帧呈现崩溃；引擎初始化为 0.5 秒主队列调度，Debug QA 支持 `WARFIRE_IOS_QA_LAUNCH_CONFIG` 自动进入同一 `launchGodot` 路径，但该 hook 现在要求嵌入 Profile 的 `get-task-allow=true`；关闭 uni 统计以移除启动期网络噪音。提交 `acaf178`、`a2fbbd6`、`d1bcd93` 已推送。
+- 2026-12-15 iOS **hybrid Debug QA** 真机验证（不是正式基座）：iPhone 11 fresh install（先卸载清掉旧 `Documents/uni-app-x` 缓存）后大厅正常显示，首次系统“允许使用无线数据？”弹窗在点选前停留（不阻塞本地模式）；卸载/重装时若保留旧 Documents 调试资源会黑屏，后续统一用 fresh install 或清理应用数据。程序化自动进入同一 `launchGodot` 路径日志 `WARFIRE_IOS_QA_AUTO_ENTER ACCEPTED`、`Setting up an OpenGL ES 3.0 context`、`WARFIRE_RUNTIME_EVENT LAUNCHED`（`matchId=ios.qa.20261215`）；`WARFIRE_RENDER_QA=1` 结果 `ok=true`、FPS `60/60/60/60/60`、Tick Rate `19.99/s`、`simulation_version=0.1.3`、`entities=19`、`tick=160`。证据：`~/.warfire/smoke/p0b-ios-final-d1bcd93/`（`qa-console.log`、`render_qa_result.json`、`lobby.png`）。由于 DCloud 当日云打包额度已用尽，最终包为“最近一次云基座 + 本机重编框架/PCK/uni-app 调试资源 + 授权 Development Profile/证书重签”，工作区产物 `apps/mobile/unpackage/debug/iOS_debug_vapor.ipa`，Bundle ID `com.warfire.game`，SHA-256 `849118fcc06622c16eabf08bfb90df116966e378849904b778e00f03e9a50fdd`；纯云包和 Release 证据待补，不得把 hybrid 包标成正式基座。
+- 2026-12-15 Bundle ID/Profile 核验：用户重新下载的 `/Users/wangchangdian/Downloads/WarfireGame_Development_iPhone11.mobileprovision` 与仓库已有 Profile 文件逐字节一致，SHA-256 均为 `7a1f5003196c5e4ae4e259c41b7b1a14cc718e146d64e35b294f734eecb3c337`，UUID `bc54b8df-19e6-447e-bfec-cd7832854311`，App ID `TKHFWTT3L9.com.warfire.game`。仓库没有 `com.warfire.mobile` 的 iOS Profile；当前开发 QA 保留 `com.warfire.game`，正式包名统一列为发布前待办，不能静默换包名。
+- 2026-12-15 iOS 启动告警：`~/.warfire/smoke/p0b-ios-final-d1bcd93/qa-console.log` 记录 `Class DCloudUTSConfig is implemented in both .../unimoduleGodotRuntime.framework/... and .../DCloudUTSExtAPI.framework/...`（以及 `unixv9C13BD4.framework`）重复类警告。当前 hybrid 包仍能启动大厅并完成 LAUNCHED/Render QA，但根因和 release 影响尚未证明；不得写成“无重复警告”，纯云包需复查。
+- 2026-12-15 QA signal 9 说明：`qa-console.log` 末尾 `App terminated due to signal 9` 不是原生崩溃。该次运行使用 `WARFIRE_RENDER_QA=1` 且为 Debug QA 路径，`battle_controller.gd::_qa_exit()` 在 iOS Debug 下主动执行 `OS.kill(OS.get_process_id())` 结束 QA harness；复现命令见 §7.1，日志路径同上。该 `OS.kill` 不得用于比赛内退出、错误路径或静默异常处理。
+- 2026-12-15 `class_addMethod(window)` 适配：`WarfireIOSGodotBridge.m` 在宿主 `AppDelegate` 缺少 `window`/`setWindow:` 时，通过 public Objective-C runtime 添加兼容 accessor，用 associated object 保存窗口，以适配 scene-based uni-app x 宿主与 Godot Apple Embedded 的窗口读取。它不是私有 selector，也不调用未版本化 Godot 内部 API，但属于进程级全局 class 修改；代码先用 `class_respondsToSelector` 防重复，仍存在宿主版本差异风险。当前只验证 iPhone 11 / iOS 27.2.1，发布前需覆盖 iOS 15 到当前系统并做真实显隐循环/前后台。
+- 2026-12-15 `CLOSE_TIMEOUT` 安全重试：原生桥在 3 秒未收到 `MATCH_STOPPED` 时保持 `stopRendering` 与 `PAUSED`，保留游戏视图并显示原生“重试返回大厅”overlay；按钮只重新发送 `PAUSE_MATCH`/`STOP_MATCH`，不 dismiss、不强制返回。文件桥测试已覆盖“首次 STOP 未 ACK → 冻结/回 Boot → 重试 PAUSE/STOP → MATCH_STOPPED”；原生 overlay 真机点击与再次超时体验待人工验收，详见 `~/.warfire/smoke/p0b-close-retry-filebridge-20261215.log`。
+- 2026-12-15 QA-only 门禁：`WARFIRE_TEST_END_MATCH`、`WARFIRE_TEST_SKIP_LAUNCHED`、`WARFIRE_TEST_SKIP_STOP_ACK` 均由 GDScript `OS.is_debug_build()` + 环境变量双重门禁；`WARFIRE_IOS_QA_LAUNCH_CONFIG`/`WARFIRE_IOS_QA_AUTO_ENTER` 由嵌入 Profile `get-task-allow` 判定，缺失/分发签名/损坏 Profile 均 fail-closed。详见 `docs/testing/P0_NATIVE_INTEGRATION.md` §5.3。
 - P1-B1 四时代契约/内容骨架：`AGE_PROGRESSION_SPEC.md`、四时代 Age、科技、单位、建筑和科技树已写入内容包；建造菜单与 AI 军事生产按 Age/ProductionProfile 生成。当前内容包 60 文件、content version `0.2.0`，Schema/内容/字体/Godot/Maven 快速验证已通过；P1-D 探测因资源预算卡在 `age.3`，契约修订提议见 `docs/adr/0012-four-age-economy-budget.md`，阈值未降低。
 - 用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；当前构建 `WARFIRE_ZOOM_QA=1` 在 Android viewport `1600×720`（min `0.7760`、max `2.4`）和 iOS viewport `1558×720`（min `0.7308`、max `2.4`）均 `ok=true`，最小缩放/四角中心/AABB 边界截图已保存。真实双指手势矩阵与小屏“更多”按钮仍待验收；证据 `~/.warfire/smoke/p1-zoom-current7-20261214/` 与 `~/.warfire/smoke/p1-zoom-current7-ios-20261214/`。可见性/迷雾 Android 当前包执行 `WARFIRE_VISIBILITY_QA=1` 结果为 `ok=true`，未知/当前可见/已探索截图见 `~/.warfire/smoke/p1-visibility-qa-20261214/`；iOS 当前 Debug 包同项 QA 也为 `ok=true`（`own_base=[8,8]`、`enemy_base=[39,39]`、`scout_id=19`），证据见 `~/.warfire/smoke/p1-visibility-qa-ios-20261214/`；真实手指迷雾矩阵仍待人工/XCUITest。
 
@@ -408,7 +414,7 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 - [ ] Android：`native-view` 页内嵌入（P0 后优化）。
 - [ ] iOS：为真实工程补齐图标、Bundle ID、Team ID、Provisioning Profile，完成 Xcode 真机启动。
 - [x] iOS：Engine-resident Swift/ObjC/UTS 桥在本机 HBuilderX 中编译通过；文件命令/控制/事件通道覆盖首次进入、暂停/恢复、停止、进程常驻和重进局。
-- [ ] iOS：正式基座验证全屏嵌入、前后台、音频、触控、内存和 Release 退出；独立 UIKit spike 已启动，正式真机接入未完成。
+- [ ] iOS：pure cloud/正式基座验证全屏嵌入、前后台、音频、触控、内存和 Release 退出；当前 hybrid Debug QA 已完成程序化首帧/渲染和文件协议测试，真实手指与 Release 仍待验收。
 - [x] 创建 uni-app x 蒸汽模式工程（`apps/mobile/`）。
 - [ ] 创建 GodotRuntime UTS 接口与 `native-view` 桥接。
 - [x] 创建 Godot `project.godot`、最小启动场景和 Android/iOS export presets（`game/godot/`）。

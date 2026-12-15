@@ -3,6 +3,7 @@
 #import "godot_app_delegate_service_apple_embedded.h"
 #import "godot_view_controller.h"
 #import "WarfireIOSLifecyclePolicy.h"
+#import "WarfireIOSQaPolicy.h"
 
 #import <objc/runtime.h>
 #import <stdlib.h>
@@ -117,6 +118,14 @@ static UIViewController *WarfireTopViewController(void) {
 @property(nonatomic, assign) NSTimeInterval stopRequestedAt;
 @property(nonatomic, assign) NSTimeInterval launchRequestedAt;
 @property(nonatomic, assign) BOOL closeTimeoutReported;
+@property(nonatomic, assign) BOOL closeRetryPending;
+@property(nonatomic, assign) NSUInteger closeRetryCount;
+@property(nonatomic, assign) BOOL developmentQaEvaluated;
+@property(nonatomic, assign) BOOL developmentQaEnabled;
+@property(nonatomic, copy) NSString *pendingStopReason;
+@property(nonatomic, strong, nullable) UIView *closeRetryOverlay;
+@property(nonatomic, strong, nullable) UILabel *closeRetryTitleLabel;
+@property(nonatomic, strong, nullable) UIButton *closeRetryButton;
 @property(nonatomic, copy) NSString *eventPath;
 @property(nonatomic, copy) NSString *controlPath;
 @property(nonatomic, copy) NSString *commandPath;
@@ -124,6 +133,9 @@ static UIViewController *WarfireTopViewController(void) {
 @property(nonatomic, copy) NSString *state;
 @property(nonatomic, copy) NSString *matchId;
 @property(nonatomic, copy) NSString *engineError;
+- (void)showCloseRetryOverlayWithMessage:(NSString *)message;
+- (void)hideCloseRetryOverlay;
+- (void)retryCloseFromOverlay;
 @end
 
 @implementation WarfireIOSGodotBridge
@@ -226,6 +238,10 @@ static UIViewController *WarfireTopViewController(void) {
         self.stopRequestedAt = 0;
         self.launchRequestedAt = 0;
         self.closeTimeoutReported = NO;
+        self.closeRetryPending = NO;
+        self.closeRetryCount = 0;
+        self.pendingStopReason = @"";
+        [self hideCloseRetryOverlay];
         self.nextEventId = 1;
         self.gameVisible = NO;
         self.state = @"LAUNCHING";
@@ -309,8 +325,14 @@ static UIViewController *WarfireTopViewController(void) {
 
 - (void)requestStopMatch:(NSString *)reason {
     @synchronized (self) {
-        if (self.stopRequested || self.dismissing) {
+        if (self.dismissing) {
             return;
+        }
+        if (self.stopRequested) {
+            return;
+        }
+        if (self.pendingStopReason.length == 0) {
+            self.pendingStopReason = reason.length > 0 ? reason : @"USER_EXIT";
         }
         self.stopRequested = YES;
         self.stopRequestedAt = NSDate.date.timeIntervalSince1970;
@@ -318,13 +340,100 @@ static UIViewController *WarfireTopViewController(void) {
         self.state = @"CLOSING";
         [self drainEventFile];
         [self writeCommand:@"PAUSE_MATCH" reason:@"CLOSE_REQUESTED"];
-        if (![self writeCommand:@"STOP_MATCH" reason:reason ?: @"USER_EXIT"]) {
+        if (![self writeCommand:@"STOP_MATCH" reason:self.pendingStopReason]) {
             self.stopRequested = NO;
             self.state = @"PAUSED";
             [self.viewController.godotView stopRendering];
+            self.closeRetryPending = YES;
             [self enqueueNativeEvent:@"ERROR" reason:@"STOP_FAILED" payload:@{@"code": @"STOP_FAILED"}];
+            [self showCloseRetryOverlayWithMessage:@"返回大厅请求未送达，比赛已冻结"];
         }
     }
+}
+
+- (void)showCloseRetryOverlayWithMessage:(NSString *)message {
+    GDTViewController *controller = self.viewController;
+    UIView *hostView = controller.view;
+    if (hostView == nil) {
+        return;
+    }
+    self.closeRetryPending = YES;
+    if (self.closeRetryOverlay == nil) {
+        UIView *overlay = [[UIView alloc] initWithFrame:hostView.bounds];
+        overlay.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        overlay.backgroundColor = [UIColor colorWithWhite:0.0 alpha:0.78];
+        overlay.accessibilityViewIsModal = YES;
+        overlay.accessibilityLabel = @"返回大厅超时";
+
+        UIStackView *stack = [[UIStackView alloc] init];
+        stack.translatesAutoresizingMaskIntoConstraints = NO;
+        stack.axis = UILayoutConstraintAxisVertical;
+        stack.alignment = UIStackViewAlignmentCenter;
+        stack.spacing = 16.0;
+
+        UILabel *title = [[UILabel alloc] init];
+        title.textColor = UIColor.whiteColor;
+        title.font = [UIFont systemFontOfSize:22.0 weight:UIFontWeightSemibold];
+        title.textAlignment = NSTextAlignmentCenter;
+        title.numberOfLines = 0;
+        title.accessibilityIdentifier = @"warfire.closeRetry.title";
+
+        UILabel *detail = [[UILabel alloc] init];
+        detail.text = @"比赛 Tick、音频与网络保持冻结。请重试安全停止。";
+        detail.textColor = [UIColor colorWithWhite:0.86 alpha:1.0];
+        detail.font = [UIFont systemFontOfSize:14.0 weight:UIFontWeightRegular];
+        detail.textAlignment = NSTextAlignmentCenter;
+        detail.numberOfLines = 0;
+
+        UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+        button.accessibilityIdentifier = @"warfire.closeRetry.button";
+        [button setTitle:@"重试返回大厅" forState:UIControlStateNormal];
+        [button setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+        button.titleLabel.font = [UIFont systemFontOfSize:17.0 weight:UIFontWeightSemibold];
+        button.backgroundColor = [UIColor colorWithRed:0.72 green:0.22 blue:0.18 alpha:1.0];
+        button.layer.cornerRadius = 10.0;
+        button.contentEdgeInsets = UIEdgeInsetsMake(12.0, 24.0, 12.0, 24.0);
+        [button addTarget:self action:@selector(retryCloseFromOverlay) forControlEvents:UIControlEventTouchUpInside];
+
+        [stack addArrangedSubview:title];
+        [stack addArrangedSubview:detail];
+        [stack addArrangedSubview:button];
+        [overlay addSubview:stack];
+        [NSLayoutConstraint activateConstraints:@[
+            [stack.centerXAnchor constraintEqualToAnchor:overlay.centerXAnchor],
+            [stack.centerYAnchor constraintEqualToAnchor:overlay.centerYAnchor],
+            [stack.leadingAnchor constraintGreaterThanOrEqualToAnchor:overlay.leadingAnchor constant:24.0],
+            [stack.trailingAnchor constraintLessThanOrEqualToAnchor:overlay.trailingAnchor constant:-24.0],
+            [button.widthAnchor constraintGreaterThanOrEqualToConstant:180.0],
+        ]];
+        self.closeRetryOverlay = overlay;
+        self.closeRetryTitleLabel = title;
+        self.closeRetryButton = button;
+        [hostView addSubview:overlay];
+    }
+    self.closeRetryTitleLabel.text = message;
+    self.closeRetryButton.enabled = YES;
+    self.closeRetryOverlay.hidden = NO;
+    [hostView bringSubviewToFront:self.closeRetryOverlay];
+}
+
+- (void)hideCloseRetryOverlay {
+    self.closeRetryOverlay.hidden = YES;
+}
+
+- (void)retryCloseFromOverlay {
+    NSString *reason = nil;
+    @synchronized (self) {
+        if (!self.closeRetryPending || self.stopRequested || self.dismissing) {
+            return;
+        }
+        self.closeRetryCount += 1;
+        reason = self.pendingStopReason.length > 0 ? self.pendingStopReason : @"USER_EXIT";
+        self.closeRetryButton.enabled = NO;
+        self.closeRetryTitleLabel.text = @"正在重试返回大厅…";
+        NSLog(@"WarfireIOSGodotBridge CLOSE_RETRY count=%lu", (unsigned long)self.closeRetryCount);
+    }
+    [self requestStopMatch:reason];
 }
 
 - (void)dismissGame {
@@ -343,12 +452,29 @@ static UIViewController *WarfireTopViewController(void) {
 
 - (void)resumeGame {
     @synchronized (self) {
-        if (![self.state isEqualToString:@"PAUSED"]) {
+        if (![self.state isEqualToString:@"PAUSED"] || self.closeRetryPending) {
             return;
         }
         [self.viewController.godotView startRendering];
         self.state = @"RUNNING";
         [self writeCommand:@"RESUME_MATCH" reason:@"APP_FOREGROUND"];
+    }
+}
+
+- (BOOL)isCloseRetryPending {
+    @synchronized (self) {
+        return self.closeRetryPending;
+    }
+}
+
+- (BOOL)isDevelopmentQaEnabled {
+    @synchronized (self) {
+        if (!self.developmentQaEvaluated) {
+            self.developmentQaEvaluated = YES;
+            self.developmentQaEnabled = WarfireEmbeddedProvisioningProfileAllowsDebugging(NSBundle.mainBundle);
+            NSLog(@"WarfireIOSGodotBridge developmentQa=%@", self.developmentQaEnabled ? @"true" : @"false");
+        }
+        return self.developmentQaEnabled;
     }
 }
 
@@ -379,8 +505,10 @@ static UIViewController *WarfireTopViewController(void) {
             self.closeTimeoutReported = YES;
             self.stopRequested = NO;
             self.state = @"PAUSED";
+            self.closeRetryPending = YES;
             [self.viewController.godotView stopRendering];
             [self enqueueNativeEvent:@"ERROR" reason:@"CLOSE_TIMEOUT" payload:@{@"code": @"CLOSE_TIMEOUT"}];
+            [self showCloseRetryOverlayWithMessage:@"返回大厅超时，比赛已冻结"];
             NSLog(@"WarfireIOSGodotBridge CLOSE_TIMEOUT; view kept paused for retry");
         }
     }
@@ -457,14 +585,16 @@ static UIViewController *WarfireTopViewController(void) {
         } else if ([type isEqualToString:@"STOP_FAILED"]) {
             self.stopRequested = NO;
             self.state = @"PAUSED";
+            self.closeRetryPending = YES;
             [self.viewController.godotView stopRendering];
             [self enqueueNativeEvent:@"ERROR" reason:reason.length > 0 ? reason : @"STOP_FAILED" payload:@{@"code": @"STOP_FAILED"}];
+            [self showCloseRetryOverlayWithMessage:@"停止对局失败，比赛已冻结"];
         } else if ([type isEqualToString:@"PAUSED"]) {
             if (!self.stopRequested && [self.state isEqualToString:@"PAUSED"]) {
                 [self.viewController.godotView stopRendering];
             }
         } else if ([type isEqualToString:@"RESUMED"]) {
-            if (!self.stopRequested) {
+            if (!self.stopRequested && !self.closeRetryPending) {
                 self.state = @"RUNNING";
             }
         }
@@ -478,6 +608,8 @@ static UIViewController *WarfireTopViewController(void) {
         }
         self.dismissing = YES;
         self.stopRequested = NO;
+        self.closeRetryPending = NO;
+        [self hideCloseRetryOverlay];
         GDTViewController *controller = self.viewController;
         if (controller == nil || controller.presentingViewController == nil) {
             [self finalizeDismissWithReason:reason];
@@ -496,8 +628,12 @@ static UIViewController *WarfireTopViewController(void) {
         [self drainEventFile];
         self.viewController = nil;
         GDTAppDelegateService.viewController = nil;
+        self.closeRetryOverlay = nil;
+        self.closeRetryTitleLabel = nil;
+        self.closeRetryButton = nil;
         self.gameVisible = NO;
         self.dismissing = NO;
+        self.pendingStopReason = @"";
         self.state = @"IDLE";
         if (!self.exitedQueued) {
             self.exitedQueued = YES;
@@ -542,6 +678,7 @@ static UIViewController *WarfireTopViewController(void) {
 }
 
 - (NSString *)runtimeInfoJson {
+    BOOL developmentQaEnabled = [self isDevelopmentQaEnabled];
     @synchronized (self) {
         NSDictionary *info = @{
             @"platform": @"ios",
@@ -550,6 +687,8 @@ static UIViewController *WarfireTopViewController(void) {
             @"state": self.state ?: @"IDLE",
             @"bridgeCallCount": @0,
             @"engineError": self.engineError ?: @"",
+            @"closeRetryPending": @(self.closeRetryPending),
+            @"developmentQaEnabled": @(developmentQaEnabled),
         };
         NSData *data = [NSJSONSerialization dataWithJSONObject:info options:0 error:nil];
         return [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] ?: @"{}";

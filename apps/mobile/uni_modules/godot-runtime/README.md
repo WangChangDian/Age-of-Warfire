@@ -79,4 +79,4 @@ tools/build_ios_godot_runtime.sh
 tools/compile_ios_uts.sh
 ```
 
-当前 P0-B 已完成本地 UTS 编译与文件桥生命周期回归，尚未完成正式基座、真机触控、音频、显隐循环、内存和 Release 退出验证。
+当前 P0-B 已完成本地 UTS 编译、文件桥生命周期回归和 iOS hybrid Debug QA 程序化首帧/渲染验证；纯云正式基座、真机触控、音频、显隐循环、内存和 Release 退出仍待验证。

@@ -22,7 +22,15 @@ public final class WarfireIOSRuntimeHost: NSObject {
     /// Debug/device QA only: when launched with WARFIRE_IOS_QA_LAUNCH_CONFIG,
     /// the lobby forwards this config to the normal launchGodot path.
     public static func qaAutoEnterConfigJson() -> String {
-        return ProcessInfo.processInfo.environment["WARFIRE_IOS_QA_LAUNCH_CONFIG"] ?? ""
+        let config = ProcessInfo.processInfo.environment["WARFIRE_IOS_QA_LAUNCH_CONFIG"] ?? ""
+        if config.isEmpty {
+            return ""
+        }
+        guard bridge.isDevelopmentQaEnabled() else {
+            print("WARFIRE_IOS_QA_AUTO_ENTER REJECTED development-signing-required")
+            return ""
+        }
+        return config
     }
 
     public static func prepareLaunch(_ configJson: String, _ mode: String, _ ticket: String) {
@@ -43,6 +51,10 @@ public final class WarfireIOSRuntimeHost: NSObject {
 
     public static func resumeGame() {
         bridge.resumeGame()
+    }
+
+    public static func isCloseRetryPending() -> Bool {
+        bridge.isCloseRetryPending()
     }
 
     public static func pollEventJson() -> String {

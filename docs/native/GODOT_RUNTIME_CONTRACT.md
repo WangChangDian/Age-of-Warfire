@@ -1,6 +1,6 @@
 # GodotRuntime Contract v1
 
-**状态：Android v1 已实现并通过 native-smoke 真机验证；最终 uni-app 自定义基座待重打。iOS 正式宿主语义已由 ADR-0011 批准，Swift/ObjC/UTS 桥已通过 HBuilderX 本地模块编译和文件桥生命周期回归，待正式 iOS 基座与真机验证。**
+**状态：Android v1 已实现，`bc064c3` 的 `com.warfire.mobile` v13 云基座已完成主要真机自动化（当前 HEAD 仍需重打）；iOS 正式宿主语义已由 ADR-0011 批准，Swift/ObjC/UTS 桥已通过 HBuilderX 编译和文件桥生命周期回归，iOS hybrid Debug QA 已通过程序化首帧/渲染，纯云正式基座与真实手指/Release 验收待完成。**
 **适用范围：uni-app x 页面与 GodotRuntime 之间的低频原生桥接。**
 
 ## 1. 边界
@@ -162,7 +162,7 @@ getRuntimeInfo(): GodotRuntimeInfo
 | `CONTENT_MISMATCH` | 内容 Catalog Hash 不一致 |
 | `LAUNCH_FAILED` | Activity 启动失败 |
 | `LAUNCH_TIMEOUT` | 10 秒内未收到首帧，看门狗结束本次启动 |
-| `CLOSE_TIMEOUT` | 关闭请求 3 秒内未完成，看门狗强制收口 |
+| `CLOSE_TIMEOUT` | 关闭请求 3 秒内未完成，看门狗停止渲染并冻结视图，等待用户重试安全停止；不得直接 dismiss |
 | `EVENT_INVALID` | 非白名单应用事件 |
 | `ALREADY_CLOSING` | 已处于关闭流程 |
 
@@ -237,11 +237,11 @@ iOS 文件桥协议：
 - Godot Embedded 按宿主 executable basename 查找 PCK。uni-app x iOS 基座 executable 为 `UniAppX`，构建脚本必须同时生成 `UniAppX.pck` 与独立 smoke 使用的 `Warfire.pck`，两者内容必须一致。
 - `PAUSE_MATCH` 必须暂停 SceneTree、停止 Tick/AI/网络发送、静音音频；`RESUME_MATCH` 才恢复。
 - `closeGodot` 是异步受理：宿主先写 `PAUSE_MATCH` 再写 `STOP_MATCH`；确认暂停后 Battle 停止网络/音频并回 Boot，写 `MATCH_STOPPED`，宿主再 dismiss 并写 `EXITED`。
-- 3 秒内没有 `MATCH_STOPPED` 时发送 `ERROR/CLOSE_TIMEOUT`，保持游戏视图安全暂停并可重试，不得直接 dismiss。
+- 3 秒内没有 `MATCH_STOPPED` 时发送 `ERROR/CLOSE_TIMEOUT`，保持游戏视图安全暂停，并在原生层提供“重试返回大厅”按钮；按钮只重新发送 `PAUSE_MATCH`/`STOP_MATCH`，不得直接 dismiss 或强制返回。再次 `CLOSE_TIMEOUT` 继续显示重试入口。
 - 10 秒内没有首帧 `LAUNCHED` 时发送 `ERROR/LAUNCH_TIMEOUT`，随后安全停止并返回大厅。
 - Godot App 生命周期 hook 不得因引擎初始化失败阻断大厅；`launchGodot` 返回 `ENGINE_INIT_FAILED`，再次启动前可重试。
 
-`tools/build_ios_godot_runtime.sh --check` 和 `tools/compile_ios_uts.sh` 已通过；`tools/test_ios_runtime_file_bridge.py` 覆盖首次进入、暂停/恢复、停止、进程常驻和再次进入。正式 iOS 基座、触控、音频恢复、显隐循环和 Release 退出仍未真机验收；在验证前不得宣称 P0-B 或 Release 通过。
+`tools/build_ios_godot_runtime.sh --check` 和 `tools/compile_ios_uts.sh` 已通过；`tools/test_ios_runtime_file_bridge.py` 覆盖首次进入、暂停/恢复、停止、进程常驻、再次进入以及 `CLOSE_TIMEOUT` 后安全重试。当前真机证据来自 iOS hybrid Debug QA（`com.warfire.game`，本地重签）；纯云正式基座、触控、音频恢复、显隐循环和 Release 退出仍未真机验收，在验证前不得宣称 P0-B 或 Release 通过。
 
 ### 11.2 固定约束
 
@@ -249,4 +249,4 @@ iOS 文件桥协议：
 - iOS 必须复用本契约的字段、事件队列、Launch Config 和低频边界。
 - `OS.kill` 只允许 Debug QA 或用户明确点击大厅“退出游戏”的路径；比赛内关闭、错误和静默异常禁止使用，Release 使用前必须独立验证。
 - 大厅“退出游戏”按钮必须在 Android/iOS 都真正结束 App 进程；比赛内关闭视图和错误路径不得使用 `OS.kill`。`exitApp` 仅在 runtime `IDLE` 时返回成功，页面要求二次确认。若 iOS Release 无法满足该语义，必须停止并报告，不得静默改成隐藏视图。
-- 不允许私有 selector、运行时反射或未版本化 Godot 内部 API。
+- 不允许私有 selector、任意运行时反射或未版本化 Godot 内部 API。唯一例外是已在 `WarfireIOSGodotBridge.m` 记录的 public runtime compatibility shim：仅当宿主 `AppDelegate` 缺少 `window`/`setWindow:` 时通过 `class_addMethod` 补齐窗口 accessor；必须保持 `class_respondsToSelector` 防重复，并作为宿主版本风险在发布前复验。

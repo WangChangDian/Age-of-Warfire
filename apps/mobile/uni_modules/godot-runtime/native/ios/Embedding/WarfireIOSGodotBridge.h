@@ -15,6 +15,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)requestStopMatch:(NSString *)reason;
 - (void)pauseGame;
 - (void)resumeGame;
+- (BOOL)isCloseRetryPending;
+- (BOOL)isDevelopmentQaEnabled;
 - (NSString *)pollEventJson;
 - (NSString *)runtimeInfoJson;
 - (void)exitApp;

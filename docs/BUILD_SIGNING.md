@@ -144,7 +144,7 @@ Apple Development: changdian wang (YH3Y4HRKHM)
   --ios.certpassword "<p12密码>"
 ```
 
-当前不能执行，因为还没有 `com.warfire.mobile` 的 Profile。
+当前不能执行 `com.warfire.mobile` 纯云包，因为还没有该 Bundle ID 的 iOS Profile。项目已有 `com.warfire.game` Development Profile（`WarfireGame_Development_iPhone11`，UUID `bc54b8df-19e6-447e-bfec-cd7832854311`，SHA-256 `7a1f5003196c5e4ae4e259c41b7b1a14cc718e146d64e35b294f734eecb3c337`）；用户 2026-12-15 重新下载的 `/Users/wangchangdian/Downloads/WarfireGame_Development_iPhone11.mobileprovision` 与仓库文件逐字节一致，无需重复入库。当前开发 QA 暂保留 `com.warfire.game`，正式包名统一列为发布前待办；DCloud 当日免费云打包额度耗尽后，纯云 `.game` 包仍待额度恢复补打，现有本地重签 hybrid 包只作 Debug QA。
 
 ### 2.5 可复现 iOS Debug IPA
 
@@ -165,14 +165,14 @@ iPhone 首次连接 LAN 游戏服务器时会显示“允许查找本地网络�
 
 ## 4. 当前状态
 
-- Android 自定义基座：v12 `cli pack --iscustom true` 云打包成功
+- Android 自定义基座：v12 历史云打包成功；2026-12-15 已由 `bc064c3` 云打包生成 `com.warfire.mobile` v13（APK SHA-256 `58182da6c21ffd1594c159c529f69459d4bd8f65a4c972c69cfd7b3aa08ed5aa`）
   - 产物：`apps/mobile/unpackage/debug/android_debug_vapor.apk`（约 44 MB）
   - 包名：`com.warfire.mobile`
   - 已确认 APK 内含 `com.godot.game.GodotAppLauncher`、`WarfireRuntimeBridge` metadata、`assets/godot/`、`lib/arm64-v8a/libgodot_android.so`
-  - `apps/mobile/manifest.json` 已提升到 `versionCode=13`；最终 P0-A 基座因 2026-12-13 云打包额度耗尽尚未重打
+  - `apps/mobile/manifest.json` 已提升到 `versionCode=13`；2026-12-13 曾因额度耗尽未重打，2026-12-15 的 `bc064c3` v13 已补齐，但该 APK 不是当前 HEAD；云额度恢复后需从当前 HEAD 重打
 - Android 编译：HBuilderX CLI 编译成功（`项目 mobile 编译成功`，UTS 插件 `godot-runtime` 已识别）
 - 2026-12-14 Android UTS 模块本地编译通过；2026-12-15 已用 DCloud 官方插件包补齐 HBuilderX 缺失的 `swift-parser-cli`，`tools/build_ios_godot_runtime.sh && tools/compile_ios_uts.sh` 通过。
-- iOS 桥接使用本地预链接的 device-arm64 动态 `WarfireIOSGodotEmbedding.framework`（ObjC Clang module），Godot/MoltenVK/AccessKit 静态库不再作为独立云打包输入；`Warfire.pck` 每次从当前工程导出。生成物位于忽略目录，不提交 Git；正式 iOS 基座签名和 Release 退出仍需真机验证。
+- iOS 桥接使用本地预链接的 device-arm64 动态 `WarfireIOSGodotEmbedding.framework`（ObjC Clang module），Godot/MoltenVK/AccessKit 静态库不再作为独立云打包输入；`Warfire.pck` 每次从当前工程导出。生成物位于忽略目录，不提交 Git；hybrid Debug QA 已完成程序化首帧/渲染，纯云正式基座和 Release 退出仍需真机验证。
 - 2026-12-14 `com.warfire.mobile` 自定义基座已用 HBuilderX CLI 云打包成功（Android **云端证书**、`iscustom=true`）；APK 已安装，`WARFIRE_RENDER_QA=1` 实测 120 FPS/19.88 Tick。云端证书仅用于开发调试基座，不是正式发布签名；正式发布仍需项目专用 keystore。
 - Android 自定义基座安装：HBuilderX CLI 自动安装时被 HyperOS 安装弹窗拦截（`INSTALL_FAILED_USER_RESTRICTED`），已用 `adb install -r -d -t` 手动安装成功（`com.warfire.mobile` 已在设备上）
 - Android 真机运行：已验证
@@ -181,19 +181,20 @@ iPhone 首次连接 LAN 游戏服务器时会显示“允许查找本地网络�
   - 页面“进入游戏”后启动当前 Battle 场景；v12 基座日志可收到 `WARFIRE_RUNTIME_EVENT` 的 `LAUNCHED`
   - 返回 `UniAppActivity`；v12 基座实测 App 进程重建
   - 最终 native Bridge 在 close 前同步写入 `EXITED`，并通过 `ProcessPhoenix.triggerRebirth` 回到宿主；本地 QA 实测约 0.82 秒恢复大厅
-- Android P0-A Bridge：UTS/Plugin v2 已实现 `close/pause/resume/onGameEvent`；本地 QA 基座完成 10 次启动/退出、5 轮 pause/resume、ProcessPhoenix 返回与事件重放验证。官方 v13 自定义基座与 `native-view` 仍待补
-- 预检 warning：x86 ABI 未勾选；`com.warfire.mobile` 尚未在 DCloud 开发者中心录入，首次打包自动作为测试包名；云打包体积计费提示
+- Android P0-A Bridge：UTS/Plugin v2 已实现 `close/pause/resume/onGameEvent`；`bc064c3` 官方 v13 云基座完成大厅 → Godot → Back/Home/退出/重进/退出 App 自动化验证；`native-view` 与当前 HEAD 重打仍待补
+- 预检 warning：x86 ABI 未勾选；`com.warfire.mobile` 首次打包时自动作为测试包名；云打包体积计费提示
 - iOS：Godot iOS 导出成功，使用 `WarfireGame_Development_iPhone11` Profile 签名并生成 IPA
   - IPA：`game/godot/build/ios/Warfire.ipa`
   - Bundle ID：`com.warfire.game`
   - 签名身份：Apple Development: changdian wang
-  - 已安装到 iPhone 11 并启动，进程 PID 3607，日志出现 `Setting up an OpenGL ES 3.0 context`
-  - 触控、前后台、返回仍需人工确认
+  - 已安装到 iPhone 11 并启动，日志出现 `Setting up an OpenGL ES 3.0 context`
+  - 2026-12-15 当前工作区 IPA 为 hybrid Debug QA（最近云基座 + 本机重编框架/PCK/调试资源 + 授权重签，SHA-256 `849118fcc06622c16eabf08bfb90df116966e378849904b778e00f03e9a50fdd`），不是纯云正式包
+  - 触控、前后台、关闭返回大厅、显隐循环仍需人工确认；纯云打包待 DCloud 额度恢复
 - iOS Xcode 工程/设备 arm64 未签名构建：通过
 - iOS 真机签名：已完成，最终 local-only `com.warfire.game` IPA 已签名并安装
 - iOS 本地网络描述：已由 `tools/build_ios_debug_ipa.sh` 写入并校验；联机首次连接必须由用户在 iPhone 上确认权限
 - iOS 远程 Headless：桌面双客户端和 Battle Remote QA 已通过；真机连接仍需权限确认与可达 UDP/服务端地址
 - Godot P0 EXIT 按钮：已加入 Boot 场景，`warfire/debug_exit_button=true` 控制显示；Android 原生宿主和自定义基座已验证 `Warfire exit requested`。
 - iOS EXIT：真机确认可退出。日志确认 `Warfire exit requested` 已执行；根因是 iOS 上 `get_tree().quit()` 不终止 App，已改为 iOS 调试版 `OS.kill(OS.get_process_id())`
-- 正式版 iOS 不应使用 `OS.kill`；应在原生宿主桥接中关闭 Godot 视图并返回 App
+- 比赛内退出不得使用 `OS.kill`：Engine-resident 事件桥应停止当前对局并 dismiss `GDTViewController` 返回同一大厅；`OS.kill`/`exitApp` 只允许 Debug QA 或大厅“退出游戏”显式按钮（ADR-0011）
 - 签名材料：公钥 `.cer`、`.mobileprovision`、CSR 已复制到 `docs/signing/ios/` 并允许入库；p12/keystore/私钥仍只在本地 `/signing/`，不提交

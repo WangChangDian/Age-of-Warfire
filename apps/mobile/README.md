@@ -46,7 +46,7 @@ HyperOS 首次安装自定义基座可能弹出“安装”确认；未及时允
 adb -s e0ca50c3 install -r -d -t unpackage/debug/android_debug_vapor.apk
 ```
 
-当前基座产物：`unpackage/debug/android_debug_vapor.apk`（`com.warfire.mobile`，约 44 MB）。`manifest.json` 的 `versionCode` 已提升到 `13`；P0-A 本地 QA 基座已完成 U1–U6 主要项，但官方 v13 基座仍需在云打包额度恢复后重打并复跑证据。
+当前基座产物：`unpackage/debug/android_debug_vapor.apk`（`com.warfire.mobile`，约 44 MB，versionCode `13`，来自提交 `bc064c3`，不是当前 HEAD）。`manifest.json` 的 `versionCode` 已提升到 `13`；当前 HEAD 对应的 APK 仍需在云打包额度恢复后重打并复跑证据。
 
 HBuilderX 云打包存在每日次数限制。达到限制后不得把旧基座结果冒充新原生代码验证，应改用 `apps/native-smoke/android` 或等待额度恢复。
 
@@ -95,4 +95,4 @@ tools/build_ios_godot_runtime.sh
 tools/compile_ios_uts.sh
 ```
 
-编译已通过；正式 iOS 基座和真机触控、音频、显隐循环、Release 退出验证尚未完成，不能宣称 P0-B 通过。
+编译已通过；iOS hybrid Debug QA 已完成程序化首帧/渲染，纯云正式基座、真机触控、音频、显隐循环、Release 退出验证尚未完成，不能宣称 P0-B 通过。

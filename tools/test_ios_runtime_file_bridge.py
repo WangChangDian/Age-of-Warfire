@@ -57,6 +57,7 @@ def run_lifecycle_policy_test(temp: Path) -> None:
             str(include),
             str(ROOT / "tools/test_ios_lifecycle_policy.m"),
             str(include / "WarfireIOSLifecyclePolicy.m"),
+            str(include / "WarfireIOSQaPolicy.m"),
             "-o",
             str(binary),
         ],
@@ -287,6 +288,25 @@ def main() -> int:
                     raise AssertionError("Resident engine exited during timeout-signal probe")
                 if neg_log.read_text(encoding="utf-8").count("Warfire boot scene ready") < 2:
                     raise AssertionError("STOP_MATCH without acknowledgement did not return to Boot")
+                append_jsonl(neg_commands, {"type": "PAUSE_MATCH", "reason": "TEST_RETRY_PAUSE"})
+                wait_for_rows(
+                    neg_controls,
+                    lambda row: row.get("type") == "PAUSED" and row.get("reason") == "TEST_RETRY_PAUSE",
+                    neg_process,
+                    "retry PAUSE acknowledgement",
+                )
+                time.sleep(0.2)
+                append_jsonl(neg_commands, {"type": "STOP_MATCH", "reason": "TEST_RETRY_EXIT"})
+                wait_for_rows(
+                    neg_controls,
+                    lambda row: row.get("type") == "MATCH_STOPPED" and row.get("reason") == "TEST_RETRY_EXIT",
+                    neg_process,
+                    "retry MATCH_STOPPED acknowledgement",
+                )
+                if neg_process.poll() is not None:
+                    raise AssertionError("Resident engine exited during safe retry")
+                if neg_log.read_text(encoding="utf-8").count("Warfire boot scene ready") < 2:
+                    raise AssertionError("Safe retry unexpectedly created another match scene")
             except Exception:
                 print(neg_log.read_text(encoding="utf-8")[-12000:], file=sys.stderr)
                 raise

@@ -10,9 +10,9 @@
 | Godot 客户端工程 | `game/godot/` | 已创建 |
 | Android 工程 AAR 导出预设 | `game/godot/export_presets.cfg` → `Android AAR` | 已创建并导出成功 |
 | Android 原生宿主 smoke | `apps/native-smoke/android/` | standalone 通过；已接入同一份 Runtime Bridge 源码和 Debug QA receiver |
-| iOS 原生宿主 smoke | `apps/native-smoke/ios/`（独立 UIKit/XcodeGen 嵌入宿主） | 编译、签名、iPhone 11 安装通过；正式 iOS uni-app x Engine-resident 基座已完成程序化 `LAUNCHED`/渲染 QA；真实手指显隐/前后台/退出仍待人工验收 |
+| iOS 原生宿主 smoke | `apps/native-smoke/ios/`（独立 UIKit/XcodeGen 嵌入宿主） | 编译、签名、iPhone 11 安装通过；uni-app x Engine-resident hybrid Debug QA 已完成程序化 `LAUNCHED`/渲染 QA；纯云正式包与真实手指显隐/前后台/退出仍待补 |
 | uni-app x App 外壳 | `apps/mobile/` | 已创建，待接 native-view |
-| GodotRuntime UTS 插件 | `apps/mobile/uni_modules/godot-runtime/` | Android v1 API/Bridge 与 iOS Swift/ObjC/UTS Engine-resident 桥均已编译通过；Android 自动化闭环已通过，iOS 程序化首帧/渲染 QA 已通过，人工交互验收待完成 |
+| GodotRuntime UTS 插件 | `apps/mobile/uni_modules/godot-runtime/` | Android v1 API/Bridge 与 iOS Swift/ObjC/UTS Engine-resident 桥均已编译通过；Android 自动化闭环已通过，iOS hybrid Debug QA 程序化首帧/渲染 QA 已通过，纯云包和人工交互验收待完成 |
 
 ## 2. 构建前置
 
@@ -45,8 +45,8 @@
 | I4 | 触控 | ✅ iPhone 真机确认 |
 | I5 | 前后台 | ✅ iPhone 11 切到 Safari 再返回，Warfire PID 保持 `3654`；日志记录音频中断/恢复 |
 | I6 | 退出释放 | ✅ iPhone 点击 EXIT 可退出（调试版） |
-| I7 | 返回 App | ✅ 2026-12-15 iOS 正式基座已显示 uni-app x 大厅，并可在同一进程内创建/呈现 Engine-resident 游戏视图；真实手指返回大厅仍待人工确认 |
-| I8 | Apple Embedded Spike | ✅ 独立宿主与正式 iOS uni-app x 宿主均已完成编译和设备启动；`WarfireIOSGodotAppDelegateService`、scene-based AppDelegate `window` 适配、首帧 `LAUNCHED` 与 `WARFIRE_RENDER_QA=1` 自动化通过；触控、安全区、显隐循环仍待人工验收 |
+| I7 | 进入游戏 / 返回大厅 | 进入游戏 ✅ / 返回大厅 ⏳；2026-12-15 iOS hybrid Debug QA 已显示 uni-app x 大厅并在同一进程呈现 Engine-resident 游戏视图，真实手指返回大厅待人工确认 |
+| I8 | Apple Embedded Spike | ⚠️ 程序化启动/首帧/渲染通过；真实触控/安全区/显隐循环待人工。独立宿主与 hybrid Debug QA 均完成编译和设备启动，`WarfireIOSGodotAppDelegateService`、scene-based AppDelegate `window` 适配、首帧 `LAUNCHED` 与 `WARFIRE_RENDER_QA=1` 自动化通过 |
 | I9 | 比赛内 EXIT → 大厅 | ⏳ Headless 文件协议已覆盖暂停冻结、停止、进程常驻和不同 Launch Config 重进局；设备上已确认 `LAUNCHED` 与渲染 QA，关闭 `GDTViewController` 后发送 `EXITED` 并返回大厅仍待真实手指验收 |
 | I10 | 大厅“退出 App” | ⏳ API/UI 已限制仅在 IDLE 且二次确认后调用；Android 已真机确认进程结束；iOS 真正结束进程仍待真实手指验收（ADR-0011 审核风险已记录） |
 
@@ -56,14 +56,14 @@
 
 | # | 用例 | 通过标准 |
 |---|---|---|
-| U1 | GodotRuntime 接口 | ✅ `launch/close/pause/resume/sendAppEvent/exitApp/onGameEvent/offGameEvent/getRuntimeInfo` 已实现；Android 真机 `launchGodot` 返回 `ACCEPTED` 并收到 `LAUNCHED`；iOS 正式基座自动进入同一 `launchGodot` 路径返回 `ACCEPTED` 并收到首帧 `LAUNCHED` |
-| U2 | 全屏启动与返回 | ✅ Android 最终 Bridge 本地 QA 基座：大厅 → `GodotAppLauncher` → Battle → `ProcessPhoenix` 重建 → `UniAppActivity`；PID 变化但 launch 计数持久化、EXITED 送达、页面显示“已返回大厅”。iOS Engine-resident 视图关闭/再次进入仍待真实手指验收 |
+| U1 | GodotRuntime 接口 | ✅ `launch/close/pause/resume/sendAppEvent/exitApp/onGameEvent/offGameEvent/getRuntimeInfo` 已实现；Android 真机 `launchGodot` 返回 `ACCEPTED` 并收到 `LAUNCHED`；iOS hybrid Debug QA 自动进入同一 `launchGodot` 路径返回 `ACCEPTED` 并收到首帧 `LAUNCHED` |
+| U2 | 全屏启动与返回 | Android ✅ / iOS ⏳（关闭/再次进入待人工）。Android 云基座：大厅 → `GodotAppLauncher` → Battle → `ProcessPhoenix` 重建 → `UniAppActivity`；PID 变化但 launch 计数持久化、EXITED 送达、页面显示“已返回大厅”。iOS Engine-resident 视图关闭/再次进入待真实手指验收 |
 | U2b | native-view 嵌入 | 后续方案；P0 先使用全屏 Activity 承载 |
 | U2c | P0 EXIT 按钮 | ✅ Android 原生宿主/自定义基座验证 `Warfire exit requested`；iOS 确认可退出（调试版 `OS.kill`） |
 | U3 | 低频事件 | ✅ `LAUNCHED -> MATCH_ENDED -> EXITED` 顺序和字段完整；进程重建后应用级订阅重放 EXITED；连续 10 次返回后队列为空 |
 | U4 | 高频隔离 | ✅ 运行态 60 秒实测 `bridgeCallCount=18 < 20`；输入、战斗、快照和寻路不经过 UTS Bridge |
-| U5 | 生命周期 | ✅ Android 当前云基座真机：Back 暂停冻结/恢复、Home 后台 62 秒 Tick 不推进、恢复后继续；custom base 与 native-smoke 均完成 5 轮状态切换。iOS 自动生命周期由文件协议回归覆盖，真机前后台/显隐循环待人工验收 |
-| U6 | 失败处理 | ✅ 非法 schema → `ERROR/CONFIG_INVALID`；ONLINE 缺 ticket → `ERROR/TICKET_MISSING`；两者均在 10 秒内显示“返回大厅”，无黑屏。iOS 10 秒 `ERROR/LAUNCH_TIMEOUT` 与 3 秒 `ERROR/CLOSE_TIMEOUT` 策略由文件桥测试覆盖，原生 timeout 注入仍待真机专项 |
+| U5 | 生命周期 | Android ✅ / iOS ⏳（文件协议/策略单测通过，原生 timeout/真机待人工）。Android 当前云基座真机：Back 暂停冻结/恢复、Home 后台 62 秒 Tick 不推进、恢复后继续；custom base 与 native-smoke 均完成 5 轮状态切换。iOS 自动生命周期由文件协议回归覆盖，真机前后台/显隐循环待人工 |
+| U6 | 失败处理 | Android ✅ / iOS ⏳（文件协议/策略单测通过，原生 timeout/真机待人工）。非法 schema → `ERROR/CONFIG_INVALID`；ONLINE 缺 ticket → `ERROR/TICKET_MISSING`；Android 均在 10 秒内显示“返回大厅”。iOS 10 秒 `ERROR/LAUNCH_TIMEOUT` 与 3 秒 `ERROR/CLOSE_TIMEOUT` 策略、超时后安全重试由文件桥测试覆盖，原生 overlay 真机点击待人工 |
 
 ### 5.1 P0-A Bridge 验收矩阵
 
@@ -80,10 +80,23 @@
 
 ### 5.2 P0-A 当前限制
 
-- 2026-12-13 HBuilderX 云打包额度已耗尽，官方 `versionCode=13` 自定义基座尚未生成。
+- 2026-12-13 历史记录：HBuilderX 云打包额度曾耗尽，当时官方 `versionCode=13` 自定义基座尚未生成；该状态已于 2026-12-15 被 `bc064c3` 云打包 APK 取代，但该 APK 不是当前 HEAD，不能写成“当前 HEAD Android 通过”。
 - 为继续验证，本次使用本地组装 QA 基座：在原 v12 基座中装入最终 UTS classes.dex 与当前 `warfire.aar`，用于真机验证；该本地 QA APK 不作为发布产物。
-- 官方 v13 基座重打后仍需复跑本表，尤其是设备族兼容、签名和最终包内容一致性。
+- `bc064c3` 的 `com.warfire.mobile` v13 云基座已复验大厅/进入/Back/Home/退出/重进/退出 App；当前 HEAD 若继续修改宿主或运行时，仍需从当前 HEAD 重打包后复跑，尤其是设备族兼容、签名和包内容一致性。
 - 后台 5 分钟已完成，PID 保持且只收到 `APP_PAUSED`/`APP_RESUMED`；低内存回收和直接 `ALREADY_RUNNING` 返回码仍需专项测试，双击已确认不会产生第二个 Godot 实例。
+
+### 5.3 QA-only Hook 门禁
+
+以下 hook 只允许 Debug/开发签名 QA 使用，Release/App Store 不启用：
+
+| Hook | 门禁 | 语义 |
+|---|---|---|
+| `WARFIRE_TEST_END_MATCH` | GDScript `OS.is_debug_build()` + 环境变量 | 仅在指定 file-bridge 测试场景自动结束对局，Release 为 no-op |
+| `WARFIRE_TEST_SKIP_LAUNCHED` | GDScript `OS.is_debug_build()` + 环境变量 | 负向测试中抑制 `LAUNCHED`，Release 为 no-op |
+| `WARFIRE_TEST_SKIP_STOP_ACK` | GDScript `OS.is_debug_build()` + 环境变量 | 仅抑制 Battle 场景首次 `MATCH_STOPPED`；安全重试进入 Boot 后仍必须 ACK，Release 为 no-op |
+| `WARFIRE_IOS_QA_LAUNCH_CONFIG` / `WARFIRE_IOS_QA_AUTO_ENTER` | 原生桥读取嵌入 Profile；仅 `get-task-allow=true` 且存在环境变量时返回配置 | 仅开发签名 QA 自动走同一 `launchGodot` 路径；Profile 缺失、分发签名或损坏时 fail-closed，无自动进入 |
+
+验证：`tools/test_ios_lifecycle_policy.m` 覆盖 Development/Distribution/损坏 Profile 判定；`tools/test_ios_runtime_file_bridge.py` 覆盖 Debug 环境变量门禁与 `WARFIRE_TEST_SKIP_STOP_ACK` 后安全重试。日志：`~/.warfire/smoke/p0b-qa-profile-check-20261215.log`、`~/.warfire/smoke/p0b-close-retry-filebridge-20261215.log`。
 
 ## 6. 证据记录
 
@@ -100,9 +113,9 @@
 - Godot AAR 导出：已完成，产物 `game/godot/build/android/warfire.aar`（不提交 Git）。
 - Android 宿主源码：已完成，Gradle 构建成功。
 - Android 真机安装与运行：已完成，A1–A8 通过。
-- iOS 宿主：独立 Xcode 工程、签名 IPA、iPhone 11 安装和启动通过；2026-12-15 正式 uni-app x Engine-resident 基座已启动大厅、首帧 `LAUNCHED` 和程序化渲染 QA 通过。真实手指触控、显隐循环、前后台恢复、关闭返回大厅与大厅退出 App 仍待人工验收。
-- iOS Apple Embedded Spike：`apps/native-smoke/ios/` 已完成 XcodeGen 工程、签名、安装、引擎启动和 `GDTViewController` 创建；复现时必须在引擎初始化后创建视图，并保持可执行文件 basename 与 `Warfire.pck` 一致。视觉、触控、安全区、显隐循环和正式 `UTSiOSHookProxy` 接入未完成，详见 `docs/native/IOS_EMBED_SPIKE.md`。
-- UTS 桥接：Android/ iOS v1 接口、应用级 runtime store 与原生 Bridge 均已实现。Android 当前 `com.warfire.mobile` 云打包基座（versionCode 13）完成大厅 → Godot → `LAUNCHED`、Back/暂停、Home 62 秒后台、退出回大厅、4 次重进新局与大厅退出 App（进程结束）；退出回大厅仍按 ADR-0011 使用 `ProcessPhoenix`，PID 会重建、引擎非常驻。iOS `com.warfire.game` Engine-resident 基座完成编译、真机 fresh install、大厅显示、程序化 `LAUNCHED` 与 `WARFIRE_RENDER_QA`；`tools/test_ios_runtime_file_bridge.py` 覆盖首次进入、暂停/恢复、停止、进程常驻和再次进入。iOS 真实手指显隐/前后台/退出与 Release 退出仍待人工验收。
+- iOS 宿主：独立 Xcode 工程、签名 IPA、iPhone 11 安装和启动通过；2026-12-15 iOS hybrid Debug QA 已启动大厅、首帧 `LAUNCHED` 和程序化渲染 QA 通过。真实手指触控、显隐循环、前后台恢复、关闭返回大厅与大厅退出 App 仍待人工验收；纯云正式包待 DCloud 额度恢复后补打。
+- iOS Apple Embedded Spike：`apps/native-smoke/ios/` 已完成 XcodeGen 工程、签名、安装、引擎启动和 `GDTViewController` 创建；复现时必须在引擎初始化后创建视图，并保持可执行文件 basename 与 `Warfire.pck` 一致。`UTSiOSHookProxy` 已接入 hybrid Debug QA，真实触控、安全区、显隐循环和前后台仍未验收，详见 `docs/native/IOS_EMBED_SPIKE.md`。
+- UTS 桥接：Android/iOS v1 接口、应用级 runtime store 与原生 Bridge 均已实现。Android `com.warfire.mobile` 云打包 APK（versionCode 13、来源提交 `bc064c3`，不是当前 HEAD）完成大厅 → Godot → `LAUNCHED`、Back/暂停、Home 62 秒后台、退出回大厅、4 次重进新局与大厅退出 App（进程结束）；退出回大厅仍按 ADR-0011 使用 `ProcessPhoenix`，PID 会重建、引擎非常驻。iOS `com.warfire.game` Engine-resident hybrid Debug QA 完成编译、真机 fresh install、大厅显示、程序化 `LAUNCHED` 与 `WARFIRE_RENDER_QA`；`tools/test_ios_runtime_file_bridge.py` 覆盖首次进入、暂停/恢复、停止、进程常驻、再次进入以及 `CLOSE_TIMEOUT` 后安全重试。iOS 真实手指显隐/前后台/退出与 Release 退出仍待人工验收。
 - Android 返回键：战斗内首下 Back 打开暂停层，PID 与前台 Activity 保持；证据 `~/.warfire/smoke/android-backqa-paused.png`。
 - Android UTS 证据：HBuilderX CLI 编译成功；`adb install` 基座成功；`GodotAppLauncher` 从 `com.warfire.mobile` 启动并带启动 extras；uiautomator 可见 `WARFIRE` / `BOOT SCENE`；返回后回到 `io.dcloud.uniappxv.UniAppActivity`。
 - Android Bridge 事件证据：`WARFIRE_RUNTIME_BRIDGE available=true mode=LOCAL config_bytes=206`；`WARFIRE_RUNTIME_EVENT` JSON 含 `eventId/type/matchId/reason/tick/payloadJson`；SharedPreferences 顺序 `LAUNCHED -> MATCH_ENDED -> EXITED`。
@@ -112,7 +125,7 @@
 - Android 高频隔离证据：60 秒运行态 `bridgeCallCount=18`。
 - Android 错误证据：非法 schema 为 `ERROR/CONFIG_INVALID`，ONLINE 缺 ticket 为 `ERROR/TICKET_MISSING`；均有返回大厅界面。
 - 最新完整证据目录：`~/.warfire/smoke/p0a-20261213-154442/`。
-- iOS 正式基座证据（2026-12-15）：`com.warfire.game` 签名 IPA 安装到 iPhone 11；fresh install 后大厅正常显示（首次启动有系统无线数据权限弹窗，选择“不允许”即可继续本地单机）；程序化自动进入同一 `launchGodot` 路径日志 `WARFIRE_IOS_QA_AUTO_ENTER ACCEPTED`、`Setting up an OpenGL ES 3.0 context`、`WARFIRE_RUNTIME_EVENT LAUNCHED matchId=ios.qa.20261215`；`WARFIRE_RENDER_QA=1` 结果 `ok=true`、FPS `60/60/60/60/60`、Tick Rate `19.99/s`、`simulation_version=0.1.3`、`entities=19`。证据目录 `~/.warfire/smoke/p0b-ios-final-d1bcd93/`。真实手指返回大厅、前后台、显隐循环与大厅退出 App 未验证，列人工清单。
+- iOS hybrid Debug QA 证据（2026-12-15）：`com.warfire.game` 本地重签 IPA 安装到 iPhone 11；fresh install 后大厅正常显示（首次启动有系统无线数据权限弹窗，选择“不允许”即可继续本地单机）；程序化自动进入同一 `launchGodot` 路径日志 `WARFIRE_IOS_QA_AUTO_ENTER ACCEPTED`、`Setting up an OpenGL ES 3.0 context`、`WARFIRE_RUNTIME_EVENT LAUNCHED matchId=ios.qa.20261215`；`WARFIRE_RENDER_QA=1` 结果 `ok=true`、FPS `60/60/60/60/60`、Tick Rate `19.99/s`、`simulation_version=0.1.3`、`entities=19`。证据目录 `~/.warfire/smoke/p0b-ios-final-d1bcd93/`。该包是“最近云基座 + 本机重编框架/PCK/调试资源 + 授权重签”，不是纯云包也不是正式基座；纯云打包因 DCloud 当日免费额度耗尽待补。真实手指返回大厅、前后台、显隐循环、原生 `CLOSE_TIMEOUT` overlay 与大厅退出 App 未验证，列人工清单。
 - 未完成项不得标记为通过；模拟器不能替代真机验收。
 
 ### Android 验证证据

@@ -71,7 +71,7 @@ function dispatchEvent(raw: string): void {
     updateState('IDLE')
     fastPollUntilMs = 0
   } else if (event.type == 'ERROR') {
-    if (event.reason == 'CLOSE_TIMEOUT') {
+    if (event.reason == 'CLOSE_TIMEOUT' || event.reason == 'STOP_FAILED') {
       updateState('PAUSED')
     } else {
       updateState('IDLE')
@@ -306,7 +306,7 @@ export class WarfireIOSLifecycleHook implements UTSiOSHookProxy {
   }
 
   applicationDidBecomeActive(_application: UIApplication | null): void {
-    if (runtimeState == 'PAUSED') {
+    if (runtimeState == 'PAUSED' && !WarfireIOSRuntimeHost.isCloseRetryPending()) {
       WarfireIOSRuntimeHost.resumeGame()
       updateState('RUNNING')
     }

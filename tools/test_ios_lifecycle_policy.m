@@ -1,5 +1,6 @@
 #import <Foundation/Foundation.h>
 #import "WarfireIOSLifecyclePolicy.h"
+#import "WarfireIOSQaPolicy.h"
 
 static void require(BOOL condition, NSString *label) {
     if (!condition) {
@@ -18,6 +19,11 @@ int main(void) {
         require(WarfireShouldTriggerCloseTimeout(YES, 200.0, 203.0, NO), @"close 3.0s must timeout");
         require(!WarfireShouldTriggerCloseTimeout(YES, 200.0, 210.0, YES), @"close timeout must report once");
         require(!WarfireShouldTriggerCloseTimeout(NO, 200.0, 210.0, NO), @"idle close must not timeout");
+        NSString *developmentProfile = @"<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict><key>Entitlements</key><dict><key>get-task-allow</key><true/></dict></dict></plist>";
+        NSString *distributionProfile = @"<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict><key>Entitlements</key><dict><key>get-task-allow</key><false/></dict></dict></plist>";
+        require(WarfireProvisioningProfileDataAllowsDebugging([developmentProfile dataUsingEncoding:NSUTF8StringEncoding]), @"development profile must allow QA hooks");
+        require(!WarfireProvisioningProfileDataAllowsDebugging([distributionProfile dataUsingEncoding:NSUTF8StringEncoding]), @"distribution profile must reject QA hooks");
+        require(!WarfireProvisioningProfileDataAllowsDebugging([@"not-a-profile" dataUsingEncoding:NSUTF8StringEncoding]), @"malformed profile must fail closed");
         puts("IOS LIFECYCLE POLICY TESTS PASSED");
     }
     return 0;
