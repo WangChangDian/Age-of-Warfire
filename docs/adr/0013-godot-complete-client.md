@@ -84,6 +84,7 @@
 - `apps/mobile`、UTS/HBuilderX 宿主脚本已移除；Godot Boot 大厅、Battle 返回大厅和双端独立构建脚本已落地。
 - 自动化：Lobby 44 项、Battle 94 项通过；`tools/ci.sh` 快速门禁通过。
 - Android：Debug APK `game/godot/build/android/lobby-20261215-135508/Warfire.apk`，SHA-256 `84c1fdcf48112f6c3778a08e403f5990bceb1d6933980a46471aed88fc686451`；Android 17/API 37 arm64 模拟器完成大厅 → Battle → Back/顶部退出回大厅 → 新局 → 大厅退出 App。
-- iOS：Debug IPA `game/godot/build/ios/lobby-20261215-140500/Warfire.ipa`，SHA-256 `6a488b80127d3af8c8c5651ed444ab54d24a063577e9004bec73a630052557be`；codesign、Profile、Bundle ID/版本通过，已安装到 iPhone 11 并启动进程；设备锁屏导致大厅截图不可读，真实手指视觉/交互仍列入待验收。
+- iOS：Debug IPA `game/godot/build/ios/lobby-20261215-140500/Warfire.ipa`，SHA-256 `6a488b80127d3af8c8c5651ed444ab54d24a063577e9004bec73a630052557be`；codesign、Profile、Bundle ID/版本通过。旧 hybrid 数据 fresh uninstall 后安装到 iPhone 11，`08-fresh-install-lobby.png` 已确认 Boot 大厅完整显示；真实手指进入/返回、前后台和退出 App 仍列入待验收。
+- 迁移注意：覆盖安装会保留旧 `Documents/uni-app-x` 数据并导致黑屏；从 hybrid/uni-app 包切换必须 fresh uninstall 后再安装独立 IPA。
 - iOS 模拟器：Godot 4.8 simulator `libgodot.a` 与 `AccessKit` slice 架构不匹配，ARM64/x86_64 构建均链接失败并已记录。
 - 全量：`tools/ci.sh --full` 通过，日志 `~/.warfire/smoke/godot-client-ci-full-20261215-2.log`。

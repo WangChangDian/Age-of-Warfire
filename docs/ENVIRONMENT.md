@@ -139,15 +139,15 @@
 | iOS SDK | 27.2 |
 | CocoaPods | 1.17.0 |
 | 模拟器 | iOS 27.0 运行时可用 |
-| 真机 | iPhone 11 `available (paired)`，iOS 27.2.1；当前独立 IPA 已安装并启动进程 |
+| 真机 | iPhone 11 `available (paired)`，iOS 27.2.1；当前独立 IPA 已 fresh install/启动并显示 Boot 大厅 |
 | 签名 | 5 个有效证书，含 Distribution 证书 |
 | Godot iOS 导出 | 成功生成 `Warfire.xcodeproj`、XCFramework、pck、图标和签名 IPA |
 | 签名 Profile | `WarfireGame_Development_iPhone11`，UUID `bc54b8df-19e6-447e-bfec-cd7832854311` |
 | 设备 arm64 构建 | 成功签名并导出 `Warfire.ipa`（`com.warfire.game`） |
-| 真机安装 | 当前 `com.warfire.game` 0.1.0 (1) 已安装到 iPhone 11；devicectl 启动成功，进程存在 |
-| 已确认 | 当前独立 App IPA 构建、codesign、安装和进程启动；大厅视觉截图受锁屏/显示抓取状态影响 |
+| 真机安装 | 旧数据 fresh uninstall 后，当前 `com.warfire.game` 0.1.0 (1) 已安装到 iPhone 11；devicectl 启动成功 |
+| 已确认 | 当前独立 App IPA 构建、codesign、fresh install、进程启动和 Boot 大厅视觉显示；截图 `08-fresh-install-lobby.png` |
 | 历史 Apple Embedded smoke | `apps/native-smoke/ios/` 记录仅为历史嵌入调查，不属于当前产品路径 |
-| 待完成 | 当前独立 App 的真实手指大厅、进入/返回/退出、触控、安全区和前后台恢复验证 |
+| 待完成 | 当前独立 App 的真实手指进入/返回/退出、触控、安全区和前后台恢复验证 |
 
 已知限制：
 
@@ -177,10 +177,10 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 | iOS 构建 | `WARFIRE_IOS_LOCAL_ONLY=1 ./tools/build_ios_debug_ipa.sh` → `game/godot/build/ios/lobby-<timestamp>/Warfire.ipa` |
 | 开发包名 | Android/iOS 当前均为 `com.warfire.game`；正式 ID 未配置 |
 | Android 设备 | `Pixel_10_Pro` AVD / `emulator-5556`，Android 17 / API 37，已完成安装与大厅导航 |
-| iOS 设备 | iPhone 11 已安装当前 IPA 并启动进程；屏幕抓取因锁屏/显示状态返回黑屏，视觉人工项待补 |
+| iOS 设备 | iPhone 11 fresh install 后 Boot 大厅已显示；旧 hybrid 覆盖安装会因遗留 `Documents/uni-app-x` 黑屏 |
 | Android 产物 | `game/godot/build/android/lobby-20261215-135508/Warfire.apk`，SHA-256 `84c1fdcf...` |
 | iOS 产物 | `game/godot/build/ios/lobby-20261215-140500/Warfire.ipa`，SHA-256 `6a488b80...` |
-| 当前证据 | Android `~/.warfire/smoke/godot-standalone-android-final-20261215/`；iOS `~/.warfire/smoke/godot-standalone-ios-20261215/` |
+| 当前证据 | Android `~/.warfire/smoke/godot-standalone-android-final-20261215/`；iOS `~/.warfire/smoke/godot-standalone-ios-20261215/`（`08-fresh-install-lobby.png`） |
 | 全量门禁 | `tools/ci.sh --full` 通过，日志 `~/.warfire/smoke/godot-client-ci-full-20261215-2.log` |
 | 当前验收矩阵 | `docs/testing/P0_NATIVE_INTEGRATION.md` 的 Godot 独立 App 章节 |
 
@@ -449,8 +449,8 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 - [x] Boot 大厅停留、AI 难度持久化、进入 Battle、Back/各退出入口返回大厅、pause/audio 清理自动化测试通过。
 - [x] 创建 Godot 独立 Android APK / iOS IPA 构建脚本。
 - [x] 执行当前 HEAD 的 Android APK 构建、签名、模拟器安装与“大厅 → 进入 → 返回 → 新局 → 退出 App”闭环。
-- [x] 执行当前 HEAD 的 iOS IPA 构建、签名、iPhone 11 安装与进程启动。
-- [ ] 完成 iPhone 11 独立 App 的可读大厅截图、真实手指进入/返回/退出和前后台验收。
+- [x] 执行当前 HEAD 的 iOS IPA 构建、签名、iPhone 11 fresh install、进程启动与 Boot 大厅截图确认。
+- [ ] 完成 iPhone 11 独立 App 的真实手指进入/返回/退出、前后台和触控验收。
 - [ ] iPhone/Android 真实手指大厅、触控、前后台和字体/安全区矩阵复核。
 - [x] 创建 Spring Boot 4.2 后端骨架，使用 Maven Wrapper，连接 `warfire_dev` 并执行 Flyway 基线。
 - [x] 实现 Room 创建/加入/准备/开始，并由开始流程自动签发 Join Ticket。

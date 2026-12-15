@@ -110,6 +110,12 @@ WARFIRE_IOS_LOCAL_ONLY=1 ./tools/build_ios_debug_ipa.sh
 
 输出路径：`game/godot/build/ios/lobby-<timestamp>/Warfire.ipa`。脚本使用 Godot `iOS` 预设、Xcode Archive/Development 导出和 `WarfireGame_Development_iPhone11` Profile，校验 codesign、Bundle ID `com.warfire.game`、版本 `0.1.0 (1)` 与旧宿主残留。
 
+从旧 hybrid/uni-app 包切换时必须 fresh uninstall，避免残留的 `Documents/uni-app-x` 缓存导致黑屏：
+
+```bash
+xcrun devicectl device uninstall app --device <iPhone-UDID> com.warfire.game
+```
+
 大厅“退出 App”在 iOS Debug QA 允许通过明确点击结束 QA 进程；iOS Release 隐藏该按钮并保留系统手势退出。比赛内退出只返回 Godot 大厅，不结束 App。正式 Bundle ID、发布签名和 App Store 配置在发布阶段另行确定。
 
 ## 联机会话

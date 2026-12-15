@@ -15,9 +15,9 @@
 | 大厅自动化测试 | `game/godot/tests/run_lobby_tests.gd` | ✅ 44 项通过 |
 | Battle 退出回归 | `game/godot/tests/run_battle_integration_tests.gd` | ✅ 94 项通过 |
 | Android 独立 APK | `game/godot/build/android/lobby-20261215-135508/Warfire.apk` | ✅ 构建/签名/模拟器导航通过 |
-| iOS 独立 IPA | `game/godot/build/ios/lobby-20261215-140500/Warfire.ipa` | ✅ 构建/签名/iPhone 11 安装启动；视觉/交互待确认 |
+| iOS 独立 IPA | `game/godot/build/ios/lobby-20261215-140500/Warfire.ipa` | ✅ 构建/签名/iPhone 11 fresh install + 大厅显示；交互待确认 |
 | Android 设备/模拟器 | `emulator-5556`，`sdk_gphone64_arm64`，Android 17 / API 37 | ✅ 已安装并完成大厅导航/退出 |
-| iOS 设备/模拟器 | iPhone 11 `iPhone12,1`，iOS 27.2.1；iPhone 17 / iOS 27 模拟器 | ⚠️ 真机安装/进程启动；锁屏导致截图不可读，模拟器架构不匹配 |
+| iOS 设备/模拟器 | iPhone 11 `iPhone12,1`，iOS 27.2.1；iPhone 17 / iOS 27 模拟器 | ✅ fresh install 后 Boot 大厅已显示；模拟器架构不匹配 |
 
 构建前置：Godot 4.8 Stable、Android SDK/build-tools、`~/.android/debug.keystore`、Xcode 27.2、`WarfireGame_Development_iPhone11` Development Profile。测试前确认 `docs/ENVIRONMENT.md` 的当前设备状态；真机不可用时允许使用模拟器，但必须与真机证据分开记录。
 
@@ -32,15 +32,15 @@
 | L5 | 再次进入新局 | 返回大厅后再次进入创建新的 Battle，不复用旧局 | ✅ 自动化 44 项；Android 日志三次 Battle 场景重建 |
 | L6 | 大厅退出 App | Android/桌面 `quit()`；iOS Debug QA 明确点击允许 `OS.kill`；iOS Release 隐藏按钮 | ✅ 自动化策略回归；Android 模拟器进程结束；⚠️ iOS 真实点击待确认 |
 | L7 | Android 构建 | `com.warfire.game`、versionCode 1、Debug 签名、ARM64 运行库、无旧 uni-app/UTS DEX 标记 | ✅ APK SHA-256 `84c1fdcf...`，apksigner v2/v3 通过 |
-| L8 | iOS 构建 | codesign 通过、Bundle ID `com.warfire.game`、0.1.0 (1)、无旧宿主文件/符号 | ✅ IPA SHA-256 `6a488b80...`，iPhone 11 安装成功 |
-| L9 | 设备/模拟器闭环 | 大厅 → 进入 → 返回大厅 → 再进新局 → 大厅退出 App；截图/日志归入证据目录 | ✅ Android 模拟器完成；⚠️ iOS 视觉/交互未确认 |
+| L8 | iOS 构建 | codesign 通过、Bundle ID `com.warfire.game`、0.1.0 (1)、无旧宿主文件/符号 | ✅ IPA SHA-256 `6a488b80...`，fresh install 后 iPhone 11 大厅显示 |
+| L9 | 设备/模拟器闭环 | 大厅 → 进入 → 返回大厅 → 再进新局 → 大厅退出 App；截图/日志归入证据目录 | ✅ Android 模拟器完成；✅ iOS 大厅视觉确认；⚠️ iOS 手势生命周期待人工 |
 
 > 已知平台事实：Godot 标准 Android/iOS 导出模板内部自带 `GodotAppLauncher`、`ProcessPhoenix`、`GDTViewController` 等引擎组件，不能把这些引擎内部类本身当作旧 uni-app 宿主痕迹。当前验收要求是：产品路径不再经过 uni-app/UTS/Engine-resident 宿主，APK/IPA 不含旧项目的 `WarfireRuntimeBridge`、`WarfireIOSGodotEmbedding`、`unimoduleGodotRuntime`、`UniAppX.pck` 等接入产物。
 
 ### 2.1 本轮构建与设备证据
 
 - Android APK：`game/godot/build/android/lobby-20261215-135508/Warfire.apk`，SHA-256 `84c1fdcf48112f6c3778a08e403f5990bceb1d6933980a46471aed88fc686451`；包名 `com.warfire.game`、versionCode `1`；Linux/arm64 模拟器安装和完整导航闭环通过。证据 `~/.warfire/smoke/godot-standalone-android-final-20261215/`。
-- iOS IPA：`game/godot/build/ios/lobby-20261215-140500/Warfire.ipa`，SHA-256 `6a488b80127d3af8c8c5651ed444ab54d24a063577e9004bec73a630052557be`；codesign、Bundle ID `com.warfire.game`、版本 `0.1.0 (1)` 通过；已用 `devicectl` 安装到 iPhone 11 并启动进程，但设备锁屏导致截图不可读，真实手指视觉/交互仍待确认。证据 `~/.warfire/smoke/godot-standalone-ios-20261215/`。
+- iOS IPA：`game/godot/build/ios/lobby-20261215-140500/Warfire.ipa`，SHA-256 `6a488b80127d3af8c8c5651ed444ab54d24a063577e9004bec73a630052557be`；codesign、Bundle ID `com.warfire.game`、版本 `0.1.0 (1)` 通过；旧 hybrid 数据 fresh uninstall 后安装到 iPhone 11，截图 `08-fresh-install-lobby.png` 已确认 Boot 大厅完整显示。证据 `~/.warfire/smoke/godot-standalone-ios-20261215/`。
 - iOS 模拟器：ARM64 与 x86_64 均因 Godot 4.8 `ios.zip` 的 `libgodot.a` 与 `AccessKit` simulator slice 架构不匹配而链接失败；详见上述证据目录的 `ios-simulator-blocker.txt` 和 `simulator-x86_64-build.log`，不得写成模拟器通过。
 - `tools/ci.sh --full`：✅ `CI FULL PASSED`，日志 `~/.warfire/smoke/godot-client-ci-full-20261215-2.log`。
 - 真机人工项：如设备保持离线，必须写“未真机验证”；模拟器结果不得替代真机结论。

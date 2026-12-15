@@ -179,6 +179,13 @@ WARFIRE_IOS_LOCAL_ONLY=1 ./tools/build_ios_debug_ipa.sh
 
 `WARFIRE_IOS_LOCAL_ONLY=1` 不加入 `NSLocalNetworkUsageDescription`，避免本地单机体验首次启动出现无关权限提示。联机测试需要去掉该变量并由用户允许本地网络权限。
 
+从旧 hybrid/uni-app 包切换时，`com.warfire.game` 的 `Documents` 数据容器会保留旧 `uni-app-x` 缓存；必须先执行 fresh uninstall，再安装独立 IPA。2026-12-15 实测覆盖安装会黑屏，fresh uninstall + install 后已显示 Boot 大厅：
+
+```bash
+xcrun devicectl device uninstall app --device <iPhone-UDID> com.warfire.game
+xcrun devicectl device install app --device <iPhone-UDID> path/to/Warfire.app
+```
+
 iOS 大厅“退出 App”仅在 Debug QA 且用户明确点击时允许 `OS.kill`；Release 隐藏该按钮并保留系统手势退出。比赛内退出只返回 Godot 大厅，不调用 `OS.kill`。
 
 iPhone 首次连接 LAN 游戏服务器时会显示“允许查找本地网络中的设备”，必须由用户点击“允许”；这不影响无联机会话时的本地单机模式。
@@ -195,7 +202,7 @@ iPhone 首次连接 LAN 游戏服务器时会显示“允许查找本地网络�
 ### 4.1 当前 Godot 独立 App（ADR-0013）
 
 - Android APK：`game/godot/build/android/lobby-20261215-135508/Warfire.apk`，SHA-256 `84c1fdcf48112f6c3778a08e403f5990bceb1d6933980a46471aed88fc686451`，包名 `com.warfire.game`、versionCode `1`、versionName `0.1.0`；apksigner v2/v3 通过；Android 17/API 37 arm64 模拟器完成大厅 → Battle → Back/顶部退出回大厅 → 新局 → 大厅退出 App。
-- iOS IPA：`game/godot/build/ios/lobby-20261215-140500/Warfire.ipa`，SHA-256 `6a488b80127d3af8c8c5651ed444ab54d24a063577e9004bec73a630052557be`，`com.warfire.game`、0.1.0 (1)；`codesign --verify --deep --strict` 通过；已通过 `devicectl` 安装到 iPhone 11 并成功启动进程，但设备锁屏/显示抓取使大厅视觉截图不可读，真实手指交互仍待补。
+- iOS IPA：`game/godot/build/ios/lobby-20261215-140500/Warfire.ipa`，SHA-256 `6a488b80127d3af8c8c5651ed444ab54d24a063577e9004bec73a630052557be`，`com.warfire.game`、0.1.0 (1)；`codesign --verify --deep --strict` 通过；fresh uninstall 后已安装到 iPhone 11，Boot 大厅截图确认标题、难度、进入和退出 App 完整显示；真实手指进入/返回/前后台仍待补。
 - iOS 模拟器 ARM64/x86_64 均因 Godot 4.8 simulator `libgodot.a` 与 `AccessKit` slice 架构不匹配无法链接；证据 `~/.warfire/smoke/godot-standalone-ios-20261215/ios-simulator-blocker.txt`。
 - 当前开发调试标识：Android/iOS 均为 `com.warfire.game`；正式 ID 未配置。
 - 比赛内退出返回 Godot Boot 大厅，不再通过 ProcessPhoenix、UTS 或 Engine-resident 宿主桥；`GDTViewController` 仍存在于 Godot 4.8 引擎二进制中，属于引擎内部类，不是旧 uni-app 自定义宿主。
