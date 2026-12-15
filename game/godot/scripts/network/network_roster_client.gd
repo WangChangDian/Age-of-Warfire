@@ -42,7 +42,7 @@ func _ready() -> void:
 	expected_team_id = _env_int("WARFIRE_EXPECTED_TEAM_ID", expected_team_id)
 	forged_unit_id = _env_int("WARFIRE_FORGED_UNIT_ID", forged_unit_id)
 	max_wait_seconds = float(_env_string("WARFIRE_CLIENT_TIMEOUT_SECONDS", str(max_wait_seconds)))
-	trace_enabled = OS.get_environment("WARFIRE_CLIENT_TRACE") == "1"
+	trace_enabled = OS.is_debug_build() and OS.get_environment("WARFIRE_CLIENT_TRACE") == "1"
 	if trace_enabled:
 		print("ROSTER CLIENT CONFIG expected_player=%d expected_team=%d expected_ticket=%s" % [expected_player_id, expected_team_id, expected_ticket_player_id])
 	_check(not join_ticket.is_empty(), "join ticket is provided")

@@ -36,9 +36,11 @@ func _ready() -> void:
 	if not errors.is_empty():
 		_show_fatal("内容加载失败\n" + "\n".join(errors))
 		return
-	var path := OS.get_environment("WARFIRE_REPLAY_PATH")
-	if path.is_empty():
-		path = DEFAULT_REPLAY_PATH
+	var path := DEFAULT_REPLAY_PATH
+	if OS.is_debug_build():
+		var override_path := OS.get_environment("WARFIRE_REPLAY_PATH")
+		if not override_path.is_empty():
+			path = override_path
 	playback = WarfireReplayPlayback.new()
 	errors = playback.load_file(path, registry)
 	if not errors.is_empty():

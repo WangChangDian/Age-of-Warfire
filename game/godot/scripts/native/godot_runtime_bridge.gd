@@ -214,7 +214,14 @@ static func is_ios_file_bridge_available() -> bool:
 	return _ios_file_bridge_available()
 
 
+static func ios_file_bridge_enabled(is_debug_build: bool, event_file: String) -> bool:
+	return is_debug_build and not event_file.is_empty()
+
+
 static func reset_ios_command_cursor() -> void:
+	if not _ios_file_bridge_available():
+		_ios_command_offset = 0
+		return
 	var path := OS.get_environment("WARFIRE_IOS_COMMAND_FILE")
 	if path.is_empty() or not FileAccess.file_exists(path):
 		_ios_command_offset = 0
@@ -224,6 +231,8 @@ static func reset_ios_command_cursor() -> void:
 
 
 static func poll_ios_command() -> Dictionary:
+	if not _ios_file_bridge_available():
+		return {}
 	var path := OS.get_environment("WARFIRE_IOS_COMMAND_FILE")
 	if path.is_empty() or not FileAccess.file_exists(path):
 		return {}
@@ -263,7 +272,10 @@ static func ack_ios_control(type: String, reason: String, tick: int = 0) -> bool
 
 
 static func _ios_file_bridge_available() -> bool:
-	return not OS.get_environment("WARFIRE_IOS_EVENT_FILE").is_empty()
+	return ios_file_bridge_enabled(
+		OS.is_debug_build(),
+		OS.get_environment("WARFIRE_IOS_EVENT_FILE")
+	)
 
 
 static func _read_ios_file_launch_context(registry: WarfireContentRegistry) -> Dictionary:

@@ -6,11 +6,11 @@
 
 ## 当前验收状态（2026-12-15）
 
-- 验收起始基线：`df2c524`；当前 iOS 0.2.1 真机复检在 `0d9ad66` 上进行（产品导出代码/内容自 `df2c524` 未变）；内容包 `0.2.1`（Catalog Hash `sha256:c516d5d1...d1913`）、`simulation_version=0.1.3`。
+- 验收基线：`8309297`；本轮在其上修复 Release QA 入口门禁、新增 Release 配置 QA 构建入口并完成真机自动验证；内容包 `0.2.1`（Catalog Hash `sha256:c516d5d1...d1913`）、`simulation_version=0.1.3` 未变。
 - 自动化：`tools/ci.sh --full` 为 `CI FULL PASSED`；AI 三档矩阵 9 局完成，`ai.normal` 3/3 通过，`ai.easy`/`ai.hard` 仍偏早期决战待决策。
 - Android 0.2.1：Xiaomi 已完成 Render/Visibility/四时代 UI/战斗维修 QA；OPPO PFVM10 已完成当前 APK 的 Replay UI 1×/暂停/4×/Seek 复测。
-- iOS 0.2.1 Debug IPA（`ac095967...`）已在 iPhone 11 上校验 SHA、fresh uninstall 后重新安装并冷启动大厅；当前 Debug 自动 QA（Render/Visibility/Age4 UI/P1 Combat/Repair/Local，附加 Zoom/Replay）全部 `ok=true`；真实手指项待项目负责人复检；上一版 `22d83b94...` 人工验收只对应旧 hash。
-- **P1 完整收官仍未勾选**：iOS 0.2.1 真实手指生命周期/退出确认、raw 双指硬件矩阵、小屏/大字号“更多”、iOS Release 隐藏退出按钮和平衡冻结待完成。详见 [P1_ACCEPTANCE_REPORT.md](docs/testing/P1_ACCEPTANCE_REPORT.md)。
+- 上一轮 iOS 0.2.1 Debug IPA（`ac095967...`）自动 QA（Render/Visibility/Age4 UI/P1 Combat/Repair/Local，附加 Zoom/Replay）全部 `ok=true`，作为历史基线保留；当前 iPhone 11 已 fresh uninstall 后安装 Release 配置 QA IPA（`0dae65cc...`，Development 签名、非正式发布包），自动验证隐藏退出按钮、旧退出区域无响应/无 `OS.kill`、QA flag/环境变量不生效、进入实战并退出返回大厅，冷启动横屏/安全区/中文正常。
+- **P1 完整收官仍未勾选**：iOS Release 配置 QA 包真实手指系统手势退出、真实手指生命周期/退出确认、raw 双指硬件矩阵、小屏/大字号“更多”与平衡冻结待完成；正式 Distribution 发布包未开始。详见 [P1_ACCEPTANCE_REPORT.md](docs/testing/P1_ACCEPTANCE_REPORT.md)。
 
 ## 当前能力
 
@@ -119,7 +119,17 @@ WARFIRE_IOS_LOCAL_ONLY=1 ./tools/build_ios_debug_ipa.sh
 
 输出路径：`game/godot/build/ios/lobby-<timestamp>/Warfire.ipa`。脚本使用 Godot `iOS` 预设、Xcode Archive/Development 导出和 `WarfireGame_Development_iPhone11` Profile，校验 codesign、Bundle ID `com.warfire.game`、版本 `0.1.0 (1)` 与旧宿主残留。
 
-当前 0.2.1 Debug IPA：`game/godot/build/ios/lobby-20261215-173519/Warfire.ipa`（SHA-256 `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7`）。已在 iPhone 11（UDID `00008030-0009203A263B402E`）校验 SHA、fresh uninstall 后重新安装，冷启动大厅正常；Render（60 FPS、19.9985 Tick/s）、Visibility、Age4 UI（5/5）、P1 Combat/Repair（4/4）、Local QA 及附加 Zoom/Replay 自动 QA 均为 `ok=true`，证据 `~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`。真实手指生命周期、退出确认、raw 双指缩放、音频/安全区/横屏/中文文案及小屏/大字号“更多”仍待项目负责人复检。
+上一轮 0.2.1 Debug IPA：`game/godot/build/ios/lobby-20261215-173519/Warfire.ipa`（SHA-256 `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7`）。已在 iPhone 11（UDID `00008030-0009203A263B402E`）完成自动 QA（Render/Visibility/Age4 UI/P1 Combat/Repair/Local + Zoom/Replay），证据 `~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`；当前设备已由下述 Release QA 包替换安装。
+
+## iOS 独立 Release 配置 QA IPA
+
+```bash
+WARFIRE_IOS_LOCAL_ONLY=1 ./tools/build_ios_release_qa_ipa.sh
+```
+
+输出路径：`game/godot/build/ios/release-qa-<timestamp>/Warfire.ipa`。脚本在 `/tmp` 临时工程副本注入 Development 签名和 `application/export_method_release=1`，由 Godot `--export-release` + Xcode `Release` 构建，校验 codesign、Bundle ID/版本、arm64、Development Profile 与旧宿主残留；不修改跟踪的 `export_presets.cfg` 或正式发布签名。
+
+当前安装的 0.2.1 Release 配置 QA IPA：`game/godot/build/ios/release-qa-20261215-232751/Warfire.ipa`，SHA-256 `0dae65cca920bc475ffa909a666d8005abe811098d360d3c622da74c475ee7d0`（`com.warfire.game`、`0.1.0 (1)`，Apple Development 签名，**不是正式发布包**）。已在 iPhone 11 fresh uninstall 后安装（`Documents` 为空）；自动验证大厅无“退出 App”按钮、旧退出区域点击无响应、QA flag/环境变量与 iOS 文件桥变量不生效、进入实战并退出返回大厅正常，证据 `~/.warfire/smoke/p1-ios-release-qa-20261215/EVIDENCE.md`。真实手指系统手势退出待项目负责人确认。
 
 从旧 hybrid/uni-app 包切换时必须 fresh uninstall，避免残留的 `Documents/uni-app-x` 缓存导致黑屏：
 

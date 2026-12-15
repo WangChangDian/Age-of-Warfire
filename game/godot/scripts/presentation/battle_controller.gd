@@ -12,6 +12,10 @@ const SafeArea = preload("res://scripts/presentation/safe_area.gd")
 # Legacy compatibility for native-smoke/remote launch configs; product entry is Boot.
 const RuntimeBridge = preload("res://scripts/native/godot_runtime_bridge.gd")
 
+
+static func debug_qa_enabled(is_debug_build: bool, environment_enabled: bool, flag_present: bool = false) -> bool:
+	return is_debug_build and (environment_enabled or flag_present)
+
 var registry: WarfireContentRegistry
 var simulation: WarfireSimulationRunner
 var ai: WarfireSimpleAIController
@@ -105,10 +109,13 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_theme()
 	RuntimeBridge.connect_app_event(self, &"_on_runtime_app_event")
-	# QA-only probe; no runtime behavior is changed. Kept for archived device
-	# performance probes, gated only by an explicit marker.
-	_runtime_probe_enabled = OS.get_environment("WARFIRE_RUNTIME_PROBE") == "1" \
-		or FileAccess.file_exists("user://warfire_runtime_probe.flag")
+	var debug_build := OS.is_debug_build()
+	# QA-only probes are available only in debug builds.
+	_runtime_probe_enabled = debug_qa_enabled(
+		debug_build,
+		OS.get_environment("WARFIRE_RUNTIME_PROBE") == "1",
+		FileAccess.file_exists("user://warfire_runtime_probe.flag")
+	)
 	_runtime_probe_last_us = Time.get_ticks_usec()
 	registry = WarfireContentRegistry.new()
 	var errors := registry.load_pack("res://data/content_packs/core.base/manifest.json")
@@ -134,9 +141,9 @@ func _ready() -> void:
 		_show_fatal_error("联机会话配置无效\n" + config_error, config_error)
 		return
 	is_network_mode = bool(network_config.get("enabled", false))
-	network_qa_mode = is_network_mode and OS.get_environment("WARFIRE_NETWORK_QA") == "1"
-	network_auto_start = is_network_mode and (network_qa_mode or OS.get_environment("WARFIRE_AUTO_START") == "1")
-	network_trace = is_network_mode and OS.get_environment("WARFIRE_NETWORK_TRACE") == "1"
+	network_qa_mode = debug_qa_enabled(debug_build and is_network_mode, OS.get_environment("WARFIRE_NETWORK_QA") == "1")
+	network_auto_start = is_network_mode and (network_qa_mode or debug_qa_enabled(debug_build, OS.get_environment("WARFIRE_AUTO_START") == "1"))
+	network_trace = debug_qa_enabled(debug_build and is_network_mode, OS.get_environment("WARFIRE_NETWORK_TRACE") == "1")
 	if is_network_mode:
 		errors = _prepare_network_simulation()
 	else:
@@ -162,14 +169,11 @@ func _ready() -> void:
 		call_deferred("_run_local_qa")
 	if OS.is_debug_build() and OS.get_environment("WARFIRE_TIME_LIMIT_QA") == "1":
 		call_deferred("_run_time_limit_qa")
-	if OS.get_environment("WARFIRE_RENDER_QA") == "1" \
-		or FileAccess.file_exists("user://warfire_render_qa.flag"):
+	if debug_qa_enabled(debug_build, OS.get_environment("WARFIRE_RENDER_QA") == "1", FileAccess.file_exists("user://warfire_render_qa.flag")):
 		call_deferred("_run_render_qa")
-	if OS.get_environment("WARFIRE_ZOOM_QA") == "1" \
-		or FileAccess.file_exists("user://warfire_zoom_qa.flag"):
+	if debug_qa_enabled(debug_build, OS.get_environment("WARFIRE_ZOOM_QA") == "1", FileAccess.file_exists("user://warfire_zoom_qa.flag")):
 		call_deferred("_run_zoom_qa")
-	if OS.get_environment("WARFIRE_VISIBILITY_QA") == "1" \
-		or FileAccess.file_exists("user://warfire_visibility_qa.flag"):
+	if debug_qa_enabled(debug_build, OS.get_environment("WARFIRE_VISIBILITY_QA") == "1", FileAccess.file_exists("user://warfire_visibility_qa.flag")):
 		call_deferred("_run_visibility_qa")
 	if OS.is_debug_build() and (OS.get_environment("WARFIRE_AGE4_UI_QA") == "1" \
 		or FileAccess.file_exists("user://warfire_age4_ui_qa.flag")):
@@ -187,13 +191,14 @@ func _ready() -> void:
 
 func _prepare_local_simulation() -> Array[String]:
 	# QA-only override for desktop/device render and path probes.
-	var debug_map_id := OS.get_environment("WARFIRE_DEBUG_MAP")
-	if debug_map_id.is_empty() and FileAccess.file_exists("user://warfire_debug_map.txt"):
-		var debug_map_file := FileAccess.open("user://warfire_debug_map.txt", FileAccess.READ)
-		if debug_map_file != null:
-			debug_map_id = debug_map_file.get_as_text().strip_edges()
-	if not debug_map_id.is_empty():
-		local_map_id = debug_map_id
+	if OS.is_debug_build():
+		var debug_map_id := OS.get_environment("WARFIRE_DEBUG_MAP")
+		if debug_map_id.is_empty() and FileAccess.file_exists("user://warfire_debug_map.txt"):
+			var debug_map_file := FileAccess.open("user://warfire_debug_map.txt", FileAccess.READ)
+			if debug_map_file != null:
+				debug_map_id = debug_map_file.get_as_text().strip_edges()
+		if not debug_map_id.is_empty():
+			local_map_id = debug_map_id
 	simulation = WarfireSimulationRunner.new()
 	var specs := [
 		{"player_id": 1, "team_id": 1, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team1.slot1", "team_slot": 1},
@@ -353,7 +358,7 @@ func _flush_runtime_probe(probe_start_us: int, steps: int) -> void:
 func _notification(what: int) -> void:
 	# QA-only escape hatch: headless/desktop performance probes may not own OS focus.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not is_network_mode \
-		and OS.get_environment("WARFIRE_NO_FOCUS_PAUSE") != "1":
+		and not debug_qa_enabled(OS.is_debug_build(), OS.get_environment("WARFIRE_NO_FOCUS_PAUSE") == "1"):
 		_set_game_paused(true)
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_handle_back_request()

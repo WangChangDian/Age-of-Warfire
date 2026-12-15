@@ -78,10 +78,11 @@ func _ready() -> void:
 	exit_confirm_overlay.visible = false
 	_apply_safe_area_layout()
 	resized.connect(_apply_safe_area_layout)
-	print("Warfire lobby ready: v%s difficulty=%s exit_visible=%s" % [
+	print("Warfire lobby ready: v%s difficulty=%s exit_visible=%s debug_build=%s" % [
 		APP_VERSION,
 		ai_difficulty,
 		str(exit_app_button.visible),
+		str(OS.is_debug_build()),
 	])
 
 

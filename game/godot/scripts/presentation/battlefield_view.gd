@@ -73,8 +73,10 @@ func _ready() -> void:
 	clip_contents = true
 	focus_mode = Control.FOCUS_ALL
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	_probe_enabled = OS.get_environment("WARFIRE_RUNTIME_PROBE") == "1" \
+	_probe_enabled = OS.is_debug_build() and (
+		OS.get_environment("WARFIRE_RUNTIME_PROBE") == "1"
 		or FileAccess.file_exists("user://warfire_runtime_probe.flag")
+	)
 	_probe_last_us = Time.get_ticks_usec()
 	resized.connect(_update_zoom_limits)
 	_update_zoom_limits.call_deferred()

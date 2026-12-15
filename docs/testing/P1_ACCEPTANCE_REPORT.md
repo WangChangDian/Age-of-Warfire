@@ -1,8 +1,8 @@
 # P1 可体验版收官验收报告
 
 **日期：** 2026-12-15
-**验收基线：** `0d9ad66`（产品导出代码/内容自 `df2c524` 未变；本轮仅完成 iPhone 11 真机复检与文档归档）
-**结论：** P1 自动化闭环、Android 0.2.1 主要真机 QA 与 iOS 0.2.1 自动 QA 通过；AI 三档矩阵已补齐；iOS 0.2.1 真实手指生命周期/退出确认、raw 双指硬件矩阵、小屏/大字号“更多”、iOS Release 隐藏退出按钮和平衡冻结仍未完成，**P1 完整收官尚未勾选**。
+**验收基线：** `8309297`（本轮在其上修复 Release QA 入口门禁、新增 Release 配置 QA 构建入口并完成真机自动验证；内容包/玩法阈值/网络协议不变）
+**结论：** P1 自动化闭环、Android 0.2.1 主要真机 QA、上一轮 iOS 0.2.1 Debug IPA 自动 QA 与当前 Release 配置 QA IPA 自动门禁通过；AI 三档矩阵已补齐；iOS 真实手指系统手势退出、真实手指生命周期/退出确认、raw 双指硬件矩阵、小屏/大字号“更多”和平衡冻结仍未完成，**P1 完整收官尚未勾选**。
 
 ## 1. 版本与产物
 
@@ -15,19 +15,21 @@
 | Android APK | `game/godot/build/android/lobby-20261215-173501/Warfire.apk` |
 | APK SHA-256 | `8b3a220fc36ffad2fa28c59ab7129262af0a013cf4ceb19228318c58c7b284b3` |
 | Android 包名/版本 | `com.warfire.game` / versionCode `1` / versionName `0.1.0` |
-| iOS Debug IPA | `game/godot/build/ios/lobby-20261215-173519/Warfire.ipa` |
-| IPA SHA-256 | `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7` |
-| iOS 包名/版本 | `com.warfire.game` / `0.1.0 (1)`，local-only Debug |
-| iOS 0.2.1 真机安装 | ✅ iPhone 11 校验 SHA 后 fresh uninstall 再安装成功；冷启动大厅与自动 QA 通过；真实手指待人工 |
+| iOS Debug IPA（上一轮自动 QA 基线） | `game/godot/build/ios/lobby-20261215-173519/Warfire.ipa` |
+| Debug IPA SHA-256 | `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7` |
+| iOS Release 配置 QA IPA（当前安装） | `game/godot/build/ios/release-qa-20261215-232751/Warfire.ipa` |
+| Release QA IPA SHA-256 | `0dae65cca920bc475ffa909a666d8005abe811098d360d3c622da74c475ee7d0` |
+| iOS 包名/版本 | `com.warfire.game` / `0.1.0 (1)`；Release QA 为 Development 签名，非正式发布包 |
+| iOS 0.2.1 真机安装 | ✅ iPhone 11 当前 fresh uninstall 后安装 Release QA IPA，`Documents` 为空；自动门禁/进入实战/返回大厅通过；系统手势真实手指退出待人工；上一轮 Debug IPA 自动 QA 作为历史基线保留 |
 | 字体 | 498 chars，121632 bytes，sha256 `97a6079c465c0db5d7fceaa488119f6d48daa78d60ca69c7fde325d68a6f059c` |
 
-本轮没有修改内容包、AIProfile、Catalog Hash、后端迁移、P1-D 门槛、研究/升级时间或 12000/18000 Tick 时限，也没有修改缩放、小地图或网络协议，因此没有重建 APK/IPA；当前产物仍对应 `df2c524` 的 0.2.1 导出内容。
+本轮没有修改内容包、AIProfile、Catalog Hash、后端迁移、P1-D 门槛、研究/升级时间、12000/18000 Tick 时限、缩放、小地图或网络协议。产品脚本修改仅为 Debug/Release QA 门禁与启动诊断日志（`battle_controller.gd`、`battlefield_view.gd`、`replay_controller.gd`、`network_roster_client.gd`、`godot_runtime_bridge.gd`、`Boot.gd`）；新增 `run_release_qa_gate_tests.gd` 与 `tools/build_ios_release_qa_ipa.sh`，并重建 Release 配置 QA IPA（未重建 Android APK 或 Debug IPA）。
 
 ## 2. 自动化验证
 
-基线提交后的全量门禁日志：`~/.warfire/smoke/p1d-four-age-ci-full-20261215.log`，结论 `CI FULL PASSED`。
+上一轮基线全量门禁日志：`~/.warfire/smoke/p1d-four-age-ci-full-20261215.log`，结论 `CI FULL PASSED`。
 
-本轮文档与诊断脚本落盘后的复跑日志：`~/.warfire/smoke/p1-acceptance-ci-full-20261215.log`，同样以 `CI FULL PASSED` 结束。
+本轮 Release QA 门禁修复与脚本落盘后的全量门禁日志：`~/.warfire/smoke/p1-ios-release-qa-ci-full-20261215.log`，结论 `CI FULL PASSED`。
 
 | 门禁/测试 | 结果 |
 |---|---|
@@ -42,6 +44,7 @@
 | Lobby | 69 |
 | Safe Area | 9 |
 | Battle Integration | 100 |
+| Release QA Gate | 12 |
 | Input Gesture | 62 |
 | Visibility | 61 |
 | Technology Tree | 22 |
@@ -147,14 +150,27 @@ WARFIRE_MATRIX_SEEDS=20261213,20261214,20261215 \
 3. **`ai.hard` 更早决战**：三 Seed 都在 Tick `2544` 结束，双方仅到 `age.2`（P1/P2 在结束时分别还差 66/276 Tick 完成 `age.3`）。当前 Profile 的 `first_attack_tick=240`、`prioritize_age_progression=false`、`minimum_defense_units=0` 直接导致快速进攻。
 4. **本轮不修改 Profile/内容/阈值**。是否要让 easy/hard 也能展示四时代，需下一轮由项目负责人决定：可以明确保留“低难度/高难度偏早期决战”的产品定位，也可以在批准后为各难度分别设计时代优先、防御与首次进攻参数，不能只改 `ai.normal` 或降低门槛。
 
-## 5. iOS 0.2.1 真机自动 QA 与项目负责人人工复检清单
+## 5. iOS 0.2.1 真机自动 QA、Release QA 与人工复检清单
 
-- 当前 0.2.1 Debug IPA：`game/godot/build/ios/lobby-20261215-173519/Warfire.ipa`，SHA-256 `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7`；已在连接中的 iPhone 11（UDID `00008030-0009203A263B402E`，iOS 27.2.1 Build `24B156`）校验 SHA 后执行 fresh uninstall 并安装成功，安装后 `Documents` 为空。
+### 5.1 当前 Release 配置 QA IPA 真机自动验证（当前安装）
+
+- 当前安装产物：`game/godot/build/ios/release-qa-20261215-232751/Warfire.ipa`，SHA-256 `0dae65cca920bc475ffa909a666d8005abe811098d360d3c622da74c475ee7d0`；Xcode `Release`/`--export-release`、`com.warfire.game`、`0.1.0 (1)`、arm64、Apple Development、Profile `WarfireGame_Development_iPhone11`；**Development 签名的 Release 配置 QA 包，不是正式发布包**。
+- 设备与安装：iPhone 11（UDID `00008030-0009203A263B402E`，iOS 27.2.1 Build `24B156`）fresh uninstall 后安装，安装后 `Documents` 为空；`codesign --verify --deep --strict`、Info.plist、Profile（UUID `bc54b8df-19e6-447e-bfec-cd7832854311`、target device match、`get-task-allow=true`）与无旧宿主校验通过。
+- 冷启动与 Release 判定：大厅正常显示，横屏、安全区与中文文案正常，无崩溃；`project.godot` 的 `warfire/debug_exit_button=true` 下大厅不显示“退出 App”按钮，构成 `OS.is_debug_build()==false` 的运行时行为检查（iOS 27 `devicectl --console` 不转发 GDScript stdout，未声称采集到文本日志）。
+- 退出按钮边界：按上一版 Debug 大厅“退出 App”按钮的物理位置在当前 `rot90` 方向映射下点击，点击前后截图哈希均为 `6b3ddf4a...a32d9`，未出现确认层、未调用 `OS.kill`、应用持续运行。
+- QA 负向门禁：写入 `render/zoom/visibility/age4/p1 combat/ai perf/runtime probe` 7 个 flag 与 `warfire_debug_map.txt`，以及三组 QA 环境变量（Render/Zoom/Visibility/AI Perf/Probe/Debug Map；Local/Replay/Age4/P1/Time Limit/Auto Start；Capture/No Focus Pause/Replay Path/Test Skip/End Match）和 Network QA/Trace/Client Trace + `WARFIRE_IOS_*` 文件桥变量，Release 下均不生效、无 QA 结果文件、无 bridge event、无异常退出。
+- 战斗闭环：点击“进入游戏”显示 Battle 准备层，点击“开始作战”进入实际战场（横屏/安全区/中文 HUD/计时），点击顶部“退出”返回大厅，截图与冷启动大厅一致，进程存活；系统崩溃日志无本轮 Warfire 崩溃。
+- 证据归档：`~/.warfire/smoke/p1-ios-release-qa-20261215/EVIDENCE.md`（包含构建、安装、截图、负向检查与 `Warfire-release-qa-20261215-232751.ipa` 副本）。真实手指系统手势退出仍待项目负责人确认。
+- 基线边界：上一版设备已安装 Debug IPA `ac095967...` 仍对应旧基线包（Debug 默认 QA 行为不变、未重建/未重装）；本轮修改仅增加 Release 门禁与 Boot 诊断日志。已另做 `/tmp` Debug 构建兼容检查，输出 `iOS DEBUG IPA PASSED`，但不作为设备验收包或覆盖历史证据。
+
+### 5.2 上一轮 Debug IPA 真机自动 QA（历史基线，已被 Release QA 替换安装）
+
+- 上一轮 Debug IPA：`game/godot/build/ios/lobby-20261215-173519/Warfire.ipa`，SHA-256 `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7`；已在 iPhone 11 校验 SHA、fresh uninstall 后安装，安装后 `Documents` 为空。该证据保留，当前设备已由上述 Release QA IPA 替换安装。
 - Info.plist / codesign / Profile：`com.warfire.game`、`0.1.0 (1)`、arm64、仅横屏、`UIRequiresFullScreen=true`、`UIStatusBarHidden=true`；`codesign --verify --deep --strict` 通过；Profile `WarfireGame_Development_iPhone11`（UUID `bc54b8df-19e6-447e-bfec-cd7832854311`、target device match、`get-task-allow=true`）；无旧 `uni-app-x` / UTS / DCloud 标记。
-- 冷启动大厅：`devicectl` 冷启动正常并保持进程存活，截图 `~/.warfire/smoke/p1-ios-021-recheck-20261215/01-ios-lobby-0.2.1.png`（`1792×828` 横屏）确认中文标题、难度、按钮、安全区与布局正常；系统崩溃日志没有本次会话的 Warfire 崩溃记录。
+- 冷启动大厅：`devicectl` 冷启动正常并保持进程存活，截图 `~/.warfire/smoke/p1-ios-021-recheck-20261215/01-ios-lobby-0.2.1.png`（`1792×828` 横屏）确认中文标题、难度、按钮、安全区与布局正常；系统崩溃日志没有该次会话的 Warfire 崩溃记录。
 - 自动 QA 执行方式：均由 `devicectl` 注入环境变量启动，Boot 大厅通过 CoreDevice HID 自动点击“进入游戏”，由 Battle hook 执行；全部 `ok=true`。Debug QA 写结果后通过 `OS.kill` 结束，`devicectl` 的 signal 9 / 退出码 1 是预期退出，不是崩溃。证据目录：`~/.warfire/smoke/p1-ios-021-recheck-20261215/`。
 
-| 自动 QA | 结果 |
+| 自动 QA（Debug 基线） | 结果 |
 |---|---|
 | Render | `ok=true`；5 次均 `60 FPS`；Tick Rate `19.9985/s`；Tick `160`；实体 `19`；`simulation_version=0.1.3` |
 | Visibility | `ok=true`；`own_base=[8,8]`、`enemy_base=[39,39]`、`scout_id=19`；未知/当前可见/已探索 3 张截图 |
@@ -165,32 +181,33 @@ WARFIRE_MATRIX_SEEDS=20261213,20261214,20261215 \
 | Replay（附加） | `ok=true`；`max_tick=120`、`tick=60`、`speed=4×`、`failures=[]`；开始/中点 2 张截图 |
 
 - 上述是**程序化/自动 QA**：Render/Visibility/Age4 UI/Local/Replay 为自动场景验证，P1 Combat/Repair 的缩放是 `in_engine_two_touch_events` 引擎内双触点，Zoom QA 是程序化相机验证，均不是真实硬件 raw 双指手势。
-- 上一版 Debug IPA `22d83b94...` 的项目负责人 2026-12-15 人工验收记录仍有效，但**只对应旧 hash**，不能覆盖当前 0.2.1；记录保留在 `~/.warfire/smoke/godot-exit-confirm-ios-20261215/EVIDENCE.md`。
-- iOS Release 隐藏退出 App 按钮只有策略测试通过；Release 构建/真机行为待验证；正式 Bundle ID、发布签名和商店配置仍在发布阶段决定。
+- 上一版 Debug IPA `22d83b94...` 的项目负责人 2026-12-15 人工验收记录仍有效，但**只对应旧 hash**，不能覆盖 `ac095967...` 或当前 Release QA 包；记录保留在 `~/.warfire/smoke/godot-exit-confirm-ios-20261215/EVIDENCE.md`。
 
-### 5.1 项目负责人逐项人工复检清单（当前 0.2.1 IPA 已安装）
+### 5.3 项目负责人逐项人工复检清单（当前 Release QA 包已安装）
 
-1. **真实手指生命周期与宿主语义**：从大厅进入游戏；比赛内退出返回大厅；再次进入新局；前后台 5 分钟暂停/恢复；iOS Debug 大厅“退出 App”二次确认取消与确定；音频；安全区；横屏；中文文案。
-2. **真实双指缩放**：放大/缩小到 min/max；两指中心/四角锚点保持；单指拖动与双指缩放不误触、不切换命令；镜头不跳变。
-3. **小屏/大字号操作栏“更多”**：iPhone 11 当前原生面板 `828×1792 @2x`（横屏 `896×414pt`），`local_qa_action_overflow.png` 中动作栏未溢出、未显示“更多 ›”；请在 iPhone 11 上尝试显示缩放/更大字体设置并记录实际设置，若设备尺寸不足以证明小屏项，明确标为待小屏专项验收。
-4. **iOS Release**：单独构建并验证隐藏“退出 App”按钮与系统手势退出。
+1. **当前 Release QA 包系统手势退出**：用真实手指执行系统手势退出/结束 App，确认进程正常结束；隐藏“退出 App”按钮与旧按钮区域无响应已由自动检查覆盖，不写成人工通过。
+2. **当前 Release QA 包体验**：真实手指从大厅进入游戏、开始作战、比赛内退出返回大厅；观察横屏、安全区、中文文案；如遇到异常记录步骤/截图/日志。
+3. **Debug QA 基线人工项（如需在 Debug 包复测）**：真实手指前后台 5 分钟暂停/恢复、iOS Debug 大厅退出二次确认“取消/确定”、音频恢复；raw 双指缩放 min/max 与四角锚点/单指拖动不误触；小屏/大字号操作栏“更多”专项。iPhone 11 当前原生面板 `828×1792 @2x`（横屏 `896×414pt`），`local_qa_action_overflow.png` 中动作栏未溢出；小屏项若设备尺寸不足，明确标为待小屏专项。
+4. **正式发布边界**：正式 Bundle ID、Distribution 签名、App Store 配置和正式 Release 包未构建，发布阶段另行处理。
 
-项目负责人未确认前，不将上述真实手指项写成通过，也不勾选 P1 完整收官。
+项目负责人未确认前，不将上述真实手指系统手势退出写成通过，也不勾选 P1 完整收官。
 
 ## 6. 当前 P1 状态表
 
 | 项目 | 状态 |
 |---|---|
 | 内容 0.2.1、四时代自动化与双地图 AI smoke | ✅ 通过 |
-| 全量本地门禁（基线 `df2c524`） | ✅ `CI FULL PASSED` |
+| 全量本地门禁（Release QA 门禁修复后） | ✅ `CI FULL PASSED`（日志 `~/.warfire/smoke/p1-ios-release-qa-ci-full-20261215.log`） |
 | Android 0.2.1 APK：Render / Visibility / 四时代 UI / 战斗维修 | ✅ 通过（Xiaomi） |
 | Android 0.2.1 Replay UI 1× / 暂停 / 4× / Seek | ✅ 通过（OPPO PFVM10，ADB 设备触控） |
 | AI 三档矩阵 | ✅ 9 局完成；`ai.normal` 3/3 通过；`ai.easy`/`ai.hard` 偏早期决战待决策 |
-| iOS 0.2.1 安装、冷启动大厅与自动 QA（Render/Visibility/Age4 UI/P1 Combat/Repair/Local + Zoom/Replay） | ✅ 通过（iPhone 11，证据见 EVIDENCE.md） |
-| iOS 0.2.1 真实手指生命周期/退出确认/前后台/音频/安全区/横屏/中文文案 | ⏳ 待项目负责人人工复检 |
+| iOS 上一 Debug IPA 安装、冷启动大厅与自动 QA（Render/Visibility/Age4 UI/P1 Combat/Repair/Local + Zoom/Replay） | ✅ 通过（iPhone 11，历史基线证据 `~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`） |
+| iOS 当前 Release 配置 QA IPA 构建/安装/隐藏退出按钮/旧区域无 `OS.kill`/QA flag 与环境变量门禁/进入实战并返回大厅 | ✅ 通过（iPhone 11，证据 `~/.warfire/smoke/p1-ios-release-qa-20261215/EVIDENCE.md`） |
+| iOS Release 配置 QA 包真实手指系统手势退出 | ⏳ 待项目负责人人工确认 |
+| iOS 真实手指生命周期/退出确认/前后台/音频/安全区/横屏/中文文案 | ⏳ 待项目负责人人工复检（Debug 基线包；不得以自动检查代替） |
 | raw 双指硬件矩阵 | ⏳ 待人工 |
 | 小屏/大字号“更多”按钮 | ⏳ 待人工/专项设备 |
-| iOS Release 隐藏“退出 App”按钮 | ⏳ 待构建/真机 |
+| iOS 正式 Distribution Release 包/商店配置 | ⏳ 未开始（发布阶段处理） |
 | 平衡冻结 | ⏳ 待负责人结合三档矩阵决策 |
 
 **P1 完整收官仍未勾选；本轮 iOS 0.2.1 自动 QA 结果不等同于项目负责人真实手指确认，未执行的人工项保持待人工。**
