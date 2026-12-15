@@ -172,7 +172,9 @@ Apple Development: changdian wang (YH3Y4HRKHM)
 ### 2.5 当前：Godot 独立 iOS Debug IPA
 
 ```bash
-WARFIRE_IOS_LOCAL_ONLY=1 ./tools/build_ios_debug_ipa.sh
+WARFIRE_IOS_LOCAL_ONLY=1 \
+WARFIRE_IOS_SIGN_IDENTITY='Apple Development: changdian wang (YH3Y4HRKHM)' \
+./tools/build_ios_debug_ipa.sh
 ```
 
 默认输出：`game/godot/build/ios/lobby-<timestamp>/Warfire.ipa`。脚本执行 Godot iOS 导出、Xcode Archive、Development 导出、IPA 解包、`codesign --verify --deep --strict`、Bundle ID `com.warfire.game` 与版本 `0.1.0 (1)` 校验，并检查旧 `WarfireIOSGodotEmbedding` / `unimoduleGodotRuntime` / `UniAppX.pck` 宿主残留。输出目录被 `.gitignore` 排除，不包含私钥。
@@ -201,9 +203,11 @@ iPhone 首次连接 LAN 游戏服务器时会显示“允许查找本地网络�
 
 ### 4.1 当前 Godot 独立 App（ADR-0013）
 
-- Android APK：`game/godot/build/android/lobby-20261215-155110/Warfire.apk`，SHA-256 `037b1d00f1dca1058b5c61a57c59c544920c24c6a347c531c710a8ab6190c369`，包名 `com.warfire.game`、versionCode `1`、versionName `0.1.0`；apksigner v2/v3 通过；Xiaomi 25019PNF3C 真机完成退出二次确认弹出/取消/Back 取消、进入 Battle、返回大厅、再次进入新局和确认退出回桌面。
-- iOS IPA：`game/godot/build/ios/lobby-20261215-155200/Warfire.ipa`，SHA-256 `22d83b94949c708ba7c04f62228adff7c4c03e8178ce21d0187352643233fafd`，`com.warfire.game`、0.1.0 (1)；`codesign --verify --deep --strict` 通过；fresh uninstall 后已安装到 iPhone 11，`01-ios-lobby-new-ipa.png` 确认 Boot 大厅显示；真实手指进入/返回/退出 App/前后台仍待人工。
-- 大厅退出策略：Android/桌面确认后 `get_tree().quit()`；iOS Debug QA 确认后 `OS.kill(OS.get_process_id())`；iOS Release 隐藏“退出 App”按钮且不显示确认层，使用系统手势退出。确认层显示时阻止大厅其他按钮输入，Android Back / `ui_cancel` 取消，重复点击不会绕过确认。
+- Android 当前 APK（0.2.1）：`game/godot/build/android/lobby-20261215-173501/Warfire.apk`，SHA-256 `8b3a220fc36ffad2fa28c59ab7129262af0a013cf4ceb19228318c58c7b284b3`，包名 `com.warfire.game`、versionCode `1`、versionName `0.1.0`；`apksigner v2/v3`、ARM64 运行库、内容 0.2.1/无旧宿主 DEX 标记检查通过；构建日志 `~/.warfire/smoke/p1d-android-build-20261215.log`。Xiaomi 25019PNF3C 已安装并完成 Render（120 FPS/19.9896 Tick/s）、Visibility、四时代 UI 5/5、战斗/维修/引擎内双触点 4/4 QA，证据 `~/.warfire/smoke/p1d-android-qa-20261215/EVIDENCE.md`；raw 双指注入受 SELinux 限制，真实手指复测待人工。
+- Android 上一验收 APK：`game/godot/build/android/lobby-20261215-155110/Warfire.apk`，SHA-256 `037b1d00f1dca1058b5c61a57c59c544920c24c6a347c531c710a8ab6190c369`（来源 `0f9e37e`）；Xiaomi 25019PNF3C 真机完成退出二次确认、导航闭环，并补跑 Render/Visibility QA 与 Replay 真机复测，证据 `~/.warfire/smoke/godot-exit-confirm-android-20261215/`、`~/.warfire/smoke/android-p1-supplement-20261215/EVIDENCE.md`。
+- iOS 当前 Debug IPA（0.2.1）：`game/godot/build/ios/lobby-20261215-173519/Warfire.ipa`，SHA-256 `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7`，`com.warfire.game`、0.1.0 (1)，local-only（无 `NSLocalNetworkUsageDescription`）；`codesign --verify --deep --strict`、解包与旧宿主符号检查通过；构建日志 `~/.warfire/smoke/p1d-ios-build-20261215.log`。当前 iPhone 离线，新 IPA 待安装复验。
+- iOS 上一人工验收 Debug IPA：`game/godot/build/ios/lobby-20261215-155200/Warfire.ipa`，SHA-256 `22d83b94949c708ba7c04f62228adff7c4c03e8178ce21d0187352643233fafd`；项目负责人于 2026-12-15 在 iPhone 11 人工验收通过（真实手指进入游戏、比赛内退出返回大厅、再次进入新局、前后台 5 分钟暂停/恢复、大厅退出二次确认取消/确定、音频/安全区/横屏/中文文案），记录 `~/.warfire/smoke/godot-exit-confirm-ios-20261215/EVIDENCE.md`；来源为人工验收，不是 Codex 自动化日志。
+- 大厅退出策略：Android/桌面确认后 `get_tree().quit()`；iOS Debug QA 确认后 `OS.kill(OS.get_process_id())`；iOS Release 隐藏“退出 App”按钮且不显示确认层，使用系统手势退出。确认层显示时阻止大厅其他按钮输入，Android Back / `ui_cancel` 取消，重复点击不会绕过确认。iOS Release 目前仅策略测试通过，Release 构建与真机行为待验证。
 - iOS 模拟器 ARM64/x86_64 均因 Godot 4.8 simulator `libgodot.a` 与 `AccessKit` slice 架构不匹配无法链接；证据 `~/.warfire/smoke/godot-standalone-ios-20261215/ios-simulator-blocker.txt`。
 - 当前开发调试标识：Android/iOS 均为 `com.warfire.game`；正式 ID 未配置。
 - 比赛内退出返回 Godot Boot 大厅，不再通过 ProcessPhoenix、UTS 或 Engine-resident 宿主桥；`GDTViewController` 仍存在于 Godot 4.8 引擎二进制中，属于引擎内部类，不是旧 uni-app 自定义宿主。

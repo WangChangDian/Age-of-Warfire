@@ -1,7 +1,7 @@
 {
   "id": "map.warfire_crossroads",
   "schema_version": 1,
-  "content_version": "0.1.0",
+  "content_version": "0.2.1",
   "name_key": "map.warfire_crossroads.name",
   "description_key": "map.warfire_crossroads.description",
   "projection": {
@@ -42,70 +42,70 @@
       "resource_node_id": "resource_node.warfire.food.team1.a",
       "resource_type_id": "resource.food",
       "cell": [13, 8],
-      "initial_amount": 700,
+      "initial_amount": 1250,
       "gather_profile_id": "gather.core.basic"
     },
     {
       "resource_node_id": "resource_node.warfire.food.team1.b",
       "resource_type_id": "resource.food",
       "cell": [8, 13],
-      "initial_amount": 700,
+      "initial_amount": 1250,
       "gather_profile_id": "gather.core.basic"
     },
     {
       "resource_node_id": "resource_node.warfire.wood.team1.a",
       "resource_type_id": "resource.wood",
       "cell": [5, 11],
-      "initial_amount": 600,
+      "initial_amount": 750,
       "gather_profile_id": "gather.core.basic"
     },
     {
       "resource_node_id": "resource_node.warfire.wood.team1.b",
       "resource_type_id": "resource.wood",
       "cell": [11, 5],
-      "initial_amount": 600,
+      "initial_amount": 750,
       "gather_profile_id": "gather.core.basic"
     },
     {
       "resource_node_id": "resource_node.warfire.gold.team1.a",
       "resource_type_id": "resource.gold",
       "cell": [14, 14],
-      "initial_amount": 500,
+      "initial_amount": 1100,
       "gather_profile_id": "gather.core.basic"
     },
     {
       "resource_node_id": "resource_node.warfire.food.team2.a",
       "resource_type_id": "resource.food",
       "cell": [34, 39],
-      "initial_amount": 700,
+      "initial_amount": 1250,
       "gather_profile_id": "gather.core.basic"
     },
     {
       "resource_node_id": "resource_node.warfire.food.team2.b",
       "resource_type_id": "resource.food",
       "cell": [39, 34],
-      "initial_amount": 700,
+      "initial_amount": 1250,
       "gather_profile_id": "gather.core.basic"
     },
     {
       "resource_node_id": "resource_node.warfire.wood.team2.a",
       "resource_type_id": "resource.wood",
       "cell": [42, 36],
-      "initial_amount": 600,
+      "initial_amount": 750,
       "gather_profile_id": "gather.core.basic"
     },
     {
       "resource_node_id": "resource_node.warfire.wood.team2.b",
       "resource_type_id": "resource.wood",
       "cell": [36, 42],
-      "initial_amount": 600,
+      "initial_amount": 750,
       "gather_profile_id": "gather.core.basic"
     },
     {
       "resource_node_id": "resource_node.warfire.gold.team2.a",
       "resource_type_id": "resource.gold",
       "cell": [33, 33],
-      "initial_amount": 500,
+      "initial_amount": 1100,
       "gather_profile_id": "gather.core.basic"
     }
   ],

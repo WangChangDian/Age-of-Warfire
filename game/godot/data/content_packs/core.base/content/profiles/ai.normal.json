@@ -1,12 +1,12 @@
 {
   "id": "ai.normal",
   "schema_version": 1,
-  "content_version": "0.2.0",
+  "content_version": "0.2.1",
   "difficulty": "normal",
   "decision_interval_ticks": 40,
   "target_worker_count": 10,
   "min_attack_units": 5,
-  "first_attack_tick": 300,
+  "first_attack_tick": 9000,
   "attack_interval_ticks": 240,
   "scout_retry_ticks": 60,
   "metadata": {
@@ -25,5 +25,9 @@
     "resource.wood",
     "resource.gold"
   ],
-  "military_production_queue_limit": 2
+  "military_production_queue_limit": 1,
+  "minimum_population_buildings": 2,
+  "minimum_defense_units": 6,
+  "prioritize_age_progression": true,
+  "prefer_latest_age_units": true
 }

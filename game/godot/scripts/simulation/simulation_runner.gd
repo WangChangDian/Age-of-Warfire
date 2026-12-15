@@ -20,6 +20,7 @@ var _next_command_sequence: int = 1
 var _movement_stuck_ticks: Dictionary = {}
 var _movement_last_detour_cell: Dictionary = {}
 var _movement_next_repath_tick: Dictionary = {}
+var _pending_checkpoints: Array[String] = []
 
 
 func start_match(content_registry: WarfireContentRegistry, map_id: String, player_specs: Array, rng_seed: int = 1) -> Array[String]:
@@ -52,6 +53,7 @@ func start_match(content_registry: WarfireContentRegistry, map_id: String, playe
 	_movement_stuck_ticks.clear()
 	_movement_last_detour_cell.clear()
 	_movement_next_repath_tick.clear()
+	_pending_checkpoints.clear()
 
 	var specs := player_specs.duplicate(true)
 	specs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("player_id", 0)) < int(b.get("player_id", 0)))
@@ -79,6 +81,7 @@ func start_match(content_registry: WarfireContentRegistry, map_id: String, playe
 		"tick_rate": WarfireWorldState.TICK_RATE,
 		"map_id": map_id,
 		"catalog_hash": registry.catalog_hash,
+		"content_version": str(registry.manifest.get("content_version", "")),
 		"rng_seed": rng_seed,
 		"match_time_limit_ticks": world.match_time_limit_ticks,
 		"players": specs,
@@ -352,6 +355,7 @@ func step(ticks: int = 1) -> void:
 		if world == null or world.match_phase == "ENDED":
 			break
 		world.tick += 1
+		_pending_checkpoints.clear()
 		path_service.begin_tick(world.tick)
 		_update_pending_move_paths()
 		_apply_pending_commands()
@@ -366,6 +370,7 @@ func step(ticks: int = 1) -> void:
 		_update_time_limit_victory()
 		path_service.end_tick()
 		refresh_visibility()
+		_flush_replay_checkpoints()
 
 
 func refresh_visibility() -> void:
@@ -593,7 +598,7 @@ func _apply_build(player_id: int, payload: Dictionary) -> void:
 	var building := world.get_entity(building_entity_id)
 	worker.order = {"type": "BUILD", "target_entity_id": building_entity_id}
 	worker.target_entity_id = building_entity_id
-	worker.path = _path_to_building(worker.cell, building)
+	worker.path = _path_to_building(worker.cell, building, worker)
 	worker.path_index = 0
 	worker.move_progress_q = 0
 	world.record_event("BUILDING_STARTED", {"player_id": player_id, "entity_id": building_entity_id, "definition_id": building_id})
@@ -606,7 +611,7 @@ func _apply_repair(player_id: int, payload: Dictionary) -> void:
 			continue
 		entity.order = {"type": "REPAIR", "target_entity_id": target.entity_id}
 		entity.target_entity_id = target.entity_id
-		entity.path = _path_to_building(entity.cell, target)
+		entity.path = _path_to_building(entity.cell, target, entity)
 		entity.path_index = 0
 		entity.move_progress_q = 0
 
@@ -867,7 +872,7 @@ func _update_gathers() -> void:
 					worker.order.clear()
 					continue
 				worker.order["dropoff_entity_id"] = dropoff.entity_id
-				worker.path = _path_to_building(worker.cell, dropoff)
+				worker.path = _path_to_building(worker.cell, dropoff, worker)
 				worker.path_index = 0
 			continue
 		if worker.order.get("phase", "") == "to_dropoff":
@@ -889,7 +894,7 @@ func _update_gathers() -> void:
 					worker.order.clear()
 					worker.target_entity_id = 0
 			elif worker.path.is_empty():
-				worker.path = _path_to_building(worker.cell, dropoff)
+				worker.path = _path_to_building(worker.cell, dropoff, worker)
 				worker.path_index = 0
 
 
@@ -917,7 +922,7 @@ func _update_repairs() -> void:
 			elif worker.path.is_empty():
 				worker.order.clear()
 		elif worker.path.is_empty():
-			worker.path = _path_to_building(worker.cell, target)
+			worker.path = _path_to_building(worker.cell, target, worker)
 			worker.path_index = 0
 
 
@@ -937,7 +942,7 @@ func _update_construction() -> void:
 				has_builder = true
 				break
 			if worker.path.is_empty():
-				worker.path = _path_to_building(worker.cell, building)
+				worker.path = _path_to_building(worker.cell, building, worker)
 				worker.path_index = 0
 		if has_builder:
 			building.construction_progress_ticks += 1
@@ -947,6 +952,7 @@ func _update_construction() -> void:
 				var definition: Dictionary = registry.buildings.get(building.definition_id, {})
 				world.get_player(building.owner_id).population_cap += int(definition.get("population_bonus", 0))
 				world.record_event("BUILDING_COMPLETED", {"player_id": building.owner_id, "entity_id": building.entity_id, "definition_id": building.definition_id})
+				_queue_replay_checkpoint("building_completed:" + building.definition_id)
 				for unit_id in world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
 					var worker := world.get_entity(unit_id)
 					if worker.order.get("type", "") == "BUILD" and int(worker.order.get("target_entity_id", 0)) == building.entity_id:
@@ -990,6 +996,7 @@ func _update_research() -> void:
 		if player.research.get("kind", "") == "age":
 			player.age_id = research_id
 			world.record_event("AGE_RESEARCHED", {"player_id": player_id, "age_id": research_id})
+			_queue_replay_checkpoint("age_researched:" + research_id)
 		else:
 			player.completed_technology_ids.append(research_id)
 			var tech: Dictionary = registry.technologies.get(research_id, {})
@@ -999,6 +1006,7 @@ func _update_research() -> void:
 				if not instance.is_empty():
 					player.effect_instances.append(instance)
 			world.record_event("TECH_RESEARCHED", {"player_id": player_id, "technology_id": research_id})
+			_queue_replay_checkpoint("tech_researched:" + research_id)
 		player.research.clear()
 
 
@@ -1093,12 +1101,16 @@ func _calculate_damage(attacker: WarfireEntityState, target: WarfireEntityState,
 
 
 func _kill_entity(entity: WarfireEntityState, killer: WarfireEntityState) -> void:
+	var destroyed_main_base := false
 	if entity.kind == WarfireEntityState.Kind.BUILDING:
 		var owner := world.get_player(entity.owner_id)
 		if owner != null and entity.has_tag("tag.main_base"):
 			owner.base_destroyed = true
+			destroyed_main_base = true
 	world.record_event("ENTITY_DIED", {"entity_id": entity.entity_id, "definition_id": entity.definition_id, "owner_id": entity.owner_id, "killer_id": killer.entity_id})
 	world.remove_entity(entity.entity_id)
+	if destroyed_main_base:
+		_queue_replay_checkpoint("main_base_destroyed")
 	for other_id in world.entity_ids_sorted():
 		var other := world.get_entity(other_id)
 		if other != null and other.target_entity_id == entity.entity_id:
@@ -1132,7 +1144,7 @@ func _update_victory() -> void:
 			world.match_phase = "ENDED"
 			world.match_end_reason = "BASE_DESTROYED"
 			world.record_event("MATCH_END", {"winner_team_id": world.winner_team_id, "reason": world.match_end_reason})
-			replay_recorder.record_checkpoint(world, "match_end")
+			_queue_replay_checkpoint("match_end")
 			return
 
 
@@ -1162,7 +1174,7 @@ func _update_time_limit_victory() -> void:
 	world.match_end_reason = "TIME_LIMIT"
 	world.record_event("TIME_LIMIT_EVALUATED", metrics)
 	world.record_event("MATCH_END", {"winner_team_id": winner_team_id, "reason": world.match_end_reason})
-	replay_recorder.record_checkpoint(world, "match_end")
+	_queue_replay_checkpoint("match_end")
 
 
 func _time_limit_metric_greater(a: Dictionary, b: Dictionary, key: String) -> bool:
@@ -1336,7 +1348,14 @@ func _repath_blocked_unit(entity: WarfireEntityState) -> void:
 	var goal := _movement_goal_cell(entity, entity.cell)
 	entity.move_progress_q = 0
 	entity.path_index = 0
-	if entity.order.get("type", "") == "ATTACK":
+	var order_type := str(entity.order.get("type", ""))
+	if order_type == "BUILD" or order_type == "REPAIR":
+		var building_target := world.get_entity(int(entity.order.get("target_entity_id", 0)))
+		if building_target != null:
+			entity.path = _path_to_building(entity.cell, building_target, entity)
+			world.record_event("UNIT_REPATHED", {"entity_id": entity.entity_id, "target_entity_id": building_target.entity_id})
+			return
+	if order_type == "ATTACK":
 		var target := world.get_entity(int(entity.order.get("target_entity_id", 0)))
 		if target != null:
 			_ensure_attack_path(entity, target)
@@ -1426,18 +1445,57 @@ func _target_matches_tags(target: WarfireEntityState, target_tags: Array) -> boo
 
 func _ensure_attack_path(attacker: WarfireEntityState, target: WarfireEntityState) -> void:
 	if target.kind == WarfireEntityState.Kind.BUILDING:
-		attacker.path = _path_to_building(attacker.cell, target)
+		attacker.path = _path_to_building(attacker.cell, target, attacker)
 	else:
 		attacker.path = path_service.find_path(world, attacker.cell, target.cell)
 	attacker.path_index = 0
 	attacker.move_progress_q = 0
 
 
-func _path_to_building(from_cell: Vector2i, building: WarfireEntityState) -> Array[Vector2i]:
+func _path_to_building(
+	from_cell: Vector2i,
+	building: WarfireEntityState,
+	unit: WarfireEntityState = null
+) -> Array[Vector2i]:
 	var definition: Dictionary = registry.buildings.get(building.definition_id, {})
 	var footprint_value: Array = definition.get("footprint_cells", [1, 1])
 	var footprint := Vector2i(int(footprint_value[0]), int(footprint_value[1]))
-	return path_service.find_path_to_adjacent_cells(world, from_cell, map_state.footprint_cells(building.cell, footprint))
+	var goals: Array[Vector2i] = []
+	var seen: Dictionary = {}
+	for footprint_cell in map_state.footprint_cells(building.cell, footprint):
+		for offset in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var candidate: Vector2i = footprint_cell + offset
+			if seen.has(candidate):
+				continue
+			seen[candidate] = true
+			if not map_state.is_static_walkable(candidate) or _movement_cell_has_world_blocker(candidate):
+				continue
+			goals.append(candidate)
+	if goals.is_empty():
+		return []
+	if unit != null:
+		var occupancy := _unit_occupancy_counts()
+		var capacity := _movement_cell_capacity(unit)
+		var available_goals: Array[Vector2i] = []
+		for candidate in goals:
+			if int(occupancy.get(candidate, 0)) < capacity:
+				available_goals.append(candidate)
+		if not available_goals.is_empty():
+			goals = available_goals
+	return path_service.find_path_to_goal_cells(world, from_cell, goals)
+
+
+func _queue_replay_checkpoint(label: String) -> void:
+	if replay_recorder != null and not label.is_empty():
+		_pending_checkpoints.append(label)
+
+
+func _flush_replay_checkpoints() -> void:
+	if replay_recorder == null:
+		return
+	for label in _pending_checkpoints:
+		replay_recorder.record_checkpoint(world, label)
+	_pending_checkpoints.clear()
 
 
 func _is_adjacent_to_building(cell: Vector2i, building: WarfireEntityState, range_cells: int) -> bool:

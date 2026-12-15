@@ -99,7 +99,7 @@ func _config(mode: String) -> Dictionary:
 		"schemaVersion": 1,
 		"matchId": "",
 		"mapId": "map.warfire_crossroads",
-		"contentCatalogHash": "sha256:0ba3248b5f54ce7976cf0eb8bec89c1d98b31a829e1e77156cdb1c6698bcc8fe",
+		"contentCatalogHash": "sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913",
 		"serverHost": "",
 		"serverPort": 0,
 		"mode": mode,

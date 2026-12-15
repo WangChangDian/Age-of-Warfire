@@ -86,11 +86,11 @@ tools/ci.sh --full   # 发布前全量：快速门禁 + AI + Maven + 重连/4V4/
 
 快速门禁至少执行：
 
-- 内容包构建、模板/Schema 校验、内容包校验；
+- 内容包构建、模板/Schema 校验、内容包校验、`tools/check_p1d_age_budget.py --strict`；
 - 内容包构建后 `git status --porcelain -- game/godot/data/content_packs` 必须为空，防止源文件与已提交 manifest/hash 漂移；
 - `python tools/check_runtime_content_hash.py` 必须通过，legacy GodotRuntime Bridge 测试 fixture（若保留）必须和当前 `manifest.json.root_hash` 一致；
 - `tools/build_ui_font_subset.py --check`；
-- Simulation、Technology Tree、Formation、Movement、Pathfinding、Combat Targeting、Input Gesture、Visibility、Time Limit、User Settings、Lobby、Safe Area、Battle UI、Grand Frontier、Replay、Protocol、Join Ticket、Snapshot Applier、命令事件路由，以及保留的 legacy GodotRuntime Launch Config fixture；
+- Simulation、Technology Tree、四时代闭环、Formation、Movement、Pathfinding、Combat Targeting、Input Gesture、Visibility、Time Limit、User Settings、Lobby、Safe Area、Battle UI、Grand Frontier、Replay、Protocol、Join Ticket、Snapshot Applier、命令事件路由，以及保留的 legacy GodotRuntime Launch Config fixture；
 - AI 对 AI 固定场景必须同时跑 48×48 crossroads 与 64×64 grand frontier，并断言 `searches_per_tick < 2`、`deferred_per_tick < 0.1`、`deferred_ratio < 0.05`、Tick `p95 < 40ms`、`p99 < 50ms`、`max < 100ms`；输出路径请求/缓存/AStarGrid2D 目标搜索/32 请求 + 64 目标预算指标；
 - 渲染性能必须在目标 Android 真机上用 `WARFIRE_RUNTIME_PROBE=1` + `WARFIRE_DRAW_PROBE=1` 记录 FPS、Tick Rate、模拟耗时、地形绘制和实体绘制；地形必须走静态纹理，不允许每帧重画全地图；
 - `git diff --check`。

@@ -2,7 +2,7 @@
 
 **级别：MUST（P1 单机原型）**  
 **执行时机：契约与策略批次完成并获负责人放行后**  
-**当前状态：2026-12-15 探测阻塞于四时代资源预算（见 §9 与 ADR-0012 提议），门槛未降低**
+**当前状态：2026-12-15 已批准并落地 ADR-0012，P1-D 自动化闭环通过；Android 0.2.1 新 APK 已在 Xiaomi 完成四时代/战斗维修 QA，iOS 新 IPA 待安装**
 
 ## 1. 目标
 
@@ -12,7 +12,7 @@
 
 ## 2. 固定输入
 
-- 内容包：`core.base`，`content_version=0.2.0` 或经记录的新版本。
+- 内容包：`core.base`，当前 `content_version=0.2.1`（Catalog Hash `sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913`）。
 - 权威版本：`simulation_version` 必须与当前内容包一致；任何行为或内容 Hash 变化必须重新记录。
 - Tick Rate：20 Hz；测试期间不得降低。
 - 固定地图：`map.warfire_crossroads`（1v1）与 `map.warfire_grand_frontier`（4V4）。
@@ -41,7 +41,7 @@
 - 长路径和动态阻挡回归不得出现永久 `DEFERRED`；
 - AI 对局必须正常结束或达到批准的比赛时限，不得因单位/建筑新增而无限运行。
 
-以上是测试执行契约，不代表当前结果。当前性能基线仅为上一内容版本历史数据。
+以上是测试执行门槛，不得因当前结果放宽；`0.2.1` 的实测结果见 §9。
 
 ## 5. 客户端性能与 Tick 门槛
 
@@ -73,7 +73,7 @@
 
 - 同 Seed、同内容 Hash、同命令序列的原始对局和回放最终 Hash 一致。
 - 关键检查点至少覆盖：比赛开始、age.2、age.3、age.4、建筑完成、主基地摧毁、比赛结束。
-- 0.2.0 内容包或旧 Catalog Hash 的回放必须被拒绝并提示重新录制。
+- 旧 `0.2.0` 内容包或旧 Catalog Hash 的回放必须被拒绝并提示重新录制；当前 `0.2.1` 回放须通过检查点与最终 Hash 对拍。
 - 回放/Seek 过程中不得读取隐藏敌方状态或改变权威事件顺序。
 
 ## 8. 通过/失败判定
@@ -90,13 +90,34 @@
 
 ## 9. 当前执行状态
 
-- 2026-12-15 执行 P1-D 探测：固定 Seed `20261213`、内容包 `0.2.0`、`simulation_version=0.1.3`，AI smoke 实际使用内容包 `AIProfile` 并新增 age/tech/building/unit 日志。
-- 阻塞证据：
-  - `~/.warfire/smoke/p1d-age-probe-20261215.log`：crossroads Tick `2588` 结束，双方均 `age.2`，未达到 `age.4`。
-  - `~/.warfire/smoke/p1d-age-diag-20261215.log`：同 Seed 只读诊断记录首次失败为 Tick `2588`，`event_log[1462]` 为 `MATCH_END:BASE_DESTROYED`，最后命令 `command_log[122]` / `sequence=122` 为玩家 1 的 `ATTACK`；Content Catalog Hash 为 `sha256:0ba3248b5f54ce7976cf0eb8bec89c1d98b31a829e1e77156cdb1c6698bcc8fe`。
-  - `~/.warfire/smoke/p1d-age-probe-grand-frontier-20261215.log`：grand frontier Tick `2429` 结束，玩家 2 为 `age.3`、玩家 1 为 `age.2`（升级 `age.3` 剩 71 Tick）。
-  - `~/.warfire/smoke/p1d-age-trial-6.log`、`p1d-age-trial-10c.log`、`p1d-age-trial-11.log`：不改变地图/内容数值、仅试验优先时代与采集策略时，双方可到 `age.3`，但地图黄金/食物耗尽后停在 `age.4` 前；无永久 `RESEARCH_TECH`。
-  - `~/.warfire/smoke/p1d-economy-audit-20261215.txt`：旧的“最低科技路线”口径下双方到 `age.4` 需食物 `3600`、黄金 `1580`，而 crossroads 可用总量为食物 `3400`、黄金 `1300`（缺口食物 `200`、黄金 `280`）；该口径未计房子、防御军队、攻城工坊和新单位，不能直接实施。
-  - `~/.warfire/smoke/p1d-age-budget-audit-20261215.txt`：`tools/check_p1d_age_budget.py` 按“最低时代/科技路线 + 2 房子 + 6 剑士 + 1 重骑 + 1 攻城槌 + 18% margin”复算，每玩家需食物 `2330`、木材 `1470`、黄金 `1040`；当前地图缺口食物 `2099`、木材 `570`、黄金 `1155`，建议地图总量食物 `4900`、木材 `3000`、黄金 `2200`（均匀节点建议 1250/750/1100）。研究/升级时间合计约 `4000` Tick，远小于 `12000` Tick 时限。
-- 结论：当前阻塞主因是内容/地图资源预算，而不是研究时间、12000 Tick 时限或纯 AI 节奏；`docs/adr/0012-four-age-economy-budget.md` 已按新脚本修订，并明确地图供给与 AI 节奏（延迟首次进攻、保留最低防御、优先 age.3/4）必须同批验收。批准前不修改 `initial_amount`、不升内容包版本、不降任何门槛；批准后再修改地图数值并重新执行本文件全部门槛。
-- 2026-12-15 双端内容/性能采样（不替代四时代闭环门槛）：Android `WARFIRE_RENDER_QA` 为 120 FPS / `19.90` Tick/s，iPhone 11 `WARFIRE_RENDER_QA` 为 60 FPS / `19.99` Tick/s，均为 `ok=true`、`simulation_version=0.1.3`、`entities=19`；证据见 `docs/ENVIRONMENT.md` 与 `docs/PROJECT_LOG.md`。四时代 `run_age_progression_tests.gd` 因资源预算提议未批准而未作为通过项提交；没有用降低门槛、替换地图或关闭迷雾/AI 来换取绿灯。
+**结论（2026-12-15）：ADR-0012 已批准并落地；P1-D 自动化闭环通过，Android 0.2.1 新 APK 已完成四时代/战斗维修真机 QA；iOS 0.2.1 新 IPA 待安装，raw 双指人工矩阵仍待补。**
+
+### 9.1 ADR-0012 批准与内容/后端落地
+
+- `docs/adr/0012-four-age-economy-budget.md` 状态改为“已批准（2026-12-15 项目负责人批准）”。
+- `map.warfire_crossroads`：食物 4×1250=5000、木材 4×750=3000、黄金 2×1100=2200；内容包升至 `0.2.1`，Catalog Hash `sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913`。
+- `AIProfile` 新增 `minimum_population_buildings`、`minimum_defense_units`、`prioritize_age_progression`、`prefer_latest_age_units`；标准 AI 在推进期保留 2 房/约 6 防御单位、优先时代与树中前置，首次进攻延后到 Tick `9000`，高时代按 ProductionProfile 训练重装骑兵与攻城槌。
+- 后端新增 Flyway `V10__refresh_content_catalog_for_p1d_age_budget.sql`；真实 PostgreSQL/Redis 下 `V10` 已应用并完成 `run_backend_dev_smoke.sh` 全链路，日志 `~/.warfire/smoke/p1d-backend-dev-smoke-v10-20261215.log`。
+- 预算门禁 `tools/check_p1d_age_budget.py --strict` 已接入 `tools/ci.sh`；strict 结果 `feasible_with_margin=true`，食物/木材/黄金盈余 `101/30/45`，日志 `~/.warfire/smoke/p1d-age-budget-strict-20261215.txt`。
+
+### 9.2 四时代闭环、性能与回放结果
+
+- `run_age_progression_tests.gd`：**83 项通过**；固定 Seed `20261213`、内容 `0.2.1`、crossroads 1v1 在 Tick `10092` 以 `BASE_DESTROYED` 结束，双方均 `age.4`；双方均完成 `stable`/`siege_workshop` 并训练 `heavy_cavalry`/`siege_ram`，无研究死锁；同 Seed 命令回放检查点与最终 Hash 一致，旧 `0.2.0` Catalog Hash 回放被拒绝并提示重录；日志 `~/.warfire/smoke/p1d-age-progression-20261215.log`。
+- 双地图 AI smoke（固定 Seed `20261213`、内容 `0.2.1`、20 Tick 预热）：
+  - crossroads：Tick `10092` 结束，`searches_per_tick=0.028`、`deferred=0`、p95 `3.279ms`、p99 `8.971ms`、max `24.363ms`；日志 `~/.warfire/smoke/p1d-ai-smoke-crossroads-20261215.log`。
+  - grand frontier：Tick `9796` 结束，`searches_per_tick=0.086`、`deferred=0`、p95 `5.050ms`、p99 `6.197ms`、max `23.493ms`；日志 `~/.warfire/smoke/p1d-ai-smoke-grand-frontier-20261215.log`。
+- 回放/校验：自动检查点覆盖 `match_start`、`age.2`、`age.3`、`age.4`、建筑完成、主基地摧毁和 `match_end`；回放测试 15 项、Pathfinding 36 项、Battle 100 项通过；最高帧率下回放时钟 Bug 已在 Xiaomi 真机复测（Tick 0→51→59 暂停→267→Seek 597/2255）。
+- 后端 Maven：10 项通过；`tools/run_backend_dev_smoke.sh` 通过；`run_backend_4v4_smoke.sh` 与其余网络/观战/4V4 Smoke 由 `tools/ci.sh --full` 继续防退化。
+- 字体：`FONT CHECK PASSED: 498 chars, 121632 bytes, sha256=97a6079c465c0db5d7fceaa488119f6d48daa78d60ca69c7fde325d68a6f059c`。
+- 独立构建：Android `game/godot/build/android/lobby-20261215-173501/Warfire.apk`（SHA-256 `8b3a220fc36ffad2fa28c59ab7129262af0a013cf4ceb19228318c58c7b284b3`）；iOS Debug `game/godot/build/ios/lobby-20261215-173519/Warfire.ipa`（SHA-256 `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7`，`com.warfire.game` 0.1.0 (1)）。
+- Android 当前 0.2.1 APK 真机 QA（`8b3a220f...`，Xiaomi）：`WARFIRE_RENDER_QA` `ok=true`（五次 `120 FPS`、`19.9896 Tick/s`、实体 19）；`WARFIRE_VISIBILITY_QA` `ok=true`；四时代 UI QA `ok=true`/5 检查（age.3 `重甲`+`升级第四时代`、age.4 `攻城工程`、`马厩/攻城工坊` 建造、`重装骑兵/攻城槌` 生产）；战斗/维修/引擎内双触点 QA `ok=true`/4 检查（剑士攻击 180→162、住房维修 133→293、缩放 1.3→2.4 锚点漂移 0.0）；证据 `~/.warfire/smoke/p1d-android-qa-20261215/EVIDENCE.md`。
+- Android 旧 `037b1d00...` APK 补测：`WARFIRE_RENDER_QA` `ok=true`（FPS 118–121）、`WARFIRE_VISIBILITY_QA` `ok=true`、Replay 真机复测 `Tick 0→51→59→267→597`；证据 `~/.warfire/smoke/android-p1-supplement-20261215/EVIDENCE.md`。
+
+### 9.3 未完成项与限制
+
+- 当前 0.2.1 APK 已在 Xiaomi 完成四时代 UI/战斗/维修程序化真机 QA；`adb shell sendevent` 注入内核级双指被 SELinux 拒绝（`raw-pinch-injection-attempt.log`），因此 **raw two-finger 人工复测仍待补**，不得把引擎内双触点事件写成 raw 触摸通过。
+- 当前 0.2.1 Debug IPA（`ac095967...`）已构建/签名；iPhone 当前离线，新 IPA 尚未安装复验；上一 Debug IPA 的人工验收结论只对应 `22d83b94...`。
+- iPhone 11 由项目负责人于 2026-12-15 人工验收 Debug IPA 通过（进入/退出返回大厅/重进新局/前后台 5 分钟/退出确认取消与确定/音频/安全区/横屏/中文文案）；记录见 `~/.warfire/smoke/godot-exit-confirm-ios-20261215/EVIDENCE.md`，来源为人工验收，不是 Codex 自动化日志。
+- iOS Release 隐藏退出 App 按钮仅通过策略测试；Release 构建与 Release 真机行为仍待验证；正式 Bundle ID/发布配置仍按项目阶段后置。
+- 新增 Debug QA 入口：`WARFIRE_AGE4_UI_QA=1` 或 `user://warfire_age4_ui_qa.flag`（四时代科技/升级/建造/生产 UI 截图），`WARFIRE_P1_COMBAT_UI_QA=1` 或 `user://warfire_p1_combat_ui_qa.flag`（剑士攻击、受损建筑维修前后、引擎内双触点缩放）；两者均以 `OS.is_debug_build()` 门禁，Release 不启用。
+- 最终 `tools/ci.sh --full` 在提交后的干净工作区执行，日志路径 `~/.warfire/smoke/p1d-four-age-ci-full-20261215.log`；若日志与本节不符，以日志和后续修复提交为准。

@@ -3,7 +3,7 @@
 **级别：MUST**  
 **原则：性能数字必须来自目标设备与固定场景测量，不得靠臆测设定。**
 
-> P1-D 的四时代闭环、客户端/模拟寻路门槛、双端证据和回放要求以 `docs/testing/P1_D_ACCEPTANCE.md` 为验收契约；本文件后续保留历史测量基线，不代表当前 `0.2.0` 内容已验证。
+> P1-D 的四时代闭环、客户端/模拟寻路门槛、双端证据和回放要求以 `docs/testing/P1_D_ACCEPTANCE.md` 为验收契约；本文件保留历史测量基线，当前 `0.2.1` 固定场景基线见 §7.1。
 
 ## 1. 已有项目基线
 
@@ -61,7 +61,25 @@
 
 Mac Godot `4.8.stable.official.6b1d9928d`，`simulation_version=0.1.2`，20 Tick 预热后测量；预热首 Tick 不进入分位数。
 
-> 0.1.3 科技树改动后的 Mac headless AI smoke 曾得到：crossroads Tick 3600、p95 `1.863ms`、p99 `2.057ms`、max `5.456ms`；grand frontier Tick 3915、p95 `2.289ms`、p99 `2.822ms`、max `9.013ms`。P1-B1 已将内容包更新为 `0.2.0`（四时代、新单位/建筑/科技），这些数字只作为变更前基线，当前内容不得复用为性能结论；下表 0.1.2 数据继续仅作为真机历史基线。
+> 0.1.3 科技树改动后的 Mac headless AI smoke 曾得到：crossroads Tick 3600、p95 `1.863ms`、p99 `2.057ms`、max `5.456ms`；grand frontier Tick 3915、p95 `2.289ms`、p99 `2.822ms`、max `9.013ms`。P1-B1 内容 `0.2.0` 与下表 0.1.2 数据仅保留为历史基线。
+
+### 7.1 当前 `0.2.1` 四时代固定场景基线（2026-12-15）
+
+固定 Seed `20261213`、`simulation_version=0.1.3`、内容 `0.2.1`（Catalog Hash `sha256:c516d5d1...d1913`），Mac Godot `4.8.stable` headless，20 Tick 预热：
+
+| 指标 | crossroads 1v1 (48×48) | grand frontier 1v1 (64×64) |
+|---|---:|---:|
+| 结束 Tick | 10092 | 9796 |
+| 路径请求 | 287 | 839 |
+| AStarGrid2D 目标搜索 | 1373 | 3738 |
+| 缓存命中 | 9215 | 8340 |
+| 每 Tick 路径请求 | 0.028 | 0.086 |
+| Deferred | 0 | 0 |
+| Tick p95 | 3.279ms | 5.050ms |
+| Tick p99 | 8.971ms | 6.197ms |
+| Tick max | 24.363ms | 23.493ms |
+
+两局均由 `BASE_DESTROYED` 结束，双方达到 `age.4`；日志 `~/.warfire/smoke/p1d-ai-smoke-crossroads-20261215.log`、`~/.warfire/smoke/p1d-ai-smoke-grand-frontier-20261215.log`。门禁仍为 `searches_per_tick < 2`、`deferred_per_tick < 0.1`、`deferred_ratio < 0.05`、`p95 < 40ms`、`p99 < 50ms`、`max < 100ms`。
 
 | 指标 | 优化前 | 当前 crossroads | 当前 grand frontier |
 |---|---:|---:|---:|

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "pack_id": "core.base",
   "pack_type": "content_bundle",
-  "content_version": "0.2.0",
+  "content_version": "0.2.1",
   "min_game_version": "0.1.0",
   "max_game_version": null,
   "dependencies": [],
@@ -149,8 +149,8 @@
     },
     {
       "path": "content/maps/warfire_crossroads/map.json",
-      "size_bytes": 3591,
-      "sha256": "5f973ce4be85aebebae9be574702c5a9a4bcab1bb858d579b21cac1b3b7a679f",
+      "size_bytes": 3597,
+      "sha256": "f83347a6c1b21a9b59e9aa9a19a5a55c2cdaccd787058ecbf8c6621181e6aaf7",
       "media_type": "application/json"
     },
     {
@@ -179,20 +179,20 @@
     },
     {
       "path": "content/profiles/ai.easy.json",
-      "size_bytes": 658,
-      "sha256": "52b2d45b36463062dd6070d0ff570c9832c9e91651d547e4c506840be17e5846",
+      "size_bytes": 800,
+      "sha256": "6310fe950e87daaf06d478af253f14268521a449c582781a209447b7d9c10214",
       "media_type": "application/json"
     },
     {
       "path": "content/profiles/ai.hard.json",
-      "size_bytes": 659,
-      "sha256": "8a7f786e3cdbb5ffb9bd420405c17eaeff2da1260916fbb0202cbae00e20ea30",
+      "size_bytes": 801,
+      "sha256": "bdf724fee82ac4d84ea79659445478016ef81f4c267fefabc86422f41c3926ff",
       "media_type": "application/json"
     },
     {
       "path": "content/profiles/ai.normal.json",
-      "size_bytes": 665,
-      "sha256": "7172d3d26aee994622292bd8ddc308e5f51d205947a3e8b673c54a9d1fed19d6",
+      "size_bytes": 806,
+      "sha256": "8687bbc30221ff249c7e6854d96cad2b43f810f1dc1a173a49b3b77b6a95a559",
       "media_type": "application/json"
     },
     {
@@ -424,7 +424,7 @@
       "media_type": "application/json"
     }
   ],
-  "root_hash": "sha256:0ba3248b5f54ce7976cf0eb8bec89c1d98b31a829e1e77156cdb1c6698bcc8fe",
+  "root_hash": "sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913",
   "authoring_tool_version": "warfire-tools-0.1.0",
   "art_profile_version": "art.isometric_prototype.1",
   "license_manifest_ref": "license_manifest.json"

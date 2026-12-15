@@ -171,6 +171,12 @@ func _ready() -> void:
 	if OS.get_environment("WARFIRE_VISIBILITY_QA") == "1" \
 		or FileAccess.file_exists("user://warfire_visibility_qa.flag"):
 		call_deferred("_run_visibility_qa")
+	if OS.is_debug_build() and (OS.get_environment("WARFIRE_AGE4_UI_QA") == "1" \
+		or FileAccess.file_exists("user://warfire_age4_ui_qa.flag")):
+		call_deferred("_run_age4_ui_qa")
+	if OS.is_debug_build() and (OS.get_environment("WARFIRE_P1_COMBAT_UI_QA") == "1" \
+		or FileAccess.file_exists("user://warfire_p1_combat_ui_qa.flag")):
+		call_deferred("_run_p1_combat_ui_qa")
 	var ai_perf_qa_enabled := OS.get_environment("WARFIRE_AI_PERF_QA") == "1" \
 		or FileAccess.file_exists("user://warfire_ai_perf_qa.flag")
 	if OS.is_debug_build() and ai_perf_qa_enabled:
@@ -2375,6 +2381,400 @@ func _run_local_qa() -> void:
 	else:
 		print("WARFIRE_LOCAL_QA_FAILED failures=%s" % ",".join(failures))
 		_qa_exit(1)
+
+
+func _run_age4_ui_qa() -> void:
+	await get_tree().process_frame
+	var flag_path := ProjectSettings.globalize_path("user://warfire_age4_ui_qa.flag")
+	if FileAccess.file_exists(flag_path):
+		DirAccess.remove_absolute(flag_path)
+	var failures: Array[String] = []
+	var captures: Array[String] = []
+	var checks := 0
+	_start_battle()
+	if ai != null:
+		ai.next_decision_tick = simulation.world.tick + 1000000
+		ai.next_attack_tick = simulation.world.tick + 1000000
+	var player := simulation.world.get_player(local_player_id)
+	var base := _local_qa_main_base()
+	var worker_id := 0
+	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var entity := simulation.world.get_entity(entity_id)
+		if entity != null and _is_own_entity(entity) and entity.has_tag("tag.worker"):
+			worker_id = entity_id
+			break
+	var age3_id := _qa_age_id_by_tier(3)
+	var age4_id := _qa_age_id_by_tier(4)
+	if player == null or base == null or worker_id <= 0 or age3_id.is_empty() or age4_id.is_empty():
+		failures.append("AGE4_UI_SETUP")
+	else:
+		for resource_id in player.resources.keys():
+			player.resources[resource_id] = 9000
+		player.age_id = age3_id
+		player.completed_technology_ids.clear()
+		var age4_required_techs := registry.get_required_technology_ids_for_civilization_age(player.civilization_id, age4_id)
+		for technology_id in age4_required_techs:
+			_qa_collect_technology_prerequisites(technology_id, player.completed_technology_ids)
+		_set_selection([base.entity_id])
+		_refresh_runtime()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var labels := _qa_action_labels()
+		checks += 1
+		if not _qa_labels_contain_all(labels, [_definition_name(age4_required_techs[0]) if not age4_required_techs.is_empty() else "__missing_age4_tech__", "升级" + _definition_name(age4_id)]):
+			failures.append("AGE3_RESEARCH_ACTIONS")
+		await _qa_scroll_actions_to_end()
+		await _qa_capture("user://age4_ui_age3_research.png", "AGE4_UI_AGE3_RESEARCH", failures)
+		captures.append("age4_ui_age3_research.png")
+
+		player.age_id = age4_id
+		player.completed_technology_ids.clear()
+		var age4_technologies := registry.get_technology_ids_for_civilization_age(player.civilization_id, age4_id)
+		for technology_id in age4_technologies:
+			_qa_collect_technology_prerequisites(technology_id, player.completed_technology_ids)
+		_set_selection([base.entity_id])
+		_refresh_runtime()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		labels = _qa_action_labels()
+		checks += 1
+		if age4_technologies.is_empty() or not _qa_labels_contain_all(labels, [_definition_name(age4_technologies[0])]):
+			failures.append("AGE4_RESEARCH_ACTIONS")
+		await _qa_scroll_actions_to_end()
+		await _qa_capture("user://age4_ui_age4_research.png", "AGE4_UI_AGE4_RESEARCH", failures)
+		captures.append("age4_ui_age4_research.png")
+
+		var age3_definition: Dictionary = registry.ages.get(age3_id, {})
+		var age4_definition: Dictionary = registry.ages.get(age4_id, {})
+		var previous_pair := _qa_find_production_pair(age3_definition.get("unlock_building_ids", []), age3_definition.get("unlock_unit_ids", []))
+		var current_pair := _qa_find_production_pair(age4_definition.get("unlock_building_ids", []), age4_definition.get("unlock_unit_ids", []))
+		if previous_pair.is_empty() or current_pair.is_empty():
+			failures.append("AGE4_UI_PRODUCTION_PAIR")
+		else:
+			var stable_building_id := str(previous_pair.get("building_id", ""))
+			var heavy_unit_id := str(previous_pair.get("unit_id", ""))
+			var siege_building_id := str(current_pair.get("building_id", ""))
+			var siege_unit_id := str(current_pair.get("unit_id", ""))
+			_set_selection([worker_id])
+			_refresh_runtime()
+			await get_tree().process_frame
+			await get_tree().process_frame
+			labels = _qa_action_labels()
+			checks += 1
+			if not _qa_labels_contain_all(labels, [_definition_name(stable_building_id), _definition_name(siege_building_id)]):
+				failures.append("AGE4_BUILD_MENU_ACTIONS")
+			await _qa_scroll_actions_to_end()
+			await _qa_capture("user://age4_ui_build_menu.png", "AGE4_UI_BUILD_MENU", failures)
+			captures.append("age4_ui_build_menu.png")
+
+			var stable_cell := simulation._find_free_building_anchor(base.cell, stable_building_id, 12, local_player_id)
+			var siege_cell := simulation._find_free_building_anchor(base.cell, siege_building_id, 12, local_player_id)
+			if stable_cell == WarfireSimulationRunner.INVALID_CELL or siege_cell == WarfireSimulationRunner.INVALID_CELL:
+				failures.append("AGE4_UI_BUILDING_PLACEMENT")
+			else:
+				var stable_entity_id := simulation.spawn_building(local_player_id, stable_building_id, stable_cell, true)
+				var siege_entity_id := simulation.spawn_building(local_player_id, siege_building_id, siege_cell, true)
+				simulation.refresh_visibility()
+				_set_selection([stable_entity_id])
+				_refresh_runtime()
+				await get_tree().process_frame
+				await get_tree().process_frame
+				labels = _qa_action_labels()
+				checks += 1
+				if not _qa_labels_contain_all(labels, [_definition_name(heavy_unit_id)]):
+					failures.append("AGE4_STABLE_PRODUCTION_ACTIONS")
+				await _qa_scroll_actions_to_end()
+				await _qa_capture("user://age4_ui_stable_production.png", "AGE4_UI_STABLE_PRODUCTION", failures)
+				captures.append("age4_ui_stable_production.png")
+				_set_selection([siege_entity_id])
+				_refresh_runtime()
+				await get_tree().process_frame
+				await get_tree().process_frame
+				labels = _qa_action_labels()
+				checks += 1
+				if not _qa_labels_contain_all(labels, [_definition_name(siege_unit_id)]):
+					failures.append("AGE4_SIEGE_PRODUCTION_ACTIONS")
+				await _qa_scroll_actions_to_end()
+				await _qa_capture("user://age4_ui_siege_production.png", "AGE4_UI_SIEGE_PRODUCTION", failures)
+				captures.append("age4_ui_siege_production.png")
+	var result_path := "user://age4_ui_qa_result.json"
+	var result_file := FileAccess.open(result_path, FileAccess.WRITE)
+	if result_file == null:
+		failures.append("RESULT_FILE")
+	else:
+		result_file.store_string(JSON.stringify({
+			"ok": failures.is_empty(),
+			"checks": checks,
+			"failures": failures,
+			"captures": captures,
+		}, "", true))
+		result_file.close()
+	if failures.is_empty():
+		print("WARFIRE_AGE4_UI_QA ok=true checks=%d captures=%d" % [checks, captures.size()])
+		_qa_exit(0)
+	else:
+		print("WARFIRE_AGE4_UI_QA ok=false failures=%s" % ",".join(failures))
+		_qa_exit(1)
+
+
+func _qa_age_id_by_tier(tier: int) -> String:
+	for age_id in registry.ages.keys():
+		var age: Dictionary = registry.ages[age_id]
+		if int(age.get("tier", 0)) == tier:
+			return str(age_id)
+	return ""
+
+
+func _qa_collect_technology_prerequisites(technology_id: String, output: Array[String]) -> void:
+	var technology: Dictionary = registry.technologies.get(technology_id, {})
+	for prerequisite_value in technology.get("prerequisite_ids", []):
+		var prerequisite_id := str(prerequisite_value)
+		if not output.has(prerequisite_id):
+			output.append(prerequisite_id)
+		_qa_collect_technology_prerequisites(prerequisite_id, output)
+
+
+func _qa_find_production_pair(building_ids: Array, unit_ids: Array) -> Dictionary:
+	var unit_set: Dictionary = {}
+	for unit_value in unit_ids:
+		unit_set[str(unit_value)] = true
+	for building_value in building_ids:
+		var building_id := str(building_value)
+		var definition: Dictionary = registry.buildings.get(building_id, {})
+		var production_profile_id := str(definition.get("production_profile_id", ""))
+		if production_profile_id.is_empty():
+			continue
+		var production_profile: Dictionary = registry.production_profiles.get(production_profile_id, {})
+		for entry in production_profile.get("entries", []):
+			var unit_id := str(entry.get("unit_id", ""))
+			if unit_set.has(unit_id):
+				return {"building_id": building_id, "unit_id": unit_id}
+	return {}
+
+
+func _qa_action_labels() -> Array[String]:
+	var labels: Array[String] = []
+	if action_bar == null:
+		return labels
+	for child in action_bar.get_children():
+		if child is Button:
+			labels.append((child as Button).text)
+	return labels
+
+
+func _qa_labels_contain_all(labels: Array[String], required: Array) -> bool:
+	for value in required:
+		var needle := str(value)
+		if needle.is_empty():
+			return false
+		var found := false
+		for label in labels:
+			if needle in label:
+				found = true
+				break
+		if not found:
+			return false
+	return true
+
+
+func _qa_scroll_actions_to_end() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if action_scroll == null:
+		return
+	var scroll_bar := action_scroll.get_h_scroll_bar()
+	var max_scroll := maxi(0, int(scroll_bar.max_value - scroll_bar.page))
+	action_scroll.scroll_horizontal = max_scroll
+	await get_tree().process_frame
+
+
+func _run_p1_combat_ui_qa() -> void:
+	await get_tree().process_frame
+	var flag_path := ProjectSettings.globalize_path("user://warfire_p1_combat_ui_qa.flag")
+	if FileAccess.file_exists(flag_path):
+		DirAccess.remove_absolute(flag_path)
+	var failures: Array[String] = []
+	var captures: Array[String] = []
+	var checks := 0
+	_start_battle()
+	if ai != null:
+		ai.next_decision_tick = simulation.world.tick + 1000000
+		ai.next_attack_tick = simulation.world.tick + 1000000
+	var player := simulation.world.get_player(local_player_id)
+	var base := _local_qa_main_base()
+	var worker_definition_id := ""
+	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var entity := simulation.world.get_entity(entity_id)
+		if entity != null and _is_own_entity(entity) and entity.has_tag("tag.worker"):
+			worker_definition_id = entity.definition_id
+			break
+	var lowest_age_id := _qa_lowest_age_id()
+	var attacker_unit_id := ""
+	if not lowest_age_id.is_empty():
+		for unit_id in registry.get_unlocked_unit_ids_for_age(lowest_age_id):
+			var unit_definition: Dictionary = registry.units.get(unit_id, {})
+			if "tag.unit" in unit_definition.get("tags", []) and "tag.worker" not in unit_definition.get("tags", []):
+				attacker_unit_id = str(unit_id)
+				break
+	var repair_building_id := ""
+	if not lowest_age_id.is_empty():
+		for building_id in registry.get_unlocked_building_ids_for_age(lowest_age_id):
+			var building_definition: Dictionary = registry.buildings.get(building_id, {})
+			if "tag.main_base" in building_definition.get("tags", []):
+				continue
+			if "tag.military" in building_definition.get("tags", []):
+				continue
+			repair_building_id = str(building_id)
+			break
+	if player == null or base == null or worker_definition_id.is_empty() or attacker_unit_id.is_empty() or repair_building_id.is_empty():
+		failures.append("P1_UI_SETUP")
+	else:
+		for resource_id in player.resources.keys():
+			player.resources[resource_id] = 5000
+		var zoom_before := battlefield.zoom
+		var zoom_anchor_before := battlefield._screen_to_local(battlefield.size * 0.5)
+		var pinch_center := battlefield.size * 0.5
+		var left := pinch_center - Vector2(80, 0)
+		var right := pinch_center + Vector2(80, 0)
+		battlefield._handle_screen_touch(_qa_touch_event(left, true, 0))
+		battlefield._handle_screen_touch(_qa_touch_event(right, true, 1))
+		for _index in range(4):
+			left -= Vector2(20, 0)
+			right += Vector2(20, 0)
+			battlefield._handle_screen_drag(_qa_drag_event(left, Vector2(-20, 0), 0))
+			battlefield._handle_screen_drag(_qa_drag_event(right, Vector2(20, 0), 1))
+		battlefield._handle_screen_touch(_qa_touch_event(left, false, 0))
+		battlefield._handle_screen_touch(_qa_touch_event(right, false, 1))
+		var zoom_after := battlefield.zoom
+		var zoom_anchor_after := battlefield._screen_to_local(pinch_center)
+		var zoom_anchor_drift := zoom_anchor_before.distance_to(zoom_anchor_after)
+		checks += 1
+		if zoom_after <= zoom_before or zoom_anchor_drift >= 0.75:
+			failures.append("P1_UI_PINCH_ZOOM")
+		await _qa_capture("user://p1_ui_zoom.png", "P1_UI_ZOOM", failures)
+		captures.append("p1_ui_zoom.png")
+
+		var attacker_cell := simulation._find_free_cell_around(base.cell, 5, local_player_id)
+		var attacker_id := simulation.spawn_unit(local_player_id, attacker_unit_id, attacker_cell) if attacker_cell != WarfireSimulationRunner.INVALID_CELL else 0
+		var enemy_cell := simulation._find_free_cell_around(attacker_cell, 3, 2) if attacker_id > 0 else WarfireSimulationRunner.INVALID_CELL
+		var enemy_id := simulation.spawn_unit(2, attacker_unit_id, enemy_cell) if enemy_cell != WarfireSimulationRunner.INVALID_CELL else 0
+		simulation.refresh_visibility()
+		_sync_observations()
+		if attacker_id <= 0 or enemy_id <= 0:
+			failures.append("P1_UI_ATTACK_SETUP")
+		else:
+			battlefield.focus_cell(attacker_cell)
+			_set_selection([attacker_id])
+			_refresh_runtime()
+			await get_tree().process_frame
+			var enemy_before := simulation.world.get_entity(enemy_id)
+			var attack_hp_before := enemy_before.hp if enemy_before != null else 0
+			_on_entity_tapped(enemy_id, Vector2.ZERO)
+			simulation.step(1)
+			_refresh_runtime()
+			var attacker := simulation.world.get_entity(attacker_id)
+			checks += 1
+			if attacker == null or str(attacker.order.get("type", "")) != "ATTACK" or int(attacker.target_entity_id) != enemy_id:
+				failures.append("P1_UI_ATTACK_ORDER")
+			if battlefield.command_markers.is_empty() or str(battlefield.command_markers[-1].get("kind", "")) != "ATTACK":
+				failures.append("P1_UI_ATTACK_MARKER")
+			await _qa_capture("user://p1_ui_attack_order.png", "P1_UI_ATTACK_ORDER", failures)
+			captures.append("p1_ui_attack_order.png")
+			simulation.step(20)
+			_refresh_runtime()
+			var enemy_after := simulation.world.get_entity(enemy_id)
+			var attack_hp_after := enemy_after.hp if enemy_after != null else 0
+			checks += 1
+			if enemy_after == null or attack_hp_after >= attack_hp_before:
+				failures.append("P1_UI_ATTACK_DAMAGE")
+			await _qa_capture("user://p1_ui_attack_hit.png", "P1_UI_ATTACK_HIT", failures)
+			captures.append("p1_ui_attack_hit.png")
+			print("WARFIRE_P1_UI_ATTACK attacker=%d enemy=%d hp=%d->%d" % [attacker_id, enemy_id, attack_hp_before, attack_hp_after])
+
+		var building_cell := simulation._find_free_building_anchor(base.cell, repair_building_id, 10, local_player_id)
+		var damaged_id := simulation.spawn_building(local_player_id, repair_building_id, building_cell, true) if building_cell != WarfireSimulationRunner.INVALID_CELL else 0
+		if damaged_id <= 0:
+			failures.append("P1_UI_REPAIR_SETUP")
+		else:
+			var damaged := simulation.world.get_entity(damaged_id)
+			var repair_hp_before := maxi(1, int(damaged.max_hp / 3))
+			damaged.hp = repair_hp_before
+			var repair_worker_cell := simulation._find_free_cell_around(building_cell, 2, local_player_id)
+			var repair_worker_id := simulation.spawn_unit(local_player_id, worker_definition_id, repair_worker_cell) if repair_worker_cell != WarfireSimulationRunner.INVALID_CELL else 0
+			simulation.refresh_visibility()
+			_sync_observations()
+			if repair_worker_id <= 0:
+				failures.append("P1_UI_REPAIR_WORKER")
+			else:
+				battlefield.focus_cell(building_cell)
+				_set_selection([damaged_id])
+				_refresh_runtime()
+				await get_tree().process_frame
+				await _qa_capture("user://p1_ui_repair_before.png", "P1_UI_REPAIR_BEFORE", failures)
+				captures.append("p1_ui_repair_before.png")
+				_set_selection([repair_worker_id])
+				_handle_action("repair", null)
+				_on_entity_tapped(damaged_id, Vector2.ZERO)
+				simulation.step(20)
+				_refresh_runtime()
+				var repaired := simulation.world.get_entity(damaged_id)
+				var repair_hp_after := repaired.hp if repaired != null else 0
+				checks += 1
+				if repaired == null or repair_hp_after <= repair_hp_before:
+					failures.append("P1_UI_REPAIR_HP")
+				_set_selection([damaged_id])
+				_refresh_runtime()
+				await get_tree().process_frame
+				await _qa_capture("user://p1_ui_repair_after.png", "P1_UI_REPAIR_AFTER", failures)
+				captures.append("p1_ui_repair_after.png")
+				print("WARFIRE_P1_UI_REPAIR building=%d hp=%d->%d" % [damaged_id, repair_hp_before, repair_hp_after])
+				print("WARFIRE_P1_UI_ZOOM before=%.4f after=%.4f anchor_drift=%.4f" % [zoom_before, zoom_after, zoom_anchor_drift])
+	var result_path := "user://p1_ui_qa_result.json"
+	var result_file := FileAccess.open(result_path, FileAccess.WRITE)
+	if result_file == null:
+		failures.append("RESULT_FILE")
+	else:
+		result_file.store_string(JSON.stringify({
+			"ok": failures.is_empty(),
+			"checks": checks,
+			"failures": failures,
+			"captures": captures,
+			"input_path": "in_engine_two_touch_events",
+		}, "", true))
+		result_file.close()
+	if failures.is_empty():
+		print("WARFIRE_P1_COMBAT_UI_QA ok=true checks=%d captures=%d" % [checks, captures.size()])
+		_qa_exit(0)
+	else:
+		print("WARFIRE_P1_COMBAT_UI_QA ok=false failures=%s" % ",".join(failures))
+		_qa_exit(1)
+
+
+func _qa_lowest_age_id() -> String:
+	var lowest_tier := 999
+	var lowest_id := ""
+	for age_id in registry.ages.keys():
+		var tier := int(registry.ages[age_id].get("tier", 0))
+		if tier > 0 and tier < lowest_tier:
+			lowest_tier = tier
+			lowest_id = str(age_id)
+	return lowest_id
+
+
+func _qa_touch_event(position: Vector2, pressed: bool, index: int) -> InputEventScreenTouch:
+	var event := InputEventScreenTouch.new()
+	event.position = position
+	event.pressed = pressed
+	event.index = index
+	return event
+
+
+func _qa_drag_event(position: Vector2, relative: Vector2, index: int) -> InputEventScreenDrag:
+	var event := InputEventScreenDrag.new()
+	event.position = position
+	event.relative = relative
+	event.index = index
+	return event
 
 
 func _write_qa_replay_fixture() -> Array[String]:

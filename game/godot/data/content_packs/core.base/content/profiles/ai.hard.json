@@ -1,7 +1,7 @@
 {
   "id": "ai.hard",
   "schema_version": 1,
-  "content_version": "0.2.0",
+  "content_version": "0.2.1",
   "difficulty": "hard",
   "decision_interval_ticks": 30,
   "target_worker_count": 12,
@@ -25,5 +25,9 @@
     "resource.wood",
     "resource.gold"
   ],
-  "military_production_queue_limit": 2
+  "military_production_queue_limit": 2,
+  "minimum_population_buildings": 0,
+  "minimum_defense_units": 0,
+  "prioritize_age_progression": false,
+  "prefer_latest_age_units": false
 }

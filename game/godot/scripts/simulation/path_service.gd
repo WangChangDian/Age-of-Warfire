@@ -127,6 +127,14 @@ func find_path_to_adjacent_cells(
 	return _path_from_result(_query_goals(world, start, goals))
 
 
+func find_path_to_goal_cells(
+	world: WarfireWorldState,
+	start: Vector2i,
+	goals: Array[Vector2i]
+) -> Array[Vector2i]:
+	return _path_from_result(_query_goals(world, start, goals))
+
+
 func is_reachable(world: WarfireWorldState, start: Vector2i, goal: Vector2i) -> bool:
 	var result := _query_goals(world, start, [goal])
 	return str(result.get("status", "")) == STATUS_FOUND

@@ -89,7 +89,7 @@ MVP 每个树恰好一个根节点且每个时代一个节点。Validator 必须
 - `GatherProfile`：可采资源、每 Tick 采集量、携带容量与交互距离。
 - `ProductionProfile`：建筑队列长度，以及每个单位的训练时间和人口成本。
 - `RepairProfile`：每 Tick 修复量、维修资源类型、资源消耗与交互距离。
-- `AIProfile`：难度枚举、决策间隔、目标农民数、经济单位/人口建筑 ID、资源优先级、军事生产队列上限、首次进攻 Tick、进攻重试间隔和侦察重试间隔；AI 行为参数不得散落在 BattleController/Simulation 代码。
+- `AIProfile`：难度枚举、决策间隔、目标农民数、经济单位/人口建筑 ID、资源优先级、军事生产队列上限、最低人口建筑数、最低防御单位数、是否优先时代推进、是否优先新时代单位、首次进攻 Tick、进攻重试间隔和侦察重试间隔；AI 行为参数不得散落在 BattleController/Simulation 代码。
 
 新增 Profile 字段必须同时更新机器 Schema、模板、运行时 Registry、构建期 Validator 和回归测试。
 

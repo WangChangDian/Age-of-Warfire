@@ -20,9 +20,12 @@ func load_from_dict(source: Dictionary, content_registry: WarfireContentRegistry
 		errors.append("replay header is missing")
 		return errors
 	if str(header.get("simulation_version", "")) != WarfireWorldState.SIMULATION_VERSION:
-		errors.append("replay simulation version mismatch")
+		errors.append("replay simulation version mismatch: re-record required")
 	if str(header.get("catalog_hash", "")) != registry.catalog_hash:
-		errors.append("replay content catalog mismatch")
+		errors.append("replay content catalog mismatch: re-record required")
+	var header_content_version := str(header.get("content_version", ""))
+	if not header_content_version.is_empty() and header_content_version != str(registry.manifest.get("content_version", "")):
+		errors.append("replay content version mismatch: re-record required")
 	var players: Array = header.get("players", [])
 	if players.is_empty():
 		errors.append("replay player roster is missing")

@@ -14,7 +14,7 @@
 - [x] Android/iOS 独立 App 导出与签名脚本
 - [x] 确定性 Simulation、固定 Tick、状态 Hash、战争迷雾与 TeamObservation
 - [x] 1V1 标准发展战：采集、建造、生产、科技、时代、战斗、AI、时限与结算
-- [x] 四时代内容骨架、科技树、动态寻路与性能预算回归
+- [x] 四时代内容/科技树/完整闭环、AI 节奏、预算门禁与性能预算回归
 - [x] 移动端触控、安全区、小地图、视野框、缩放/惯性、编队与可滚动操作栏
 - [x] 中文 UI 字体子集固化与离线哈希校验
 - [x] 本地回放：播放、暂停、倍速、Seek 与 Checkpoint Hash
@@ -22,7 +22,7 @@
 - [x] Spring Boot 控制面、PostgreSQL/Flyway、Redis 与 Game Server Agent 基线
 - [x] 4V4 Headless、延迟观战与 Backend 全链路 Smoke（保留防退化）
 - [x] Android/iOS 构建、测试、字体与内容包本地完整门禁
-- [ ] P1 完整收官：真机触控矩阵、平衡冻结与四时代完整验收
+- [ ] P1 完整收官：跨设备触控矩阵、完整真机 UI 证据与平衡冻结（四时代自动化闭环已完成）
 - [ ] 正式发布 ID、发布签名、商店配置与生产部署（当前开发阶段暂不处理）
 
 ## 目录结构
@@ -77,6 +77,7 @@ tools/ci.sh --full
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_battle_integration_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_replay_playback_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_simulation_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_age_progression_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_visibility_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot --script res://tests/run_pathfinding_tests.gd
 

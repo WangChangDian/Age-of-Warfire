@@ -20,7 +20,7 @@
 
 ### 2.1 单文件内容版本
 
-`content_version` 是 Definition 自身的版本，不要求所有文件永久等于 Pack 版本。新增 Definition 使用它首次加入时对应的 Pack 版本；已有 Definition 只在自身字段或语义发生变化时升级。当前 `0.2.0` Pack 中新增或本轮修改的 Age/Unit/Building/Technology/Profile 文件统一写 `0.2.0`，未改变的旧文件可继续保留旧版本。这样既能追溯首次引入版本，又不会因 Pack MINOR 更新制造无意义的全局版本漂移。
+`content_version` 是 Definition 自身的版本，不要求所有文件永久等于 Pack 版本。新增 Definition 使用它首次加入时对应的 Pack 版本；已有 Definition 只在自身字段或语义发生变化时升级。当前 `0.2.1` Pack 中本轮修改的 Map/AIProfile 文件写 `0.2.1`，此前 `0.2.0` 引入或修改的 Age/Unit/Building/Technology/Profile 文件保留 `0.2.0`，未改变的旧文件继续保留 `0.1.0`。这样既能追溯首次引入/最近修改版本，又不会因 Pack MINOR 更新制造无意义的全局版本漂移。
 
 ## 3. Schema 迁移
 

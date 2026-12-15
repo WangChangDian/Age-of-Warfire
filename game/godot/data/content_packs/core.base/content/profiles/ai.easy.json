@@ -1,7 +1,7 @@
 {
   "id": "ai.easy",
   "schema_version": 1,
-  "content_version": "0.2.0",
+  "content_version": "0.2.1",
   "difficulty": "easy",
   "decision_interval_ticks": 60,
   "target_worker_count": 7,
@@ -25,5 +25,9 @@
     "resource.wood",
     "resource.gold"
   ],
-  "military_production_queue_limit": 2
+  "military_production_queue_limit": 2,
+  "minimum_population_buildings": 0,
+  "minimum_defense_units": 0,
+  "prioritize_age_progression": false,
+  "prefer_latest_age_units": false
 }

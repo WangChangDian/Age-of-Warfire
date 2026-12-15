@@ -73,6 +73,17 @@ func _initialize() -> void:
 	)
 	_check(int(clamped_step.get("target", -1)) == playback.max_tick, "replay UI clock clamps to max tick")
 	_check(float(clamped_step.get("accumulator", 1.0)) == 0.0, "replay UI clock resets accumulator at end")
+	var old_replay := replay_data.duplicate(true)
+	old_replay["header"]["catalog_hash"] = "sha256:0ba3248b5f54ce7976cf0eb8bec89c1d98b31a829e1e77156cdb1c6698bcc8fe"
+	old_replay["header"]["content_version"] = "0.2.0"
+	var old_playback := WarfireReplayPlayback.new()
+	var old_errors := old_playback.load_from_dict(old_replay, registry)
+	_check(not old_errors.is_empty(), "old content catalog replay is rejected")
+	var mentions_rerecord := false
+	for old_error in old_errors:
+		if "re-record required" in old_error:
+			mentions_rerecord = true
+	_check(mentions_rerecord, "old content catalog rejection asks for re-record")
 	_finish()
 
 

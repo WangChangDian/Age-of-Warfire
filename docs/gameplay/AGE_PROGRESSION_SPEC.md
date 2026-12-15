@@ -76,16 +76,17 @@
 
 AI 不读取隐藏敌人状态；四时代策略只读 `TeamObservation`、当前 `PlayerState`、`TechnologyTreeDefinition` 和 Definition/Profile。
 
-基础经济策略参数（经济单位、人口建筑、资源优先级和军事生产队列上限）由 `AIProfile` 提供；时代、科技和生产建筑选择仍由 AgeDefinition/TechnologyTree/ProductionProfile 决定。
+AI 策略参数由 `AIProfile` 提供：经济单位、人口建筑、资源优先级、军事生产队列上限、`minimum_population_buildings`、`minimum_defense_units`、`prioritize_age_progression`、`prefer_latest_age_units`、首次进攻 Tick 和重试间隔；时代、科技和生产建筑选择仍由 AgeDefinition/TechnologyTree/ProductionProfile 决定，不得写死具体 ID。
 
 固定决策顺序：
 
-1. 当前时代节点中，选择前置已完成且可负担的第一个科技研究；没有可研究科技或等待资源时，保留当前决策节奏。
-2. 下一时代所需科技/建筑未完成时，优先补齐树中声明的条件；不得写死具体 Age/Technology/Building ID。
-3. 生产建筑按当前累计 Age 解锁列表的稳定顺序建造；已有未完工的同 ID 建筑时不重复下单。
-4. 已完成的军事生产建筑按 Definition 的 `production_profile_id` 训练当前 Age 已解锁且可负担的单位；队列达到策略阈值时等待。
-5. 只有树声明的下一时代条件满足后，才提交升时代命令。
-6. AI 事件只记录稳定 ID、Tick 和决策类型，不记录本机路径或不可复现状态。
+1. 农民按 `resource_priority` 轮转采集；资源位置/类型可作为地图静态信息用于侦察，剩余量只读 `TeamObservation` 最后观察值，不读 canonical world 隐藏状态。资源耗尽可能触发对临近资源点的侦察移动。
+2. 按人口上限与 `minimum_population_buildings` 补充人口建筑；建筑与生产命令选择空闲/非施工农民，不打断正在进行的关键施工。
+3. 下一时代所需科技/建筑未完成时，优先补齐树中声明的条件；通过 `prioritize_age_progression` 为当前关键支出保留资源，避免被可选的扩军或采集中断。
+4. 推进期保留 `minimum_defense_units` 级别的最低防御，不提交“只升时代不扩军”的默认策略；资金只在不挤占下一时代必需支出时用于防御生产。
+5. 到达可用最高时代后，按当前累计 Age 解锁的军事生产建筑与 `ProductionProfile` 训练单位；`prefer_latest_age_units` 开启时优先当前/上一时代的新生产建筑与单位（重装骑兵、攻城槌）。
+6. 标准 AI 首次决战受 `first_attack_tick` 延迟；时代优先模式下，未完成时代/关键生产目标前不发动决定性进攻，但仍保持防御。
+7. AI 事件只记录稳定 ID、Tick 和决策类型，不记录本机路径或不可复现状态。
 
 ## 7. UI 与客户端契约
 

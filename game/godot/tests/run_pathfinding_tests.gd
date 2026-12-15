@@ -65,6 +65,22 @@ func _initialize() -> void:
 	_check(_is_adjacent_to_footprint(runner, building_path[building_path.size() - 1], base_two), "building path ends at footprint edge")
 	_check(int(runner.path_service.get_statistics().get("total_searches", 0)) == 1, "building query uses one multi-target A-star")
 
+	var adjacent_goals := _adjacent_open_cells(runner, base_two)
+	_check(adjacent_goals.size() >= 2, "building has multiple open adjacent cells")
+	if adjacent_goals.size() >= 2:
+		var crowded_goal: Vector2i = adjacent_goals[0]
+		for _index in range(4):
+			runner.spawn_unit(1, "unit.core.villager", crowded_goal)
+		var builder_id := runner.spawn_unit(1, "unit.core.villager", start)
+		var builder := runner.world.get_entity(builder_id)
+		runner.path_service.reset_statistics()
+		runner.path_service.begin_tick(31, 4)
+		var crowded_path := runner._path_to_building(start, base_two, builder)
+		runner.path_service.end_tick()
+		_check(not crowded_path.is_empty(), "crowded building approach still has a path")
+		_check(crowded_path[crowded_path.size() - 1] != crowded_goal, "building approach avoids a crowded adjacent cell")
+		_check(_is_adjacent_to_footprint(runner, crowded_path[crowded_path.size() - 1], base_two), "crowded approach still ends at footprint edge")
+
 	runner.path_service.reset_statistics()
 	runner.path_service.begin_tick(4, 4)
 	var searches_before_revision := int(runner.path_service.get_statistics().get("total_searches", 0))
@@ -175,6 +191,26 @@ func _has_world_blocker(runner: WarfireSimulationRunner, cell: Vector2i) -> bool
 				if footprint_cell == cell:
 					return true
 	return false
+
+
+func _adjacent_open_cells(runner: WarfireSimulationRunner, building: WarfireEntityState) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	var seen: Dictionary = {}
+	var definition: Dictionary = runner.registry.buildings.get(building.definition_id, {})
+	var footprint: Array = definition.get("footprint_cells", [1, 1])
+	for footprint_cell in runner.map_state.footprint_cells(building.cell, Vector2i(int(footprint[0]), int(footprint[1]))):
+		for offset in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var candidate: Vector2i = footprint_cell + offset
+			if seen.has(candidate) or not runner.map_state.is_static_walkable(candidate) or _has_world_blocker(runner, candidate):
+				continue
+			seen[candidate] = true
+			result.append(candidate)
+	result.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		if a.y != b.y:
+			return a.y < b.y
+		return a.x < b.x
+	)
+	return result
 
 
 func _is_adjacent_to_footprint(runner: WarfireSimulationRunner, cell: Vector2i, building: WarfireEntityState) -> bool:

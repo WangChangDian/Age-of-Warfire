@@ -1,6 +1,6 @@
 # ADR-0012：四时代闭环的资源预算修订
 
-- 状态：提议（待项目负责人批准；未修改地图数值、内容版本或 P1-D 门槛）
+- 状态：已批准（2026-12-15 项目负责人批准）；已落地内容包 `0.2.1`、Catalog Hash 与 AI 节奏调整
 - 日期：2026-12-15
 - 提出人：Codex（P1-D 验收调查）
 - 关联蓝图版本：v1.4
@@ -8,7 +8,7 @@
 
 ## 背景与问题
 
-P1-D 要求在固定 Seed `20261213`、内容包 `core.base` `0.2.0`、`map.warfire_crossroads` 的标准 1V1 AI 对局中，12000 Tick 内至少一方达到 `age.4`，并按门槛验证 `stable`/`siege_workshop` 与 `heavy_cavalry`/`siege_ram`。当前验收尚未达到该门槛，先停在契约修订点，不降低门槛，也不提交临时的“只升时代不扩军”策略。
+P1-D 要求在固定 Seed `20261213`、内容包 `core.base` `0.2.0`、`map.warfire_crossroads` 的标准 1V1 AI 对局中，12000 Tick 内至少一方达到 `age.4`，并按门槛验证 `stable`/`siege_workshop` 与 `heavy_cavalry`/`siege_ram`。批准前验收未达到该门槛，因此先停在契约修订点；本 ADR 获批后已按方案 A 落地并重新验证，未降低门槛，也未采用“只升时代不扩军”的默认策略。
 
 ### 1. 首次失败证据（标准 1V1 AI smoke）
 
@@ -69,7 +69,7 @@ P1-D 要求在固定 Seed `20261213`、内容包 `core.base` `0.2.0`、`map.warf
 
 脚本输出（18% margin，双方合计）：
 
-| 资源 | 单玩家成本 | 双方成本 | 含 18% margin 总需求 | 初始资源合计 | 需由地图提供 | 当前地图供给 | 缺口 | 建议地图总量 | 均匀节点建议 |
+| 资源 | 单玩家成本 | 双方成本 | 含 18% margin 总需求 | 初始资源合计 | 需由地图提供 | 批准前地图供给 | 缺口 | 批准后地图总量 | 均匀节点建议 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 食物 | 2330 | 4660 | 5499 | 600 | 4899 | 2800 | **-2099** | **4900** | 4 节点 × 1250 |
 | 木材 | 1470 | 2940 | 3470 | 500 | 2970 | 2400 | **-570** | **3000** | 4 节点 × 750 |
@@ -79,19 +79,27 @@ P1-D 要求在固定 Seed `20261213`、内容包 `core.base` `0.2.0`、`map.warf
 
 - 建议 `map.warfire_crossroads` 地图资源总量提高到食物 **5000**、木材 **3000**、黄金 **2200**；
 - 对称节点可先采用食物 **1250**、木材 **750**、黄金 **1100**（若采用脚本四舍五入下限，则为地图总量 4900/3000/2200）；
-- 该建议仍为 **提议**，批准前不修改 `initial_amount`、不升级 `content_version`、不重录内容 Hash。
+- 上述数值在批准前只是方案；**2026-12-15 已获项目负责人批准并落地**，见下节。
+
+## 批准结果（2026-12-15）
+
+项目负责人批准采用方案 A，冻结以下数值与版本：
+
+- `map.warfire_crossroads`：食物节点 4 点 × **1250**（合计 **5000**）、木材节点 4 点 × **750**（合计 **3000**）、黄金节点 2 点 × **1100**（合计 **2200**）。
+- 内容包 `core.base` 升至 **0.2.1**，Catalog Hash 为 `sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913`；按单文件版本规则，本次修改的 crossroads 地图与三份 AIProfile 升至 `0.2.1`，未改动的旧定义保留首次引入版本。
+- 配套新增 Flyway `V10__refresh_content_catalog_for_p1d_age_budget.sql`，刷新 `game_map.content_catalog_hash` 与 `content_version=0.2.1`；旧 `0.2.0` Catalog Hash 回放会因内容版本/Catalog 不匹配被拒绝并提示重新录制。
+- 标准 AI `ai.normal` 新增并使用 `minimum_population_buildings=2`、`minimum_defense_units=6`、`prioritize_age_progression=true`、`prefer_latest_age_units=true`，首次进攻延后到 Tick `9000`，军事生产队列上限为 `1`；AI 只读取 `TeamObservation` 和静态资源位置/类型，不读取未观察资源余量或隐藏敌方实时状态。
+- 研究/升级时间、12000/18000 Tick 时限、性能门槛均保持不变。
 
 ## 决策
 
-本 ADR 只提交契约修订建议，**不实施任何资源数值或门槛修改**，待负责人批准后再开单独的 P1-D 内容修复批次。
+采用方案 A，并已把地图供给与 AI 节奏作为同一批次实施：
 
-建议采用**方案 A**，并明确地图与 AI 节奏必须同批验证：
-
-1. **地图供给**：按上表提高 crossroads 的资源总量；保持 1v1 对称，不得通过偏向某一方的脚本让测试变绿。grand frontier 使用同类预算脚本另算 4V4 场景，不直接套用 1V1 数字。
-2. **AI 节奏配套调整**：标准 1v1 需要延迟首次进攻，保留最低防御军队，并在 `age.3`/`age.4` 发展期优先完成时代路线；不得只改地图后继续沿用 Tick 300 的首次进攻节奏，也不得提交“只升时代不扩军”的默认策略。
-3. **策略试验开关**：如做 AI 试验，必须通过明确 flag/profile 开关、固定 Seed、可复现日志运行；日志必须输出 `AI ARMY count` 并标明是否标准对局，禁止把试验策略偷偷变成默认策略。
-4. **自动预算门禁**：`tools/check_p1d_age_budget.py` 作为只读审计接入 `tools/ci.sh`（当前非阻断）；地图数值批准后，再把 `--strict` 作为内容/平衡门禁，防止后续改 Age/Technology 成本时再次出现不可达组合。
-5. **不改阈值**：不降低 12000 Tick 时限、不缩短研究和升级时间、不降低 P1-D 资源/性能门槛。
+1. **地图供给**：已按上表提高 crossroads 的资源总量；保持 1v1 对称，不使用偏向某一方的脚本。grand frontier 继续使用既有 4V4 供给，不在本轮直接套用 1v1 数字。
+2. **AI 节奏配套调整**：`ai.normal` 在时代推进期保留最低防御（2 座房子、约 6 个防御单位），优先补齐下一时代所需科技与建筑；到达 `age.4` 后按 ProductionProfile 继续训练重装骑兵与攻城槌，延迟决战；不是“只升时代不扩军”的默认策略。
+3. **策略配置边界**：所有新 AI 行为参数均进入 `AIProfile` Schema、模板、Validator 和内容文件；固定 Seed 日志输出 `AI ARMY`、age/tech/building/unit 状态，并标明为标准 AI 对局。
+4. **自动预算门禁**：`tools/check_p1d_age_budget.py --strict` 已接入 `tools/ci.sh`，地图或 Age/Technology 成本再次出现不可达组合时直接阻断。
+5. **不改阈值**：未降低 12000 Tick 时限、未缩短研究和升级时间、未降低 P1-D 资源/性能门槛。
 
 ## 备选方案
 
@@ -103,22 +111,28 @@ P1-D 要求在固定 Seed `20261213`、内容包 `core.base` `0.2.0`、`map.warf
 
 ## 影响范围
 
-- 模块：MapDefinition 数据、内容包构建产物、平衡验收脚本、AI smoke 回归；不修改 Simulation 规则和研究逻辑。
-- 内容 Schema：字段形状不变；只修改 `initial_amount` 数值并引入预算校验脚本（批准后 strict）。
-- 网络协议/回放：内容 Catalog Hash 会变化；旧回放按既定版本/内容 Hash 门禁拒绝，需重新录制。
-- Android/iOS：不改客户端输入、缩放、小地图或宿主；需要重新打包内容包并在 P1-D 阶段补证据。
-- 数据迁移：无数据库 schema 变更；旧回放需重录。
-- 工具链/构建：`tools/check_p1d_age_budget.py`、`tools/fixtures/p1d_age_budget_scenario.json`、`tools/ci.sh`、内容 Validator/验收脚本、`docs/testing/P1_D_ACCEPTANCE.md`、`docs/PROJECT_LOG.md` 同步更新。
+- 模块：MapDefinition 数据、AIProfile/SimpleAI、内容包构建产物、平衡验收脚本、AI smoke 回归、回放与四时代闭环测试；研究/升级时间与 Simulation 规则不改。同时修复建筑/维修相邻格路径目标被闲置单位占满时的寻路选择，避免生产建筑长期停在施工中（不改变成本、时间或伤害规则）。
+- 内容 Schema：`AIProfile` 新增四个字段并同步 Schema、模板、Validator 与测试；地图只修改 `initial_amount` 数值并升版。
+- 网络协议/回放：内容 Catalog Hash 已变化；新增自动检查点覆盖时代升级、科技完成、建筑完成、主基地摧毁和比赛结束；旧 `0.2.0` 回放被拒绝并提示重新录制。
+- Android/iOS：不改客户端输入、缩放、小地图或宿主；已重新构建独立 Debug APK/IPA 并更新 SHA 证据。
+- 数据迁移：无数据库 schema 结构变更；Flyway V10 刷新 `game_map` 的 Catalog Hash 与内容版本，旧回放需重录。
+- 工具链/构建：`tools/check_p1d_age_budget.py --strict` 已接入 `tools/ci.sh`；`run_age_progression_tests.gd` 已接入快速门禁；Schema/Validator/验收脚本/项目日志同步更新。
 
 ## 兼容与迁移
 
-- 本 ADR 批准前，现有内容包 `0.2.0`、回放 Hash、下载/构建产物和 0.1.3 模拟版本保持不变。
-- 批准后建议把内容包版本记为 `0.2.1` 或按项目负责人批准的新版本号；任何旧 Catalog Hash 回放必须被拒绝并提示重新录制，不得静默混用。
+- 批准前基线为内容包 `0.2.0`、Catalog Hash `sha256:0ba3248b...bcc8fe`；该历史仍保留在旧探测日志与旧迁移脚本中，不作为当前构建输入。
+- 当前内容包为 `0.2.1`、Catalog Hash `sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913`；任何旧 Catalog Hash 或旧内容版本回放都会被拒绝并提示重新录制，不得静默混用。
 - 现有网络代码与回归仅作为防退化保留，不因本修订新增联网功能。
 
 ## 验证与回滚
 
-- 预算校验：批准后先跑 `python3 tools/check_p1d_age_budget.py --strict` 证明双方 `age.4` 的食物/黄金/木材需求不超过地图总量。
-- 闭环验收：固定 Seed `20261213`、内容 Hash 记录、crossroads 1V1 AI smoke 在 12000 Tick 内达到 `age.4` 门槛；若仍失败，必须输出首先卡滞的资源、Tick、event/command seq 与消耗明细，不得继续调门槛。
-- 回归：`tools/ci.sh --full`、回放最终 Hash 一致、旧 Catalog Hash 拒绝、双地图 AI smoke p95 < 40ms / p99 < 50ms / max < 100ms、deferred 门禁全部保持。
-- 回滚：若新数值导致战斗或平衡回归，可恢复 `0.2.0` 地图/内容包，并同步回滚文档与验收结论；不保留半套数值或混合 Catalog Hash 产物。
+已执行结果（2026-12-15）：
+
+- 预算：`.venv/bin/python tools/check_p1d_age_budget.py --strict` 通过，`feasible_with_margin=true`，食物/木材/黄金盈余分别为 `101/30/45`（含 18% margin）；日志 `~/.warfire/smoke/p1d-age-budget-strict-20261215.txt`。
+- 四时代闭环：`run_age_progression_tests.gd` 通过 **83 项检查**；固定 Seed `20261213`、内容 `0.2.1`、crossroads 在 Tick `10092` 以 `BASE_DESTROYED` 结束，双方均为 `age.4`，双方均建成 `stable`/`siege_workshop` 并训练 `heavy_cavalry`/`siege_ram`，无研究死锁；同 Seed 命令回放最终 Hash 一致，旧 `0.2.0` Catalog Hash 回放被拒绝并提示重录；日志 `~/.warfire/smoke/p1d-age-progression-20261215.log`。
+- 双地图 AI smoke：
+  - crossroads：Tick `10092` 结束，`searches_per_tick=0.028`、`deferred=0`、p95 `3.279ms`、p99 `8.971ms`、max `24.363ms`；日志 `~/.warfire/smoke/p1d-ai-smoke-crossroads-20261215.log`。
+  - grand frontier：Tick `9796` 结束，`searches_per_tick=0.086`、`deferred=0`、p95 `5.050ms`、p99 `6.197ms`、max `23.493ms`；日志 `~/.warfire/smoke/p1d-ai-smoke-grand-frontier-20261215.log`。
+- 后端与构建：Maven 10 项通过；`tools/run_backend_dev_smoke.sh` 在真实 PostgreSQL/Redis 上成功应用 Flyway V10 并完成完整链路，日志 `~/.warfire/smoke/p1d-backend-dev-smoke-v10-20261215.log`；Android/iOS 独立 Debug 构建通过，产物与 SHA 见 `docs/BUILD_SIGNING.md`。
+- 全量门禁：在提交后的干净工作区执行 `tools/ci.sh --full`，日志路径与结果见 `docs/testing/P1_D_ACCEPTANCE.md` §9。
+- 回滚：如新数值导致战斗或平衡回归，可恢复 `0.2.0` 地图/内容包并同步回滚 V10、文档与验收结论；不保留半套数值或混合 Catalog Hash 产物。

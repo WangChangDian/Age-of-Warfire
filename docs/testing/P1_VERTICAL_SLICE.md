@@ -66,18 +66,19 @@
 
 当前结果：
 
-- 2026-12-14 修复批次：内容包版本 `0.2.0`、60 个文件、root hash `sha256:0ba3248b5f54ce7976cf0eb8bec89c1d98b31a829e1e77156cdb1c6698bcc8fe`；Schema/内容校验、字体 `--check`、Godot 快速测试和后端 Maven 均已通过。
+- 2026-12-15 P1-D 四时代收口：内容包版本 `0.2.1`、60 个文件、root hash `sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913`；`check_p1d_age_budget.py --strict`、四时代闭环 83 项、双地图 AI smoke、Schema/内容校验、字体 `--check` 和后端 Maven 10 项均通过。
 - Schema：22 个 Schema、16 个模板、5 个负向用例通过。
 - 内容包：60 个文件，文件哈希、root hash、BalanceProfile/FormationProfile/TechnologyTree 引用和地图尺寸校验通过。
-- 字体：476 chars、115048 bytes，`--check` 通过，sha256=`fb392a69bd0d76c905347b5b3925830981092b155805e89f9fe2ca77fd7c2227`。
+- 字体：498 chars、121632 bytes，`--check` 通过，sha256=`97a6079c465c0db5d7fceaa488119f6d48daa78d60ca69c7fde325d68a6f059c`。
 - Simulation：65 项检查通过，覆盖启动、采集、生产、科技、时代、战斗、胜负、检查点 Hash 和命令重放。
-- Formation：16 项检查通过；Movement：10 项；Pathfinding：32 项；Combat Targeting：17 项。
+- Formation：16 项检查通过；Movement：10 项；Pathfinding：36 项；Combat Targeting：17 项。
 - Input Gesture：62 项检查通过。
 - Visibility：61 项检查通过，新增 16/24/32/48/64/96 合成地图网格、内存、确定性更新和更新预算。
 - Time Limit：24 项检查通过，1v1/4v4 时限分别读取 `12000`/`18000` Tick。
 - Technology Tree：22 项检查通过。
-- Battle UI/命令集成：90 项检查通过。
-- AI smoke（使用内容包 `AIProfile`，新增 age/tech/building/unit 日志）：crossroads Tick `2588`、grand frontier Tick `2429`，两张图均 `deferred=0`；p95 分别 `1.797ms` / `2.350ms`（Mac headless）。两局均未到 `age.4`，见 P1-D 阻塞记录。
+- Battle UI/命令集成：100 项检查通过；Replay Playback：15 项；Lobby：69 项。
+- 四时代闭环：`run_age_progression_tests.gd` 83 项通过；固定 Seed `20261213`、内容 `0.2.1`，crossroads Tick `10092` 结束，双方 `age.4`，双方建成马厩/攻城工坊并训练重装骑兵/攻城槌，回放检查点及最终 Hash 一致，旧 `0.2.0` Catalog Hash 拒绝。
+- AI smoke（内容 `0.2.1`，Mac headless）：crossroads Tick `10092`、p95 `3.279ms`/p99 `8.971ms`/max `24.363ms`；grand frontier Tick `9796`、p95 `5.050ms`/p99 `6.197ms`/max `23.493ms`；两图 `deferred=0`、`searches_per_tick=0.028/0.086`，均达到双方 `age.4`。
 - 后端 Maven：10 项测试通过，默认 `simulation_version=0.1.3`。
 - 安全区计算：9 项检查通过，覆盖刘海横向 inset、系统手势区域、无效屏幕尺寸和空安全区回退；Battle/Replay HUD 已使用统一安全区布局。
 - 最新 local-only iOS Debug IPA：`game/godot/build/ios/dev-reconnect-20261213-122330/Warfire.ipa`；已签名并安装到 iPhone 11。
@@ -115,10 +116,10 @@
 ## 5. 尚未完成
 
 - **P1-A2 程序化双端迷雾 QA 已通过，真实手指矩阵仍待验收**：`VisibilityService`/`TeamObservation` 已接入主视图、小地图、hit-test、命令校验、AI 和网络快照；AIProfile、最后已知敌方建筑位置和优先侦察已接入；Visibility 61 项与 Battle 90 项通过。Android 当前基座 `WARFIRE_VISIBILITY_QA` 与 iOS 已有 QA 均为 `ok=true`，未知、当前可见和已探索三态截图与小地图一致；真实手指迷雾操作仍待人工/XCUITest。
-- **P1-B1 四时代契约与内容骨架已完成并执行基础测试**：新增 `docs/gameplay/AGE_PROGRESSION_SPEC.md`、`age.3`/`age.4`、四时代科技/单位/建筑与科技树节点；建造菜单和 AI 军事生产改为按 Age 解锁列表与 ProductionProfile 生成。内容包 60 文件、root hash `sha256:0ba3248b...bcc8fe`，Schema/内容/字体/Simulation 65/Technology Tree 22 已通过；标准 1V1 AI 到 `age.4` 的闭环因资源预算阻塞，见 P1-D 与 ADR-0012 提议。
+- **P1-B1/P1-D 四时代闭环已完成自动化验收**：`AGE_PROGRESSION_SPEC.md`、`age.3`/`age.4`、四时代科技/单位/建筑与科技树节点已接入；内容包 60 文件、`0.2.1`、root hash `sha256:c516d5d1...d1913`；标准 1V1 AI 双方达到 `age.4`，马厩/攻城工坊/重装骑兵/攻城槌进入权威状态与回放事件；真实多设备/长局平衡冻结仍属后续产品化工作。
 - **P1-C 战斗/交互契约已完成并执行基础测试**：新增 `docs/gameplay/COMBAT_UX_SPEC.md`，冻结选择面板、目标面板、攻击/攻击移动反馈、小屏动作栏、编队和权威战斗事件的 UI 边界；Battle 90 项、Input Gesture 62 项、Formation 16 项、Combat Targeting 17 项通过，真实手指矩阵仍待人工验收。
 - **P1-C 选择/目标信息已实现并通过集成回归**：选择面板增加 `CombatDetail` 行，单位显示生命、角色、攻击、护甲、视野、命令和可见/记忆目标；建筑/资源只在当前可见时显示实时 HP/队列/余量；目标详情统一读取 `TeamObservation`，Battle 90 项通过。
-- **P1-D 平衡/性能验收探测已执行并阻塞在资源预算**：固定 Seed `20261213`、内容 Hash `0.2.0`、`simulation_version=0.1.3`；crossroads Tick `2588` 双方 `age.2`、grand frontier Tick `2429` 玩家 2 `age.3`/玩家 1 升级中。资源审计显示双方到 `age.4` 缺食物 200、缺黄金 280，提议见 `docs/adr/0012-four-age-economy-budget.md`；阈值未降低。
+- **P1-D 自动化门槛已通过（2026-12-15）**：固定 Seed `20261213`、内容 `0.2.1`、`simulation_version=0.1.3`；预算 `--strict` 通过，四时代闭环 83 项通过，双地图 AI smoke 均保持 p95 < 40ms / p99 < 50ms / max < 100ms、0 deferred；12000/18000 Tick 时限与研究/升级时间未降低。新 Android 0.2.1 APK 已在 Xiaomi 完成 Render（120 FPS）/Visibility/四时代 UI/战斗维修 QA；新 iOS Debug IPA 待 iPhone 上线安装；raw 双指硬件触控矩阵仍待人工。
 - **P1-B0 是上一轮自动化基线**：科技树契约、Simulation 65、Battle 90、Technology Tree 22 和双端可见性 QA 证据保留；其真机复测仍需在新内容包上重新执行。
 - 用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；程序化缩放/四角 QA 已通过，但真实双指手势和小屏/大字号“更多”按钮仍需继续验收。
 - 当前 Android/iOS Debug 构建执行 `WARFIRE_ZOOM_QA=1` 通过：Android viewport `1600×720`、min `0.7760`、max `2.4`；iOS viewport `1558×720`、min `0.7308`、max `2.4`；两端均保存 min/max、四个地图角点、四个 AABB 边界和主相机左移截图，`zoom_qa_result.json` 为 `ok=true`，证据 `~/.warfire/smoke/p1-zoom-current7-20261214/` 与 `~/.warfire/smoke/p1-zoom-current7-ios-20261214/`。这是程序化相机验证，真实双指手势矩阵仍需人工/XCUITest；迷雾三态证据见上一条。
