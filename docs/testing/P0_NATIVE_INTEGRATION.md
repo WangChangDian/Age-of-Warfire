@@ -3,6 +3,8 @@
 > 适用范围：Android/iOS 宿主嵌入 Godot，并由 uni-app x 蒸汽模式外壳启动全屏 GodotRuntime。
 > 依据：技术蓝图 §12/§15、`docs/gameplay/MOBILE_RTS_INPUT_SPEC.md`、`docs/testing/QUALITY_GATES.md`。
 
+> **阶段说明（2026-12-15）**：项目仍在开发，暂不进入发布准备。正式 Bundle ID / applicationId、发布签名和商店资料尚未配置，由项目负责人发布时另行指定；本文中的 `com.warfire.mobile` / `com.warfire.game` 只是开发调试标识，相关发布项不作为当前开发阻塞。
+
 ## 1. 交付物
 
 | 交付物 | 路径 | 状态 |
@@ -126,6 +128,7 @@
 - Android 错误证据：非法 schema 为 `ERROR/CONFIG_INVALID`，ONLINE 缺 ticket 为 `ERROR/TICKET_MISSING`；均有返回大厅界面。
 - 最新完整证据目录：`~/.warfire/smoke/p0a-20261213-154442/`。
 - iOS hybrid Debug QA 证据（2026-12-15）：`com.warfire.game` 本地重签 IPA 安装到 iPhone 11；fresh install 后大厅正常显示（首次启动有系统无线数据权限弹窗，选择“不允许”即可继续本地单机）；程序化自动进入同一 `launchGodot` 路径日志 `WARFIRE_IOS_QA_AUTO_ENTER ACCEPTED`、`Setting up an OpenGL ES 3.0 context`、`WARFIRE_RUNTIME_EVENT LAUNCHED matchId=ios.qa.20261215`；`WARFIRE_RENDER_QA=1` 结果 `ok=true`、FPS `60/60/60/60/60`、Tick Rate `19.99/s`、`simulation_version=0.1.3`、`entities=19`。证据目录 `~/.warfire/smoke/p0b-ios-final-d1bcd93/`。该包是“最近云基座 + 本机重编框架/PCK/调试资源 + 授权重签”，不是纯云包也不是正式基座；从干净提交 `e20d66e` 的纯云打包重试仍被 DCloud 当日额度拒绝（`~/.warfire/smoke/p0b-pure-cloud-e20d66e-20261215.log`），待额度恢复补打。真实手指返回大厅、前后台、显隐循环、原生 `CLOSE_TIMEOUT` overlay 与大厅退出 App 未验证，列人工清单。
+- 2026-12-15 新 iOS hybrid Debug QA（对应代码 `a7e3856`）已本地重签并解包校验：`apps/mobile/unpackage/debug/iOS_debug_vapor.ipa` SHA-256 `1aff74dea264bf66e706da03bdb1320b6cb345f89be243e834af42f875f71e40`，含 `CLOSE_RETRY`/`closeRetryPending`/`developmentQaEnabled`/`get-task-allow` 及新 UTS framework；证据 `~/.warfire/smoke/p0b-ios-hybrid-a7e3856-20261215/`。**该包今天未安装、未真机测试，计划明天测试。** Replay 高帧率播放修复晚于该包，未包含在 `1aff74...` 中；明天测试前如需带上该修复须重新本地重签。
 - 未完成项不得标记为通过；模拟器不能替代真机验收。
 
 ### Android 验证证据

@@ -37,6 +37,42 @@ func _initialize() -> void:
 	_check(playback.state_hash() == checkpoint.get("state_hash", ""), "replay seek matches checkpoint hash")
 	errors = playback.seek_to_tick(0)
 	_check(errors.is_empty() and playback.get_world().tick == 0, "replay can seek back to start")
+	var clock_tick := 0
+	var clock_accumulator := 0.0
+	for _frame in range(60):
+		var step := WarfireReplayController._step_playback_clock(
+			clock_tick,
+			playback.max_tick,
+			clock_accumulator,
+			1.0 / 120.0,
+			1.0
+		)
+		clock_tick = int(step.get("target", clock_tick))
+		clock_accumulator = float(step.get("accumulator", 0.0))
+	_check(clock_tick == 10, "replay UI clock advances at 120 fps")
+	_check(clock_accumulator < 1.0, "replay UI clock preserves fractional accumulator")
+	var fast_tick := 0
+	var fast_accumulator := 0.0
+	for _frame in range(60):
+		var fast_step := WarfireReplayController._step_playback_clock(
+			fast_tick,
+			playback.max_tick,
+			fast_accumulator,
+			1.0 / 120.0,
+			4.0
+		)
+		fast_tick = int(fast_step.get("target", fast_tick))
+		fast_accumulator = float(fast_step.get("accumulator", 0.0))
+	_check(fast_tick == 40, "replay UI clock honors 4x speed at 120 fps")
+	var clamped_step := WarfireReplayController._step_playback_clock(
+		playback.max_tick - 1,
+		playback.max_tick,
+		0.9,
+		0.1,
+		4.0
+	)
+	_check(int(clamped_step.get("target", -1)) == playback.max_tick, "replay UI clock clamps to max tick")
+	_check(float(clamped_step.get("accumulator", 1.0)) == 0.0, "replay UI clock resets accumulator at end")
 	_finish()
 
 

@@ -180,6 +180,8 @@
 | 2026-12-15 P1-D 四时代探测与首版资源预算阻塞 | 标准 1V1 AI 未到 `age.4`；需要判断是 AI 节奏、时限还是内容成本 | AI smoke 改用内容包 `AIProfile` 并记录 age/tech/building/unit：crossroads Tick `2588` 双方 `age.2`，grand frontier Tick `2429` 玩家 2 `age.3`/玩家 1 升级 `age.3`；仅调整 AI 优先级的试验可达双方 `age.3`，但食物/黄金耗尽后无法 `age.4`；旧口径资源审计显示双方到 `age.4` 缺食物 200、缺黄金 280，研究/升级仅约 4000 Tick；按任务要求停止并提交 `docs/adr/0012-four-age-economy-budget.md` 提议，不改地图/不降阈值；证据 `~/.warfire/smoke/p1d-age-probe-20261215.log`、`p1d-economy-audit-20261215.txt` |
 | 2026-12-15 P0-B 文档/证据纠偏与 CLOSE_TIMEOUT 安全重试 | 文档曾把 iOS hybrid Debug QA 误写为正式基座；QA hooks 缺少原生 Profile 门禁；`CLOSE_TIMEOUT` 只有冻结没有重试入口；Android APK 来源和 iOS 警告未写清 | 文档区分“进入游戏/返回大厅”、Android/iOS 验收状态与纯云/混合包；新增 Profile `get-task-allow` 判定（缺失/分发签名 fail-closed）并验证下载 Profile 与仓库文件 SHA-256 一致；新增 iOS 原生“重试返回大厅”overlay，超时仅冻结并重新发送 `PAUSE_MATCH`/`STOP_MATCH`，不强制返回；文件桥测试覆盖首次 STOP 无 ACK 后安全重试；记录 DCloudUTSConfig 重复类警告、signal 9 是 QA 主动 `OS.kill`、`class_addMethod(window)` 兼容 shim 风险；`tools/ci.sh --full` 通过，日志 `~/.warfire/smoke/p0b-close-retry-ci-full-20261215-2.log`；证据 `~/.warfire/smoke/p0b-close-retry-filebridge-20261215.log`、`~/.warfire/smoke/p0b-qa-profile-check-20261215.log`、`~/.warfire/smoke/p0b-close-retry-uts-compile-20261215.log` |
 | 2026-12-15 ADR-0012 预算修订（待批准） | 旧 +200 食物/+280 黄金只覆盖最低科技路线，未覆盖标准 AI 的房子、部队和 age.4 新建筑/单位 | 新增 `tools/check_p1d_age_budget.py` + `tools/fixtures/p1d_age_budget_scenario.json`，按 2 房 + 6 剑士 + 1 重骑 + 1 攻城槌 + 18% margin 复算：每玩家食物 2330/木材 1470/黄金 1040，建议地图总量 4900/3000/2200；明确 AI 节奏（延迟首次进攻、保留最低防御、优先 age.3/4）必须同批调整；未改 `initial_amount`、content version 或任何门槛；详细证据 `~/.warfire/smoke/p1d-age-diag-20261215.log`、`~/.warfire/smoke/p1d-age-budget-audit-20261215.txt` |
+| 2026-12-15 Android 真机手动验收与回放 Bug 修复 | 需要在 `bc064c3` v13 基座上完成 P0-B 真实点击及 P1 手动体验，并记录设备断开前发现的问题 | 使用 `cli launch app-android --customType device` 下发当前调试资源（不云打包）；完成大厅/LAUNCHED、农民选择、食物/木材采集、暂停/恢复、Back、Home 64 秒（`APP_PAUSED`→`APP_RESUMED`、PID 30264、00:02 冻结）、比赛内退出（ProcessPhoenix、`EXITED`/`USER_EXIT`）、3 次重进（launch #4/#5/#6）、大厅退出 App、Visibility/Render QA `ok=true`；P1 手动验证框选、编队、移动/攻击移动/停止、建造兵营、训练剑士、小地图跳转、维修模式、结算层/回放入口；发现 120 FPS 下 Replay `_accumulator` 每帧清零导致 Tick 停在 0/2255，已修复 `replay_controller.gd` 并补 120 FPS 回归（Replay 13 项、`tools/ci.sh` 快速门禁通过）；证据 `~/.warfire/smoke/android-manual-20261215/`；设备约 11:50 断开，真机回放复测、双指缩放、实际点击敌人攻击和受损建筑实际回血待补 |
+| 2026-12-15 iOS hybrid Debug QA a7e3856 准备 | 明天需要测试新 UTS/`CLOSE_TIMEOUT` 重试/Profile 门禁，但今天不能云打包、不安装设备 | 本地重新导出当前 Godot PCK/`WarfireIOSGodotEmbedding.framework`、编译当前 `unimoduleGodotRuntime.framework`，替换旧 hybrid 基座并用 `WarfireGame_Development_iPhone11` 重签；新 IPA `apps/mobile/unpackage/debug/iOS_debug_vapor.ipa` SHA-256 `1aff74dea264bf66e706da03bdb1320b6cb345f89be243e834af42f875f71e40`；`codesign --verify --deep --strict`、Profile/entitlements、框架字符串和解包资源校验通过；未安装/未测试，计划 2026-12-16 上 iPhone 11；Replay 高帧率修复晚于该包，未包含在此 IPA；证据 `~/.warfire/smoke/p0b-ios-hybrid-a7e3856-20261215/` |
 
 ## 3. 方案调整记录
 
@@ -197,6 +199,7 @@
 | 2026-12-13 | 主场景固定本地 Simulation | 默认本地 AI 回退；检测环境变量或已忽略的 local session 文件时切换 Remote | 保证无后端时仍可离线体验，又能验证手机 Battle 权威网络链路 |
 | 2026-12-13 | iOS 包默认加入本地网络权限描述 | 联机测试包默认加入；最终本地可玩包使用 `WARFIRE_IOS_LOCAL_ONLY=1` 去除描述 | iOS 权限提示会跨重装覆盖本地单机，必须区分联机 Debug 与本地体验包 |
 | 2026-12-13 | 4V4 地图先等待正式编辑器 | 先使用确定性生成器与 Schema/Validator 校验的 headless 地图资产；Studio 美术编辑留作后续 | 不阻断 P3 权威网络基线，同时保持地图数据可复现 |
+| 2026-12-15 | 把正式 Bundle ID、发布签名、商店配置和双端包名统一作为当前待办 | 明确当前仍在开发阶段，不进入发布准备；正式 applicationId/Bundle ID、发布签名与商店资料由项目负责人发布时另行指定；当前调试标识不作为发布决策 | 用户明确项目未开发完毕，暂时不考虑发布，避免把发布配置误写成当前阻塞 |
 
 ## 4. 已知问题与待办
 
@@ -205,12 +208,13 @@
 | Android 返回时大厅重建 | 2026-12-15 v13 云基座复验确认仍走 `ProcessPhoenix`（PID `14071→24494`）；ADR-0011 明确 Android 语义保持不变 | 功能可用且 EXITED 事件已持久化；`native-view`/常驻引擎作为后续优化，不在 P0-B 契约中声称 Android 常驻 |
 | P0 最终自定义基座 | 2026-12-15 Android `bc064c3` v13 云基座已完成主要自动化；iOS 当前只有 hybrid Debug QA（最近云基座 + 本机重编重签）完成程序化 `LAUNCHED`/渲染 QA；从干净提交 `e20d66e` 重试 iOS `.game` 纯云包仍被 DCloud 当日额度拒绝（`~/.warfire/smoke/p0b-pure-cloud-e20d66e-20261215.log`），未覆盖 hybrid IPA | DCloud 额度重置精确时间未知（提示“明天再来”），恢复后从当前 HEAD 补 Android APK 与 iOS 纯云包归档，并保留 iOS 人工验收；Android 当前无连接设备，不能写成当前 HEAD 安装通过 |
 | iOS 已退出，但独立 App 直接结束 | 正式宿主需返回大厅 | Engine-resident hybrid Debug QA 已接入并通过程序化首帧/渲染 QA；真实手指关闭视图返回大厅、大厅退出 App 仍待人工验收 |
-| Android/iOS 包名不一致 | Android `com.warfire.mobile`，iOS 开发 QA `com.warfire.game`；没有 `com.warfire.mobile` iOS Profile | 正式发版前统一包名并补对应 Profile；当前不得静默换包名 |
+| 当前未进入发布阶段 | 正式 Android applicationId / iOS Bundle ID、发布签名和商店资料均未配置；当前 Android 调试包使用 `com.warfire.mobile`，iOS 开发 QA 使用 `com.warfire.game` | 用户明确发布时再指定正式标识；当前不统一、不补正式 Profile、不作为开发阻塞；发布时再单独配置和验收 |
 | iOS 模拟器不可用 | 不能使用模拟器验收 | 使用 arm64 真机 |
 | 证书/私钥入库风险 | p12/keystore 泄露 | 私钥不入库；公钥证书/Profile 按授权记录 |
 | iOS uni-app x Engine-resident 宿主 | 已接入并通过程序化 `LAUNCHED` 与 `WARFIRE_RENDER_QA`；真实手指显隐循环、前后台恢复、返回大厅和退出按钮尚未人工验收 | 按 ADR-0011 人工验收；首次启动如遇系统“无线数据”弹窗，选择“不允许”即可 |
 | iOS 覆盖安装旧调试资源缓存 | 保留 `Documents/uni-app-x` 旧资源时，覆盖安装后可能出现黑屏；fresh uninstall + install 正常 | DCloud 调试资源缓存失效策略待确认；设备 QA 统一卸载重装或清理应用数据，云正式包不受影响 |
 | P1-D 四时代资源预算 | 标准 AI 含 2 房/6 剑士/重骑/攻城槌口径下，crossroads 缺食物 2099、木材 570、黄金 1155；标准 1V1 AI smoke 卡在 `age.2/3` | ADR-0012 已按 `tools/check_p1d_age_budget.py` 修订并明确 AI 节奏同批调整，等待批准；不缩短研究/升级时间、不降 12000 Tick 门槛、不改内容包 |
+| Android 回放高帧率播放修复待真机复测 | `bc064c3` v13 在 120 FPS 下点击播放后 `Tick 0/2255` 不前进；根因 `ReplayController._process` 每帧清零 accumulator | 已修复 `replay_controller.gd` 并新增 120 FPS 1×/4× 回归，Replay 测试 13 项与 `tools/ci.sh` 快速门禁通过；当前 APK 仍为 `bc064c3`，新代码尚未装入基座，设备重连后需复测回放 |
 | iOS `CLOSE_TIMEOUT` 原生重试 | 文件协议/策略测试通过；原生 overlay 按钮真机点击、连续超时体验待人工 | 只做安全重试，不作强制返回；证明 Tick/音频/网络停止后再评估强制返回 |
 | iOS DCloudUTSConfig 重复类警告 | `qa-console.log` 同时出现 `unimoduleGodotRuntime` 与 `DCloudUTSExtAPI`/`unixv9C13BD4` 重复类；hybrid 包仍可运行，但根因/Release 影响未证明 | 纯云包复查并记录；不得写成“无重复警告” |
 | P1 触控未全量人工验收 | 手势组合仍可能有设备差异；Xiaomi 已完成开始/采集/暂停/框选拖动，iPhone 11 已完成程序化 UI smoke；双指缩放四角 QA 已通过 | 继续做真实双指手势/XCUITest 矩阵，并补小屏“更多” |

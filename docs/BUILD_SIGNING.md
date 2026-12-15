@@ -2,6 +2,8 @@
 
 > 本文只记录流程和占位符。密码、keystore、p12、Provisioning Profile 不得提交到 Git。
 
+> **当前阶段说明（2026-12-15）**：项目尚未进入发布阶段，正式 Android applicationId / iOS Bundle ID 尚未配置或确认。本文出现的 `com.warfire.mobile`、`com.warfire.game` 均为开发调试标识，不代表正式发布包名；正式 ID、发布证书和商店配置由项目负责人发布时指定，再单独执行配置、打包和验收。
+
 ## 1. Android
 
 ### 1.1 产物与包名
@@ -10,7 +12,7 @@
 |---|---|---|
 | Godot 原生宿主 smoke | `com.warfire.host` | 验证 AAR/Fragment 嵌入 |
 | Godot standalone APK | `com.warfire.game` | 验证 Godot 导出 |
-| uni-app x App / 自定义基座 | `com.warfire.mobile`（暂定） | P0 正式外壳 |
+| uni-app x App / 自定义基座 | `com.warfire.mobile`（开发调试标识，非正式发布 ID） | P0 开发调试外壳 |
 
 `com.warfire.mobile` 需要在 DCloud 开发者中心添加为 Android 测试包名；首次打包时 DCloud 会提示可自动添加。
 
@@ -188,7 +190,7 @@ iPhone 首次连接 LAN 游戏服务器时会显示“允许查找本地网络�
   - Bundle ID：`com.warfire.game`
   - 签名身份：Apple Development: changdian wang
   - 已安装到 iPhone 11 并启动，日志出现 `Setting up an OpenGL ES 3.0 context`
-  - 2026-12-15 当前工作区 IPA 为 hybrid Debug QA（最近云基座 + 本机重编框架/PCK/调试资源 + 授权重签，SHA-256 `849118fcc06622c16eabf08bfb90df116966e378849904b778e00f03e9a50fdd`），不是纯云正式包
+  - 2026-12-15 当前工作区 IPA 已更新为对应 `a7e3856` 的 hybrid Debug QA（最近云基座 + 本机重编框架/PCK/调试资源 + 授权重签，SHA-256 `1aff74dea264bf66e706da03bdb1320b6cb345f89be243e834af42f875f71e40`），不是纯云正式包；**计划 2026-12-16 上 iPhone 11 真机测试，今天未安装/未测试**
   - 触控、前后台、关闭返回大厅、显隐循环仍需人工确认；纯云打包待 DCloud 额度恢复
 - iOS Xcode 工程/设备 arm64 未签名构建：通过
 - iOS 真机签名：已完成，最终 local-only `com.warfire.game` IPA 已签名并安装

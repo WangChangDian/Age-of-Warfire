@@ -4,6 +4,7 @@ extends Control
 const TICKS_PER_SECOND := 20.0
 const SPEEDS := [1.0, 2.0, 4.0]
 const DEFAULT_REPLAY_PATH := "user://local_match_replay.json"
+const ACCUMULATOR_EPSILON := 0.000001
 const SafeArea = preload("res://scripts/presentation/safe_area.gd")
 
 var registry: WarfireContentRegistry
@@ -56,9 +57,15 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not _playing or playback == null:
 		return
-	_accumulator += delta * TICKS_PER_SECOND * SPEEDS[_speed_index]
-	var target := mini(playback.max_tick, simulation.world.tick + int(_accumulator))
-	_accumulator = 0.0
+	var step := _step_playback_clock(
+		simulation.world.tick,
+		playback.max_tick,
+		_accumulator,
+		delta,
+		SPEEDS[_speed_index]
+	)
+	_accumulator = float(step.get("accumulator", 0.0))
+	var target := int(step.get("target", simulation.world.tick))
 	if target > simulation.world.tick:
 		var errors := playback.advance_to_tick(target)
 		if not errors.is_empty():
@@ -68,8 +75,26 @@ func _process(delta: float) -> void:
 			return
 		_refresh()
 	if simulation.world.tick >= playback.max_tick:
+		_accumulator = 0.0
 		_playing = false
 		_update_play_button()
+
+
+static func _step_playback_clock(
+	current_tick: int,
+	max_tick: int,
+	accumulator: float,
+	delta: float,
+	speed_multiplier: float
+) -> Dictionary:
+	var updated_accumulator := accumulator + delta * TICKS_PER_SECOND * speed_multiplier
+	var requested_ticks := int(floor(updated_accumulator + ACCUMULATOR_EPSILON))
+	var target := mini(max_tick, current_tick + requested_ticks)
+	var consumed_ticks := maxi(0, target - current_tick)
+	updated_accumulator -= float(consumed_ticks)
+	if target >= max_tick:
+		updated_accumulator = 0.0
+	return {"target": target, "accumulator": updated_accumulator}
 
 
 func _build_theme() -> void:
