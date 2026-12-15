@@ -1,7 +1,7 @@
 # P2 客户端联机与控制面 API
 
 > 更新时间：2026-12-16
-> 当前阶段：**P2-A 控制面客户端基础层与 P2-B 联机大厅/房间 UI 已实现**；P2-C Battle 断线重连与真实局域网联调在后续阶段补充。
+> 当前阶段：**P2-A 控制面基础层、P2-B 联机大厅/房间 UI、P2-C 联机 Battle 闭合与重连均已实现**；真机/多设备 LAN、4V4 多真机与弱网质量验收仍未完成。
 
 ## 1. 范围与边界
 
@@ -65,9 +65,21 @@
   - 其他成员在房间进入 `IN_MATCH` 后单独调用 `GET /rooms/{roomId}/join-ticket`；
   - 客户端校验房间/对局 ID、地图、端口、协议版本与 Catalog Hash 后，将 snake_case 会话写入 `user://network_session.json` 再切换 `Battle.tscn`；不共享、不打印票据。
 - 进入单人前会清理残留 `user://network_session.json`，避免玩过联机后误入网络模式；现有 `WARFIRE_JOIN_TICKET` 环境变量入口与 QA smoke 不受影响。
-- 当前未实现：Battle 自动重连（P2-C）、真实桌面双客户端/真机局域网联调；房间 UI 暂无截图证据，仅完成 Boot 场景内 fake transport 自动回归。
+- 房间 UI 与票据交接已由 `run_online_lobby_tests.gd` 79 项及真实双进程 Boot 联调验证；桌面窗口截图与日志见 `~/.warfire/smoke/p2-client-lan-20261216/EVIDENCE.md`。
 
-## 6. 错误码与中文用户文案
+## 6. 联机 Battle 闭合、重连与清理（P2-C）
+
+- `WarfireBattleNetworkClient` 提供明确状态：`CONNECTING → AUTHENTICATING → AUTHENTICATED → LIVE`、`RECONNECTING`、`ENDED`、`FAILED`、`STOPPED`。主动 `shutdown()` 幂等终止并断开所有全局 multiplayer 信号。
+- 首次连接认证后等待 `RESYNC_RESPONSE` 或 `FULL_SNAPSHOT`；认证与快照均有超时；`PING/PONG` 与 12 秒无服务器活动检测覆盖切后台恢复和半开连接。
+- 重连采用有界策略：最多 6 次尝试、总截止 60 秒、指数/阶梯退避（首次立即，其后 0.5/1/2/4/5 秒）。每次重连都通过注入的票据 provider 重新请求票据，禁止复用旧票；`PLAYER_ALREADY_CONNECTED` 作为可恢复拒绝退避重试，身份/端点/协议/Catalog/对局不匹配直接 fail-closed。
+- BattleController 在存在 `room_id` 时创建重连控制面客户端，调用 `ensure_session()`（恢复控制面游客身份）和 `GET /rooms/{roomId}/join-ticket`。票据刷新不打印 token/ticket。
+- 客户端校验 `AUTH_RESULT` 的 role、player/team 身份、protocol、simulation version、tick rate、Catalog Hash、match_id；校验快照 envelope/`tick`/`state_hash`/viewer 身份/版本/单调 Tick，再用 `WarfireRemoteSnapshotApplier` 重建世界。重连完成应用 `RESYNC_RESPONSE` 后恢复 LIVE，清除可能过期的建造预览和输入模式，保留最后一份世界直到新快照到达。
+- 断线时未确认的 `pending_commands` 不自动重放，逐个以 `RECONNECTED_UNKNOWN` 失败结果结束，防止服务端重复执行；重连恢复后新命令可继续 ACK。
+- 失败/重连状态使用全屏 `联机重连中 / 联机连接失败` 覆盖层，提供“返回大厅”；重连成功自动隐藏。网络模式不显示本地“再来一局”、不写本地回放，结算层区分胜利/战败/平局并显示结束原因，退出按钮为“返回大厅”。
+- `user://network_session.json` 是一次性 Battle 交接：Battle 在 `_ready()` 读取后立即清理；`MATCH_END`、主动退出、`_exit_tree()` 和返回大厅会幂等清理会话、停止重连、释放 `/root/NetworkRuntime`、全局 `multiplayer_peer` 与重连控制面客户端。进入单机前仍由 Boot 清理残留会话。
+- 当前限制：本机双 Godot UI 进程回环联调通过；iPhone/Android 之间、多台物理设备之间的 LAN/4V4 和弱网/丢包矩阵未完成。90 秒重连窗口后的托管/判负策略仍待玩法规范冻结，不得在客户端或 Java 复制。
+
+## 7. 错误码与中文用户文案
 
 后端控制面已按现有 OpenAPI `ErrorResponse` 约定，将业务 `ResponseStatusException` 的 reason 输出为 `{"error":"<CODE>","message":"<CODE>"}`（由 `ControlPlaneExceptionHandler` 统一处理；参数校验/不可解析请求体返回 `BAD_REQUEST`）。客户端解析 `error` / `message` / `code`，并映射为稳定错误码和中文用户文案，例如：
 
@@ -86,7 +98,7 @@
 - 无业务码时按 HTTP 状态映射 `BACKEND_BAD_REQUEST` / `BACKEND_FORBIDDEN` / `BACKEND_NOT_FOUND` / `BACKEND_CONFLICT` / `BACKEND_RATE_LIMITED` / `BACKEND_SERVER_ERROR` 等稳定代码。
 - 超时、不可达、取消分别返回 `REQUEST_TIMEOUT`、`NETWORK_UNREACHABLE`、`REQUEST_CANCELLED`。
 
-## 7. 自动验证与真实验收记录
+## 8. 自动验证与真实验收记录
 
 ```bash
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
@@ -97,6 +109,8 @@
 - `run_backend_client_tests.gd`：**142 项通过**（fake transport，无真实后端依赖），覆盖成功响应、全部端点/请求体/路径、缺字段/错类型/无效 JSON、超时、不可达、取消、401 单次重建上限、403/404/409/503 映射、控制面通用错误别名（`BAD_REQUEST`/`FORBIDDEN`/`NOT_FOUND`/`CONFLICT`/`SERVICE_UNAVAILABLE`）、会话持久化/恢复/重置、未配置后端离线隔离、敏感 token/ticket 不出现在日志或错误文案。
 - `run_online_lobby_tests.gd`：**79 项通过**（fake transport + 真实 Boot 场景），覆盖模式切换、懒加载、离线隔离、游客 401 恢复、房间列表/创建/加入/准备/离开、房主/成员权限、中文错误提示、轮询前后台启停、ui_cancel/Android Back、关闭房间、单人入口清理残留会话，以及房主 start 和成员 join-ticket 两种票据交接。
 - `run_lobby_tests.gd`：**71 项通过**；保留原 69 项大厅回归，新增单人入口忽略并清理残留网络会话的断言。
+- `run_battle_network_client_tests.gd`：**98 项通过**（fake connect/provider，无真实 ENet），覆盖首次流程、鲜票重连、`PLAYER_ALREADY_CONNECTED` 重试、旧票拒绝、非可恢复票据错误、重试耗尽、shutdown 取消、身份变化、AUTH/快照/单调 Tick 校验、MATCH_END 终止、无 provider 断开和 APP_RESUMED 活动超时。
+- `run_battle_network_lifecycle_tests.gd`：**48 项通过**，覆盖网络 Battle UI 的重连/失败覆盖层、胜利/战败/平局原因、MATCH_END 与主动退出清理、`NetworkRuntime`/全局 peer 释放、一次性会话消费，以及控制面 `get_join_ticket` 的映射/错误/超时/对局变化回归。
 - 真实 `HTTPRequest` transport 额外验证了本地 HTTP GET、取消、超时；真实 Spring Boot 控制面联调（两个客户端）完成游客登录、资料读取、房间列表/创建/加入/准备/离开，并确认重复创建房间收到 `ALREADY_IN_ROOM`。证据：`~/.warfire/smoke/p2-client-control-api-20261216/`（`EVIDENCE.md`、`live-backend-client.log`、`ci-quick.log`、`ci-full.log`）。
-- 本轮 `tools/ci.sh --full` 通过（`CI FULL PASSED`，日志 `~/.warfire/smoke/p2-client-lobby-ui-20261216/ci-full.log`），字体检查 `561 chars / 139496 bytes`，Maven 11 项与 Network/4V4/Spectator/Backend dev/Backend 4V4 全链路通过；P2-B UI 证据：`~/.warfire/smoke/p2-client-lobby-ui-20261216/EVIDENCE.md`。
-- 当前仍不宣称已完成 Battle 自动重连或真实局域网双客户端 Battle 联调；这些属于 P2-C。
+- 本轮 `tools/ci.sh --full` 通过（`CI FULL PASSED`，日志 `~/.warfire/smoke/p2-client-lan-20261216/ci-full.log`），字体检查 `574 chars / 143024 bytes`，Maven 11 项与 Network/4V4/Spectator/Backend dev/Backend 4V4 及真实本机双 UI 全链路通过；P2-B 阶段证据保留在 `~/.warfire/smoke/p2-client-lobby-ui-20261216/EVIDENCE.md`，P2-C 证据在 `~/.warfire/smoke/p2-client-lan-20261216/EVIDENCE.md`。
+- 真实本机链路：`tools/run_online_ui_lan_smoke.sh` 启动两个独立 Godot Boot/Battle UI 进程，经真实 Spring Boot → Agent → Headless 完成创建/加入/准备/开局、双方首轮命令 ACK、owner 断线换票重连、双方重连后命令 ACK 和返回大厅清理；快速与完整门禁均通过。桌面可见窗口截图见 `~/.warfire/smoke/p2-client-lan-20261216/visible-ui/screenshots/`，总证据见同目录 `EVIDENCE.md`。真实本机属于回环拓扑，不替代多设备真机联调。

@@ -23,6 +23,7 @@ var input_modes := WarfireInputModeController.new()
 var battlefield: WarfireBattlefieldView
 var minimap: WarfireMinimapView
 var network_client: WarfireBattleNetworkClient
+var reconnect_backend_client: WarfireBackendClient
 var network_config: Dictionary = {}
 var is_network_mode: bool = false
 var network_snapshot_received: bool = false
@@ -64,6 +65,8 @@ var _runtime_probe_steps: int = 0
 var _runtime_probe_sim_us: int = 0
 var _runtime_launched_reported: bool = false
 var _returning_to_lobby: bool = false
+var _network_match_cleaned_up: bool = false
+var _last_reconnect_successes_seen: int = 0
 
 var food_label: Label
 var wood_label: Label
@@ -94,8 +97,13 @@ var pause_exit_button: Button
 var match_overlay: ColorRect
 var match_result_label: Label
 var match_summary_label: Label
+var match_restart_button: Button
 var match_replay_button: Button
 var match_exit_button: Button
+var network_status_overlay: ColorRect
+var network_status_title_label: Label
+var network_status_message_label: Label
+var network_status_exit_button: Button
 
 var theme_font: Font
 var ui_theme: Theme
@@ -136,6 +144,11 @@ func _ready() -> void:
 			local_map_id = runtime_map_id
 	else:
 		network_config = WarfireBattleSessionConfig.load_remote()
+		if str(network_config.get("path", "")) == WarfireBattleSessionConfig.USER_SESSION_PATH:
+			var consumed_session := WarfireBattleSessionConfig.clear_user_session()
+			if not bool(consumed_session.get("ok", false)):
+				_show_fatal_error("联机会话清理失败", str(consumed_session.get("error", "NETWORK_SESSION_CLEAR_FAILED")))
+				return
 	var config_error := str(network_config.get("error", ""))
 	if not config_error.is_empty():
 		_show_fatal_error("联机会话配置无效\n" + config_error, config_error)
@@ -231,7 +244,13 @@ func _prepare_network_simulation() -> Array[String]:
 		existing.free()
 	network_client = WarfireBattleNetworkClient.new()
 	network_client.name = "NetworkRuntime"
-	var configured := network_client.configure(network_config, registry)
+	var ticket_provider := Callable()
+	if not str(network_config.get("room_id", "")).is_empty():
+		reconnect_backend_client = WarfireBackendClient.new()
+		reconnect_backend_client.name = "ReconnectBackendClient"
+		add_child(reconnect_backend_client)
+		ticket_provider = Callable(self, "_fetch_reconnect_ticket")
+	var configured := network_client.configure(network_config, registry, ticket_provider)
 	if not bool(configured.get("ok", false)):
 		errors.append(str(configured.get("error", "NETWORK_CONFIG_INVALID")))
 		return errors
@@ -249,12 +268,78 @@ func _prepare_network_simulation() -> Array[String]:
 
 func _on_network_client_entered_tree() -> void:
 	var started := network_client.start()
-	if not bool(started.get("ok", false)):
+	if not bool(started.get("ok", false)) and network_client.state != WarfireBattleNetworkClient.STATE_RECONNECTING:
 		_on_network_connection_failed(str(started.get("error", "NETWORK_START_FAILED")))
+
+
+func _fetch_reconnect_ticket(room_id_value: String) -> Dictionary:
+	if reconnect_backend_client == null or not is_instance_valid(reconnect_backend_client):
+		return {
+			"ok": false,
+			"error": "NETWORK_TICKET_REFRESH_UNAVAILABLE",
+			"recoverable": false,
+		}
+	if not reconnect_backend_client.is_configured():
+		return {
+			"ok": false,
+			"error": "NETWORK_TICKET_REFRESH_UNAVAILABLE",
+			"recoverable": false,
+		}
+	var ensured: Dictionary = await reconnect_backend_client.ensure_session()
+	if not bool(ensured.get("ok", false)):
+		return _reconnect_ticket_error(str(ensured.get("error", "BACKEND_SESSION_MISSING")))
+	var issued: Dictionary = await reconnect_backend_client.get_join_ticket(room_id_value)
+	if not bool(issued.get("ok", false)):
+		return _reconnect_ticket_error(str(issued.get("error", "NETWORK_TICKET_REFRESH_FAILED")))
+	var data: Dictionary = issued.get("data", {})
+	var expected_match_id := str(network_config.get("match_id", ""))
+	if str(data.get("matchId", "")) != expected_match_id:
+		return {
+			"ok": false,
+			"error": "NETWORK_RECONNECT_MATCH_CHANGED",
+			"recoverable": false,
+		}
+	return {
+		"ok": true,
+		"match_id": str(data.get("matchId", "")),
+		"server_host": str(data.get("serverHost", "")),
+		"server_port": int(data.get("serverPort", 0)),
+		"protocol_version": int(data.get("protocolVersion", 0)),
+		"content_catalog_hash": str(data.get("contentCatalogHash", "")),
+		"join_ticket": str(data.get("joinTicket", "")),
+	}
+
+
+func _reconnect_ticket_error(error_code: String) -> Dictionary:
+	var recoverable := WarfireBattleNetworkClient.is_recoverable_ticket_error(error_code)
+	print("WARFIRE_RECONNECT_TICKET_ERROR code=%s recoverable=%s" % [error_code, str(recoverable)])
+	return {"ok": false, "error": error_code, "recoverable": recoverable}
 
 
 func _exit_tree() -> void:
 	RuntimeBridge.disconnect_app_event(self, &"_on_runtime_app_event")
+	_shutdown_network_client()
+	if is_network_mode:
+		WarfireBattleSessionConfig.clear_user_session()
+
+
+func _shutdown_network_client() -> void:
+	if network_client != null and is_instance_valid(network_client):
+		network_client.shutdown()
+		if not network_client.is_queued_for_deletion():
+			network_client.queue_free()
+	network_client = null
+	if is_inside_tree():
+		var runtime := get_tree().root.get_node_or_null("NetworkRuntime")
+		if runtime != null and not runtime.is_queued_for_deletion():
+			runtime.queue_free()
+	if reconnect_backend_client != null and is_instance_valid(reconnect_backend_client):
+		reconnect_backend_client.cancel_pending_request()
+		if not reconnect_backend_client.is_queued_for_deletion():
+			reconnect_backend_client.queue_free()
+	reconnect_backend_client = null
+	if multiplayer.multiplayer_peer != null:
+		multiplayer.multiplayer_peer = null
 
 
 func _report_launched_after_first_frame() -> void:
@@ -377,6 +462,9 @@ func _handle_back_request() -> void:
 	if match_overlay != null and match_overlay.visible:
 		_exit_game()
 		return
+	if network_status_overlay != null and network_status_overlay.visible:
+		_exit_game()
+		return
 	if not input_modes.is_default():
 		input_modes.cancel()
 		_clear_build_preview()
@@ -440,6 +528,7 @@ func _build_layout() -> void:
 	_build_match_overlay()
 	_build_ready_overlay()
 	_build_pause_overlay()
+	_build_network_status_overlay()
 	resized.connect(_apply_safe_area_layout)
 	_apply_safe_area_layout()
 
@@ -681,22 +770,59 @@ func _build_match_overlay() -> void:
 	match_summary_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	match_summary_label.add_theme_color_override("font_color", Color(0.82, 0.82, 0.74))
 	box.add_child(match_summary_label)
-	var restart := _text_button("再来一局")
-	restart.custom_minimum_size = Vector2(180, 58)
-	restart.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	restart.pressed.connect(func() -> void: get_tree().reload_current_scene())
-	box.add_child(restart)
+	match_restart_button = _text_button("再来一局")
+	match_restart_button.custom_minimum_size = Vector2(180, 58)
+	match_restart_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	match_restart_button.visible = not is_network_mode
+	match_restart_button.disabled = is_network_mode
+	match_restart_button.pressed.connect(func() -> void: get_tree().reload_current_scene())
+	box.add_child(match_restart_button)
 	match_replay_button = _text_button("查看回放")
 	match_replay_button.custom_minimum_size = Vector2(180, 44)
 	match_replay_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	match_replay_button.disabled = is_network_mode or not FileAccess.file_exists("user://local_match_replay.json")
 	match_replay_button.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/game/Replay.tscn"))
 	box.add_child(match_replay_button)
-	match_exit_button = _text_button("退出游戏")
+	match_exit_button = _text_button("返回大厅" if is_network_mode else "退出游戏")
 	match_exit_button.custom_minimum_size = Vector2(180, 44)
 	match_exit_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	match_exit_button.pressed.connect(_exit_game)
 	box.add_child(match_exit_button)
+
+
+func _build_network_status_overlay() -> void:
+	network_status_overlay = ColorRect.new()
+	network_status_overlay.color = Color(0.015, 0.020, 0.016, 0.88)
+	network_status_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	network_status_overlay.visible = false
+	network_status_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(network_status_overlay)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	network_status_overlay.add_child(center)
+	var panel := _panel(Color(0.065, 0.075, 0.060, 0.99), Color(0.88, 0.68, 0.30), 2)
+	panel.custom_minimum_size = Vector2(480, 270)
+	center.add_child(panel)
+	var margin := _margin_container(32, 26, 32, 26)
+	panel.add_child(margin)
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 16)
+	margin.add_child(box)
+	network_status_title_label = _hud_label(box, "联机重连中", Color(0.98, 0.82, 0.38))
+	network_status_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	network_status_title_label.add_theme_font_size_override("font_size", 34)
+	network_status_message_label = Label.new()
+	network_status_message_label.text = "正在重新连接权威战场…"
+	network_status_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	network_status_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	network_status_message_label.add_theme_color_override("font_color", Color(0.84, 0.82, 0.74))
+	box.add_child(network_status_message_label)
+	network_status_exit_button = _text_button("返回大厅")
+	network_status_exit_button.custom_minimum_size = Vector2(190, 52)
+	network_status_exit_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	network_status_exit_button.pressed.connect(_exit_game)
+	box.add_child(network_status_exit_button)
 
 
 func _build_pause_overlay() -> void:
@@ -866,9 +992,82 @@ func _refresh_difficulty_buttons() -> void:
 		button.button_pressed = str(key) == ai_difficulty
 
 
-func _on_network_state_changed(_state: String, message: String) -> void:
-	if status_label != null and not simulation_started:
-		_set_status(message, Color(0.72, 0.88, 1.0))
+func _on_network_state_changed(next_state: String, message: String) -> void:
+	if _returning_to_lobby or next_state == WarfireBattleNetworkClient.STATE_STOPPED:
+		return
+	if status_label != null:
+		var color := Color(0.72, 0.88, 1.0)
+		if next_state == WarfireBattleNetworkClient.STATE_FAILED:
+			color = Color(1.0, 0.45, 0.34)
+		elif next_state == WarfireBattleNetworkClient.STATE_RECONNECTING:
+			color = Color(1.0, 0.74, 0.42)
+		elif next_state == WarfireBattleNetworkClient.STATE_LIVE:
+			color = Color(0.72, 0.92, 0.66)
+		_set_status(message, color)
+	match next_state:
+		WarfireBattleNetworkClient.STATE_RECONNECTING:
+			_show_network_status("联机重连中", message + "\n重连期间无法下达新命令，请稍候。")
+		WarfireBattleNetworkClient.STATE_LIVE:
+			if network_status_overlay != null and network_status_overlay.visible:
+				_hide_network_status()
+				_set_status("联机连接已恢复，继续作战", Color(0.72, 0.92, 0.66))
+		WarfireBattleNetworkClient.STATE_FAILED:
+			_show_network_status(
+				"联机连接失败",
+				_network_failure_message(message) + "\n请返回大厅后重新创建或加入房间。"
+			)
+		WarfireBattleNetworkClient.STATE_ENDED:
+			_hide_network_status()
+
+
+func _show_network_status(title: String, message: String) -> void:
+	if network_status_overlay == null or network_status_title_label == null or network_status_message_label == null:
+		return
+	network_status_title_label.text = title
+	network_status_message_label.text = message
+	network_status_overlay.visible = true
+
+
+func _hide_network_status() -> void:
+	if network_status_overlay != null:
+		network_status_overlay.visible = false
+
+
+func _network_failure_message(reason: String) -> String:
+	match reason:
+		"NETWORK_RECONNECT_EXHAUSTED":
+			return "多次重连失败，请检查网络后返回大厅重新加入房间"
+		"NETWORK_RECONNECT_DEADLINE_EXCEEDED":
+			return "重连等待超时，请返回大厅重新加入房间"
+		"NETWORK_TICKET_REFRESH_UNAVAILABLE", "BACKEND_NOT_CONFIGURED", "BACKEND_URL_INVALID":
+			return "当前会话缺少重连票据能力，请返回大厅重新加入房间"
+		"NETWORK_TICKET_REUSED":
+			return "服务器未签发新的联机票据，已停止重连"
+		"RECONNECT_WINDOW_EXPIRED", "JOIN_REJECTED_RECONNECT_WINDOW_EXPIRED":
+			return "重连窗口已过期，战场席位已释放"
+		"AUTH_PROTOCOL_MISMATCH", "NETWORK_PROTOCOL_MISMATCH", "AUTH_SIMULATION_MISMATCH", "AUTH_TICK_RATE_MISMATCH":
+			return "客户端与战场版本不一致，请更新后重试"
+		"AUTH_CATALOG_MISMATCH", "NETWORK_CATALOG_MISMATCH":
+			return "地图内容与当前版本不一致，请返回大厅刷新"
+		"RECONNECT_IDENTITY_CHANGED", "AUTH_MATCH_MISMATCH", "NETWORK_RECONNECT_MATCH_CHANGED":
+			return "重连身份或对局不匹配，已停止重连"
+		"NETWORK_RECONNECT_ENDPOINT_CHANGED":
+			return "战场服务器地址发生变化，请返回大厅重新加入"
+		"JOIN_REJECTED_PLAYER_ALREADY_CONNECTED", "PLAYER_ALREADY_CONNECTED":
+			return "旧连接尚未释放，重连未成功"
+		"SERVER_ACTIVITY_TIMEOUT":
+			return "战场服务器长时间无响应"
+		_:
+			return "联机连接失败：" + reason
+
+
+func _finish_network_match_cleanup() -> void:
+	if _network_match_cleaned_up:
+		return
+	_network_match_cleaned_up = true
+	_hide_network_status()
+	WarfireBattleSessionConfig.clear_user_session()
+	_shutdown_network_client()
 
 
 func _on_network_authenticated(player_id: int, team_id: int) -> void:
@@ -890,6 +1089,12 @@ func _on_network_snapshot(world: WarfireWorldState) -> void:
 	_sync_observations()
 	network_snapshot_received = true
 	network_qa_snapshot_count += 1
+	if not first_snapshot and network_client != null and network_client.reconnect_successes > _last_reconnect_successes_seen:
+		_last_reconnect_successes_seen = network_client.reconnect_successes
+		input_modes.cancel()
+		_clear_build_preview()
+		pending_build_cell = Vector2i(-1, -1)
+		pending_build_valid = false
 	if first_snapshot:
 		if battlefield != null:
 			battlefield.set_human_player(local_player_id, local_team_id)
@@ -914,6 +1119,8 @@ func _on_network_snapshot(world: WarfireWorldState) -> void:
 		_refresh_all()
 	else:
 		_refresh_runtime()
+	if is_network_mode and simulation.world.match_phase == "ENDED":
+		_finish_network_match_cleanup()
 	if network_qa_mode:
 		_run_network_qa_probe()
 
@@ -960,10 +1167,15 @@ func _on_network_match_ended(winner_team_id: int, reason: String) -> void:
 	simulation.world.match_end_reason = reason
 	simulation.world.match_phase = "ENDED"
 	_refresh_runtime()
+	_finish_network_match_cleanup()
 
 
 func _on_network_connection_failed(reason: String) -> void:
-	_set_status("联机连接失败：" + reason, Color(1.0, 0.45, 0.34))
+	if _returning_to_lobby or _network_match_cleaned_up:
+		return
+	var message := _network_failure_message(reason)
+	_set_status(message, Color(1.0, 0.45, 0.34))
+	_show_network_status("联机连接失败", message + "\n请返回大厅后重新创建或加入房间。")
 
 
 func _select_initial_workers() -> void:
@@ -1844,6 +2056,23 @@ func _show_match_end() -> void:
 	match_summary_label.text += "\n作战时长  %02d:%02d" % [int(seconds / 60.0), int(seconds) % 60]
 	if match_replay_button != null:
 		match_replay_button.disabled = is_network_mode or not FileAccess.file_exists("user://local_match_replay.json")
+	if match_restart_button != null:
+		match_restart_button.visible = not is_network_mode
+		match_restart_button.disabled = is_network_mode
+	if is_network_mode and not simulation.world.match_end_reason.is_empty() and simulation.world.match_end_reason != "TIME_LIMIT":
+		match_summary_label.text += "\n结束原因：" + _match_end_reason_text(simulation.world.match_end_reason)
+
+
+func _match_end_reason_text(reason: String) -> String:
+	match reason:
+		"BASE_DESTROYED":
+			return "所有敌方主基地已被摧毁" if simulation.world.winner_team_id == local_team_id else "我方全部主基地已被摧毁"
+		"TIME_LIMIT":
+			return "比赛时限到达"
+		"QA_MATCH_END":
+			return "测试流程结束"
+		_:
+			return reason if not reason.is_empty() else "对局结束"
 
 
 func _toggle_pause() -> void:
@@ -2131,7 +2360,8 @@ func _on_runtime_app_event(event_type: String) -> void:
 			if not is_network_mode:
 				_set_game_paused(true)
 		"APP_RESUMED":
-			pass
+			if is_network_mode and network_client != null:
+				network_client.check_connection_after_resume()
 		"OPEN_REPLAY":
 			if not is_network_mode and FileAccess.file_exists("user://local_match_replay.json"):
 				get_tree().change_scene_to_file("res://scenes/game/Replay.tscn")
@@ -2154,10 +2384,9 @@ func _return_to_lobby() -> int:
 		pause_overlay.visible = false
 	if pause_button != null:
 		pause_button.disabled = true
-	if network_client != null and is_instance_valid(network_client):
-		network_client.shutdown()
-		network_client.queue_free()
-	network_client = null
+	_hide_network_status()
+	_shutdown_network_client()
+	WarfireBattleSessionConfig.clear_user_session()
 	_stop_scene_audio()
 	get_tree().paused = false
 	AudioServer.set_bus_mute(0, false)

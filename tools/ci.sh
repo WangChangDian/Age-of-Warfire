@@ -71,6 +71,8 @@ GODOT_TESTS=(
   run_release_qa_gate_tests.gd
   run_backend_client_tests.gd
   run_online_lobby_tests.gd
+  run_battle_network_client_tests.gd
+  run_battle_network_lifecycle_tests.gd
   run_input_gesture_tests.gd
   run_visibility_tests.gd
   run_technology_tree_tests.gd
@@ -103,6 +105,7 @@ if [[ "$MODE" == "--full" ]]; then
   run tools/run_network_spectator_smoke.sh
   run tools/run_backend_dev_smoke.sh
   run tools/run_backend_4v4_smoke.sh
+  run tools/run_online_ui_lan_smoke.sh
   printf '\nCI FULL PASSED\n'
 else
   printf '\nCI QUICK PASSED\n'
