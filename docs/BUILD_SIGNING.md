@@ -144,7 +144,7 @@ Apple Development: changdian wang (YH3Y4HRKHM)
   --ios.certpassword "<p12密码>"
 ```
 
-当前不能执行 `com.warfire.mobile` 纯云包，因为还没有该 Bundle ID 的 iOS Profile。项目已有 `com.warfire.game` Development Profile（`WarfireGame_Development_iPhone11`，UUID `bc54b8df-19e6-447e-bfec-cd7832854311`，SHA-256 `7a1f5003196c5e4ae4e259c41b7b1a14cc718e146d64e35b294f734eecb3c337`）；用户 2026-12-15 重新下载的 `/Users/wangchangdian/Downloads/WarfireGame_Development_iPhone11.mobileprovision` 与仓库文件逐字节一致，无需重复入库。当前开发 QA 暂保留 `com.warfire.game`，正式包名统一列为发布前待办；DCloud 当日免费云打包额度耗尽后，纯云 `.game` 包仍待额度恢复补打，现有本地重签 hybrid 包只作 Debug QA。
+当前不能执行 `com.warfire.mobile` 纯云包，因为还没有该 Bundle ID 的 iOS Profile。项目已有 `com.warfire.game` Development Profile（`WarfireGame_Development_iPhone11`，UUID `bc54b8df-19e6-447e-bfec-cd7832854311`，SHA-256 `7a1f5003196c5e4ae4e259c41b7b1a14cc718e146d64e35b294f734eecb3c337`）；用户 2026-12-15 重新下载的 `/Users/wangchangdian/Downloads/WarfireGame_Development_iPhone11.mobileprovision` 与仓库文件逐字节一致，无需重复入库。当前开发 QA 暂保留 `com.warfire.game`，正式包名统一列为发布前待办；2026-12-15 从干净提交 `e20d66e` 重试 `.game` 纯云包时 DCloud 仍返回当日额度耗尽（“明天再来”），日志 `~/.warfire/smoke/p0b-pure-cloud-e20d66e-20261215.log`；现有本地重签 hybrid 包只作 Debug QA，纯云包待额度恢复补打。
 
 ### 2.5 可复现 iOS Debug IPA
 

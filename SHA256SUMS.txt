@@ -126,10 +126,10 @@ f8e585819e96128a5c5456bc6c7acd952b4a669e0d1a76fb1fb8a22b8c5b533f  ./backend/spri
 77b0df6832a64b39f6adc64172f7f05cd52a3ca4b5a95e8528f015bf8f7f402b  ./backend/spring-app/src/test/resources/schema-test.sql
 d6037eecce2e13fcaa3f888f3134294a9814d8cafc91f71d4dd45cb3a447365e  ./contracts/http-openapi.yaml
 57eb5432ddc979536a7b4717e0efd9798f3ce8ee415bd4a1f6d8d89fbf4e6977  ./contracts/ios-export-options.plist
-280397c13a49f04eea329b78a38ce549be0c559e677198e429bf9de9e3536941  ./docs/BUILD_SIGNING.md
-a8fd0647c603bdf42b6b923790f3fa82e0634667324db8f328469cae0991fe76  ./docs/ENVIRONMENT.md
+59e95ba9ede6c9d44c3e769190754ee4ec8f91e7bacf7501e9b3eb45cea8d48b  ./docs/BUILD_SIGNING.md
+707339d6780113dbea9a945a7c9e6e8cf2db5afe0c67ea3491c0a9dfbc84b3c0  ./docs/ENVIRONMENT.md
 83634ae99e4faa86ced69a262fadb2129ec7fe79477ceff79615d48f4a9b9d48  ./docs/INDEX.md
-6b1c1700cee4704fea63db4866f7c7768e902b9f4194d0e79acc0af1709ff67e  ./docs/PROJECT_LOG.md
+a48dd5fe55951a251becb755e10cc2abad6c734a2045a844d8d93ff15c40f95d  ./docs/PROJECT_LOG.md
 c44533ab457aa5c8260f7c429af07a06b62f14dc4a714ef49a28c49acf4a5659  ./docs/adr/0001-visual-direction.md
 ff033bd183565ffbe528e833d51f54b204eba1eeea035e6e69df5679768e0398  ./docs/adr/0002-map-data-separation.md
 3f944227e637c2c385b3e417d8c72a51fdc155758757fcc535e899cff62ec978  ./docs/adr/0003-warfire-studio.md
@@ -193,7 +193,7 @@ a0d2d28d8b0b6d75da0573f4c962c8f271cb6bb6e0a62e9b61f46b6c7e21062b  ./docs/templat
 f9658c6b5dc7bbad12bdd9077a87f49006d061dfa00988ded7486e797a85ab63  ./docs/templates/unit.template.json
 876574f7c956546f6becd5a73ffb7be0df708a7c8ab80f6be2f647d5f9337411  ./docs/testing/BACKEND_SMOKE.md
 96eddc92b70c9f6fda5a51f27e96597a7b099d67e15bec76b6844a174dcc89fe  ./docs/testing/GAME_SERVER_AGENT.md
-754d2475ea53fb593c7ebfcd22ac84b4de127ded96da0768dcfde0ddb63c8446  ./docs/testing/P0_NATIVE_INTEGRATION.md
+380e2f755f182e1aff986514815ef55fb65dada71377df4dbe92e5470247f7fb  ./docs/testing/P0_NATIVE_INTEGRATION.md
 e6d597de4cdf4d9b5c3cad7ffa0a24ce6945da51061ee1014fc564b2f002f998  ./docs/testing/P1_D_ACCEPTANCE.md
 188bf3e08c5208cb18d1f8bf4ad4876b4de4c901bb2901cf97fcc0754629fdb0  ./docs/testing/P1_VERTICAL_SLICE.md
 61c23d1b3eab9d01e1ebd5d1e4a41ecd5a057ca249f6038b09da0b5fb8e7ed18  ./docs/testing/P2_NETWORK.md

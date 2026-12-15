@@ -203,7 +203,7 @@
 | 问题 | 影响 | 处理 |
 |---|---|---|
 | Android 返回时大厅重建 | 2026-12-15 v13 云基座复验确认仍走 `ProcessPhoenix`（PID `14071→24494`）；ADR-0011 明确 Android 语义保持不变 | 功能可用且 EXITED 事件已持久化；`native-view`/常驻引擎作为后续优化，不在 P0-B 契约中声称 Android 常驻 |
-| P0 最终自定义基座 | 2026-12-15 Android `bc064c3` v13 云基座已完成主要自动化；iOS 当前只有 hybrid Debug QA（最近云基座 + 本机重编重签）完成程序化 `LAUNCHED`/渲染 QA | DCloud 当日云打包次数已用尽；额度恢复后从当前 HEAD 补 Android APK 与 iOS 纯云包归档，并保留 iOS 人工验收 |
+| P0 最终自定义基座 | 2026-12-15 Android `bc064c3` v13 云基座已完成主要自动化；iOS 当前只有 hybrid Debug QA（最近云基座 + 本机重编重签）完成程序化 `LAUNCHED`/渲染 QA；从干净提交 `e20d66e` 重试 iOS `.game` 纯云包仍被 DCloud 当日额度拒绝（`~/.warfire/smoke/p0b-pure-cloud-e20d66e-20261215.log`），未覆盖 hybrid IPA | DCloud 额度重置精确时间未知（提示“明天再来”），恢复后从当前 HEAD 补 Android APK 与 iOS 纯云包归档，并保留 iOS 人工验收；Android 当前无连接设备，不能写成当前 HEAD 安装通过 |
 | iOS 已退出，但独立 App 直接结束 | 正式宿主需返回大厅 | Engine-resident hybrid Debug QA 已接入并通过程序化首帧/渲染 QA；真实手指关闭视图返回大厅、大厅退出 App 仍待人工验收 |
 | Android/iOS 包名不一致 | Android `com.warfire.mobile`，iOS 开发 QA `com.warfire.game`；没有 `com.warfire.mobile` iOS Profile | 正式发版前统一包名并补对应 Profile；当前不得静默换包名 |
 | iOS 模拟器不可用 | 不能使用模拟器验收 | 使用 arm64 真机 |

@@ -125,7 +125,7 @@
 - Android 高频隔离证据：60 秒运行态 `bridgeCallCount=18`。
 - Android 错误证据：非法 schema 为 `ERROR/CONFIG_INVALID`，ONLINE 缺 ticket 为 `ERROR/TICKET_MISSING`；均有返回大厅界面。
 - 最新完整证据目录：`~/.warfire/smoke/p0a-20261213-154442/`。
-- iOS hybrid Debug QA 证据（2026-12-15）：`com.warfire.game` 本地重签 IPA 安装到 iPhone 11；fresh install 后大厅正常显示（首次启动有系统无线数据权限弹窗，选择“不允许”即可继续本地单机）；程序化自动进入同一 `launchGodot` 路径日志 `WARFIRE_IOS_QA_AUTO_ENTER ACCEPTED`、`Setting up an OpenGL ES 3.0 context`、`WARFIRE_RUNTIME_EVENT LAUNCHED matchId=ios.qa.20261215`；`WARFIRE_RENDER_QA=1` 结果 `ok=true`、FPS `60/60/60/60/60`、Tick Rate `19.99/s`、`simulation_version=0.1.3`、`entities=19`。证据目录 `~/.warfire/smoke/p0b-ios-final-d1bcd93/`。该包是“最近云基座 + 本机重编框架/PCK/调试资源 + 授权重签”，不是纯云包也不是正式基座；纯云打包因 DCloud 当日免费额度耗尽待补。真实手指返回大厅、前后台、显隐循环、原生 `CLOSE_TIMEOUT` overlay 与大厅退出 App 未验证，列人工清单。
+- iOS hybrid Debug QA 证据（2026-12-15）：`com.warfire.game` 本地重签 IPA 安装到 iPhone 11；fresh install 后大厅正常显示（首次启动有系统无线数据权限弹窗，选择“不允许”即可继续本地单机）；程序化自动进入同一 `launchGodot` 路径日志 `WARFIRE_IOS_QA_AUTO_ENTER ACCEPTED`、`Setting up an OpenGL ES 3.0 context`、`WARFIRE_RUNTIME_EVENT LAUNCHED matchId=ios.qa.20261215`；`WARFIRE_RENDER_QA=1` 结果 `ok=true`、FPS `60/60/60/60/60`、Tick Rate `19.99/s`、`simulation_version=0.1.3`、`entities=19`。证据目录 `~/.warfire/smoke/p0b-ios-final-d1bcd93/`。该包是“最近云基座 + 本机重编框架/PCK/调试资源 + 授权重签”，不是纯云包也不是正式基座；从干净提交 `e20d66e` 的纯云打包重试仍被 DCloud 当日额度拒绝（`~/.warfire/smoke/p0b-pure-cloud-e20d66e-20261215.log`），待额度恢复补打。真实手指返回大厅、前后台、显隐循环、原生 `CLOSE_TIMEOUT` overlay 与大厅退出 App 未验证，列人工清单。
 - 未完成项不得标记为通过；模拟器不能替代真机验收。
 
 ### Android 验证证据
