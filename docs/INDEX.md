@@ -74,7 +74,7 @@
 - `testing/P1_VERTICAL_SLICE.md`：第一张 1V1 地图的可玩范围、自动化测试、真机证据与剩余门禁。
 - `testing/REGRESSION_TESTS.md`：固定 Seed、状态 Hash、移动/战斗/回放及跨版本回归。
 - `testing/P1_D_ACCEPTANCE.md`：四时代闭环、寻路/客户端性能、双端证据和回放的 P1-D 验收契约。
-- `testing/P1_ACCEPTANCE_REPORT.md`：P1 可体验版收官验收报告（自动化计数、Android 0.2.1 真机证据、AI 三档矩阵、iOS 下一轮清单与未完成项）。
+- `testing/P1_ACCEPTANCE_REPORT.md`：P1 可体验版收官验收报告（自动化计数、Android/iOS 0.2.1 真机证据、AI 三档矩阵、iPhone 11 人工复检清单与未完成项）。
 - `testing/PERFORMANCE_BUDGET.md`：设备档位、场景基准、指标和阈值管理。
 - `testing/P2_NETWORK.md`：Room 控制面、Trusted Roster、Battle Remote、命令授权、过滤快照和重连验收。
 - `testing/BACKEND_SMOKE.md`：Spring Boot 健康、Flyway、游客鉴权、Room 开局与 API→Agent→Headless 完整链路。

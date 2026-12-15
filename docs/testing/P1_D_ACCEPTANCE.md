@@ -2,7 +2,7 @@
 
 **级别：MUST（P1 单机原型）**  
 **执行时机：契约与策略批次完成并获负责人放行后**  
-**当前状态：2026-12-15 已批准并落地 ADR-0012，P1-D 自动化闭环通过；Android 0.2.1 APK 已在 Xiaomi 完成四时代/战斗维修 QA、在 OPPO PFVM10 完成 Replay UI 复测；AI 三档矩阵 9 局完成（`ai.normal` 3/3 通过）；iOS 0.2.1 IPA 已构建/签名但未安装，P1 完整收官仍未勾选；基线 `df2c524` 的 `tools/ci.sh --full` 通过**
+**当前状态：2026-12-15 已批准并落地 ADR-0012，P1-D 自动化闭环通过；Android 0.2.1 APK 已在 Xiaomi 完成四时代/战斗维修 QA、在 OPPO PFVM10 完成 Replay UI 复测；AI 三档矩阵 9 局完成（`ai.normal` 3/3 通过）；iOS 0.2.1 Debug IPA 已在 iPhone 11 安装并完成冷启动与自动 QA（Render/Visibility/Age4 UI/P1 Combat/Repair/Local，附加 Zoom/Replay），真实手指仍待人工，P1 完整收官仍未勾选；基线 `df2c524` 的 `tools/ci.sh --full` 通过**
 
 ## 1. 目标
 
@@ -90,7 +90,7 @@
 
 ## 9. 当前执行状态
 
-**结论（2026-12-15）：ADR-0012 已批准并落地；P1-D 自动化闭环与 `tools/ci.sh --full` 通过，Android 0.2.1 新 APK 已完成四时代/战斗维修真机 QA；iOS 0.2.1 新 IPA 待安装，raw 双指人工矩阵仍待补。**
+**结论（2026-12-15）：ADR-0012 已批准并落地；P1-D 自动化闭环与 `tools/ci.sh --full` 通过，Android 0.2.1 APK 已完成四时代/战斗维修真机 QA；iOS 0.2.1 Debug IPA 已在 iPhone 11 完成安装与自动 QA（证据 `~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`），真实手指生命周期/退出确认与 raw 双指人工矩阵仍待补。**
 
 ### 9.1 ADR-0012 批准与内容/后端落地
 
@@ -117,9 +117,9 @@
 ### 9.3 未完成项与限制
 
 - 当前 0.2.1 APK 已在 Xiaomi 完成四时代 UI/战斗/维修程序化真机 QA，并在 OPPO PFVM10 完成 Replay UI 1×/暂停/4×/Seek 真机复测；`adb shell sendevent` 注入内核级双指被 SELinux 拒绝（`raw-pinch-injection-attempt.log`），因此 **raw two-finger 人工复测仍待补**，不得把引擎内双触点事件写成 raw 触摸通过。小屏/大字号“更多”专项未执行。
-- 当前 0.2.1 Debug IPA（`ac095967...`）已构建/签名；本轮按要求未安装、未启动、未测试；上一 Debug IPA `22d83b94...` 的人工验收结论只对应旧 hash，不覆盖 0.2.1。下一轮复检清单见 `P1_ACCEPTANCE_REPORT.md`。
+- 当前 0.2.1 Debug IPA（`ac095967...`）已在连接中的 iPhone 11 上校验 SHA、fresh uninstall 后安装；冷启动大厅与 Render/Visibility/Age4 UI/P1 Combat/Repair/Local（附加 Zoom/Replay）自动 QA 均 `ok=true`（证据 `~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`）。真实手指生命周期/退出确认/前后台/音频/安全区/横屏/中文文案/小屏或大字号“更多”仍待项目负责人人工复检；上一 Debug IPA `22d83b94...` 的人工验收结论只对应旧 hash，不覆盖 0.2.1。
 - iPhone 11 由项目负责人于 2026-12-15 人工验收 Debug IPA 通过（进入/退出返回大厅/重进新局/前后台 5 分钟/退出确认取消与确定/音频/安全区/横屏/中文文案）；记录见 `~/.warfire/smoke/godot-exit-confirm-ios-20261215/EVIDENCE.md`，来源为人工验收，不是 Codex 自动化日志。
 - iOS Release 隐藏退出 App 按钮仅通过策略测试；Release 构建与 Release 真机行为仍待验证；正式 Bundle ID/发布配置仍按项目阶段后置。
-- 当前 P1 未完成项：iOS 0.2.1 真机复检、raw 双指硬件矩阵、小屏/大字号“更多”按钮、iOS Release 隐藏退出按钮构建/真机验证、平衡冻结；详见 `P1_ACCEPTANCE_REPORT.md`。
+- 当前 P1 未完成项：iOS 0.2.1 真实手指生命周期/退出确认、raw 双指硬件矩阵、小屏/大字号“更多”按钮、iOS Release 隐藏退出按钮构建/真机验证、平衡冻结；详见 `P1_ACCEPTANCE_REPORT.md`。
 - 新增 Debug QA 入口：`WARFIRE_AGE4_UI_QA=1` 或 `user://warfire_age4_ui_qa.flag`（四时代科技/升级/建造/生产 UI 截图），`WARFIRE_P1_COMBAT_UI_QA=1` 或 `user://warfire_p1_combat_ui_qa.flag`（剑士攻击、受损建筑维修前后、引擎内双触点缩放）；两者均以 `OS.is_debug_build()` 门禁，Release 不启用。
 - 2026-12-15 在 P1-D 提交后的干净工作区执行 `tools/ci.sh --full`：✅ `CI FULL PASSED`（含全部 Godot 测试、双地图 AI smoke、Maven、网络/4V4/观战 Smoke、Backend dev/4V4 全链路），日志 `~/.warfire/smoke/p1d-four-age-ci-full-20261215.log`；首次提交 `41e4677` 的通过日志备份为 `~/.warfire/smoke/p1d-four-age-ci-full-41e4677-20261215.log`。

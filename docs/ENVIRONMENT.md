@@ -14,6 +14,7 @@
 - **Godot 4.8 导出模板已安装**：Android 与 iOS 模板路径、版本均已确认。
 - **Android 真机已验证**：Xiaomi 25019PNF3C（HyperOS OS4.0 / Android 17）已安装当前 0.2.1 APK 并完成 Render/Visibility/四时代 UI/战斗维修 QA；OPPO PFVM10（Android 12）完成当前 0.2.1 APK 的 Replay UI 1×/暂停/4×/Seek 复测。历史 `GodotFragment`/Runtime Bridge/native-smoke 嵌入只作归档，不是当前产品路径。
 - **iOS 工具链已就绪**：Xcode 27.2、iOS 27.2 SDK、CocoaPods 1.17.0、真机 iPhone 11、5 个有效签名证书；iOS 导出可生成 Xcode 工程和 XCFramework，暂无工具链缺失。
+- **iOS 0.2.1 独立 Debug IPA 已真机复检（自动项）**：iPhone 11（UDID `00008030-0009203A263B402E`）已 fresh uninstall 后重新安装 `ac095967...`，冷启动大厅正常；Render、Visibility、Age4 UI、P1 Combat/Repair、Local QA（附加 Zoom/Replay）全部 `ok=true`。真实手指生命周期/退出确认、raw 双指缩放、音频/安全区/横屏/中文文案与小屏或大字号“更多”仍待项目负责人人工验收，P1 完整收官未勾选。
 - **远程 PostgreSQL/Redis 可用**：已创建独立数据库 `warfire_dev`，Redis 使用独立 DB 11。项目基线已定为 PostgreSQL 16.15，允许范围 16–18 受支持主版本（见 ADR-0008）。
 - **工程骨架已开始**：`game/godot/`、P1 本地可玩主场景、P2 Headless ENet 基线和 `backend/spring-app/` 均已创建；Spring Boot 已连接 `warfire_dev` 并完成 Flyway 基线迁移。
 - 本文件只记录环境和当前验证状态；本机 Game Server Agent 与 4V4 Headless 网络基线已可用，生产多实例 Agent、4V4 多真机联机仍未完成。Godot 独立 App 的双端构建与设备验证状态以本文件当前章节和 P0 文档为准。
@@ -143,15 +144,15 @@
 | iOS SDK | 27.2 |
 | CocoaPods | 1.17.0 |
 | 模拟器 | iOS 27.0 运行时可用 |
-| 真机 | iPhone 11 `available (paired)`，iOS 27.2.1；上一版 Debug IPA `22d83b94...` 已完成人工生命周期验收；当前 0.2.1 IPA `ac095967...` 本轮未安装 |
+| 真机 | iPhone 11 `iPhone12,1`，UDID `00008030-0009203A263B402E`，iOS 27.2.1（24B156）；`devicectl device info details` 报告 connected / paired / booted / wired；上一版 Debug IPA `22d83b94...` 人工验收只对应旧包 |
 | 签名 | 5 个有效证书，含 Distribution 证书 |
 | Godot iOS 导出 | 成功生成 `Warfire.xcodeproj`、XCFramework、pck、图标和签名 IPA |
 | 签名 Profile | `WarfireGame_Development_iPhone11`，UUID `bc54b8df-19e6-447e-bfec-cd7832854311` |
 | 设备 arm64 构建 | 成功签名并导出 `Warfire.ipa`（`com.warfire.game`） |
-| 真机安装 | 当前 0.2.1 `ac095967...` 未安装；上一 Debug IPA `22d83b94...` 已 fresh uninstall 后安装到 iPhone 11 并启动 |
-| 已确认 | 上一 Debug IPA 构建、codesign、fresh install、进程启动、Boot 大厅和项目负责人人工生命周期验收；当前 0.2.1 IPA 仅构建/签名校验 |
+| 真机安装 | 当前 0.2.1 `ac095967...` 已 fresh uninstall 后安装到 iPhone 11；安装后 `Documents` 为空；Info.plist / codesign / Development Profile 校验通过 |
+| 已确认 | 当前 0.2.1 IPA 冷启动大厅正常（`01-ios-lobby-0.2.1.png`）、无崩溃；自动 QA Render 60 FPS/19.9985 Tick/s、Visibility、Age4 UI 5/5、P1 Combat/Repair 4/4、Local QA、附加 Zoom/Replay 均 `ok=true`（`~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`）；上一 Debug IPA `22d83b94...` 的人工验收只对应旧包 |
 | 历史 Apple Embedded smoke | `apps/native-smoke/ios/` 记录仅为历史嵌入调查，不属于当前产品路径 |
-| 待完成 | 当前 0.2.1 IPA `ac095967...` fresh uninstall 后安装与真实手指复检；iOS Release 隐藏退出按钮构建/真机验证 |
+| 待完成 | 当前 0.2.1 IPA 真实手指生命周期/退出确认/前后台 5 分钟/音频/安全区/横屏/中文文案、raw 双指缩放、小屏或大字号“更多”；iOS Release 隐藏退出按钮构建/真机验证 |
 
 已知限制：
 
@@ -181,11 +182,11 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 | iOS 构建 | `WARFIRE_IOS_LOCAL_ONLY=1 ./tools/build_ios_debug_ipa.sh` → `game/godot/build/ios/lobby-<timestamp>/Warfire.ipa` |
 | 开发包名 | Android/iOS 当前均为 `com.warfire.game`；正式 ID 未配置 |
 | Android 设备 | Xiaomi 25019PNF3C `e0ca50c3`（Android 17 / API 37）完成 0.2.1 Render/Visibility/四时代 UI/战斗维修 QA；OPPO PFVM10 `ONUCBAGQTWQGGIJB`（Android 12 / API 31）完成 0.2.1 Replay UI 复测 |
-| iOS 设备 | iPhone 11；上一 Debug IPA `22d83b94...` 已完成人工验收；当前 0.2.1 IPA `ac095967...` 本轮未安装、未测试；旧 hybrid 覆盖安装会因遗留 `Documents/uni-app-x` 黑屏 |
+| iOS 设备 | iPhone 11（UDID `00008030-0009203A263B402E`，iOS 27.2.1）已连接；当前 0.2.1 IPA `ac095967...` fresh uninstall 后已安装并完成冷启动/自动 QA；真实手指项待人工；上一 Debug IPA `22d83b94...` 人工验收只对应旧包；旧 hybrid 覆盖安装会因遗留 `Documents/uni-app-x` 黑屏 |
 | Android 产物 | `game/godot/build/android/lobby-20261215-173501/Warfire.apk`，SHA-256 `8b3a220fc36ffad2fa28c59ab7129262af0a013cf4ceb19228318c58c7b284b3` |
-| iOS 产物 | `game/godot/build/ios/lobby-20261215-173519/Warfire.ipa`，SHA-256 `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7`（已构建/签名，本轮未安装） |
-| 当前证据 | Android Xiaomi `~/.warfire/smoke/p1d-android-qa-20261215/EVIDENCE.md`；Android Replay `~/.warfire/smoke/p1-android-021-replay-20261215/EVIDENCE.md`；iOS 旧包人工 `~/.warfire/smoke/godot-exit-confirm-ios-20261215/EVIDENCE.md`（仅对应 `22d83b94...`） |
-| 全量门禁 | 基线 `df2c524` 的 `tools/ci.sh --full` 通过；本轮验收报告见 `docs/testing/P1_ACCEPTANCE_REPORT.md` |
+| iOS 产物 | `game/godot/build/ios/lobby-20261215-173519/Warfire.ipa`，SHA-256 `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7`（已在 iPhone 11 安装；自动 QA 通过，真实手指待人工） |
+| 当前证据 | Android Xiaomi `~/.warfire/smoke/p1d-android-qa-20261215/EVIDENCE.md`；Android Replay `~/.warfire/smoke/p1-android-021-replay-20261215/EVIDENCE.md`；iOS 当前 0.2.1 自动 QA `~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`；iOS 旧包人工 `~/.warfire/smoke/godot-exit-confirm-ios-20261215/EVIDENCE.md`（仅对应 `22d83b94...`） |
+| 全量门禁 | 基线 `df2c524` 的 `tools/ci.sh --full` 通过；本轮验收报告见 `docs/testing/P1_ACCEPTANCE_REPORT.md`（产品代码/内容未变，当前 APK/IPA 仍对应 0.2.1 导出内容） |
 | 当前验收矩阵 | `docs/testing/P0_NATIVE_INTEGRATION.md` 的 Godot 独立 App 章节；P1 汇总见 `docs/testing/P1_ACCEPTANCE_REPORT.md` |
 
 大厅测试命令：
@@ -229,7 +230,7 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - 历史（批准前，2026-12-14 `0.2.0` 修复批次）：65 项 Simulation、61 项 Visibility、24 项 Time Limit、22 项 Technology Tree、32 项 Pathfinding、17 项 Combat Targeting、62 项 Input Gesture、16 项 Formation、10 项 Movement 和 90 项 Battle UI/命令集成通过；后端 Maven 10 项通过。2026-12-15 AI smoke 在使用内容包 `AIProfile` 后 crossroads Tick `2588`、grand frontier Tick `2429`，均 0 deferred；两局均未到 `age.4`，见 P1-D 阻塞记录。以下 0.1.2/0.1.3 数据仅保留为历史性能基线。
 - iPhone 11 上一 0.1.2 构建：`WARFIRE_RENDER_QA=1` 五次 1 秒采样 FPS `59/60/60/60/60`（最低 59、平均 59.8），Tick Rate `19.96/s`，结束 Tick 160，实体 19，`ok=true`；证据 `~/.warfire/smoke/p1-playability-20261214/iphone11-render-qa.json`。真实手指触控矩阵仍未完成。旧的 0.1.1 `WARFIRE_AI_PERF_QA` 数据仅作历史对照。
 - Xiaomi 25019PNF3C 提交 `c0900e4` 上一 0.1.2 Debug 构建使用 `simulation_version=0.1.2`：`WARFIRE_RUNTIME_PROBE=1` + `WARFIRE_DRAW_PROBE=1` 实测 120 FPS、Tick Rate 19.8–20.0/s；crossroads 实体 19、Tick 1.5–1.9ms、地图 0.01ms、实体绘制 3.2–3.8ms；grand frontier 实体 49、Tick 2.9–3.2ms、实体绘制 6.0–6.8ms；两张图均 0 deferred。证据：`~/.warfire/smoke/p1-playability-20261214/`。
-- iPhone 11 当前构建执行 `WARFIRE_LOCAL_QA=1`：结果 `ok=true`、`tick=27`、无 failures；准备层、暂停、编队、操作栏溢出、非法建造/研究/集结点和命令标记截图已保存到 `~/.warfire/smoke/p1-ios-touch-20261213/`。`idb` 对物理设备拒绝 HID/UI 注入，因此真实手指矩阵仍待人工或 XCUITest。
+- 历史（2026-12-13 旧构建）：iPhone 11 执行 `WARFIRE_LOCAL_QA=1`，结果 `ok=true`、`tick=27`、无 failures；旧截图保存在 `~/.warfire/smoke/p1-ios-touch-20261213/`。当前 0.2.1 自动 QA 结果见下方新证据，不能与该旧记录混用。
 - 上述 0.1.1 性能 JSON 仅作为历史对照；当前构建的 120 FPS/20 Tick 证据通过 `WARFIRE_RUNTIME_PROBE`/`WARFIRE_DRAW_PROBE` 实时日志采集，持久化结果见 `~/.warfire/smoke/p1-playability-20261214/`。
 - 0.1.2 性能验证使用 native-smoke `com.warfire.host`；该数据只代表上一构建。2026-12-15 已用当前正式自定义基座补测 Android/iOS 的 `0.2.0` 内容/`0.1.3` 模拟渲染与 Tick，见下条。
 - 2026-12-14 HBuilderX CLI `compile app-android --uni_module godot-runtime` 编译成功；当时 `compile app-ios` 被本机 HBuilderX 缺失 `swift-parser-cli` 阻塞。
@@ -250,8 +251,9 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 - P1-B1/P1-D 四时代闭环（2026-12-15 更新）：`AGE_PROGRESSION_SPEC.md`、四时代 Age/科技/单位/建筑和科技树已落地；ADR-0012 已获项目负责人批准，`map.warfire_crossroads` 食物/木材/黄金调整为 `5000/3000/2200`，内容包升至 `0.2.1`（60 文件，Catalog Hash `sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913`）。标准 AI `ai.normal` 增加最低人口建筑/最低防御/时代优先/最新时代单位字段；四时代闭环 83 项通过，双向 `age.4`，预算 `--strict`、双地图 AI smoke、Maven 与后端 V10 全链路通过；日志 `~/.warfire/smoke/p1d-age-progression-20261215.log`、`p1d-ai-smoke-crossroads-20261215.log`、`p1d-ai-smoke-grand-frontier-20261215.log`、`p1d-backend-dev-smoke-v10-20261215.log`。
 - 2026-12-15 Xiaomi 旧 APK 补测（`037b1d00...`，来源 `0f9e37e`，非 0.2.1 新包）：`WARFIRE_RENDER_QA` `ok=true`（FPS `119/118/120/121/120`、平均 `119.6`、Tick Rate `19.938/s`、Tick `160`、实体 `19`）；`WARFIRE_VISIBILITY_QA` `ok=true`（`own_base=[8,8]`、`enemy_base=[39,39]`、`scout_id=19`）；回放 1× `Tick 0→51/2255`、暂停 `Tick 59`、4× `Tick 267`、Seek `Tick 597/2255`，高帧率回放卡 0 已复测修复；证据 `~/.warfire/smoke/android-p1-supplement-20261215/EVIDENCE.md`。设备在回放复测后断开，攻击/维修截图与 raw two-finger 真机项待补。
 - 2026-12-15 iPhone 11 人工验收：项目负责人使用 Debug IPA `game/godot/build/ios/lobby-20261215-155200/Warfire.ipa`（SHA-256 `22d83b94949c708ba7c04f62228adff7c4c03e8178ce21d0187352643233fafd`）人工确认真实手指进入游戏、比赛内退出返回大厅、再次进入新局、前后台 5 分钟暂停/恢复、大厅退出二次确认取消/确定、音频/安全区/横屏/中文文案均正常；来源为项目负责人人工验收，不是 Codex 自动化日志，记录 `~/.warfire/smoke/godot-exit-confirm-ios-20261215/EVIDENCE.md`。iOS Release 隐藏退出按钮仅策略测试通过，Release 构建/真机待验证；正式 Bundle ID 在发布阶段确定。
-- 2026-12-15 当前 0.2.1 双端独立构建：Android `game/godot/build/android/lobby-20261215-173501/Warfire.apk`（SHA-256 `8b3a220fc36ffad2fa28c59ab7129262af0a013cf4ceb19228318c58c7b284b3`，`com.warfire.game` versionCode 1）；iOS Debug `game/godot/build/ios/lobby-20261215-173519/Warfire.ipa`（SHA-256 `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7`，`com.warfire.game` 0.1.0 (1)，local-only）。Android 0.2.1 APK 已安装 Xiaomi 并完成 Render（120 FPS、19.9896 Tick/s）、Visibility、四时代 UI（5/5）和战斗/维修/引擎内双触点（4/4）QA，证据 `~/.warfire/smoke/p1d-android-qa-20261215/EVIDENCE.md`；raw `sendevent` 被 SELinux 拒绝，真实手指双指矩阵待人工。iOS 新 IPA 待 iPhone 上线安装。
-- 用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；当前构建 `WARFIRE_ZOOM_QA=1` 在 Android viewport `1600×720`（min `0.7760`、max `2.4`）和 iOS viewport `1558×720`（min `0.7308`、max `2.4`）均 `ok=true`，最小缩放/四角中心/AABB 边界截图已保存。真实双指手势矩阵与小屏“更多”按钮仍待验收；证据 `~/.warfire/smoke/p1-zoom-current7-20261214/` 与 `~/.warfire/smoke/p1-zoom-current7-ios-20261214/`。可见性/迷雾 Android 当前包执行 `WARFIRE_VISIBILITY_QA=1` 结果为 `ok=true`，未知/当前可见/已探索截图见 `~/.warfire/smoke/p1-visibility-qa-20261214/`；iOS 当前 Debug 包同项 QA 也为 `ok=true`（`own_base=[8,8]`、`enemy_base=[39,39]`、`scout_id=19`），证据见 `~/.warfire/smoke/p1-visibility-qa-ios-20261214/`；真实手指迷雾矩阵仍待人工/XCUITest。
+- 2026-12-15 当前 0.2.1 双端独立构建：Android `game/godot/build/android/lobby-20261215-173501/Warfire.apk`（SHA-256 `8b3a220fc36ffad2fa28c59ab7129262af0a013cf4ceb19228318c58c7b284b3`，`com.warfire.game` versionCode 1）；iOS Debug `game/godot/build/ios/lobby-20261215-173519/Warfire.ipa`（SHA-256 `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7`，`com.warfire.game` 0.1.0 (1)，local-only）。Android 0.2.1 APK 已安装 Xiaomi 并完成 Render（120 FPS、19.9896 Tick/s）、Visibility、四时代 UI（5/5）和战斗/维修/引擎内双触点（4/4）QA，证据 `~/.warfire/smoke/p1d-android-qa-20261215/EVIDENCE.md`；raw `sendevent` 被 SELinux 拒绝，真实手指双指矩阵待人工。iOS 0.2.1 IPA 已在 iPhone 11 完成安装与自动 QA，详见下条。
+- 2026-12-15 iPhone 11 当前 0.2.1 iOS Debug IPA 真机复检：`ac095967...` SHA-256 校验通过，fresh uninstall 后安装成功（原 `Documents` 为空；Info.plist / codesign / `WarfireGame_Development_iPhone11` Profile 通过；无旧宿主标记）。冷启动大厅 `01-ios-lobby-0.2.1.png` 横屏/中文/安全区正常，无崩溃。通过 `devicectl` 注入环境变量运行自动 QA：Render `ok=true`（60 FPS、Tick Rate `19.9985/s`、Tick 160、实体 19）、Visibility `ok=true`、Age4 UI `ok=true`（5/5）、P1 Combat/Repair `ok=true`（4/4）、Local QA `ok=true`（11 张截图）、附加 Zoom `ok=true`（viewport `1558×720`、min `0.73075`、max `2.4`）与 Replay `ok=true`（4×/Tick 60/120）。Debug QA 结束由 `OS.kill` 触发 `devicectl` 的 signal 9 是预期退出，不是崩溃；系统崩溃日志无对应 Warfire 记录。真实手指生命周期/退出确认、raw 双指缩放、音频/安全区/横屏/中文文案、小屏或大字号“更多”仍待项目负责人人工验收；证据 `~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`。
+- 历史（2026-12-14 旧构建）：用户已在 iPhone 11 真实手指验证框选兵力/农民并移动到指定位置；旧 `WARFIRE_ZOOM_QA=1` 在 Android viewport `1600×720`（min `0.7760`、max `2.4`）和 iOS viewport `1558×720`（min `0.7308`、max `2.4`）均 `ok=true`，证据 `~/.warfire/smoke/p1-zoom-current7-20261214/` 与 `~/.warfire/smoke/p1-zoom-current7-ios-20261214/`；旧可见性 QA 证据 `~/.warfire/smoke/p1-visibility-qa-20261214/` 与 `~/.warfire/smoke/p1-visibility-qa-ios-20261214/` 保留作历史对照。当前 0.2.1 iOS 自动 QA 见上条；真实双指手势矩阵与小屏/大字号“更多”仍待人工验收。
 
 iPhone 性能复现：
 
@@ -457,8 +459,8 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 - [x] 创建 Godot 独立 Android APK / iOS IPA 构建脚本。
 - [x] Android 0.2.1 APK 构建、签名、Xiaomi Render/Visibility/四时代 UI/战斗维修 QA，以及 OPPO PFVM10 Replay UI 复测。
 - [x] 历史：上一 Debug IPA `22d83b94...` 构建、签名、iPhone 11 fresh install/启动，以及项目负责人 2026-12-15 人工生命周期验收（进入/返回大厅/重进新局/前后台 5 分钟/退出确认/音频/安全区/横屏/中文文案）。
-- [ ] 当前 0.2.1 Debug IPA `ac095967...` fresh uninstall/安装与 iPhone 11 真机复检（本轮未安装、未测试）。
-- [ ] raw 双指硬件触控矩阵、小屏/大字号操作栏“更多”专项、iOS Release 隐藏退出按钮构建/真机验证；平衡冻结待决策。
+- [x] 当前 0.2.1 Debug IPA `ac095967...` SHA 校验、fresh uninstall/安装、冷启动大厅与 iPhone 11 自动 QA（Render/Visibility/Age4 UI/P1 Combat/Repair/Local，附加 Zoom/Replay）均通过。
+- [ ] 当前 0.2.1 IPA 真实手指生命周期/退出确认/前后台 5 分钟/音频/安全区/横屏/中文文案、raw 双指硬件触控矩阵、小屏/大字号操作栏“更多”专项、iOS Release 隐藏退出按钮构建/真机验证；平衡冻结待决策。
 - [x] 创建 Spring Boot 4.2 后端骨架，使用 Maven Wrapper，连接 `warfire_dev` 并执行 Flyway 基线。
 - [x] 实现 Room 创建/加入/准备/开始，并由开始流程自动签发 Join Ticket。
 - [x] 手机 `Battle.tscn` 接入 Headless Snapshot/Command 模式，并保留本地单机回退。
