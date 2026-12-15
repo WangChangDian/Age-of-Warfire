@@ -70,6 +70,7 @@ GODOT_TESTS=(
   run_battle_integration_tests.gd
   run_release_qa_gate_tests.gd
   run_backend_client_tests.gd
+  run_online_lobby_tests.gd
   run_input_gesture_tests.gd
   run_visibility_tests.gd
   run_technology_tree_tests.gd

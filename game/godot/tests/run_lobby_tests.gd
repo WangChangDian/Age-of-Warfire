@@ -7,6 +7,8 @@ var failures: Array[String] = []
 var _settings_abs := ""
 var _had_previous_settings := false
 var _previous_settings := ""
+var _had_network_session := false
+var _previous_network_session := ""
 
 
 func _initialize() -> void:
@@ -15,6 +17,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_backup_settings()
+	_backup_network_session()
 	var settings_file := FileAccess.open(WarfireUserSettings.SETTINGS_PATH, FileAccess.WRITE)
 	if settings_file != null:
 		settings_file.store_string(JSON.stringify({"ai_difficulty": "easy"}, "", true))
@@ -110,6 +113,16 @@ func _run() -> void:
 	boot.exit_app_button.visible = true
 	boot._set_lobby_input_disabled(false)
 
+	var residual_session := FileAccess.open(WarfireBattleSessionConfig.USER_SESSION_PATH, FileAccess.WRITE)
+	if residual_session != null:
+		residual_session.store_string(JSON.stringify({
+			"match_id": "stale-match",
+			"map_id": "map.warfire_crossroads",
+			"server_host": "127.0.0.1",
+			"server_port": 17777,
+			"join_ticket": "stale-ticket",
+		}, "", true))
+		residual_session.close()
 	boot.enter_button.emit_signal("pressed")
 	await process_frame
 	await process_frame
@@ -119,6 +132,8 @@ func _run() -> void:
 	if battle == null:
 		_finish()
 		return
+	_check(not battle.is_network_mode, "single entry ignores residual saved network session")
+	_check(not FileAccess.file_exists(WarfireBattleSessionConfig.USER_SESSION_PATH), "single entry clears residual saved network session")
 	_check(battle.ready_overlay.visible, "Battle starts in its ready overlay")
 	_check(battle.top_exit_button.pressed.is_connected(Callable(battle, "_exit_game")), "top exit returns to lobby")
 	_check(battle.ready_exit_button.pressed.is_connected(Callable(battle, "_exit_game")), "ready exit returns to lobby")
@@ -171,6 +186,7 @@ func _run() -> void:
 	_check(battle_ref.get_ref() == null, "in-match exit disposes the old Battle scene")
 
 	_restore_settings()
+	_restore_network_session()
 	_finish()
 
 
@@ -179,6 +195,22 @@ func _backup_settings() -> void:
 	_had_previous_settings = FileAccess.file_exists(WarfireUserSettings.SETTINGS_PATH)
 	if _had_previous_settings:
 		_previous_settings = FileAccess.get_file_as_string(WarfireUserSettings.SETTINGS_PATH)
+
+
+func _backup_network_session() -> void:
+	_had_network_session = FileAccess.file_exists(WarfireBattleSessionConfig.USER_SESSION_PATH)
+	if _had_network_session:
+		_previous_network_session = FileAccess.get_file_as_string(WarfireBattleSessionConfig.USER_SESSION_PATH)
+	WarfireBattleSessionConfig.clear_user_session()
+
+
+func _restore_network_session() -> void:
+	WarfireBattleSessionConfig.clear_user_session()
+	if _had_network_session:
+		var file := FileAccess.open(WarfireBattleSessionConfig.USER_SESSION_PATH, FileAccess.WRITE)
+		if file != null:
+			file.store_string(_previous_network_session)
+			file.close()
 
 
 func _restore_settings() -> void:

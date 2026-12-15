@@ -1,7 +1,7 @@
 # P2 Headless 网络与控制面验收
 
 > 更新时间：2026-12-16
-> 状态：1V1、4V4 与 Headless 延迟观战闭环已打通；本机 Agent 自动开服已接入；P2-A Godot 客户端控制面 API/游客会话基础层已实现（137 项 fake-transport 回归）。联机大厅/房间 UI、Battle 重连与真实局域网双端联调仍属后续阶段；生产多实例 Agent、观战 UI 与多真机体验未完成。
+> 状态：1V1、4V4 与 Headless 延迟观战闭环已打通；本机 Agent 自动开服已接入；P2-A 控制面 API/游客会话与 P2-B Boot 联机大厅/房间 UI 已实现（142 + 79 项 fake-transport/场景回归）。Battle 自动重连与真实局域网双客户端 Battle 联调仍属 P2-C；生产多实例 Agent、观战 UI 与多真机体验未完成。
 
 ## 1. 当前范围
 
@@ -31,6 +31,8 @@ POST /api/v1/rooms
        -> caller Join Ticket
   -> GET /api/v1/rooms/{id}/join-ticket
        -> other member Join Ticket
+  -> Boot 联机大厅校验票据并写入 user://network_session.json
+       -> Battle.tscn
   -> Headless Server loads Match/Roster JSON
   -> HELLO + MATCH_READY for every human
   -> Tick 0 + authoritative snapshots
@@ -59,6 +61,8 @@ POST /api/v1/rooms
   --script res://tests/run_protocol_tests.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_network_snapshot_tests.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
+  --script res://tests/run_online_lobby_tests.gd
 
 ./tools/run_network_smoke.sh
 ./tools/run_network_roster_smoke.sh
@@ -85,7 +89,7 @@ cd tools && python3 test_map_hashes.py
 - 观战客户端：21 项通过；认证为 `SPECTATOR`、`player_id=0/team_id=0`，Ready 与命令均被 `SPECTATOR_READ_ONLY` 拒绝，接收双方完整延迟快照且不影响比赛开局，并显式确认收不到玩家私有 `COMMAND_REJECTED` 事件。
 - Battle Remote QA：真实 `BattleController` 接入双人服务器，收到权威快照并成功提交采集命令；应用期拒绝通过私有 `GAME_EVENT` 映射为玩家可见状态。
 - Spring Boot Maven：11 项通过（新增 OpenAPI ErrorResponse 业务错误映射回归）。
-- P2-A Godot 控制面客户端：137 项 fake-transport 测试通过；真实 Spring Boot 控制面双客户端联调通过，详见 `P2_CLIENT.md` 与 `~/.warfire/smoke/p2-client-control-api-20261216/EVIDENCE.md`。
+- P2-A/P2-B Godot 客户端：`run_backend_client_tests.gd` 142 项、`run_online_lobby_tests.gd` 79 项、`run_lobby_tests.gd` 71 项通过；覆盖游客会话、401 恢复、房间列表/创建/加入/准备/离开/开局票据交接、轮询清理与单人隔离。真实 Spring Boot 控制面基础联调见 `~/.warfire/smoke/p2-client-control-api-20261216/EVIDENCE.md`，P2-B 场景回归与全量门禁日志见 `~/.warfire/smoke/p2-client-lobby-ui-20261216/EVIDENCE.md`。
 - 真实 PostgreSQL/Redis Smoke：Room 创建/加入/双人准备/开局、两张独立票据和 HMAC 校验通过。
 - Agent Smoke：Token 鉴权、Match 校验、端口分配、进程 `RUNNING`、停止和状态查询通过。
 - 完整链路 Smoke：Spring Boot → Game Server Agent → Headless Server；Agent 签发的两张 PLAYER 票据与一张 SPECTATOR 票据被 Server 接受，双玩家完成 Ready/Tick/命令授权，观战者完成延迟完整视图与只读拒绝检查。
@@ -97,7 +101,7 @@ cd tools && python3 test_map_hashes.py
 开发版 `Battle.tscn` 检测以下任一来源：
 
 1. 环境变量：`WARFIRE_JOIN_TICKET`、`WARFIRE_MATCH_ID`、`WARFIRE_MAP_ID`、`WARFIRE_SERVER_HOST`、`WARFIRE_SERVER_PORT`；
-2. `user://network_session.json`；
+2. `user://network_session.json`（P2-B 房间 UI 开局交接写入；进入单人或返回大厅/结束时清理）；
 3. `res://network_session.local.json`。
 
 后两种文件包含短时票据，已加入 `.gitignore`，禁止提交。配置结构：
@@ -108,11 +112,14 @@ cd tools && python3 test_map_hashes.py
   "map_id": "map.warfire_crossroads",
   "server_host": "192.168.1.20",
   "server_port": 17777,
-  "join_ticket": "base64url.payload"
+  "join_ticket": "base64url.payload",
+  "room_id": "uuid",
+  "protocol_version": 1,
+  "content_catalog_hash": "sha256:..."
 }
 ```
 
-无配置时保持本地单机模式，不因联机开发影响离线可玩版本。
+`room_id`、`protocol_version`、`content_catalog_hash` 为 P2-B/P2-C 交接可选字段；旧环境变量/文件配置仍可首次连接。无配置时保持本地单机模式，不因联机开发影响离线可玩版本。
 
 ## 7. 剩余门禁
 
@@ -121,4 +128,5 @@ cd tools && python3 test_map_hashes.py
 - 当前 iOS 独立 App 已安装 Release 配置 QA 包（`0dae65cc...`）并完成自动门禁与战斗 UI 验证；阶段 6 将构建非 local-only 联机 QA 包并做真实 Backend→Agent→Headless 局域网联调。当前尚未宣称完成真机联机验收；历史 hybrid 真机记录只作归档。
 - 二进制协议、Delta Snapshot、分片、拥塞控制、丢包模拟和带宽预算。
 - 完整“已探索但当前不可见”迷雾记忆；观战仅完成 Headless 延迟流，尚无观战 UI、带宽预算和真机验收。
+- P2-C 正式 Battle 客户端自动重连（重取 join-ticket、RESYNC 恢复、UI、退出清理）与真实 Backend→Agent→Headless 双客户端联调尚未完成。
 - 断线超时后的托管/退出/判负规则需按玩法规范冻结。

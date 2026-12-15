@@ -77,7 +77,7 @@
 - `testing/P1_ACCEPTANCE_REPORT.md`：P1 可体验版收官验收报告（自动化计数、Android/iOS 0.2.1 真机证据、AI 三档矩阵、iPhone 11 人工复检清单与未完成项）。
 - `testing/PERFORMANCE_BUDGET.md`：设备档位、场景基准、指标和阈值管理。
 - `testing/P2_NETWORK.md`：Room 控制面、Trusted Roster、Battle Remote、命令授权、过滤快照和重连验收。
-- `testing/P2_CLIENT.md`：Godot 客户端控制面配置、游客会话、HTTP API、严格 DTO 校验与错误映射。
+- `testing/P2_CLIENT.md`：Godot 客户端控制面配置、游客会话、HTTP API、严格 DTO 校验、联机大厅/房间 UI 与票据交接。
 - `testing/BACKEND_SMOKE.md`：Spring Boot 健康、Flyway、游客鉴权、Room 开局与 API→Agent→Headless 完整链路。
 - `testing/GAME_SERVER_AGENT.md`：私有游戏服务器 Agent 的端口分配、进程启动、监管、停止与安全边界。
 - `testing/P3_4V4_NETWORK.md`：4V4 地图、八席位 Room、八客户端 Agent 网络基线。

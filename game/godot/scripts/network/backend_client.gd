@@ -61,6 +61,16 @@ const USER_ERROR_MESSAGES := {
 	"MATCH_SERVER_NOT_READY": "战场服务器尚未就绪，请稍后重试",
 }
 
+const RAW_ERROR_CODE_ALIASES := {
+	"BAD_REQUEST": "BACKEND_BAD_REQUEST",
+	"FORBIDDEN": "BACKEND_FORBIDDEN",
+	"NOT_FOUND": "BACKEND_NOT_FOUND",
+	"CONFLICT": "BACKEND_CONFLICT",
+	"SERVICE_UNAVAILABLE": "BACKEND_SERVER_ERROR",
+	"INTERNAL_ERROR": "BACKEND_SERVER_ERROR",
+	"REQUEST_FAILED": "BACKEND_HTTP_ERROR",
+}
+
 const KNOWN_ERROR_CODES := [
 	"ALREADY_IN_ROOM",
 	"ROOM_NOT_OPEN",
@@ -474,6 +484,8 @@ func _map_http_error(raw: Dictionary) -> Dictionary:
 	var error_code := extracted_code
 	if error_code.is_empty():
 		error_code = _fallback_error_code(status)
+	elif RAW_ERROR_CODE_ALIASES.has(error_code):
+		error_code = str(RAW_ERROR_CODE_ALIASES[error_code])
 	elif not USER_ERROR_MESSAGES.has(error_code):
 		error_code = "BACKEND_UNKNOWN_ERROR"
 	return {

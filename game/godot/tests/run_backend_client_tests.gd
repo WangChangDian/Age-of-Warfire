@@ -319,6 +319,16 @@ func _test_http_error_mapping() -> void:
 	fake.responses.append({"ok": true, "http_status": 400, "body": "", "error_code": "", "message": ""})
 	var bad_request: Dictionary = await client.get_profile()
 	_check(str(bad_request.get("error", "")) == "BACKEND_BAD_REQUEST", "400 without body maps bad request")
+	for raw_case in [
+		[400, "BAD_REQUEST", "BACKEND_BAD_REQUEST"],
+		[403, "FORBIDDEN", "BACKEND_FORBIDDEN"],
+		[404, "NOT_FOUND", "BACKEND_NOT_FOUND"],
+		[409, "CONFLICT", "BACKEND_CONFLICT"],
+		[503, "SERVICE_UNAVAILABLE", "BACKEND_SERVER_ERROR"],
+	]:
+		fake.responses.append(_ok_response(int(raw_case[0]), {"error": str(raw_case[1]), "message": str(raw_case[1])}))
+		var alias_result: Dictionary = await client.get_profile()
+		_check(str(alias_result.get("error", "")) == str(raw_case[2]), "control-plane generic error alias maps: %s" % str(raw_case[1]))
 
 	for code in WarfireBackendClient.KNOWN_ERROR_CODES:
 		var message := WarfireBackendClient.user_message_for_code(code)
