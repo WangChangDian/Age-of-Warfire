@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "description": "P1-D standard 1v1 age.4 route with two houses and minimum defensive army per player",
+  "players": 2,
+  "ai_profile_id": "ai.normal",
+  "starting_profile_id": "starting.core.standard",
+  "map_id": "map.warfire_crossroads",
+  "target_age_id": "age.4",
+  "technology_tree_id": "technology_tree.core.warfire",
+  "population_building_id": "building.core.house",
+  "population_building_count_per_player": 2,
+  "defensive_unit_id": "unit.core.swordsman",
+  "defensive_unit_count_per_player": 6,
+  "required_units_per_player": {
+    "unit.core.heavy_cavalry": 1,
+    "unit.core.siege_ram": 1
+  },
+  "required_buildings_per_player": [
+    "building.core.barracks",
+    "building.core.stable",
+    "building.core.siege_workshop"
+  ],
+  "margin_rate": 0.18,
+  "round_supply_to": 50
+}

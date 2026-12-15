@@ -56,6 +56,7 @@ fi
 run "$PYTHON_BIN" tools/validate_content_templates.py
 run "$PYTHON_BIN" tools/test_technology_tree_validation.py
 run "$PYTHON_BIN" tools/validate_content_pack.py game/godot/data/content_packs/core.base
+run "$PYTHON_BIN" tools/check_p1d_age_budget.py
 run "$PYTHON_BIN" tools/build_ui_font_subset.py --check
 
 GODOT_TESTS=(
