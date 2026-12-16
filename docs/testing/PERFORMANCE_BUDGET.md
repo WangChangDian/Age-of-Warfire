@@ -1,9 +1,9 @@
 # PERFORMANCE_BUDGET：性能基线与预算管理
 
-**级别：MUST**  
+**级别：MUST**
 **原则：性能数字必须来自目标设备与固定场景测量，不得靠臆测设定。**
 
-> P1-D 的四时代闭环、客户端/模拟寻路门槛、双端证据和回放要求以 `docs/testing/P1_D_ACCEPTANCE.md` 为验收契约；本文件保留历史测量基线，当前 `0.2.1` 固定场景基线见 §7.1。
+> P1-D 的四时代闭环、客户端/模拟寻路门槛、双端证据和回放要求见 `docs/testing/REGRESSION_TESTS.md`、`docs/testing/QUALITY_GATES.md` 与 `docs/STATUS.md`；本文件保留历史测量基线，当前 `0.2.1` 固定场景基线见 §7.1。
 
 ## 1. 已有项目基线
 

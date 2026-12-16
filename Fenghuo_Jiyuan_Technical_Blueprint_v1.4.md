@@ -1,12 +1,12 @@
 # 烽火纪元（Age of Warfire）
 ## 2D RTS 多人对战游戏技术设计蓝图
 
-**项目名称：** 烽火纪元  
-**英文名称：** Age of Warfire（工作名）  
-**项目标识：** warfire  
-**文档版本：** v1.4（在 v1.3 基础上补充核心玩法、移动端触控、机器可执行 Schema、确定性回放和多单位移动规则）  
-**基准日期：** 2026-12-12  
-**状态：** 已确认架构方向，可进入技术验证与后续开发计划编制  
+**项目名称：** 烽火纪元
+**英文名称：** Age of Warfire（工作名）
+**项目标识：** warfire
+**文档版本：** v1.4（在 v1.3 基础上补充核心玩法、移动端触控、机器可执行 Schema、确定性回放和多单位移动规则）
+**基准日期：** 2026-12-12
+**状态：** 已确认架构方向，可进入技术验证与后续开发计划编制
 **目标平台：** Android、iOS（暂不包含 HarmonyOS）
 
 > **架构修订（2026-12-15，ADR-0013）：** 客户端改为 **Godot 4.8 完整客户端 App（Boot 大厅 + Battle + Replay）**，不再保留 uni-app x 外壳、UTS 桥、HBuilderX/DCloud 打包和 Engine-resident 宿主链。本文相关客户端、目录、运行流程和 P0 集成段落已按 ADR-0013 修订；历史实现仅保留在 Git 与归档文档中。
@@ -126,7 +126,7 @@ Godot 4.8 Stable 于 2026-12-10 发布。项目使用 Godot 4.8 作为完整客�
        │ PostgreSQL  │        │ Redis          │
        │ 16.15       │        │ 房间/在线/缓存 │
        └─────────────┘        └────────────────┘
-                                      
+
               ┌───────────────────────────────────────────────┐
               │ 阿里云 Linux ECS / Game Server Agent          │
               │ 启停 Godot Headless 进程、分配端口、健康检查   │
@@ -700,7 +700,7 @@ iOS 大厅的“退出 App”只在 Debug QA 且用户明确点击时允许调�
 
 ### 12.4 构建约束
 
-Godot Editor、Godot 导出模板与 Android/iOS 导出产物必须同版本。所有正式构建必须通过脚本自动执行，禁止依赖 HBuilderX、DCloud 云/离线打包或手工替换宿主 Framework/PCK。`apps/native-smoke/` 已从仓库移除并转为本机历史归档；`godot_runtime_bridge.gd` 仅作为历史兼容和测试 fixture 保留，不是产品构建路径。
+Godot Editor、Godot 导出模板与 Android/iOS 导出产物必须同版本。所有正式构建必须通过脚本自动执行，禁止依赖 HBuilderX、DCloud 云/离线打包或手工替换宿主 Framework/PCK。`apps/native-smoke/` 已从仓库移除并转为本机历史归档；`godot_runtime_bridge.gd` 保留为兼容输入与测试 fixture，不是产品入口、构建或发布路径。
 
 ## 13. 阿里云 Linux 部署方案
 
@@ -843,10 +843,10 @@ v1.4 已明确首发主模式、经济资源类型、四阶段结构、主基地
 
 1. Godot 4.8 Stable 发布页（2026-12-10）：https://godotengine.org/download/archive/4.8-stable/
 2. Godot 版本策略：https://docs.godotengine.org/en/stable/about/release_policy.html
-3. Godot Android Library：https://docs.godotengine.org/en/stable/tutorials/platform/android/android_library.html
-4. Godot 嵌入 Android 项目：https://docs.godotengine.org/en/stable/tutorials/platform/android/embedding_in_android_projects.html
+3. Godot Android Library（ADR-0013 前宿主嵌入调研，历史参考）：https://docs.godotengine.org/en/stable/tutorials/platform/android/android_library.html
+4. Godot 嵌入 Android 项目（ADR-0013 前宿主嵌入调研，历史参考）：https://docs.godotengine.org/en/stable/tutorials/platform/android/embedding_in_android_projects.html
 5. Godot 4.8 iOS 导出：https://docs.godotengine.org/en/4.8/tutorials/export/exporting_for_ios.html
-6. Godot 4.8 iOS 编译与 apple_embedded_xcode：https://docs.godotengine.org/en/4.8/engine_details/development/compiling/compiling_for_ios.html
+6. Godot 4.8 iOS 编译与 apple_embedded_xcode（ADR-0013 前嵌入调研，当前客户端使用独立 App 导出）：https://docs.godotengine.org/en/4.8/engine_details/development/compiling/compiling_for_ios.html
 7. Godot 4.8 Android 导出：https://docs.godotengine.org/en/4.8/tutorials/export/exporting_for_android.html
 8. PostgreSQL 版本策略与支持状态：https://www.postgresql.org/support/versioning/
 9. PostgreSQL 19.0 发布说明：https://www.postgresql.org/docs/19/release-19.html
@@ -1172,8 +1172,8 @@ Game Event
 5. 若只是某个文明的一次性特例，优先重新设计玩法，使其落入现有通用机制；不得直接添加文明 ID 分支。
 6. 经架构评审批准后才可增加新的通用引擎能力。
 
-**L1 数据配置：** 新增单位、建筑、科技、普通属性和已有效果组合，不改核心代码。  
-**L2 声明式组合：** 通过已注册事件、条件、目标选择和效果组合新技能，不改核心代码。  
+**L1 数据配置：** 新增单位、建筑、科技、普通属性和已有效果组合，不改核心代码。
+**L2 声明式组合：** 通过已注册事件、条件、目标选择和效果组合新技能，不改核心代码。
 **L3 通用机制扩展：** 新增一种可复用引擎能力，只实现一次，之后由任何文明配置复用。
 
 L3 允许修改通用核心代码，但必须证明其不绑定某个文明，并附带至少两个不同内容包的使用示例或通用测试用例。

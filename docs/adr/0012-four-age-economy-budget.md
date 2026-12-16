@@ -4,7 +4,7 @@
 - 日期：2026-12-15
 - 提出人：Codex（P1-D 验收调查）
 - 关联蓝图版本：v1.4
-- 关联规范：`docs/gameplay/AGE_PROGRESSION_SPEC.md`、`docs/testing/P1_D_ACCEPTANCE.md`
+- 关联规范：`docs/gameplay/AGE_PROGRESSION_SPEC.md`、`docs/testing/PERFORMANCE_BUDGET.md`、`docs/testing/REGRESSION_TESTS.md`、`docs/STATUS.md`
 
 ## 背景与问题
 
@@ -134,5 +134,5 @@ P1-D 要求在固定 Seed `20261213`、内容包 `core.base` `0.2.0`、`map.warf
   - crossroads：Tick `10092` 结束，`searches_per_tick=0.028`、`deferred=0`、p95 `3.279ms`、p99 `8.971ms`、max `24.363ms`；日志 `~/.warfire/smoke/p1d-ai-smoke-crossroads-20261215.log`。
   - grand frontier：Tick `9796` 结束，`searches_per_tick=0.086`、`deferred=0`、p95 `5.050ms`、p99 `6.197ms`、max `23.493ms`；日志 `~/.warfire/smoke/p1d-ai-smoke-grand-frontier-20261215.log`。
 - 后端与构建：Maven 10 项通过；`tools/run_backend_dev_smoke.sh` 在真实 PostgreSQL/Redis 上成功应用 Flyway V10 并完成完整链路，日志 `~/.warfire/smoke/p1d-backend-dev-smoke-v10-20261215.log`；Android/iOS 独立 Debug 构建通过，产物与 SHA 见 `docs/BUILD_SIGNING.md`。
-- 全量门禁：在提交后的干净工作区执行 `tools/ci.sh --full`，日志路径与结果见 `docs/testing/P1_D_ACCEPTANCE.md` §9。
+- 全量门禁：在提交后的干净工作区执行 `tools/ci.sh --full`；当前状态与证据索引见 `docs/STATUS.md`，历史日志记录见 `docs/archive/acceptance/P1_D_ACCEPTANCE.md` §9。
 - 回滚：如新数值导致战斗或平衡回归，可恢复 `0.2.0` 地图/内容包并同步回滚 V10、文档与验收结论；不保留半套数值或混合 Catalog Hash 产物。

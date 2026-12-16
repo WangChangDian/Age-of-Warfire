@@ -1,6 +1,6 @@
 # QUALITY_GATES：内容与版本质量门禁
 
-**级别：MUST**  
+**级别：MUST**
 **任何正式发布候选均必须执行完整发布门禁。**
 
 ## 1. 门禁层次
@@ -47,7 +47,36 @@
 - 发布报告和授权清单完整；
 - 关键平台构建完成，设备未验证项必须明确标记，不能伪报通过。
 
-## 2. 变更影响矩阵
+## 2. 任务默认测试策略（小而准、随任务走）
+
+每个开发任务必须自带“针对性测试包”，由 Codex 主动执行并留下精简结果、失败摘要与日志路径：
+
+- 改动相关单元测试；
+- 受影响集成测试（如适用）；
+- 最多一次相关冒烟测试（脚本/端到端 Smoke）；
+- 不默认每次运行 `tools/ci.sh --full`。
+
+| 任务类型 | 默认验证范围 |
+|---|---|
+| 纯文档/流程/状态治理 | 文档链接检查、`SHA256SUMS.txt` 校验、`git diff --check`；不跑完整 CI |
+| 局部玩法、UI 或单模块改动 | 对应单元测试 + 受影响集成测试；最多一次相关 Smoke |
+| 联机、后端、弱网相关改动 | fake transport/DTO/生命周期回归 + 受影响网络 Smoke；涉及后端时跑 Maven 目标测试；必要时跑本机弱网代理 |
+| 跨模块/高风险：联机协议、权威模拟、平台生命周期、构建签名、内容版本、发布候选 | 针对性测试 + 受影响的完整链路门禁；发布候选执行 `tools/ci.sh --full` 并留下精简报告 |
+| 平台原生/真机相关变更 | 构建脚本与产物校验；真机验证集中在里程碑或平台变更节点 |
+
+真机与证据规则：
+
+- 真机测试只安排在里程碑/平台相关变更节点，由项目负责人做必要体验验收；不要求项目负责人逐项手测，不反复执行长时间三设备以上测试马拉松。
+- 自动场景、引擎内双触点、CoreDevice HID、ADB 注入与真实手指/硬件证据必须严格区分，不能互相替代。
+- 无设备或未执行时必须写“未执行/待真机验证”，不得写成通过。
+
+日志与状态同步：
+
+- 测试日志只保留关键结果、失败摘要、产物与证据路径；不把整段日志复制到仓库或多份文档。
+- 每个功能批次结束更新 `docs/STATUS.md`（当前事实）与 `docs/PROJECT_LOG.md`（简短摘要），不在多个文档重复累计测试计数。
+- 主功能与必要联动项同批设计、同批实现、同批针对性测试与验收，避免板块互相等待和重复测试；具体协同工作方式见 [docs/INDEX.md](../INDEX.md) 与根目录 `AGENTS.md`。
+
+## 3. 变更影响矩阵
 
 | 变更类型 | 必跑测试 |
 |---|---|
@@ -65,23 +94,23 @@
 | Simulation/Protocol/Registry 改动 | 全部核心回归、4V4、观战、重连、回放、性能和版本兼容 |
 | Godot 版本升级 | 插件 smoke、导入、Android/iOS 原生集成、构建、运行、性能和回放回归 |
 
-## 3. 影响分析规则
+## 4. 影响分析规则
 
 Impact Analyzer 通过稳定 ID、Definition 引用、Pack 依赖和代码模块依赖构造影响图。测试计划记录被选中的测试和被跳过的测试及其理由。影响分析不完整或未建立映射时，不允许减少测试范围。
 
 影响分析只能减少非发布期的重复测试；不能跳过基础 Schema/引用/文件安全检查，也不能跳过发布 Gate。
 
-## 4. 豁免
+## 5. 豁免
 
 ERROR 不允许豁免。WARNING 如需在 Release 保留，必须提交负责人批准、风险描述、受影响版本、回滚措施和到期版本，并写入报告。不能通过修改阈值让测试“自动变绿”。
 
-## 5. 当前门禁执行方式（本地手动）
+## 6. 当前门禁执行方式（本地手动）
 
 当前开发阶段**不依赖远端 CI**。正式门禁由开发者在本地手动执行并记录结果：
 
 ```bash
-tools/ci.sh          # 快速门禁：内容、字体、Schema、核心 Godot 测试
-tools/ci.sh --full   # 发布前全量：快速门禁 + AI + Maven + 弱网代理/重连/4V4/观战/Backend 全链路
+tools/ci.sh          # 按需快速汇总：内容、字体、Schema、核心 Godot 测试
+tools/ci.sh --full   # 高风险/发布候选全量：快速汇总 + AI + Maven + 弱网代理/重连/4V4/观战/Backend 全链路；不是日常任务默认动作
 ```
 
 快速门禁至少执行：
@@ -107,19 +136,19 @@ Battle UI 网络/4V4 Smoke 必须显式加载 `res://scenes/game/Battle.tscn`，
 
 本地 UDP 弱网 Smoke 使用 `tools/udp_fault_proxy.py` + `tools/run_weak_network_smoke.sh`，固定延迟/抖动/丢包/重复包参数，验证鲜票认证/重连与单次命令 ACK；结果仅代表本机回环测试工具，不代表多真机弱网、带宽限速或拥塞控制验收。
 
-`apps/native-smoke/` 已从当前仓库移除，原完整目录仅保留在本机 `~/.warfire/archive/native-smoke-20261216/`；`docs/native/GODOT_RUNTIME_CONTRACT.md`、`docs/native/IOS_EMBED_SPIKE.md` 与 `game/godot/scripts/native/godot_runtime_bridge.gd` 继续作为历史说明/兼容测试 fixture，不属于当前产品构建链或发布门禁。
+`apps/native-smoke/` 已从当前仓库移除，原完整目录仅保留在本机 `~/.warfire/archive/native-smoke-20261216/`；旧宿主说明已归档到 [docs/archive/legacy-hosts/](../archive/legacy-hosts/)，`game/godot/scripts/native/godot_runtime_bridge.gd` 仍仅作为兼容测试 fixture，不属于当前产品构建链或发布门禁。
 
-没有执行 `tools/ci.sh` 或 `tools/ci.sh --full` 的任务，不得声称通过对应质量门禁。发布候选必须保留本地全量门禁日志、Git Commit、设备证据和未验证项。
+没有实际执行 `tools/ci.sh` 或 `tools/ci.sh --full` 的任务，不得声称通过该模式；低风险任务按 §2 执行针对性测试包即可。发布候选必须保留本地全量门禁日志、Git Commit、设备证据和未验证项。
 
-当前“单机基础玩法优先”阶段：`tools/ci.sh` 是每次提交/PR 的快速门禁；`tools/ci.sh --full` 在 Sprint 收口或发布候选执行。网络/本地弱网 Smoke、4V4、观战和 Backend Agent 仅用于防退化，不阻塞单机小改动，也不作为“多真机联网/真机弱网已完成”的证据。
+`tools/ci.sh` 是按需快速汇总入口，不是每个小任务的强制起点；`tools/ci.sh --full` 仅用于 §2 规定的高风险/发布候选场景，不作为日常开发默认动作。网络/本地弱网 Smoke、4V4、观战和 Backend Agent 用于防退化，不阻塞低风险小改动，也不作为“多真机联网/真机弱网已完成”的证据。
 
-### 5.1 远端 CI 状态
+### 6.1 远端 CI 状态
 
 - Gitee Go：**暂不配置，后置**。当前主远端是 Gitee，因此 push/PR 不会被远端自动阻断。
 - GitHub Actions：仓库保留 `.github/workflows/quality-gates.yml` 和 `release-quality.yml` 作为未来 GitHub 镜像的可选备份定义，**不构成当前门禁，也不作为当前质量结论依据**。
 - `release-quality.yml` 中的 `postgres:16`、`redis:7` 尚未与本地 PostgreSQL 16.15 / Redis 6.0.20 对齐；真正启用 GitHub 镜像时再统一版本和 Service 配置。
 - 在远端 workflow 实际运行并留下可查询结果前，PR 快速门禁与发布全量门禁只能称为“本地手动门禁”。
 
-## 6. 报告字段
+## 7. 报告字段
 
 `game_build_id`、Git Commit、Godot 版本、工具版本、Schema 版本、Pack ID/版本/哈希、地图 ID/版本/哈希、Simulation/Protocol 版本、设备/平台、测试集、通过/失败/跳过数、性能指标、失败日志、豁免记录和签名状态。

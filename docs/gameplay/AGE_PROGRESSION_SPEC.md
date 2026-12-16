@@ -1,7 +1,7 @@
 # AGE_PROGRESSION_SPEC：四时代推进契约
 
-**级别：MUST（原型基线）**  
-**适用：标准发展战、单机 AI、后续权威网络与回放**  
+**级别：MUST（原型基线）**
+**适用：标准发展战、单机 AI、后续权威网络与回放**
 **关联：`GAMEPLAY_SPEC.md`、`CONTENT_SCHEMA.md`、ADR-0010、`TechnologyTreeDefinition`**
 
 ## 1. 目标与边界
@@ -114,4 +114,4 @@ AI 策略参数由 `AIProfile` 提供：经济单位、人口建筑、资源优�
 - 科技树、Civilization roster、Age unlock 列表、ProductionProfile 和 BalanceProfile 同步，不出现悬空引用或时代归属冲突。
 - BattleController 建造/研究/时代按钮与 SimpleAI 经济/科技/生产/升时代决策均读取 Definition/Registry/AIProfile，不保留四时代专属 ID 分支。
 - 内容包版本、Catalog Hash、Runtime Launch Config、字体子集和 PROJECT_LOG 同步更新。
-- 测试清单已冻结并记录在 `REGRESSION_TESTS.md`、`QUALITY_GATES.md` 和 `P1_VERTICAL_SLICE.md`；执行结果已归档于 `docs/testing/P1_ACCEPTANCE_REPORT.md` 与 `docs/testing/P1_D_ACCEPTANCE.md`。
+- 测试清单已冻结并记录在 `docs/testing/REGRESSION_TESTS.md`、`docs/testing/QUALITY_GATES.md` 和 `docs/testing/PERFORMANCE_BUDGET.md`；当前执行结果与待办见 `docs/STATUS.md`，历史验收汇总见 `docs/archive/INDEX.md`。

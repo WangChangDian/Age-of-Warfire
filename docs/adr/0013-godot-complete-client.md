@@ -56,7 +56,7 @@
 - Android/iOS：移除 UTS/HBuilderX/Engine-resident 链路；改为 Godot 标准导出，原产物仅作历史证据。
 - 数据迁移：无业务数据库迁移；`user://settings.json` 继续沿用既有 AI 难度字段。
 - 工具链/构建：新增 `tools/build_android_debug_apk.sh`；调整 `tools/build_ios_debug_ipa.sh`；删除 UTS/HBuilderX 宿主脚本与 swift-parser 相关门禁。
-- 文档：ADR-0011、`docs/native/GODOT_RUNTIME_CONTRACT.md`、`docs/native/IOS_EMBED_SPIKE.md` 及相关 P0 宿主记录标为历史归档；当前入口更新为 ADR-0013。
+- 文档：ADR-0011、旧宿主桥/IOS 嵌入调查及相关 P0 宿主记录标为历史归档（见 `docs/archive/INDEX.md`）；当前入口更新为 ADR-0013。
 
 ## 兼容与迁移
 

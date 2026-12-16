@@ -1,7 +1,7 @@
 # VISIBILITY_SPEC：P1-A 权威可见性契约
 
-**级别：MUST**  
-**版本：P1-A0 契约（2026-12-14）**  
+**级别：MUST**
+**版本：P1-A0 契约（2026-12-14）**
 **适用：单机本地权威；同一接口供后续 SnapshotFilter 复用。网络功能不在本轮扩展范围。**
 
 > 本文固定 P1-A0 的边界和 P1-A1/A2 的验收。实现必须服从 ADR-0009；如果本文与蓝图或 `GAMEPLAY_SPEC.md` 冲突，停止实现并先修订 ADR。
@@ -124,7 +124,7 @@ P1-A MVP 的边界是：
 
 - `docs/PROJECT_LOG.md`：A0 决策、后续每阶段的实现/测试/风险。
 - `docs/ENVIRONMENT.md`：设备、构建、帧率、Tick 和证据目录。
-- `docs/testing/P1_VERTICAL_SLICE.md`：测试数量、未完成项和真机限制。
+- `docs/STATUS.md`：当前未完成项和真机限制；`docs/testing/REGRESSION_TESTS.md`：长期可见性与回归要求；`docs/archive/INDEX.md`：历史验收记录入口。
 - `game/godot/tests/run_visibility_tests.gd`（P1-A1 新）：可见性网格、队伍、记忆、裁剪、预算。
 - `game/godot/tests/run_battle_integration_tests.gd`：主视图/小地图/hit-test/命令回归。
 - `game/godot/tests/run_network_snapshot_tests.gd`：复用观察判定，保持既有网络回归不退化。

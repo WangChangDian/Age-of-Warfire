@@ -3,7 +3,7 @@
 - 状态：**提议（待项目负责人批准；批准前保持当前实现，不修改权威玩法规则）**
 - 日期：2026-12-16
 - 提出人：项目负责人与 Codex
-- 关联版本：技术设计蓝图 v1.4、`docs/gameplay/GAMEPLAY_SPEC.md`、`docs/protocol/GAME_PROTOCOL.md`、`docs/testing/P3_4V4_NETWORK.md`
+- 关联版本：技术设计蓝图 v1.4、`docs/gameplay/GAMEPLAY_SPEC.md`、`docs/protocol/GAME_PROTOCOL.md`、`docs/testing/NETWORK_AND_BACKEND.md`
 
 ## 背景与问题
 
