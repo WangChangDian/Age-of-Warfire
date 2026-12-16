@@ -90,7 +90,7 @@ Android 构建使用 Godot `Android` 导出预设；当前开发包名为 `com.w
 
 ## 2. 当前设备与开发包入口
 
-- 两台在线 Android（`25019PNF3C` / `e0ca50c3`、`22081281AC` / `581a52db`）与 iPhone 11 的具体安装包、SHA-256、运行状态和证据路径只记录在 [STATUS.md](STATUS.md) §3。
+- 当前测试设备为 Xiaomi `25019PNF3C`（adb `e0ca50c3`）、Xiaomi `22081281AC`（adb `581a52db`）与 iPhone 11；具体安装包、SHA-256、最终连接状态、运行状态和证据路径只记录在 [STATUS.md](STATUS.md) §3。
 - 当前构建入口：Android `./tools/build_android_debug_apk.sh [OUT_DIR]`；iOS Debug `./tools/build_ios_debug_ipa.sh`；iOS Release 配置 QA `./tools/build_ios_release_qa_ipa.sh`；LAN 包通过 `WARFIRE_IOS_LOCAL_ONLY=0` 和显式输出目录生成。签名和恢复步骤见 [BUILD_SIGNING.md](BUILD_SIGNING.md)。
 
 ## 3. 当前验证状态

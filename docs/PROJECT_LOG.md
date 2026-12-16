@@ -28,10 +28,10 @@
 - 记录项目负责人 2026-12-17 人工反馈：Android/iOS 退出确认弹窗及确认后进程退出正常，iOS 系统手势退出并重开正常；明确其来源不是 Codex 自动测试，且不外推到 iOS Release 隐藏“退出 App”按钮或其它包。
 - 落地“小而准”的测试策略：任务自带针对性测试包（相关单测 + 受影响集成 + 最多一次相关 Smoke），不默认跑 `tools/ci.sh --full`；真机只安排在里程碑/平台变更节点，功能批次结束只更新 STATUS 与 PROJECT_LOG 摘要。
 - 文档三层治理：现行规范保留；新建 `docs/testing/NETWORK_AND_BACKEND.md` 合并旧联机/后端文档；旧验收、历史环境/日志/构建说明与旧宿主文档移入 `docs/archive/`，并建立 `docs/archive/INDEX.md`。
-- 设备收尾：Android 两台在线设备确认当前安装包与 LAN 归档哈希一致，清理残留 Warfire 进程；iPhone 11 fresh uninstall 后恢复安装归档 Release QA IPA `0dae65cc…` 并冷启动到正常大厅，证据 `~/.warfire/smoke/p2p3-ios-restore-release-qa-20261217/EVIDENCE.md`。
+- 设备收尾：Android 两台设备确认当前安装包与 LAN 归档哈希一致，清理残留 Warfire 进程（最终连接状态见 `docs/STATUS.md` §3）；iPhone 11 fresh uninstall 后恢复安装归档 Release QA IPA `0dae65cc…` 并冷启动到正常大厅，证据 `~/.warfire/smoke/p2p3-ios-restore-release-qa-20261217/EVIDENCE.md`。
 - 最新三真机 + 5 本机 UI 4V4 尝试（`~/.warfire/smoke/p2p3-4v4-three-devices-20261216-final/`）无最终 `EVIDENCE.md`、未通过；attempt-5 到达 8 人房间并进入 Battle，但未完成三台物理设备命令确认/重连/退出校验。该项降级为已知待办/可选验收，不阻塞后续功能开发。
 - 重建 `docs/INDEX.md` 与 `docs/archive/INDEX.md`，新增 `docs/art/UI_UX_DESIGN_SYSTEM.md` 与 `docs/art/AUDIO_GUIDELINES.md`，合并联机/后端说明为 `docs/testing/NETWORK_AND_BACKEND.md`，补 `tools/check_docs_links.py` / `tools/verify_sha256sums.py` 并同步 `SHA256SUMS.txt`。
-- 本轮仅修改文档、流程、状态与校验辅助；不修改产品代码、内容包、Catalog Hash、`simulation_version`、网络协议、阈值或构建预设。验证：`python3 tools/check_docs_links.py` → `DOC_LINKS_OK files=75 links=229`；字体 `--check` → `FONT CHECK PASSED: 586 chars, 146264 bytes`；`git diff --check` 通过；`verify_sha256sums.py` 零错误。
+- 本轮仅修改文档、流程、状态与校验辅助；不修改产品代码、内容包、Catalog Hash、`simulation_version`、网络协议、阈值或构建预设。验证：`python3 tools/check_docs_links.py` → `DOC_LINKS_OK files=75 links=246`；`tools/build_ui_font_subset.py --check` → `FONT CHECK PASSED`（586 chars / 146264 bytes）；`tools/validate_content_templates.py` → `SCHEMA VALIDATION PASSED`（22 schemas / 16 templates / 5 negative cases）；`git diff --check` 通过；`verify_sha256sums.py` → `SHA256SUMS_OK files=484 tracked-coverage=complete`。
 
 ## 3. 关键决策与 ADR 索引
 
