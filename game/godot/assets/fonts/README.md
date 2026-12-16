@@ -9,10 +9,13 @@
 - Source repository: https://github.com/google/fonts/tree/main/ofl/notosanssc
 
 `WarfireUI-Regular.ttf` is a generated Google Fonts subset for the current P1 UI.
-`UI_FONT_CHARS.txt` records the exact requested glyph set. `FONT_MANIFEST.json`
-records the pinned upstream version/`skey` plus the character-set and TTF
-SHA-256 values. The committed TTF is the reproducible build artifact; normal
-builds and CI do not download fonts.
+`UI_FONT_CHARS.txt` records the exact requested glyph set collected from
+`game/godot/scripts/**/*.gd`, `game/godot/scenes/**/*.tscn`, and core
+localization JSON. `FONT_MANIFEST.json` records the pinned upstream
+version/`skey` plus the character-set and TTF SHA-256 values. The committed TTF
+is the reproducible build artifact; normal builds and CI do not download fonts.
+`WarfireUI-Regular.ttf.import` disables system-font fallback so missing glyphs
+cannot be silently masked by the device OS.
 
 Verify the committed files offline:
 

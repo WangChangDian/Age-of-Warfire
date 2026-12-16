@@ -25,8 +25,10 @@ CHARS_PATH = FONT_DIR / "UI_FONT_CHARS.txt"
 MANIFEST_PATH = FONT_DIR / "FONT_MANIFEST.json"
 SOURCE_ROOTS = (
     ROOT / "game/godot/scripts",
+    ROOT / "game/godot/scenes",
     ROOT / "game/godot/data/content_packs/core.base/content/localization",
 )
+SOURCE_SUFFIXES = {".gd", ".json", ".tscn"}
 FONT_FAMILY = "Noto Sans SC"
 FONT_STYLE = "normal"
 FONT_WEIGHT = 400
@@ -42,7 +44,7 @@ def collect_chars() -> str:
     chars = {chr(code) for code in range(32, 127)}
     for source_root in SOURCE_ROOTS:
         for path in source_root.rglob("*"):
-            if not path.is_file() or path.suffix not in {".gd", ".json"}:
+            if not path.is_file() or path.suffix not in SOURCE_SUFFIXES:
                 continue
             for char in path.read_text(encoding="utf-8"):
                 if ord(char) > 127 and not char.isspace():

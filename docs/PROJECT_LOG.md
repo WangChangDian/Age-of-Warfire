@@ -33,6 +33,10 @@
 - 重建 `docs/INDEX.md` 与 `docs/archive/INDEX.md`，新增 `docs/art/UI_UX_DESIGN_SYSTEM.md` 与 `docs/art/AUDIO_GUIDELINES.md`，合并联机/后端说明为 `docs/testing/NETWORK_AND_BACKEND.md`，补 `tools/check_docs_links.py` / `tools/verify_sha256sums.py` 并同步 `SHA256SUMS.txt`。
 - 本轮仅修改文档、流程、状态与校验辅助；不修改产品代码、内容包、Catalog Hash、`simulation_version`、网络协议、阈值或构建预设。验证：`python3 tools/check_docs_links.py` → `DOC_LINKS_OK files=75 links=246`；`tools/build_ui_font_subset.py --check` → `FONT CHECK PASSED`（586 chars / 146264 bytes）；`tools/validate_content_templates.py` → `SCHEMA VALIDATION PASSED`（22 schemas / 16 templates / 5 negative cases）；`git diff --check` 通过；`verify_sha256sums.py` → `SHA256SUMS_OK files=484 tracked-coverage=complete`。
 
+### 2026-12-17（UI/UX 体验升级 Sprint）
+
+- **阶段 1 共享 UI 主题与组件层**：新增 `game/godot/scripts/ui/ui_tokens.gd`、`ui_theme.gd`、`ui_components.gd`、`ui_icon.gd` 与 `run_ui_theme_tests.gd`；统一色彩/字号/间距/圆角/触控/动效 Token，提供 primary/secondary/ghost/danger/toggle/icon 按钮、面板/卡片/Tab/徽章/输入框/进度条/弹窗/Toast/Tooltip 与命名矢量图标，Boot 主题改为复用共享主题。字体子集收集扩展至 `.tscn`，字体导入关闭系统回退。验证：UI Theme 236、Lobby 71、Online Lobby 168、Safe Area 9、User Settings 5、Release QA Gate 12 项通过；日志位于 `~/.warfire/smoke/ui-ux-sprint-20261217/logs/stage1-*.log`。
+
 ## 3. 关键决策与 ADR 索引
 
 | ADR | 主题 | 当前状态/摘要 |

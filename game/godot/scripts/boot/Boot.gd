@@ -33,6 +33,9 @@ const CONTENT_PACK_MANIFEST := "res://data/content_packs/core.base/manifest.json
 const BASE_MARGIN_HORIZONTAL := 44
 const BASE_MARGIN_VERTICAL := 28
 const SafeArea = preload("res://scripts/presentation/safe_area.gd")
+const UiTokens = preload("res://scripts/ui/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/ui_theme.gd")
+const UiComponents = preload("res://scripts/ui/ui_components.gd")
 
 @onready var safe_area: MarginContainer = $SafeArea
 @onready var menu_panel: PanelContainer = $SafeArea/Layout/MenuPanel
@@ -115,12 +118,8 @@ static func exit_action_for(os_name: String, is_debug: bool) -> String:
 
 
 func _build_theme() -> void:
-	theme_font = load("res://assets/fonts/WarfireUI-Regular.ttf") as Font
-	if theme_font == null:
-		theme_font = ThemeDB.fallback_font
-	ui_theme = Theme.new()
-	ui_theme.default_font = theme_font
-	ui_theme.default_font_size = 18
+	ui_theme = UiTheme.build_theme()
+	theme_font = ui_theme.default_font
 	theme = ui_theme
 
 
@@ -142,164 +141,57 @@ func _apply_copy_and_buttons() -> void:
 	cancel_exit_button.text = EXIT_CONFIRM_CANCEL_TEXT
 	confirm_exit_button.text = EXIT_CONFIRM_CONFIRM_TEXT
 	feedback_label.text = ""
+	exit_confirm_overlay.color = UiTokens.COLOR_OVERLAY_SCRIM
 
-	_style_label(english_title_label, 20, Color(0.78, 0.58, 0.29))
-	_style_label(title_label, 72, Color(0.96, 0.90, 0.76))
-	_style_label(subtitle_label, 24, Color(0.84, 0.80, 0.70))
-	_style_label(mode_label, 18, Color(0.61, 0.63, 0.54))
-	_style_label(footer_hint_label, 16, Color(0.58, 0.55, 0.47))
-	_style_label(version_label, 15, Color(0.46, 0.44, 0.39))
-	_style_label(prep_label, 15, Color(0.80, 0.60, 0.30))
-	_style_label(difficulty_heading_label, 25, Color(0.95, 0.89, 0.77))
-	_style_label(difficulty_note_label, 17, Color(0.71, 0.69, 0.61))
-	_style_label(feedback_label, 15, Color(0.95, 0.58, 0.43))
-	_style_label(exit_confirm_title_label, 36, Color(0.96, 0.87, 0.68))
-	_style_label(exit_confirm_message_label, 22, Color(0.82, 0.80, 0.72))
+	UiTheme.apply_label_role(english_title_label, "accent", 18)
+	UiTheme.apply_label_role(title_label, "display")
+	UiTheme.apply_label_role(subtitle_label, "body", 20)
+	UiTheme.apply_label_role(mode_label, "caption", 16)
+	UiTheme.apply_label_role(footer_hint_label, "muted", 15)
+	UiTheme.apply_label_role(version_label, "muted", 13)
+	UiTheme.apply_label_role(prep_label, "accent", 15)
+	UiTheme.apply_label_role(difficulty_heading_label, "section")
+	UiTheme.apply_label_role(difficulty_note_label, "body", 17)
+	UiTheme.apply_label_role(feedback_label, "danger", 15)
+	UiTheme.apply_label_role(exit_confirm_title_label, "title", 30)
+	UiTheme.apply_label_role(exit_confirm_message_label, "body", 20)
+	exit_confirm_message_label.add_theme_color_override("font_color", UiTokens.COLOR_TEXT_SECONDARY)
 
-	menu_panel.add_theme_stylebox_override("panel", _make_panel_style())
-	exit_confirm_panel.add_theme_stylebox_override("panel", _make_panel_style())
+	UiTheme.apply_panel_variant(menu_panel, "panel")
+	UiTheme.apply_panel_variant(exit_confirm_panel, "dialog")
 	_mode_button_group = ButtonGroup.new()
 	for mode_button in [single_mode_button, online_mode_button]:
 		mode_button.toggle_mode = true
 		mode_button.button_group = _mode_button_group
-		mode_button.focus_mode = Control.FOCUS_NONE
-		mode_button.add_theme_font_size_override("font_size", 18)
-		_apply_toggle_button_style(mode_button)
+		UiTheme.apply_button_variant(mode_button, "toggle", UiTokens.FONT_SIZE_BODY)
 	single_mode_button.set_pressed_no_signal(true)
 	online_mode_button.set_pressed_no_signal(false)
 	single_mode_button.pressed.connect(_on_single_mode_pressed)
 	online_mode_button.pressed.connect(_on_online_mode_pressed)
+
 	_difficulty_group = ButtonGroup.new()
 	difficulty_buttons.clear()
 	for option in DIFFICULTY_OPTIONS:
 		var value := str(option[0])
-		var button := Button.new()
+		var button := UiComponents.make_toggle_button(str(option[1]), 20)
 		button.name = "%sDifficultyButton" % value.capitalize()
-		button.text = str(option[1])
-		button.toggle_mode = true
 		button.button_group = _difficulty_group
-		button.focus_mode = Control.FOCUS_NONE
 		button.custom_minimum_size = Vector2(116, 58)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size", 20)
-		_apply_toggle_button_style(button)
 		button.pressed.connect(_set_ai_difficulty.bind(value))
 		difficulty_row.add_child(button)
 		difficulty_buttons[value] = button
 
-	_apply_primary_button_style(enter_button)
-	enter_button.add_theme_font_size_override("font_size", 24)
+	UiTheme.apply_button_variant(enter_button, "primary", 24)
 	enter_button.pressed.connect(_enter_battle)
-	_apply_secondary_button_style(exit_app_button)
-	exit_app_button.add_theme_font_size_override("font_size", 19)
+	UiTheme.apply_button_variant(exit_app_button, "secondary", 19)
 	exit_app_button.pressed.connect(_on_exit_app_pressed)
-	_apply_secondary_button_style(cancel_exit_button)
-	cancel_exit_button.add_theme_font_size_override("font_size", 20)
+	UiTheme.apply_button_variant(cancel_exit_button, "secondary", 20)
 	cancel_exit_button.pressed.connect(_on_cancel_exit_pressed)
-	_apply_primary_button_style(confirm_exit_button)
-	confirm_exit_button.add_theme_font_size_override("font_size", 20)
+	UiTheme.apply_button_variant(confirm_exit_button, "primary", 20)
 	confirm_exit_button.pressed.connect(_on_confirm_exit_pressed)
 	online_lobby_overlay.return_to_single_requested.connect(_close_online_lobby)
 	online_lobby_overlay.battle_launch_requested.connect(_enter_online_battle)
-
-
-func _style_label(label: Label, font_size: int, color: Color) -> void:
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_font_size_override("font_size", font_size)
-
-
-func _make_panel_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.085, 0.078, 0.063, 0.97)
-	style.border_color = Color(0.55, 0.42, 0.21, 0.85)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(18)
-	style.shadow_color = Color(0.0, 0.0, 0.0, 0.32)
-	style.shadow_size = 16
-	style.shadow_offset = Vector2(0, 8)
-	return style
-
-
-func _make_button_style(background: Color, border: Color, border_width: int = 1) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = background
-	style.border_color = border
-	style.set_border_width_all(border_width)
-	style.set_corner_radius_all(10)
-	style.content_margin_left = 16
-	style.content_margin_right = 16
-	style.content_margin_top = 10
-	style.content_margin_bottom = 10
-	return style
-
-
-func _apply_toggle_button_style(button: Button) -> void:
-	button.add_theme_stylebox_override("normal", _make_button_style(
-		Color(0.12, 0.115, 0.092),
-		Color(0.42, 0.35, 0.23)
-	))
-	button.add_theme_stylebox_override("hover", _make_button_style(
-		Color(0.19, 0.17, 0.12),
-		Color(0.88, 0.68, 0.30),
-		2
-	))
-	button.add_theme_stylebox_override("pressed", _make_button_style(
-		Color(0.76, 0.56, 0.22),
-		Color(1.0, 0.84, 0.48),
-		2
-	))
-	button.add_theme_stylebox_override("hover_pressed", _make_button_style(
-		Color(0.84, 0.63, 0.26),
-		Color(1.0, 0.88, 0.55),
-		2
-	))
-	button.add_theme_color_override("font_color", Color(0.91, 0.88, 0.79))
-	button.add_theme_color_override("font_hover_color", Color(1.0, 0.90, 0.62))
-	button.add_theme_color_override("font_pressed_color", Color(0.10, 0.08, 0.05))
-	button.add_theme_color_override("font_hover_pressed_color", Color(0.10, 0.08, 0.05))
-
-
-func _apply_primary_button_style(button: Button) -> void:
-	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_stylebox_override("normal", _make_button_style(
-		Color(0.74, 0.54, 0.21),
-		Color(0.96, 0.78, 0.42),
-		2
-	))
-	button.add_theme_stylebox_override("hover", _make_button_style(
-		Color(0.84, 0.63, 0.27),
-		Color(1.0, 0.88, 0.55),
-		2
-	))
-	button.add_theme_stylebox_override("pressed", _make_button_style(
-		Color(0.60, 0.43, 0.17),
-		Color(0.95, 0.75, 0.38),
-		2
-	))
-	button.add_theme_color_override("font_color", Color(0.10, 0.08, 0.05))
-	button.add_theme_color_override("font_hover_color", Color(0.08, 0.06, 0.04))
-	button.add_theme_color_override("font_pressed_color", Color(0.96, 0.91, 0.80))
-
-
-func _apply_secondary_button_style(button: Button) -> void:
-	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_stylebox_override("normal", _make_button_style(
-		Color(0.10, 0.095, 0.078),
-		Color(0.36, 0.32, 0.25)
-	))
-	button.add_theme_stylebox_override("hover", _make_button_style(
-		Color(0.16, 0.145, 0.105),
-		Color(0.74, 0.56, 0.28),
-		2
-	))
-	button.add_theme_stylebox_override("pressed", _make_button_style(
-		Color(0.20, 0.17, 0.10),
-		Color(0.88, 0.68, 0.30),
-		2
-	))
-	button.add_theme_color_override("font_color", Color(0.73, 0.69, 0.60))
-	button.add_theme_color_override("font_hover_color", Color(0.96, 0.84, 0.58))
-	button.add_theme_color_override("font_pressed_color", Color(1.0, 0.90, 0.68))
 
 
 func _set_ai_difficulty(value: String) -> void:
