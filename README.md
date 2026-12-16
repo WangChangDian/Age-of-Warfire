@@ -1,6 +1,6 @@
 # 烽火纪元（Age of Warfire）
 
-移动端 2D 即时战略游戏。当前客户端为 **Godot 4.8 完整 App（Boot 大厅 + Battle + Replay）**（ADR-0013），已完成 P1 单机核心垂直切片，并已接入 P2-A/B/C 客户端控制面、联机大厅/房间 UI 与 Battle 重连清理；1V1 权威网络与 P3/P4 Headless 基线继续保留。
+移动端 2D 即时战略游戏。当前客户端为 **Godot 4.8 完整 App（Boot 大厅 + Battle + Replay）**（ADR-0013），已完成 P1 单机核心垂直切片，并已接入 P2-A/B/C/D 客户端控制面、联机大厅/房间/资料战绩 UI 与 Battle 重连清理；1V1 权威网络与 P3/P4 Headless 基线继续保留。
 
 > 2026-12-15 架构调整：已移除 `uni-app x`、UTS、HBuilderX、DCloud 云/离线打包与 Engine-resident 宿主链。旧宿主实现和产物仅在 Git 历史及本机归档中保留，不再属于当前产品路径或构建要求。
 
@@ -9,6 +9,7 @@
 - 上一轮验收基线 `8309297`，Release QA 门禁修复见 `aa6f772`；2026-12-16 仅冻结三档平衡与文档状态。内容包 `0.2.1`（Catalog Hash `sha256:c516d5d1...d1913`）、`simulation_version=0.1.3`、阈值与现有产物均未改。
 - **2026-12-16 P2/P3 真机 LAN 1V1 已通过（自动注入）**：iPhone 11 独立 LAN Debug QA IPA 与桌面 Godot Boot/Battle UI 经真实局域网 Spring Boot→Agent→Headless 完成创建/加入/准备/开局/进入 Battle/采集命令 ACK/重连/主动返回大厅；证据 `~/.warfire/smoke/p2p3-real-device-lan-20261216/phase1-1v1/EVIDENCE.md`。CoreDevice HID/桌面驱动属于自动注入，不是真实手指人工通过；Android OPPO 因无 Wi-Fi 且 ColorOS 安装安全验证阻塞未联调。
 - **2026-12-16 P3 4V4 真机 + 多客户端 LAN 已通过（自动注入，非 8 台物理设备）**：1 台 iPhone 11 + 7 个本机 Boot/Battle UI 驱动进程通过 `map.warfire_grand_frontier` 8 席位房间（`8/8`、4/4、4/4），完成 8 客户端认证/Ready/MATCH_START、全部桌面客户端命令 ACK、iPhone 采集命令（300→490→770）、owner 鲜票重连与重连后命令、双方返回大厅；证据 `~/.warfire/smoke/p2p3-4v4-lan-20261216/EVIDENCE.md`。当前 90 秒后的托管/判负规则见 ADR-0014（提议，待负责人批准）。
+- **2026-12-16 P2-D 比赛详情/我的战绩/资料面板已实现**：Backend 新增 `GET /api/v1/matches/{matchId}`（仅 PLAYER 参与者；403/404/401/非法输入校验，不泄露内部字段）与 `GET /api/v1/players/me/matches?limit=N`（默认 20、1..100、倒序）；客户端严格校验、同步昵称会话并在联机大厅提供“资料 / 战绩”面板、昵称修改与最近比赛/空/错/离线状态。Maven 20 项、控制面 218 项、联机大厅 168 项、真实后端桌面联调 17 项通过；证据 `~/.warfire/smoke/player-profile-matches-20261216/EVIDENCE.md`。
 - 自动化：`tools/ci.sh --full` 为 `CI FULL PASSED`（最新修复收口日志 `~/.warfire/smoke/map-slot-capacity-20261216/ci-full.log`，包含两个真实 Godot Boot/Battle UI 进程经 Spring Boot→Agent→Headless 的本机回环联调与重连）。**三档平衡已按 2026-12-16 决策冻结（不改内容/Profile/阈值/产物）**：`ai.normal` 为标准四时代 P1-D 主线（3 Seed 均在 Tick `10092` 结束、双方 `age.4`、无研究死锁、性能预算通过）；`ai.easy` 为低压力快节奏早期决战（约 Tick `3348` / 双方 `age.3`），不承担四时代展示职责；`ai.hard` 为更早扩军/进攻的早期决战（约 Tick `2544` / 双方 `age.2`）。
 - Android 0.2.1：Xiaomi 已完成 Render/Visibility/四时代 UI/战斗维修 QA；OPPO PFVM10 已完成当前 APK 的 Replay UI 1×/暂停/4×/Seek 复测。
 - 上一轮 iOS 0.2.1 Debug IPA（`ac095967...`）自动 QA（Render/Visibility/Age4 UI/P1 Combat/Repair/Local，附加 Zoom/Replay）全部 `ok=true`，作为历史基线保留；Release 配置 QA IPA（`0dae65cc...`，Development 签名、非正式发布包）的隐藏退出按钮/QA 门禁/进入实战并退出返回大厅自动验证已归档。2026-12-16 联调期间 iPhone 11 当前安装 LAN Debug QA IPA `bd991ee...`（含 `NSLocalNetworkUsageDescription`），阶段 4 恢复 Release QA。
@@ -29,9 +30,10 @@
 - [x] 中文 UI 字体子集固化与离线哈希校验
 - [x] 本地回放：播放、暂停、倍速、Seek 与 Checkpoint Hash
 - [x] P2 1V1 Headless 权威网络、Join Ticket、重连与 Game Event 闭环（保留防退化）
-- [x] P2-A Godot 客户端控制面 API 基础层：后端配置、游客会话、可注入 HTTPRequest transport、严格 OpenAPI DTO 校验、401 单次重建与中文错误映射（145 项 fake-transport 测试）
-- [x] P2-B Godot 联机大厅与房间 UI：默认单人入口不变；联机模式支持游客恢复、开放房间列表、动态地图选择、1V1–4V4 创建、加入、准备、离开、房主开局、房间轮询清理与票据交接，并修复轮询与用户操作竞争（96 项场景回归 + 71 项大厅回归）
+- [x] P2-A Godot 客户端控制面 API 基础层：后端配置、游客会话、可注入 HTTPRequest transport、严格 OpenAPI DTO 校验、401 单次重建与中文错误映射，以及比赛详情/我的战绩 API 与资料昵称同步（218 项 fake-transport 测试）
+- [x] P2-B Godot 联机大厅与房间 UI：默认单人入口不变；联机模式支持游客恢复、开放房间列表、动态地图选择、1V1–4V4 创建、加入、准备、离开、房主开局、房间轮询清理与票据交接，并修复轮询与用户操作竞争（168 项场景回归 + 71 项大厅回归）
 - [x] P2-C 正式 Battle 联机重连与清理：鲜票 `join-ticket` provider、有界退避、`RESYNC_RESPONSE` 恢复、禁止旧票/重复命令、认证/快照/Tick 校验、重连/失败覆盖层、MATCH_END/退出清理与桌面两 UI 实例回环联调（98 + 56 项回归）
+- [x] P2-D 比赛详情、最近战绩与资料面板：严格校验后端只读接口、资料 GET/PATCH 昵称会话同步、现有联机大厅内“资料 / 战绩”入口、最近比赛摘要/空/加载失败/离线状态、busy/取消/返回保护；真实后端桌面联调 17 项与截图已归档
 - [x] Spring Boot 控制面、PostgreSQL/Flyway、Redis 与 Game Server Agent 基线
 - [x] 4V4 Headless、延迟观战与 Backend 全链路 Smoke（保留防退化）
 - [x] 2026-12-16 4V4 真机 + 多客户端 LAN 全链路：1 台 iPhone 11 + 7 个本机 Boot/Battle UI 驱动，8/8 房间、4/4 分队、全命令 ACK 与 owner 鲜票重连；不等同于 8 台物理设备/Android/弱网验收
@@ -154,12 +156,13 @@ xcrun devicectl device uninstall app --device <iPhone-UDID> com.warfire.game
 
 Godot 客户端在 `WarfireBackendConfig`、`WarfireBackendSession`、`WarfireBackendClient` 与可注入 HTTPRequest transport 之上新增 Boot 联机大厅面板；默认“单人游戏”入口、AI 难度与离线体验保持不变，首次选择“联机对战”才加载联机 UI 并发起请求。
 
-- 后端地址通过 `WARFIRE_BACKEND_BASE_URL`，或应用私有 `user://backend_config.json`，或已忽略的 `game/godot/backend.local.json` 配置；文件内容为 `{"base_url":"http://127.0.0.1:8080"}`。缺失/非法配置 fail-closed，不写死局域网或生产地址。
+- 后端地址通过 `WARFIRE_BACKEND_BASE_URL`
 - 大厅显示游客身份/后端地址，支持开放房间刷新/加入、从 `ContentRegistry` 动态读取地图名称创建房间、1V1–4V4 席位选择（默认 1V1）、准备/取消准备、离开与房主开始。席位与地图出生点容量联动：十字路仅可选 1V1，大战前线可选 1V1–4V4；不支持席位禁用并显示提示，后端创建/开局双重校验 `MAP_SLOTS_UNSUPPORTED`。
+- “资料 / 战绩”入口位于联机大厅 browser 页：显示游客昵称/玩家 ID，支持修改昵称并同步 `user://backend_session.json`，最近比赛卡片显示胜/负/平/进行中、地图名、日期、房间码与队伍席位；空态/加载中/加载失败重试/未配置后端离线态均不阻塞单人与返回大厅。`get_match`/`list_my_matches` 逐字段严格校验并保留取消、代际与防重复提交。
 - 房间页轮询在离开、返回单人、切后台和节点销毁时停止；房主离开后的新房主/关闭状态通过轮询刷新。用户房间操作会在在途轮询完成后发起，避免与单请求 transport 冲突产生 `NETWORK_REQUEST_BUSY`。房主 start 响应与其他成员 `join-ticket` 均经协议/地图/Catalog Hash 校验后写入 `user://network_session.json` 再进入 Battle，Battle `_ready()` 读取后立即消费；进入单机前也清理残留文件。
 - 联机 Battle 在配置含 `room_id` 时通过控制面 `GET /rooms/{roomId}/join-ticket` 获取新票自动重连；每次重连使用鲜票，最多 6 次/60 秒退避；校验 AUTH/快照/Tick/身份后应用 `RESYNC_RESPONSE`，断线未确认命令标记 `RECONNECTED_UNKNOWN` 且不重放。`MATCH_END`、退出和节点销毁清理会话、`NetworkRuntime`、全局 peer 与重连控制面客户端；网络模式隐藏本地“再来一局”。
 - `user://backend_session.json` 保存开发游客会话，`user://network_session.json` 仅作短时 Battle 交接；`accessToken`、`joinTicket` 与 Authorization 不写日志、不提交仓库；401 会清理会话并最多重建一次游客身份。
-- 测试：`run_backend_client_tests.gd` **145 项**、`run_online_lobby_tests.gd` **96 项**、`run_lobby_tests.gd` **71 项**、`run_battle_network_client_tests.gd` **98 项**、`run_battle_network_lifecycle_tests.gd` **56 项**通过；`tools/ci.sh --full` 为 `CI FULL PASSED`，并包含 `tools/run_online_ui_lan_smoke.sh` 的真实本机双 UI 与 `4V4` 全链路。2026-12-16 新增 iPhone 11 + 桌面 Godot Boot/Battle UI 真实 LAN 1V1 与 iPhone + 7 个本机 Boot/Battle UI 驱动的 4V4 LAN（证据 `~/.warfire/smoke/p2p3-real-device-lan-20261216/phase1-1v1/EVIDENCE.md`、`~/.warfire/smoke/p2p3-4v4-lan-20261216/EVIDENCE.md`），并修复 Android 包缺少 `INTERNET` 权限、房间轮询竞争与断线过期错误文案；Android OPPO 因无 Wi-Fi/ColorOS 安装安全验证未联调。本机回环与混合 4V4 不替代 8 台物理设备、Android 真机或弱网验收。详见 [P2_CLIENT.md](docs/testing/P2_CLIENT.md) 与 [P2_NETWORK.md](docs/testing/P2_NETWORK.md)。
+- 测试：`run_backend_client_tests.gd` **218 项**、`run_online_lobby_tests.gd` **168 项**、`run_lobby_tests.gd` **71 项**、`run_battle_network_client_tests.gd` **98 项**、`run_battle_network_lifecycle_tests.gd` **56 项**通过；`tools/ci.sh --full` 为 `CI FULL PASSED`，字体 `586 chars / 146264 bytes`，Maven 20 项（含 Match Query 8 项），并连续通过 Network/4V4/Spectator/Backend dev/Backend 4V4、真实本机双 UI 与新增 `BACKEND MATCH QUERY SMOKE PASSED`。2026-12-16 真实 LAN 证据：iPhone 11 + 桌面 1V1 `phase1-1v1/EVIDENCE.md`、iPhone 11 + 7 个本机 Boot/Battle UI 驱动 4V4 `p2p3-4v4-lan-20261216/EVIDENCE.md`；比赛详情/战绩/资料面板真实后端桌面联调 `REAL_BACKEND_PROFILE_CHECK_PASSED checks=17` 与截图见 `~/.warfire/smoke/player-profile-matches-20261216/EVIDENCE.md`。本机回环、混合 4V4 与桌面自动 QA 不替代 Android 真机、8 台物理设备、移动端资料面板排版或弱网验收。详见 [P2_CLIENT.md](docs/testing/P2_CLIENT.md) 与 [P2_NETWORK.md](docs/testing/P2_NETWORK.md)。
 
 ## 必读文档
 
@@ -172,4 +175,4 @@ Godot 客户端在 `WarfireBackendConfig`、`WarfireBackendSession`、`WarfireBa
 - `docs/gameplay/GAMEPLAY_SPEC.md`、`docs/gameplay/MOBILE_RTS_INPUT_SPEC.md`：玩法与输入规范
 - `docs/testing/QUALITY_GATES.md`：本地质量门禁与分层
 - `docs/testing/P1_ACCEPTANCE_REPORT.md`：P1 可体验版收官验收、AI 三档矩阵与 Android/iOS 0.2.1 证据汇总
-- `docs/testing/P2_CLIENT.md`：P2 客户端控制面、联机大厅/房间 UI、Battle 重连/清理、会话/错误映射与 fake-transport 回归
+- `docs/testing/P2_CLIENT.md`：P2 客户端控制面（含比赛详情/我的战绩/资料同步）、联机大厅/房间/资料战绩 UI、Battle 重连/清理、会话/错误映射与 fake-transport 回归

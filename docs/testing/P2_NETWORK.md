@@ -1,7 +1,7 @@
 # P2 Headless 网络与控制面验收
 
 > 更新时间：2026-12-16
-> 状态：1V1、4V4 与 Headless 延迟观战闭环已打通；本机 Agent 自动开服已接入；P2-A 控制面 API/游客会话、P2-B Boot 联机大厅/房间 UI 与 P2-C 正式 Battle 重连/清理已实现（客户端回归 145 + 96 + 71 + 98 + 56 项），完成本机双 UI、2026-12-16 iPhone 11 + 桌面真实 LAN 1V1，以及 1 台 iPhone 11 + 7 个本机 Boot/Battle UI 驱动的真实 LAN 4V4。Android 真机因无 Wi-Fi/ColorOS 安装安全验证阻塞未联调；8 台物理设备、弱网质量、生产多实例 Agent、观战 UI 与移动端联机体验仍未完成。
+> 状态：1V1、4V4 与 Headless 延迟观战闭环已打通；本机 Agent 自动开服已接入；P2-A 控制面 API/游客会话、P2-B Boot 联机大厅/房间 UI、P2-C 正式 Battle 重连/清理与 P2-D 比赛详情/我的战绩/资料面板已实现（客户端回归 218 + 168 + 71 + 98 + 56 项）。2026-12-16 完成本机双 UI、iPhone 11 + 桌面真实 LAN 1V1、1 台 iPhone 11 + 7 个本机 Boot/Battle UI 驱动的真实 LAN 4V4，以及真实后端资料/战绩桌面闭环；Android 真机因无 Wi-Fi/ColorOS 安装安全验证阻塞未联调；8 台物理设备、弱网质量、生产多实例 Agent、观战 UI 与移动端联机体验仍未完成。
 
 ## 1. 当前范围
 
@@ -93,8 +93,9 @@ cd tools && python3 test_map_hashes.py
 - 双 Roster 客户端：各 19 项通过，分别认证 Player 1/Team 1 与 Player 2/Team 2；己方命令 ACK、越权命令拒绝，并验证 `BUILD` 提交 ACK 成功但应用期占用失败时收到带 `command_id` 的私有 `GAME_EVENT`。
 - 观战客户端：21 项通过；认证为 `SPECTATOR`、`player_id=0/team_id=0`，Ready 与命令均被 `SPECTATOR_READ_ONLY` 拒绝，接收双方完整延迟快照且不影响比赛开局，并显式确认收不到玩家私有 `COMMAND_REJECTED` 事件。
 - Battle Remote QA：真实 `BattleController` 接入双人服务器，收到权威快照并成功提交采集命令；应用期拒绝通过私有 `GAME_EVENT` 映射为玩家可见状态。
-- Spring Boot Maven：12 项通过（新增地图席位容量创建/开局拒绝与 OpenAPI ErrorResponse 业务错误映射回归）。
-- P2-A/P2-B/P2-C Godot 客户端：`run_backend_client_tests.gd` 145 项、`run_online_lobby_tests.gd` 96 项（新增轮询竞争回归）、`run_lobby_tests.gd` 71 项、`run_battle_network_client_tests.gd` 98 项、`run_battle_network_lifecycle_tests.gd` 56 项（新增过期提示不宣称释放席位）通过；覆盖游客会话、401 恢复、地图出生点容量与席位联动、房间列表/创建/加入/准备/离开/开局票据交接、轮询清理与在途轮询等待、单人隔离、鲜票换票重连、RESYNC 恢复、重连上限、MATCH_END/退出清理与网络 UI 结果层。P2-A/B 历史证据见 `~/.warfire/smoke/p2-client-control-api-20261216/`、`~/.warfire/smoke/p2-client-lobby-ui-20261216/`；P2-C 真实本机双 UI 链路证据见 `~/.warfire/smoke/p2-client-lan-20261216/EVIDENCE.md`，完成审计补缺见 `~/.warfire/smoke/p2-completion-audit-20261216/EVIDENCE.md`；地图席位容量修复、V11 迁移见 `~/.warfire/smoke/map-slot-capacity-20261216/EVIDENCE.md`；iPhone 11 + 桌面真实 LAN 1V1 证据见 `~/.warfire/smoke/p2p3-real-device-lan-20261216/phase1-1v1/EVIDENCE.md`；4V4 真机+多客户端 LAN 证据见 `~/.warfire/smoke/p2p3-4v4-lan-20261216/EVIDENCE.md`。
+- Spring Boot Maven：20 项通过（含 Match Query 8 项：比赛详情参与者/403/404/401、RUNNING/ENDED/平局、回放元数据、历史列表排序/limit/空列表，以及 OpenAPI ErrorResponse 业务错误映射回归）。
+- P2-A/B/C/D Godot 客户端：`run_backend_client_tests.gd` 218 项、`run_online_lobby_tests.gd` 168 项、`run_lobby_tests.gd` 71 项、`run_battle_network_client_tests.gd` 98 项、`run_battle_network_lifecycle_tests.gd` 56 项通过；覆盖游客会话、401 恢复、地图出生点容量与席位联动、房间列表/创建/加入/准备/离开/开局票据交接、轮询清理与在途轮询等待、资料 GET/PATCH 与会话同步、比赛详情/我的战绩严格校验与 limit 边界、最近比赛/空态/失败重试/离线态、单人隔离、鲜票换票重连、RESYNC 恢复、重连上限、MATCH_END/退出清理与网络 UI 结果层。历史证据见 `~/.warfire/smoke/p2-client-control-api-20261216/`、`p2-client-lobby-ui-20261216/`、`p2-client-lan-20261216/`、`map-slot-capacity-20261216/`、`p2p3-real-device-lan-20261216/phase1-1v1/`、`p2p3-4v4-lan-20261216/`；比赛详情/战绩/资料面板证据见 `~/.warfire/smoke/player-profile-matches-20261216/EVIDENCE.md`。
+- P2-D 真实控制面联调：`tools/run_backend_dev_smoke.sh` 新增参与者详情 200、非参与 403、不存在 404、历史 `limit=1/0` 边界，输出 `BACKEND MATCH QUERY SMOKE PASSED`；桌面真实 Boot UI + `WarfireBackendClient` 经真实 Spring Boot/PostgreSQL/Agent 完成 17 项检查（资料 GET/PATCH 会话同步、RUNNING/ENDED WIN 详情、`list_my_matches`、资料 UI 历史卡片与昵称保存），截图 `profile-empty.png`、`profile-history-win.png`、`profile-nickname-saved.png`，`REAL_BACKEND_PROFILE_CHECK_PASSED checks=17`。
 - 4V4 真实 LAN 验收（2026-12-16）：1 台 iPhone 11 + 7 个本机 Boot/Battle UI 驱动进程（隔离 `user://`，1 owner + 6 member，`--headless`），房间 `EF8AEA31`、`map.warfire_grand_frontier`、`slotsPerTeam=4`；8/8 成员、4/4 队伍，Server `players=8 humans=8`、8 AUTH/READY、`MATCH_START connected_humans=8`；7 桌面客户端命令 `accepted=true`，iPhone 采集命令食物 300→490→770，owner 鲜票重连/重连后命令通过，全部返回大厅。该拓扑**不是 8 台物理设备**。
 - Android 联机构建门禁：`game/godot/export_presets.cfg` 已设置 `permissions/internet=true`，`tools/build_android_debug_apk.sh` 通过 `aapt dump permissions` 强制断言 `android.permission.INTERNET`；历史 `lobby-20261215-173501` APK 缺少该权限，不得用于联机；新 LAN APK `lan-20261216-140000` 已构建但 OPPO 设备无 Wi-Fi 且 ColorOS 安装安全验证阻塞，未进行 Android 真机联调。
 - 真实 PostgreSQL/Redis Smoke：Room 创建/加入/双人准备/开局、两张独立票据和 HMAC 校验通过。
@@ -133,7 +134,7 @@ cd tools && python3 test_map_hashes.py
 - 将当前本机 Agent 扩展为私网多实例 Agent：服务发现、Token 轮换、审计、指标、崩溃回收与端口池治理。
 - 4V4 地图、八席位 Room、本机 Agent 与 8 客户端 Headless 网络基线已通过；2026-12-16 1 台 iPhone 11 + 7 个本机 Boot/Battle UI 驱动的真实 LAN 4V4 已通过；8 台物理设备、Android 真机、队伍协同体验和网络质量压测尚未完成。
 - 2026-12-16 iPhone 11 当前安装 LAN Debug QA IPA `bd991ee...`（含 `NSLocalNetworkUsageDescription`），与桌面 Godot Boot/Battle UI 完成真实 LAN 1V1；CoreDevice HID/桌面驱动属自动注入，不写成真实手指通过。Release 配置 QA IPA `0dae65cc...` 仍保留在归档与 `~/.warfire/smoke/p1-ios-release-qa-20261215/`，阶段 4 恢复安装；Android 真机未联调。
-- 二进制协议、Delta Snapshot、分片、拥塞控制、丢包模拟和带宽预算。
+- 二进制协议、Delta Snapshot、分片、拥塞控制、丢包模拟和带宽预算；移动端资料/战绩面板真实排版与弱网体验待验收。
 - 完整“已探索但当前不可见”迷雾记忆；观战仅完成 Headless 延迟流，尚无观战 UI、带宽预算和真机验收。
-- P2-C 本机闭环、iPhone 11 + 桌面真实 LAN 1V1 与 1 台 iPhone 11 + 7 个本机 Boot/Battle UI 驱动 4V4 已完成（重取 join-ticket、RESYNC 恢复、网络 UI、MATCH_END/退出清理、堵截旧票/重复命令）；8 台物理设备、Android 真机与弱网丢包矩阵仍需另行验收。
+- P2-C/D 本机闭环、iPhone 11 + 桌面真实 LAN 1V1、1 台 iPhone 11 + 7 个本机 Boot/Battle UI 驱动 4V4 与桌面真实后端资料/战绩流程已完成（重取 join-ticket、RESYNC 恢复、网络 UI、MATCH_END/退出清理、堵截旧票/重复命令、比赛详情/战绩/资料面板）；8 台物理设备、Android 真机、多真机 UI 排版与弱网丢包矩阵仍需另行验收。
 - 断线超时后的托管/退出/判负规则见 `docs/adr/0014-disconnect-timeout-policy.md`（提议，待项目负责人批准）；批准前保持当前 1800 Tick 重连窗口与超时后保留至结束的实现，不在 Java/客户端复制规则。

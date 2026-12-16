@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Warfire Control Plane API
-  version: 0.5.0
+  version: 0.6.0
   description: |
-    Control-plane contract for account, profile, room, roster, and match entry.
+    Control-plane contract for account, profile, room, roster, match entry, match history, and replay metadata.
     Room start delegates process allocation to the private Game Server Agent.
     Gameplay authority remains in the Godot Headless Simulation. This API never
     calculates resources, movement, damage, visibility, or match outcomes.
@@ -67,6 +67,46 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /api/v1/matches/{matchId}:
+    parameters:
+      - name: matchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getMatch
+      summary: Read match details and result from the authenticated player's perspective
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Match detail for a PLAYER participant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchDetail'
+        '400':
+          description: Invalid matchId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Caller is not a PLAYER participant in the match
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Match not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/matches/{matchId}/replay:
     parameters:
       - name: matchId
@@ -97,6 +137,39 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
           $ref: '#/components/responses/NotFound'
+  /api/v1/players/me/matches:
+    get:
+      operationId: listMyMatches
+      summary: List matches where the authenticated player has the PLAYER role
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of matches to return. Defaults to 20.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Current player's matches, newest first with matchId descending as tie-breaker
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlayerMatchSummary'
+        '400':
+          description: Non-integer limit returns BAD_REQUEST; limit outside 1..100 returns LIMIT_INVALID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
   /api/v1/rooms:
     get:
       operationId: listOpenRooms
@@ -437,6 +510,256 @@ components:
         downloadAvailable:
           type: boolean
           description: False while the development asset is stored on the game server local filesystem.
+    MatchStatus:
+      type: string
+      enum: [CREATED, RUNNING, ENDED, CANCELLED]
+    MatchOutcome:
+      type: string
+      enum: [WIN, LOSS, DRAW]
+    MatchReplayStatus:
+      type: string
+      enum: [PENDING, UPLOADING, READY, FAILED, NOT_REQUIRED]
+    MatchRoom:
+      type: object
+      additionalProperties: false
+      required: [id, roomCode, ownerPlayerId, status, slotsPerTeam, maxPlayers, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        roomCode:
+          type: string
+          maxLength: 16
+        ownerPlayerId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [OPEN, STARTING, IN_MATCH, CLOSED]
+        slotsPerTeam:
+          type: integer
+          minimum: 1
+          maximum: 4
+        maxPlayers:
+          type: integer
+          minimum: 2
+          maximum: 8
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    MatchMap:
+      type: object
+      additionalProperties: false
+      required: [mapId, mapRevision, title, mapSha256, mapLogicalHash, mapPresentationHash, mapRootHash]
+      properties:
+        mapId:
+          type: string
+          maxLength: 64
+        mapRevision:
+          type: integer
+          minimum: 1
+        title:
+          type: [string, 'null']
+          maxLength: 120
+        mapSha256:
+          type: string
+        mapLogicalHash:
+          type: [string, 'null']
+        mapPresentationHash:
+          type: [string, 'null']
+        mapRootHash:
+          type: [string, 'null']
+    MatchResult:
+      type: object
+      additionalProperties: false
+      required: [outcome, winnerTeamId, settledAt]
+      properties:
+        outcome:
+          $ref: '#/components/schemas/MatchOutcome'
+        winnerTeamId:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 2
+        settledAt:
+          type: [string, 'null']
+          format: date-time
+    MatchPlayer:
+      type: object
+      additionalProperties: false
+      required: [playerId, nickname, teamNo, seatNo, role, finalStatus, outcome, civilizationId, civilizationPackVersion, civilizationPackHash]
+      properties:
+        playerId:
+          type: string
+          format: uuid
+        nickname:
+          type: [string, 'null']
+          maxLength: 32
+        teamNo:
+          type: integer
+          minimum: 1
+          maximum: 2
+        seatNo:
+          type: integer
+          minimum: 1
+          maximum: 4
+        role:
+          type: string
+          enum: [PLAYER]
+        finalStatus:
+          type: string
+          enum: [ACTIVE, DISCONNECTED, SURRENDERED, DEFEATED, WINNER]
+        outcome:
+          oneOf:
+            - $ref: '#/components/schemas/MatchOutcome'
+            - type: 'null'
+        civilizationId:
+          type: string
+          maxLength: 96
+        civilizationPackVersion:
+          type: string
+          maxLength: 32
+        civilizationPackHash:
+          type: string
+          maxLength: 71
+    MatchReplayMetadata:
+      type: object
+      additionalProperties: false
+      required: [formatVersion, sha256, sizeBytes, durationMs, status, downloadAvailable]
+      properties:
+        formatVersion:
+          type: integer
+          minimum: 1
+        sha256:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+        sizeBytes:
+          type: integer
+          format: int64
+          minimum: 0
+        durationMs:
+          type: integer
+          format: int64
+          minimum: 0
+        status:
+          type: string
+          enum: [UPLOADING, READY, FAILED, QUARANTINED]
+        downloadAvailable:
+          type: boolean
+          enum: [false]
+          description: Always false while replay assets are local-only and not downloadable through this API.
+    MatchReplay:
+      type: object
+      additionalProperties: false
+      required: [status, metadata]
+      properties:
+        status:
+          $ref: '#/components/schemas/MatchReplayStatus'
+        metadata:
+          oneOf:
+            - $ref: '#/components/schemas/MatchReplayMetadata'
+            - type: 'null'
+    MatchDetail:
+      type: object
+      additionalProperties: false
+      required: [matchId, status, createdAt, startedAt, endedAt, protocolVersion, simulationVersion, gameBuild, rulesetVersion, contentCatalogHash, tickRate, room, map, result, players, replay]
+      properties:
+        matchId:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/MatchStatus'
+        createdAt:
+          type: string
+          format: date-time
+        startedAt:
+          type: [string, 'null']
+          format: date-time
+        endedAt:
+          type: [string, 'null']
+          format: date-time
+        protocolVersion:
+          type: integer
+          minimum: 1
+        simulationVersion:
+          type: string
+        gameBuild:
+          type: string
+        rulesetVersion:
+          type: [string, 'null']
+        contentCatalogHash:
+          type: [string, 'null']
+        tickRate:
+          type: integer
+          minimum: 1
+        room:
+          $ref: '#/components/schemas/MatchRoom'
+        map:
+          $ref: '#/components/schemas/MatchMap'
+        result:
+          oneOf:
+            - $ref: '#/components/schemas/MatchResult'
+            - type: 'null'
+        players:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchPlayer'
+        replay:
+          $ref: '#/components/schemas/MatchReplay'
+    PlayerMatchSummary:
+      type: object
+      additionalProperties: false
+      required: [matchId, roomId, roomCode, mapId, mapRevision, mapTitle, status, createdAt, startedAt, endedAt, teamNo, seatNo, outcome, winnerTeamId, replayStatus]
+      properties:
+        matchId:
+          type: string
+          format: uuid
+        roomId:
+          type: string
+          format: uuid
+        roomCode:
+          type: string
+          maxLength: 16
+        mapId:
+          type: string
+          maxLength: 64
+        mapRevision:
+          type: integer
+          minimum: 1
+        mapTitle:
+          type: [string, 'null']
+          maxLength: 120
+        status:
+          $ref: '#/components/schemas/MatchStatus'
+        createdAt:
+          type: string
+          format: date-time
+        startedAt:
+          type: [string, 'null']
+          format: date-time
+        endedAt:
+          type: [string, 'null']
+          format: date-time
+        teamNo:
+          type: integer
+          minimum: 1
+          maximum: 2
+        seatNo:
+          type: integer
+          minimum: 1
+          maximum: 4
+        outcome:
+          oneOf:
+            - $ref: '#/components/schemas/MatchOutcome'
+            - type: 'null'
+        winnerTeamId:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 2
+        replayStatus:
+          $ref: '#/components/schemas/MatchReplayStatus'
     RoomMember:
       type: object
       required: [playerId, nickname, teamNo, seatNo, ready, owner]

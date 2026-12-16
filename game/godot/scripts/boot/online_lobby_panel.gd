@@ -25,6 +25,34 @@ const CREATE_ROOM_HEADING_TEXT := "创建房间"
 const CREATE_ROOM_TEXT := "创建房间"
 const JOIN_ROOM_TEXT := "加入房间"
 const GUEST_PREFIX := "游客："
+const PROFILE_ENTRY_TEXT := "资料 / 战绩"
+const PROFILE_HEADING_TEXT := "游客资料"
+const PROFILE_IDLE_TEXT := "当前游客资料"
+const PROFILE_OFFLINE_TEXT := "离线模式：未配置联机后端"
+const PROFILE_NOT_CONNECTED_TEXT := "尚未连接联机服务"
+const PROFILE_NICKNAME_PREFIX := "昵称："
+const PROFILE_PLAYER_ID_PREFIX := "玩家 ID："
+const PROFILE_UNAVAILABLE_TEXT := "未连接"
+const PROFILE_BACK_TEXT := "返回大厅"
+const PROFILE_NICKNAME_EDIT_LABEL_TEXT := "修改昵称"
+const PROFILE_NICKNAME_PLACEHOLDER_TEXT := "请输入 2 至 32 个字符"
+const SAVE_NICKNAME_TEXT := "保存昵称"
+const SAVING_NICKNAME_TEXT := "保存中…"
+const PROFILE_NICKNAME_INVALID_TEXT := "昵称需为 2 至 32 个字符"
+const PROFILE_NICKNAME_SAVED_TEXT := "昵称已保存"
+const PROFILE_MATCHES_HEADING_TEXT := "最近比赛"
+const PROFILE_MATCHES_LOADING_TEXT := "正在加载战绩…"
+const PROFILE_MATCHES_EMPTY_TEXT := "暂无最近比赛记录"
+const PROFILE_MATCHES_FAILED_TEXT := "暂时无法加载战绩"
+const PROFILE_MATCHES_RETRY_TEXT := "重试"
+const MATCH_RESULT_WIN_TEXT := "胜"
+const MATCH_RESULT_LOSS_TEXT := "负"
+const MATCH_RESULT_DRAW_TEXT := "平"
+const MATCH_RESULT_IN_PROGRESS_TEXT := "进行中"
+const MATCH_RESULT_ENDED_TEXT := "已结束"
+const MATCH_RESULT_CANCELLED_TEXT := "已取消"
+const MATCH_ROOM_CODE_PREFIX := "房间码："
+const MATCH_TEAM_SEAT_TEMPLATE := "%s · 席位 %d"
 const MAP_HEADING_TEXT := "选择地图"
 const SLOTS_HEADING_TEXT := "每队席位"
 const SLOTS_CAPACITY_TEMPLATE := "该地图最多支持 %dV%d"
@@ -98,8 +126,11 @@ var connection_label: Label
 var guest_label: Label
 var refresh_rooms_button: Button
 var room_list_container: VBoxContainer
+var right_stack: VBoxContainer
 var browser_section: VBoxContainer
 var room_section: VBoxContainer
+var profile_section: VBoxContainer
+var profile_button: Button
 var map_options_container: VBoxContainer
 var slots_row: HBoxContainer
 var slots_capacity_label: Label
@@ -111,6 +142,16 @@ var members_container: VBoxContainer
 var ready_button: Button
 var start_button: Button
 var leave_button: Button
+var profile_back_button: Button
+var profile_status_label: Label
+var profile_nickname_label: Label
+var profile_player_id_label: Label
+var nickname_edit: LineEdit
+var save_nickname_button: Button
+var profile_feedback_label: Label
+var matches_status_label: Label
+var matches_retry_button: Button
+var profile_matches_container: VBoxContainer
 var feedback_label: Label
 var safe_area: MarginContainer
 
@@ -212,10 +253,12 @@ func open_overlay() -> void:
 	_stop_poll_timer()
 	_refresh_connection_label()
 	if not _content_load_error.is_empty():
+		_show_browser_view()
 		_set_controls_available(false)
 		_set_feedback(ERROR_CONTENT_LOAD_TEXT, true)
 		return
 	if backend_client == null or not backend_client.is_configured():
+		_show_browser_view()
 		_set_controls_available(false)
 		_set_feedback(BACKEND_NOT_CONFIGURED_TEXT, true)
 		return
@@ -229,6 +272,7 @@ func close_overlay() -> void:
 	_last_poll_error = ""
 	if _ui_built and feedback_label != null:
 		_set_feedback("", false)
+		_set_profile_feedback("", false)
 	visible = false
 
 
@@ -350,7 +394,7 @@ func _build_content(parent: VBoxContainer) -> void:
 	right_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	right_margin.add_child(right_scroll)
-	var right_stack := VBoxContainer.new()
+	right_stack = VBoxContainer.new()
 	right_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_stack.add_theme_constant_override("separation", 8)
 	right_scroll.add_child(right_stack)
@@ -364,12 +408,26 @@ func _build_content(parent: VBoxContainer) -> void:
 	create_heading.add_theme_font_size_override("font_size", 21)
 	create_heading.add_theme_color_override("font_color", Color(0.95, 0.89, 0.77))
 	browser_section.add_child(create_heading)
+	var identity_row := HBoxContainer.new()
+	identity_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity_row.add_theme_constant_override("separation", 8)
+	browser_section.add_child(identity_row)
 	guest_label = Label.new()
 	guest_label.text = GUEST_PREFIX
+	guest_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	guest_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	guest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	guest_label.add_theme_font_size_override("font_size", 15)
 	guest_label.add_theme_color_override("font_color", Color(0.74, 0.77, 0.66))
-	browser_section.add_child(guest_label)
+	identity_row.add_child(guest_label)
+	profile_button = Button.new()
+	profile_button.name = "ProfileButton"
+	profile_button.text = PROFILE_ENTRY_TEXT
+	profile_button.focus_mode = Control.FOCUS_NONE
+	profile_button.custom_minimum_size = Vector2(128, 40)
+	_style_button(profile_button, false, true)
+	profile_button.pressed.connect(_on_profile_pressed)
+	identity_row.add_child(profile_button)
 	var map_heading := Label.new()
 	map_heading.text = MAP_HEADING_TEXT
 	map_heading.add_theme_font_size_override("font_size", 16)
@@ -453,6 +511,112 @@ func _build_content(parent: VBoxContainer) -> void:
 	_style_button(leave_button, false, false)
 	leave_button.pressed.connect(_on_leave_pressed)
 	action_row.add_child(leave_button)
+	_build_profile_section()
+
+
+func _build_profile_section() -> void:
+	profile_section = VBoxContainer.new()
+	profile_section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	profile_section.add_theme_constant_override("separation", 8)
+	profile_section.visible = false
+	right_stack.add_child(profile_section)
+	var profile_header := HBoxContainer.new()
+	profile_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	profile_header.add_theme_constant_override("separation", 10)
+	profile_section.add_child(profile_header)
+	var profile_heading := Label.new()
+	profile_heading.text = PROFILE_HEADING_TEXT
+	profile_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	profile_heading.add_theme_font_size_override("font_size", 21)
+	profile_heading.add_theme_color_override("font_color", Color(0.95, 0.89, 0.77))
+	profile_header.add_child(profile_heading)
+	profile_back_button = Button.new()
+	profile_back_button.text = PROFILE_BACK_TEXT
+	profile_back_button.focus_mode = Control.FOCUS_NONE
+	profile_back_button.custom_minimum_size = Vector2(112, 40)
+	_style_button(profile_back_button, false, true)
+	profile_back_button.pressed.connect(_on_profile_back_pressed)
+	profile_header.add_child(profile_back_button)
+	profile_status_label = Label.new()
+	profile_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	profile_status_label.add_theme_font_size_override("font_size", 15)
+	profile_status_label.add_theme_color_override("font_color", Color(0.74, 0.77, 0.66))
+	profile_section.add_child(profile_status_label)
+	var info_panel := PanelContainer.new()
+	info_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_style_panel(info_panel, Color(0.105, 0.105, 0.084, 0.96), Color(0.30, 0.27, 0.21, 0.9), 1, 10)
+	profile_section.add_child(info_panel)
+	var info_margin := _make_margin(12, 10, 12, 10)
+	info_panel.add_child(info_margin)
+	var info_box := VBoxContainer.new()
+	info_box.add_theme_constant_override("separation", 6)
+	info_margin.add_child(info_box)
+	profile_nickname_label = Label.new()
+	profile_nickname_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	profile_nickname_label.add_theme_font_size_override("font_size", 16)
+	profile_nickname_label.add_theme_color_override("font_color", Color(0.94, 0.87, 0.72))
+	info_box.add_child(profile_nickname_label)
+	profile_player_id_label = Label.new()
+	profile_player_id_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	profile_player_id_label.add_theme_font_size_override("font_size", 14)
+	profile_player_id_label.add_theme_color_override("font_color", Color(0.67, 0.69, 0.60))
+	info_box.add_child(profile_player_id_label)
+	var nickname_heading := Label.new()
+	nickname_heading.text = PROFILE_NICKNAME_EDIT_LABEL_TEXT
+	nickname_heading.add_theme_font_size_override("font_size", 16)
+	nickname_heading.add_theme_color_override("font_color", Color(0.86, 0.80, 0.67))
+	profile_section.add_child(nickname_heading)
+	var nickname_row := HBoxContainer.new()
+	nickname_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nickname_row.add_theme_constant_override("separation", 8)
+	profile_section.add_child(nickname_row)
+	nickname_edit = LineEdit.new()
+	nickname_edit.name = "NicknameEdit"
+	nickname_edit.max_length = WarfireBackendSession.MAX_NICKNAME_LENGTH
+	nickname_edit.placeholder_text = PROFILE_NICKNAME_PLACEHOLDER_TEXT
+	nickname_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nickname_edit.custom_minimum_size = Vector2(0, 44)
+	nickname_edit.add_theme_font_size_override("font_size", 16)
+	nickname_row.add_child(nickname_edit)
+	save_nickname_button = Button.new()
+	save_nickname_button.text = SAVE_NICKNAME_TEXT
+	save_nickname_button.focus_mode = Control.FOCUS_NONE
+	save_nickname_button.custom_minimum_size = Vector2(112, 44)
+	_style_button(save_nickname_button, true, true)
+	save_nickname_button.pressed.connect(_on_save_nickname_pressed)
+	nickname_row.add_child(save_nickname_button)
+	profile_feedback_label = Label.new()
+	profile_feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	profile_feedback_label.add_theme_font_size_override("font_size", 14)
+	profile_feedback_label.add_theme_color_override("font_color", Color(0.74, 0.88, 0.66))
+	profile_section.add_child(profile_feedback_label)
+	var matches_heading := Label.new()
+	matches_heading.text = PROFILE_MATCHES_HEADING_TEXT
+	matches_heading.add_theme_font_size_override("font_size", 21)
+	matches_heading.add_theme_color_override("font_color", Color(0.95, 0.89, 0.77))
+	profile_section.add_child(matches_heading)
+	var matches_status_row := HBoxContainer.new()
+	matches_status_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	matches_status_row.add_theme_constant_override("separation", 10)
+	profile_section.add_child(matches_status_row)
+	matches_status_label = Label.new()
+	matches_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	matches_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	matches_status_label.add_theme_font_size_override("font_size", 15)
+	matches_status_label.add_theme_color_override("font_color", Color(0.74, 0.77, 0.66))
+	matches_status_row.add_child(matches_status_label)
+	matches_retry_button = Button.new()
+	matches_retry_button.text = PROFILE_MATCHES_RETRY_TEXT
+	matches_retry_button.focus_mode = Control.FOCUS_NONE
+	matches_retry_button.custom_minimum_size = Vector2(88, 40)
+	_style_button(matches_retry_button, false, true)
+	matches_retry_button.visible = false
+	matches_retry_button.pressed.connect(_on_matches_retry_pressed)
+	matches_status_row.add_child(matches_retry_button)
+	profile_matches_container = VBoxContainer.new()
+	profile_matches_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	profile_matches_container.add_theme_constant_override("separation", 8)
+	profile_section.add_child(profile_matches_container)
 
 
 func _build_create_options() -> void:
@@ -641,6 +805,91 @@ func _initialize_online_session() -> void:
 	_set_feedback("", false)
 	if restored_room:
 		_start_poll_timer()
+
+
+func _on_profile_pressed() -> void:
+	if _busy_operation != "" or _launching_battle:
+		return
+	_show_profile_view()
+	_set_feedback("", false)
+	_set_profile_feedback("", false)
+	_clear_profile_matches()
+	if backend_client == null or not backend_client.is_configured():
+		_show_profile_matches_offline()
+		return
+	await _load_recent_matches()
+
+
+func _load_recent_matches() -> void:
+	if current_view != "profile" or backend_client == null or not backend_client.is_configured():
+		return
+	if _begin_busy("profile_matches", PROFILE_MATCHES_LOADING_TEXT) == 0:
+		return
+	var token := _busy_token
+	var generation := _request_generation
+	var player_before := str(backend_client.session.player_id)
+	_clear_profile_matches()
+	matches_status_label.text = PROFILE_MATCHES_LOADING_TEXT
+	matches_status_label.visible = true
+	var result: Dictionary = await backend_client.list_my_matches()
+	if _request_is_stale(generation, token):
+		return
+	_finish_busy(token)
+	if str(backend_client.session.player_id) != player_before:
+		_refresh_profile_identity(true)
+	_refresh_connection_label()
+	if not bool(result.get("ok", false)):
+		_show_profile_matches_failed()
+		_set_feedback(_result_message(result), true)
+		return
+	_apply_profile_matches(result.get("data", []))
+	_set_feedback("", false)
+
+
+func _on_save_nickname_pressed() -> void:
+	if _busy_operation != "" or _launching_battle or current_view != "profile":
+		return
+	if backend_client == null or not backend_client.is_configured():
+		_set_profile_feedback(PROFILE_OFFLINE_TEXT, true)
+		return
+	if not backend_client.session.has_session():
+		_set_profile_feedback(PROFILE_NOT_CONNECTED_TEXT, true)
+		return
+	var nickname := nickname_edit.text.strip_edges()
+	if not WarfireBackendSession.is_nickname(nickname, 2):
+		_set_profile_feedback(PROFILE_NICKNAME_INVALID_TEXT, true)
+		_set_feedback(PROFILE_NICKNAME_INVALID_TEXT, true)
+		return
+	if _begin_busy("profile_save", SAVING_NICKNAME_TEXT) == 0:
+		return
+	var token := _busy_token
+	var generation := _request_generation
+	var result: Dictionary = await backend_client.update_profile(nickname)
+	if _request_is_stale(generation, token):
+		return
+	_finish_busy(token)
+	if not bool(result.get("ok", false)):
+		var message := _result_message(result)
+		_set_profile_feedback(message, true)
+		_set_feedback(message, true)
+		return
+	_refresh_connection_label()
+	_refresh_profile_identity(true)
+	_set_profile_feedback(PROFILE_NICKNAME_SAVED_TEXT, false)
+	_set_feedback(PROFILE_NICKNAME_SAVED_TEXT, false)
+
+
+func _on_matches_retry_pressed() -> void:
+	if _busy_operation != "" or _launching_battle or current_view != "profile":
+		return
+	await _load_recent_matches()
+
+
+func _on_profile_back_pressed() -> void:
+	_invalidate_requests()
+	_set_feedback("", false)
+	_set_profile_feedback("", false)
+	_show_browser_view()
 
 
 func _on_refresh_rooms_pressed() -> void:
@@ -1092,6 +1341,7 @@ func _rebuild_members() -> void:
 
 func _refresh_controls() -> void:
 	var configured := backend_client != null and backend_client.is_configured()
+	var has_session := configured and backend_client != null and backend_client.session.has_session()
 	var idle := configured and _busy_operation == "" and not _launching_battle
 	var can_return := not _launching_battle
 	if return_button != null:
@@ -1115,6 +1365,17 @@ func _refresh_controls() -> void:
 		(slot_buttons[slots] as Button).disabled = not idle or int(slots) > slot_capacity
 	for join_button in join_buttons.values():
 		(join_button as Button).disabled = not idle
+	if profile_button != null:
+		profile_button.disabled = _busy_operation != "" or _launching_battle
+	if profile_back_button != null:
+		profile_back_button.disabled = _launching_battle
+	if nickname_edit != null:
+		nickname_edit.editable = idle and has_session
+	if save_nickname_button != null:
+		save_nickname_button.disabled = not idle or not has_session
+		save_nickname_button.text = SAVING_NICKNAME_TEXT if _busy_operation == "profile_save" else SAVE_NICKNAME_TEXT
+	if matches_retry_button != null:
+		matches_retry_button.disabled = not idle
 	if connection_label != null:
 		if not configured:
 			connection_label.text = BACKEND_NOT_CONFIGURED_TEXT
@@ -1125,17 +1386,50 @@ func _refresh_controls() -> void:
 
 
 func _refresh_connection_label() -> void:
-	if connection_label == null:
-		return
 	if backend_client == null or not backend_client.is_configured():
-		connection_label.text = BACKEND_NOT_CONFIGURED_TEXT
+		if connection_label != null:
+			connection_label.text = BACKEND_NOT_CONFIGURED_TEXT
+		if guest_label != null:
+			guest_label.text = GUEST_PREFIX + PROFILE_UNAVAILABLE_TEXT
+		_refresh_profile_identity(false)
 		return
-	connection_label.text = "联机服务：%s" % backend_client.base_url
+	if connection_label != null:
+		connection_label.text = "联机服务：%s" % backend_client.base_url
 	if guest_label != null:
 		if backend_client.session.has_session():
 			guest_label.text = GUEST_PREFIX + backend_client.session.nickname
 		else:
-			guest_label.text = GUEST_PREFIX + "未连接"
+			guest_label.text = GUEST_PREFIX + PROFILE_UNAVAILABLE_TEXT
+	_refresh_profile_identity(false)
+
+
+func _refresh_profile_identity(fill_edit: bool) -> void:
+	var configured := backend_client != null and backend_client.is_configured()
+	var has_session := configured and backend_client != null and backend_client.session.has_session()
+	if profile_status_label != null:
+		if not configured:
+			profile_status_label.text = PROFILE_OFFLINE_TEXT
+		elif has_session:
+			profile_status_label.text = PROFILE_IDLE_TEXT
+		else:
+			profile_status_label.text = PROFILE_NOT_CONNECTED_TEXT
+	var nickname := PROFILE_UNAVAILABLE_TEXT
+	var player_id := PROFILE_UNAVAILABLE_TEXT
+	var edit_nickname := ""
+	if has_session:
+		var session_nickname := str(backend_client.session.nickname)
+		if not session_nickname.is_empty():
+			nickname = session_nickname
+			edit_nickname = session_nickname
+		var session_player_id := str(backend_client.session.player_id)
+		if not session_player_id.is_empty():
+			player_id = session_player_id
+	if profile_nickname_label != null:
+		profile_nickname_label.text = PROFILE_NICKNAME_PREFIX + nickname
+	if profile_player_id_label != null:
+		profile_player_id_label.text = PROFILE_PLAYER_ID_PREFIX + player_id
+	if fill_edit and nickname_edit != null:
+		nickname_edit.text = edit_nickname
 
 
 func _set_controls_available(available: bool) -> void:
@@ -1157,14 +1451,32 @@ func _show_browser_view() -> void:
 		browser_section.visible = true
 	if room_section != null:
 		room_section.visible = false
+	if profile_section != null:
+		profile_section.visible = false
 	_refresh_controls()
 
 
 func _show_room_view() -> void:
+	current_view = "room"
 	if browser_section != null:
 		browser_section.visible = false
 	if room_section != null:
 		room_section.visible = true
+	if profile_section != null:
+		profile_section.visible = false
+
+
+func _show_profile_view() -> void:
+	_stop_poll_timer()
+	current_view = "profile"
+	if browser_section != null:
+		browser_section.visible = false
+	if room_section != null:
+		room_section.visible = false
+	if profile_section != null:
+		profile_section.visible = true
+	_refresh_profile_identity(true)
+	_refresh_controls()
 
 
 func _return_to_room_list() -> void:
@@ -1206,6 +1518,9 @@ func _stop_poll_timer() -> void:
 func _on_visibility_changed() -> void:
 	if not visible:
 		_stop_poll_timer()
+		if _busy_operation in ["profile_matches", "profile_save"]:
+			_invalidate_requests()
+			_refresh_controls()
 	elif current_view == "room" and not current_room.is_empty() and not _launching_battle:
 		_start_poll_timer()
 
@@ -1334,6 +1649,135 @@ func _set_feedback(text: String, is_error: bool) -> void:
 		"font_color",
 		Color(0.95, 0.58, 0.43) if is_error else Color(0.74, 0.88, 0.66)
 	)
+
+
+func _set_profile_feedback(text: String, is_error: bool) -> void:
+	if profile_feedback_label == null:
+		return
+	profile_feedback_label.text = text
+	profile_feedback_label.add_theme_color_override(
+		"font_color",
+		Color(0.95, 0.58, 0.43) if is_error else Color(0.74, 0.88, 0.66)
+	)
+
+
+func _clear_profile_matches() -> void:
+	if profile_matches_container != null:
+		for child in profile_matches_container.get_children():
+			profile_matches_container.remove_child(child)
+			child.queue_free()
+	if matches_status_label != null:
+		matches_status_label.text = ""
+		matches_status_label.visible = false
+	if matches_retry_button != null:
+		matches_retry_button.visible = false
+
+
+func _show_profile_matches_offline() -> void:
+	_clear_profile_matches()
+	if matches_status_label != null:
+		matches_status_label.text = PROFILE_OFFLINE_TEXT
+		matches_status_label.visible = true
+	if matches_retry_button != null:
+		matches_retry_button.visible = false
+
+
+func _show_profile_matches_failed() -> void:
+	if matches_status_label != null:
+		matches_status_label.text = PROFILE_MATCHES_FAILED_TEXT
+		matches_status_label.visible = true
+	if matches_retry_button != null:
+		matches_retry_button.visible = true
+
+
+func _apply_profile_matches(matches: Array) -> void:
+	_clear_profile_matches()
+	var rendered := 0
+	for entry in matches:
+		if not entry is Dictionary:
+			continue
+		_add_profile_match_card(entry)
+		rendered += 1
+	if rendered == 0:
+		matches_status_label.text = PROFILE_MATCHES_EMPTY_TEXT
+		matches_status_label.visible = true
+		return
+	matches_status_label.text = ""
+	matches_status_label.visible = false
+
+
+func _add_profile_match_card(match: Dictionary) -> void:
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_style_panel(card, Color(0.105, 0.105, 0.084, 0.96), Color(0.30, 0.27, 0.21, 0.9), 1, 10)
+	profile_matches_container.add_child(card)
+	var margin := _make_margin(12, 9, 12, 9)
+	card.add_child(margin)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 3)
+	margin.add_child(box)
+	var primary := Label.new()
+	primary.text = "%s · %s · %s" % [
+		_profile_match_result_text(str(match.get("status", "")), match.get("outcome")),
+		_profile_match_map_name(match),
+		_profile_match_date(match),
+	]
+	primary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	primary.add_theme_font_size_override("font_size", 16)
+	primary.add_theme_color_override("font_color", Color(0.94, 0.87, 0.72))
+	box.add_child(primary)
+	var secondary := Label.new()
+	secondary.text = "%s%s · %s" % [
+		MATCH_ROOM_CODE_PREFIX,
+		str(match.get("roomCode", "")),
+		_profile_match_team_seat(match),
+	]
+	secondary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	secondary.add_theme_font_size_override("font_size", 14)
+	secondary.add_theme_color_override("font_color", Color(0.67, 0.69, 0.60))
+	box.add_child(secondary)
+
+
+func _profile_match_result_text(status: String, outcome: Variant) -> String:
+	if outcome is String:
+		match str(outcome):
+			"WIN":
+				return MATCH_RESULT_WIN_TEXT
+			"LOSS":
+				return MATCH_RESULT_LOSS_TEXT
+			"DRAW":
+				return MATCH_RESULT_DRAW_TEXT
+	match status:
+		"CREATED", "RUNNING":
+			return MATCH_RESULT_IN_PROGRESS_TEXT
+		"ENDED":
+			return MATCH_RESULT_ENDED_TEXT
+		"CANCELLED":
+			return MATCH_RESULT_CANCELLED_TEXT
+	return status
+
+
+func _profile_match_map_name(match: Dictionary) -> String:
+	var title_value: Variant = match.get("mapTitle")
+	if title_value is String and not str(title_value).strip_edges().is_empty():
+		return str(title_value)
+	return _map_display_name(str(match.get("mapId", "")))
+
+
+func _profile_match_date(match: Dictionary) -> String:
+	var created_at := str(match.get("createdAt", ""))
+	return created_at.left(10)
+
+
+func _profile_match_team_seat(match: Dictionary) -> String:
+	var team_no := int(match.get("teamNo", 0))
+	var seat_no := int(match.get("seatNo", 0))
+	var team_text := "队伍 %d" % team_no
+	if team_no == 1:
+		team_text = TEAM_ONE_TEXT
+	elif team_no == 2:
+		team_text = TEAM_TWO_TEXT
+	return MATCH_TEAM_SEAT_TEMPLATE % [team_text, seat_no]
 
 
 func _map_display_name(map_id: String) -> String:

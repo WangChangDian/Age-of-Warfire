@@ -4,6 +4,10 @@ extends Node
 const GUEST_LOGIN_PATH := "/api/v1/auth/guest"
 const PROFILE_ME_PATH := "/api/v1/profile/me"
 const ROOMS_PATH := "/api/v1/rooms"
+const MATCHES_PATH := "/api/v1/matches"
+const PLAYERS_ME_MATCHES_PATH := "/api/v1/players/me/matches"
+const MIN_MATCH_LIST_LIMIT := 1
+const MAX_MATCH_LIST_LIMIT := 100
 const DEFAULT_TIMEOUT_SECONDS := 8.0
 const CATALOG_HASH_PATTERN := "^sha256:[0-9a-f]{64}$"
 const DATETIME_PATTERN := "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
@@ -59,6 +63,8 @@ const USER_ERROR_MESSAGES := {
 	"PROFILE_NOT_FOUND": "玩家资料不存在",
 	"ROOM_NOT_IN_MATCH": "房间尚未开始对局",
 	"MATCH_NOT_FOUND": "对局不存在",
+	"MATCH_PARTICIPANT_REQUIRED": "只有对局参与者可以查看该对局",
+	"LIMIT_INVALID": "战绩查询数量必须在 1 到 100 之间",
 	"MATCH_SERVER_NOT_READY": "战场服务器尚未就绪，请稍后重试",
 }
 
@@ -91,6 +97,8 @@ const KNOWN_ERROR_CODES := [
 	"PROFILE_NOT_FOUND",
 	"ROOM_NOT_IN_MATCH",
 	"MATCH_NOT_FOUND",
+	"MATCH_PARTICIPANT_REQUIRED",
+	"LIMIT_INVALID",
 	"MATCH_SERVER_NOT_READY",
 	"UNAUTHORIZED",
 ]
@@ -208,16 +216,21 @@ func get_profile() -> Dictionary:
 	var result: Dictionary = await _request_json(
 		"GET", PROFILE_ME_PATH, null, 200, "object", Callable(self, "_validate_profile")
 	)
-	return result
+	if not bool(result.get("ok", false)):
+		return result
+	return _sync_profile_session(result)
 
 
 func update_profile(nickname: String) -> Dictionary:
-	if not WarfireBackendSession.is_nickname(nickname, 2):
+	var normalized_nickname := nickname.strip_edges()
+	if not WarfireBackendSession.is_nickname(normalized_nickname, 2):
 		return _failure("BACKEND_REQUEST_INVALID")
 	var result: Dictionary = await _request_json(
-		"PATCH", PROFILE_ME_PATH, {"nickname": nickname}, 200, "object", Callable(self, "_validate_profile")
+		"PATCH", PROFILE_ME_PATH, {"nickname": normalized_nickname}, 200, "object", Callable(self, "_validate_profile")
 	)
-	return result
+	if not bool(result.get("ok", false)):
+		return result
+	return _sync_profile_session(result)
 
 
 func list_rooms() -> Dictionary:
@@ -294,6 +307,30 @@ func get_spectator_ticket(room_id: String) -> Dictionary:
 		return _failure("BACKEND_REQUEST_INVALID")
 	return await _request_json(
 		"GET", _room_path(room_id) + "/spectator-ticket", null, 200, "object", Callable(self, "_validate_spectator_ticket")
+	)
+
+
+func get_match(match_id: String) -> Dictionary:
+	if not WarfireBackendSession.is_uuid(match_id):
+		return _failure("BACKEND_REQUEST_INVALID")
+	return await _request_json(
+		"GET", MATCHES_PATH + "/" + match_id, null, 200, "object", Callable(self, "_validate_match_detail")
+	)
+
+
+func list_my_matches(limit: Variant = 20) -> Dictionary:
+	if not _is_integer_number(limit):
+		return _failure("LIMIT_INVALID")
+	var page_limit := int(limit)
+	if page_limit < MIN_MATCH_LIST_LIMIT or page_limit > MAX_MATCH_LIST_LIMIT:
+		return _failure("LIMIT_INVALID")
+	return await _request_json(
+		"GET",
+		PLAYERS_ME_MATCHES_PATH + "?limit=%d" % page_limit,
+		null,
+		200,
+		"array",
+		Callable(self, "_validate_player_match_list")
 	)
 
 
@@ -583,6 +620,26 @@ func _validate_profile(value: Variant) -> Dictionary:
 	}
 
 
+func _sync_profile_session(result: Dictionary) -> Dictionary:
+	if not session.has_session():
+		return _failure("BACKEND_SESSION_MISSING")
+	var profile: Variant = result.get("data")
+	if not profile is Dictionary:
+		return _invalid_response()
+	var data: Dictionary = profile
+	if str(data.get("playerId", "")) != str(session.player_id):
+		return _invalid_response()
+	var saved := session.save(
+		str(session.player_id),
+		str(data.get("nickname", "")),
+		str(session.access_token),
+		session_path
+	)
+	if not bool(saved.get("ok", false)):
+		return _failure(str(saved.get("error", "BACKEND_SESSION_WRITE_FAILED")), str(saved.get("message", "")))
+	return result
+
+
 func _validate_room_list(value: Variant) -> Dictionary:
 	if not value is Array:
 		return _invalid_response()
@@ -781,6 +838,300 @@ func _validate_spectator_ticket(value: Variant) -> Dictionary:
 	return {"ok": true, "data": normalized}
 
 
+func _validate_match_detail(value: Variant) -> Dictionary:
+	if not value is Dictionary:
+		return _invalid_response()
+	var data: Dictionary = value
+	var match_result := _read_uuid(data, "matchId")
+	var status_result := _read_string(data, "status", 1, 64, true)
+	var created_result := _read_datetime(data, "createdAt")
+	var started_result := _read_nullable_datetime(data, "startedAt")
+	var ended_result := _read_nullable_datetime(data, "endedAt")
+	var protocol_result := _read_int(data, "protocolVersion", 1, 2147483647)
+	var simulation_result := _read_string(data, "simulationVersion", 1, 128, true)
+	var build_result := _read_string(data, "gameBuild", 1, 128, true)
+	var ruleset_result := _read_nullable_string(data, "rulesetVersion", 0, 128)
+	var catalog_result := _read_nullable_string(data, "contentCatalogHash", 0, 256)
+	var tick_result := _read_int(data, "tickRate", 1, 2147483647)
+	if not _all_valid([
+		match_result, status_result, created_result, started_result, ended_result,
+		protocol_result, simulation_result, build_result, ruleset_result, catalog_result,
+		tick_result,
+	]):
+		return _invalid_response()
+	if not data.has("room") or not data.has("map") or not data.has("result") \
+			or not data.has("players") or not data.has("replay"):
+		return _invalid_response()
+	var room_result := _validate_match_room(data.get("room"))
+	var map_result := _validate_match_map(data.get("map"))
+	var result_result := _validate_nullable_match_result(data.get("result"))
+	var players_result := _validate_match_players(data.get("players"))
+	var replay_result := _validate_match_replay(data.get("replay"))
+	if not _all_valid([room_result, map_result, result_result, players_result, replay_result]):
+		return _invalid_response()
+	return {
+		"ok": true,
+		"data": {
+			"matchId": str(match_result.get("value", "")),
+			"status": str(status_result.get("value", "")),
+			"createdAt": str(created_result.get("value", "")),
+			"startedAt": started_result.get("value"),
+			"endedAt": ended_result.get("value"),
+			"protocolVersion": int(protocol_result.get("value", 0)),
+			"simulationVersion": str(simulation_result.get("value", "")),
+			"gameBuild": str(build_result.get("value", "")),
+			"rulesetVersion": ruleset_result.get("value"),
+			"contentCatalogHash": catalog_result.get("value"),
+			"tickRate": int(tick_result.get("value", 0)),
+			"room": room_result.get("data"),
+			"map": map_result.get("data"),
+			"result": result_result.get("data"),
+			"players": players_result.get("data"),
+			"replay": replay_result.get("data"),
+		},
+	}
+
+
+func _validate_match_room(value: Variant) -> Dictionary:
+	if not value is Dictionary:
+		return _invalid_response()
+	var data: Dictionary = value
+	var id_result := _read_uuid(data, "id")
+	var code_result := _read_string(data, "roomCode", 1, 64, true)
+	var owner_result := _read_uuid(data, "ownerPlayerId")
+	var status_result := _read_string(data, "status", 1, 64, true)
+	var slots_result := _read_int(data, "slotsPerTeam", 1, 4)
+	var max_result := _read_int(data, "maxPlayers", 1, 64)
+	var created_result := _read_datetime(data, "createdAt")
+	var updated_result := _read_datetime(data, "updatedAt")
+	if not _all_valid([
+		id_result, code_result, owner_result, status_result, slots_result, max_result,
+		created_result, updated_result,
+	]):
+		return _invalid_response()
+	return {
+		"ok": true,
+		"data": {
+			"id": str(id_result.get("value", "")),
+			"roomCode": str(code_result.get("value", "")),
+			"ownerPlayerId": str(owner_result.get("value", "")),
+			"status": str(status_result.get("value", "")),
+			"slotsPerTeam": int(slots_result.get("value", 0)),
+			"maxPlayers": int(max_result.get("value", 0)),
+			"createdAt": str(created_result.get("value", "")),
+			"updatedAt": str(updated_result.get("value", "")),
+		},
+	}
+
+
+func _validate_match_map(value: Variant) -> Dictionary:
+	if not value is Dictionary:
+		return _invalid_response()
+	var data: Dictionary = value
+	var map_result := _read_string(data, "mapId", 1, 64, true)
+	var revision_result := _read_int(data, "mapRevision", 1, 2147483647)
+	var title_result := _read_nullable_string(data, "title", 0, 120)
+	var sha_result := _read_string(data, "mapSha256", 1, 256, true)
+	var logical_result := _read_nullable_string(data, "mapLogicalHash", 0, 256)
+	var presentation_result := _read_nullable_string(data, "mapPresentationHash", 0, 256)
+	var root_result := _read_nullable_string(data, "mapRootHash", 0, 256)
+	if not _all_valid([
+		map_result, revision_result, title_result, sha_result, logical_result,
+		presentation_result, root_result,
+	]):
+		return _invalid_response()
+	return {
+		"ok": true,
+		"data": {
+			"mapId": str(map_result.get("value", "")),
+			"mapRevision": int(revision_result.get("value", 0)),
+			"title": title_result.get("value"),
+			"mapSha256": str(sha_result.get("value", "")),
+			"mapLogicalHash": logical_result.get("value"),
+			"mapPresentationHash": presentation_result.get("value"),
+			"mapRootHash": root_result.get("value"),
+		},
+	}
+
+
+func _validate_nullable_match_result(value: Variant) -> Dictionary:
+	if value == null:
+		return {"ok": true, "data": null}
+	return _validate_match_result(value)
+
+
+func _validate_match_result(value: Variant) -> Dictionary:
+	if not value is Dictionary:
+		return _invalid_response()
+	var data: Dictionary = value
+	var outcome_result := _read_enum(data, "outcome", ["WIN", "LOSS", "DRAW"])
+	var winner_result := _read_nullable_int(data, "winnerTeamId", 1, 2)
+	var settled_result := _read_nullable_datetime(data, "settledAt")
+	if not _all_valid([outcome_result, winner_result, settled_result]):
+		return _invalid_response()
+	return {
+		"ok": true,
+		"data": {
+			"outcome": str(outcome_result.get("value", "")),
+			"winnerTeamId": winner_result.get("value"),
+			"settledAt": settled_result.get("value"),
+		},
+	}
+
+
+func _validate_match_players(value: Variant) -> Dictionary:
+	if not value is Array:
+		return _invalid_response()
+	var players: Array = []
+	for entry in value:
+		var player_result := _validate_match_player(entry)
+		if not bool(player_result.get("ok", false)):
+			return _invalid_response()
+		players.append(player_result.get("data"))
+	return {"ok": true, "data": players}
+
+
+func _validate_match_player(value: Variant) -> Dictionary:
+	if not value is Dictionary:
+		return _invalid_response()
+	var data: Dictionary = value
+	var player_result := _read_uuid(data, "playerId")
+	var nickname_result := _read_nullable_string(data, "nickname", 0, WarfireBackendSession.MAX_NICKNAME_LENGTH)
+	var team_result := _read_int(data, "teamNo", 1, 2)
+	var seat_result := _read_int(data, "seatNo", 1, 4)
+	var role_result := _read_enum(data, "role", ["PLAYER"])
+	var final_status_result := _read_string(data, "finalStatus", 1, 64, true)
+	var outcome_result := _read_nullable_enum(data, "outcome", ["WIN", "LOSS", "DRAW"])
+	var civilization_result := _read_string(data, "civilizationId", 1, 96, true)
+	var version_result := _read_string(data, "civilizationPackVersion", 1, 64, true)
+	var hash_result := _read_string(data, "civilizationPackHash", 1, 128, true)
+	if not _all_valid([
+		player_result, nickname_result, team_result, seat_result, role_result,
+		final_status_result, outcome_result, civilization_result, version_result, hash_result,
+	]):
+		return _invalid_response()
+	return {
+		"ok": true,
+		"data": {
+			"playerId": str(player_result.get("value", "")),
+			"nickname": nickname_result.get("value"),
+			"teamNo": int(team_result.get("value", 0)),
+			"seatNo": int(seat_result.get("value", 0)),
+			"role": str(role_result.get("value", "")),
+			"finalStatus": str(final_status_result.get("value", "")),
+			"outcome": outcome_result.get("value"),
+			"civilizationId": str(civilization_result.get("value", "")),
+			"civilizationPackVersion": str(version_result.get("value", "")),
+			"civilizationPackHash": str(hash_result.get("value", "")),
+		},
+	}
+
+
+func _validate_match_replay(value: Variant) -> Dictionary:
+	if not value is Dictionary:
+		return _invalid_response()
+	var data: Dictionary = value
+	var status_result := _read_string(data, "status", 1, 64, true)
+	if not bool(status_result.get("ok", false)) or not data.has("metadata"):
+		return _invalid_response()
+	var metadata_result := _validate_nullable_replay_metadata(data.get("metadata"))
+	if not bool(metadata_result.get("ok", false)):
+		return _invalid_response()
+	return {
+		"ok": true,
+		"data": {
+			"status": str(status_result.get("value", "")),
+			"metadata": metadata_result.get("data"),
+		},
+	}
+
+
+func _validate_nullable_replay_metadata(value: Variant) -> Dictionary:
+	if value == null:
+		return {"ok": true, "data": null}
+	if not value is Dictionary:
+		return _invalid_response()
+	var data: Dictionary = value
+	var version_result := _read_int(data, "formatVersion", 1, 2147483647)
+	var sha_result := _read_string(data, "sha256", 1, 256, true)
+	var size_result := _read_nonnegative_int64(data, "sizeBytes")
+	var duration_result := _read_nonnegative_int64(data, "durationMs")
+	var status_result := _read_string(data, "status", 1, 64, true)
+	var download_result := _read_bool(data, "downloadAvailable")
+	if not _all_valid([version_result, sha_result, size_result, duration_result, status_result, download_result]):
+		return _invalid_response()
+	return {
+		"ok": true,
+		"data": {
+			"formatVersion": int(version_result.get("value", 0)),
+			"sha256": str(sha_result.get("value", "")),
+			"sizeBytes": int(size_result.get("value", 0)),
+			"durationMs": int(duration_result.get("value", 0)),
+			"status": str(status_result.get("value", "")),
+			"downloadAvailable": bool(download_result.get("value", false)),
+		},
+	}
+
+
+func _validate_player_match_list(value: Variant) -> Dictionary:
+	if not value is Array:
+		return _invalid_response()
+	var matches: Array = []
+	for entry in value:
+		var match_result := _validate_player_match_summary(entry)
+		if not bool(match_result.get("ok", false)):
+			return _invalid_response()
+		matches.append(match_result.get("data"))
+	return {"ok": true, "data": matches}
+
+
+func _validate_player_match_summary(value: Variant) -> Dictionary:
+	if not value is Dictionary:
+		return _invalid_response()
+	var data: Dictionary = value
+	var match_result := _read_uuid(data, "matchId")
+	var room_result := _read_uuid(data, "roomId")
+	var room_code_result := _read_string(data, "roomCode", 1, 64, true)
+	var map_result := _read_string(data, "mapId", 1, 64, true)
+	var revision_result := _read_int(data, "mapRevision", 1, 2147483647)
+	var title_result := _read_nullable_string(data, "mapTitle", 0, 120)
+	var status_result := _read_string(data, "status", 1, 64, true)
+	var created_result := _read_datetime(data, "createdAt")
+	var started_result := _read_nullable_datetime(data, "startedAt")
+	var ended_result := _read_nullable_datetime(data, "endedAt")
+	var team_result := _read_int(data, "teamNo", 1, 2)
+	var seat_result := _read_int(data, "seatNo", 1, 4)
+	var outcome_result := _read_nullable_enum(data, "outcome", ["WIN", "LOSS", "DRAW"])
+	var winner_result := _read_nullable_int(data, "winnerTeamId", 1, 2)
+	var replay_result := _read_string(data, "replayStatus", 1, 64, true)
+	if not _all_valid([
+		match_result, room_result, room_code_result, map_result, revision_result, title_result,
+		status_result, created_result, started_result, ended_result, team_result, seat_result,
+		outcome_result, winner_result, replay_result,
+	]):
+		return _invalid_response()
+	return {
+		"ok": true,
+		"data": {
+			"matchId": str(match_result.get("value", "")),
+			"roomId": str(room_result.get("value", "")),
+			"roomCode": str(room_code_result.get("value", "")),
+			"mapId": str(map_result.get("value", "")),
+			"mapRevision": int(revision_result.get("value", 0)),
+			"mapTitle": title_result.get("value"),
+			"status": str(status_result.get("value", "")),
+			"createdAt": str(created_result.get("value", "")),
+			"startedAt": started_result.get("value"),
+			"endedAt": ended_result.get("value"),
+			"teamNo": int(team_result.get("value", 0)),
+			"seatNo": int(seat_result.get("value", 0)),
+			"outcome": outcome_result.get("value"),
+			"winnerTeamId": winner_result.get("value"),
+			"replayStatus": str(replay_result.get("value", "")),
+		},
+	}
+
+
 func _read_string(
 	data: Dictionary,
 	key: String,
@@ -859,6 +1210,53 @@ func _read_datetime(data: Dictionary, key: String) -> Dictionary:
 	if not _matches_pattern(text, DATETIME_PATTERN):
 		return {"ok": false}
 	return {"ok": true, "value": text}
+
+
+func _read_nullable_string(
+	data: Dictionary,
+	key: String,
+	min_length: int,
+	max_length: int,
+	require_nonblank: bool = false
+) -> Dictionary:
+	if not data.has(key):
+		return {"ok": false}
+	if data.get(key) == null:
+		return {"ok": true, "value": null}
+	return _read_string(data, key, min_length, max_length, require_nonblank)
+
+
+func _read_nullable_int(data: Dictionary, key: String, min_value: int, max_value: int) -> Dictionary:
+	if not data.has(key):
+		return {"ok": false}
+	if data.get(key) == null:
+		return {"ok": true, "value": null}
+	return _read_int(data, key, min_value, max_value)
+
+
+func _read_nullable_enum(data: Dictionary, key: String, allowed: Array) -> Dictionary:
+	if not data.has(key):
+		return {"ok": false}
+	if data.get(key) == null:
+		return {"ok": true, "value": null}
+	return _read_enum(data, key, allowed)
+
+
+func _read_nullable_datetime(data: Dictionary, key: String) -> Dictionary:
+	if not data.has(key):
+		return {"ok": false}
+	if data.get(key) == null:
+		return {"ok": true, "value": null}
+	return _read_datetime(data, key)
+
+
+func _read_nonnegative_int64(data: Dictionary, key: String) -> Dictionary:
+	var result := _read_int64(data, key)
+	if not bool(result.get("ok", false)):
+		return {"ok": false}
+	if int(result.get("value", 0)) < 0:
+		return {"ok": false}
+	return result
 
 
 static func _is_integer_number(value: Variant) -> bool:

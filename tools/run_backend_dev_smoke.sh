@@ -228,6 +228,68 @@ if [[ "$START_STATUS" != "200" ]]; then
 fi
 MATCH_ID=$(jq -r '.matchId' "$START_FILE")
 
+MATCH_DETAIL_FILE="${TMPDIR:-/tmp}/warfire-backend-match-detail.json"
+MATCH_HISTORY_FILE="${TMPDIR:-/tmp}/warfire-backend-match-history.json"
+MATCH_DETAIL_STATUS=$(curl -sS -o "$MATCH_DETAIL_FILE" -w "%{http_code}" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  "http://127.0.0.1:8080/api/v1/matches/$MATCH_ID")
+if [[ "$MATCH_DETAIL_STATUS" != "200" ]] || \
+   [[ "$(jq -r '.matchId' "$MATCH_DETAIL_FILE")" != "$MATCH_ID" ]] || \
+   [[ "$(jq -r '.status' "$MATCH_DETAIL_FILE")" != "RUNNING" ]] || \
+   [[ "$(jq -r '.room.id' "$MATCH_DETAIL_FILE")" != "$ROOM_ID" ]] || \
+   [[ "$(jq -r '.map.mapId' "$MATCH_DETAIL_FILE")" != "map.warfire_crossroads" ]] || \
+   [[ "$(jq -r '.result' "$MATCH_DETAIL_FILE")" != "null" ]] || \
+   [[ "$(jq '.players | length' "$MATCH_DETAIL_FILE")" != "2" ]] || \
+   [[ "$(jq -r '.replay.metadata' "$MATCH_DETAIL_FILE")" != "null" ]]; then
+  echo "BACKEND MATCH QUERY SMOKE FAILED: detail status=$MATCH_DETAIL_STATUS" >&2
+  cat "$MATCH_DETAIL_FILE" >&2
+  exit 1
+fi
+
+NON_PARTICIPANT_FILE="${TMPDIR:-/tmp}/warfire-backend-match-forbidden.json"
+NON_PARTICIPANT_STATUS=$(curl -sS -o "$NON_PARTICIPANT_FILE" -w "%{http_code}" \
+  -H "Authorization: Bearer $SPECTATOR_TOKEN" \
+  "http://127.0.0.1:8080/api/v1/matches/$MATCH_ID")
+if [[ "$NON_PARTICIPANT_STATUS" != "403" ]] || [[ "$(jq -r '.error' "$NON_PARTICIPANT_FILE")" != "MATCH_PARTICIPANT_REQUIRED" ]]; then
+  echo "BACKEND MATCH QUERY SMOKE FAILED: non-participant status=$NON_PARTICIPANT_STATUS" >&2
+  cat "$NON_PARTICIPANT_FILE" >&2
+  exit 1
+fi
+
+MISSING_MATCH_FILE="${TMPDIR:-/tmp}/warfire-backend-match-missing.json"
+MISSING_MATCH_STATUS=$(curl -sS -o "$MISSING_MATCH_FILE" -w "%{http_code}" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  "http://127.0.0.1:8080/api/v1/matches/00000000-0000-4000-8000-000000000000")
+if [[ "$MISSING_MATCH_STATUS" != "404" ]] || [[ "$(jq -r '.error' "$MISSING_MATCH_FILE")" != "MATCH_NOT_FOUND" ]]; then
+  echo "BACKEND MATCH QUERY SMOKE FAILED: missing match status=$MISSING_MATCH_STATUS" >&2
+  cat "$MISSING_MATCH_FILE" >&2
+  exit 1
+fi
+
+MATCH_HISTORY_STATUS=$(curl -sS -o "$MATCH_HISTORY_FILE" -w "%{http_code}" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  "http://127.0.0.1:8080/api/v1/players/me/matches?limit=1")
+if [[ "$MATCH_HISTORY_STATUS" != "200" ]] || \
+   [[ "$(jq -r 'length' "$MATCH_HISTORY_FILE")" != "1" ]] || \
+   [[ "$(jq -r '.[0].matchId' "$MATCH_HISTORY_FILE")" != "$MATCH_ID" ]] || \
+   [[ "$(jq -r '.[0].status' "$MATCH_HISTORY_FILE")" != "RUNNING" ]] || \
+   [[ "$(jq -r '.[0].outcome' "$MATCH_HISTORY_FILE")" != "null" ]]; then
+  echo "BACKEND MATCH QUERY SMOKE FAILED: history status=$MATCH_HISTORY_STATUS" >&2
+  cat "$MATCH_HISTORY_FILE" >&2
+  exit 1
+fi
+
+INVALID_LIMIT_FILE="${TMPDIR:-/tmp}/warfire-backend-match-invalid-limit.json"
+INVALID_LIMIT_STATUS=$(curl -sS -o "$INVALID_LIMIT_FILE" -w "%{http_code}" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  "http://127.0.0.1:8080/api/v1/players/me/matches?limit=0")
+if [[ "$INVALID_LIMIT_STATUS" != "400" ]] || [[ "$(jq -r '.error' "$INVALID_LIMIT_FILE")" != "LIMIT_INVALID" ]]; then
+  echo "BACKEND MATCH QUERY SMOKE FAILED: invalid limit status=$INVALID_LIMIT_STATUS" >&2
+  cat "$INVALID_LIMIT_FILE" >&2
+  exit 1
+fi
+echo "BACKEND MATCH QUERY SMOKE PASSED: participant detail, 403, 404, history limit bounds"
+
 SECOND_TICKET_STATUS=$(curl -sS -o "$SECOND_TICKET_FILE" -w "%{http_code}" \
   -H "Authorization: Bearer $SECOND_TOKEN" \
   "http://127.0.0.1:8080/api/v1/rooms/$ROOM_ID/join-ticket")

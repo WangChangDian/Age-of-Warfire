@@ -21,16 +21,25 @@ var _previous_network_session := ""
 
 
 class MockControlPlaneTransport extends WarfireBackendTransport:
+	signal held_request_released
+
 	var catalog_hash: String
 	var requests: Array = []
 	var players: Dictionary = {}
 	var token_to_player: Dictionary = {}
 	var rooms: Dictionary = {}
 	var room_order: Array = []
+	var player_matches: Array = []
+	var match_details: Dictionary = {}
 	var forced_errors: Array = []
 	var guest_index: int = 0
 	var room_serial: int = 0
 	var match_serial: int = 0
+	var hold_next_path: String = ""
+	var held_request_started: bool = false
+	var held_request_cancelled: bool = false
+	var cancel_calls: int = 0
+	var _held_pending: bool = false
 	var guest_defs: Array = [
 		{"id": "11111111-1111-4111-8111-111111111111", "nickname": "PilotOne", "token": "SECRET-TOKEN-ONE-DO-NOT-LOG"},
 		{"id": "33333333-3333-4333-8333-333333333333", "nickname": "PilotThree", "token": "SECRET-TOKEN-THREE-DO-NOT-LOG"},
@@ -44,27 +53,54 @@ class MockControlPlaneTransport extends WarfireBackendTransport:
 		var method := str(request.get("method", ""))
 		var url := str(request.get("url", ""))
 		var path := url.trim_prefix(MOCK_BASE_URL)
+		var base_path := path.get_slice("?", 0)
 		var body_text := str(request.get("body", ""))
 		requests.append({"method": method, "path": path, "url": url, "body": body_text})
-		if path != "/api/v1/auth/guest":
-			var authenticated := _authenticated_player(request)
-			if authenticated.is_empty():
+		var hold_path := hold_next_path.get_slice("?", 0)
+		if not hold_path.is_empty() and base_path == hold_path:
+			hold_next_path = ""
+			held_request_started = true
+			held_request_cancelled = false
+			_held_pending = true
+			await held_request_released
+			var was_cancelled := held_request_cancelled
+			_held_pending = false
+			held_request_started = false
+			if was_cancelled:
+				return {
+					"ok": false,
+					"http_status": 0,
+					"body": "",
+					"error_code": "REQUEST_CANCELLED",
+					"message": "操作已取消",
+				}
+		var player_id := ""
+		if base_path != "/api/v1/auth/guest":
+			player_id = _authenticated_player(request)
+			if player_id.is_empty():
 				return _http_response(401, {"error": "UNAUTHORIZED", "message": "UNAUTHORIZED"})
 		var forced := _take_forced_error(method, path)
 		if not forced.is_empty():
 			return _http_response(int(forced.get("status", 409)), {"error": str(forced.get("code", "CONFLICT")), "message": str(forced.get("code", "CONFLICT"))})
 		if method == "POST" and path == "/api/v1/auth/guest":
 			return _create_guest()
+		if method == "GET" and base_path == "/api/v1/profile/me":
+			return _get_profile(player_id)
+		if method == "PATCH" and base_path == "/api/v1/profile/me":
+			return _update_profile(player_id, _parse_body(body_text))
+		if method == "GET" and base_path == "/api/v1/players/me/matches":
+			return _list_my_matches(path)
+		if method == "GET" and base_path.begins_with("/api/v1/matches/"):
+			return _get_match(base_path.trim_prefix("/api/v1/matches/"), player_id)
 		if method == "GET" and path == "/api/v1/rooms":
 			return _list_rooms()
 		if method == "POST" and path == "/api/v1/rooms":
-			return _create_room(_authenticated_player(request), _parse_body(body_text))
-		var parts := path.trim_prefix("/api/v1/rooms/").split("/")
+			return _create_room(player_id, _parse_body(body_text))
+		var parts := base_path.trim_prefix("/api/v1/rooms/").split("/")
 		if parts.is_empty() or not rooms.has(parts[0]):
 			return _http_response(404, {"error": "ROOM_NOT_FOUND", "message": "ROOM_NOT_FOUND"})
 		var room_id := parts[0]
 		var action := parts[1] if parts.size() > 1 else ""
-		var player_id := _authenticated_player(request)
 		if action.is_empty() and method == "GET":
 			return _http_response(200, room_response(room_id))
 		if action == "join" and method == "POST":
@@ -78,6 +114,83 @@ class MockControlPlaneTransport extends WarfireBackendTransport:
 		if action == "join-ticket" and method == "GET":
 			return _join_ticket(room_id, player_id)
 		return _http_response(404, {"error": "NOT_FOUND", "message": "NOT_FOUND"})
+
+	func _get_profile(player_id: String) -> Dictionary:
+		if not players.has(player_id):
+			return _http_response(404, {"error": "PROFILE_NOT_FOUND", "message": "PROFILE_NOT_FOUND"})
+		return _http_response(200, {"playerId": player_id, "nickname": str(players.get(player_id, ""))})
+
+	func _update_profile(player_id: String, body: Dictionary) -> Dictionary:
+		var nickname_value: Variant = body.get("nickname")
+		if not nickname_value is String:
+			return _http_response(400, {"error": "BAD_REQUEST", "message": "BAD_REQUEST"})
+		var nickname := str(nickname_value)
+		if nickname.length() < 2 or nickname.length() > 32 or nickname.strip_edges().is_empty():
+			return _http_response(400, {"error": "BAD_REQUEST", "message": "BAD_REQUEST"})
+		players[player_id] = nickname
+		for room_value in rooms.values():
+			if not room_value is Dictionary:
+				continue
+			var room: Dictionary = room_value
+			for member_value in room.get("members", []):
+				if member_value is Dictionary and str((member_value as Dictionary).get("playerId", "")) == player_id:
+					(member_value as Dictionary)["nickname"] = nickname
+		return _get_profile(player_id)
+
+	func _list_my_matches(path: String) -> Dictionary:
+		var limit := 20
+		var query := path.get_slice("?", 1)
+		if not query.is_empty():
+			for pair in query.split("&"):
+				if pair.begins_with("limit="):
+					var raw_limit := pair.trim_prefix("limit=")
+					if not raw_limit.is_valid_int():
+						return _http_response(400, {"error": "LIMIT_INVALID", "message": "LIMIT_INVALID"})
+					limit = int(raw_limit)
+					if limit < 1 or limit > 100:
+						return _http_response(400, {"error": "LIMIT_INVALID", "message": "LIMIT_INVALID"})
+		var summaries: Array = []
+		for entry in player_matches:
+			if summaries.size() >= limit:
+				break
+			if entry is Dictionary:
+				summaries.append((entry as Dictionary).duplicate(true))
+		return _http_response(200, summaries)
+
+	func _get_match(match_id: String, player_id: String) -> Dictionary:
+		if not match_details.has(match_id):
+			return _http_response(404, {"error": "MATCH_NOT_FOUND", "message": "MATCH_NOT_FOUND"})
+		var detail: Dictionary = match_details[match_id]
+		var detail_players: Variant = detail.get("players")
+		if detail_players is Array:
+			for entry in detail_players:
+				if entry is Dictionary and str((entry as Dictionary).get("playerId", "")) == player_id:
+					return _http_response(200, detail.duplicate(true))
+			return _http_response(403, {"error": "MATCH_PARTICIPANT_REQUIRED", "message": "MATCH_PARTICIPANT_REQUIRED"})
+		return _http_response(200, detail.duplicate(true))
+
+	func cancel() -> void:
+		cancel_calls += 1
+		if _held_pending:
+			held_request_cancelled = true
+			_held_pending = false
+			held_request_released.emit()
+
+	func hold_next(path: String) -> void:
+		hold_next_path = path.get_slice("?", 0)
+		held_request_started = false
+		held_request_cancelled = false
+
+	func release_held_request() -> void:
+		if _held_pending:
+			_held_pending = false
+			held_request_released.emit()
+
+	func add_player_match(summary: Dictionary) -> void:
+		player_matches.append(summary.duplicate(true))
+
+	func add_match_detail(detail: Dictionary) -> void:
+		match_details[str(detail.get("matchId", ""))] = detail.duplicate(true)
 
 	func push_forced_error(method: String, path: String, status: int, code: String) -> void:
 		forced_errors.append({"method": method, "path": path, "status": status, "code": code})
@@ -331,7 +444,8 @@ class MockControlPlaneTransport extends WarfireBackendTransport:
 	func _take_forced_error(method: String, path: String) -> Dictionary:
 		for index in range(forced_errors.size()):
 			var entry: Dictionary = forced_errors[index]
-			if str(entry.get("method", "")) == method and str(entry.get("path", "")) == path:
+			var target_path := str(entry.get("path", ""))
+			if str(entry.get("method", "")) == method and (target_path == path or target_path == path.get_slice("?", 0)):
 				forced_errors.remove_at(index)
 				return entry
 		return {}
@@ -365,6 +479,8 @@ func _run() -> void:
 	await _test_browser_room_and_polling_cleanup(registry)
 	await _test_owner_start_handoff(registry)
 	await _test_member_join_owner_transfer_and_handoff(registry)
+	await _test_profile_ui(registry)
+	await _test_offline_profile_ui(registry)
 	_restore_network_session()
 	_clear_test_files()
 	if failures.is_empty():
@@ -610,7 +726,186 @@ func _test_member_join_owner_transfer_and_handoff(registry: WarfireContentRegist
 	transport.free()
 
 
-func _new_boot_with_client(transport: WarfireBackendTransport, session_path: String) -> WarfireBoot:
+func _test_profile_ui(registry: WarfireContentRegistry) -> void:
+	_clear_path(OWNER_SESSION_PATH)
+	var transport := MockControlPlaneTransport.new(registry.catalog_hash)
+	transport.add_player_match(_profile_match_summary(1, "ENDED", "WIN", "烽火前线", "map.warfire_crossroads", 1, 1))
+	transport.add_player_match(_profile_match_summary(2, "ENDED", "LOSS", null, "map.warfire_grand_frontier", 2, 2))
+	transport.add_player_match(_profile_match_summary(3, "ENDED", "DRAW", null, "map.warfire_crossroads", 1, 2))
+	transport.add_player_match(_profile_match_summary(4, "RUNNING", null, null, "map.warfire_crossroads", 2, 1))
+	var boot := await _new_boot_with_client(transport, OWNER_SESSION_PATH)
+	if boot == null:
+		transport.free()
+		return
+	var client := boot.backend_client
+	boot.online_mode_button.emit_signal("pressed")
+	await _wait_frames(8)
+	var panel := boot.online_lobby_overlay
+	_check(panel.current_view == "browser", "profile flow starts on browser view")
+	_check(panel.profile_button != null and panel.profile_button.text == WarfireOnlineLobbyPanel.PROFILE_ENTRY_TEXT, "browser exposes localized profile entry")
+	_check(panel.browser_section.is_ancestor_of(panel.profile_button), "profile entry lives in browser section")
+	_check(not panel.profile_button.disabled, "profile entry is enabled when idle")
+
+	panel.profile_button.emit_signal("pressed")
+	await _wait_frames(8)
+	_check(panel.current_view == "profile", "profile entry opens profile view")
+	_check(panel.profile_section.visible and not panel.browser_section.visible and not panel.room_section.visible, "profile view swaps right stack section")
+	var list_request := _last_request_prefix(transport, "GET", "/api/v1/players/me/matches")
+	_check(str(list_request.get("path", "")) == "/api/v1/players/me/matches?limit=20", "opening profile loads recent matches with default limit")
+	_check(panel.profile_nickname_label.text.contains("PilotOne"), "profile view shows current guest nickname")
+	_check(panel.profile_player_id_label.text.contains(PLAYER_ONE), "profile view shows current player id")
+	_check(panel.nickname_edit.max_length == 32 and panel.nickname_edit.text == "PilotOne", "nickname edit starts with 32-char limit and current value")
+	_check(panel.profile_matches_container.get_child_count() == 4, "profile renders recent match cards")
+	var matches_text := _collect_label_texts(panel.profile_matches_container)
+	_check(matches_text.contains("胜") and matches_text.contains("负") and matches_text.contains("平") and matches_text.contains("进行中"), "match cards show all result states")
+	_check(matches_text.contains("烽火前线") and matches_text.contains("大战前线"), "match cards use API map title and local map fallback")
+	_check(matches_text.contains("2026-12-16"), "match cards show ISO date prefix")
+	_check(matches_text.contains("房间码：MATCH0001") and matches_text.contains("队伍一 · 席位 1") and matches_text.contains("队伍二 · 席位 2"), "match cards show API room and team-seat info")
+
+	transport.hold_next("/api/v1/profile/me")
+	panel.nickname_edit.text = "  新飞行员  "
+	var requests_before_save := transport.requests.size()
+	panel.save_nickname_button.emit_signal("pressed")
+	panel.save_nickname_button.emit_signal("pressed")
+	var save_held := await _wait_for_held_request(transport)
+	_check(save_held, "nickname save starts an in-flight request")
+	_check(transport.requests.size() == requests_before_save + 1, "nickname save prevents duplicate submissions")
+	_check(panel._busy_operation == "profile_save", "nickname save enters busy state")
+	_check(panel.save_nickname_button.disabled and not panel.nickname_edit.editable, "nickname save disables edit and save controls")
+	_check(not panel.profile_back_button.disabled and not panel.return_button.disabled, "return actions stay enabled while nickname save is in flight")
+	transport.release_held_request()
+	await _wait_frames(8)
+	_check(client.session.nickname == "新飞行员" and str(transport.players.get(PLAYER_ONE, "")) == "新飞行员", "nickname save updates session and mock backend")
+	_check(panel.guest_label.text.contains("新飞行员") and panel.profile_nickname_label.text.contains("新飞行员"), "nickname save refreshes browser and profile labels")
+	_check(panel.nickname_edit.text == "新飞行员" and panel.profile_feedback_label.text == WarfireOnlineLobbyPanel.PROFILE_NICKNAME_SAVED_TEXT, "nickname save refreshes edit field and success feedback")
+	_check(panel._busy_operation == "" and not panel.save_nickname_button.disabled, "nickname save restores controls after completion")
+	var saved_session := _read_json_file(OWNER_SESSION_PATH)
+	_check(str(saved_session.get("nickname", "")) == "新飞行员", "nickname save persists private session file")
+	var save_request := _last_request_prefix(transport, "PATCH", "/api/v1/profile/me")
+	var save_body: Variant = JSON.parse_string(str(save_request.get("body", "")))
+	_check(save_body is Dictionary and str(save_body.get("nickname", "")) == "新飞行员", "nickname save request trims whitespace")
+
+	transport.push_forced_error("PATCH", "/api/v1/profile/me", 409, "CONFLICT")
+	panel.nickname_edit.text = "失败昵称"
+	var requests_before_save_failure := transport.requests.size()
+	panel.save_nickname_button.emit_signal("pressed")
+	await _wait_frames(8)
+	_check(client.session.nickname == "新飞行员" and str(transport.players.get(PLAYER_ONE, "")) == "新飞行员", "failed nickname save keeps previous session nickname")
+	_check(panel.profile_feedback_label.text.contains("冲突") and panel.feedback_label.text.contains("冲突"), "failed nickname save shows Chinese conflict message")
+	_check(panel.guest_label.text.contains("新飞行员") and not panel.profile_nickname_label.text.contains("失败昵称"), "failed nickname save keeps displayed identity unchanged")
+	_check(panel._busy_operation == "" and not panel.save_nickname_button.disabled, "failed nickname save restores controls")
+	_check(transport.requests.size() == requests_before_save_failure + 1, "failed nickname save sends one request")
+
+	var requests_before_local_invalid := transport.requests.size()
+	panel.nickname_edit.text = " a "
+	panel.save_nickname_button.emit_signal("pressed")
+	await _wait_frames(3)
+	_check(panel.profile_feedback_label.text == WarfireOnlineLobbyPanel.PROFILE_NICKNAME_INVALID_TEXT, "invalid local nickname shows validation message")
+	_check(transport.requests.size() == requests_before_local_invalid, "invalid local nickname sends no request")
+
+	panel.profile_back_button.emit_signal("pressed")
+	await _wait_frames(3)
+	_check(panel.current_view == "browser" and panel.browser_section.visible and not panel.profile_section.visible, "profile back returns to browser view")
+	_check(not panel.profile_button.disabled and panel._busy_operation == "", "profile back restores browser controls")
+
+	transport.push_forced_error("GET", "/api/v1/players/me/matches", 503, "SERVICE_UNAVAILABLE")
+	var requests_before_list_failure := transport.requests.size()
+	panel.profile_button.emit_signal("pressed")
+	await _wait_frames(8)
+	_check(transport.requests.size() == requests_before_list_failure + 1, "opening profile requests match list once")
+	_check(panel.current_view == "profile" and panel.matches_status_label.text == WarfireOnlineLobbyPanel.PROFILE_MATCHES_FAILED_TEXT, "match load failure shows exact failure state")
+	_check(panel.matches_retry_button.visible and not panel.matches_retry_button.disabled, "match load failure exposes enabled retry")
+	_check(panel.profile_matches_container.get_child_count() == 0, "match load failure renders no fabricated cards")
+	_check(panel.feedback_label.text.contains("不可用"), "match load failure details use Chinese backend message")
+
+	panel.matches_retry_button.emit_signal("pressed")
+	await _wait_frames(8)
+	_check(panel.profile_matches_container.get_child_count() == 4 and not panel.matches_status_label.visible and not panel.matches_retry_button.visible, "match retry recovers full list")
+	_check(panel.feedback_label.text == "", "match retry clears failure feedback")
+
+	panel.profile_back_button.emit_signal("pressed")
+	await _wait_frames(2)
+	transport.player_matches.clear()
+	panel.profile_button.emit_signal("pressed")
+	await _wait_frames(8)
+	_check(panel.current_view == "profile" and panel.matches_status_label.text == WarfireOnlineLobbyPanel.PROFILE_MATCHES_EMPTY_TEXT, "empty match list shows explicit empty state")
+	_check(panel.profile_matches_container.get_child_count() == 0 and not panel.matches_retry_button.visible, "empty match list renders no cards or retry")
+
+	panel.profile_back_button.emit_signal("pressed")
+	await _wait_frames(2)
+	transport.add_player_match(_profile_match_summary(5, "ENDED", "WIN", null, "map.warfire_crossroads", 1, 1))
+	transport.hold_next("/api/v1/players/me/matches")
+	panel.profile_button.emit_signal("pressed")
+	var load_held := await _wait_for_held_request(transport)
+	_check(load_held, "profile match load can be held in flight")
+	_check(panel._busy_operation == "profile_matches" and panel.matches_status_label.text == WarfireOnlineLobbyPanel.PROFILE_MATCHES_LOADING_TEXT, "profile match load shows loading state and busy operation")
+	_check(panel.save_nickname_button.disabled and not panel.nickname_edit.editable and panel.profile_button.disabled, "profile match load disables save and entry controls")
+	_check(not panel.profile_back_button.disabled and not panel.return_button.disabled, "profile and single return stay enabled during match load")
+	var cancel_before_back := transport.cancel_calls
+	panel.profile_back_button.emit_signal("pressed")
+	await _wait_frames(8)
+	_check(transport.cancel_calls == cancel_before_back + 1, "profile back cancels in-flight match request")
+	_check(panel.current_view == "browser" and panel._busy_operation == "" and panel.feedback_label.text == "", "profile back clears busy state without late callback")
+	_check(not panel.profile_button.disabled and not panel.save_nickname_button.disabled, "profile back unlocks controls after cancellation")
+
+	panel.profile_button.emit_signal("pressed")
+	await _wait_frames(8)
+	_check(panel.current_view == "profile" and panel.profile_matches_container.get_child_count() == 1, "profile reloads matches after cancellation")
+	panel.profile_back_button.emit_signal("pressed")
+	await _wait_frames(2)
+	transport.hold_next("/api/v1/players/me/matches")
+	panel.profile_button.emit_signal("pressed")
+	var close_held := await _wait_for_held_request(transport)
+	_check(close_held, "profile match load can be held before overlay close")
+	var cancel_before_close := transport.cancel_calls
+	boot._close_online_lobby()
+	await _wait_frames(8)
+	_check(transport.cancel_calls == cancel_before_close + 1, "closing online overlay cancels in-flight profile request")
+	_check(not boot._online_overlay_open and not panel.visible and panel._busy_operation == "" and panel.feedback_label.text == "", "closing online overlay leaves no late profile callback")
+	var log_dump := "\n".join(client.get_log_entries())
+	_check(not log_dump.contains(TOKEN_ONE), "profile UI requests never expose access token in logs")
+	transport.free()
+
+
+func _test_offline_profile_ui(registry: WarfireContentRegistry) -> void:
+	_clear_path(OWNER_SESSION_PATH)
+	var transport := MockControlPlaneTransport.new(registry.catalog_hash)
+	var boot := await _new_boot_with_client(transport, OWNER_SESSION_PATH, false)
+	if boot == null:
+		transport.free()
+		return
+	boot.online_mode_button.emit_signal("pressed")
+	await _wait_frames(8)
+	var panel := boot.online_lobby_overlay
+	_check(panel.visible and panel.current_view == "browser", "unconfigured online overlay opens on browser")
+	_check(transport.requests.is_empty(), "unconfigured overlay performs no network requests")
+	_check(not panel.profile_button.disabled and not panel.return_button.disabled, "unconfigured profile entry and single return remain reachable")
+
+	panel.profile_button.emit_signal("pressed")
+	await _wait_frames(5)
+	_check(panel.current_view == "profile" and panel.profile_section.visible, "unconfigured profile opens locally")
+	_check(panel.profile_status_label.text == WarfireOnlineLobbyPanel.PROFILE_OFFLINE_TEXT, "unconfigured profile shows explicit offline state")
+	_check(transport.requests.is_empty(), "unconfigured profile sends no guest or match request")
+	_check(panel.save_nickname_button.disabled and not panel.nickname_edit.editable, "unconfigured profile disables nickname editing")
+	_check(panel.matches_status_label.text == WarfireOnlineLobbyPanel.PROFILE_OFFLINE_TEXT and not panel.matches_retry_button.visible, "unconfigured match area stays offline without retry")
+	_check(not panel.profile_back_button.disabled and not panel.return_button.disabled, "offline profile return actions stay enabled")
+
+	panel.profile_back_button.emit_signal("pressed")
+	await _wait_frames(3)
+	_check(panel.current_view == "browser" and panel.browser_section.visible, "offline profile back returns to browser")
+	_check(transport.requests.is_empty(), "offline profile navigation sends no network request")
+
+	panel.return_button.emit_signal("pressed")
+	await _wait_frames(5)
+	_check(not boot._online_overlay_open and boot._lobby_mode == "single" and not panel.visible, "offline profile flow returns to single lobby")
+	transport.free()
+
+
+func _new_boot_with_client(
+	transport: WarfireBackendTransport,
+	session_path: String,
+	configured_override: bool = true
+) -> WarfireBoot:
 	var change_error := change_scene_to_file(BOOT_SCENE)
 	_check(change_error == OK, "boot scene switches for test")
 	await _wait_frames(4)
@@ -621,8 +916,14 @@ func _new_boot_with_client(transport: WarfireBackendTransport, session_path: Str
 	var client := WarfireBackendClient.new()
 	client.name = "TestBackendClient"
 	client.session_path = session_path
-	var configured := client.configure({"configured": true, "base_url": MOCK_BASE_URL}, transport)
-	_check(bool(configured.get("ok", false)), "test backend client configures")
+	var config := {"configured": true, "base_url": MOCK_BASE_URL}
+	if not configured_override:
+		config = {"configured": false, "error": "BACKEND_NOT_CONFIGURED", "message": "未配置联机后端"}
+	var configured := client.configure(config, transport)
+	if configured_override:
+		_check(bool(configured.get("ok", false)), "test backend client configures")
+	else:
+		_check(str(configured.get("error", "")) == "BACKEND_NOT_CONFIGURED", "test backend client stays unconfigured for offline profile flow")
 	boot.add_child(client)
 	boot.attach_backend_client(client)
 	return boot
@@ -644,6 +945,81 @@ func _last_request(transport: MockControlPlaneTransport, method: String, path: S
 		if str(request.get("method", "")) == method and str(request.get("path", "")) == path:
 			return request
 	return {}
+
+
+func _last_request_prefix(transport: MockControlPlaneTransport, method: String, path_prefix: String) -> Dictionary:
+	for index in range(transport.requests.size() - 1, -1, -1):
+		var request: Dictionary = transport.requests[index]
+		if str(request.get("method", "")) == method and str(request.get("path", "")).begins_with(path_prefix):
+			return request
+	return {}
+
+
+func _profile_match_summary(
+	suffix: int,
+	status: String,
+	outcome: Variant,
+	map_title: Variant,
+	map_id: String,
+	team_no: int,
+	seat_no: int
+) -> Dictionary:
+	var ended := status == "ENDED"
+	var winner_team: Variant = null
+	if outcome == "WIN":
+		winner_team = team_no
+	elif outcome == "LOSS":
+		winner_team = 3 - team_no
+	return {
+		"matchId": "77777777-7777-4777-8777-%012d" % suffix,
+		"roomId": "88888888-8888-4888-8888-%012d" % suffix,
+		"roomCode": "MATCH%04d" % suffix,
+		"mapId": map_id,
+		"mapRevision": 1,
+		"mapTitle": map_title,
+		"status": status,
+		"createdAt": CREATED_AT,
+		"startedAt": CREATED_AT if status != "CREATED" else null,
+		"endedAt": UPDATED_AT if ended else null,
+		"teamNo": team_no,
+		"seatNo": seat_no,
+		"outcome": outcome,
+		"winnerTeamId": winner_team,
+		"replayStatus": "READY" if ended else "PENDING",
+	}
+
+
+func _wait_for_held_request(transport: MockControlPlaneTransport) -> bool:
+	for _index in range(120):
+		if transport.held_request_started and transport._held_pending:
+			return true
+		await process_frame
+	return false
+
+
+func _read_json_file(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if parsed is Dictionary else {}
+
+
+func _collect_label_texts(node: Node) -> String:
+	var parts: Array[String] = []
+	_append_label_texts(node, parts)
+	return "\n".join(parts)
+
+
+func _append_label_texts(node: Node, parts: Array[String]) -> void:
+	if node is Label:
+		parts.append((node as Label).text)
+	for child in node.get_children():
+		_append_label_texts(child, parts)
+
+
+func _clear_path(path: String) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func _read_saved_network_session() -> Dictionary:
