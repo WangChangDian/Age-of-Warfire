@@ -88,6 +88,7 @@ func _run() -> void:
 
 	await _test_initial_flow_and_shutdown()
 	await _test_duplicate_command_ack_is_ignored()
+	await _test_shutdown_after_tree_detach_is_safe()
 	await _test_reconnect_success_with_fresh_ticket()
 	await _test_reconnect_player_already_connected_retry()
 	await _test_reconnect_rejects_reused_ticket()
@@ -153,6 +154,20 @@ func _test_duplicate_command_ack_is_ignored() -> void:
 	_check(bool(client.command_results[0].get("accepted", false)) and str(client.command_results[0].get("reason", "")) == "", "first command ACK result is preserved")
 	_check(client.state == WarfireBattleNetworkClient.STATE_LIVE, "duplicate command ACK does not change LIVE state")
 	await _dispose_client(client)
+
+
+func _test_shutdown_after_tree_detach_is_safe() -> void:
+	var client := WarfireBattleNetworkClient.new()
+	root.add_child(client)
+	client._bind_multiplayer_signals()
+	_check(client._multiplayer_signals_bound, "base client binds multiplayer signals while in tree")
+	root.remove_child(client)
+	client.shutdown()
+	_check(client.state == WarfireBattleNetworkClient.STATE_STOPPED, "shutdown after tree detach enters STOPPED")
+	_check(client.network_peer == null, "shutdown after tree detach leaves no network peer")
+	_check(not client._multiplayer_signals_bound, "shutdown after tree detach clears signal binding state")
+	if is_instance_valid(client) and not client.is_queued_for_deletion():
+		client.free()
 
 
 func _test_reconnect_success_with_fresh_ticket() -> void:

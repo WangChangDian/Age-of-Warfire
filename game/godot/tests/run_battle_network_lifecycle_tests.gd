@@ -49,6 +49,7 @@ func _run() -> void:
 	_clear_network_env()
 	await _test_network_battle_ui_and_match_cleanup()
 	await _test_active_network_exit_and_reconnect_ticket_mapping()
+	await _test_controller_shutdown_outside_tree_is_safe()
 	_restore_files_and_environment()
 	if failures.is_empty():
 		print("BATTLE NETWORK LIFECYCLE TESTS PASSED: %d checks" % checks)
@@ -58,6 +59,21 @@ func _run() -> void:
 		for failure in failures:
 			print(" - ", failure)
 		quit(1)
+
+
+func _test_controller_shutdown_outside_tree_is_safe() -> void:
+	var battle := WarfireBattleController.new()
+	var client := WarfireBattleNetworkClient.new()
+	battle.network_client = client
+	_check(not battle.is_inside_tree(), "controller cleanup fixture is outside tree")
+	battle._shutdown_network_client()
+	_check(client.state == WarfireBattleNetworkClient.STATE_STOPPED, "controller cleanup outside tree stops network client")
+	_check(battle.network_client == null, "controller cleanup outside tree clears network client reference")
+	battle.free()
+	if is_instance_valid(client) and not client.is_queued_for_deletion():
+		client.free()
+	await process_frame
+	_check(not is_instance_valid(client), "controller cleanup outside tree releases queued client")
 
 
 func _test_network_battle_ui_and_match_cleanup() -> void:

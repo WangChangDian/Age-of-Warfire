@@ -5,6 +5,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKEND_DIR="$ROOT/backend/spring-app"
 ENV_FILE="${WARFIRE_ENV_FILE:-$HOME/.warfire/dev.env}"
 GODOT_BIN="${GODOT_BIN:-/Applications/Godot.app/Contents/MacOS/Godot}"
+# shellcheck source=tools/lan_process_helpers.sh
+source "$ROOT/tools/lan_process_helpers.sh"
 SYNC_DIR="${WARFIRE_LAN_SYNC_DIR:-${TMPDIR:-/tmp}/warfire-online-ui-lan-$(date +%Y%m%d-%H%M%S)}"
 BACKEND_LOG="$SYNC_DIR/backend.log"
 OWNER_LOG="$SYNC_DIR/owner-client.log"
@@ -52,10 +54,11 @@ done
 : >"$OWNER_LOG"
 : >"$MEMBER_LOG"
 
-WARFIRE_AGENT_TOKEN="$WARFIRE_GAME_SERVER_AGENT_TOKEN" \
-WARFIRE_JOIN_TICKET_SECRET="$WARFIRE_JOIN_TICKET_SECRET" \
-WARFIRE_SPECTATOR_DELAY_SECONDS=2 \
-python3 "$ROOT/tools/agent/game_server_agent.py" \
+start_lan_process env \
+  WARFIRE_AGENT_TOKEN="$WARFIRE_GAME_SERVER_AGENT_TOKEN" \
+  WARFIRE_JOIN_TICKET_SECRET="$WARFIRE_JOIN_TICKET_SECRET" \
+  WARFIRE_SPECTATOR_DELAY_SECONDS=2 \
+  python3 "$ROOT/tools/agent/game_server_agent.py" \
   --host 127.0.0.1 \
   --port "$AGENT_HTTP_PORT" \
   --advertise-host 127.0.0.1 \
@@ -65,15 +68,12 @@ python3 "$ROOT/tools/agent/game_server_agent.py" \
   --godot-bin "$GODOT_BIN" \
   --project-root "$ROOT/game/godot" \
   --log-dir "$AGENT_LOG_DIR" \
-  >"$AGENT_LOG_DIR/agent.log" 2>&1 &
-AGENT_PID=$!
+  >"$AGENT_LOG_DIR/agent.log" 2>&1
+AGENT_PID="$LAN_PID"
 
 cleanup() {
   for pid in "${OWNER_PID:-}" "${MEMBER_PID:-}" "${AGENT_PID:-}" "${BACKEND_PID:-}"; do
-    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
-      kill "$pid" 2>/dev/null || true
-      wait "$pid" 2>/dev/null || true
-    fi
+    stop_lan_process "$pid"
   done
 }
 trap cleanup EXIT
@@ -91,8 +91,8 @@ if ! curl -fsS --max-time 1 "http://127.0.0.1:$AGENT_HTTP_PORT/internal/v1/healt
 fi
 
 cd "$BACKEND_DIR"
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev >"$BACKEND_LOG" 2>&1 &
-BACKEND_PID=$!
+start_lan_process ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev >"$BACKEND_LOG" 2>&1
+BACKEND_PID="$LAN_PID"
 cd "$ROOT"
 
 for _ in $(seq 1 60); do
@@ -107,12 +107,13 @@ if ! curl -fsS --max-time 2 "$BACKEND_BASE_URL/actuator/health" >/dev/null 2>&1;
   exit 1
 fi
 
-WARFIRE_ONLINE_UI_ROLE=owner \
-WARFIRE_LAN_SYNC_DIR="$SYNC_DIR" \
-WARFIRE_BACKEND_BASE_URL="$BACKEND_BASE_URL" \
-timeout 120 "$GODOT_BIN" "${GODOT_DISPLAY_ARGS[@]}" --path "$ROOT/game/godot" --script res://tests/run_online_ui_client.gd \
-  >"$OWNER_LOG" 2>&1 &
-OWNER_PID=$!
+start_lan_process env \
+  WARFIRE_ONLINE_UI_ROLE=owner \
+  WARFIRE_LAN_SYNC_DIR="$SYNC_DIR" \
+  WARFIRE_BACKEND_BASE_URL="$BACKEND_BASE_URL" \
+  timeout 120 "$GODOT_BIN" "${GODOT_DISPLAY_ARGS[@]}" --path "$ROOT/game/godot" --script res://tests/run_online_ui_client.gd \
+  >"$OWNER_LOG" 2>&1
+OWNER_PID="$LAN_PID"
 
 for _ in $(seq 1 150); do
   [[ -f "$SYNC_DIR/owner_cleaned" ]] && break
@@ -127,12 +128,13 @@ if [[ ! -f "$SYNC_DIR/owner_cleaned" ]]; then
   exit 1
 fi
 
-WARFIRE_ONLINE_UI_ROLE=member \
-WARFIRE_LAN_SYNC_DIR="$SYNC_DIR" \
-WARFIRE_BACKEND_BASE_URL="$BACKEND_BASE_URL" \
-timeout 120 "$GODOT_BIN" "${GODOT_DISPLAY_ARGS[@]}" --path "$ROOT/game/godot" --script res://tests/run_online_ui_client.gd \
-  >"$MEMBER_LOG" 2>&1 &
-MEMBER_PID=$!
+start_lan_process env \
+  WARFIRE_ONLINE_UI_ROLE=member \
+  WARFIRE_LAN_SYNC_DIR="$SYNC_DIR" \
+  WARFIRE_BACKEND_BASE_URL="$BACKEND_BASE_URL" \
+  timeout 120 "$GODOT_BIN" "${GODOT_DISPLAY_ARGS[@]}" --path "$ROOT/game/godot" --script res://tests/run_online_ui_client.gd \
+  >"$MEMBER_LOG" 2>&1
+MEMBER_PID="$LAN_PID"
 
 set +e
 wait "$OWNER_PID"

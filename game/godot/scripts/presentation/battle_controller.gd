@@ -339,8 +339,9 @@ func _shutdown_network_client() -> void:
 		if not reconnect_backend_client.is_queued_for_deletion():
 			reconnect_backend_client.queue_free()
 	reconnect_backend_client = null
-	if multiplayer.multiplayer_peer != null:
-		multiplayer.multiplayer_peer = null
+	var multiplayer_api := get_multiplayer()
+	if multiplayer_api != null and multiplayer_api.multiplayer_peer != null:
+		multiplayer_api.multiplayer_peer = null
 
 
 func _report_launched_after_first_frame() -> void:

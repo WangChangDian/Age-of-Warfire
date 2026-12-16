@@ -273,7 +273,12 @@ func _establish_connection() -> Dictionary:
 	if error != OK:
 		network_peer = null
 		return {"ok": false, "error": "ENET_CONNECT_CREATE_FAILED"}
-	multiplayer.multiplayer_peer = network_peer
+	var multiplayer_api := get_multiplayer()
+	if multiplayer_api == null:
+		network_peer.close()
+		network_peer = null
+		return {"ok": false, "error": "MULTIPLAYER_UNAVAILABLE"}
+	multiplayer_api.multiplayer_peer = network_peer
 	_bind_multiplayer_signals()
 	return {"ok": true, "error": ""}
 
@@ -282,32 +287,40 @@ func _close_network_peer() -> void:
 	if network_peer != null:
 		network_peer.close()
 		network_peer = null
-	if multiplayer.multiplayer_peer != null:
-		multiplayer.multiplayer_peer = null
+	var multiplayer_api := get_multiplayer()
+	if multiplayer_api != null and multiplayer_api.multiplayer_peer != null:
+		multiplayer_api.multiplayer_peer = null
 
 
 func _bind_multiplayer_signals() -> void:
 	if _multiplayer_signals_bound:
 		return
+	var multiplayer_api := get_multiplayer()
+	if multiplayer_api == null:
+		_multiplayer_signals_bound = false
+		return
 	_multiplayer_signals_bound = true
-	if not multiplayer.connected_to_server.is_connected(_on_connected_to_server):
-		multiplayer.connected_to_server.connect(_on_connected_to_server)
-	if not multiplayer.connection_failed.is_connected(_on_connection_failed):
-		multiplayer.connection_failed.connect(_on_connection_failed)
-	if not multiplayer.server_disconnected.is_connected(_on_server_disconnected):
-		multiplayer.server_disconnected.connect(_on_server_disconnected)
+	if not multiplayer_api.connected_to_server.is_connected(_on_connected_to_server):
+		multiplayer_api.connected_to_server.connect(_on_connected_to_server)
+	if not multiplayer_api.connection_failed.is_connected(_on_connection_failed):
+		multiplayer_api.connection_failed.connect(_on_connection_failed)
+	if not multiplayer_api.server_disconnected.is_connected(_on_server_disconnected):
+		multiplayer_api.server_disconnected.connect(_on_server_disconnected)
 
 
 func _unbind_multiplayer_signals() -> void:
 	if not _multiplayer_signals_bound:
 		return
 	_multiplayer_signals_bound = false
-	if multiplayer.connected_to_server.is_connected(_on_connected_to_server):
-		multiplayer.connected_to_server.disconnect(_on_connected_to_server)
-	if multiplayer.connection_failed.is_connected(_on_connection_failed):
-		multiplayer.connection_failed.disconnect(_on_connection_failed)
-	if multiplayer.server_disconnected.is_connected(_on_server_disconnected):
-		multiplayer.server_disconnected.disconnect(_on_server_disconnected)
+	var multiplayer_api := get_multiplayer()
+	if multiplayer_api == null:
+		return
+	if multiplayer_api.connected_to_server.is_connected(_on_connected_to_server):
+		multiplayer_api.connected_to_server.disconnect(_on_connected_to_server)
+	if multiplayer_api.connection_failed.is_connected(_on_connection_failed):
+		multiplayer_api.connection_failed.disconnect(_on_connection_failed)
+	if multiplayer_api.server_disconnected.is_connected(_on_server_disconnected):
+		multiplayer_api.server_disconnected.disconnect(_on_server_disconnected)
 
 
 func _on_connected_to_server() -> void:

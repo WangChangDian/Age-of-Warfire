@@ -6,6 +6,8 @@ BACKEND_DIR="$ROOT/backend/spring-app"
 ENV_FILE="${WARFIRE_ENV_FILE:-$HOME/.warfire/dev.env}"
 LOG_FILE="${TMPDIR:-/tmp}/warfire-backend-dev-smoke.log"
 HEALTH_FILE="${TMPDIR:-/tmp}/warfire-backend-health.json"
+# shellcheck source=tools/lan_process_helpers.sh
+source "$ROOT/tools/lan_process_helpers.sh"
 
 if [[ ! -f "$ENV_FILE" ]]; then
   echo "BACKEND SMOKE FAILED: missing environment file $ENV_FILE" >&2
@@ -27,10 +29,11 @@ export WARFIRE_GAME_SERVER_AGENT_URL="${WARFIRE_GAME_SERVER_AGENT_URL:-http://12
 export WARFIRE_GAME_SERVER_AGENT_TOKEN="${WARFIRE_GAME_SERVER_AGENT_TOKEN:-warfire-local-agent-token-32-bytes}"
 mkdir -p "$AGENT_LOG_DIR"
 : >"$AGENT_LOG_DIR/agent.log"
-WARFIRE_AGENT_TOKEN="$WARFIRE_GAME_SERVER_AGENT_TOKEN" \
-WARFIRE_JOIN_TICKET_SECRET="$WARFIRE_JOIN_TICKET_SECRET" \
-WARFIRE_SPECTATOR_DELAY_SECONDS=2 \
-python3 "$ROOT/tools/agent/game_server_agent.py" \
+start_lan_process env \
+  WARFIRE_AGENT_TOKEN="$WARFIRE_GAME_SERVER_AGENT_TOKEN" \
+  WARFIRE_JOIN_TICKET_SECRET="$WARFIRE_JOIN_TICKET_SECRET" \
+  WARFIRE_SPECTATOR_DELAY_SECONDS=2 \
+  python3 "$ROOT/tools/agent/game_server_agent.py" \
   --host 127.0.0.1 \
   --port "$AGENT_HTTP_PORT" \
   --advertise-host 127.0.0.1 \
@@ -40,8 +43,8 @@ python3 "$ROOT/tools/agent/game_server_agent.py" \
   --godot-bin "${GODOT_BIN:-/Applications/Godot.app/Contents/MacOS/Godot}" \
   --project-root "$ROOT/game/godot" \
   --log-dir "$AGENT_LOG_DIR" \
-  >"$AGENT_LOG_DIR/agent.log" 2>&1 &
-AGENT_PID=$!
+  >"$AGENT_LOG_DIR/agent.log" 2>&1
+AGENT_PID="$LAN_PID"
 
 for _ in $(seq 1 100); do
   if curl -fsS --max-time 1 "http://127.0.0.1:$AGENT_HTTP_PORT/internal/v1/health" >/dev/null 2>&1; then
@@ -57,15 +60,12 @@ fi
 
 : >"$LOG_FILE"
 cd "$BACKEND_DIR"
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev >"$LOG_FILE" 2>&1 &
-BACKEND_PID=$!
+start_lan_process ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev >"$LOG_FILE" 2>&1
+BACKEND_PID="$LAN_PID"
 
 cleanup() {
-  for pid in "${GAME_CLIENT_ONE_PID:-}" "${GAME_CLIENT_TWO_PID:-}" "${SPECTATOR_CLIENT_PID:-}" "${AGENT_PID:-}" "$BACKEND_PID"; do
-    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
-      kill "$pid" 2>/dev/null || true
-      wait "$pid" 2>/dev/null || true
-    fi
+  for pid in "${GAME_CLIENT_ONE_PID:-}" "${GAME_CLIENT_TWO_PID:-}" "${SPECTATOR_CLIENT_PID:-}" "${AGENT_PID:-}" "${BACKEND_PID:-}"; do
+    stop_lan_process "$pid"
   done
 }
 trap cleanup EXIT
@@ -376,38 +376,41 @@ OWNER_TICKET=$(jq -r '.joinTicket' "$START_FILE")
 SECOND_TICKET=$(jq -r '.joinTicket' "$SECOND_TICKET_FILE")
 SPECTATOR_TICKET=$(jq -r '.joinTicket' "$SPECTATOR_TICKET_FILE")
 set +e
-WARFIRE_JOIN_TICKET="$OWNER_TICKET" \
-WARFIRE_SERVER_HOST="$GAME_SERVER_HOST" \
-WARFIRE_SERVER_PORT="$GAME_SERVER_PORT" \
-WARFIRE_MATCH_ID="$MATCH_ID" \
-WARFIRE_EXPECTED_TICKET_PLAYER_ID="$PLAYER_ID" \
-WARFIRE_EXPECTED_PLAYER_ID="$OWNER_SIM_ID" \
-WARFIRE_EXPECTED_TEAM_ID=1 \
-WARFIRE_FORGED_UNIT_ID=6 \
-timeout 10 "$GODOT_BIN" --headless --path "$ROOT/game/godot" --script res://tests/network_roster_client_main.gd \
-  >"$GAME_CLIENT_ONE_LOG" 2>&1 &
-GAME_CLIENT_ONE_PID=$!
-WARFIRE_JOIN_TICKET="$SECOND_TICKET" \
-WARFIRE_SERVER_HOST="$GAME_SERVER_HOST" \
-WARFIRE_SERVER_PORT="$GAME_SERVER_PORT" \
-WARFIRE_MATCH_ID="$MATCH_ID" \
-WARFIRE_EXPECTED_TICKET_PLAYER_ID="$SECOND_PLAYER_ID" \
-WARFIRE_EXPECTED_PLAYER_ID="$SECOND_SIM_ID" \
-WARFIRE_EXPECTED_TEAM_ID=2 \
-WARFIRE_FORGED_UNIT_ID=2 \
-timeout 10 "$GODOT_BIN" --headless --path "$ROOT/game/godot" --script res://tests/network_roster_client_main.gd \
-  >"$GAME_CLIENT_TWO_LOG" 2>&1 &
-GAME_CLIENT_TWO_PID=$!
-WARFIRE_JOIN_TICKET="$SPECTATOR_TICKET" \
-WARFIRE_SERVER_HOST="$GAME_SERVER_HOST" \
-WARFIRE_SERVER_PORT="$GAME_SERVER_PORT" \
-WARFIRE_MATCH_ID="$MATCH_ID" \
-WARFIRE_EXPECTED_TICKET_PLAYER_ID="$SPECTATOR_PLAYER_ID" \
-WARFIRE_EXPECTED_SPECTATOR_DELAY_SECONDS=2 \
-WARFIRE_CLIENT_TIMEOUT_SECONDS=7 \
-timeout 10 "$GODOT_BIN" --headless --path "$ROOT/game/godot" --script res://tests/network_spectator_client_main.gd \
-  >"$SPECTATOR_CLIENT_LOG" 2>&1 &
-SPECTATOR_CLIENT_PID=$!
+start_lan_process env \
+  WARFIRE_JOIN_TICKET="$OWNER_TICKET" \
+  WARFIRE_SERVER_HOST="$GAME_SERVER_HOST" \
+  WARFIRE_SERVER_PORT="$GAME_SERVER_PORT" \
+  WARFIRE_MATCH_ID="$MATCH_ID" \
+  WARFIRE_EXPECTED_TICKET_PLAYER_ID="$PLAYER_ID" \
+  WARFIRE_EXPECTED_PLAYER_ID="$OWNER_SIM_ID" \
+  WARFIRE_EXPECTED_TEAM_ID=1 \
+  WARFIRE_FORGED_UNIT_ID=6 \
+  timeout 10 "$GODOT_BIN" --headless --path "$ROOT/game/godot" --script res://tests/network_roster_client_main.gd \
+  >"$GAME_CLIENT_ONE_LOG" 2>&1
+GAME_CLIENT_ONE_PID="$LAN_PID"
+start_lan_process env \
+  WARFIRE_JOIN_TICKET="$SECOND_TICKET" \
+  WARFIRE_SERVER_HOST="$GAME_SERVER_HOST" \
+  WARFIRE_SERVER_PORT="$GAME_SERVER_PORT" \
+  WARFIRE_MATCH_ID="$MATCH_ID" \
+  WARFIRE_EXPECTED_TICKET_PLAYER_ID="$SECOND_PLAYER_ID" \
+  WARFIRE_EXPECTED_PLAYER_ID="$SECOND_SIM_ID" \
+  WARFIRE_EXPECTED_TEAM_ID=2 \
+  WARFIRE_FORGED_UNIT_ID=2 \
+  timeout 10 "$GODOT_BIN" --headless --path "$ROOT/game/godot" --script res://tests/network_roster_client_main.gd \
+  >"$GAME_CLIENT_TWO_LOG" 2>&1
+GAME_CLIENT_TWO_PID="$LAN_PID"
+start_lan_process env \
+  WARFIRE_JOIN_TICKET="$SPECTATOR_TICKET" \
+  WARFIRE_SERVER_HOST="$GAME_SERVER_HOST" \
+  WARFIRE_SERVER_PORT="$GAME_SERVER_PORT" \
+  WARFIRE_MATCH_ID="$MATCH_ID" \
+  WARFIRE_EXPECTED_TICKET_PLAYER_ID="$SPECTATOR_PLAYER_ID" \
+  WARFIRE_EXPECTED_SPECTATOR_DELAY_SECONDS=2 \
+  WARFIRE_CLIENT_TIMEOUT_SECONDS=7 \
+  timeout 10 "$GODOT_BIN" --headless --path "$ROOT/game/godot" --script res://tests/network_spectator_client_main.gd \
+  >"$SPECTATOR_CLIENT_LOG" 2>&1
+SPECTATOR_CLIENT_PID="$LAN_PID"
 wait "$GAME_CLIENT_ONE_PID"
 CLIENT_ONE_EXIT=$?
 wait "$GAME_CLIENT_TWO_PID"

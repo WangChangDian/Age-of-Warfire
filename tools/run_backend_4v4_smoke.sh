@@ -12,6 +12,8 @@ AGENT_HTTP_PORT="${WARFIRE_GAME_SERVER_AGENT_PORT:-18101}"
 GODOT_BIN="${GODOT_BIN:-/Applications/Godot.app/Contents/MacOS/Godot}"
 AGENT_TOKEN="${WARFIRE_GAME_SERVER_AGENT_TOKEN:-warfire-local-agent-token-32-bytes}"
 JOIN_SECRET="${WARFIRE_JOIN_TICKET_SECRET:-warfire-local-dev-join-ticket-secret-32-bytes}"
+# shellcheck source=tools/lan_process_helpers.sh
+source "$ROOT/tools/lan_process_helpers.sh"
 rm -rf "$TMP_DIR"
 mkdir -p "$AGENT_LOG_DIR"
 cat "$ENV_FILE" >/dev/null
@@ -27,24 +29,23 @@ export WARFIRE_JOIN_TICKET_SECRET="$JOIN_SECRET"
 
 cleanup() {
   for pid in "${CLIENT_PIDS[@]:-}" "${AGENT_PID:-}" "${BACKEND_PID:-}"; do
-    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
-      kill "$pid" 2>/dev/null || true
-      wait "$pid" 2>/dev/null || true
-    fi
+    stop_lan_process "$pid"
   done
 }
 trap cleanup EXIT
 
 mkdir -p "$AGENT_LOG_DIR"
 : >"$AGENT_LOG"
-WARFIRE_AGENT_TOKEN="$AGENT_TOKEN" WARFIRE_JOIN_TICKET_SECRET="$JOIN_SECRET" \
-python3 "$ROOT/tools/agent/game_server_agent.py" \
+start_lan_process env \
+  WARFIRE_AGENT_TOKEN="$AGENT_TOKEN" \
+  WARFIRE_JOIN_TICKET_SECRET="$JOIN_SECRET" \
+  python3 "$ROOT/tools/agent/game_server_agent.py" \
   --host 127.0.0.1 --port "$AGENT_HTTP_PORT" \
   --advertise-host 127.0.0.1 --bind-ip 0.0.0.0 \
   --port-range 17980-17999 --duration-seconds 15 \
   --godot-bin "$GODOT_BIN" --project-root "$ROOT/game/godot" --log-dir "$AGENT_LOG_DIR" \
-  >"$AGENT_LOG" 2>&1 &
-AGENT_PID=$!
+  >"$AGENT_LOG" 2>&1
+AGENT_PID="$LAN_PID"
 for _ in $(seq 1 100); do
   curl -fsS --max-time 1 "http://127.0.0.1:$AGENT_HTTP_PORT/internal/v1/health" >/dev/null 2>&1 && break
   sleep 0.1
@@ -56,8 +57,8 @@ if ! curl -fsS --max-time 1 "http://127.0.0.1:$AGENT_HTTP_PORT/internal/v1/healt
 fi
 
 cd "$BACKEND_DIR"
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev >"$BACKEND_LOG" 2>&1 &
-BACKEND_PID=$!
+start_lan_process ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev >"$BACKEND_LOG" 2>&1
+BACKEND_PID="$LAN_PID"
 for _ in $(seq 1 80); do
   curl -fsS --max-time 1 http://127.0.0.1:8080/actuator/health >/dev/null 2>&1 && break
   sleep 0.5
@@ -156,8 +157,8 @@ set +a
 exec timeout 18 '$GODOT_BIN' --headless --path '$ROOT/game/godot' --script res://tests/network_roster_client_main.gd
 EOF
   chmod +x "$CLIENT_LAUNCHER"
-  "$CLIENT_LAUNCHER" >"$CLIENT_LOG" 2>&1 &
-  CLIENT_PIDS+=($!)
+  start_lan_process "$CLIENT_LAUNCHER" >"$CLIENT_LOG" 2>&1
+  CLIENT_PIDS+=("$LAN_PID")
 done
 
 SERVER_LOG=$(find "$AGENT_LOG_DIR" -name godot.log -print -quit)
