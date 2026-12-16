@@ -516,6 +516,16 @@ func _test_browser_room_and_polling_cleanup(registry: WarfireContentRegistry) ->
 	_check(boot.enter_button.disabled and boot.exit_app_button.disabled and boot.single_mode_button.disabled, "online overlay disables lobby controls")
 	_check(boot.settings_button.disabled and boot.profile_entry_button.disabled, "online overlay disables utility entries")
 	_check(boot.mode_hint_label.text == WarfireBoot.MODE_ONLINE_HINT_TEXT, "online mode explains room and 1V1-4V4 scope")
+	_check(panel.view_tab_buttons.size() == 3, "online lobby exposes three top tabs")
+	_check(str(panel.view_tab_buttons["rooms"].text) == WarfireOnlineLobbyPanel.TAB_ROOMS_TEXT and str(panel.view_tab_buttons["create"].text) == WarfireOnlineLobbyPanel.TAB_CREATE_TEXT and str(panel.view_tab_buttons["profile"].text) == WarfireOnlineLobbyPanel.TAB_PROFILE_TEXT, "top tabs use exact localized labels")
+	_check(panel.current_view == "browser" and panel.left_list_panel.visible and not panel.right_create_panel.visible, "room-list tab is the default browser view")
+	_check(panel.view_tab_buttons["rooms"].button_pressed and not panel.view_tab_buttons["create"].button_pressed, "room-list tab is visibly selected")
+	panel.view_tab_buttons["create"].emit_signal("pressed")
+	_check(panel.current_view == "browser" and not panel.left_list_panel.visible and panel.right_create_panel.visible and panel.browser_section.visible, "create-room tab swaps in the create form")
+	_check(panel.create_room_button.text == WarfireOnlineLobbyPanel.CREATE_ROOM_TEXT and panel.view_tab_buttons["create"].button_pressed, "create tab highlights the primary create action")
+	panel.view_tab_buttons["rooms"].emit_signal("pressed")
+	_check(panel.left_list_panel.visible and not panel.right_create_panel.visible and panel.view_tab_buttons["rooms"].button_pressed, "room-list tab restores the room list")
+	_check(panel.connection_status_dot != null and panel.connection_label.tooltip_text == client.base_url, "connection status exposes a dot and compact address tooltip")
 	_check(client.session.player_id == PLAYER_ONE, "guest session is created when online lobby opens")
 	_check(panel.guest_label.text.contains("PilotOne"), "online lobby shows guest identity")
 	_check(panel.map_buttons.size() == 2, "map choices come from content registry")
@@ -580,6 +590,8 @@ func _test_browser_room_and_polling_cleanup(registry: WarfireContentRegistry) ->
 	_check(panel.start_button.visible and panel.start_button.disabled, "owner start is visible but blocked for unbalanced room")
 	_check(panel.start_requirement_label.text == WarfireOnlineLobbyPanel.START_REQUIREMENT_UNBALANCED_TEXT, "owner sees exact balance requirement")
 	_check(not panel.poll_timer.is_stopped(), "room page starts polling when visible")
+	_check(not panel.navigation_row.visible and panel.members_container.get_child_count() == 1, "room page focuses on the room without browser tabs")
+	_check(panel.members_container.get_child(0).name == "TeamsRow" and panel.members_container.get_child(0).get_child_count() == 2, "room page renders two team columns")
 	panel._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	_check(panel.poll_timer.is_stopped(), "backgrounding stops room polling")
 	panel._notification(NOTIFICATION_APPLICATION_RESUMED)
@@ -589,9 +601,12 @@ func _test_browser_room_and_polling_cleanup(registry: WarfireContentRegistry) ->
 	panel.leave_button.emit_signal("pressed")
 	await _wait_frames(10)
 	_check(panel.current_view == "browser", "leaving room returns to room browser")
+	_check(panel.left_list_panel.visible and panel.navigation_row.visible and panel.view_tab_buttons["rooms"].button_pressed, "leaving room restores room-list tab")
 	_check(panel.poll_timer.is_stopped(), "leaving room stops polling")
 	var left_room := transport.room_response(created_room_id)
 	_check((left_room.get("members", []) as Array).is_empty(), "leaving created room removes active membership")
+	panel._apply_room_list([])
+	_check(panel.room_list_container.get_child_count() == 1 and panel.join_buttons.is_empty(), "empty room list renders one explicit empty-state card")
 
 	var cancel_event := InputEventAction.new()
 	cancel_event.action = "ui_cancel"
@@ -701,6 +716,7 @@ func _test_member_join_owner_transfer_and_handoff(registry: WarfireContentRegist
 	panel._return_to_room_list()
 	await _wait_frames(8)
 	_check(panel.join_buttons.has(room_id), "open room appears in list for joining member")
+	_check(panel.room_previews.has(room_id), "room card renders a generated map preview")
 	var card_labels: Dictionary = panel.room_card_labels.get(room_id, {})
 	var primary_label := card_labels.get("primary", null) as Label
 	var secondary_label := card_labels.get("secondary", null) as Label
@@ -753,6 +769,7 @@ func _test_profile_ui(registry: WarfireContentRegistry) -> void:
 	panel.profile_button.emit_signal("pressed")
 	await _wait_frames(8)
 	_check(panel.current_view == "profile", "profile entry opens profile view")
+	_check(panel.view_tab_buttons["profile"].button_pressed and panel.navigation_row.visible, "profile tab stays selected and navigation remains visible")
 	_check(panel.profile_section.visible and not panel.browser_section.visible and not panel.room_section.visible, "profile view swaps right stack section")
 	var list_request := _last_request_prefix(transport, "GET", "/api/v1/players/me/matches")
 	_check(str(list_request.get("path", "")) == "/api/v1/players/me/matches?limit=20", "opening profile loads recent matches with default limit")
@@ -765,6 +782,7 @@ func _test_profile_ui(registry: WarfireContentRegistry) -> void:
 	_check(matches_text.contains("烽火前线") and matches_text.contains("大战前线"), "match cards use API map title and local map fallback")
 	_check(matches_text.contains("2026-12-16"), "match cards show ISO date prefix")
 	_check(matches_text.contains("房间码：MATCH0001") and matches_text.contains("队伍一 · 席位 1") and matches_text.contains("队伍二 · 席位 2"), "match cards show API room and team-seat info")
+	_check(matches_text.contains(WarfireOnlineLobbyPanel.MATCH_MODE_TEXT) and matches_text.contains(WarfireOnlineLobbyPanel.MATCH_DURATION_PREFIX), "match cards show mode and duration")
 
 	transport.hold_next("/api/v1/profile/me")
 	panel.nickname_edit.text = "  新飞行员  "

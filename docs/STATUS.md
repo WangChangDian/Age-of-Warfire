@@ -55,7 +55,7 @@
 | 地图席位容量修复 | 房间/后端/UI 按地图出生点容量校验 1V1–4V4；十字路仅 1V1，大战前线支持 1–4V4，超限返回 `MAP_SLOTS_UNSUPPORTED` |
 | P4 回放 | 本地回放加载、播放/暂停、倍速、Seek、基础 Replay UI 已实现；兼容规则与未完成限制见 §7 |
 | ADR-0014 | 仍为提议、待项目负责人批准；当前仅实现 1800 Tick（20 Tick/s × 90 秒）重连窗口，超窗后拒绝重连但保留席位/实体至比赛结束，无 AI 托管、判负或席位释放 |
-| UI/UX 体验升级 | 已建立 [UI_UX_DESIGN_SYSTEM.md](art/UI_UX_DESIGN_SYSTEM.md) 与 [AUDIO_GUIDELINES.md](art/AUDIO_GUIDELINES.md) 共享契约；共享 `ui_tokens/ui_theme/ui_components/WarfireUiIcon` 层与主大厅重构已完成（程序化背景、难度卡片、游客资料/设置入口、设置占位层、紧凑布局），字体收集覆盖 `.tscn` 且关闭系统字体回退；新视觉真机验收与后续屏级重构待继续 |
+| UI/UX 体验升级 | 已建立 [UI_UX_DESIGN_SYSTEM.md](art/UI_UX_DESIGN_SYSTEM.md) 与 [AUDIO_GUIDELINES.md](art/AUDIO_GUIDELINES.md) 共享契约；共享主题/组件层、主大厅与联机大厅/创建房间/房间页/资料战绩重构已完成（含地图预览、顶部分段导航、固定房间操作栏与紧凑布局），字体收集覆盖 `.tscn` 且关闭系统字体回退；战斗 HUD/回放重构与新视觉真机验收待继续 |
 
 ## 5. 已完成证据索引（本机路径）
 

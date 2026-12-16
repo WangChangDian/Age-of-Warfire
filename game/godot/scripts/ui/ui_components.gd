@@ -83,6 +83,18 @@ static func make_panel(variant: String = "panel") -> PanelContainer:
 	return panel
 
 
+static func make_plain_panel(variant: String = "card") -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	var style := ThemeBuilder.panel_style(variant)
+	style.content_margin_left = 0.0
+	style.content_margin_right = 0.0
+	style.content_margin_top = 0.0
+	style.content_margin_bottom = 0.0
+	panel.add_theme_stylebox_override("panel", style)
+	return panel
+
+
 static func make_card(raised: bool = false) -> PanelContainer:
 	return make_panel("card_raised" if raised else "card")
 

@@ -116,6 +116,15 @@ func _test_components() -> void:
 	host.add_child(raised_card)
 	_check(card.get_theme_stylebox("panel") is StyleBoxFlat, "card builder applies style")
 	_check(raised_card.get_theme_stylebox("panel") is StyleBoxFlat, "raised card builder applies style")
+	var plain_card: PanelContainer = Components.make_plain_panel("card")
+	host.add_child(plain_card)
+	var plain_style := plain_card.get_theme_stylebox("panel") as StyleBoxFlat
+	_check(plain_style != null and plain_style.content_margin_left == 0.0 and plain_style.content_margin_top == 0.0, "plain panel leaves spacing to explicit margins")
+	var preview_script: Script = load("res://scripts/ui/map_preview.gd")
+	var preview := preview_script.new() as Control
+	host.add_child(preview)
+	preview.call("configure", "map.warfire_grand_frontier", Vector2(72.0, 52.0))
+	_check(preview.custom_minimum_size == Vector2(72.0, 52.0) and str(preview.get("map_id")) == "map.warfire_grand_frontier", "map preview configures from map id")
 
 	var tabs: Dictionary = Components.make_tabs(["房间列表", "创建房间", "我的战绩"], 1)
 	var tab_root := tabs.get("root") as HBoxContainer

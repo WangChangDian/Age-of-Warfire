@@ -11,6 +11,10 @@ const MAP_CATALOG_REVISIONS := {
 const POLL_INTERVAL_SECONDS := 1.0
 const MIN_SLOTS_PER_TEAM := 1
 const MAX_SLOTS_PER_TEAM := 4
+const UiTokens = preload("res://scripts/ui/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/ui_theme.gd")
+const UiComponents = preload("res://scripts/ui/ui_components.gd")
+const MapPreviewScript = preload("res://scripts/ui/map_preview.gd")
 const BASE_MARGIN_HORIZONTAL := 24
 const BASE_MARGIN_VERTICAL := 16
 
@@ -19,10 +23,13 @@ const RETURN_TO_SINGLE_TEXT := "返回单人"
 const BACKEND_CONNECTING_TEXT := "正在连接联机服务…"
 const BACKEND_NOT_CONFIGURED_TEXT := "未配置联机后端"
 const REFRESH_ROOMS_TEXT := "刷新房间"
+const TAB_ROOMS_TEXT := "房间列表"
+const TAB_CREATE_TEXT := "创建房间"
+const TAB_PROFILE_TEXT := "我的战绩"
 const OPEN_ROOMS_HEADING_TEXT := "开放房间"
 const NO_ROOMS_TEXT := "暂无开放房间"
 const CREATE_ROOM_HEADING_TEXT := "创建房间"
-const CREATE_ROOM_TEXT := "创建房间"
+const CREATE_ROOM_TEXT := "创建并进入"
 const JOIN_ROOM_TEXT := "加入房间"
 const GUEST_PREFIX := "游客："
 const PROFILE_ENTRY_TEXT := "资料 / 战绩"
@@ -41,6 +48,10 @@ const SAVING_NICKNAME_TEXT := "保存中…"
 const PROFILE_NICKNAME_INVALID_TEXT := "昵称需为 2 至 32 个字符"
 const PROFILE_NICKNAME_SAVED_TEXT := "昵称已保存"
 const PROFILE_MATCHES_HEADING_TEXT := "最近比赛"
+const MATCH_MODE_TEXT := "标准发展战"
+const MATCH_DURATION_PREFIX := "时长："
+const MATCH_DURATION_UNKNOWN := "—"
+const ROOM_SEAT_TEMPLATE := "席位 %d"
 const PROFILE_MATCHES_LOADING_TEXT := "正在加载战绩…"
 const PROFILE_MATCHES_EMPTY_TEXT := "暂无最近比赛记录"
 const PROFILE_MATCHES_FAILED_TEXT := "暂时无法加载战绩"
@@ -106,6 +117,8 @@ const ERROR_HANDOFF_CATALOG_TEXT := "地图内容与当前版本不匹配，请�
 const ERROR_SESSION_SAVE_TEXT := "无法保存联机战场会话，请检查存储空间后重试"
 const ERROR_SCENE_LOAD_TEXT := "无法进入战场，请重试"
 const ERROR_ROOM_LOST_TEXT := "你已不在该房间中，已返回房间列表"
+const ROOM_LIST_LOADING_TEXT := "正在加载开放房间…"
+const ROOM_LIST_FAILED_TEXT := "房间列表加载失败"
 
 var backend_client: WarfireBackendClient
 var registry: WarfireContentRegistry
@@ -154,6 +167,16 @@ var matches_retry_button: Button
 var profile_matches_container: VBoxContainer
 var feedback_label: Label
 var safe_area: MarginContainer
+var left_list_panel: PanelContainer
+var right_create_panel: PanelContainer
+var room_list_status_label: Label
+var connection_status_dot: ColorRect
+var navigation_row: HBoxContainer
+var view_tab_buttons: Dictionary = {}
+var room_previews: Dictionary = {}
+var room_action_dock: HBoxContainer
+var _view_tab_group: ButtonGroup
+var _browser_tab: String = "rooms"
 
 var _ui_built := false
 var _content_load_error := ""
@@ -190,16 +213,18 @@ func build(theme_resource: Theme, content_registry: WarfireContentRegistry, load
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 	var background := ColorRect.new()
-	background.color = Color(0.035, 0.038, 0.031, 0.985)
+	background.name = "Background"
+	background.color = UiTokens.COLOR_BG_DEEP
 	background.mouse_filter = Control.MOUSE_FILTER_STOP
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
 	var top_accent := ColorRect.new()
-	top_accent.color = Color(0.62, 0.44, 0.19, 0.9)
+	top_accent.name = "TopAccent"
+	top_accent.color = UiTokens.COLOR_BRASS_BASE.darkened(0.12)
 	top_accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_accent.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	top_accent.custom_minimum_size = Vector2(0, 4)
+	top_accent.custom_minimum_size = Vector2(0, 3)
 	add_child(top_accent)
 
 	safe_area = MarginContainer.new()
@@ -212,16 +237,16 @@ func build(theme_resource: Theme, content_registry: WarfireContentRegistry, load
 	add_child(safe_area)
 
 	var root_box := VBoxContainer.new()
-	root_box.add_theme_constant_override("separation", 10)
+	root_box.name = "RootBox"
+	root_box.add_theme_constant_override("separation", UiTokens.SPACE_MD)
 	safe_area.add_child(root_box)
 	_build_header(root_box)
 	_build_content(root_box)
-	feedback_label = Label.new()
-	feedback_label.custom_minimum_size = Vector2(0, 24)
+	feedback_label = UiComponents.make_label("", "body", 16)
+	feedback_label.name = "FeedbackLabel"
+	feedback_label.custom_minimum_size = Vector2(0, 28)
 	feedback_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	feedback_label.add_theme_font_size_override("font_size", 16)
-	feedback_label.add_theme_color_override("font_color", Color(0.95, 0.64, 0.47))
 	root_box.add_child(feedback_label)
 
 	poll_timer = Timer.new()
@@ -233,10 +258,10 @@ func build(theme_resource: Theme, content_registry: WarfireContentRegistry, load
 	visibility_changed.connect(_on_visibility_changed)
 
 	_build_create_options()
+	_browser_tab = "rooms"
 	_set_feedback("", false)
 	_show_browser_view()
 	_refresh_controls()
-
 
 func bind_backend_client(client: WarfireBackendClient) -> void:
 	backend_client = client
@@ -299,78 +324,109 @@ func apply_safe_area(insets: Dictionary) -> void:
 
 
 func _build_header(parent: VBoxContainer) -> void:
-	var header_panel := PanelContainer.new()
+	var header_panel := UiComponents.make_panel("panel")
+	header_panel.name = "HeaderPanel"
 	header_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_panel(header_panel, Color(0.085, 0.078, 0.063, 0.96), Color(0.55, 0.42, 0.21, 0.85), 1, 14)
 	parent.add_child(header_panel)
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 16)
-	margin.add_theme_constant_override("margin_top", 10)
-	margin.add_theme_constant_override("margin_right", 16)
-	margin.add_theme_constant_override("margin_bottom", 10)
+	var margin := UiComponents.make_margin(UiTokens.SPACE_LG, UiTokens.SPACE_MD, UiTokens.SPACE_LG, UiTokens.SPACE_MD)
 	header_panel.add_child(margin)
+	var header_box := VBoxContainer.new()
+	header_box.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+	margin.add_child(header_box)
+
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	margin.add_child(row)
-	return_button = Button.new()
-	return_button.text = RETURN_TO_SINGLE_TEXT
-	return_button.focus_mode = Control.FOCUS_NONE
-	return_button.custom_minimum_size = Vector2(122, 44)
-	_style_button(return_button, false, false)
+	row.name = "HeaderRow"
+	row.add_theme_constant_override("separation", UiTokens.SPACE_MD)
+	header_box.add_child(row)
+	return_button = UiComponents.make_button(RETURN_TO_SINGLE_TEXT, "ghost", 16)
+	return_button.name = "ReturnButton"
+	return_button.custom_minimum_size = Vector2(124.0, UiTokens.BUTTON_MIN_HEIGHT)
 	return_button.pressed.connect(request_return_to_single)
 	row.add_child(return_button)
-	title_label = Label.new()
-	title_label.text = TITLE_TEXT
-	title_label.add_theme_font_size_override("font_size", 28)
-	title_label.add_theme_color_override("font_color", Color(0.96, 0.87, 0.68))
+	title_label = UiComponents.make_label(TITLE_TEXT, "section", 28)
+	title_label.name = "TitleLabel"
 	title_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(title_label)
-	connection_label = Label.new()
-	connection_label.text = BACKEND_CONNECTING_TEXT
-	connection_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+	var header_spacer := Control.new()
+	header_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(header_spacer)
+	var connection_box := HBoxContainer.new()
+	connection_box.name = "ConnectionBox"
+	connection_box.size_flags_horizontal = Control.SIZE_SHRINK_END
+	connection_box.alignment = BoxContainer.ALIGNMENT_END
+	connection_box.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+	row.add_child(connection_box)
+	connection_status_dot = ColorRect.new()
+	connection_status_dot.name = "ConnectionStatusDot"
+	connection_status_dot.color = UiTokens.COLOR_STATE_WARNING
+	connection_status_dot.custom_minimum_size = Vector2(10.0, 10.0)
+	connection_status_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	connection_status_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	connection_box.add_child(connection_status_dot)
+	connection_label = UiComponents.make_label(BACKEND_CONNECTING_TEXT, "caption", 15)
+	connection_label.name = "ConnectionLabel"
+	connection_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	connection_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	connection_label.clip_text = true
-	connection_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	connection_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	connection_label.add_theme_font_size_override("font_size", 15)
-	connection_label.add_theme_color_override("font_color", Color(0.72, 0.74, 0.64))
-	row.add_child(connection_label)
+	connection_label.size_flags_horizontal = Control.SIZE_SHRINK_END
+	connection_label.custom_minimum_size.x = 240.0
+	connection_box.add_child(connection_label)
 
+	navigation_row = HBoxContainer.new()
+	navigation_row.name = "ViewTabs"
+	navigation_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	navigation_row.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+	header_box.add_child(navigation_row)
+	var tabs := UiComponents.make_tabs([TAB_ROOMS_TEXT, TAB_CREATE_TEXT, TAB_PROFILE_TEXT], 0)
+	var tab_root := tabs.get("root") as HBoxContainer
+	tab_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_view_tab_group = tabs.get("group") as ButtonGroup
+	var buttons: Array = tabs.get("buttons", [])
+	navigation_row.add_child(tab_root)
+	view_tab_buttons = {"rooms": buttons[0], "create": buttons[1], "profile": buttons[2]}
+	for tab_key in ["rooms", "create", "profile"]:
+		var tab_button: Button = view_tab_buttons[tab_key]
+		tab_button.custom_minimum_size = Vector2(0.0, UiTokens.BUTTON_MIN_HEIGHT)
+		tab_button.pressed.connect(_on_view_tab_pressed.bind(tab_key))
 
 func _build_content(parent: VBoxContainer) -> void:
 	var content_row := HBoxContainer.new()
+	content_row.name = "ContentRow"
 	content_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content_row.add_theme_constant_override("separation", 14)
+	content_row.add_theme_constant_override("separation", UiTokens.SPACE_MD)
 	parent.add_child(content_row)
 
-	var left_panel := PanelContainer.new()
-	left_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_panel.size_flags_stretch_ratio = 0.9
-	left_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_style_panel(left_panel, Color(0.070, 0.074, 0.059, 0.98), Color(0.34, 0.30, 0.22, 0.9), 1, 14)
-	content_row.add_child(left_panel)
-	var left_margin := _make_margin(16, 14, 16, 14)
-	left_panel.add_child(left_margin)
+	left_list_panel = UiComponents.make_panel("panel")
+	left_list_panel.name = "RoomListPanel"
+	left_list_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_list_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content_row.add_child(left_list_panel)
+	var left_margin := UiComponents.make_margin(UiTokens.SPACE_LG, UiTokens.SPACE_MD, UiTokens.SPACE_LG, UiTokens.SPACE_MD)
+	left_list_panel.add_child(left_margin)
 	var left_box := VBoxContainer.new()
-	left_box.add_theme_constant_override("separation", 10)
+	left_box.add_theme_constant_override("separation", UiTokens.SPACE_SM)
 	left_margin.add_child(left_box)
 	var list_header := HBoxContainer.new()
-	list_header.add_theme_constant_override("separation", 10)
+	list_header.add_theme_constant_override("separation", UiTokens.SPACE_SM)
 	left_box.add_child(list_header)
-	var list_heading := Label.new()
-	list_heading.text = OPEN_ROOMS_HEADING_TEXT
+	list_header.add_child(UiComponents.make_icon(UiTokens.ICON_UI_MATCHES, 22.0, UiTokens.COLOR_BRASS_BRIGHT))
+	var list_heading := UiComponents.make_label(OPEN_ROOMS_HEADING_TEXT, "section", 21)
 	list_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list_heading.add_theme_font_size_override("font_size", 21)
-	list_heading.add_theme_color_override("font_color", Color(0.95, 0.89, 0.77))
 	list_header.add_child(list_heading)
-	refresh_rooms_button = Button.new()
-	refresh_rooms_button.text = REFRESH_ROOMS_TEXT
-	refresh_rooms_button.focus_mode = Control.FOCUS_NONE
-	refresh_rooms_button.custom_minimum_size = Vector2(112, 40)
-	_style_button(refresh_rooms_button, false, true)
+	refresh_rooms_button = UiComponents.make_button(REFRESH_ROOMS_TEXT, "secondary", 16)
+	refresh_rooms_button.name = "RefreshRoomsButton"
+	refresh_rooms_button.custom_minimum_size = Vector2(112.0, UiTokens.BUTTON_MIN_HEIGHT)
 	refresh_rooms_button.pressed.connect(_on_refresh_rooms_pressed)
 	list_header.add_child(refresh_rooms_button)
+	room_list_status_label = UiComponents.make_label("", "caption", 15)
+	room_list_status_label.name = "RoomListStatusLabel"
+	room_list_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	room_list_status_label.visible = false
+	left_box.add_child(room_list_status_label)
 	var room_scroll := ScrollContainer.new()
 	room_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	room_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -378,246 +434,242 @@ func _build_content(parent: VBoxContainer) -> void:
 	left_box.add_child(room_scroll)
 	room_list_container = VBoxContainer.new()
 	room_list_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	room_list_container.add_theme_constant_override("separation", 8)
+	room_list_container.add_theme_constant_override("separation", UiTokens.SPACE_SM)
 	room_scroll.add_child(room_list_container)
 
-	var right_panel := PanelContainer.new()
-	right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_panel.size_flags_stretch_ratio = 1.1
-	right_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_style_panel(right_panel, Color(0.070, 0.074, 0.059, 0.98), Color(0.34, 0.30, 0.22, 0.9), 1, 14)
-	content_row.add_child(right_panel)
-	var right_margin := _make_margin(16, 14, 16, 14)
-	right_panel.add_child(right_margin)
+	right_create_panel = UiComponents.make_panel("panel")
+	right_create_panel.name = "RightPanel"
+	right_create_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_create_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content_row.add_child(right_create_panel)
+	var right_margin := UiComponents.make_margin(UiTokens.SPACE_XL, UiTokens.SPACE_LG, UiTokens.SPACE_XL, UiTokens.SPACE_LG)
+	right_create_panel.add_child(right_margin)
+	var right_root := VBoxContainer.new()
+	right_root.name = "RightRoot"
+	right_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_root.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right_root.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+	right_margin.add_child(right_root)
 	var right_scroll := ScrollContainer.new()
 	right_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	right_margin.add_child(right_scroll)
+	right_root.add_child(right_scroll)
 	right_stack = VBoxContainer.new()
+	right_stack.name = "RightStack"
 	right_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_stack.add_theme_constant_override("separation", 8)
+	right_stack.add_theme_constant_override("separation", UiTokens.SPACE_MD)
 	right_scroll.add_child(right_stack)
 
 	browser_section = VBoxContainer.new()
+	browser_section.name = "BrowserSection"
 	browser_section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	browser_section.add_theme_constant_override("separation", 8)
+	browser_section.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	browser_section.add_theme_constant_override("separation", UiTokens.SPACE_XS)
 	right_stack.add_child(browser_section)
-	var create_heading := Label.new()
-	create_heading.text = CREATE_ROOM_HEADING_TEXT
-	create_heading.add_theme_font_size_override("font_size", 21)
-	create_heading.add_theme_color_override("font_color", Color(0.95, 0.89, 0.77))
-	browser_section.add_child(create_heading)
 	var identity_row := HBoxContainer.new()
 	identity_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	identity_row.add_theme_constant_override("separation", 8)
+	identity_row.add_theme_constant_override("separation", UiTokens.SPACE_SM)
 	browser_section.add_child(identity_row)
-	guest_label = Label.new()
-	guest_label.text = GUEST_PREFIX
+	guest_label = UiComponents.make_label(GUEST_PREFIX, "caption", 15)
 	guest_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	guest_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	guest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	guest_label.add_theme_font_size_override("font_size", 15)
-	guest_label.add_theme_color_override("font_color", Color(0.74, 0.77, 0.66))
 	identity_row.add_child(guest_label)
-	profile_button = Button.new()
+	profile_button = UiComponents.make_button(PROFILE_ENTRY_TEXT, "secondary", 15)
 	profile_button.name = "ProfileButton"
-	profile_button.text = PROFILE_ENTRY_TEXT
-	profile_button.focus_mode = Control.FOCUS_NONE
-	profile_button.custom_minimum_size = Vector2(128, 40)
-	_style_button(profile_button, false, true)
+	profile_button.custom_minimum_size = Vector2(132.0, UiTokens.BUTTON_MIN_HEIGHT)
 	profile_button.pressed.connect(_on_profile_pressed)
 	identity_row.add_child(profile_button)
-	var map_heading := Label.new()
-	map_heading.text = MAP_HEADING_TEXT
-	map_heading.add_theme_font_size_override("font_size", 16)
-	map_heading.add_theme_color_override("font_color", Color(0.86, 0.80, 0.67))
-	browser_section.add_child(map_heading)
+
+	var create_center := CenterContainer.new()
+	create_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	create_center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	browser_section.add_child(create_center)
+	var create_card := UiComponents.make_plain_panel("card_raised")
+	create_card.name = "CreateRoomCard"
+	create_card.custom_minimum_size = Vector2(540.0, 0.0)
+	create_center.add_child(create_card)
+	var create_margin := UiComponents.make_margin(UiTokens.SPACE_LG, UiTokens.SPACE_XS, UiTokens.SPACE_LG, UiTokens.SPACE_XS)
+	create_card.add_child(create_margin)
+	var create_box := VBoxContainer.new()
+	create_box.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+	create_margin.add_child(create_box)
+	create_box.add_child(UiComponents.make_label(CREATE_ROOM_HEADING_TEXT, "section", 24))
+	create_box.add_child(UiComponents.make_label(MAP_HEADING_TEXT, "label", 16))
 	map_options_container = VBoxContainer.new()
 	map_options_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	map_options_container.add_theme_constant_override("separation", 6)
-	browser_section.add_child(map_options_container)
-	var slots_heading := Label.new()
-	slots_heading.text = SLOTS_HEADING_TEXT
-	slots_heading.add_theme_font_size_override("font_size", 16)
-	slots_heading.add_theme_color_override("font_color", Color(0.86, 0.80, 0.67))
-	browser_section.add_child(slots_heading)
+	map_options_container.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+	create_box.add_child(map_options_container)
+	create_box.add_child(UiComponents.make_label(SLOTS_HEADING_TEXT, "label", 16))
 	slots_row = HBoxContainer.new()
 	slots_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slots_row.add_theme_constant_override("separation", 6)
-	browser_section.add_child(slots_row)
-	slots_capacity_label = Label.new()
+	slots_row.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+	create_box.add_child(slots_row)
+	slots_capacity_label = UiComponents.make_label("", "warning", 15)
 	slots_capacity_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	slots_capacity_label.add_theme_font_size_override("font_size", 14)
-	slots_capacity_label.add_theme_color_override("font_color", Color(0.82, 0.74, 0.54))
-	browser_section.add_child(slots_capacity_label)
-	create_room_button = Button.new()
-	create_room_button.text = CREATE_ROOM_TEXT
-	create_room_button.focus_mode = Control.FOCUS_NONE
-	create_room_button.custom_minimum_size = Vector2(0, 48)
+	create_box.add_child(slots_capacity_label)
+	create_room_button = UiComponents.make_button(CREATE_ROOM_TEXT, "primary", 20)
+	create_room_button.name = "CreateRoomButton"
+	create_room_button.custom_minimum_size = Vector2(0.0, 48.0)
 	create_room_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_button(create_room_button, true, false)
 	create_room_button.pressed.connect(_on_create_room_pressed)
-	browser_section.add_child(create_room_button)
+	create_box.add_child(create_room_button)
 
 	room_section = VBoxContainer.new()
+	room_section.name = "RoomSection"
 	room_section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	room_section.add_theme_constant_override("separation", 8)
+	room_section.add_theme_constant_override("separation", UiTokens.SPACE_SM)
 	room_section.visible = false
 	right_stack.add_child(room_section)
-	room_title_label = Label.new()
-	room_title_label.add_theme_font_size_override("font_size", 24)
-	room_title_label.add_theme_color_override("font_color", Color(0.96, 0.87, 0.68))
-	room_section.add_child(room_title_label)
-	room_meta_label = Label.new()
+	var room_summary := PanelContainer.new()
+	room_summary.name = "RoomSummaryCard"
+	room_summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	room_summary.add_theme_stylebox_override("panel", UiTheme.make_stylebox(UiTokens.COLOR_SURFACE_BASE, UiTokens.COLOR_BORDER_SUBTLE, UiTokens.BORDER_THIN, UiTokens.RADIUS_MEDIUM, 0, 0))
+	room_section.add_child(room_summary)
+	var room_summary_margin := UiComponents.make_margin(UiTokens.SPACE_LG, UiTokens.SPACE_XS, UiTokens.SPACE_LG, UiTokens.SPACE_XS)
+	room_summary.add_child(room_summary_margin)
+	var room_summary_box := VBoxContainer.new()
+	room_summary_box.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+	room_summary_margin.add_child(room_summary_box)
+	room_title_label = UiComponents.make_label("", "title", 26)
+	room_title_label.name = "RoomTitleLabel"
+	room_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	room_summary_box.add_child(room_title_label)
+	room_meta_label = UiComponents.make_label("", "caption", 15)
 	room_meta_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	room_meta_label.add_theme_font_size_override("font_size", 15)
-	room_meta_label.add_theme_color_override("font_color", Color(0.79, 0.80, 0.71))
-	room_section.add_child(room_meta_label)
-	start_requirement_label = Label.new()
+	room_summary_box.add_child(room_meta_label)
+	start_requirement_label = UiComponents.make_label("", "warning", 14)
 	start_requirement_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	start_requirement_label.add_theme_font_size_override("font_size", 15)
-	start_requirement_label.add_theme_color_override("font_color", Color(0.94, 0.75, 0.44))
-	room_section.add_child(start_requirement_label)
+	room_summary_box.add_child(start_requirement_label)
 	members_container = VBoxContainer.new()
+	members_container.name = "MembersContainer"
 	members_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	members_container.add_theme_constant_override("separation", 7)
+	members_container.add_theme_constant_override("separation", UiTokens.SPACE_MD)
 	room_section.add_child(members_container)
-	var action_row := HBoxContainer.new()
-	action_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	action_row.add_theme_constant_override("separation", 8)
-	room_section.add_child(action_row)
-	ready_button = Button.new()
-	ready_button.text = READY_TEXT
-	ready_button.focus_mode = Control.FOCUS_NONE
-	ready_button.custom_minimum_size = Vector2(0, 48)
-	ready_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_button(ready_button, true, false)
-	ready_button.pressed.connect(_on_ready_pressed)
-	action_row.add_child(ready_button)
-	start_button = Button.new()
-	start_button.text = START_MATCH_TEXT
-	start_button.focus_mode = Control.FOCUS_NONE
-	start_button.custom_minimum_size = Vector2(0, 48)
-	start_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_button(start_button, true, false)
-	start_button.pressed.connect(_on_start_pressed)
-	action_row.add_child(start_button)
-	leave_button = Button.new()
-	leave_button.text = LEAVE_ROOM_TEXT
-	leave_button.focus_mode = Control.FOCUS_NONE
-	leave_button.custom_minimum_size = Vector2(0, 48)
-	leave_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_button(leave_button, false, false)
-	leave_button.pressed.connect(_on_leave_pressed)
-	action_row.add_child(leave_button)
 	_build_profile_section()
 
+	room_action_dock = HBoxContainer.new()
+	room_action_dock.name = "RoomActionDock"
+	room_action_dock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	room_action_dock.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+	room_action_dock.visible = false
+	right_root.add_child(room_action_dock)
+	ready_button = UiComponents.make_button(READY_TEXT, "secondary", 18)
+	ready_button.name = "ReadyButton"
+	ready_button.custom_minimum_size = Vector2(0.0, 52.0)
+	ready_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ready_button.pressed.connect(_on_ready_pressed)
+	room_action_dock.add_child(ready_button)
+	start_button = UiComponents.make_button(START_MATCH_TEXT, "primary", 18)
+	start_button.name = "StartButton"
+	start_button.custom_minimum_size = Vector2(0.0, 52.0)
+	start_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	start_button.pressed.connect(_on_start_pressed)
+	room_action_dock.add_child(start_button)
+	leave_button = UiComponents.make_button(LEAVE_ROOM_TEXT, "ghost", 16)
+	leave_button.name = "LeaveButton"
+	leave_button.custom_minimum_size = Vector2(120.0, 52.0)
+	leave_button.pressed.connect(_on_leave_pressed)
+	room_action_dock.add_child(leave_button)
 
 func _build_profile_section() -> void:
 	profile_section = VBoxContainer.new()
+	profile_section.name = "ProfileSection"
 	profile_section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	profile_section.add_theme_constant_override("separation", 8)
+	profile_section.add_theme_constant_override("separation", UiTokens.SPACE_SM)
 	profile_section.visible = false
 	right_stack.add_child(profile_section)
 	var profile_header := HBoxContainer.new()
 	profile_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	profile_header.add_theme_constant_override("separation", 10)
+	profile_header.add_theme_constant_override("separation", UiTokens.SPACE_SM)
 	profile_section.add_child(profile_header)
-	var profile_heading := Label.new()
-	profile_heading.text = PROFILE_HEADING_TEXT
+	var profile_heading := UiComponents.make_label(PROFILE_HEADING_TEXT, "section", 24)
 	profile_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	profile_heading.add_theme_font_size_override("font_size", 21)
-	profile_heading.add_theme_color_override("font_color", Color(0.95, 0.89, 0.77))
 	profile_header.add_child(profile_heading)
-	profile_back_button = Button.new()
-	profile_back_button.text = PROFILE_BACK_TEXT
-	profile_back_button.focus_mode = Control.FOCUS_NONE
-	profile_back_button.custom_minimum_size = Vector2(112, 40)
-	_style_button(profile_back_button, false, true)
+	profile_back_button = UiComponents.make_button(PROFILE_BACK_TEXT, "secondary", 16)
+	profile_back_button.name = "ProfileBackButton"
+	profile_back_button.custom_minimum_size = Vector2(120.0, UiTokens.BUTTON_MIN_HEIGHT)
 	profile_back_button.pressed.connect(_on_profile_back_pressed)
 	profile_header.add_child(profile_back_button)
-	profile_status_label = Label.new()
+	profile_status_label = UiComponents.make_label(PROFILE_IDLE_TEXT, "caption", 15)
 	profile_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	profile_status_label.add_theme_font_size_override("font_size", 15)
-	profile_status_label.add_theme_color_override("font_color", Color(0.74, 0.77, 0.66))
 	profile_section.add_child(profile_status_label)
+
+	var profile_columns := HBoxContainer.new()
+	profile_columns.name = "ProfileColumns"
+	profile_columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	profile_columns.add_theme_constant_override("separation", UiTokens.SPACE_LG)
+	profile_section.add_child(profile_columns)
+	var identity_column := VBoxContainer.new()
+	identity_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity_column.size_flags_stretch_ratio = 0.85
+	identity_column.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+	profile_columns.add_child(identity_column)
 	var info_panel := PanelContainer.new()
+	info_panel.name = "ProfileInfoCard"
 	info_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_panel(info_panel, Color(0.105, 0.105, 0.084, 0.96), Color(0.30, 0.27, 0.21, 0.9), 1, 10)
-	profile_section.add_child(info_panel)
-	var info_margin := _make_margin(12, 10, 12, 10)
+	info_panel.add_theme_stylebox_override("panel", UiTheme.make_stylebox(UiTokens.COLOR_SURFACE_BASE, UiTokens.COLOR_BORDER_SUBTLE, UiTokens.BORDER_THIN, UiTokens.RADIUS_MEDIUM, 0, 0))
+	identity_column.add_child(info_panel)
+	var info_margin := UiComponents.make_margin(UiTokens.SPACE_MD, UiTokens.SPACE_MD, UiTokens.SPACE_MD, UiTokens.SPACE_MD)
 	info_panel.add_child(info_margin)
+	var info_row := HBoxContainer.new()
+	info_row.add_theme_constant_override("separation", UiTokens.SPACE_MD)
+	info_margin.add_child(info_row)
+	info_row.add_child(UiComponents.make_icon(UiTokens.ICON_UI_PROFILE, 38.0, UiTokens.COLOR_BRASS_BRIGHT))
 	var info_box := VBoxContainer.new()
-	info_box.add_theme_constant_override("separation", 6)
-	info_margin.add_child(info_box)
-	profile_nickname_label = Label.new()
+	info_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info_box.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+	info_row.add_child(info_box)
+	profile_nickname_label = UiComponents.make_label("", "label", 18)
 	profile_nickname_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	profile_nickname_label.add_theme_font_size_override("font_size", 16)
-	profile_nickname_label.add_theme_color_override("font_color", Color(0.94, 0.87, 0.72))
 	info_box.add_child(profile_nickname_label)
-	profile_player_id_label = Label.new()
+	profile_player_id_label = UiComponents.make_label("", "caption", 14)
 	profile_player_id_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	profile_player_id_label.add_theme_font_size_override("font_size", 14)
-	profile_player_id_label.add_theme_color_override("font_color", Color(0.67, 0.69, 0.60))
 	info_box.add_child(profile_player_id_label)
-	var nickname_heading := Label.new()
-	nickname_heading.text = PROFILE_NICKNAME_EDIT_LABEL_TEXT
-	nickname_heading.add_theme_font_size_override("font_size", 16)
-	nickname_heading.add_theme_color_override("font_color", Color(0.86, 0.80, 0.67))
-	profile_section.add_child(nickname_heading)
+	identity_column.add_child(UiComponents.make_label(PROFILE_NICKNAME_EDIT_LABEL_TEXT, "label", 16))
 	var nickname_row := HBoxContainer.new()
 	nickname_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nickname_row.add_theme_constant_override("separation", 8)
-	profile_section.add_child(nickname_row)
-	nickname_edit = LineEdit.new()
+	nickname_row.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+	identity_column.add_child(nickname_row)
+	nickname_edit = UiComponents.make_input(PROFILE_NICKNAME_PLACEHOLDER_TEXT)
 	nickname_edit.name = "NicknameEdit"
 	nickname_edit.max_length = WarfireBackendSession.MAX_NICKNAME_LENGTH
-	nickname_edit.placeholder_text = PROFILE_NICKNAME_PLACEHOLDER_TEXT
 	nickname_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nickname_edit.custom_minimum_size = Vector2(0, 44)
-	nickname_edit.add_theme_font_size_override("font_size", 16)
 	nickname_row.add_child(nickname_edit)
-	save_nickname_button = Button.new()
-	save_nickname_button.text = SAVE_NICKNAME_TEXT
-	save_nickname_button.focus_mode = Control.FOCUS_NONE
-	save_nickname_button.custom_minimum_size = Vector2(112, 44)
-	_style_button(save_nickname_button, true, true)
+	save_nickname_button = UiComponents.make_button(SAVE_NICKNAME_TEXT, "primary", 16)
+	save_nickname_button.name = "SaveNicknameButton"
+	save_nickname_button.custom_minimum_size = Vector2(132.0, UiTokens.BUTTON_MIN_HEIGHT)
 	save_nickname_button.pressed.connect(_on_save_nickname_pressed)
 	nickname_row.add_child(save_nickname_button)
-	profile_feedback_label = Label.new()
+	profile_feedback_label = UiComponents.make_label("", "success", 14)
 	profile_feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	profile_feedback_label.add_theme_font_size_override("font_size", 14)
-	profile_feedback_label.add_theme_color_override("font_color", Color(0.74, 0.88, 0.66))
-	profile_section.add_child(profile_feedback_label)
-	var matches_heading := Label.new()
-	matches_heading.text = PROFILE_MATCHES_HEADING_TEXT
-	matches_heading.add_theme_font_size_override("font_size", 21)
-	matches_heading.add_theme_color_override("font_color", Color(0.95, 0.89, 0.77))
-	profile_section.add_child(matches_heading)
+	identity_column.add_child(profile_feedback_label)
+
+	var matches_column := VBoxContainer.new()
+	matches_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	matches_column.size_flags_stretch_ratio = 1.15
+	matches_column.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+	profile_columns.add_child(matches_column)
+	matches_column.add_child(UiComponents.make_label(PROFILE_MATCHES_HEADING_TEXT, "section", 22))
 	var matches_status_row := HBoxContainer.new()
 	matches_status_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	matches_status_row.add_theme_constant_override("separation", 10)
-	profile_section.add_child(matches_status_row)
-	matches_status_label = Label.new()
+	matches_status_row.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+	matches_column.add_child(matches_status_row)
+	matches_status_label = UiComponents.make_label("", "caption", 15)
 	matches_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	matches_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	matches_status_label.add_theme_font_size_override("font_size", 15)
-	matches_status_label.add_theme_color_override("font_color", Color(0.74, 0.77, 0.66))
 	matches_status_row.add_child(matches_status_label)
-	matches_retry_button = Button.new()
-	matches_retry_button.text = PROFILE_MATCHES_RETRY_TEXT
-	matches_retry_button.focus_mode = Control.FOCUS_NONE
-	matches_retry_button.custom_minimum_size = Vector2(88, 40)
-	_style_button(matches_retry_button, false, true)
+	matches_retry_button = UiComponents.make_button(PROFILE_MATCHES_RETRY_TEXT, "secondary", 15)
+	matches_retry_button.name = "MatchesRetryButton"
+	matches_retry_button.custom_minimum_size = Vector2(96.0, UiTokens.BUTTON_MIN_HEIGHT)
 	matches_retry_button.visible = false
 	matches_retry_button.pressed.connect(_on_matches_retry_pressed)
 	matches_status_row.add_child(matches_retry_button)
 	profile_matches_container = VBoxContainer.new()
 	profile_matches_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	profile_matches_container.add_theme_constant_override("separation", 8)
-	profile_section.add_child(profile_matches_container)
-
+	profile_matches_container.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+	matches_column.add_child(profile_matches_container)
 
 func _build_create_options() -> void:
 	_map_button_group = ButtonGroup.new()
@@ -639,26 +691,31 @@ func _build_create_options() -> void:
 			map_slot_capacities[map_id] = map_slot_capacity_from_definition(definition)
 			var name_key := str(definition.get("name_key", ""))
 			var display_name := _content_registry.get_localization(name_key, map_id)
-			var button := Button.new()
+			var map_card := UiComponents.make_plain_panel("card")
+			map_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			map_options_container.add_child(map_card)
+			var row_margin := UiComponents.make_margin(UiTokens.SPACE_MD, UiTokens.SPACE_NONE, UiTokens.SPACE_MD, UiTokens.SPACE_NONE)
+			map_card.add_child(row_margin)
+			var map_row := HBoxContainer.new()
+			map_row.add_theme_constant_override("separation", UiTokens.SPACE_MD)
+			row_margin.add_child(map_row)
+			var preview: Control = MapPreviewScript.new()
+			preview.call("configure", map_id, Vector2(72.0, 52.0))
+			map_row.add_child(preview)
+			var button := UiComponents.make_toggle_button(MAP_REVISION_TEMPLATE % [display_name, revision], 16)
 			button.name = "MapButton_%s" % map_id.replace(".", "_")
-			button.text = MAP_REVISION_TEMPLATE % [display_name, revision]
-			button.toggle_mode = true
 			button.button_group = _map_button_group
-			button.focus_mode = Control.FOCUS_NONE
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.custom_minimum_size = Vector2(0, 42)
+			button.custom_minimum_size = Vector2(0.0, 48.0)
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			button.add_theme_font_size_override("font_size", 16)
-			_style_toggle(button)
 			button.pressed.connect(_select_map.bind(map_id))
-			map_options_container.add_child(button)
+			map_row.add_child(button)
 			map_buttons[map_id] = button
 			if selected_map_id.is_empty():
 				selected_map_id = map_id
 	if map_buttons.is_empty():
-		var empty_label := Label.new()
-		empty_label.text = NO_MAP_TEXT
-		empty_label.add_theme_color_override("font_color", Color(0.95, 0.64, 0.47))
+		var empty_label := UiComponents.make_label(NO_MAP_TEXT, "danger", 16)
+		empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		map_options_container.add_child(empty_label)
 
 	_slot_button_group = ButtonGroup.new()
@@ -668,21 +725,15 @@ func _build_create_options() -> void:
 	slot_buttons.clear()
 	for slots in range(MIN_SLOTS_PER_TEAM, MAX_SLOTS_PER_TEAM + 1):
 		var label := "%dV%d" % [slots, slots]
-		var button := Button.new()
+		var button := UiComponents.make_toggle_button(label, 16)
 		button.name = "Slots%dButton" % slots
-		button.text = label
-		button.toggle_mode = true
 		button.button_group = _slot_button_group
-		button.focus_mode = Control.FOCUS_NONE
-		button.custom_minimum_size = Vector2(0, 42)
+		button.custom_minimum_size = Vector2(0.0, 48.0)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size", 16)
-		_style_toggle(button)
 		button.pressed.connect(_select_slots.bind(slots))
 		slots_row.add_child(button)
 		slot_buttons[slots] = button
 	_refresh_create_selection()
-
 
 func _refresh_create_selection() -> void:
 	var capacity := _selected_map_capacity()
@@ -793,12 +844,15 @@ func _initialize_online_session() -> void:
 			current_room = {}
 			restored_room = false
 	_set_feedback(INFO_LOADING_ROOMS_TEXT, false)
+	_set_room_list_status(ROOM_LIST_LOADING_TEXT, "info")
 	var rooms_result: Dictionary = await backend_client.list_rooms()
 	if _request_is_stale(generation, token):
 		return
 	_finish_busy(token)
 	if not bool(rooms_result.get("ok", false)):
-		_set_feedback(_result_message(rooms_result), true)
+		var init_message := _result_message(rooms_result)
+		_set_room_list_status(init_message, "danger")
+		_set_feedback(init_message, true)
 		return
 	_apply_room_list(rooms_result.get("data", []))
 	_show_browser_view()
@@ -808,7 +862,7 @@ func _initialize_online_session() -> void:
 
 
 func _on_profile_pressed() -> void:
-	if _busy_operation != "" or _launching_battle:
+	if _busy_operation != "" or _launching_battle or current_view == "profile":
 		return
 	_show_profile_view()
 	_set_feedback("", false)
@@ -897,6 +951,7 @@ func _on_refresh_rooms_pressed() -> void:
 		return
 	if _begin_busy("refresh", INFO_LOADING_ROOMS_TEXT) == 0:
 		return
+	_set_room_list_status(ROOM_LIST_LOADING_TEXT, "info")
 	var token := _busy_token
 	var generation := _request_generation
 	var result: Dictionary = await backend_client.list_rooms()
@@ -904,7 +959,9 @@ func _on_refresh_rooms_pressed() -> void:
 		return
 	_finish_busy(token)
 	if not bool(result.get("ok", false)):
-		_set_feedback(_result_message(result), true)
+		var message := _result_message(result)
+		_set_room_list_status(message, "danger")
+		_set_feedback(message, true)
 		return
 	_apply_room_list(result.get("data", []))
 	_set_feedback("", false)
@@ -1051,6 +1108,7 @@ func _apply_room_list(rooms: Array) -> void:
 		child.queue_free()
 	join_buttons.clear()
 	room_card_labels.clear()
+	room_previews.clear()
 	_room_entries.clear()
 	var open_rooms: Array[Dictionary] = []
 	for entry in rooms:
@@ -1059,69 +1117,81 @@ func _apply_room_list(rooms: Array) -> void:
 			if str(room.get("status", "")) == "OPEN":
 				open_rooms.append(room.duplicate(true))
 	if open_rooms.is_empty():
-		var empty_label := Label.new()
-		empty_label.text = NO_ROOMS_TEXT
+		_set_room_list_status("", "neutral")
+		var empty_card := UiComponents.make_plain_panel("compact")
+		empty_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		room_list_container.add_child(empty_card)
+		var empty_margin := UiComponents.make_margin(UiTokens.SPACE_XXL, UiTokens.SPACE_XXL, UiTokens.SPACE_XXL, UiTokens.SPACE_XXL)
+		empty_card.add_child(empty_margin)
+		var empty_box := VBoxContainer.new()
+		empty_box.alignment = BoxContainer.ALIGNMENT_CENTER
+		empty_box.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+		empty_margin.add_child(empty_box)
+		var empty_icon := UiComponents.make_icon(UiTokens.ICON_UI_MATCHES, 38.0, UiTokens.COLOR_TEXT_MUTED)
+		empty_icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		empty_box.add_child(empty_icon)
+		var empty_label := UiComponents.make_label(NO_ROOMS_TEXT, "caption", 17)
 		empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		empty_label.add_theme_font_size_override("font_size", 17)
-		empty_label.add_theme_color_override("font_color", Color(0.62, 0.62, 0.55))
-		room_list_container.add_child(empty_label)
+		empty_box.add_child(empty_label)
 		_refresh_controls()
 		return
+	_set_room_list_status("", "neutral")
 	for room in open_rooms:
 		_room_entries.append(room)
 		var room_id := str(room.get("id", ""))
-		var row_panel := PanelContainer.new()
-		row_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_style_panel(row_panel, Color(0.105, 0.105, 0.084, 0.96), Color(0.30, 0.27, 0.21, 0.9), 1, 10)
-		room_list_container.add_child(row_panel)
-		var margin := _make_margin(12, 10, 12, 10)
-		row_panel.add_child(margin)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		margin.add_child(row)
-		var info_box := VBoxContainer.new()
-		info_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info_box.add_theme_constant_override("separation", 2)
-		row.add_child(info_box)
+		var map_id := str(room.get("mapId", ""))
+		var slots := int(room.get("slotsPerTeam", 1))
 		var member_count := int(room.get("memberCount", 0))
 		var max_players := int(room.get("maxPlayers", 0))
 		var room_status := str(room.get("status", "OPEN"))
-		var primary := Label.new()
-		primary.text = "%s%s · %s · %s" % [
+		var row_panel := UiComponents.make_plain_panel("card")
+		row_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		room_list_container.add_child(row_panel)
+		var margin := UiComponents.make_margin(UiTokens.SPACE_MD, UiTokens.SPACE_SM, UiTokens.SPACE_MD, UiTokens.SPACE_SM)
+		row_panel.add_child(margin)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", UiTokens.SPACE_MD)
+		margin.add_child(row)
+		var preview: Control = MapPreviewScript.new()
+		preview.call("configure", map_id, Vector2(76.0, 54.0))
+		row.add_child(preview)
+		room_previews[room_id] = preview
+		var info_box := VBoxContainer.new()
+		info_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info_box.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+		row.add_child(info_box)
+		var primary := UiComponents.make_label("%s%s · %s · %s" % [
 			ROOM_CODE_PREFIX,
 			str(room.get("roomCode", "")),
-			_mode_text(int(room.get("slotsPerTeam", 1))),
+			_mode_text(slots),
 			_status_text(room_status),
-		]
-		primary.add_theme_font_size_override("font_size", 16)
-		primary.add_theme_color_override("font_color", Color(0.94, 0.87, 0.72))
-		primary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		primary.clip_text = true
+		], "label", 17)
+		primary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info_box.add_child(primary)
-		var secondary := Label.new()
-		secondary.text = "%s%s · %s · %d/%d" % [
+		var secondary := UiComponents.make_label("%s%s · %s · %d/%d" % [
 			OWNER_PREFIX,
 			_owner_display(str(room.get("ownerPlayerId", ""))),
-			_map_display_name(str(room.get("mapId", ""))),
+			_map_display_name(map_id),
 			member_count,
 			max_players,
-		]
-		secondary.add_theme_font_size_override("font_size", 14)
-		secondary.add_theme_color_override("font_color", Color(0.67, 0.69, 0.60))
-		secondary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		secondary.clip_text = true
+		], "caption", 14)
+		secondary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info_box.add_child(secondary)
 		room_card_labels[room_id] = {"primary": primary, "secondary": secondary}
-		var join_button := Button.new()
-		join_button.text = JOIN_ROOM_TEXT
-		join_button.focus_mode = Control.FOCUS_NONE
-		join_button.custom_minimum_size = Vector2(94, 42)
-		_style_button(join_button, true, true)
+		var badges := HBoxContainer.new()
+		badges.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+		info_box.add_child(badges)
+		badges.add_child(UiComponents.make_badge(_mode_text(slots), "info"))
+		badges.add_child(UiComponents.make_badge(_status_text(room_status), "success"))
+		badges.add_child(UiComponents.make_badge("%d/%d" % [member_count, max_players], "neutral"))
+		var join_button := UiComponents.make_button(JOIN_ROOM_TEXT, "primary", 16)
+		join_button.name = "JoinRoomButton"
+		join_button.custom_minimum_size = Vector2(104.0, UiTokens.BUTTON_MIN_HEIGHT)
+		join_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		join_button.pressed.connect(_on_join_room_pressed.bind(room_id))
 		row.add_child(join_button)
 		join_buttons[room_id] = join_button
 	_refresh_controls()
-
 
 func _apply_room(room: Dictionary) -> void:
 	if room.is_empty():
@@ -1290,7 +1360,7 @@ func _refresh_room_view() -> void:
 	ready_button.text = CANCEL_READY_TEXT if local_ready else READY_TEXT
 	ready_button.visible = not local_member.is_empty()
 	start_button.visible = _is_local_owner()
-
+	UiTheme.apply_button_variant(ready_button, "secondary" if _is_local_owner() else "primary", 18)
 
 func _rebuild_members() -> void:
 	for child in members_container.get_children():
@@ -1298,6 +1368,12 @@ func _rebuild_members() -> void:
 		child.queue_free()
 	var slots := int(current_room.get("slotsPerTeam", 1))
 	var members: Array = current_room.get("members", [])
+	var local_player_id := str(backend_client.session.player_id) if backend_client != null else ""
+	var teams_row := HBoxContainer.new()
+	teams_row.name = "TeamsRow"
+	teams_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	teams_row.add_theme_constant_override("separation", UiTokens.SPACE_MD)
+	members_container.add_child(teams_row)
 	for team_no in [1, 2]:
 		var team_members: Array = []
 		for entry in members:
@@ -1306,38 +1382,54 @@ func _rebuild_members() -> void:
 		team_members.sort_custom(func(left: Dictionary, right: Dictionary) -> bool:
 			return int(left.get("seatNo", 0)) < int(right.get("seatNo", 0))
 		)
-		var team_label := Label.new()
-		team_label.text = TEAM_COUNT_TEMPLATE % [
+		var team_card := PanelContainer.new()
+		team_card.name = "Team%dCard" % team_no
+		team_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		team_card.add_theme_stylebox_override("panel", UiTheme.make_stylebox(UiTokens.COLOR_PANEL_BASE, UiTokens.COLOR_BORDER_SUBTLE, UiTokens.BORDER_THIN, UiTokens.RADIUS_MEDIUM, 0, 0))
+		teams_row.add_child(team_card)
+		var team_margin := UiComponents.make_margin(UiTokens.SPACE_MD, UiTokens.SPACE_XS, UiTokens.SPACE_MD, UiTokens.SPACE_XS)
+		team_card.add_child(team_margin)
+		var team_box := VBoxContainer.new()
+		team_box.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+		team_margin.add_child(team_box)
+		var team_label := UiComponents.make_label(TEAM_COUNT_TEMPLATE % [
 			TEAM_ONE_TEXT if team_no == 1 else TEAM_TWO_TEXT,
 			team_members.size(),
 			slots,
-		]
-		team_label.add_theme_font_size_override("font_size", 17)
-		team_label.add_theme_color_override("font_color", Color(0.95, 0.81, 0.52))
-		members_container.add_child(team_label)
+		], "label", 17)
+		team_box.add_child(team_label)
 		if team_members.is_empty():
-			var empty_team := Label.new()
-			empty_team.text = "—"
-			empty_team.add_theme_font_size_override("font_size", 15)
-			empty_team.add_theme_color_override("font_color", Color(0.52, 0.54, 0.48))
-			members_container.add_child(empty_team)
+			var empty_team := UiComponents.make_label("—", "muted", 15)
+			empty_team.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			team_box.add_child(empty_team)
 			continue
 		for member_value in team_members:
 			var member: Dictionary = member_value
-			var member_label := Label.new()
-			var local_player_id := str(backend_client.session.player_id) if backend_client != null else ""
+			var member_card := PanelContainer.new()
+			member_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			member_card.add_theme_stylebox_override("panel", UiTheme.make_stylebox(UiTokens.COLOR_SURFACE_PRESSED, UiTokens.COLOR_BORDER_SUBTLE, UiTokens.BORDER_THIN, UiTokens.RADIUS_SMALL, 0, 0))
+			team_box.add_child(member_card)
+			var member_margin := UiComponents.make_margin(UiTokens.SPACE_SM, UiTokens.SPACE_XS, UiTokens.SPACE_SM, UiTokens.SPACE_XS)
+			member_card.add_child(member_margin)
+			var member_row := HBoxContainer.new()
+			member_row.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+			member_margin.add_child(member_row)
+			member_row.add_child(UiComponents.make_icon(UiTokens.ICON_UI_PROFILE, 20.0, UiTokens.COLOR_TEXT_SECONDARY))
+			var member_info := VBoxContainer.new()
+			member_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			member_info.add_theme_constant_override("separation", 0)
+			member_row.add_child(member_info)
 			var is_local := str(member.get("playerId", "")) == local_player_id
-			member_label.text = "· %s%s%s  ·  %s" % [
+			var member_name := UiComponents.make_label("%s%s%s" % [
 				str(member.get("nickname", "")),
 				OWNER_TAG if bool(member.get("owner", false)) else "",
 				YOU_TAG if is_local else "",
-				READY_LABEL if bool(member.get("ready", false)) else NOT_READY_LABEL,
-			]
-			member_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			member_label.add_theme_font_size_override("font_size", 15)
-			member_label.add_theme_color_override("font_color", Color(0.80, 0.82, 0.73))
-			members_container.add_child(member_label)
-
+			], "label", 15)
+			member_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			member_info.add_child(member_name)
+			member_info.add_child(UiComponents.make_label(ROOM_SEAT_TEMPLATE % int(member.get("seatNo", 0)), "caption", 14))
+			var ready := bool(member.get("ready", false))
+			member_row.add_child(UiComponents.make_badge(READY_LABEL if ready else NOT_READY_LABEL, "success" if ready else "warning"))
 
 func _refresh_controls() -> void:
 	var configured := backend_client != null and backend_client.is_configured()
@@ -1383,25 +1475,35 @@ func _refresh_controls() -> void:
 			connection_label.text = INFO_ENTERING_BATTLE_TEXT
 		else:
 			_refresh_connection_label()
+	_refresh_view_tabs()
 
 
 func _refresh_connection_label() -> void:
-	if backend_client == null or not backend_client.is_configured():
+	var configured := backend_client != null and backend_client.is_configured()
+	if connection_status_dot != null:
+		if not configured:
+			connection_status_dot.color = UiTokens.COLOR_STATE_DANGER
+		elif backend_client.session.has_session():
+			connection_status_dot.color = UiTokens.COLOR_STATE_SUCCESS
+		else:
+			connection_status_dot.color = UiTokens.COLOR_STATE_WARNING
+	if not configured:
 		if connection_label != null:
 			connection_label.text = BACKEND_NOT_CONFIGURED_TEXT
+			connection_label.tooltip_text = BACKEND_NOT_CONFIGURED_TEXT
 		if guest_label != null:
 			guest_label.text = GUEST_PREFIX + PROFILE_UNAVAILABLE_TEXT
 		_refresh_profile_identity(false)
 		return
 	if connection_label != null:
 		connection_label.text = "联机服务：%s" % backend_client.base_url
+		connection_label.tooltip_text = backend_client.base_url
 	if guest_label != null:
 		if backend_client.session.has_session():
 			guest_label.text = GUEST_PREFIX + backend_client.session.nickname
 		else:
 			guest_label.text = GUEST_PREFIX + PROFILE_UNAVAILABLE_TEXT
 	_refresh_profile_identity(false)
-
 
 func _refresh_profile_identity(fill_edit: bool) -> void:
 	var configured := backend_client != null and backend_client.is_configured()
@@ -1447,37 +1549,106 @@ func _set_controls_available(available: bool) -> void:
 
 func _show_browser_view() -> void:
 	current_view = "browser"
-	if browser_section != null:
-		browser_section.visible = true
-	if room_section != null:
-		room_section.visible = false
-	if profile_section != null:
-		profile_section.visible = false
+	if not _browser_tab in ["rooms", "create"]:
+		_browser_tab = "rooms"
+	_refresh_browser_layout()
+	_refresh_view_tabs()
 	_refresh_controls()
-
 
 func _show_room_view() -> void:
 	current_view = "room"
-	if browser_section != null:
-		browser_section.visible = false
-	if room_section != null:
-		room_section.visible = true
-	if profile_section != null:
-		profile_section.visible = false
-
+	_refresh_browser_layout()
+	_refresh_view_tabs()
 
 func _show_profile_view() -> void:
 	_stop_poll_timer()
 	current_view = "profile"
-	if browser_section != null:
-		browser_section.visible = false
-	if room_section != null:
-		room_section.visible = false
-	if profile_section != null:
-		profile_section.visible = true
+	_refresh_browser_layout()
+	_refresh_view_tabs()
 	_refresh_profile_identity(true)
 	_refresh_controls()
 
+func _refresh_browser_layout() -> void:
+	if left_list_panel == null or right_create_panel == null:
+		return
+	if room_action_dock != null:
+		room_action_dock.visible = current_view == "room"
+	if current_view == "browser":
+		var create_tab := _browser_tab == "create"
+		left_list_panel.visible = not create_tab
+		right_create_panel.visible = create_tab
+		if browser_section != null:
+			browser_section.visible = true
+		if room_section != null:
+			room_section.visible = false
+		if profile_section != null:
+			profile_section.visible = false
+	elif current_view == "room":
+		left_list_panel.visible = false
+		right_create_panel.visible = true
+		if browser_section != null:
+			browser_section.visible = false
+		if room_section != null:
+			room_section.visible = true
+		if profile_section != null:
+			profile_section.visible = false
+	else:
+		left_list_panel.visible = false
+		right_create_panel.visible = true
+		if browser_section != null:
+			browser_section.visible = false
+		if room_section != null:
+			room_section.visible = false
+		if profile_section != null:
+			profile_section.visible = true
+
+
+func _refresh_view_tabs() -> void:
+	if navigation_row != null:
+		navigation_row.visible = current_view != "room"
+	if view_tab_buttons.is_empty():
+		return
+	var active_tab := "rooms"
+	if current_view == "profile":
+		active_tab = "profile"
+	elif _browser_tab == "create":
+		active_tab = "create"
+	for tab_key in view_tab_buttons:
+		var tab_button: Button = view_tab_buttons[tab_key]
+		if tab_button == null:
+			continue
+		tab_button.set_pressed_no_signal(tab_key == active_tab)
+		tab_button.disabled = _launching_battle or _busy_operation != ""
+
+
+func _on_view_tab_pressed(tab_id: String) -> void:
+	if _launching_battle or _busy_operation != "":
+		_refresh_view_tabs()
+		return
+	if current_view == "room":
+		_refresh_view_tabs()
+		return
+	if tab_id == "profile":
+		if current_view != "profile":
+			_on_profile_pressed()
+		return
+	if not tab_id in ["rooms", "create"]:
+		return
+	if current_view == "profile":
+		_invalidate_requests()
+		_set_feedback("", false)
+		_set_profile_feedback("", false)
+	_browser_tab = tab_id
+	_show_browser_view()
+
+
+func _set_room_list_status(text: String, tone: String) -> void:
+	if room_list_status_label == null:
+		return
+	room_list_status_label.text = text
+	room_list_status_label.visible = not text.is_empty()
+	if not text.is_empty():
+		UiTheme.apply_label_role(room_list_status_label, tone if tone in ["warning", "danger", "success", "info"] else "caption", 15)
 
 func _return_to_room_list() -> void:
 	_stop_poll_timer()
@@ -1485,6 +1656,7 @@ func _return_to_room_list() -> void:
 	_invalidate_requests()
 	current_room = {}
 	_launching_battle = false
+	_browser_tab = "rooms"
 	_show_browser_view()
 	_set_controls_available(true)
 	_refresh_controls()
@@ -1645,21 +1817,14 @@ func _set_feedback(text: String, is_error: bool) -> void:
 	if feedback_label == null:
 		return
 	feedback_label.text = text
-	feedback_label.add_theme_color_override(
-		"font_color",
-		Color(0.95, 0.58, 0.43) if is_error else Color(0.74, 0.88, 0.66)
-	)
-
+	UiTheme.apply_label_role(feedback_label, "danger" if is_error else "success", 16)
+	feedback_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func _set_profile_feedback(text: String, is_error: bool) -> void:
 	if profile_feedback_label == null:
 		return
 	profile_feedback_label.text = text
-	profile_feedback_label.add_theme_color_override(
-		"font_color",
-		Color(0.95, 0.58, 0.43) if is_error else Color(0.74, 0.88, 0.66)
-	)
-
+	UiTheme.apply_label_role(profile_feedback_label, "danger" if is_error else "success", 14)
 
 func _clear_profile_matches() -> void:
 	if profile_matches_container != null:
@@ -1707,35 +1872,80 @@ func _apply_profile_matches(matches: Array) -> void:
 
 
 func _add_profile_match_card(match: Dictionary) -> void:
-	var card := PanelContainer.new()
+	var card := UiComponents.make_plain_panel("card")
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_panel(card, Color(0.105, 0.105, 0.084, 0.96), Color(0.30, 0.27, 0.21, 0.9), 1, 10)
 	profile_matches_container.add_child(card)
-	var margin := _make_margin(12, 9, 12, 9)
+	var margin := UiComponents.make_margin(UiTokens.SPACE_MD, UiTokens.SPACE_XS, UiTokens.SPACE_MD, UiTokens.SPACE_XS)
 	card.add_child(margin)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", UiTokens.SPACE_MD)
+	margin.add_child(row)
+	var result_text := _profile_match_result_text(str(match.get("status", "")), match.get("outcome"))
+	var result_tone := "neutral"
+	match result_text:
+		MATCH_RESULT_WIN_TEXT:
+			result_tone = "success"
+		MATCH_RESULT_LOSS_TEXT:
+			result_tone = "danger"
+		MATCH_RESULT_DRAW_TEXT:
+			result_tone = "info"
+		MATCH_RESULT_IN_PROGRESS_TEXT:
+			result_tone = "warning"
+		_:
+			result_tone = "neutral"
+	var result_badge := UiComponents.make_badge(result_text, result_tone)
+	result_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(result_badge)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 3)
-	margin.add_child(box)
-	var primary := Label.new()
-	primary.text = "%s · %s · %s" % [
-		_profile_match_result_text(str(match.get("status", "")), match.get("outcome")),
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+	row.add_child(box)
+	var primary := UiComponents.make_label("%s · %s · %s" % [
 		_profile_match_map_name(match),
+		MATCH_MODE_TEXT,
 		_profile_match_date(match),
-	]
+	], "label", 16)
 	primary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	primary.add_theme_font_size_override("font_size", 16)
-	primary.add_theme_color_override("font_color", Color(0.94, 0.87, 0.72))
 	box.add_child(primary)
-	var secondary := Label.new()
-	secondary.text = "%s%s · %s" % [
+	var secondary := UiComponents.make_label("%s%s · %s · %s%s" % [
 		MATCH_ROOM_CODE_PREFIX,
 		str(match.get("roomCode", "")),
 		_profile_match_team_seat(match),
-	]
+		MATCH_DURATION_PREFIX,
+		_profile_match_duration(match),
+	], "caption", 14)
 	secondary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	secondary.add_theme_font_size_override("font_size", 14)
-	secondary.add_theme_color_override("font_color", Color(0.67, 0.69, 0.60))
 	box.add_child(secondary)
+
+func _profile_match_duration(match: Dictionary) -> String:
+	var started_value: Variant = match.get("startedAt")
+	var ended_value: Variant = match.get("endedAt")
+	if not started_value is String or not ended_value is String:
+		return MATCH_DURATION_UNKNOWN
+	var started := _parse_iso_datetime(str(started_value))
+	var ended := _parse_iso_datetime(str(ended_value))
+	if started < 0 or ended < started:
+		return MATCH_DURATION_UNKNOWN
+	var seconds := ended - started
+	return "%02d:%02d" % [int(seconds / 60), seconds % 60]
+
+
+func _parse_iso_datetime(raw: String) -> int:
+	if raw.length() < 19:
+		return -1
+	var date_part := raw.left(10).split("-")
+	var time_part := raw.substr(11, 8).split(":")
+	if date_part.size() != 3 or time_part.size() != 3:
+		return -1
+	var year := int(date_part[0])
+	var month := int(date_part[1])
+	var day := int(date_part[2])
+	var hour := int(time_part[0])
+	var minute := int(time_part[1])
+	var second := int(time_part[2])
+	if year < 1970 or month < 1 or month > 12 or day < 1 or day > 31:
+		return -1
+	return (((year * 372 + month * 31 + day) * 24 + hour) * 60 + minute) * 60 + second
 
 
 func _profile_match_result_text(status: String, outcome: Variant) -> String:
@@ -1820,60 +2030,3 @@ func _make_margin(left: int, top: int, right: int, bottom: int) -> MarginContain
 	margin.add_theme_constant_override("margin_right", right)
 	margin.add_theme_constant_override("margin_bottom", bottom)
 	return margin
-
-
-func _style_panel(panel: PanelContainer, background: Color, border: Color, border_width: int, radius: int) -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = background
-	style.border_color = border
-	style.set_border_width_all(border_width)
-	style.set_corner_radius_all(radius)
-	panel.add_theme_stylebox_override("panel", style)
-
-
-func _style_button(button: Button, primary: bool, compact: bool) -> void:
-	if primary:
-		button.add_theme_stylebox_override("normal", _button_style(Color(0.74, 0.54, 0.21), Color(0.96, 0.78, 0.42), 2))
-		button.add_theme_stylebox_override("hover", _button_style(Color(0.84, 0.63, 0.27), Color(1.0, 0.88, 0.55), 2))
-		button.add_theme_stylebox_override("pressed", _button_style(Color(0.60, 0.43, 0.17), Color(0.95, 0.75, 0.38), 2))
-		button.add_theme_stylebox_override("disabled", _button_style(Color(0.25, 0.22, 0.16), Color(0.36, 0.32, 0.25), 1))
-		button.add_theme_color_override("font_color", Color(0.10, 0.08, 0.05))
-		button.add_theme_color_override("font_hover_color", Color(0.08, 0.06, 0.04))
-		button.add_theme_color_override("font_pressed_color", Color(0.96, 0.91, 0.80))
-		button.add_theme_color_override("font_disabled_color", Color(0.60, 0.57, 0.50))
-	else:
-		button.add_theme_stylebox_override("normal", _button_style(Color(0.10, 0.095, 0.078), Color(0.36, 0.32, 0.25), 1))
-		button.add_theme_stylebox_override("hover", _button_style(Color(0.16, 0.145, 0.105), Color(0.74, 0.56, 0.28), 2))
-		button.add_theme_stylebox_override("pressed", _button_style(Color(0.20, 0.17, 0.10), Color(0.88, 0.68, 0.30), 2))
-		button.add_theme_stylebox_override("disabled", _button_style(Color(0.10, 0.095, 0.078), Color(0.22, 0.20, 0.17), 1))
-		button.add_theme_color_override("font_color", Color(0.79, 0.76, 0.67))
-		button.add_theme_color_override("font_hover_color", Color(0.98, 0.87, 0.61))
-		button.add_theme_color_override("font_pressed_color", Color(1.0, 0.90, 0.68))
-		button.add_theme_color_override("font_disabled_color", Color(0.42, 0.41, 0.36))
-	button.add_theme_font_size_override("font_size", 16 if compact else 18)
-
-
-func _style_toggle(button: Button) -> void:
-	button.add_theme_stylebox_override("normal", _button_style(Color(0.10, 0.095, 0.078), Color(0.34, 0.30, 0.23), 1))
-	button.add_theme_stylebox_override("hover", _button_style(Color(0.17, 0.15, 0.10), Color(0.82, 0.64, 0.31), 2))
-	button.add_theme_stylebox_override("pressed", _button_style(Color(0.74, 0.54, 0.21), Color(0.98, 0.82, 0.48), 2))
-	button.add_theme_stylebox_override("hover_pressed", _button_style(Color(0.82, 0.61, 0.25), Color(1.0, 0.88, 0.55), 2))
-	button.add_theme_stylebox_override("disabled", _button_style(Color(0.10, 0.095, 0.078), Color(0.22, 0.20, 0.17), 1))
-	button.add_theme_color_override("font_color", Color(0.82, 0.79, 0.70))
-	button.add_theme_color_override("font_hover_color", Color(1.0, 0.90, 0.62))
-	button.add_theme_color_override("font_pressed_color", Color(0.10, 0.08, 0.05))
-	button.add_theme_color_override("font_hover_pressed_color", Color(0.10, 0.08, 0.05))
-	button.add_theme_color_override("font_disabled_color", Color(0.45, 0.43, 0.37))
-
-
-func _button_style(background: Color, border: Color, border_width: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = background
-	style.border_color = border
-	style.set_border_width_all(border_width)
-	style.set_corner_radius_all(10)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 6
-	style.content_margin_bottom = 6
-	return style
