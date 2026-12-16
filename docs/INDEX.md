@@ -71,6 +71,7 @@
 - `native/IOS_EMBED_SPIKE.md`：历史归档：Godot 4.8 iOS 嵌入可行性调查（ADR-0013 已改为独立 App）。
 - `adr/0011-ios-engine-resident-host.md`：历史归档：iOS Engine-resident 宿主语义（被 ADR-0013 取代）。
 - `adr/0013-godot-complete-client.md`：当前架构决策：移除 uni-app x，Godot 成为完整客户端 App（大厅 + 战斗 + 回放）。
+- `adr/0014-disconnect-timeout-policy.md`：**提议/待项目负责人批准**：断线 1800 Tick 宽限后的 AI 托管、判负与席位处理策略；批准前不改变当前实现。
 - `testing/P1_VERTICAL_SLICE.md`：第一张 1V1 地图的可玩范围、自动化测试、真机证据与剩余门禁。
 - `testing/REGRESSION_TESTS.md`：固定 Seed、状态 Hash、移动/战斗/回放及跨版本回归。
 - `testing/P1_D_ACCEPTANCE.md`：四时代闭环、寻路/客户端性能、双端证据和回放的 P1-D 验收契约。
@@ -94,7 +95,7 @@
 ### 模板、决策与历史
 - `templates/`：Manifest、地图、单位、建筑、文明、技能、科技及地图任务模板。
 - `adr/ADR_TEMPLATE.md`：架构决策记录模板。
-- `adr/0001`–`0013`：视觉、地图分离、Studio、内容交付、玩法基线、移动操作、机器 Schema/确定性约束、PostgreSQL 版本基线、权威可见性与 TeamObservation、科技树、iOS 宿主历史决策、四时代预算与 Godot 完整客户端。
+- `adr/0001`–`0014`：视觉、地图分离、Studio、内容交付、玩法基线、移动操作、机器 Schema/确定性约束、PostgreSQL 版本基线、权威可见性与 TeamObservation、科技树、iOS 宿主历史决策、四时代预算、Godot 完整客户端与断线策略提议。
 - `archive/`：原始 v1.2 和 v1.3 归档，供追溯，不作为当前规范入口。
 
 ## 4. 规范用语

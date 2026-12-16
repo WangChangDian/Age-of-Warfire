@@ -1069,7 +1069,7 @@ func _network_failure_message(reason: String) -> String:
 		"NETWORK_TICKET_REUSED":
 			return "服务器未签发新的联机票据，已停止重连"
 		"RECONNECT_WINDOW_EXPIRED", "JOIN_REJECTED_RECONNECT_WINDOW_EXPIRED":
-			return "重连窗口已过期，战场席位已释放"
+			return "重连窗口已过期，无法重新加入本局"
 		"AUTH_PROTOCOL_MISMATCH", "NETWORK_PROTOCOL_MISMATCH", "AUTH_SIMULATION_MISMATCH", "AUTH_TICK_RATE_MISMATCH":
 			return "客户端与战场版本不一致，请更新后重试"
 		"AUTH_CATALOG_MISMATCH", "NETWORK_CATALOG_MISMATCH":

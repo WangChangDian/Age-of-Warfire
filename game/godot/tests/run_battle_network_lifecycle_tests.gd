@@ -98,6 +98,8 @@ func _test_network_battle_ui_and_match_cleanup() -> void:
 	_check(battle.ready_network_status_label.text == "联机连接失败，请返回大厅", "ready overlay shows terminal failure state")
 	_check(battle.network_status_title_label.text == "联机连接失败", "terminal overlay title is explicit")
 	_check(battle.network_status_message_label.text.contains("多次重连失败"), "terminal overlay explains reconnect exhaustion")
+	var expired_message := battle._network_failure_message("RECONNECT_WINDOW_EXPIRED")
+	_check(expired_message.contains("无法重新加入") and not expired_message.contains("已释放"), "reconnect window expiry does not claim seat release")
 	battle._hide_network_status()
 
 	battle._match_end_shown = false

@@ -166,11 +166,14 @@ Headless Server 可通过 `WARFIRE_MATCH_CONFIG` 读取只读 JSON：
 - 未提供 Config 时使用单 Human + AI 的 Legacy Smoke Roster，便于既有重连测试。
 - Server ENet Bind IP 由 `WARFIRE_SERVER_BIND_IP` 显式设置，默认 `0.0.0.0`；IPv6 测试可配置 `::`。
 
-## 8. 重连
+## 8. 重连与断线宽限（当前实现 + ADR-0014 待批准）
 
-- 断线后席位保留 90 秒。
-- 宽限窗口内同一玩家重新 `HELLO`，服务器重新绑定 Peer，并发送 `RESYNC_RESPONSE` 当前全量授权视图。
-- 超出窗口后的托管、退出或判负规则由 Match Rules 后续冻结。
+- 当前服务端常量 `RECONNECT_GRACE_TICKS = TICK_RATE * 90 = 1800`（20 Tick/s），以**模拟 Tick**计；`peer_disconnected` 记录 `disconnected_at_tick`，玩家重新 `HELLO` 时检查 `current_tick - disconnected_at_tick <= 1800`（闭区间）。
+- 宽限窗口内同一玩家凭新鲜 Join Ticket 重新 `HELLO`，服务器换绑 Peer 并发送 `RESYNC_RESPONSE` 当前全量授权视图。
+- 超过 1800 Tick 后再 `HELLO` 返回 `AUTH_RESULT accepted=false, reason=RECONNECT_WINDOW_EXPIRED`；当前实现**只拒绝重连**，不挂 AI、不设置 `defeated`、不移除单位/建筑/主基地、不释放席位，世界继续模拟至正常 `BASE_DESTROYED` 或 `TIME_LIMIT` 结算。
+- 当前只在玩家再次 `HELLO` 时检查窗口，没有后台超时扫描；比赛开始前 `world.tick` 不推进，启动前断线不会按 90 秒过期。该启动阶段超时应由控制面单独定义。
+- 断线前已经接受并进入 Simulation 队列的命令继续执行；未确认命令不由客户端重放；离线期间的应用期 `COMMAND_REJECTED` 不补发，重连以 `RESYNC_RESPONSE` 恢复当前状态。
+- **90 秒后的托管/判负/席位策略尚未冻结。** 当前实现等价于“保留至比赛结束”基线；ADR-0014 提议在批准后改为服务端确定性 AI 托管并允许原玩家恢复，但批准前不改权威规则。客户端过期文案明确为“无法重新加入本局”，不得宣称席位已释放。
 
 ## 9. 尚未实现
 
