@@ -11,6 +11,9 @@ const LOBBY_SCENE := "res://scenes/boot/Boot.tscn"
 const SafeArea = preload("res://scripts/presentation/safe_area.gd")
 # Legacy compatibility for native-smoke/remote launch configs; product entry is Boot.
 const RuntimeBridge = preload("res://scripts/native/godot_runtime_bridge.gd")
+const UiTokens = preload("res://scripts/ui/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/ui_theme.gd")
+const UiComponents = preload("res://scripts/ui/ui_components.gd")
 
 
 static func debug_qa_enabled(is_debug_build: bool, environment_enabled: bool, flag_present: bool = false) -> bool:
@@ -105,13 +108,20 @@ var network_status_overlay: ColorRect
 var network_status_title_label: Label
 var network_status_message_label: Label
 var network_status_exit_button: Button
+var minimap_toggle_button: Button
+var minimap_title_label: Label
+var minimap_collapsed: bool = false
+var selection_hp_bar: ProgressBar
+var selection_icon: Control
+var network_state_badge: PanelContainer
+var network_state_label: Label
+var status_toast_panel: PanelContainer
+var _selection_icon_id: String = ""
+var _last_hud_resources: Dictionary = {}
+var _minimap_alert_until_tick: int = -1
 
 var theme_font: Font
 var ui_theme: Theme
-var _button_normal: StyleBoxFlat
-var _button_hover: StyleBoxFlat
-var _button_pressed: StyleBoxFlat
-var _button_disabled: StyleBoxFlat
 
 
 func _ready() -> void:
@@ -170,7 +180,7 @@ func _ready() -> void:
 	_build_layout()
 	if not is_network_mode:
 		_select_initial_workers()
-	_set_status("拖动地图平移，双指缩放。先选农民采集资源，再建兵营出兵。", Color(0.92, 0.82, 0.58))
+	_set_status("拖动地图平移，双指缩放。先选农民采集资源，再建兵营出兵。", UiTokens.COLOR_TEXT_PRIMARY)
 	_refresh_all()
 	if OS.is_debug_build() and OS.get_environment("WARFIRE_CAPTURE") == "1":
 		_start_battle()
@@ -472,45 +482,24 @@ func _handle_back_request() -> void:
 		_clear_build_preview()
 		_rebuild_actions()
 		_refresh_selection_text_only()
-		_set_status("已取消当前操作", Color(0.78, 0.78, 0.72))
+		_set_status("已取消当前操作", UiTokens.COLOR_TEXT_MUTED)
 		return
 	if is_network_mode:
-		_set_status("联机对局请使用右上角退出按钮", Color(1.0, 0.72, 0.42))
+		_set_status("联机对局请使用右上角退出按钮", UiTokens.COLOR_STATE_WARNING)
 		return
 	if game_paused:
-		_set_status("战斗已暂停，请点击“继续作战”", Color(0.92, 0.82, 0.58))
+		_set_status("战斗已暂停，请点击“继续作战”", UiTokens.COLOR_TEXT_PRIMARY)
 		return
 	_set_game_paused(true)
 func _build_theme() -> void:
-	theme_font = load("res://assets/fonts/WarfireUI-Regular.ttf") as Font
-	if theme_font == null:
-		theme_font = ThemeDB.fallback_font
-	ui_theme = Theme.new()
-	ui_theme.default_font = theme_font
-	ui_theme.default_font_size = 18
+	ui_theme = UiTheme.build_theme()
+	theme_font = ui_theme.default_font
 	theme = ui_theme
-	_button_normal = _make_button_style(Color(0.13, 0.15, 0.12), Color(0.53, 0.45, 0.28), 1)
-	_button_hover = _make_button_style(Color(0.19, 0.21, 0.15), Color(0.88, 0.70, 0.33), 2)
-	_button_pressed = _make_button_style(Color(0.25, 0.20, 0.10), Color(1.0, 0.80, 0.35), 2)
-	_button_disabled = _make_button_style(Color(0.09, 0.10, 0.09), Color(0.24, 0.24, 0.21), 1)
-
-
-func _make_button_style(bg: Color, border: Color, border_width: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = bg
-	style.border_color = border
-	style.set_border_width_all(border_width)
-	style.set_corner_radius_all(10)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
-	return style
 
 
 func _build_layout() -> void:
 	var background := ColorRect.new()
-	background.color = Color(0.04, 0.045, 0.04)
+	background.color = UiTokens.COLOR_BG_DEEP
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
@@ -535,100 +524,220 @@ func _build_layout() -> void:
 	_apply_safe_area_layout()
 
 
+func _add_hud_stat(parent: HBoxContainer, icon_id: String, text: String, tone: Color) -> Label:
+	var chip := HBoxContainer.new()
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+	var icon := UiComponents.make_icon(icon_id, 18.0, tone)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chip.add_child(icon)
+	var label := UiComponents.make_label(text, "label", 17)
+	label.add_theme_color_override("font_color", tone)
+	chip.add_child(label)
+	parent.add_child(chip)
+	return label
+
+
+func _update_hud_resource(label: Label, key: String, value: int, text: String) -> void:
+	if label == null:
+		return
+	label.text = text
+	if _last_hud_resources.has(key) and int(_last_hud_resources[key]) != value:
+		label.modulate = UiTokens.COLOR_BRASS_BRIGHT
+		var tween := create_tween()
+		tween.tween_property(label, "modulate", Color.WHITE, 0.32)
+	_last_hud_resources[key] = value
+
+
+func _toggle_minimap_collapsed() -> void:
+	minimap_collapsed = not minimap_collapsed
+	if minimap != null:
+		minimap.visible = not minimap_collapsed
+	if minimap_toggle_button != null:
+		_swap_button_icon(minimap_toggle_button, UiTokens.ICON_UI_MORE if minimap_collapsed else UiTokens.ICON_UI_CLOSE, 22.0)
+		minimap_toggle_button.tooltip_text = "展开小地图" if minimap_collapsed else "折叠小地图"
+	_apply_safe_area_layout()
+
+
+func _swap_button_icon(button: Button, icon_id: String, pixel_size: float = 22.0) -> void:
+	if button == null or button.get_child_count() == 0:
+		return
+	var container := button.get_child(0)
+	if container.get_child_count() == 0:
+		return
+	var icon := container.get_child(0)
+	if icon.has_method("configure"):
+		icon.call("configure", icon_id, pixel_size, UiTokens.COLOR_TEXT_PRIMARY)
+
+
+func _update_selection_visual(first: WarfireEntityState) -> void:
+	if selection_hp_bar == null:
+		return
+	if first == null or selected_ids.is_empty():
+		selection_hp_bar.visible = false
+		if selection_icon != null and _selection_icon_id != UiTokens.ICON_UI_PROFILE:
+			selection_icon.call("configure", UiTokens.ICON_UI_PROFILE, 24.0, UiTokens.COLOR_TEXT_MUTED)
+			_selection_icon_id = UiTokens.ICON_UI_PROFILE
+		return
+	var total_hp := 0
+	var total_max := 0
+	for entity_id in selected_ids:
+		var entity := _view_entity(entity_id)
+		if entity != null:
+			total_hp += maxi(0, entity.hp)
+			total_max += maxi(1, entity.max_hp)
+	selection_hp_bar.max_value = maxf(1.0, float(total_max))
+	selection_hp_bar.value = minf(float(total_hp), selection_hp_bar.max_value)
+	selection_hp_bar.visible = true
+	var icon_id := _selection_icon_for(first)
+	if selection_icon != null and icon_id != _selection_icon_id:
+		selection_icon.call("configure", icon_id, 24.0, UiTokens.COLOR_BRASS_BRIGHT)
+		_selection_icon_id = icon_id
+
+
+func _selection_icon_for(entity: WarfireEntityState) -> String:
+	if entity == null:
+		return UiTokens.ICON_UI_PROFILE
+	if entity.kind == WarfireEntityState.Kind.BUILDING:
+		return UiTokens.ICON_COMMAND_BUILD
+	if entity.kind == WarfireEntityState.Kind.RESOURCE:
+		return UiComponents.icon_id_for_resource(entity.definition_id)
+	if entity.has_tag("tag.worker"):
+		return UiTokens.ICON_COMMAND_GATHER
+	if selected_ids.size() > 1:
+		return UiTokens.ICON_COMMAND_FORMATION
+	return UiTokens.ICON_COMMAND_ATTACK
+
+
+func _update_network_badge(state: String) -> void:
+	if network_state_badge == null:
+		return
+	match state:
+		WarfireBattleNetworkClient.STATE_CONNECTING, WarfireBattleNetworkClient.STATE_AUTHENTICATING, WarfireBattleNetworkClient.STATE_AUTHENTICATED:
+			UiComponents.set_badge_text(network_state_badge, "连接中", "warning")
+		WarfireBattleNetworkClient.STATE_LIVE:
+			UiComponents.set_badge_text(network_state_badge, "已连接", "success")
+		WarfireBattleNetworkClient.STATE_RECONNECTING:
+			UiComponents.set_badge_text(network_state_badge, "重连中", "warning")
+		WarfireBattleNetworkClient.STATE_FAILED:
+			UiComponents.set_badge_text(network_state_badge, "连接失败", "danger")
+		WarfireBattleNetworkClient.STATE_ENDED:
+			UiComponents.set_badge_text(network_state_badge, "已结束", "neutral")
+		_:
+			UiComponents.set_badge_text(network_state_badge, "联机", "info")
+
 func _build_top_bar() -> void:
-	var panel := _panel(Color(0.055, 0.065, 0.055, 0.94), Color(0.46, 0.38, 0.22, 0.85), 1)
+	var panel := _panel("hud")
 	top_bar_panel = panel
 	panel.anchor_right = 1.0
-	panel.offset_left = 12
-	panel.offset_top = 10
-	panel.offset_right = -252
-	panel.offset_bottom = 62
+	panel.offset_left = 12.0
+	panel.offset_top = 10.0
+	panel.offset_right = -12.0
+	panel.offset_bottom = 64.0
 	add_child(panel)
-	var margin := _margin_container(12, 8, 12, 8)
+	var margin := _margin_container(UiTokens.SPACE_MD, UiTokens.SPACE_SM, UiTokens.SPACE_MD, UiTokens.SPACE_SM)
 	panel.add_child(margin)
 	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 20)
+	bar.name = "TopResourceBar"
+	bar.add_theme_constant_override("separation", UiTokens.SPACE_MD)
 	margin.add_child(bar)
-	food_label = _hud_label(bar, "食物 0", Color(0.95, 0.72, 0.38))
-	wood_label = _hud_label(bar, "木材 0", Color(0.63, 0.82, 0.45))
-	gold_label = _hud_label(bar, "黄金 0", Color(0.98, 0.83, 0.30))
-	population_label = _hud_label(bar, "人口 0/0", Color(0.80, 0.86, 0.95))
-	age_label = _hud_label(bar, "第一时代", Color(0.95, 0.78, 0.45))
-	time_label = _hud_label(bar, "00:00", Color(0.74, 0.74, 0.68))
+	food_label = _add_hud_stat(bar, UiTokens.ICON_RESOURCE_FOOD, "食物 0", UiTokens.COLOR_STATE_WARNING)
+	wood_label = _add_hud_stat(bar, UiTokens.ICON_RESOURCE_WOOD, "木材 0", UiTokens.COLOR_STATE_SUCCESS)
+	gold_label = _add_hud_stat(bar, UiTokens.ICON_RESOURCE_GOLD, "黄金 0", UiTokens.COLOR_BRASS_BRIGHT)
+	population_label = _add_hud_stat(bar, UiTokens.ICON_STATUS_POPULATION, "人口 0/0", UiTokens.COLOR_FACTION_ALLY)
+	age_label = _add_hud_stat(bar, UiTokens.ICON_STATUS_AGE, "第一时代", UiTokens.COLOR_TEXT_PRIMARY)
+	time_label = _add_hud_stat(bar, UiTokens.ICON_UI_CLOCK, "00:00", UiTokens.COLOR_TEXT_SECONDARY)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(spacer)
-	var base_button := _text_button("回到基地")
-	base_button.custom_minimum_size = Vector2(104, 40)
+	network_state_badge = UiComponents.make_badge("连接中", "info")
+	network_state_badge.visible = is_network_mode
+	network_state_label = network_state_badge.get_node_or_null("BadgeLabel") as Label
+	bar.add_child(network_state_badge)
+	var base_button := UiComponents.make_icon_text_button(UiTokens.ICON_UI_BACK, "回到基地", "ghost", 15, 112.0)
 	base_button.pressed.connect(_focus_home)
 	bar.add_child(base_button)
-	pause_button = _text_button("暂停")
-	pause_button.custom_minimum_size = Vector2(72, 40)
+	pause_button = UiComponents.make_button("暂停", "secondary", 16)
+	pause_button.custom_minimum_size = Vector2(72.0, 48.0)
 	pause_button.visible = not is_network_mode
 	pause_button.disabled = true
 	pause_button.pressed.connect(_toggle_pause)
 	bar.add_child(pause_button)
-	top_exit_button = _text_button("退出")
-	top_exit_button.custom_minimum_size = Vector2(72, 40)
+	top_exit_button = UiComponents.make_icon_text_button(UiTokens.ICON_UI_EXIT, "退出", "ghost", 16, 88.0)
 	top_exit_button.pressed.connect(_exit_game)
 	bar.add_child(top_exit_button)
 
-	status_label = Label.new()
-	status_label.anchor_left = 0.5
-	status_label.anchor_right = 0.5
-	status_label.offset_left = -420
-	status_label.offset_right = 420
-	status_label.offset_top = 68
-	status_label.offset_bottom = 104
+	status_toast_panel = UiComponents.make_plain_panel("toast")
+	status_toast_panel.name = "StatusToast"
+	status_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_toast_panel.anchor_left = 0.5
+	status_toast_panel.anchor_right = 0.5
+	status_toast_panel.offset_left = -380.0
+	status_toast_panel.offset_right = 380.0
+	status_toast_panel.offset_top = 70.0
+	status_toast_panel.offset_bottom = 112.0
+	status_toast_panel.visible = false
+	add_child(status_toast_panel)
+	var status_margin := _margin_container(UiTokens.SPACE_LG, UiTokens.SPACE_XS, UiTokens.SPACE_LG, UiTokens.SPACE_XS)
+	status_toast_panel.add_child(status_margin)
+	status_label = UiComponents.make_label("", "body", 16)
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	status_label.add_theme_font_size_override("font_size", 18)
-	status_label.add_theme_color_override("font_color", Color(0.93, 0.88, 0.74))
-	status_label.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.02, 0.95))
-	status_label.add_theme_constant_override("outline_size", 5)
-	add_child(status_label)
-
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	status_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	status_label.add_theme_color_override("font_color", UiTokens.COLOR_TEXT_PRIMARY)
+	status_margin.add_child(status_label)
 
 func _build_minimap() -> void:
-	var panel := _panel(Color(0.045, 0.055, 0.047, 0.94), Color(0.55, 0.46, 0.27, 0.9), 1)
+	var panel := _panel("hud")
 	minimap_panel = panel
-	panel.anchor_left = 1.0
-	panel.anchor_right = 1.0
-	panel.offset_left = -232
-	panel.offset_right = -12
-	panel.offset_top = 10
-	panel.offset_bottom = 184
+	panel.anchor_top = 1.0
+	panel.anchor_bottom = 1.0
+	panel.offset_left = 12.0
+	panel.offset_top = -276.0
+	panel.offset_right = 228.0
+	panel.offset_bottom = -100.0
 	add_child(panel)
-	var margin := _margin_container(7, 7, 7, 7)
+	var margin := _margin_container(UiTokens.SPACE_SM, UiTokens.SPACE_SM, UiTokens.SPACE_SM, UiTokens.SPACE_SM)
 	panel.add_child(margin)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 4)
+	box.add_theme_constant_override("separation", UiTokens.SPACE_XS)
 	margin.add_child(box)
-	var title := _hud_label(box, "战场概览", Color(0.90, 0.82, 0.62))
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+	box.add_child(header)
+	header.add_child(UiComponents.make_icon(UiTokens.ICON_UI_MATCHES, 18.0, UiTokens.COLOR_BRASS_BRIGHT))
+	minimap_title_label = UiComponents.make_label("战场概览", "caption", 14)
+	minimap_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(minimap_title_label)
+	minimap_toggle_button = UiComponents.make_icon_button(UiTokens.ICON_UI_CLOSE, "折叠小地图", UiTokens.ICON_BUTTON_SIZE)
+	minimap_toggle_button.name = "MinimapCollapseButton"
+	minimap_toggle_button.pressed.connect(_toggle_minimap_collapsed)
+	header.add_child(minimap_toggle_button)
 	minimap = WarfireMinimapView.new()
-	minimap.custom_minimum_size = Vector2(200, 132)
+	minimap.custom_minimum_size = Vector2(196.0, 108.0)
+	minimap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_child(minimap)
 	minimap.configure(simulation, 1)
 	minimap.camera_cell_requested.connect(_on_minimap_camera_requested)
 
-
 func _build_bottom_bar() -> void:
-	var panel := _panel(Color(0.045, 0.052, 0.045, 0.98), Color(0.56, 0.46, 0.25, 0.9), 1)
+	var panel := _panel("hud")
 	bottom_bar_panel = panel
 	panel.resized.connect(_queue_action_scroll_refresh)
 	panel.anchor_top = 1.0
 	panel.anchor_right = 1.0
 	panel.anchor_bottom = 1.0
-	panel.offset_left = 10
-	panel.offset_right = -10
+	panel.offset_left = 10.0
+	panel.offset_right = -10.0
 	panel.offset_top = -BOTTOM_BAR_TOP_OFFSET
 	panel.offset_bottom = -BOTTOM_BAR_BOTTOM_OFFSET
 	add_child(panel)
-	var margin := _margin_container(10, 8, 10, 8)
+	var margin := _margin_container(UiTokens.SPACE_MD, UiTokens.SPACE_SM, UiTokens.SPACE_MD, UiTokens.SPACE_SM)
 	panel.add_child(margin)
 	action_row = HBoxContainer.new()
-	action_row.add_theme_constant_override("separation", 6)
+	action_row.add_theme_constant_override("separation", UiTokens.SPACE_SM)
 	action_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	action_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	margin.add_child(action_row)
@@ -645,65 +754,74 @@ func _build_bottom_bar() -> void:
 	action_bar = HBoxContainer.new()
 	action_bar.name = "ActionBar"
 	action_bar.alignment = BoxContainer.ALIGNMENT_BEGIN
-	action_bar.add_theme_constant_override("separation", 8)
+	action_bar.add_theme_constant_override("separation", UiTokens.SPACE_SM)
 	action_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	action_scroll.add_child(action_bar)
-	action_more_button = _text_button("更多 ›")
-	action_more_button.custom_minimum_size = Vector2(82, 58)
-	action_more_button.add_theme_font_size_override("font_size", 14)
+	action_more_button = UiComponents.make_icon_text_button(UiTokens.ICON_UI_MORE, "更多", "secondary", 14, 88.0)
+	action_more_button.name = "MoreActionsButton"
+	action_more_button.custom_minimum_size = Vector2(88.0, 58.0)
 	action_more_button.visible = false
 	action_more_button.pressed.connect(_advance_action_scroll)
 	action_row.add_child(action_more_button)
 
-
 func _build_selection_panel() -> void:
-	var panel := _panel(Color(0.045, 0.055, 0.047, 0.94), Color(0.35, 0.37, 0.26, 0.8), 1)
+	var panel := _panel("hud")
 	selection_panel = panel
 	panel.anchor_top = 1.0
 	panel.anchor_bottom = 1.0
-	panel.offset_left = 12
-	panel.offset_top = -212
-	panel.offset_right = 620
-	panel.offset_bottom = -104
+	panel.offset_left = 240.0
+	panel.offset_top = -260.0
+	panel.offset_right = 880.0
+	panel.offset_bottom = -100.0
 	add_child(panel)
-	var margin := _margin_container(12, 8, 12, 8)
+	var margin := _margin_container(UiTokens.SPACE_SM, UiTokens.SPACE_SM, UiTokens.SPACE_SM, UiTokens.SPACE_SM)
 	panel.add_child(margin)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 2)
+	box.add_theme_constant_override("separation", UiTokens.SPACE_XS)
 	margin.add_child(box)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	box.add_child(row)
-	selection_label = Label.new()
+	var top_row := HBoxContainer.new()
+	top_row.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+	box.add_child(top_row)
+	selection_icon = UiComponents.make_icon(UiTokens.ICON_UI_PROFILE, 24.0, UiTokens.COLOR_TEXT_MUTED)
+	selection_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top_row.add_child(selection_icon)
+	selection_label = UiComponents.make_label("", "label", 15)
 	selection_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	selection_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	selection_label.add_theme_font_size_override("font_size", 16)
-	selection_label.add_theme_color_override("font_color", Color(0.90, 0.88, 0.80))
-	row.add_child(selection_label)
-	combat_detail_label = Label.new()
+	selection_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	selection_label.max_lines_visible = 2
+	top_row.add_child(selection_label)
+	selection_hp_bar = UiComponents.make_progress_bar(100.0, false)
+	selection_hp_bar.name = "SelectionHealthBar"
+	selection_hp_bar.custom_minimum_size = Vector2(0.0, 8.0)
+	selection_hp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	selection_hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	selection_hp_bar.visible = false
+	box.add_child(selection_hp_bar)
+	var bottom_row := HBoxContainer.new()
+	bottom_row.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+	box.add_child(bottom_row)
+	combat_detail_label = UiComponents.make_label("", "caption", 13)
 	combat_detail_label.name = "CombatDetail"
 	combat_detail_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	combat_detail_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	combat_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	combat_detail_label.max_lines_visible = 2
-	combat_detail_label.add_theme_font_size_override("font_size", 13)
-	combat_detail_label.add_theme_color_override("font_color", Color(0.74, 0.80, 0.66))
-	box.add_child(combat_detail_label)
-	control_group_toggle = _text_button("编队")
+	bottom_row.add_child(combat_detail_label)
+	control_group_toggle = UiComponents.make_button("编队", "toggle", 14)
 	control_group_toggle.toggle_mode = true
-	control_group_toggle.custom_minimum_size = Vector2(64, 44)
-	control_group_toggle.add_theme_font_size_override("font_size", 14)
+	control_group_toggle.custom_minimum_size = Vector2(64.0, 48.0)
+	control_group_toggle.tooltip_text = "编队保存/召回"
 	control_group_toggle.pressed.connect(_toggle_control_group_assignment)
-	row.add_child(control_group_toggle)
+	bottom_row.add_child(control_group_toggle)
 	for group_index in [1, 2, 3, 4]:
-		var group_button := _text_button(str(group_index))
-		group_button.custom_minimum_size = Vector2(46, 44)
-		group_button.add_theme_font_size_override("font_size", 14)
+		var group_button := UiComponents.make_button(str(group_index), "secondary", 14)
+		group_button.custom_minimum_size = Vector2(48.0, 48.0)
+		group_button.tooltip_text = "编队 %d" % group_index
 		group_button.pressed.connect(_handle_control_group.bind(group_index))
-		row.add_child(group_button)
+		bottom_row.add_child(group_button)
 		control_group_buttons[group_index] = group_button
 	_refresh_control_group_buttons()
-
 
 func _apply_safe_area_layout() -> void:
 	var insets := SafeArea.display_insets(size) if OS.has_feature("mobile") else {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
@@ -717,26 +835,17 @@ func _apply_safe_area_layout() -> void:
 	if top_bar_panel != null:
 		top_bar_panel.offset_left = 12.0 + left
 		top_bar_panel.offset_top = 10.0 + top
-		top_bar_panel.offset_right = -252.0 - right
-		top_bar_panel.offset_bottom = 62.0 + top
-	if minimap_panel != null:
-		minimap_panel.offset_left = -232.0 - right
-		minimap_panel.offset_right = -12.0 - right
-		minimap_panel.offset_top = 10.0 + top
-		minimap_panel.offset_bottom = 184.0 + top
+		top_bar_panel.offset_right = -12.0 - right
+		top_bar_panel.offset_bottom = 64.0 + top
 	if bottom_bar_panel != null:
 		bottom_bar_panel.offset_left = 10.0 + left
 		bottom_bar_panel.offset_right = -10.0 - right
 		bottom_bar_panel.offset_top = -BOTTOM_BAR_TOP_OFFSET - bottom
 		bottom_bar_panel.offset_bottom = -BOTTOM_BAR_BOTTOM_OFFSET - bottom
-	if selection_panel != null:
-		selection_panel.offset_left = 12.0 + left
-		selection_panel.offset_right = 620.0 + left
-		selection_panel.offset_top = -212.0 - bottom
-		selection_panel.offset_bottom = -104.0 - bottom
-	if status_label != null:
-		status_label.offset_top = 68.0 + top
-		status_label.offset_bottom = 104.0 + top
+	_layout_minimap_and_selection(left, right, bottom)
+	if status_toast_panel != null:
+		status_toast_panel.offset_top = 70.0 + top
+		status_toast_panel.offset_bottom = 112.0 + top
 	if battlefield != null:
 		battlefield.set_camera_frame_bottom_inset(BOTTOM_BAR_TOP_OFFSET + bottom + CAMERA_HUD_CLEARANCE)
 	if minimap != null and battlefield != null:
@@ -745,9 +854,23 @@ func _apply_safe_area_layout() -> void:
 	_queue_action_scroll_refresh()
 
 
+func _layout_minimap_and_selection(left: float, right: float, bottom: float) -> void:
+	if minimap_panel != null:
+		minimap_panel.offset_left = 12.0 + left
+		minimap_panel.offset_right = 12.0 + left + 216.0
+		minimap_panel.offset_bottom = -100.0 - bottom
+		minimap_panel.offset_top = (-164.0 if minimap_collapsed else -276.0) - bottom
+	var selection_left := 12.0 + left + (0.0 if minimap_collapsed else 228.0)
+	var selection_right := minf(selection_left + 640.0, size.x - 12.0 - right)
+	if selection_panel != null:
+		selection_panel.offset_left = selection_left
+		selection_panel.offset_right = maxf(selection_left + 320.0, selection_right)
+		selection_panel.offset_top = -260.0 - bottom
+		selection_panel.offset_bottom = -100.0 - bottom
+
 func _build_match_overlay() -> void:
 	match_overlay = ColorRect.new()
-	match_overlay.color = Color(0.02, 0.025, 0.02, 0.78)
+	match_overlay.color = UiTokens.COLOR_OVERLAY_SCRIM
 	match_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	match_overlay.visible = false
 	match_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -755,46 +878,46 @@ func _build_match_overlay() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	match_overlay.add_child(center)
-	var panel := _panel(Color(0.08, 0.09, 0.07, 0.98), Color(0.86, 0.66, 0.28), 2)
-	panel.custom_minimum_size = Vector2(440, 360)
+	var panel := _panel("dialog")
+	panel.custom_minimum_size = Vector2(460.0, 360.0)
 	center.add_child(panel)
-	var margin := _margin_container(30, 22, 30, 22)
+	var margin := _margin_container(UiTokens.SPACE_3XL, UiTokens.SPACE_XXL, UiTokens.SPACE_3XL, UiTokens.SPACE_XXL)
 	panel.add_child(margin)
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 20)
+	box.add_theme_constant_override("separation", UiTokens.SPACE_LG)
 	margin.add_child(box)
-	match_result_label = _hud_label(box, "胜利", Color(0.98, 0.82, 0.38))
+	match_result_label = UiComponents.make_label("胜利", "display", 44)
 	match_result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	match_result_label.add_theme_font_size_override("font_size", 44)
-	match_summary_label = Label.new()
-	match_summary_label.text = "所有敌方主基地已被摧毁"
+	match_result_label.add_theme_color_override("font_color", UiTokens.COLOR_BRASS_BRIGHT)
+	box.add_child(match_result_label)
+	match_summary_label = UiComponents.make_label("所有敌方主基地已被摧毁", "body", 18)
 	match_summary_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	match_summary_label.add_theme_color_override("font_color", Color(0.82, 0.82, 0.74))
+	match_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	match_summary_label.add_theme_color_override("font_color", UiTokens.COLOR_TEXT_SECONDARY)
 	box.add_child(match_summary_label)
-	match_restart_button = _text_button("再来一局")
-	match_restart_button.custom_minimum_size = Vector2(180, 58)
+	match_restart_button = UiComponents.make_button("再来一局", "primary", 18)
+	match_restart_button.custom_minimum_size = Vector2(200.0, 56.0)
 	match_restart_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	match_restart_button.visible = not is_network_mode
 	match_restart_button.disabled = is_network_mode
 	match_restart_button.pressed.connect(func() -> void: get_tree().reload_current_scene())
 	box.add_child(match_restart_button)
-	match_replay_button = _text_button("查看回放")
-	match_replay_button.custom_minimum_size = Vector2(180, 44)
+	match_replay_button = UiComponents.make_button("查看回放", "secondary", 17)
+	match_replay_button.custom_minimum_size = Vector2(200.0, 48.0)
 	match_replay_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	match_replay_button.disabled = is_network_mode or not FileAccess.file_exists("user://local_match_replay.json")
 	match_replay_button.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/game/Replay.tscn"))
 	box.add_child(match_replay_button)
-	match_exit_button = _text_button("返回大厅" if is_network_mode else "退出游戏")
-	match_exit_button.custom_minimum_size = Vector2(180, 44)
+	match_exit_button = UiComponents.make_button("返回大厅" if is_network_mode else "退出游戏", "ghost", 17)
+	match_exit_button.custom_minimum_size = Vector2(200.0, 48.0)
 	match_exit_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	match_exit_button.pressed.connect(_exit_game)
 	box.add_child(match_exit_button)
 
-
 func _build_network_status_overlay() -> void:
 	network_status_overlay = ColorRect.new()
-	network_status_overlay.color = Color(0.015, 0.020, 0.016, 0.88)
+	network_status_overlay.color = UiTokens.COLOR_OVERLAY_SCRIM
 	network_status_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	network_status_overlay.visible = false
 	network_status_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -802,34 +925,35 @@ func _build_network_status_overlay() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	network_status_overlay.add_child(center)
-	var panel := _panel(Color(0.065, 0.075, 0.060, 0.99), Color(0.88, 0.68, 0.30), 2)
-	panel.custom_minimum_size = Vector2(480, 270)
+	var panel := _panel("dialog")
+	panel.custom_minimum_size = Vector2(480.0, 270.0)
 	center.add_child(panel)
-	var margin := _margin_container(32, 26, 32, 26)
+	var margin := _margin_container(UiTokens.SPACE_3XL, UiTokens.SPACE_XXL, UiTokens.SPACE_3XL, UiTokens.SPACE_XXL)
 	panel.add_child(margin)
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 16)
+	box.add_theme_constant_override("separation", UiTokens.SPACE_LG)
 	margin.add_child(box)
-	network_status_title_label = _hud_label(box, "联机重连中", Color(0.98, 0.82, 0.38))
+	var status_icon := UiComponents.make_icon(UiTokens.ICON_UI_WARNING, 36.0, UiTokens.COLOR_STATE_WARNING)
+	status_icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(status_icon)
+	network_status_title_label = UiComponents.make_label("联机重连中", "title", 30)
 	network_status_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	network_status_title_label.add_theme_font_size_override("font_size", 34)
-	network_status_message_label = Label.new()
-	network_status_message_label.text = "正在重新连接权威战场…"
+	box.add_child(network_status_title_label)
+	network_status_message_label = UiComponents.make_label("正在重新连接权威战场…", "body", 18)
 	network_status_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	network_status_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	network_status_message_label.add_theme_color_override("font_color", Color(0.84, 0.82, 0.74))
+	network_status_message_label.add_theme_color_override("font_color", UiTokens.COLOR_TEXT_SECONDARY)
 	box.add_child(network_status_message_label)
-	network_status_exit_button = _text_button("返回大厅")
-	network_status_exit_button.custom_minimum_size = Vector2(190, 52)
+	network_status_exit_button = UiComponents.make_button("返回大厅", "primary", 18)
+	network_status_exit_button.custom_minimum_size = Vector2(190.0, 52.0)
 	network_status_exit_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	network_status_exit_button.pressed.connect(_exit_game)
 	box.add_child(network_status_exit_button)
 
-
 func _build_pause_overlay() -> void:
 	pause_overlay = ColorRect.new()
-	pause_overlay.color = Color(0.015, 0.02, 0.015, 0.82)
+	pause_overlay.color = UiTokens.COLOR_OVERLAY_SCRIM
 	pause_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pause_overlay.visible = false
 	pause_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -837,127 +961,115 @@ func _build_pause_overlay() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pause_overlay.add_child(center)
-	var panel := _panel(Color(0.065, 0.075, 0.060, 0.98), Color(0.88, 0.68, 0.30), 2)
-	panel.custom_minimum_size = Vector2(430, 310)
+	var panel := _panel("dialog")
+	panel.custom_minimum_size = Vector2(440.0, 310.0)
 	center.add_child(panel)
-	var margin := _margin_container(32, 24, 32, 24)
+	var margin := _margin_container(UiTokens.SPACE_3XL, UiTokens.SPACE_XXL, UiTokens.SPACE_3XL, UiTokens.SPACE_XXL)
 	panel.add_child(margin)
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 20)
+	box.add_theme_constant_override("separation", UiTokens.SPACE_LG)
 	margin.add_child(box)
-	var title := _hud_label(box, "战斗已暂停", Color(0.98, 0.82, 0.38))
+	var pause_icon := UiComponents.make_icon(UiTokens.ICON_UI_PAUSE, 36.0, UiTokens.COLOR_BRASS_BRIGHT)
+	pause_icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(pause_icon)
+	var title := UiComponents.make_label("战斗已暂停", "title", 32)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 38)
-	var note := Label.new()
-	note.text = "单机 Tick 已停止。切到后台会自动暂停。"
+	box.add_child(title)
+	var note := UiComponents.make_label("单机 Tick 已停止。切到后台会自动暂停。", "body", 17)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	note.add_theme_color_override("font_color", Color(0.82, 0.82, 0.74))
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.add_theme_color_override("font_color", UiTokens.COLOR_TEXT_SECONDARY)
 	box.add_child(note)
-	var resume := _text_button("继续作战")
-	resume.custom_minimum_size = Vector2(180, 54)
+	var resume := UiComponents.make_button("继续作战", "primary", 18)
+	resume.custom_minimum_size = Vector2(190.0, 54.0)
 	resume.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	resume.pressed.connect(_toggle_pause)
 	box.add_child(resume)
-	pause_exit_button = _text_button("退出游戏")
-	pause_exit_button.custom_minimum_size = Vector2(180, 48)
+	pause_exit_button = UiComponents.make_button("退出游戏", "ghost", 17)
+	pause_exit_button.custom_minimum_size = Vector2(190.0, 48.0)
 	pause_exit_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	pause_exit_button.pressed.connect(_exit_game)
 	box.add_child(pause_exit_button)
 
-
 func _build_ready_overlay() -> void:
 	ready_overlay = ColorRect.new()
-	ready_overlay.color = Color(0.015, 0.020, 0.016, 0.88)
+	ready_overlay.color = UiTokens.COLOR_OVERLAY_SCRIM
 	ready_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ready_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(ready_overlay)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ready_overlay.add_child(center)
-	var panel := _panel(Color(0.065, 0.075, 0.060, 0.985), Color(0.88, 0.68, 0.30), 2)
-	panel.custom_minimum_size = Vector2(760, 540)
+	var panel := _panel("dialog")
+	panel.custom_minimum_size = Vector2(760.0, 540.0)
 	center.add_child(panel)
-	var margin := _margin_container(38, 30, 38, 28)
+	var margin := _margin_container(UiTokens.SPACE_4XL, UiTokens.SPACE_3XL, UiTokens.SPACE_4XL, UiTokens.SPACE_3XL)
 	panel.add_child(margin)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
+	box.add_theme_constant_override("separation", UiTokens.SPACE_MD)
 	margin.add_child(box)
-	var title := _hud_label(box, "烽火纪元", Color(0.98, 0.82, 0.38))
+	var title := UiComponents.make_label("烽火纪元", "display", 44)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 46)
-	var subtitle := Label.new()
-	subtitle.text = "联机标准发展战 · %s" % _match_format_text() if is_network_mode else "单人标准发展战 · 1V1"
+	box.add_child(title)
+	var subtitle := UiComponents.make_label("联机标准发展战 · %s" % _match_format_text() if is_network_mode else "单人标准发展战 · 1V1", "section", 20)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 21)
-	subtitle.add_theme_color_override("font_color", Color(0.84, 0.82, 0.72))
+	subtitle.add_theme_color_override("font_color", UiTokens.COLOR_TEXT_SECONDARY)
 	box.add_child(subtitle)
 	var line := HSeparator.new()
-	line.add_theme_constant_override("separation", 12)
+	line.add_theme_constant_override("separation", UiTokens.SPACE_SM)
 	box.add_child(line)
-	var goals := Label.new()
 	var time_limit_text := "不限时" if simulation.world.match_time_limit_ticks <= 0 else _format_time(float(simulation.world.match_time_limit_ticks) / TICKS_PER_SECOND)
 	var objective_text := "胜利目标：摧毁敌方主基地\n比赛时限 %s；时限到达后按存活主基地、生命比例、军事单位价值依次裁决。\n\n" % time_limit_text
-	goals.text = (objective_text + "所有玩家进入战场后点击开始，服务器将同步权威战斗。\n\n" if is_network_mode else objective_text) + "1  选择农民，点击食物、木材或黄金开始采集\n2  选择主基地：训练农民、研究改良工具、升级时代\n3  选择农民建造住房与兵营，再用兵营训练军队\n4  选择部队点击敌人，或用“攻击移动”向敌方推进"
+	var goals := UiComponents.make_label((objective_text + "所有玩家进入战场后点击开始，服务器将同步权威战斗。\n\n" if is_network_mode else objective_text) + "1  选择农民，点击食物、木材或黄金开始采集\n2  选择主基地：训练农民、研究改良工具、升级时代\n3  选择农民建造住房与兵营，再用兵营训练军队\n4  选择部队点击敌人，或用“攻击移动”向敌方推进", "body", 18)
 	goals.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	goals.add_theme_font_size_override("font_size", 20)
-	goals.add_theme_color_override("font_color", Color(0.91, 0.89, 0.81))
+	goals.add_theme_color_override("font_color", UiTokens.COLOR_TEXT_PRIMARY)
 	box.add_child(goals)
-	var controls := Label.new()
-	controls.text = "拖动地图平移  ·  双指缩放  ·  框选启用拖框  ·  选择部队后可用编队 1–4"
+	var controls := UiComponents.make_label("拖动地图平移  ·  双指缩放  ·  框选启用拖框  ·  选择部队后可用编队 1–4", "caption", 16)
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	controls.add_theme_font_size_override("font_size", 17)
-	controls.add_theme_color_override("font_color", Color(0.67, 0.73, 0.59))
+	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(controls)
 	if is_network_mode:
-		ready_network_status_label = Label.new()
-		ready_network_status_label.text = "正在连接战场服务器…"
+		ready_network_status_label = UiComponents.make_label("正在连接战场服务器…", "info", 17)
 		ready_network_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		ready_network_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		ready_network_status_label.add_theme_font_size_override("font_size", 17)
-		ready_network_status_label.add_theme_color_override("font_color", Color(0.72, 0.88, 1.0))
 		box.add_child(ready_network_status_label)
 	if not is_network_mode:
 		var difficulty_row := HBoxContainer.new()
 		difficulty_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		difficulty_row.add_theme_constant_override("separation", 10)
-		var difficulty_label := Label.new()
-		difficulty_label.text = "AI 难度"
-		difficulty_label.add_theme_color_override("font_color", Color(0.80, 0.80, 0.70))
+		difficulty_row.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+		var difficulty_label := UiComponents.make_label("AI 难度", "caption", 16)
 		difficulty_row.add_child(difficulty_label)
 		for entry in [["easy", "轻松"], ["normal", "标准"], ["hard", "强硬"]]:
-			var difficulty_button := _text_button(str(entry[1]))
+			var difficulty_button := UiComponents.make_button(str(entry[1]), "toggle", 16)
 			difficulty_button.toggle_mode = true
-			difficulty_button.custom_minimum_size = Vector2(110, 42)
+			difficulty_button.custom_minimum_size = Vector2(110.0, 48.0)
 			difficulty_button.pressed.connect(_set_ai_difficulty.bind(str(entry[0])))
 			difficulty_row.add_child(difficulty_button)
 			difficulty_buttons[str(entry[0])] = difficulty_button
 		box.add_child(difficulty_row)
 		_refresh_difficulty_buttons()
-	ready_start_button = _text_button("连接战场中…" if is_network_mode else "开始作战")
-	ready_start_button.custom_minimum_size = Vector2(220, 64)
+	ready_start_button = UiComponents.make_button("连接战场中…" if is_network_mode else "开始作战", "primary", 22)
+	ready_start_button.custom_minimum_size = Vector2(220.0, 60.0)
 	ready_start_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	ready_start_button.add_theme_font_size_override("font_size", 22)
 	ready_start_button.disabled = is_network_mode
 	ready_start_button.pressed.connect(_start_battle)
 	box.add_child(ready_start_button)
-	ready_exit_button = _text_button("退出游戏")
-	ready_exit_button.custom_minimum_size = Vector2(140, 42)
+	ready_exit_button = UiComponents.make_button("退出游戏", "ghost", 16)
+	ready_exit_button.custom_minimum_size = Vector2(140.0, 48.0)
 	ready_exit_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	ready_exit_button.add_theme_font_size_override("font_size", 16)
 	ready_exit_button.pressed.connect(_exit_game)
 	box.add_child(ready_exit_button)
-
 
 func _start_battle() -> void:
 	if simulation_started:
 		return
 	if is_network_mode:
 		if not network_snapshot_received or network_client == null:
-			_set_status("正在等待权威战场快照…", Color(1.0, 0.72, 0.42))
+			_set_status("正在等待权威战场快照…", UiTokens.COLOR_STATE_WARNING)
 			return
 		if network_client.state not in ["AUTHENTICATED", "LIVE"]:
-			_set_status("联机链路尚未就绪", Color(1.0, 0.55, 0.42))
+			_set_status("联机链路尚未就绪", UiTokens.COLOR_STATE_DANGER)
 			return
 	simulation_started = true
 	if ready_overlay != null:
@@ -969,11 +1081,11 @@ func _start_battle() -> void:
 	_focus_home()
 	if is_network_mode:
 		network_client.send_match_ready()
-		_set_status("已进入战场，等待双方部署…", Color(0.92, 0.82, 0.58))
+		_set_status("已进入战场，等待双方部署…", UiTokens.COLOR_TEXT_PRIMARY)
 		if network_qa_mode:
 			print("WARFIRE_NETWORK_QA_READY player=%d team=%d" % [local_player_id, local_team_id])
 	else:
-		_set_status("先采集资源并建立经济。敌方 AI 已经开始行动。", Color(0.92, 0.82, 0.58))
+		_set_status("先采集资源并建立经济。敌方 AI 已经开始行动。", UiTokens.COLOR_TEXT_PRIMARY)
 
 
 func _set_ai_difficulty(value: String) -> void:
@@ -984,7 +1096,7 @@ func _set_ai_difficulty(value: String) -> void:
 	WarfireUserSettings.save_ai_difficulty(ai_difficulty)
 	_refresh_difficulty_buttons()
 	var label := "轻松" if ai_difficulty == "easy" else "强硬" if ai_difficulty == "hard" else "标准"
-	_set_status("已选择%s AI", Color(0.82, 0.88, 0.70))
+	_set_status("已选择%s AI", UiTokens.COLOR_STATE_SUCCESS)
 
 
 func _apply_ai_difficulty(value: String) -> void:
@@ -1003,16 +1115,18 @@ func _refresh_difficulty_buttons() -> void:
 
 
 func _on_network_state_changed(next_state: String, message: String) -> void:
+	if next_state != WarfireBattleNetworkClient.STATE_STOPPED:
+		_update_network_badge(next_state)
 	if _returning_to_lobby or next_state == WarfireBattleNetworkClient.STATE_STOPPED:
 		return
 	if status_label != null:
-		var color := Color(0.72, 0.88, 1.0)
+		var color := UiTokens.COLOR_STATE_INFO
 		if next_state == WarfireBattleNetworkClient.STATE_FAILED:
-			color = Color(1.0, 0.45, 0.34)
+			color = UiTokens.COLOR_STATE_DANGER
 		elif next_state == WarfireBattleNetworkClient.STATE_RECONNECTING:
-			color = Color(1.0, 0.74, 0.42)
+			color = UiTokens.COLOR_STATE_WARNING
 		elif next_state == WarfireBattleNetworkClient.STATE_LIVE:
-			color = Color(0.72, 0.92, 0.66)
+			color = UiTokens.COLOR_STATE_SUCCESS
 		_set_status(message, color)
 	if ready_network_status_label != null and ready_overlay != null and ready_overlay.visible and not simulation_started:
 		match next_state:
@@ -1036,7 +1150,7 @@ func _on_network_state_changed(next_state: String, message: String) -> void:
 		WarfireBattleNetworkClient.STATE_LIVE:
 			if network_status_overlay != null and network_status_overlay.visible:
 				_hide_network_status()
-				_set_status("联机连接已恢复，继续作战", Color(0.72, 0.92, 0.66))
+				_set_status("联机连接已恢复，继续作战", UiTokens.COLOR_STATE_SUCCESS)
 		WarfireBattleNetworkClient.STATE_FAILED:
 			_show_network_status(
 				"联机连接失败",
@@ -1156,12 +1270,12 @@ func _on_network_snapshot(world: WarfireWorldState) -> void:
 func _on_network_game_event(event: Dictionary) -> void:
 	if str(event.get("event_type", "")) != "COMMAND_REJECTED":
 		return
-	_set_status("命令失败：" + _reason_text(str(event.get("reason", ""))), Color(1.0, 0.56, 0.42))
+	_set_status("命令失败：" + _reason_text(str(event.get("reason", ""))), UiTokens.COLOR_STATE_DANGER)
 
 
 func _on_network_command_result(_command_id: String, accepted: bool, reason: String) -> void:
 	if not accepted:
-		_set_status(_reason_text(reason), Color(1.0, 0.56, 0.42))
+		_set_status(_reason_text(reason), UiTokens.COLOR_STATE_DANGER)
 	if network_qa_mode and accepted:
 		network_qa_command_accepted = true
 		_finish_network_qa_if_ready()
@@ -1202,7 +1316,7 @@ func _on_network_connection_failed(reason: String) -> void:
 	if _returning_to_lobby or _network_match_cleaned_up:
 		return
 	var message := _network_failure_message(reason)
-	_set_status(message, Color(1.0, 0.45, 0.34))
+	_set_status(message, UiTokens.COLOR_STATE_DANGER)
 	if ready_network_status_label != null and ready_overlay != null and ready_overlay.visible and not simulation_started:
 		ready_network_status_label.text = "联机连接失败，请返回大厅"
 	_show_network_status("联机连接失败", message + "\n请返回大厅后重新创建或加入房间。")
@@ -1247,7 +1361,7 @@ func _on_ground_tapped(cell: Vector2i) -> void:
 	if simulation == null or simulation.map_state == null:
 		return
 	if not simulation.map_state.is_inside(cell):
-		_set_status("请在地图内选择", Color(1.0, 0.72, 0.42))
+		_set_status("请在地图内选择", UiTokens.COLOR_STATE_WARNING)
 		return
 	match input_modes.mode:
 		WarfireInputModeController.Mode.BUILD_PLACEMENT:
@@ -1257,7 +1371,7 @@ func _on_ground_tapped(cell: Vector2i) -> void:
 		WarfireInputModeController.Mode.RALLY_TARGET:
 			_issue_rally(cell)
 		WarfireInputModeController.Mode.REPAIR_TARGET:
-			_set_status("维修模式：请点击受损的己方建筑", Color(1.0, 0.72, 0.42))
+			_set_status("维修模式：请点击受损的己方建筑", UiTokens.COLOR_STATE_WARNING)
 		_:
 			if _selected_has_usable_units():
 				_issue_move(cell)
@@ -1348,17 +1462,17 @@ func _preview_build(cell: Vector2i) -> void:
 	var footprint_value: Array = definition.get("footprint_cells", [1, 1])
 	battlefield.set_build_preview(cell, pending_build_valid, Vector2i(int(footprint_value[0]), int(footprint_value[1])))
 	if pending_build_valid:
-		_set_status("建造预览：" + _definition_name(input_modes.building_definition_id) + "，点击“确认建造”完成放置", Color(0.70, 0.95, 0.62))
+		_set_status("建造预览：" + _definition_name(input_modes.building_definition_id) + "，点击“确认建造”完成放置", UiTokens.COLOR_STATE_SUCCESS)
 	elif not affordable:
-		_set_status("资源不足，无法建造" + _definition_name(input_modes.building_definition_id), Color(1.0, 0.55, 0.42))
+		_set_status("资源不足，无法建造" + _definition_name(input_modes.building_definition_id), UiTokens.COLOR_STATE_DANGER)
 	else:
-		_set_status(_placement_reason_text(placement_error), Color(1.0, 0.55, 0.42))
+		_set_status(_placement_reason_text(placement_error), UiTokens.COLOR_STATE_DANGER)
 	_rebuild_actions()
 
 
 func _confirm_build() -> void:
 	if not pending_build_valid or pending_build_cell.x < 0:
-		_set_status("请先选择合法建造位置", Color(1.0, 0.72, 0.42))
+		_set_status("请先选择合法建造位置", UiTokens.COLOR_STATE_WARNING)
 		return
 	var worker_ids := _selected_unit_ids(true)
 	if worker_ids.is_empty() or input_modes.building_definition_id.is_empty():
@@ -1414,7 +1528,7 @@ func _train_unit(unit_id: String) -> void:
 func _cancel_production() -> void:
 	var building := _single_selected_building()
 	if building == null or building.production_queue.is_empty():
-		_set_status("当前建筑没有可取消的生产", Color(0.95, 0.65, 0.42))
+		_set_status("当前建筑没有可取消的生产", UiTokens.COLOR_STATE_WARNING)
 		return
 	var result := _submit_command("CANCEL_PRODUCTION", {"building_id": building.entity_id, "queue_index": 0})
 	_after_command(result, "已取消队首生产并返还资源")
@@ -1443,9 +1557,9 @@ func _add_command_marker(result: Dictionary, cell: Vector2i, kind: String) -> vo
 
 func _after_command(result: Dictionary, success_text: String) -> void:
 	if bool(result.get("accepted", false)):
-		_set_status(success_text, Color(0.72, 0.92, 0.66))
+		_set_status(success_text, UiTokens.COLOR_STATE_SUCCESS)
 	else:
-		_set_status(_reason_text(String(result.get("reason", ""))), Color(1.0, 0.56, 0.42))
+		_set_status(_reason_text(String(result.get("reason", ""))), UiTokens.COLOR_STATE_DANGER)
 
 
 func _set_selection(entity_ids: Array) -> void:
@@ -1459,7 +1573,7 @@ func _set_selection(entity_ids: Array) -> void:
 	selected_ids.sort()
 	if selected_ids.size() > MAX_SELECTION:
 		selected_ids = selected_ids.slice(0, MAX_SELECTION)
-		_set_status("最多同时选择 %d 个单位；已按稳定编号保留前 %d 个" % [MAX_SELECTION, MAX_SELECTION], Color(1.0, 0.72, 0.42))
+		_set_status("最多同时选择 %d 个单位；已按稳定编号保留前 %d 个" % [MAX_SELECTION, MAX_SELECTION], UiTokens.COLOR_STATE_WARNING)
 	battlefield.set_selection(selected_ids)
 	_refresh_selection()
 	_rebuild_actions()
@@ -1474,11 +1588,11 @@ func _toggle_control_group_assignment() -> void:
 		_rebuild_actions()
 	if control_group_toggle.button_pressed and _selected_unit_ids(false).is_empty():
 		control_group_toggle.set_pressed_no_signal(false)
-		_set_status("请先选择己方单位再保存编队", Color(1.0, 0.72, 0.42))
+		_set_status("请先选择己方单位再保存编队", UiTokens.COLOR_STATE_WARNING)
 	elif control_group_toggle.button_pressed:
-		_set_status("编队保存：点击数字 1–4 保存当前部队", Color(0.72, 0.88, 1.0))
+		_set_status("编队保存：点击数字 1–4 保存当前部队", UiTokens.COLOR_STATE_INFO)
 	else:
-		_set_status("已退出编队保存", Color(0.78, 0.78, 0.72))
+		_set_status("已退出编队保存", UiTokens.COLOR_TEXT_MUTED)
 	_refresh_control_group_buttons()
 
 
@@ -1491,20 +1605,20 @@ func _handle_control_group(group_index: int) -> void:
 	if control_group_toggle != null and control_group_toggle.button_pressed:
 		var unit_ids := _selected_unit_ids(false)
 		if unit_ids.is_empty():
-			_set_status("请先选择己方单位再保存编队", Color(1.0, 0.72, 0.42))
+			_set_status("请先选择己方单位再保存编队", UiTokens.COLOR_STATE_WARNING)
 			return
 		control_groups[group_index] = unit_ids.duplicate()
 		_end_control_group_assignment()
 		_refresh_control_group_buttons()
-		_set_status("编队 %d 已保存 %d 个单位" % [group_index, unit_ids.size()], Color(0.72, 0.92, 0.66))
+		_set_status("编队 %d 已保存 %d 个单位" % [group_index, unit_ids.size()], UiTokens.COLOR_STATE_SUCCESS)
 		return
 	if valid_ids.is_empty():
-		_set_status("编队 %d 为空或单位已全部阵亡" % group_index, Color(1.0, 0.72, 0.42))
+		_set_status("编队 %d 为空或单位已全部阵亡" % group_index, UiTokens.COLOR_STATE_WARNING)
 		_refresh_control_group_buttons()
 		_rebuild_actions()
 		return
 	_set_selection(valid_ids)
-	_set_status("已召回编队 %d · %d 个单位" % [group_index, selected_ids.size()], Color(0.72, 0.88, 1.0))
+	_set_status("已召回编队 %d · %d 个单位" % [group_index, selected_ids.size()], UiTokens.COLOR_STATE_INFO)
 
 
 func _end_control_group_assignment() -> void:
@@ -1615,10 +1729,14 @@ func _refresh_runtime() -> void:
 	_sync_observations()
 	var player := simulation.world.get_player(local_player_id)
 	if player != null:
-		food_label.text = "食物 %d" % int(player.resources.get("resource.food", 0))
-		wood_label.text = "木材 %d" % int(player.resources.get("resource.wood", 0))
-		gold_label.text = "黄金 %d" % int(player.resources.get("resource.gold", 0))
-		population_label.text = "人口 %d/%d" % [simulation.get_population_used(local_player_id), player.population_cap]
+		var food_value := int(player.resources.get("resource.food", 0))
+		var wood_value := int(player.resources.get("resource.wood", 0))
+		var gold_value := int(player.resources.get("resource.gold", 0))
+		var population_value := simulation.get_population_used(local_player_id)
+		_update_hud_resource(food_label, "food", food_value, "食物 %d" % food_value)
+		_update_hud_resource(wood_label, "wood", wood_value, "木材 %d" % wood_value)
+		_update_hud_resource(gold_label, "gold", gold_value, "黄金 %d" % gold_value)
+		_update_hud_resource(population_label, "population", population_value, "人口 %d/%d" % [population_value, player.population_cap])
 		if not player.research.is_empty():
 			age_label.text = "研究 %s %dT" % [_definition_name(str(player.research.get("id", ""))), int(player.research.get("remaining_ticks", 0))]
 		else:
@@ -1628,6 +1746,10 @@ func _refresh_runtime() -> void:
 		time_label.text = "%s / %s" % [elapsed_text, _format_time(float(simulation.world.match_time_limit_ticks) / TICKS_PER_SECOND)]
 	else:
 		time_label.text = elapsed_text
+	if _minimap_alert_until_tick >= 0 and simulation.world.tick > _minimap_alert_until_tick:
+		_minimap_alert_until_tick = -1
+		if minimap != null and minimap.has_method("clear_alert_cells"):
+			minimap.call("clear_alert_cells")
 	battlefield.queue_redraw()
 	minimap.queue_redraw()
 	_collect_new_events()
@@ -1635,7 +1757,6 @@ func _refresh_runtime() -> void:
 		_show_match_end()
 	_refresh_selection_text_only()
 	_refresh_action_state_if_needed()
-
 
 func _refresh_action_state_if_needed() -> void:
 	var player := simulation.world.get_player(local_player_id)
@@ -1666,6 +1787,8 @@ func _refresh_selection() -> void:
 func _refresh_selection_text_only() -> void:
 	if selection_label == null:
 		return
+	var visual_entity: WarfireEntityState = _view_entity(selected_ids[0]) if not selected_ids.is_empty() else null
+	_update_selection_visual(visual_entity)
 	combat_detail_label.text = ""
 	if selected_ids.is_empty():
 		selection_label.text = "未选择单位。点击己方农民或建筑，或使用框选。"
@@ -1813,6 +1936,8 @@ func _rebuild_actions() -> void:
 	_add_action("攻击移动", "attack_move", null, _selected_has_combat_units())
 	_add_action("停止", "stop", null, _selected_has_usable_units())
 	_add_action("全选军队", "select_army", null, true)
+	_add_action("空闲农民", "select_idle_workers", null, true)
+	_add_action("空闲部队", "select_idle_army", null, true)
 	_add_action("取消", "cancel", null, not input_modes.is_default())
 	if input_modes.mode == WarfireInputModeController.Mode.BUILD_PLACEMENT:
 		_add_action("确认建造", "confirm_build", null, pending_build_valid)
@@ -1920,29 +2045,33 @@ func _handle_action(action: String, data: Variant) -> void:
 	match action:
 		"box_select":
 			input_modes.set_box_select()
-			_set_status("框选模式：拖动选择己方部队", Color(0.72, 0.88, 1.0))
+			_set_status("框选模式：拖动选择己方部队", UiTokens.COLOR_STATE_INFO)
 		"attack_move":
 			input_modes.set_attack_move()
-			_set_status("攻击移动：点击目标地点", Color(0.98, 0.78, 0.48))
+			_set_status("攻击移动：点击目标地点", UiTokens.COLOR_STATE_WARNING)
 		"stop":
 			_stop_selected()
 		"select_army":
 			_select_all_army()
 		"select_workers":
 			_select_all_workers()
+		"select_idle_workers":
+			_select_idle_workers()
+		"select_idle_army":
+			_select_idle_army()
 		"cancel":
-			_set_status("已取消当前模式", Color(0.78, 0.78, 0.72))
+			_set_status("已取消当前模式", UiTokens.COLOR_TEXT_MUTED)
 		"build":
 			input_modes.set_build_placement(String(data))
-			_set_status("建造模式：点击地面放置" + _definition_name(String(data)), Color(0.70, 0.95, 0.62))
+			_set_status("建造模式：点击地面放置" + _definition_name(String(data)), UiTokens.COLOR_STATE_SUCCESS)
 		"confirm_build":
 			_confirm_build()
 		"repair":
 			input_modes.set_repair()
-			_set_status("维修模式：点击受损己方建筑", Color(0.72, 0.88, 1.0))
+			_set_status("维修模式：点击受损己方建筑", UiTokens.COLOR_STATE_INFO)
 		"rally":
 			input_modes.set_rally()
-			_set_status("集结点模式：点击目标地点", Color(0.95, 0.82, 0.52))
+			_set_status("集结点模式：点击目标地点", UiTokens.COLOR_STATE_WARNING)
 		"train":
 			_train_unit(String(data))
 		"cancel_production":
@@ -1978,6 +2107,38 @@ func _select_all_workers() -> void:
 	_set_selection(ids)
 
 
+func _unit_is_idle(entity: WarfireEntityState) -> bool:
+	if entity == null or entity.kind != WarfireEntityState.Kind.UNIT:
+		return false
+	if entity.target_entity_id != 0:
+		return false
+	var order_type := str(entity.order.get("type", ""))
+	return order_type.is_empty() or order_type in ["IDLE", "STOP"]
+
+
+func _select_idle_workers() -> void:
+	var ids: Array[int] = []
+	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var entity := simulation.world.get_entity(entity_id)
+		if _is_own_entity(entity) and entity.has_tag("tag.worker") and _unit_is_idle(entity):
+			ids.append(entity_id)
+	if ids.is_empty():
+		_set_status("没有空闲农民", UiTokens.COLOR_TEXT_SECONDARY)
+		return
+	_set_selection(ids)
+
+
+func _select_idle_army() -> void:
+	var ids: Array[int] = []
+	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var entity := simulation.world.get_entity(entity_id)
+		if _is_own_entity(entity) and not entity.has_tag("tag.worker") and _unit_is_idle(entity):
+			ids.append(entity_id)
+	if ids.is_empty():
+		_set_status("没有空闲部队", UiTokens.COLOR_TEXT_SECONDARY)
+		return
+	_set_selection(ids)
+
 func _focus_home() -> void:
 	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
 		var building := simulation.world.get_entity(entity_id)
@@ -1996,21 +2157,25 @@ func _collect_new_events() -> void:
 		var event_player_id := int(event.get("player_id", -1))
 		if event_type == "COMMAND_REJECTED":
 			if event_player_id == local_player_id:
-				_set_status("命令失败：" + _reason_text(String(event.get("reason", ""))), Color(1.0, 0.55, 0.42))
+				_set_status("命令失败：" + _reason_text(String(event.get("reason", ""))), UiTokens.COLOR_STATE_DANGER)
 		elif event_type == "BUILDING_COMPLETED" and event_player_id == local_player_id:
-			_set_status("建筑完成：" + _definition_name(String(event.get("definition_id", ""))), Color(0.72, 0.92, 0.66))
+			_set_status("建筑完成：" + _definition_name(String(event.get("definition_id", ""))), UiTokens.COLOR_STATE_SUCCESS)
 		elif event_type == "UNIT_TRAINED" and event_player_id == local_player_id:
-			_set_status("训练完成：" + _definition_name(String(event.get("unit_id", ""))), Color(0.72, 0.92, 0.66))
+			_set_status("训练完成：" + _definition_name(String(event.get("unit_id", ""))), UiTokens.COLOR_STATE_SUCCESS)
 		elif event_type == "AGE_RESEARCHED" and event_player_id == local_player_id:
-			_set_status("时代升级完成", Color(0.98, 0.82, 0.38))
+			_set_status("时代升级完成", UiTokens.COLOR_BRASS_BRIGHT)
 		elif event_type == "TECH_RESEARCHED" and event_player_id == local_player_id:
-			_set_status("科技研究完成：" + _definition_name(String(event.get("technology_id", ""))), Color(0.98, 0.82, 0.38))
+			_set_status("科技研究完成：" + _definition_name(String(event.get("technology_id", ""))), UiTokens.COLOR_BRASS_BRIGHT)
 		elif event_type == "ENTITY_DIED" and int(event.get("owner_id", -1)) == local_player_id:
 			_refresh_control_group_buttons()
-			_set_status("我方单位或建筑被摧毁", Color(1.0, 0.55, 0.42))
+			_set_status("我方单位或建筑被摧毁", UiTokens.COLOR_STATE_DANGER)
 		elif event_type == "DAMAGE_DEALT":
 			var from_value: Array = event.get("attacker_cell", [])
 			var to_value: Array = event.get("target_cell", [])
+			if int(event.get("target_owner_id", -1)) == local_player_id and to_value.size() == 2 and minimap != null:
+				if minimap.has_method("set_alert_cells"):
+					minimap.call("set_alert_cells", [Vector2i(int(to_value[0]), int(to_value[1]))])
+					_minimap_alert_until_tick = simulation.world.tick + 40
 			if from_value.size() == 2 and to_value.size() == 2:
 				var attacker_id := int(event.get("attacker_id", 0))
 				var attacker := simulation.world.get_entity(attacker_id)
@@ -2019,13 +2184,13 @@ func _collect_new_events() -> void:
 			if int(event.get("target_owner_id", -1)) == local_player_id and simulation.world.tick - _last_attack_notice_tick >= 20:
 				_last_attack_notice_tick = simulation.world.tick
 				if str(event.get("target_definition_id", "")) == "building.core.main_base":
-					_set_status("主基地遭到攻击！", Color(1.0, 0.45, 0.34))
+					_set_status("主基地遭到攻击！", UiTokens.COLOR_STATE_DANGER)
 				elif int(event.get("target_kind", 0)) == WarfireEntityState.Kind.BUILDING:
-					_set_status("我方建筑遭到攻击！", Color(1.0, 0.55, 0.40))
+					_set_status("我方建筑遭到攻击！", UiTokens.COLOR_STATE_DANGER)
 				else:
-					_set_status("我方部队正在交战", Color(1.0, 0.68, 0.42))
+					_set_status("我方部队正在交战", UiTokens.COLOR_STATE_WARNING)
 		elif event_type == "MATCH_END":
-			_set_status("对局结束", Color(0.98, 0.82, 0.38))
+			_set_status("对局结束", UiTokens.COLOR_BRASS_BRIGHT)
 	_last_event_index = events.size()
 
 
@@ -2054,13 +2219,13 @@ func _show_match_end() -> void:
 	match_overlay.visible = true
 	if simulation.world.winner_team_id < 0:
 		match_result_label.text = "平局"
-		match_result_label.add_theme_color_override("font_color", Color(0.92, 0.82, 0.58))
+		match_result_label.add_theme_color_override("font_color", UiTokens.COLOR_TEXT_PRIMARY)
 	elif simulation.world.winner_team_id == local_team_id:
 		match_result_label.text = "胜利"
-		match_result_label.add_theme_color_override("font_color", Color(0.98, 0.82, 0.38))
+		match_result_label.add_theme_color_override("font_color", UiTokens.COLOR_BRASS_BRIGHT)
 	else:
 		match_result_label.text = "战败"
-		match_result_label.add_theme_color_override("font_color", Color(0.95, 0.42, 0.32))
+		match_result_label.add_theme_color_override("font_color", UiTokens.COLOR_STATE_DANGER)
 	if simulation.world.match_end_reason == "TIME_LIMIT":
 		match_summary_label.text = "比赛时限到达，按主基地与军事单位价值判定"
 		if simulation.world.winner_team_id < 0:
@@ -2119,9 +2284,9 @@ func _set_game_paused(paused: bool) -> void:
 	if pause_button != null:
 		pause_button.text = "继续" if paused else "暂停"
 	if paused:
-		_set_status("战斗已暂停，确认后继续作战", Color(0.92, 0.82, 0.58))
+		_set_status("战斗已暂停，确认后继续作战", UiTokens.COLOR_TEXT_PRIMARY)
 	else:
-		_set_status("继续作战", Color(0.72, 0.92, 0.66))
+		_set_status("继续作战", UiTokens.COLOR_STATE_SUCCESS)
 
 
 func _show_fatal_error(message: String, reason: String = "ENGINE_ERROR") -> void:
@@ -2132,37 +2297,39 @@ func _show_fatal_error(message: String, reason: String = "ENGINE_ERROR") -> void
 			"messageKey": "runtime.%s" % reason,
 		})
 	var color := ColorRect.new()
-	color.color = Color(0.08, 0.04, 0.04)
+	color.color = UiTokens.COLOR_BG_DEEP
 	color.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(color)
-	var center := VBoxContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	center.offset_left = -420
-	center.offset_top = -160
-	center.offset_right = 420
-	center.offset_bottom = 160
-	center.alignment = BoxContainer.ALIGNMENT_CENTER
-	center.add_theme_constant_override("separation", 24)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	color.add_child(center)
-	var label := Label.new()
-	label.text = message
+	var panel := _panel("dialog")
+	panel.custom_minimum_size = Vector2(840.0, 320.0)
+	center.add_child(panel)
+	var margin := _margin_container(UiTokens.SPACE_3XL, UiTokens.SPACE_3XL, UiTokens.SPACE_3XL, UiTokens.SPACE_3XL)
+	panel.add_child(margin)
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", UiTokens.SPACE_LG)
+	margin.add_child(box)
+	var label := UiComponents.make_label(message, "danger", 20)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 22)
-	label.add_theme_color_override("font_color", Color(1.0, 0.66, 0.54))
-	center.add_child(label)
-	var back_button := _text_button("返回大厅")
-	back_button.custom_minimum_size = Vector2(220, 56)
+	box.add_child(label)
+	var back_button := UiComponents.make_button("返回大厅", "primary", 18)
+	back_button.custom_minimum_size = Vector2(220.0, 56.0)
+	back_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back_button.pressed.connect(_exit_game)
-	center.add_child(back_button)
-
+	box.add_child(back_button)
 
 func _set_status(text: String, color: Color) -> void:
 	if status_label == null:
 		return
 	status_label.text = text
 	status_label.add_theme_color_override("font_color", color)
+	if status_toast_panel != null:
+		status_toast_panel.visible = not text.is_empty()
 
 
 func _mode_text() -> String:
@@ -2339,48 +2506,23 @@ func _format_time(seconds: float) -> String:
 	return "%02d:%02d" % [int(total / 60), total % 60]
 
 
-func _hud_label(parent: Container, text: String, color: Color) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+func _hud_label(parent: Container, text: String, color: Color = UiTokens.COLOR_TEXT_PRIMARY, font_size: int = 18) -> Label:
+	var label := UiComponents.make_label(text, "body", font_size)
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_font_size_override("font_size", 18)
 	parent.add_child(label)
 	return label
 
 
-func _text_button(text: String) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_stylebox_override("normal", _button_normal)
-	button.add_theme_stylebox_override("hover", _button_hover)
-	button.add_theme_stylebox_override("pressed", _button_pressed)
-	button.add_theme_stylebox_override("disabled", _button_disabled)
-	button.add_theme_color_override("font_color", Color(0.92, 0.89, 0.78))
-	button.add_theme_color_override("font_hover_color", Color(1.0, 0.91, 0.60))
-	button.add_theme_color_override("font_disabled_color", Color(0.43, 0.43, 0.38))
-	return button
+func _text_button(text: String, variant: String = "secondary", font_size: int = 16) -> Button:
+	return UiComponents.make_button(text, variant, font_size)
 
 
-func _panel(bg: Color, border: Color, border_width: int) -> PanelContainer:
-	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = bg
-	style.border_color = border
-	style.set_border_width_all(border_width)
-	style.set_corner_radius_all(12)
-	panel.add_theme_stylebox_override("panel", style)
-	return panel
+func _panel(variant: String = "hud") -> PanelContainer:
+	return UiComponents.make_plain_panel(variant)
 
 
 func _margin_container(left: int, top: int, right: int, bottom: int) -> MarginContainer:
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", left)
-	margin.add_theme_constant_override("margin_top", top)
-	margin.add_theme_constant_override("margin_right", right)
-	margin.add_theme_constant_override("margin_bottom", bottom)
-	return margin
+	return UiComponents.make_margin(left, top, right, bottom)
 
 
 func _on_runtime_app_event(event_type: String) -> void:
@@ -2424,7 +2566,7 @@ func _return_to_lobby() -> int:
 	if error != OK:
 		_returning_to_lobby = false
 		print("WARFIRE_RETURN_TO_LOBBY_FAILED error=%d" % error)
-		_set_status("返回大厅失败，请重试", Color(1.0, 0.55, 0.42))
+		_set_status("返回大厅失败，请重试", UiTokens.COLOR_STATE_DANGER)
 	return error
 
 

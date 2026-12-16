@@ -6,6 +6,10 @@ const SPEEDS := [1.0, 2.0, 4.0]
 const DEFAULT_REPLAY_PATH := "user://local_match_replay.json"
 const ACCUMULATOR_EPSILON := 0.000001
 const SafeArea = preload("res://scripts/presentation/safe_area.gd")
+const UiTokens = preload("res://scripts/ui/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/ui_theme.gd")
+const UiComponents = preload("res://scripts/ui/ui_components.gd")
+const TimelineScript = preload("res://scripts/ui/replay_timeline.gd")
 
 var registry: WarfireContentRegistry
 var playback: WarfireReplayPlayback
@@ -21,6 +25,10 @@ var status_label: Label
 var seek_slider: HSlider
 var top_panel: PanelContainer
 var bottom_panel: PanelContainer
+var minimap_panel: PanelContainer
+var timeline_ruler: Control
+var checkpoint_strip: HBoxContainer
+var camera_hint_label: Label
 var theme_font: Font
 var _playing := false
 var _speed_index := 0
@@ -51,7 +59,7 @@ func _ready() -> void:
 	playback.seek_to_tick(0)
 	_sync_simulation()
 	_refresh()
-	_set_status("回放已加载，点击播放或拖动进度", Color(0.90, 0.82, 0.58))
+	_set_status("回放已加载，点击播放或拖动进度", UiTokens.COLOR_TEXT_PRIMARY)
 	if OS.is_debug_build() and OS.get_environment("WARFIRE_REPLAY_QA") == "1":
 		call_deferred("_run_replay_qa")
 
@@ -71,7 +79,7 @@ func _process(delta: float) -> void:
 	if target > simulation.world.tick:
 		var errors := playback.advance_to_tick(target)
 		if not errors.is_empty():
-			_set_status("回放中断：" + errors[0], Color(1.0, 0.45, 0.34))
+			_set_status("回放中断：" + errors[0], UiTokens.COLOR_STATE_DANGER)
 			_playing = false
 			_update_play_button()
 			return
@@ -100,18 +108,12 @@ static func _step_playback_clock(
 
 
 func _build_theme() -> void:
-	theme_font = load("res://assets/fonts/WarfireUI-Regular.ttf") as Font
-	if theme_font == null:
-		theme_font = ThemeDB.fallback_font
-	var theme := Theme.new()
-	theme.default_font = theme_font
-	theme.default_font_size = 18
-	self.theme = theme
-
+	theme_font = UiTheme.load_ui_font()
+	self.theme = UiTheme.build_theme()
 
 func _build_layout() -> void:
 	var background := ColorRect.new()
-	background.color = Color(0.04, 0.045, 0.04)
+	background.color = UiTokens.COLOR_BG_DEEP
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
@@ -120,86 +122,125 @@ func _build_layout() -> void:
 	add_child(battlefield)
 	battlefield.configure(simulation, 1, input_modes)
 
-	var top := _panel(Color(0.055, 0.065, 0.055, 0.95), Color(0.46, 0.38, 0.22, 0.9))
+	var top := UiComponents.make_plain_panel("hud")
 	top_panel = top
 	top.anchor_right = 1.0
-	top.offset_left = 12
-	top.offset_top = 10
-	top.offset_right = -252
-	top.offset_bottom = 62
+	top.offset_left = 12.0
+	top.offset_top = 10.0
+	top.offset_right = -252.0
+	top.offset_bottom = 64.0
 	add_child(top)
-	var top_margin := _margin(12, 8, 12, 8)
+	var top_margin := UiComponents.make_margin(UiTokens.SPACE_MD, UiTokens.SPACE_SM, UiTokens.SPACE_MD, UiTokens.SPACE_SM)
 	top.add_child(top_margin)
 	var top_bar := HBoxContainer.new()
-	top_bar.add_theme_constant_override("separation", 18)
+	top_bar.add_theme_constant_override("separation", UiTokens.SPACE_MD)
 	top_margin.add_child(top_bar)
-	_hud_label(top_bar, "战斗回放", Color(0.98, 0.82, 0.38))
-	time_label = _hud_label(top_bar, "00:00", Color(0.80, 0.86, 0.95))
-	tick_label = _hud_label(top_bar, "Tick 0", Color(0.74, 0.74, 0.68))
+	top_bar.add_child(UiComponents.make_icon(UiTokens.ICON_UI_REPLAY, 20.0, UiTokens.COLOR_BRASS_BRIGHT))
+	top_bar.add_child(UiComponents.make_label("战斗回放", "label", 18))
+	time_label = _hud_label(top_bar, "00:00", UiTokens.COLOR_FACTION_ALLY, 18)
+	tick_label = _hud_label(top_bar, "Tick 0", UiTokens.COLOR_TEXT_SECONDARY, 16)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_bar.add_child(spacer)
-	var exit := _button("返回战场")
-	exit.custom_minimum_size = Vector2(112, 40)
-	exit.pressed.connect(_exit_replay)
-	top_bar.add_child(exit)
+	var exit_button := UiComponents.make_icon_text_button(UiTokens.ICON_UI_BACK, "返回战场", "ghost", 16, 128.0)
+	exit_button.pressed.connect(_exit_replay)
+	top_bar.add_child(exit_button)
 
-	status_label = Label.new()
+	status_label = UiComponents.make_label("", "body", 17)
 	status_label.anchor_left = 0.5
 	status_label.anchor_right = 0.5
-	status_label.offset_left = -420
-	status_label.offset_right = 420
-	status_label.offset_top = 68
-	status_label.offset_bottom = 104
+	status_label.offset_left = -420.0
+	status_label.offset_right = 420.0
+	status_label.offset_top = 70.0
+	status_label.offset_bottom = 106.0
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_label.add_theme_color_override("font_outline_color", UiTokens.COLOR_BG_DEEP)
+	status_label.add_theme_constant_override("outline_size", 4)
 	add_child(status_label)
 
-	var bottom := _panel(Color(0.045, 0.052, 0.045, 0.98), Color(0.56, 0.46, 0.25, 0.9))
+	var bottom := UiComponents.make_plain_panel("hud")
 	bottom_panel = bottom
 	bottom.anchor_top = 1.0
 	bottom.anchor_right = 1.0
 	bottom.anchor_bottom = 1.0
-	bottom.offset_left = 12
-	bottom.offset_right = -12
-	bottom.offset_top = -86
-	bottom.offset_bottom = -12
+	bottom.offset_left = 12.0
+	bottom.offset_right = -12.0
+	bottom.offset_top = -170.0
+	bottom.offset_bottom = -12.0
 	add_child(bottom)
-	var bottom_margin := _margin(10, 8, 10, 8)
+	var bottom_margin := UiComponents.make_margin(UiTokens.SPACE_MD, UiTokens.SPACE_SM, UiTokens.SPACE_MD, UiTokens.SPACE_SM)
 	bottom.add_child(bottom_margin)
-	var bottom_bar := HBoxContainer.new()
-	bottom_bar.add_theme_constant_override("separation", 10)
-	bottom_margin.add_child(bottom_bar)
-	play_button = _button("播放")
-	play_button.custom_minimum_size = Vector2(92, 48)
+	var bottom_box := VBoxContainer.new()
+	bottom_box.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+	bottom_margin.add_child(bottom_box)
+	var controls_row := HBoxContainer.new()
+	controls_row.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+	bottom_box.add_child(controls_row)
+	play_button = UiComponents.make_button("播放", "primary", 17)
+	play_button.custom_minimum_size = Vector2(96.0, 48.0)
 	play_button.pressed.connect(_toggle_play)
-	bottom_bar.add_child(play_button)
-	speed_button = _button("1×")
-	speed_button.custom_minimum_size = Vector2(66, 48)
+	controls_row.add_child(play_button)
+	speed_button = UiComponents.make_button("1×", "secondary", 17)
+	speed_button.custom_minimum_size = Vector2(74.0, 48.0)
 	speed_button.pressed.connect(_cycle_speed)
-	bottom_bar.add_child(speed_button)
+	controls_row.add_child(speed_button)
+	camera_hint_label = UiComponents.make_label("刻度标记关键检查点 · 倍速 1×/2×/4×", "caption", 14)
+	camera_hint_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	camera_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	controls_row.add_child(camera_hint_label)
+	timeline_ruler = TimelineScript.new()
+	timeline_ruler.name = "TimelineRuler"
+	timeline_ruler.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	timeline_ruler.custom_minimum_size = Vector2(0.0, 14.0)
+	bottom_box.add_child(timeline_ruler)
 	seek_slider = HSlider.new()
 	seek_slider.min_value = 0
 	seek_slider.max_value = maxi(1, playback.max_tick)
 	seek_slider.step = 1
 	seek_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UiTheme.apply_slider_style(seek_slider)
 	seek_slider.value_changed.connect(_on_seek_changed)
 	seek_slider.drag_started.connect(func() -> void: _seeking = true)
 	seek_slider.drag_ended.connect(_on_seek_ended)
-	bottom_bar.add_child(seek_slider)
+	bottom_box.add_child(seek_slider)
+	var checkpoint_scroll := ScrollContainer.new()
+	checkpoint_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	checkpoint_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	checkpoint_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	checkpoint_scroll.custom_minimum_size = Vector2(0.0, 36.0)
+	bottom_box.add_child(checkpoint_scroll)
+	checkpoint_strip = HBoxContainer.new()
+	checkpoint_strip.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+	checkpoint_scroll.add_child(checkpoint_strip)
 
+	minimap_panel = UiComponents.make_plain_panel("hud")
+	minimap_panel.anchor_left = 1.0
+	minimap_panel.anchor_right = 1.0
+	minimap_panel.offset_left = -232.0
+	minimap_panel.offset_top = 10.0
+	minimap_panel.offset_right = -12.0
+	minimap_panel.offset_bottom = 170.0
+	add_child(minimap_panel)
+	var minimap_margin := UiComponents.make_margin(UiTokens.SPACE_SM, UiTokens.SPACE_SM, UiTokens.SPACE_SM, UiTokens.SPACE_SM)
+	minimap_panel.add_child(minimap_margin)
+	var minimap_box := VBoxContainer.new()
+	minimap_box.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+	minimap_margin.add_child(minimap_box)
+	var minimap_header := HBoxContainer.new()
+	minimap_header.add_theme_constant_override("separation", UiTokens.SPACE_XS)
+	minimap_box.add_child(minimap_header)
+	minimap_header.add_child(UiComponents.make_icon(UiTokens.ICON_UI_MATCHES, 18.0, UiTokens.COLOR_BRASS_BRIGHT))
+	minimap_header.add_child(UiComponents.make_label("战场概览", "caption", 14))
 	minimap = WarfireMinimapView.new()
-	minimap.custom_minimum_size = Vector2(200, 118)
-	minimap.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	minimap.offset_left = -224
-	minimap.offset_top = 74
-	minimap.offset_right = -14
-	minimap.offset_bottom = 192
-	add_child(minimap)
+	minimap.custom_minimum_size = Vector2(196.0, 108.0)
+	minimap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	minimap_box.add_child(minimap)
 	minimap.configure(simulation, 1)
 	resized.connect(_apply_safe_area_layout)
 	_apply_safe_area_layout()
-
+	_refresh_timeline()
 
 func _apply_safe_area_layout() -> void:
 	var insets := SafeArea.display_insets(size) if OS.has_feature("mobile") else {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
@@ -214,31 +255,34 @@ func _apply_safe_area_layout() -> void:
 		top_panel.offset_left = 12.0 + left
 		top_panel.offset_top = 10.0 + top
 		top_panel.offset_right = -252.0 - right
-		top_panel.offset_bottom = 62.0 + top
+		top_panel.offset_bottom = 64.0 + top
 	if bottom_panel != null:
 		bottom_panel.offset_left = 12.0 + left
 		bottom_panel.offset_right = -12.0 - right
-		bottom_panel.offset_top = -86.0 - bottom
+		bottom_panel.offset_top = -170.0 - bottom
 		bottom_panel.offset_bottom = -12.0 - bottom
-	if minimap != null:
-		minimap.offset_left = -224.0 - right
-		minimap.offset_top = 74.0 + top
-		minimap.offset_right = -14.0 - right
-		minimap.offset_bottom = 192.0 + top
+	if minimap_panel != null:
+		minimap_panel.offset_left = -232.0 - right
+		minimap_panel.offset_top = 10.0 + top
+		minimap_panel.offset_right = -12.0 - right
+		minimap_panel.offset_bottom = 170.0 + top
 	if status_label != null:
-		status_label.offset_top = 68.0 + top
-		status_label.offset_bottom = 104.0 + top
-
+		status_label.offset_top = 70.0 + top
+		status_label.offset_bottom = 106.0 + top
 
 func _toggle_play() -> void:
 	if playback == null or simulation == null:
 		return
 	if simulation.world.tick >= playback.max_tick:
-		playback.seek_to_tick(0)
+		var errors := playback.seek_to_tick(0)
+		if not errors.is_empty():
+			_set_status("回放 Seek 失败：" + errors[0], UiTokens.COLOR_STATE_DANGER)
+			return
+		_sync_simulation()
+		_refresh()
 	_playing = not _playing
 	_accumulator = 0.0
 	_update_play_button()
-
 
 func _cycle_speed() -> void:
 	_speed_index = (_speed_index + 1) % SPEEDS.size()
@@ -254,7 +298,7 @@ func _on_seek_changed(value: float) -> void:
 		_sync_simulation()
 		_refresh()
 	else:
-		_set_status("回放 Seek 失败：" + errors[0], Color(1.0, 0.45, 0.34))
+		_set_status("回放 Seek 失败：" + errors[0], UiTokens.COLOR_STATE_DANGER)
 
 
 func _on_seek_ended(_value_changed: bool) -> void:
@@ -276,6 +320,58 @@ func _refresh() -> void:
 	battlefield.queue_redraw()
 	minimap.queue_redraw()
 
+func _refresh_timeline() -> void:
+	if playback == null:
+		return
+	var checkpoints: Array = playback.get_checkpoints()
+	if timeline_ruler != null:
+		timeline_ruler.call("configure", playback.max_tick, checkpoints)
+	if checkpoint_strip == null or checkpoint_strip.get_child_count() > 0:
+		return
+	var shown_categories: Dictionary = {}
+	var shown := 0
+	for entry in checkpoints:
+		if not entry is Dictionary or shown >= 6:
+			break
+		var label := str(entry.get("label", ""))
+		var category := _checkpoint_category(label)
+		if shown_categories.has(category):
+			continue
+		shown_categories[category] = true
+		var badge := UiComponents.make_badge(_checkpoint_short_label(category), "neutral")
+		badge.tooltip_text = "Tick %d · %s" % [int(entry.get("tick", 0)), label]
+		checkpoint_strip.add_child(badge)
+		shown += 1
+
+
+func _checkpoint_category(label: String) -> String:
+	if label == "match_start":
+		return "start"
+	if label.begins_with("age_researched:"):
+		return "age"
+	if label.begins_with("building_completed:"):
+		return "building"
+	if label == "main_base_destroyed":
+		return "base"
+	if label == "match_end":
+		return "end"
+	return "other"
+
+
+func _checkpoint_short_label(category: String) -> String:
+	match category:
+		"start":
+			return "开始"
+		"age":
+			return "升时代"
+		"building":
+			return "建筑完成"
+		"base":
+			return "主基地"
+		"end":
+			return "结束"
+		_:
+			return "检查点"
 
 func _sync_simulation() -> void:
 	if playback == null or playback.runner == null:
@@ -298,8 +394,7 @@ func _update_play_button() -> void:
 func _set_status(text: String, color: Color) -> void:
 	status_label.text = text
 	status_label.add_theme_color_override("font_color", color)
-	status_label.add_theme_font_size_override("font_size", 18)
-
+	status_label.add_theme_font_size_override("font_size", 17)
 
 func _run_replay_qa() -> void:
 	await get_tree().process_frame
@@ -376,68 +471,25 @@ func _exit_replay() -> void:
 
 
 func _show_fatal(text: String) -> void:
-	var color := ColorRect.new()
-	color.color = Color(0.08, 0.04, 0.04)
-	color.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(color)
-	var label := Label.new()
-	label.text = text
-	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var backdrop := ColorRect.new()
+	backdrop.color = UiTokens.COLOR_BG_DEEP
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(backdrop)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.add_child(center)
+	var panel := UiComponents.make_plain_panel("dialog")
+	panel.custom_minimum_size = Vector2(680.0, 260.0)
+	center.add_child(panel)
+	var margin := UiComponents.make_margin(UiTokens.SPACE_3XL, UiTokens.SPACE_XXL, UiTokens.SPACE_3XL, UiTokens.SPACE_XXL)
+	panel.add_child(margin)
+	var label := UiComponents.make_label(text, "danger", 20)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_color_override("font_color", Color(1.0, 0.66, 0.54))
-	color.add_child(label)
+	margin.add_child(label)
 
-
-func _panel(bg: Color, border: Color) -> PanelContainer:
-	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = bg
-	style.border_color = border
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(12)
-	panel.add_theme_stylebox_override("panel", style)
-	return panel
-
-
-func _button(text: String) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.focus_mode = Control.FOCUS_NONE
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.13, 0.15, 0.12)
-	normal.border_color = Color(0.53, 0.45, 0.28)
-	normal.set_border_width_all(1)
-	normal.set_corner_radius_all(10)
-	normal.content_margin_left = 12
-	normal.content_margin_right = 12
-	normal.content_margin_top = 8
-	normal.content_margin_bottom = 8
-	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = Color(0.19, 0.21, 0.15)
-	hover.border_color = Color(0.88, 0.70, 0.33)
-	button.add_theme_stylebox_override("normal", normal)
-	button.add_theme_stylebox_override("hover", hover)
-	button.add_theme_stylebox_override("pressed", hover)
-	button.add_theme_color_override("font_color", Color(0.92, 0.89, 0.78))
-	button.add_theme_color_override("font_hover_color", Color(1.0, 0.91, 0.60))
-	return button
-
-
-func _hud_label(parent: Container, text: String, color: Color) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+func _hud_label(parent: Container, text: String, color: Color = UiTokens.COLOR_TEXT_PRIMARY, font_size: int = 18) -> Label:
+	var label := UiComponents.make_label(text, "body", font_size)
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_font_size_override("font_size", 18)
 	parent.add_child(label)
 	return label
-
-
-func _margin(left: int, top: int, right: int, bottom: int) -> MarginContainer:
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", left)
-	margin.add_theme_constant_override("margin_top", top)
-	margin.add_theme_constant_override("margin_right", right)
-	margin.add_theme_constant_override("margin_bottom", bottom)
-	return margin

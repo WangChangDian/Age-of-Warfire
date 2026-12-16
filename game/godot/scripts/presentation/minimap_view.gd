@@ -12,6 +12,7 @@ var camera_view_rect := Rect2()
 var projection := WarfireMapProjection.new()
 var _scale: float = 1.0
 var _offset: Vector2 = Vector2.ZERO
+var alert_cells: Array[Vector2i] = []
 
 
 func _ready() -> void:
@@ -38,6 +39,21 @@ func set_camera(center: Vector2, view_rect: Rect2 = Rect2()) -> void:
 
 func set_observation(value) -> void:
 	team_observation = value
+	queue_redraw()
+
+
+func set_alert_cells(cells: Array) -> void:
+	alert_cells.clear()
+	for value in cells:
+		if value is Vector2i:
+			alert_cells.append(value)
+	queue_redraw()
+
+
+func clear_alert_cells() -> void:
+	if alert_cells.is_empty():
+		return
+	alert_cells.clear()
 	queue_redraw()
 
 
@@ -89,6 +105,9 @@ func _draw() -> void:
 		else:
 			var color := Color(0.50, 0.75, 1.0) if entity.team_id == human_team_id else Color(1.0, 0.55, 0.42)
 			_draw_dot(Vector2i(roundi(float(entity.pos_q.x) / WarfireEntityState.Q_PER_CELL), roundi(float(entity.pos_q.y) / WarfireEntityState.Q_PER_CELL)), color, 1.7)
+	for alert_cell in alert_cells:
+		var alert_point := projection.cell_to_local(Vector2(alert_cell)) * _scale + _offset
+		draw_arc(alert_point, 7.0, 0.0, TAU, 16, Color(1.0, 0.72, 0.28, 0.95), 2.0)
 	if camera_view_rect.size.x > 0.0 and camera_view_rect.size.y > 0.0:
 		var view_local := PackedVector2Array([
 			camera_view_rect.position,

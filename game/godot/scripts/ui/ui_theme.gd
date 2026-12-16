@@ -314,6 +314,13 @@ static func apply_progress_style(progress: ProgressBar, font_size: int = Tokens.
 	progress.add_theme_stylebox_override("fill", make_stylebox(Tokens.COLOR_BRASS_BASE, Tokens.COLOR_BRASS_BRIGHT, Tokens.BORDER_THIN, Tokens.RADIUS_PILL, 0, 0))
 
 
+static func apply_slider_style(slider: HSlider, height: float = 28.0) -> void:
+	slider.custom_minimum_size.y = maxf(slider.custom_minimum_size.y, height)
+	slider.add_theme_stylebox_override("slider", make_stylebox(Tokens.COLOR_SURFACE_PRESSED, Tokens.COLOR_BORDER_SUBTLE, Tokens.BORDER_THIN, Tokens.RADIUS_PILL, 0, 0))
+	slider.add_theme_stylebox_override("grabber_area", make_stylebox(Tokens.COLOR_BRASS_BASE, Tokens.COLOR_BRASS_BRIGHT, Tokens.BORDER_THIN, Tokens.RADIUS_PILL, 0, 0))
+	slider.add_theme_stylebox_override("grabber_area_highlight", make_stylebox(Tokens.COLOR_BRASS_BRIGHT, Tokens.COLOR_FOCUS_RING, Tokens.BORDER_THIN, Tokens.RADIUS_PILL, 0, 0))
+
+
 static func build_theme() -> Theme:
 	var theme := Theme.new()
 	theme.default_font = load_ui_font()

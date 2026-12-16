@@ -53,6 +53,17 @@ func _run() -> void:
 	controller.simulation.world.map_id = original_map_id
 	_check(controller.battlefield.team_observation != null, "battlefield observation is attached")
 	_check(controller.minimap.team_observation != null, "minimap observation is attached")
+	_check(controller.minimap_panel != null and controller.minimap_toggle_button != null, "minimap exposes a visual collapse control")
+	_check(not controller.minimap_collapsed and controller.minimap.visible, "minimap starts expanded")
+	controller.minimap_toggle_button.emit_signal("pressed")
+	_check(controller.minimap_collapsed and not controller.minimap.visible, "minimap collapse hides the map view")
+	controller.minimap_toggle_button.emit_signal("pressed")
+	_check(not controller.minimap_collapsed and controller.minimap.visible, "minimap collapse toggles back to expanded")
+	controller.minimap.set_alert_cells([Vector2i(3, 3)])
+	_check(controller.minimap.alert_cells.size() == 1, "minimap accepts alert markers")
+	controller.minimap.clear_alert_cells()
+	_check(controller.food_label.get_parent().get_child_count() == 2 and controller.gold_label.get_parent().get_child_count() == 2, "resource HUD pairs icons with values")
+	_check(controller.network_state_badge != null and not controller.network_state_badge.visible, "local battle keeps network badge compact/hidden")
 	var base := _find_building(controller.simulation, 1, "tag.main_base")
 	var workers := _find_units(controller.simulation, 1, "tag.worker")
 	_check(base != null, "human main base exists")
@@ -104,6 +115,8 @@ func _run() -> void:
 	for entity_id in many_ids:
 		controller.simulation.world.remove_entity(entity_id)
 	controller._set_selection([base.entity_id])
+	_check(controller.selection_hp_bar != null and controller.selection_hp_bar.visible and int(controller.selection_hp_bar.value) == base.hp, "selection card shows authoritative health bar")
+	_check(controller.action_bar.get_child_count() > 0 and _action_button_exists(controller, "空闲农民") and _action_button_exists(controller, "空闲部队"), "context bar exposes idle quick actions")
 	_check(controller.action_scroll != null, "context actions use a horizontal scroll container")
 	_check(controller.action_scroll.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO, "context action scroll is automatic")
 	_check(controller.action_scroll.mouse_filter == Control.MOUSE_FILTER_STOP, "context action gestures do not reach the battlefield")
@@ -387,6 +400,13 @@ func _last_command_marker_kind(view: WarfireBattlefieldView) -> String:
 	if view.command_markers.is_empty():
 		return ""
 	return String(view.command_markers[-1].get("kind", ""))
+
+
+func _action_button_exists(controller, text_fragment: String) -> bool:
+	for child in controller.action_bar.get_children():
+		if child is Button and text_fragment in child.text:
+			return true
+	return false
 
 
 func _action_button_enabled(controller, text_fragment: String) -> bool:

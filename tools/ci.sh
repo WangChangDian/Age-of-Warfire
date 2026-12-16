@@ -80,6 +80,7 @@ GODOT_TESTS=(
   run_age_progression_tests.gd
   run_grand_frontier_tests.gd
   run_replay_playback_tests.gd
+  run_replay_ui_tests.gd
   run_protocol_tests.gd
   run_join_ticket_tests.gd
   run_network_snapshot_tests.gd
