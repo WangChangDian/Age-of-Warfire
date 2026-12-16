@@ -505,6 +505,7 @@ func _test_browser_room_and_polling_cleanup(registry: WarfireContentRegistry) ->
 	_check(boot.online_mode_button.text == WarfireBoot.ONLINE_MODE_TEXT, "online mode entry is explicit")
 	_check(boot.single_mode_button.text == WarfireBoot.SINGLE_MODE_TEXT, "single-player mode entry is explicit")
 	_check(boot.difficulty_row.get_child_count() == 3, "online mode does not alter AI difficulty row")
+	_check(boot.mode_hint_label.text == WarfireBoot.MODE_TEXT, "single mode hint is explicit")
 
 	boot.online_mode_button.emit_signal("pressed")
 	await _wait_frames(8)
@@ -513,6 +514,8 @@ func _test_browser_room_and_polling_cleanup(registry: WarfireContentRegistry) ->
 	_check(boot._online_overlay_open and panel.visible, "online overlay opens from lobby")
 	_check(panel.mouse_filter == Control.MOUSE_FILTER_STOP, "online overlay blocks underlying input")
 	_check(boot.enter_button.disabled and boot.exit_app_button.disabled and boot.single_mode_button.disabled, "online overlay disables lobby controls")
+	_check(boot.settings_button.disabled and boot.profile_entry_button.disabled, "online overlay disables utility entries")
+	_check(boot.mode_hint_label.text == WarfireBoot.MODE_ONLINE_HINT_TEXT, "online mode explains room and 1V1-4V4 scope")
 	_check(client.session.player_id == PLAYER_ONE, "guest session is created when online lobby opens")
 	_check(panel.guest_label.text.contains("PilotOne"), "online lobby shows guest identity")
 	_check(panel.map_buttons.size() == 2, "map choices come from content registry")
@@ -596,6 +599,7 @@ func _test_browser_room_and_polling_cleanup(registry: WarfireContentRegistry) ->
 	boot._unhandled_input(cancel_event)
 	_check(not boot._online_overlay_open and not panel.visible, "ui_cancel closes online overlay")
 	_check(boot._lobby_mode == "single" and boot.single_mode_button.button_pressed, "closing online overlay restores single mode")
+	_check(boot.mode_hint_label.text == WarfireBoot.MODE_TEXT, "closing online overlay restores single mode hint")
 	_check(not boot.enter_button.disabled and not boot.online_mode_button.disabled, "closing online overlay restores lobby controls")
 
 	boot.online_mode_button.emit_signal("pressed")

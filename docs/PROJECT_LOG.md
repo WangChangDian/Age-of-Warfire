@@ -36,6 +36,7 @@
 ### 2026-12-17（UI/UX 体验升级 Sprint）
 
 - **阶段 1 共享 UI 主题与组件层**：新增 `game/godot/scripts/ui/ui_tokens.gd`、`ui_theme.gd`、`ui_components.gd`、`ui_icon.gd` 与 `run_ui_theme_tests.gd`；统一色彩/字号/间距/圆角/触控/动效 Token，提供 primary/secondary/ghost/danger/toggle/icon 按钮、面板/卡片/Tab/徽章/输入框/进度条/弹窗/Toast/Tooltip 与命名矢量图标，Boot 主题改为复用共享主题。字体子集收集扩展至 `.tscn`，字体导入关闭系统回退。验证：UI Theme 236、Lobby 71、Online Lobby 168、Safe Area 9、User Settings 5、Release QA Gate 12 项通过；日志位于 `~/.warfire/smoke/ui-ux-sprint-20261217/logs/stage1-*.log`。
+- **阶段 2 主大厅重构**：新增原创程序化 2:1 伪等距营地/烽火台氛围背景 `boot_backdrop.gd` 与三档难度卡片 `difficulty_card.gd`；Boot 增加右上游客资料/设置入口、设置占位弹窗、模式说明、清晰的主要操作层级与紧凑横屏布局（1280×720 / 960×540 截图验证），保持离线单人默认、精确退出确认文案、平台退出策略与难度持久化。测试：UI Theme 245、Lobby 97、Online Lobby 172 等通过；证据 `~/.warfire/smoke/ui-ux-sprint-20261217/stage2-boot-1280x720.png`、`stage2-boot-960x540.png`、`stage2-boot-settings-1280x720.png`、`stage2-boot-exit-confirm-1280x720.png`。
 
 ## 3. 关键决策与 ADR 索引
 

@@ -21,7 +21,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.055, 0.05, 0.043, 1)
+color = Color(0.043, 0.062, 0.047, 1)
 
 [node name="HeroBackdrop" type="ColorRect" parent="."]
 layout_mode = 1
@@ -30,7 +30,7 @@ anchor_right = 0.58
 anchor_bottom = 1.0
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.13, 0.11, 0.078, 0.34)
+color = Color(0.08, 0.10, 0.08, 0.22)
 
 [node name="TopAccent" type="ColorRect" parent="."]
 layout_mode = 1
@@ -39,7 +39,7 @@ anchor_right = 1.0
 offset_bottom = 4.0
 grow_horizontal = 2
 mouse_filter = 2
-color = Color(0.62, 0.44, 0.19, 0.9)
+color = Color(0.788, 0.604, 0.271, 0.90)
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -53,137 +53,154 @@ theme_override_constants/margin_top = 28
 theme_override_constants/margin_right = 44
 theme_override_constants/margin_bottom = 28
 
-[node name="Layout" type="HBoxContainer" parent="SafeArea"]
+[node name="Root" type="VBoxContainer" parent="SafeArea"]
 layout_mode = 2
-theme_override_constants/separation = 48
+theme_override_constants/separation = 6
 
-[node name="Hero" type="VBoxContainer" parent="SafeArea/Layout"]
+[node name="TopBar" type="HBoxContainer" parent="SafeArea/Root"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 8
+
+[node name="Layout" type="HBoxContainer" parent="SafeArea/Root"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 36
+
+[node name="Hero" type="VBoxContainer" parent="SafeArea/Root/Layout"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_override_constants/separation = 10
 
-[node name="BrandRow" type="HBoxContainer" parent="SafeArea/Layout/Hero"]
+[node name="BrandRow" type="HBoxContainer" parent="SafeArea/Root/Layout/Hero"]
 layout_mode = 2
 theme_override_constants/separation = 22
 
-[node name="Crest" type="TextureRect" parent="SafeArea/Layout/Hero/BrandRow"]
-custom_minimum_size = Vector2(96, 96)
+[node name="Crest" type="TextureRect" parent="SafeArea/Root/Layout/Hero/BrandRow"]
+custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 texture = ExtResource("2_icon")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Titles" type="VBoxContainer" parent="SafeArea/Layout/Hero/BrandRow"]
+[node name="Titles" type="VBoxContainer" parent="SafeArea/Root/Layout/Hero/BrandRow"]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 2
 
-[node name="EnglishTitleLabel" type="Label" parent="SafeArea/Layout/Hero/BrandRow/Titles"]
+[node name="EnglishTitleLabel" type="Label" parent="SafeArea/Root/Layout/Hero/BrandRow/Titles"]
 layout_mode = 2
 text = "AGE OF WARFIRE"
 
-[node name="TitleLabel" type="Label" parent="SafeArea/Layout/Hero/BrandRow/Titles"]
+[node name="TitleLabel" type="Label" parent="SafeArea/Root/Layout/Hero/BrandRow/Titles"]
 layout_mode = 2
 text = "烽火纪元"
 
-[node name="Divider" type="ColorRect" parent="SafeArea/Layout/Hero"]
-custom_minimum_size = Vector2(368, 2)
+[node name="Divider" type="ColorRect" parent="SafeArea/Root/Layout/Hero"]
+custom_minimum_size = Vector2(340, 2)
 layout_mode = 2
 size_flags_horizontal = 0
 mouse_filter = 2
-color = Color(0.66, 0.47, 0.2, 0.72)
+color = Color(0.478, 0.380, 0.216, 0.72)
 
-[node name="SubtitleLabel" type="Label" parent="SafeArea/Layout/Hero"]
+[node name="SubtitleLabel" type="Label" parent="SafeArea/Root/Layout/Hero"]
 layout_mode = 2
 text = "移动端 2D 即时战略 · 标准发展战"
 
-[node name="ModeLabel" type="Label" parent="SafeArea/Layout/Hero"]
+[node name="ModeLabel" type="Label" parent="SafeArea/Root/Layout/Hero"]
 layout_mode = 2
 text = "离线 AI 对局 · 1V1 标准发展战"
 
-[node name="Gap" type="Control" parent="SafeArea/Layout/Hero"]
+[node name="Gap" type="Control" parent="SafeArea/Root/Layout/Hero"]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="FooterHintLabel" type="Label" parent="SafeArea/Layout/Hero"]
+[node name="FooterHintLabel" type="Label" parent="SafeArea/Root/Layout/Hero"]
 layout_mode = 2
 text = "拖动地图 · 双指缩放 · 编队作战"
 
-[node name="VersionLabel" type="Label" parent="SafeArea/Layout/Hero"]
+[node name="VersionLabel" type="Label" parent="SafeArea/Root/Layout/Hero"]
 layout_mode = 2
 text = "v0.1.0 · 单机垂直切片"
 
-[node name="MenuPanel" type="PanelContainer" parent="SafeArea/Layout"]
-custom_minimum_size = Vector2(460, 0)
+[node name="MenuPanel" type="PanelContainer" parent="SafeArea/Root/Layout"]
+custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
 size_flags_vertical = 4
 
-[node name="PanelMargin" type="MarginContainer" parent="SafeArea/Layout/MenuPanel"]
+[node name="PanelMargin" type="MarginContainer" parent="SafeArea/Root/Layout/MenuPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 28
 theme_override_constants/margin_top = 26
 theme_override_constants/margin_right = 28
 theme_override_constants/margin_bottom = 24
 
-[node name="MenuBox" type="VBoxContainer" parent="SafeArea/Layout/MenuPanel/PanelMargin"]
+[node name="MenuBox" type="VBoxContainer" parent="SafeArea/Root/Layout/MenuPanel/PanelMargin"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
-[node name="ModeRow" type="HBoxContainer" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
+[node name="ModeRow" type="HBoxContainer" parent="SafeArea/Root/Layout/MenuPanel/PanelMargin/MenuBox"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="SingleModeButton" type="Button" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox/ModeRow"]
-custom_minimum_size = Vector2(0, 46)
+[node name="SingleModeButton" type="Button" parent="SafeArea/Root/Layout/MenuPanel/PanelMargin/MenuBox/ModeRow"]
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
 button_pressed = true
 text = ""
 
-[node name="OnlineModeButton" type="Button" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox/ModeRow"]
-custom_minimum_size = Vector2(0, 46)
+[node name="OnlineModeButton" type="Button" parent="SafeArea/Root/Layout/MenuPanel/PanelMargin/MenuBox/ModeRow"]
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
 text = ""
 
-[node name="PrepLabel" type="Label" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
+[node name="ModeHintLabel" type="Label" parent="SafeArea/Root/Layout/MenuPanel/PanelMargin/MenuBox"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+text = ""
+autowrap_mode = 3
+
+[node name="PrepLabel" type="Label" parent="SafeArea/Root/Layout/MenuPanel/PanelMargin/MenuBox"]
 layout_mode = 2
 text = "作战准备"
 
-[node name="DifficultyHeadingLabel" type="Label" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
+[node name="DifficultyHeadingLabel" type="Label" parent="SafeArea/Root/Layout/MenuPanel/PanelMargin/MenuBox"]
 layout_mode = 2
 text = "选择 AI 难度"
 
-[node name="DifficultyRow" type="HBoxContainer" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
+[node name="DifficultyRow" type="HBoxContainer" parent="SafeArea/Root/Layout/MenuPanel/PanelMargin/MenuBox"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="DifficultyNoteLabel" type="Label" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
-custom_minimum_size = Vector2(0, 46)
+[node name="DifficultyNoteLabel" type="Label" parent="SafeArea/Root/Layout/MenuPanel/PanelMargin/MenuBox"]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 text = "标准节奏，推荐首次对局"
 autowrap_mode = 3
 
-[node name="MenuGap" type="Control" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
+[node name="MenuGap" type="Control" parent="SafeArea/Root/Layout/MenuPanel/PanelMargin/MenuBox"]
 custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="EnterButton" type="Button" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
-custom_minimum_size = Vector2(0, 68)
+[node name="EnterButton" type="Button" parent="SafeArea/Root/Layout/MenuPanel/PanelMargin/MenuBox"]
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 text = "进入游戏"
 
-[node name="ExitAppButton" type="Button" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
-custom_minimum_size = Vector2(0, 52)
+[node name="ExitAppButton" type="Button" parent="SafeArea/Root/Layout/MenuPanel/PanelMargin/MenuBox"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "退出 App"
 
-[node name="FeedbackLabel" type="Label" parent="SafeArea/Layout/MenuPanel/PanelMargin/MenuBox"]
+[node name="FeedbackLabel" type="Label" parent="SafeArea/Root/Layout/MenuPanel/PanelMargin/MenuBox"]
 custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 horizontal_alignment = 1
@@ -209,7 +226,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-color = Color(0.015, 0.02, 0.015, 0.84)
+color = Color(0.020, 0.027, 0.020, 0.85)
 
 [node name="ExitConfirmSafeArea" type="MarginContainer" parent="ExitConfirmOverlay"]
 layout_mode = 1

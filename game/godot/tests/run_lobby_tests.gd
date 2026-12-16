@@ -1,5 +1,7 @@
 extends SceneTree
 
+const UiTokens = preload("res://scripts/ui/ui_tokens.gd")
+
 const BOOT_SCENE := "res://scenes/boot/Boot.tscn"
 
 var checks: int = 0
@@ -49,16 +51,33 @@ func _run() -> void:
 	_check(boot.difficulty_heading_label.text == WarfireBoot.DIFFICULTY_HEADING_TEXT, "lobby difficulty heading is exact")
 	_check(boot.ai_difficulty == "easy", "lobby loads persisted difficulty")
 	_check("发展较慢" in boot.difficulty_note_label.text, "difficulty description follows persisted setting")
+	_check(boot.get_node_or_null("Backdrop") != null and boot._backdrop != null, "lobby exposes procedural backdrop")
+	_check(boot.get_node("Background").visible == false, "legacy flat background is replaced by backdrop")
+	_check(boot.profile_entry_button != null and boot.profile_entry_label != null and not boot.profile_entry_label.text.is_empty(), "lobby exposes profile identity entry")
+	_check(boot.profile_entry_button.custom_minimum_size.y >= UiTokens.TOUCH_MIN_SIZE, "profile entry meets touch target")
+	_check(boot.settings_button != null and boot.settings_button.custom_minimum_size.y >= UiTokens.TOUCH_MIN_SIZE, "lobby exposes settings entry")
+	_check(boot.mode_hint_label.text == WarfireBoot.MODE_TEXT, "lobby explains the default single-player mode")
+	_check(WarfireBoot.is_compact_viewport(Vector2(960, 540)), "small landscape viewport selects compact layout")
+	_check(not WarfireBoot.is_compact_viewport(Vector2(1280, 720)), "reference landscape viewport stays standard layout")
+	var easy_card: Button = boot.difficulty_buttons["easy"]
+	var easy_description := easy_card.get("description_label") as Label
+	var easy_bars: Array = easy_card.get("difficulty_bars")
+	_check(easy_description != null and easy_description.text == str(WarfireBoot.DIFFICULTY_OPTIONS[0][2]), "difficulty cards show their descriptions")
+	_check(int(easy_card.get("difficulty_level")) == 1 and easy_bars.size() == 3, "difficulty cards expose difficulty bars")
+	_check(easy_card.custom_minimum_size.y >= UiTokens.TOUCH_MIN_SIZE, "difficulty cards meet touch target")
 	_check(not paused, "lobby keeps the scene tree running")
 	_check(not AudioServer.is_bus_mute(0), "lobby keeps audio unmuted")
 
 	boot.difficulty_buttons["hard"].emit_signal("pressed")
 	_check(boot.ai_difficulty == "hard", "difficulty button updates selection")
+	_check((boot.difficulty_buttons["hard"] as Button).button_pressed, "selected difficulty card is visually pressed")
+	_check(not (boot.difficulty_buttons["normal"] as Button).button_pressed, "non-selected difficulty card is released")
 	_check(WarfireUserSettings.ai_difficulty == "hard", "difficulty button updates user settings")
 	var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(WarfireUserSettings.SETTINGS_PATH))
 	_check(saved is Dictionary and str(saved.get("ai_difficulty", "")) == "hard", "difficulty writes settings.json")
 	_check("扩军" in boot.difficulty_note_label.text, "difficulty description updates immediately")
 	boot.difficulty_buttons["normal"].emit_signal("pressed")
+	_check((boot.difficulty_buttons["normal"] as Button).button_pressed, "normal difficulty restores selected card")
 
 	_check(WarfireBoot.should_show_exit_button("Android", true), "Android shows lobby exit button")
 	_check(WarfireBoot.should_show_exit_button("Windows", false), "desktop shows lobby exit button")
@@ -106,6 +125,29 @@ func _run() -> void:
 	boot.exit_app_button.emit_signal("pressed")
 	boot._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	_check(not boot.exit_confirm_overlay.visible, "Android Back notification cancels exit confirmation")
+
+	_check(not boot.settings_overlay.visible and not boot._settings_open, "settings placeholder starts hidden")
+	boot.settings_button.emit_signal("pressed")
+	_check(boot.settings_overlay.visible and boot._settings_open, "settings entry opens placeholder panel")
+	_check(boot.settings_title_label.text == WarfireBoot.SETTINGS_TITLE_TEXT, "settings title is clear")
+	_check(boot.settings_message_label.text == WarfireBoot.SETTINGS_PLACEHOLDER_TEXT, "settings placeholder explains current scope")
+	_check(boot.settings_back_button.text == WarfireBoot.SETTINGS_BACK_TEXT, "settings placeholder has return action")
+	_check(boot.enter_button.disabled and boot.settings_button.disabled and boot.profile_entry_button.disabled, "settings blocks lobby and utility controls")
+	_check(boot.settings_overlay.mouse_filter == Control.MOUSE_FILTER_STOP, "settings overlay blocks underlying input")
+	boot.settings_button.emit_signal("pressed")
+	_check(boot._settings_open and boot.settings_overlay.visible, "repeated settings tap does not bypass open panel")
+	boot.settings_back_button.emit_signal("pressed")
+	_check(not boot.settings_overlay.visible and not boot._settings_open, "settings return button closes placeholder")
+	_check(not boot.enter_button.disabled and not boot.settings_button.disabled and not boot.profile_entry_button.disabled, "closing settings restores lobby controls")
+	boot.settings_button.emit_signal("pressed")
+	var settings_cancel_event := InputEventAction.new()
+	settings_cancel_event.action = "ui_cancel"
+	settings_cancel_event.pressed = true
+	boot._unhandled_input(settings_cancel_event)
+	_check(not boot._settings_open and not boot.settings_overlay.visible, "ui_cancel closes settings placeholder")
+	boot.settings_button.emit_signal("pressed")
+	boot._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(not boot._settings_open and not boot.settings_overlay.visible, "Android Back closes settings placeholder")
 
 	boot.exit_app_button.visible = false
 	boot._on_exit_app_pressed()

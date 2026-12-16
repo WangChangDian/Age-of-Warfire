@@ -160,6 +160,31 @@ func _test_components() -> void:
 	Components.apply_tooltip(tooltip_target, "打开设置")
 	_check(tooltip_target.tooltip_text == "打开设置", "tooltip helper applies text")
 
+	var labeled_button: Button = Components.make_icon_text_button(Tokens.ICON_UI_PROFILE, "游客", "ghost", 16, 168.0)
+	host.add_child(labeled_button)
+	_check(labeled_button.custom_minimum_size.x >= 168.0 and labeled_button.custom_minimum_size.y >= 48.0, "icon-text button meets layout and touch minimums")
+	var labeled_button_label := labeled_button.get_node("ButtonContent/ButtonLabel") as Label
+	_check(labeled_button_label != null and labeled_button_label.text == "游客", "icon-text button carries label")
+	Components.set_button_label_text(labeled_button, "玩家")
+	_check(labeled_button_label.text == "玩家", "icon-text helper updates label")
+	Components.set_button_content_alpha(labeled_button, 0.55)
+	_check(is_equal_approx((labeled_button.get_node("ButtonContent") as Control).modulate.a, 0.55), "icon-text helper dims disabled content")
+
+	var difficulty_card_script: Script = load("res://scripts/ui/difficulty_card.gd")
+	var difficulty_card := difficulty_card_script.new() as Button
+	host.add_child(difficulty_card)
+	difficulty_card.call("configure", "normal", "标准", "标准节奏，推荐首次对局", 2)
+	_check(int(difficulty_card.get("difficulty_level")) == 2, "difficulty card stores its level")
+	var difficulty_bars: Array = difficulty_card.get("difficulty_bars")
+	_check(difficulty_bars.size() == 3, "difficulty card draws three pips")
+	var difficulty_description := difficulty_card.get("description_label") as Label
+	_check(difficulty_description != null and difficulty_description.text == "标准节奏，推荐首次对局", "difficulty card shows description")
+	difficulty_card.button_pressed = true
+	difficulty_card.call("refresh_visual")
+	_check((difficulty_bars[0] as ColorRect).color == Tokens.COLOR_BRASS_BRIGHT, "selected difficulty pips use bright brass")
+	difficulty_card.call("set_compact_mode", true)
+	_check(not difficulty_description.visible and difficulty_card.custom_minimum_size.y == 64.0, "compact difficulty card hides secondary description without shrinking touch target")
+
 	for icon_id in Tokens.ICON_IDS:
 		var icon: Control = Components.make_icon(icon_id, 24.0)
 		host.add_child(icon)

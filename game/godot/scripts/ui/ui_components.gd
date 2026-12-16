@@ -41,6 +41,41 @@ static func make_icon_button(icon_id: String, tooltip_text: String = "", button_
 	return button
 
 
+static func make_icon_text_button(icon_id: String, text: String, variant: String = "ghost", font_size: int = Tokens.FONT_SIZE_BODY, minimum_width: float = 140.0) -> Button:
+	var button := make_button("", variant, font_size)
+	button.custom_minimum_size = Vector2(maxf(minimum_width, Tokens.BUTTON_MIN_HEIGHT), Tokens.BUTTON_MIN_HEIGHT)
+	var content := HBoxContainer.new()
+	content.name = "ButtonContent"
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_theme_constant_override("separation", Tokens.SPACE_SM)
+	button.add_child(content)
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var icon := make_icon(icon_id, 20.0, Tokens.COLOR_TEXT_SECONDARY)
+	content.add_child(icon)
+	var label := make_label(text, "label", font_size)
+	label.name = "ButtonLabel"
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(label)
+	return button
+
+
+static func set_button_label_text(button: Button, text: String) -> void:
+	if button == null:
+		return
+	var label := button.get_node_or_null("ButtonContent/ButtonLabel") as Label
+	if label != null:
+		label.text = text
+
+
+static func set_button_content_alpha(button: Button, alpha: float) -> void:
+	if button == null:
+		return
+	var content := button.get_node_or_null("ButtonContent") as Control
+	if content != null:
+		content.modulate.a = clampf(alpha, 0.0, 1.0)
+
+
 static func make_panel(variant: String = "panel") -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
