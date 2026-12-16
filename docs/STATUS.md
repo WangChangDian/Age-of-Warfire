@@ -8,7 +8,7 @@
 
 | 项目 | 当前值 |
 |---|---|
-| 文档治理起点（上一提交） | Git Commit `b7450de2e73b6bba3f0531766b4ad1e122749f80`；本轮文档治理仅修改文档、流程、状态和校验辅助，不改产品代码、内容包、协议、阈值或构建预设 |
+| UI/UX Sprint 代码基线 | 阶段 1–5 已提交至 `904bce3945f14b9cb9fd2e219e499ff0209b757d`；阶段 6 只补桌面证据与文档收口，不改内容包、协议、阈值、权威模拟或构建预设 |
 | 架构 | Godot 4.8 完整客户端 App（Boot 大厅 + Battle + Replay）；[ADR-0013](adr/0013-godot-complete-client.md) |
 | 内容包 | `core.base` 版本 `0.2.1` |
 | Catalog Hash | `sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913` |
@@ -55,7 +55,7 @@
 | 地图席位容量修复 | 房间/后端/UI 按地图出生点容量校验 1V1–4V4；十字路仅 1V1，大战前线支持 1–4V4，超限返回 `MAP_SLOTS_UNSUPPORTED` |
 | P4 回放 | 本地回放加载、播放/暂停、倍速、Seek、基础 Replay UI 已实现；兼容规则与未完成限制见 §7 |
 | ADR-0014 | 仍为提议、待项目负责人批准；当前仅实现 1800 Tick（20 Tick/s × 90 秒）重连窗口，超窗后拒绝重连但保留席位/实体至比赛结束，无 AI 托管、判负或席位释放 |
-| UI/UX 体验升级 | 已建立 [UI_UX_DESIGN_SYSTEM.md](art/UI_UX_DESIGN_SYSTEM.md) 与 [AUDIO_GUIDELINES.md](art/AUDIO_GUIDELINES.md) 契约；阶段 1–4 的共享主题、主大厅、联机大厅/房间/资料战绩、战斗 HUD/上下文栏/覆盖层与回放界面重构已完成；阶段 5 已补统一原创矢量图标清单、音频总线/设置/后台恢复接口与 27 个事件 ID（未提交外部音频资产），桌面截图与测试证据归档；新视觉真机人工验收待项目负责人完成 |
+| UI/UX 体验升级 | 已建立 [UI_UX_DESIGN_SYSTEM.md](art/UI_UX_DESIGN_SYSTEM.md) 与 [AUDIO_GUIDELINES.md](art/AUDIO_GUIDELINES.md) 契约；阶段 1–4 的共享主题、主大厅、联机大厅/房间/资料战绩、战斗 HUD/上下文栏/覆盖层与回放界面重构已完成；阶段 5 已补统一原创矢量图标清单、音频总线/设置/后台恢复接口与 27 个事件 ID（未提交外部音频文件）。阶段 6 桌面截图、最终 `tools/ci.sh` 快速门禁、字体/链接/SHA 校验与边界记录见 `~/.warfire/smoke/ui-ux-sprint-20261217/EVIDENCE.md`；本轮未跑 `tools/ci.sh --full`，新视觉、音频与触控的真机/真实手指验收仍待项目负责人完成 |
 
 ## 5. 已完成证据索引（本机路径）
 
@@ -68,6 +68,7 @@
 - 2026-12-17 iPhone 恢复安装 Release QA 并冷启动大厅：`~/.warfire/smoke/p2p3-ios-restore-release-qa-20261217/EVIDENCE.md`
 - 2026-12-17 Android 设备状态与进程清理：`~/.warfire/smoke/p2p3-device-state-closeout-20261217/EVIDENCE.md`
 - 最近一次完整门禁（2026-12-16 阶段 4）：`~/.warfire/smoke/p2p3-stage4-ci-full-20261216.log`；本轮治理不重跑 `tools/ci.sh --full`
+- UI/UX 体验升级 Sprint（2026-12-17，桌面截图 + 最终快速门禁，不含真机）：`~/.warfire/smoke/ui-ux-sprint-20261217/EVIDENCE.md`
 
 ## 6. 项目负责人人工验收反馈（2026-12-17）
 
@@ -89,3 +90,4 @@
 - **4V4 同时退出日志噪声**：历史 4V4 记录到 ENet `Unable to send packet on channel 0, max channels: 0`；不影响已记录的 8 人流程，但尚无修复后复测证据，列为后续广播清理项。
 - **ADR-0014 待批准**：批准前不得实现或描述 AI 托管、判负、席位释放为已生效。
 - **正式发布**：正式 Android applicationId / iOS Bundle ID、Distribution 签名、商店资料和正式发布包均未开始。
+- **UI/UX Sprint 边界**：本轮新视觉/音效基础仅完成桌面可见窗口截图与自动化验证；真机新视觉排版、safe area、触控/双指缩放、后台音频恢复与真实扬声器表现未验收。音频仅落地总线、设置、生命周期与 27 个事件 ID，未加入任何音频资产；地图 2.5D/手绘资产垂直切片尚未开始，仅完成大厅程序化背景。上述项目不得写成通过。

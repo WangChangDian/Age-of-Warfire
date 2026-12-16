@@ -166,3 +166,9 @@
 - 保持现有 Boot/OnlineLobby/Battle/Replay 公开节点/测试接口与行为语义；统一组件替代硬编码样式时，必须同步更新测试并提供回归覆盖。
 - 对比度/字号/触控目标/文本不截断/安全区/小屏滚动在桌面截图与自动化测试中至少各有可核对证据；真机新视觉列为人工验收项，未执行不得写成通过。
 - 每次 UI 批次运行相关 Lobby/OnlineLobby/Battle Integration/Replay/Input Gesture/Safe Area/User Settings/Release QA Gate 测试与字体 `--check`；证据写入 `~/.warfire/smoke/ui-ux-sprint-20261217/`。
+
+## 10. 2026-12-17 Sprint 实施状态（非规范）
+
+- 已落地：共享主题/组件与原创内联矢量图标、主大厅程序化背景与难度卡片、联机大厅/创建房间/房间页/资料战绩、战斗 HUD/选择面板/操作栏/覆盖层、回放时间轴与只读小地图；音频总线/事件接口在 Boot/Battle/Replay 生命周期接入。
+- 桌面验证：36 张 1280×720 / 960×540 可见窗口截图、最终 `tools/ci.sh` 快速门禁与字体/链接/SHA 校验通过，详见 `~/.warfire/smoke/ui-ux-sprint-20261217/EVIDENCE.md`。
+- 未完成边界：真机新视觉/真实手指与硬件触控尚未人工验收；正式授权音频资产与地图 2.5D/手绘视觉垂直切片尚未制作，不得将接口或桌面截图写成资产完成。
