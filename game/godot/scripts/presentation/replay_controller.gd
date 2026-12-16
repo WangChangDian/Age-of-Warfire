@@ -10,6 +10,7 @@ const UiTokens = preload("res://scripts/ui/ui_tokens.gd")
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 const UiComponents = preload("res://scripts/ui/ui_components.gd")
 const TimelineScript = preload("res://scripts/ui/replay_timeline.gd")
+const AudioManager = preload("res://scripts/audio/audio_manager.gd")
 
 var registry: WarfireContentRegistry
 var playback: WarfireReplayPlayback
@@ -38,6 +39,8 @@ var _safe_area_reported := false
 
 
 func _ready() -> void:
+	AudioManager.ensure_buses()
+	AudioManager.set_backgrounded(false)
 	_build_theme()
 	registry = WarfireContentRegistry.new()
 	var errors := registry.load_pack("res://data/content_packs/core.base/manifest.json")
@@ -467,7 +470,16 @@ func _qa_exit(code: int) -> void:
 
 
 func _exit_replay() -> void:
+	AudioManager.stop_players(self)
+	AudioManager.set_backgrounded(false)
 	get_tree().change_scene_to_file("res://scenes/game/Battle.tscn")
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		AudioManager.set_backgrounded(true)
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		AudioManager.set_backgrounded(false)
 
 
 func _show_fatal(text: String) -> void:

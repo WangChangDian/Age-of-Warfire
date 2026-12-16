@@ -14,6 +14,7 @@ const RuntimeBridge = preload("res://scripts/native/godot_runtime_bridge.gd")
 const UiTokens = preload("res://scripts/ui/ui_tokens.gd")
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 const UiComponents = preload("res://scripts/ui/ui_components.gd")
+const AudioManager = preload("res://scripts/audio/audio_manager.gd")
 
 
 static func debug_qa_enabled(is_debug_build: bool, environment_enabled: bool, flag_present: bool = false) -> bool:
@@ -126,6 +127,8 @@ var ui_theme: Theme
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	AudioManager.ensure_buses()
+	AudioManager.set_backgrounded(false)
 	_build_theme()
 	RuntimeBridge.connect_app_event(self, &"_on_runtime_app_event")
 	var debug_build := OS.is_debug_build()
@@ -454,6 +457,10 @@ func _flush_runtime_probe(probe_start_us: int, steps: int) -> void:
 
 func _notification(what: int) -> void:
 	# QA-only escape hatch: headless/desktop performance probes may not own OS focus.
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		AudioManager.set_backgrounded(true)
+	if what == NOTIFICATION_APPLICATION_RESUMED:
+		AudioManager.set_backgrounded(false)
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not is_network_mode \
 		and not debug_qa_enabled(OS.is_debug_build(), OS.get_environment("WARFIRE_NO_FOCUS_PAUSE") == "1"):
 		_set_game_paused(true)
@@ -2330,6 +2337,10 @@ func _set_status(text: String, color: Color) -> void:
 	status_label.add_theme_color_override("font_color", color)
 	if status_toast_panel != null:
 		status_toast_panel.visible = not text.is_empty()
+		if not text.is_empty():
+			status_toast_panel.modulate.a = 0.72
+			var tween := create_tween()
+			tween.tween_property(status_toast_panel, "modulate:a", 1.0, 0.16)
 
 
 func _mode_text() -> String:
@@ -2529,9 +2540,11 @@ func _on_runtime_app_event(event_type: String) -> void:
 	print("Warfire runtime app event: %s" % event_type)
 	match event_type:
 		"APP_PAUSED":
+			AudioManager.set_backgrounded(true)
 			if not is_network_mode:
 				_set_game_paused(true)
 		"APP_RESUMED":
+			AudioManager.set_backgrounded(false)
 			if is_network_mode and network_client != null:
 				network_client.check_connection_after_resume()
 		"OPEN_REPLAY":
@@ -2571,8 +2584,8 @@ func _return_to_lobby() -> int:
 
 
 func _stop_scene_audio() -> void:
-	for child in get_children():
-		_stop_audio_in_subtree(child)
+	AudioManager.stop_players(self)
+	AudioManager.set_backgrounded(false)
 
 
 func _stop_audio_in_subtree(node: Node) -> void:

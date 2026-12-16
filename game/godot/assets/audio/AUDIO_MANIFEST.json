@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "source_type": "project_original_interface",
+  "note": "Audio contract and runtime interface; no external or placeholder audio assets are committed yet.",
+  "buses": ["Master", "Music", "SFX", "Ambient"],
+  "event_ids": [
+    "audio.ui.click", "audio.ui.confirm", "audio.ui.cancel", "audio.ui.error",
+    "audio.ui.ready", "audio.ui.match_found", "audio.ui.toast",
+    "audio.command.move", "audio.command.attack", "audio.command.attack_move",
+    "audio.command.stop", "audio.command.rejected",
+    "audio.unit.select", "audio.unit.produced", "audio.building.placed",
+    "audio.building.completed", "audio.building.damaged", "audio.building.destroyed",
+    "audio.unit.attack", "audio.unit.hit", "audio.unit.died",
+    "audio.research.started", "audio.research.completed", "audio.age.advanced",
+    "audio.match.victory", "audio.match.defeat", "audio.match.draw"
+  ],
+  "assets": []
+}

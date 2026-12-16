@@ -45,6 +45,7 @@ const UiComponents = preload("res://scripts/ui/ui_components.gd")
 const BackdropScript = preload("res://scripts/boot/boot_backdrop.gd")
 const DifficultyCardScript = preload("res://scripts/ui/difficulty_card.gd")
 const BackendSession = preload("res://scripts/network/backend_session.gd")
+const AudioManager = preload("res://scripts/audio/audio_manager.gd")
 
 @onready var safe_area: MarginContainer = $SafeArea
 @onready var top_bar: HBoxContainer = $SafeArea/Root/TopBar
@@ -108,6 +109,8 @@ func _ready() -> void:
 	# The lobby is always an active scene: never leave the tree paused or muted.
 	get_tree().paused = false
 	AudioServer.set_bus_mute(0, false)
+	AudioManager.ensure_buses()
+	AudioManager.set_backgrounded(false)
 	_build_theme()
 	_build_backdrop()
 	_build_lobby_chrome()
@@ -624,6 +627,12 @@ func _set_lobby_input_disabled(disabled: bool) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		AudioManager.set_backgrounded(true)
+		return
+	if what == NOTIFICATION_APPLICATION_RESUMED:
+		AudioManager.set_backgrounded(false)
+		return
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if _exit_confirmation_open:
 			_cancel_exit_confirmation()

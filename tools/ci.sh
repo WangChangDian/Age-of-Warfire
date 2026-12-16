@@ -67,6 +67,7 @@ GODOT_TESTS=(
   run_user_settings_tests.gd
   run_lobby_tests.gd
   run_ui_theme_tests.gd
+  run_audio_manager_tests.gd
   run_safe_area_tests.gd
   run_battle_integration_tests.gd
   run_release_qa_gate_tests.gd

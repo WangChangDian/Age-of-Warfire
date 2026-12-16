@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "renderer": "res://scripts/ui/ui_icon.gd",
+  "source_type": "original_inline_vector",
+  "license": "project_original",
+  "runtime_replaceable": true,
+  "icons": [
+    "resource.food", "resource.wood", "resource.gold", "status.population", "status.age",
+    "command.build", "command.train", "command.research", "command.attack", "command.stop",
+    "command.formation", "command.repair", "command.gather", "command.move", "command.attack_move",
+    "ui.settings", "ui.back", "ui.close", "ui.warning", "ui.pause", "ui.replay", "ui.more",
+    "ui.profile", "ui.matches", "ui.exit", "ui.health", "ui.clock"
+  ]
+}

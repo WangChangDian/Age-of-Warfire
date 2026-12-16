@@ -99,7 +99,7 @@
 - Toast 用于短暂成功/拒绝反馈，不阻塞操作，不替代持续性错误说明；包含清晰文本，不只显示颜色。
 - Tooltip 仅辅助桌面/长按说明；触摸主路径不得依赖 hover tooltip 才能理解操作。
 - 滚动条保持窄、低对比，不遮挡内容；滚动容器保留焦点/滚动位置（尤其是小屏动作栏）。
-- 图标标识采用统一命名空间（如 `resource.food`、`command.attack_move`），本轮可用原创矢量/自绘占位，但必须共用语义与尺寸；未授权外部素材不得进入。
+- 图标标识采用统一命名空间（如 `resource.food`、`command.attack_move`），本轮使用原创内联矢量 `WarfireUiIcon`，清单见 `game/godot/assets/icons/ui_icon_manifest.json`，必须共用语义与尺寸；后续可替换为正式资产，未授权外部素材不得进入。
 
 ## 6. 触控、安全区与响应式布局
 

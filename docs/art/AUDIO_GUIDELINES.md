@@ -18,6 +18,7 @@
 | `SFX` | UI、命令、单位、战斗、建筑反馈 | `Master` |
 | `Ambient` | 风、水、火焰、薄雾等环境循环 | `Master` |
 
+- 运行时接口位于 `game/godot/scripts/audio/audio_manager.gd`，资产/事件清单位于 `game/godot/assets/audio/AUDIO_MANIFEST.json`；当前未提交任何外部音频文件。
 - 每个播放器必须明确分配目标总线，不直接绕过总线写入 Master。
 - 音量/静音设置独立于模拟和回放数据；切换场景、返回大厅、后台/恢复时不得静音整个 Master 后忘记恢复。
 - 同一事件短时间并发必须有冷却/并发上限，避免多单位同帧战斗造成削波与噪声；具体并发数在真实音频资产接入后由性能预算冻结。
