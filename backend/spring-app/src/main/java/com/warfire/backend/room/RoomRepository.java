@@ -22,7 +22,7 @@ public class RoomRepository {
 	public Optional<GameMapRow> findActiveMap(String mapId, int revision) {
 		return jdbc.query("""
 				SELECT map_id, revision, title, sha256, logical_map_hash, presentation_hash,
-				       map_root_hash, content_catalog_hash
+				       map_root_hash, content_catalog_hash, max_slots_per_team
 				FROM game_map
 				WHERE map_id = ? AND revision = ? AND status = 'ACTIVE'
 				""", this::mapGameMap, mapId, revision).stream().findFirst();
@@ -217,7 +217,8 @@ public class RoomRepository {
 				rs.getString("logical_map_hash"),
 				rs.getString("presentation_hash"),
 				rs.getString("map_root_hash"),
-				rs.getString("content_catalog_hash"));
+				rs.getString("content_catalog_hash"),
+				rs.getInt("max_slots_per_team"));
 	}
 
 	private RoomRow mapRoom(ResultSet rs, int rowNum) throws SQLException {
@@ -272,7 +273,7 @@ public class RoomRepository {
 	}
 
 	public record GameMapRow(String mapId, int revision, String title, String sha256, String logicalMapHash,
-			String presentationHash, String mapRootHash, String contentCatalogHash) {
+			String presentationHash, String mapRootHash, String contentCatalogHash, int maxSlotsPerTeam) {
 	}
 
 	public record RoomRow(UUID id, String roomCode, UUID ownerPlayerId, String status, String mapId, int mapRevision,

@@ -88,6 +88,7 @@ cell_y = round((v - u) / 2)
 - 阻挡范围使用逻辑 cell 列表或 `collision_profile_id`；树冠、阴影、透明像素不自动产生阻挡。
 - 资源节点必须配置 `resource_type_id`、初始数量、采集锚点/交互位置、重生策略（若适用）和可见规则。
 - 玩家出生点必须使用稳定 `spawn_id`、`team_id`/`team_slot`、位置、朝向（如适用）和出生安全区域。
+- 每队 `team_slot` 必须从 1 起连续；地图支持的最大 `slotsPerTeam` 不得超过双方共同连续的出生点数量。控制面 `game_map.max_slots_per_team` 必须与该值同步，房间创建和开局都必须校验，避免生成不存在的 `slotN`。
 
 ## 6. 导航基线
 

@@ -304,6 +304,11 @@ func _test_http_error_mapping() -> void:
 	_check(str(conflict.get("error", "")) == "TEAMS_NOT_BALANCED" and int(conflict.get("http_status", 0)) == 409, "409 maps TEAMS_NOT_BALANCED")
 	_check(str(conflict.get("message", "")).contains("人数"), "409 maps Chinese balance message")
 
+	fake.responses.append(_ok_response(409, {"error": "MAP_SLOTS_UNSUPPORTED", "message": "MAP_SLOTS_UNSUPPORTED"}))
+	var slot_conflict: Dictionary = await client.create_room("map.warfire_crossroads", 1, 4)
+	_check(str(slot_conflict.get("error", "")) == "MAP_SLOTS_UNSUPPORTED" and int(slot_conflict.get("http_status", 0)) == 409, "409 maps MAP_SLOTS_UNSUPPORTED")
+	_check(str(slot_conflict.get("message", "")).contains("地图") and str(slot_conflict.get("message", "")).contains("人数"), "409 maps Chinese map-slot capacity message")
+
 	fake.responses.append(_ok_response(503, {"error": "CONTENT_CATALOG_NOT_CONFIGURED"}))
 	var unavailable: Dictionary = await client.create_room("map.warfire_crossroads", 1, 1)
 	_check(str(unavailable.get("error", "")) == "CONTENT_CATALOG_NOT_CONFIGURED" and int(unavailable.get("http_status", 0)) == 503, "503 maps catalog configuration error")

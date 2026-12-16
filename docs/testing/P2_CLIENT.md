@@ -58,6 +58,7 @@
 - 未配置后端时，联机面板 fail-closed 显示“未配置联机后端”，单人入口、AI 难度、退出确认与离线体验不变。
 - 进入联机面板后自动 `ensure_session()`，复用/恢复游客身份；面板显示当前后端地址与游客昵称。若刷新时收到 401，控制面客户端按既有规则单次重建游客并刷新房间列表。
 - 房间列表支持刷新、加入；房间创建地图选项从 `WarfireContentRegistry` 动态读取并显示本地化名称，当前两张地图的 `mapRevision` 集中配置为 1（`MAP_CATALOG_REVISIONS`），`slotsPerTeam` 支持 1–4（1V1–4V4，默认 1V1）。
+- 席位与地图容量联动：客户端从地图定义的 `player_spawns` 推导每队最大连续席位，十字路仅支持 1V1、大战前线支持 1V1–4V4；不支持的席位按钮禁用并显示“该地图最多支持 NvN”提示，切换地图会钳制已选席位，提交前再次校验。后端 `RoomService` 在创建与开局阶段按 `game_map.max_slots_per_team` 双重拒绝超出容量的请求，返回 `MAP_SLOTS_UNSUPPORTED`。
 - 房间页支持准备/取消准备、离开、房主开始；显示房间码、地图、模式、房主、成员/队伍/席位、准备状态及开局条件。所有异步操作有 loading/禁用/防重复提交，错误统一映射中文文案。
 - 房间页定时轮询 `GET /rooms/{roomId}`；离开房间、返回单人、切后台、节点销毁时停止定时器并取消在途请求。轮询会同步房主转移、房间关闭与 `IN_MATCH` 状态。
 - 开局交接：
@@ -65,7 +66,7 @@
   - 其他成员在房间进入 `IN_MATCH` 后单独调用 `GET /rooms/{roomId}/join-ticket`；
   - 客户端校验房间/对局 ID、地图、端口、协议版本与 Catalog Hash 后，将 snake_case 会话写入 `user://network_session.json` 再切换 `Battle.tscn`；不共享、不打印票据。
 - 进入单人前会清理残留 `user://network_session.json`，避免玩过联机后误入网络模式；现有 `WARFIRE_JOIN_TICKET` 环境变量入口与 QA smoke 不受影响。
-- 房间 UI 与票据交接已由 `run_online_lobby_tests.gd` 81 项及真实双进程 Boot 联调验证；桌面窗口截图与日志见 `~/.warfire/smoke/p2-client-lan-20261216/EVIDENCE.md`，完成审计补缺证据见 `~/.warfire/smoke/p2-completion-audit-20261216/EVIDENCE.md`。
+- 房间 UI 与票据交接已由 `run_online_lobby_tests.gd` 92 项及真实双进程 Boot 联调验证；桌面窗口截图与日志见 `~/.warfire/smoke/p2-client-lan-20261216/EVIDENCE.md`，完成审计补缺证据见 `~/.warfire/smoke/p2-completion-audit-20261216/EVIDENCE.md`。
 
 ## 6. 联机 Battle 闭合、重连与清理（P2-C）
 
@@ -91,6 +92,7 @@
 | `MEMBERS_NOT_READY` / `TEAMS_NOT_BALANCED` | 还有成员未准备 / 双方人数不平衡 |
 | `ROOM_OWNER_REQUIRED` | 只有房主可以开始对局 |
 | `MAP_NOT_FOUND` / `MAP_CATALOG_MISMATCH` | 地图不存在或不可用 / 地图内容与当前版本不匹配 |
+| `MAP_SLOTS_UNSUPPORTED` | 该地图不支持所选人数，请选择较小的对战规模 |
 | `CONTENT_CATALOG_NOT_CONFIGURED` | 联机服务端内容目录尚未配置 |
 | `AUTH_UNAUTHORIZED` / `UNAUTHORIZED` | 登录已失效，请重新进入联机 |
 
@@ -106,11 +108,11 @@
 ./tools/ci.sh --full
 ```
 
-- `run_backend_client_tests.gd`：**142 项通过**（fake transport，无真实后端依赖），覆盖成功响应、全部端点/请求体/路径、缺字段/错类型/无效 JSON、超时、不可达、取消、401 单次重建上限、403/404/409/503 映射、控制面通用错误别名（`BAD_REQUEST`/`FORBIDDEN`/`NOT_FOUND`/`CONFLICT`/`SERVICE_UNAVAILABLE`）、会话持久化/恢复/重置、未配置后端离线隔离、敏感 token/ticket 不出现在日志或错误文案。
-- `run_online_lobby_tests.gd`：**81 项通过**（fake transport + 真实 Boot 场景），覆盖模式切换、懒加载、离线隔离、游客 401 恢复、房间列表字段（房间码/房主/地图/模式/人数上限/状态）/创建/加入/准备/离开、房主/成员权限、中文错误提示、轮询前后台启停、ui_cancel/Android Back、关闭房间、单人入口清理残留会话，以及房主 start 和成员 join-ticket 两种票据交接。
+- `run_backend_client_tests.gd`：**145 项通过**（fake transport，无真实后端依赖），覆盖成功响应、全部端点/请求体/路径、缺字段/错类型/无效 JSON、超时、不可达、取消、401 单次重建上限、403/404/409/503 映射（含 `MAP_SLOTS_UNSUPPORTED` 与中文容量提示）、控制面通用错误别名（`BAD_REQUEST`/`FORBIDDEN`/`NOT_FOUND`/`CONFLICT`/`SERVICE_UNAVAILABLE`）、会话持久化/恢复/重置、未配置后端离线隔离、敏感 token/ticket 不出现在日志或错误文案。
+- `run_online_lobby_tests.gd`：**92 项通过**（fake transport + 真实 Boot 场景），覆盖模式切换、懒加载、离线隔离、游客 401 恢复、房间列表字段（房间码/房主/地图/模式/人数上限/状态）、地图出生点容量与席位联动/创建/加入/准备/离开、房主/成员权限、中文错误提示、轮询前后台启停、ui_cancel/Android Back、关闭房间、单人入口清理残留会话，以及房主 start 和成员 join-ticket 两种票据交接。
 - `run_lobby_tests.gd`：**71 项通过**；保留原 69 项大厅回归，新增单人入口忽略并清理残留网络会话的断言。
 - `run_battle_network_client_tests.gd`：**98 项通过**（fake connect/provider，无真实 ENet），覆盖首次流程、鲜票重连、`PLAYER_ALREADY_CONNECTED` 重试、旧票拒绝、非可恢复票据错误、重试耗尽、shutdown 取消、身份变化、AUTH/快照/单调 Tick 校验、MATCH_END 终止、无 provider 断开和 APP_RESUMED 活动超时。
 - `run_battle_network_lifecycle_tests.gd`：**55 项通过**，覆盖网络 Battle 准备层 CONNECTING/AUTHENTICATING/AUTHENTICATED/LIVE/重连/失败状态文字、重连/失败覆盖层、胜利/战败/平局原因、MATCH_END 与主动退出清理、`NetworkRuntime`/全局 peer 释放、一次性会话消费，以及控制面 `get_join_ticket` 的映射/错误/超时/对局变化回归。
 - 真实 `HTTPRequest` transport 额外验证了本地 HTTP GET、取消、超时；真实 Spring Boot 控制面联调（两个客户端）完成游客登录、资料读取、房间列表/创建/加入/准备/离开，并确认重复创建房间收到 `ALREADY_IN_ROOM`。证据：`~/.warfire/smoke/p2-client-control-api-20261216/`（`EVIDENCE.md`、`live-backend-client.log`、`ci-quick.log`、`ci-full.log`）。
-- 本轮 `tools/ci.sh --full` 通过（`CI FULL PASSED`，日志 `~/.warfire/smoke/p2-completion-audit-20261216/ci-full.log`），字体检查 `575 chars / 143340 bytes`，Maven 11 项与 Network/4V4/Spectator/Backend dev/Backend 4V4 及真实本机双 UI 全链路通过；P2-B 阶段证据保留在 `~/.warfire/smoke/p2-client-lobby-ui-20261216/EVIDENCE.md`，P2-C 证据在 `~/.warfire/smoke/p2-client-lan-20261216/EVIDENCE.md`。
+- 本轮 `tools/ci.sh --full` 通过（`CI FULL PASSED`，日志 `~/.warfire/smoke/map-slot-capacity-20261216/ci-full.log`），字体检查 `577 chars / 143768 bytes`，Maven 12 项与 Network/4V4/Spectator/Backend dev/Backend 4V4 及真实本机双 UI 全链路通过；P2-B 阶段证据保留在 `~/.warfire/smoke/p2-client-lobby-ui-20261216/EVIDENCE.md`，P2-C 证据在 `~/.warfire/smoke/p2-client-lan-20261216/EVIDENCE.md`；地图席位容量修复与最终全量门禁证据在 `~/.warfire/smoke/map-slot-capacity-20261216/EVIDENCE.md`。
 - 真实本机链路：`tools/run_online_ui_lan_smoke.sh` 启动两个独立 Godot Boot/Battle UI 进程，经真实 Spring Boot → Agent → Headless 完成创建/加入/准备/开局、双方首轮命令 ACK、owner 断线换票重连、双方重连后命令 ACK 和返回大厅清理；快速与完整门禁均通过。桌面可见窗口截图见 `~/.warfire/smoke/p2-client-lan-20261216/visible-ui/screenshots/`，总证据见同目录 `EVIDENCE.md`。真实本机属于回环拓扑，不替代多设备真机联调。

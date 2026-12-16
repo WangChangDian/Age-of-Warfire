@@ -149,6 +149,7 @@ func _run_role_flow() -> void:
 func _drive_owner_lobby(panel: WarfireOnlineLobbyPanel) -> void:
 	if not await _wait_until(func() -> bool: return not panel.create_room_button.disabled and panel.map_buttons.size() == 2, 10.0, "create room controls ready"):
 		return
+	await _capture_viewport("owner-create-browser.png")
 	panel.create_room_button.emit_signal("pressed")
 	if not await _wait_until(func() -> bool: return panel.current_view == "room" and not panel.current_room.is_empty(), 15.0, "room created"):
 		return

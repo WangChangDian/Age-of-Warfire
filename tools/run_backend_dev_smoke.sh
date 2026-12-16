@@ -130,6 +130,20 @@ if [[ "$UPDATE_STATUS" != "200" ]]; then
   exit 1
 fi
 
+INVALID_ROOM_FILE="${TMPDIR:-/tmp}/warfire-backend-invalid-room.json"
+INVALID_ROOM_STATUS=$(curl -sS -o "$INVALID_ROOM_FILE" -w "%{http_code}" \
+  -X POST \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{"mapId":"map.warfire_crossroads","mapRevision":1,"slotsPerTeam":4}' \
+  http://127.0.0.1:8080/api/v1/rooms)
+if [[ "$INVALID_ROOM_STATUS" != "409" || "$(jq -r '.error' "$INVALID_ROOM_FILE")" != "MAP_SLOTS_UNSUPPORTED" ]]; then
+  echo "BACKEND ROOM SMOKE FAILED: unsupported map slots status=$INVALID_ROOM_STATUS" >&2
+  cat "$INVALID_ROOM_FILE" >&2
+  exit 1
+fi
+echo "BACKEND MAP SLOT CAPACITY SMOKE PASSED: crossroads 4V4 rejected"
+
 SECOND_GUEST_FILE="${TMPDIR:-/tmp}/warfire-backend-guest-two.json"
 SPECTATOR_GUEST_FILE="${TMPDIR:-/tmp}/warfire-backend-guest-spectator.json"
 ROOM_FILE="${TMPDIR:-/tmp}/warfire-backend-room.json"

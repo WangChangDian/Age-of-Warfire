@@ -76,6 +76,9 @@ public class RoomService {
 		if (!contentCatalogHash.equals(map.contentCatalogHash())) {
 			throw conflict("MAP_CATALOG_MISMATCH");
 		}
+		if (request.slotsPerTeam() > map.maxSlotsPerTeam()) {
+			throw conflict("MAP_SLOTS_UNSUPPORTED");
+		}
 		UUID roomId = UUID.randomUUID();
 		String roomCode = newRoomCode();
 		repository.insertRoom(roomId, roomCode, ownerPlayerId, request.mapId(), request.mapRevision(),
@@ -176,6 +179,9 @@ public class RoomService {
 				.orElseThrow(() -> conflict("MAP_NOT_AVAILABLE"));
 		if (!contentCatalogHash.equals(map.contentCatalogHash())) {
 			throw conflict("MAP_CATALOG_MISMATCH");
+		}
+		if (room.slotsPerTeam() > map.maxSlotsPerTeam()) {
+			throw conflict("MAP_SLOTS_UNSUPPORTED");
 		}
 		MemberRow requester = members.stream()
 				.filter(member -> member.playerId().equals(playerId))

@@ -143,7 +143,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Player already belongs to another active room
+          description: Player already belongs to another active room, or map does not support requested slotsPerTeam
           content:
             application/json:
               schema:
@@ -280,7 +280,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: Teams are unbalanced, members are not ready, room is not open, or map catalog is stale
+          description: Teams are unbalanced, members are not ready, room is not open, map does not support slotsPerTeam, or map catalog is stale
           content:
             application/json:
               schema:

@@ -9,11 +9,13 @@ import java.util.UUID;
 import com.warfire.backend.auth.TestAuthConfiguration;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
@@ -25,6 +27,9 @@ class RoomIntegrationTests {
 
 	@LocalServerPort
 	int port;
+
+	@Autowired
+	JdbcTemplate jdbc;
 
 	@Test
 	void twoPlayersCreateJoinReadyAndStartWithIndependentTickets() {
@@ -145,6 +150,75 @@ class RoomIntegrationTests {
 				.isInstanceOf(HttpClientErrorException.BadRequest.class)
 				.satisfies(error -> assertThat(((HttpClientErrorException) error).getResponseBodyAsString())
 						.contains("\"error\":\"BAD_REQUEST\""));
+	}
+
+	@Test
+	void rejectsSlotsBeyondMapSpawnCapacityOnCreateAndStart() {
+		RestClient client = RestClient.create("http://127.0.0.1:" + port);
+
+		for (int slots : new int[] {2, 3, 4}) {
+			Guest guest = guest(client);
+			assertThatThrownBy(() -> client.post()
+					.uri("/api/v1/rooms")
+					.header(HttpHeaders.AUTHORIZATION, bearer(guest.token()))
+					.contentType(MediaType.APPLICATION_JSON)
+					.body(Map.of(
+							"mapId", "map.warfire_crossroads",
+							"mapRevision", 1,
+							"slotsPerTeam", slots))
+					.retrieve()
+					.toBodilessEntity())
+					.isInstanceOf(HttpClientErrorException.Conflict.class)
+					.satisfies(error -> assertThat(((HttpClientErrorException) error).getResponseBodyAsString())
+							.contains("\"error\":\"MAP_SLOTS_UNSUPPORTED\""));
+		}
+
+		for (int slots : new int[] {1, 2, 3, 4}) {
+			Guest guest = guest(client);
+			@SuppressWarnings("unchecked")
+			Map<String, Object> room = client.post()
+					.uri("/api/v1/rooms")
+					.header(HttpHeaders.AUTHORIZATION, bearer(guest.token()))
+					.contentType(MediaType.APPLICATION_JSON)
+					.body(Map.of(
+							"mapId", "map.warfire_grand_frontier",
+							"mapRevision", 1,
+							"slotsPerTeam", slots))
+					.retrieve()
+					.body(Map.class);
+			assertThat(room).containsEntry("mapId", "map.warfire_grand_frontier");
+			assertThat(room).containsEntry("slotsPerTeam", slots);
+			assertThat(room).containsEntry("maxPlayers", slots * 2);
+		}
+
+		Guest owner = guest(client);
+		Guest second = guest(client);
+		UUID staleRoomId = UUID.randomUUID();
+		jdbc.update("""
+				INSERT INTO game_room (
+					id, room_code, owner_player_id, status, map_id, map_revision,
+					max_players, team_count, slots_per_team
+				) VALUES (?, ?, ?, 'OPEN', 'map.warfire_crossroads', 1, 4, 2, 2)
+				""", staleRoomId,
+				"BAD" + staleRoomId.toString().substring(0, 8).toUpperCase(),
+				owner.playerId());
+		jdbc.update("""
+				INSERT INTO game_room_member (room_id, player_id, team_no, seat_no, ready)
+				VALUES (?, ?, 1, 1, TRUE)
+				""", staleRoomId, owner.playerId());
+		jdbc.update("""
+				INSERT INTO game_room_member (room_id, player_id, team_no, seat_no, ready)
+				VALUES (?, ?, 2, 1, TRUE)
+				""", staleRoomId, second.playerId());
+
+		assertThatThrownBy(() -> client.post()
+				.uri("/api/v1/rooms/{roomId}/start", staleRoomId)
+				.header(HttpHeaders.AUTHORIZATION, bearer(owner.token()))
+				.retrieve()
+				.toBodilessEntity())
+				.isInstanceOf(HttpClientErrorException.Conflict.class)
+				.satisfies(error -> assertThat(((HttpClientErrorException) error).getResponseBodyAsString())
+						.contains("\"error\":\"MAP_SLOTS_UNSUPPORTED\""));
 	}
 
 	@Test

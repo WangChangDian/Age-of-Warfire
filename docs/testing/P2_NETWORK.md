@@ -93,13 +93,13 @@ cd tools && python3 test_map_hashes.py
 - 双 Roster 客户端：各 19 项通过，分别认证 Player 1/Team 1 与 Player 2/Team 2；己方命令 ACK、越权命令拒绝，并验证 `BUILD` 提交 ACK 成功但应用期占用失败时收到带 `command_id` 的私有 `GAME_EVENT`。
 - 观战客户端：21 项通过；认证为 `SPECTATOR`、`player_id=0/team_id=0`，Ready 与命令均被 `SPECTATOR_READ_ONLY` 拒绝，接收双方完整延迟快照且不影响比赛开局，并显式确认收不到玩家私有 `COMMAND_REJECTED` 事件。
 - Battle Remote QA：真实 `BattleController` 接入双人服务器，收到权威快照并成功提交采集命令；应用期拒绝通过私有 `GAME_EVENT` 映射为玩家可见状态。
-- Spring Boot Maven：11 项通过（新增 OpenAPI ErrorResponse 业务错误映射回归）。
-- P2-A/P2-B/P2-C Godot 客户端：`run_backend_client_tests.gd` 142 项、`run_online_lobby_tests.gd` 81 项、`run_lobby_tests.gd` 71 项、`run_battle_network_client_tests.gd` 98 项、`run_battle_network_lifecycle_tests.gd` 55 项通过；覆盖游客会话、401 恢复、房间列表/创建/加入/准备/离开/开局票据交接、轮询清理、单人隔离、鲜票换票重连、RESYNC 恢复、重连上限、MATCH_END/退出清理与网络 UI 结果层。P2-A/B 历史证据见 `~/.warfire/smoke/p2-client-control-api-20261216/`、`~/.warfire/smoke/p2-client-lobby-ui-20261216/`；P2-C 真实本机双 UI 链路证据见 `~/.warfire/smoke/p2-client-lan-20261216/EVIDENCE.md`，完成审计补缺与最终全量门禁见 `~/.warfire/smoke/p2-completion-audit-20261216/EVIDENCE.md`。
+- Spring Boot Maven：12 项通过（新增地图席位容量创建/开局拒绝与 OpenAPI ErrorResponse 业务错误映射回归）。
+- P2-A/P2-B/P2-C Godot 客户端：`run_backend_client_tests.gd` 145 项、`run_online_lobby_tests.gd` 92 项、`run_lobby_tests.gd` 71 项、`run_battle_network_client_tests.gd` 98 项、`run_battle_network_lifecycle_tests.gd` 55 项通过；覆盖游客会话、401 恢复、地图出生点容量与席位联动、房间列表/创建/加入/准备/离开/开局票据交接、轮询清理、单人隔离、鲜票换票重连、RESYNC 恢复、重连上限、MATCH_END/退出清理与网络 UI 结果层。P2-A/B 历史证据见 `~/.warfire/smoke/p2-client-control-api-20261216/`、`~/.warfire/smoke/p2-client-lobby-ui-20261216/`；P2-C 真实本机双 UI 链路证据见 `~/.warfire/smoke/p2-client-lan-20261216/EVIDENCE.md`，完成审计补缺见 `~/.warfire/smoke/p2-completion-audit-20261216/EVIDENCE.md`；地图席位容量修复、V11 迁移与最终全量门禁见 `~/.warfire/smoke/map-slot-capacity-20261216/EVIDENCE.md`。
 - 真实 PostgreSQL/Redis Smoke：Room 创建/加入/双人准备/开局、两张独立票据和 HMAC 校验通过。
 - Agent Smoke：Token 鉴权、Match 校验、端口分配、进程 `RUNNING`、停止和状态查询通过。
 - 完整链路 Smoke：Spring Boot → Game Server Agent → Headless Server；Agent 签发的两张 PLAYER 票据与一张 SPECTATOR 票据被 Server 接受，双玩家完成 Ready/Tick/命令授权，观战者完成延迟完整视图与只读拒绝检查。
 - P3 4V4 基线：`run_grand_frontier_tests.gd` 29 项通过；直接 8 客户端和 Backend 4V4 全链路均通过。
-- Flyway：V1–V10 已真实应用；V10 将地图 Catalog 刷新到内容 `0.2.1`（`sha256:c516d5d1...d1913`）。
+- Flyway：V1–V11 已真实应用；V10 将地图 Catalog 刷新到内容 `0.2.1`（`sha256:c516d5d1...d1913`）；V11 为 `game_map` 增加 `max_slots_per_team`（十字路 1、大战前线 4），创建/开局对超容量席位返回 `MAP_SLOTS_UNSUPPORTED`。
 
 ## 6. 本机联机会话配置
 

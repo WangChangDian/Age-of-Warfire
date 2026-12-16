@@ -9,6 +9,8 @@ const MAP_CATALOG_REVISIONS := {
 	"map.warfire_grand_frontier": 1,
 }
 const POLL_INTERVAL_SECONDS := 1.0
+const MIN_SLOTS_PER_TEAM := 1
+const MAX_SLOTS_PER_TEAM := 4
 const BASE_MARGIN_HORIZONTAL := 24
 const BASE_MARGIN_VERTICAL := 16
 
@@ -25,6 +27,8 @@ const JOIN_ROOM_TEXT := "加入房间"
 const GUEST_PREFIX := "游客："
 const MAP_HEADING_TEXT := "选择地图"
 const SLOTS_HEADING_TEXT := "每队席位"
+const SLOTS_CAPACITY_TEMPLATE := "该地图最多支持 %dV%d"
+const SLOTS_CAPACITY_UNAVAILABLE_TEXT := "该地图没有可用的双方出生点"
 const MAP_REVISION_TEMPLATE := "%s · 修订 %d"
 const NO_MAP_TEXT := "没有可用地图"
 const ROOM_TITLE_TEMPLATE := "房间 %s"
@@ -82,6 +86,7 @@ var current_room: Dictionary = {}
 var selected_map_id: String = ""
 var selected_slots_per_team: int = 1
 var map_buttons: Dictionary = {}
+var map_slot_capacities: Dictionary = {}
 var slot_buttons: Dictionary = {}
 var join_buttons: Dictionary = {}
 var room_card_labels: Dictionary = {}
@@ -97,6 +102,7 @@ var browser_section: VBoxContainer
 var room_section: VBoxContainer
 var map_options_container: VBoxContainer
 var slots_row: HBoxContainer
+var slots_capacity_label: Label
 var create_room_button: Button
 var room_title_label: Label
 var room_meta_label: Label
@@ -382,6 +388,11 @@ func _build_content(parent: VBoxContainer) -> void:
 	slots_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slots_row.add_theme_constant_override("separation", 6)
 	browser_section.add_child(slots_row)
+	slots_capacity_label = Label.new()
+	slots_capacity_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	slots_capacity_label.add_theme_font_size_override("font_size", 14)
+	slots_capacity_label.add_theme_color_override("font_color", Color(0.82, 0.74, 0.54))
+	browser_section.add_child(slots_capacity_label)
 	create_room_button = Button.new()
 	create_room_button.text = CREATE_ROOM_TEXT
 	create_room_button.focus_mode = Control.FOCUS_NONE
@@ -450,6 +461,7 @@ func _build_create_options() -> void:
 		map_options_container.remove_child(child)
 		child.queue_free()
 	map_buttons.clear()
+	map_slot_capacities.clear()
 	selected_map_id = ""
 	if _content_registry != null:
 		var map_ids: Array = _content_registry.maps.keys()
@@ -460,6 +472,7 @@ func _build_create_options() -> void:
 			if revision < 1:
 				continue
 			var definition: Dictionary = _content_registry.get_map(map_id)
+			map_slot_capacities[map_id] = map_slot_capacity_from_definition(definition)
 			var name_key := str(definition.get("name_key", ""))
 			var display_name := _content_registry.get_localization(name_key, map_id)
 			var button := Button.new()
@@ -489,7 +502,7 @@ func _build_create_options() -> void:
 		slots_row.remove_child(child)
 		child.queue_free()
 	slot_buttons.clear()
-	for slots in range(1, 5):
+	for slots in range(MIN_SLOTS_PER_TEAM, MAX_SLOTS_PER_TEAM + 1):
 		var label := "%dV%d" % [slots, slots]
 		var button := Button.new()
 		button.name = "Slots%dButton" % slots
@@ -508,12 +521,23 @@ func _build_create_options() -> void:
 
 
 func _refresh_create_selection() -> void:
+	var capacity := _selected_map_capacity()
+	if capacity < MIN_SLOTS_PER_TEAM:
+		selected_slots_per_team = MIN_SLOTS_PER_TEAM
+	elif selected_slots_per_team > capacity:
+		selected_slots_per_team = capacity
+	var capacity_text := _slots_capacity_text()
 	for map_id in map_buttons:
 		var button: Button = map_buttons[map_id]
 		button.set_pressed_no_signal(str(map_id) == selected_map_id)
 	for slots in slot_buttons:
+		var slot_value := int(slots)
 		var button: Button = slot_buttons[slots]
-		button.set_pressed_no_signal(int(slots) == selected_slots_per_team)
+		var supported := slot_value <= capacity
+		button.set_pressed_no_signal(supported and slot_value == selected_slots_per_team)
+		button.tooltip_text = "" if supported else capacity_text
+	if slots_capacity_label != null:
+		slots_capacity_label.text = capacity_text
 
 
 func _select_map(map_id: String) -> void:
@@ -524,16 +548,56 @@ func _select_map(map_id: String) -> void:
 		return
 	selected_map_id = map_id
 	_refresh_create_selection()
+	_refresh_controls()
 
 
 func _select_slots(slots: int) -> void:
 	if _busy_operation != "":
 		_refresh_create_selection()
 		return
-	if slots < 1 or slots > 4:
+	if slots < MIN_SLOTS_PER_TEAM or slots > MAX_SLOTS_PER_TEAM or slots > _selected_map_capacity():
+		_refresh_create_selection()
 		return
 	selected_slots_per_team = slots
 	_refresh_create_selection()
+
+
+static func map_slot_capacity_from_definition(definition: Dictionary) -> int:
+	var slots_by_team: Dictionary = {}
+	for spawn_value in definition.get("player_spawns", []):
+		if not spawn_value is Dictionary:
+			continue
+		var spawn: Dictionary = spawn_value
+		var team_id := str(spawn.get("team_id", "")).strip_edges()
+		var team_slot := int(spawn.get("team_slot", 0))
+		if team_id.is_empty() or team_slot < MIN_SLOTS_PER_TEAM or team_slot > MAX_SLOTS_PER_TEAM:
+			continue
+		if not slots_by_team.has(team_id):
+			slots_by_team[team_id] = {}
+		(slots_by_team[team_id] as Dictionary)[team_slot] = true
+	if slots_by_team.size() < 2:
+		return 0
+	var capacity := MAX_SLOTS_PER_TEAM
+	for team_id in slots_by_team:
+		var team_slots: Dictionary = slots_by_team[team_id]
+		var contiguous := 0
+		for slot in range(MIN_SLOTS_PER_TEAM, MAX_SLOTS_PER_TEAM + 1):
+			if not team_slots.has(slot):
+				break
+			contiguous = slot
+		capacity = mini(capacity, contiguous)
+	return capacity
+
+
+func _selected_map_capacity() -> int:
+	return int(map_slot_capacities.get(selected_map_id, 0))
+
+
+func _slots_capacity_text() -> String:
+	var capacity := _selected_map_capacity()
+	if capacity < MIN_SLOTS_PER_TEAM:
+		return SLOTS_CAPACITY_UNAVAILABLE_TEXT
+	return SLOTS_CAPACITY_TEMPLATE % [capacity, capacity]
 
 
 func _initialize_online_session() -> void:
@@ -602,6 +666,12 @@ func _on_create_room_pressed() -> void:
 	var revision := int(MAP_CATALOG_REVISIONS.get(selected_map_id, 0))
 	if revision < 1:
 		_set_feedback(ERROR_MAP_REQUIRED_TEXT, true)
+		return
+	var capacity := _selected_map_capacity()
+	if capacity < MIN_SLOTS_PER_TEAM or selected_slots_per_team > capacity:
+		_set_feedback(_slots_capacity_text(), true)
+		_refresh_create_selection()
+		_refresh_controls()
 		return
 	if _begin_busy("create", INFO_CREATING_ROOM_TEXT) == 0:
 		return
@@ -1017,7 +1087,9 @@ func _refresh_controls() -> void:
 	if refresh_rooms_button != null:
 		refresh_rooms_button.disabled = not idle
 	if create_room_button != null:
-		create_room_button.disabled = not idle or map_buttons.is_empty()
+		var capacity := _selected_map_capacity()
+		create_room_button.disabled = not idle or map_buttons.is_empty() \
+			or capacity < MIN_SLOTS_PER_TEAM or selected_slots_per_team > capacity
 	if ready_button != null:
 		ready_button.disabled = not idle or str(current_room.get("status", "")) != "OPEN" or _find_local_member().is_empty()
 	if start_button != null:
@@ -1026,8 +1098,9 @@ func _refresh_controls() -> void:
 		leave_button.disabled = not idle
 	for map_button in map_buttons.values():
 		(map_button as Button).disabled = not idle
-	for slot_button in slot_buttons.values():
-		(slot_button as Button).disabled = not idle
+	var slot_capacity := _selected_map_capacity()
+	for slots in slot_buttons:
+		(slot_buttons[slots] as Button).disabled = not idle or int(slots) > slot_capacity
 	for join_button in join_buttons.values():
 		(join_button as Button).disabled = not idle
 	if connection_label != null:

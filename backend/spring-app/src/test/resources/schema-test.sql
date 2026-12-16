@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS game_map (
     presentation_hash CHAR(64) NOT NULL,
     map_root_hash CHAR(64) NOT NULL,
     content_catalog_hash VARCHAR(71) NOT NULL,
+    max_slots_per_team SMALLINT NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
     PRIMARY KEY (map_id, revision)
@@ -102,7 +103,7 @@ CREATE TABLE IF NOT EXISTS game_match_player (
 
 MERGE INTO game_map (
     map_id, revision, title, manifest, sha256, logical_map_hash,
-    presentation_hash, map_root_hash, content_catalog_hash, status
+    presentation_hash, map_root_hash, content_catalog_hash, max_slots_per_team, status
 ) KEY (map_id, revision) VALUES (
     'map.warfire_crossroads', 1, '烽火十字路', '{}',
     '5f973ce4be85aebebae9be574702c5a9a4bcab1bb858d579b21cac1b3b7a679f',
@@ -110,12 +111,13 @@ MERGE INTO game_map (
     'e186917d5374300c3700d916f5dd371cf6e13337b870cf6e06f5393a34923979',
     '91408f62744f8eae1c1d28fd485470676eb53c7e5dd322dd44cfd2f959df0a3a',
     'sha256:1111111111111111111111111111111111111111111111111111111111111111',
+    1,
     'ACTIVE'
 );
 
 MERGE INTO game_map (
     map_id, revision, title, manifest, sha256, logical_map_hash,
-    presentation_hash, map_root_hash, content_catalog_hash, status
+    presentation_hash, map_root_hash, content_catalog_hash, max_slots_per_team, status
 ) KEY (map_id, revision) VALUES (
     'map.warfire_grand_frontier', 1, '大战前线', '{}',
     'd46e0706d41249e566a2ad81e534ffd71dd6ac7d8c0bf45ad91943f25337db97',
@@ -123,6 +125,7 @@ MERGE INTO game_map (
     'ba8b799c6351c1e2c67cdcb62949323de0159c14395a3adfb6f52a8a1bf94014',
     'cadff128263440dee2240a5ab933cf755c9467e0481d31f011d3ce75e4a0b216',
     'sha256:1111111111111111111111111111111111111111111111111111111111111111',
+    4,
     'ACTIVE'
 );
 
