@@ -1,6 +1,6 @@
 # 烽火纪元开发环境现状
 
-> 更新时间：2026-12-15
+> 更新时间：2026-12-16
 > 适用阶段：Godot 完整客户端 App（ADR-0013）、P1 可玩垂直切片、P2 1V1 权威网络与 Room 控制面
 > 依据：`AGENTS.md`、`Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md` §1/§12/§15、`docs/testing/PERFORMANCE_BUDGET.md`
 
@@ -14,9 +14,9 @@
 - **Godot 4.8 导出模板已安装**：Android 与 iOS 模板路径、版本均已确认。
 - **Android 真机已验证**：Xiaomi 25019PNF3C（HyperOS OS4.0 / Android 17）已安装当前 0.2.1 APK 并完成 Render/Visibility/四时代 UI/战斗维修 QA；OPPO PFVM10（Android 12）完成当前 0.2.1 APK 的 Replay UI 1×/暂停/4×/Seek 复测。历史 `GodotFragment`/Runtime Bridge/native-smoke 嵌入只作归档，不是当前产品路径。
 - **iOS 工具链已就绪**：Xcode 27.2、iOS 27.2 SDK、CocoaPods 1.17.0、真机 iPhone 11、5 个有效签名证书；iOS 导出可生成 Xcode 工程和 XCFramework，暂无工具链缺失。
-- **iOS 0.2.1 真机复验（自动项）**：iPhone 11（UDID `00008030-0009203A263B402E`）当前已 fresh uninstall 后安装 Release 配置 QA IPA `0dae65cc...`（Development 签名，非正式发布包），安装后 `Documents` 为空；冷启动大厅、隐藏“退出 App”按钮、旧退出区域点击无响应/无 `OS.kill`、QA flag/环境变量与 iOS 文件桥门禁、进入实战并退出返回大厅均自动验证通过。上一轮 Debug IPA `ac095967...` 的 Render/Visibility/Age4 UI/P1 Combat/Repair/Local（附加 Zoom/Replay）自动 QA 保留为旧基线证据。真实手指系统手势退出、raw 双指缩放、音频/安全区/横屏/中文文案与小屏或大字号“更多”仍待项目负责人人工验收，P1 完整收官未勾选。
+- **iOS 0.2.1 真机复验（自动项）**：iPhone 11（UDID `00008030-0009203A263B402E`）2026-12-16 当前安装 LAN Debug QA IPA `bd991ee...`（含 `NSLocalNetworkUsageDescription`），与桌面 Godot Boot/Battle UI 完成真实 LAN 1V1 联调；CoreDevice HID 自动注入允许本地网络/无线数据权限并完成加入、准备、进入 Battle、采集命令 ACK、返回大厅，不写成真实手指通过；证据 `~/.warfire/smoke/p2p3-real-device-lan-20261216/phase1-1v1/EVIDENCE.md`。Release 配置 QA IPA `0dae65cc...` 的隐藏按钮/QA 门禁/进入实战退出自动验证与旧 Debug IPA `ac095967...` 自动 QA 作为历史归档保留；真实手指系统手势退出、raw 双指缩放、小屏“更多”等人工项仍未勾选。
 - **P1 三档平衡冻结（2026-12-16）**：按现有三档矩阵冻结定位，不改内容包、AIProfile、阈值或已有 APK/IPA：`ai.normal` 为标准四时代 P1-D 主线（3 Seed 均在 Tick `10092` 结束、双方 `age.4`、无研究死锁、性能预算通过）；`ai.easy` 为低压力快节奏早期决战（约 Tick `3348` / 双方 `age.3`），不承担四时代展示职责；`ai.hard` 为更早扩军/进攻的早期决战（约 Tick `2544` / 双方 `age.2`）。P1 完整收官仍因真实手指等人工项未确认而不勾选。
-- **P2-A/B/C 客户端控制面、联机大厅/房间 UI 与 Battle 重连已实现**：`WarfireBackendConfig`、`WarfireBackendSession`、`WarfireBackendClient`、可注入 HTTPRequest transport、Boot 单人/联机入口、房间列表/创建/加入/准备/离开/开始与票据交接均已完成；Battle 支持 `room_id` 鲜票 `join-ticket` provider、有界退避重连、`RESYNC_RESPONSE` 恢复、认证/快照/Tick 校验、重连/失败覆盖层、MATCH_END/退出清理。控制面 145 项、联机大厅 92 项、大厅 71 项、Battle 网络客户端 98 项、生命周期 55 项回归通过；地图席位容量在后端创建/开局和客户端 UI 双重校验；两个独立 Godot Boot/Battle UI 进程经真实 Spring Boot→Agent→Headless 的本机回环联调通过。真机/多设备 LAN、4V4 多真机与弱网仍未完成。
+- **P2-A/B/C 客户端控制面、联机大厅/房间 UI 与 Battle 重连已实现**：`WarfireBackendConfig`、`WarfireBackendSession`、`WarfireBackendClient`、可注入 HTTPRequest transport、Boot 单人/联机入口、房间列表/创建/加入/准备/离开/开始与票据交接均已完成；Battle 支持 `room_id` 鲜票 `join-ticket` provider、有界退避重连、`RESYNC_RESPONSE` 恢复、认证/快照/Tick 校验、重连/失败覆盖层、MATCH_END/退出清理。控制面 145 项、联机大厅 96 项、大厅 71 项、Battle 网络客户端 98 项、生命周期 55 项回归通过；修复房间轮询与用户操作竞争（`NETWORK_REQUEST_BUSY`）和 Android 包缺少 `INTERNET` 权限；iPhone 11 + 桌面 Godot Boot/Battle UI 真实 LAN 1V1 已通过（自动注入），Android OPPO 因无 Wi-Fi/ColorOS 安装安全验证阻塞未联调；4V4 多客户端真实 LAN、多物理设备 4V4 与弱网仍未完成。
 - **远程 PostgreSQL/Redis 可用**：已创建独立数据库 `warfire_dev`，Redis 使用独立 DB 11。项目基线已定为 PostgreSQL 16.15，允许范围 16–18 受支持主版本（见 ADR-0008）。
 - **工程骨架已开始**：`game/godot/`、P1 本地可玩主场景、P2 Headless ENet 基线和 `backend/spring-app/` 均已创建；Spring Boot 已连接 `warfire_dev` 并完成 Flyway 基线迁移。
 - 本文件只记录环境和当前验证状态；本机 Game Server Agent 与 4V4 Headless 网络基线已可用，生产多实例 Agent、4V4 多真机联机仍未完成。Godot 独立 App 的双端构建与设备验证状态以本文件当前章节和 P0 文档为准。
@@ -146,13 +146,13 @@
 | iOS SDK | 27.2 |
 | CocoaPods | 1.17.0 |
 | 模拟器 | iOS 27.0 运行时可用 |
-| 真机 | iPhone 11 `iPhone12,1`，UDID `00008030-0009203A263B402E`，iOS 27.2.1（24B156）；`devicectl device info details` 报告 connected / paired / booted / wired；当前已安装 Release 配置 QA IPA `0dae65cc...`；上一 Debug IPA `ac095967...` 自动 QA 仅对应其基线，上一版 `22d83b94...` 人工验收只对应旧包 |
+| 真机 | iPhone 11 `iPhone12,1`，UDID `00008030-0009203A263B402E`，iOS 27.2.1（24B156）；`devicectl device info details` 报告 connected / paired / booted / wired；2026-12-16 联调期间安装 LAN Debug QA IPA `bd991ee...`（含 `NSLocalNetworkUsageDescription`）；Release QA IPA `0dae65cc...` 归档，上一 Debug IPA `ac095967...` 自动 QA 与 `22d83b94...` 人工验收仅对应各自基线 |
 | 签名 | 5 个有效证书，含 Distribution 证书 |
 | Godot iOS 导出 | 成功生成 `Warfire.xcodeproj`、XCFramework、pck、图标和签名 IPA |
 | 签名 Profile | `WarfireGame_Development_iPhone11`，UUID `bc54b8df-19e6-447e-bfec-cd7832854311` |
 | 设备 arm64 构建 | 成功签名并导出 `Warfire.ipa`（`com.warfire.game`） |
-| 真机安装 | 当前 Release 配置 QA IPA `0dae65cc...`（Xcode Release/`--export-release`，Apple Development 签名）已 fresh uninstall 后安装到 iPhone 11；安装后 `Documents` 为空；Info.plist / codesign / `WarfireGame_Development_iPhone11` Profile 校验通过 |
-| 已确认 | 当前 Release QA 包冷启动大厅横屏/中文/安全区正常、无崩溃；无“退出 App”按钮（`OS.is_debug_build()==false` 行为检查），旧按钮物理位置点击后画面逐字节不变且无 `OS.kill`；8 个 QA flag、三组 QA 环境变量及 `WARFIRE_IOS_*` 文件桥变量均不生效；可进入实战并退出返回大厅。证据 `~/.warfire/smoke/p1-ios-release-qa-20261215/EVIDENCE.md`。上一轮 Debug IPA `ac095967...` 的自动 QA 证据保留在 `~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`；`22d83b94...` 人工验收只对应旧包 |
+| 真机安装 | 2026-12-16 fresh uninstall 后安装 LAN Debug QA IPA `game/godot/build/ios/lan-20261216-135901/Warfire.ipa`（SHA-256 `bd991ee046c4b30e4685c65a0fd75da6cb0ba3329558265fe8b4fc5d4a906b54`，含 `NSLocalNetworkUsageDescription`；`codesign --verify --deep --strict` 通过）；Release 配置 QA IPA `0dae65cc...` 已归档并在阶段 4 恢复安装 |
+| 已确认 | 归档 Release QA `0dae65cc...`：大厅横屏/中文/安全区正常、无崩溃；无“退出 App”按钮、旧位置点击无响应且无 `OS.kill`、8 个 QA flag/三组环境变量/文件桥均不生效、可进入实战并退出返回大厅；证据 `~/.warfire/smoke/p1-ios-release-qa-20261215/EVIDENCE.md`。2026-12-16 LAN Debug QA `bd991ee...`：iPhone 11 + 桌面 Boot/Battle UI 经真实 LAN 1V1 完成游客登录、房间创建/加入/准备/开局、Battle、iPhone 采集命令 ACK（食物 300→330→380→1270）、桌面 owner 鲜票重连与重连后命令、双方返回大厅；证据 `~/.warfire/smoke/p2p3-real-device-lan-20261216/phase1-1v1/EVIDENCE.md`。CoreDevice HID 为自动注入，不是 raw 手指通过 |
 | 历史 Apple Embedded smoke | `apps/native-smoke/ios/` 已从仓库移除；完整本机归档 `~/.warfire/archive/native-smoke-20261216/ios/`，仅为历史嵌入调查，不属于当前产品路径 |
 | 待完成 | 当前 Release 配置 QA 包真实手指系统手势退出；Debug/Release 均仍需项目负责人确认的真实手指生命周期、raw 双指缩放、音频/安全区/横屏/中文文案、小屏或大字号“更多”；正式 Distribution 发布包未构建 |
 
@@ -184,12 +184,12 @@ Xcode 27.2 比 Godot 4.8 发布仅晚两天，真机兼容性仍需实测确认�
 | iOS 构建（Debug） | `WARFIRE_IOS_LOCAL_ONLY=1 ./tools/build_ios_debug_ipa.sh` → `game/godot/build/ios/lobby-<timestamp>/Warfire.ipa` |
 | iOS Release 配置 QA 构建 | `WARFIRE_IOS_LOCAL_ONLY=1 ./tools/build_ios_release_qa_ipa.sh` → `game/godot/build/ios/release-qa-<timestamp>/Warfire.ipa`（Development 签名，非正式发布包） |
 | 开发包名 | Android/iOS 当前均为 `com.warfire.game`；正式 ID 未配置 |
-| Android 设备 | Xiaomi 25019PNF3C `e0ca50c3`（Android 17 / API 37）完成 0.2.1 Render/Visibility/四时代 UI/战斗维修 QA；OPPO PFVM10 `ONUCBAGQTWQGGIJB`（Android 12 / API 31）完成 0.2.1 Replay UI 复测 |
-| iOS 设备 | iPhone 11（UDID `00008030-0009203A263B402E`，iOS 27.2.1）已连接；当前已安装 Release 配置 QA IPA `0dae65cc...`，安装后 `Documents` 为空；真实手指系统手势退出等人工项待确认；上一 Debug IPA `ac095967...` 自动 QA 与其旧包人工记录分别保留，不覆盖 |
-| Android 产物 | `game/godot/build/android/lobby-20261215-173501/Warfire.apk`，SHA-256 `8b3a220fc36ffad2fa28c59ab7129262af0a013cf4ceb19228318c58c7b284b3` |
-| iOS 产物（当前安装） | `game/godot/build/ios/release-qa-20261215-232751/Warfire.ipa`，SHA-256 `0dae65cca920bc475ffa909a666d8005abe811098d360d3c622da74c475ee7d0`（Xcode Release/Development 签名 QA 包；已在 iPhone 11 安装并完成自动门禁验证） |
-| iOS 产物（上一 Debug 基线） | `game/godot/build/ios/lobby-20261215-173519/Warfire.ipa`，SHA-256 `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7`（自动 QA 基线，已被当前 Release QA 包替换安装） |
-| 当前证据 | Android Xiaomi `~/.warfire/smoke/p1d-android-qa-20261215/EVIDENCE.md`；Android Replay `~/.warfire/smoke/p1-android-021-replay-20261215/EVIDENCE.md`；iOS 当前 Release QA `~/.warfire/smoke/p1-ios-release-qa-20261215/EVIDENCE.md`；iOS Debug 自动 QA `~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`；iOS 旧包人工 `~/.warfire/smoke/godot-exit-confirm-ios-20261215/EVIDENCE.md`（仅对应 `22d83b94...`） |
+| Android 设备 | Xiaomi 25019PNF3C `e0ca50c3`（Android 17 / API 37）完成 0.2.1 Render/Visibility/四时代 UI/战斗维修 QA；OPPO PFVM10 `ONUCBAGQTWQGGIJB`（Android 12 / API 31）完成 0.2.1 Replay UI 复测；2026-12-16 OPPO 已连接 USB 但无 Wi-Fi/默认网络且 ColorOS 安装安全验证阻塞，未完成 LAN APK 安装/联调 |
+| iOS 设备 | iPhone 11（UDID `00008030-0009203A263B402E`，iOS 27.2.1）已连接；2026-12-16 联调期间当前安装 LAN Debug QA IPA `bd991ee...`；Release 配置 QA IPA `0dae65cc...` 与上一 Debug IPA `ac095967...`、旧包人工记录 `22d83b94...` 均保留归档，互不覆盖 |
+| Android 产物 | 当前联机 LAN Debug APK `game/godot/build/android/lan-20261216-140000/Warfire.apk`（SHA `ecc229c45bab7e2f8a556f701794a78163b8f2f17380f6797714144ab6c80e0d`，含 `android.permission.INTERNET`，未在当前离线 OPPO 上安装）；历史单机 `lobby-20261215-173501/Warfire.apk` 缺 INTERNET，仅归档 |
+| iOS 产物（当前安装） | `game/godot/build/ios/lan-20261216-135901/Warfire.ipa`，SHA-256 `bd991ee046c4b30e4685c65a0fd75da6cb0ba3329558265fe8b4fc5d4a906b54`（Xcode Debug/LAN QA IPA，含 `NSLocalNetworkUsageDescription`；已在 iPhone 11 安装并完成真实 LAN 1V1） |
+| iOS 产物（归档 Release QA） | `game/godot/build/ios/release-qa-20261215-232751/Warfire.ipa`，SHA-256 `0dae65cca920bc475ffa909a666d8005abe811098d360d3c622da74c475ee7d0`（Xcode Release/Development 签名 QA；阶段 4 恢复安装）；上一 Debug 基线 `lobby-20261215-173519/Warfire.ipa`（SHA `ac095967...`）保留归档 |
+| 当前证据 | Android Xiaomi `~/.warfire/smoke/p1d-android-qa-20261215/EVIDENCE.md`；Android Replay `~/.warfire/smoke/p1-android-021-replay-20261215/EVIDENCE.md`；2026-12-16 真机 LAN 1V1 `~/.warfire/smoke/p2p3-real-device-lan-20261216/phase1-1v1/EVIDENCE.md`；归档 Release QA `~/.warfire/smoke/p1-ios-release-qa-20261215/EVIDENCE.md`；Debug 自动 QA `~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`；旧包人工 `~/.warfire/smoke/godot-exit-confirm-ios-20261215/EVIDENCE.md` |
 | 全量门禁 | 本轮 Release QA 门禁修复后执行 `tools/ci.sh --full`，日志见 `~/.warfire/smoke/p1-ios-release-qa-ci-full-20261215.log`；验收汇总见 `docs/testing/P1_ACCEPTANCE_REPORT.md` |
 | 当前验收矩阵 | `docs/testing/P0_NATIVE_INTEGRATION.md` 的 Godot 独立 App 章节；P1 汇总见 `docs/testing/P1_ACCEPTANCE_REPORT.md` |
 
@@ -310,7 +310,7 @@ adb exec-out run-as "$PKG" cat files/ai_perf_qa_result.json
 
 - 启动命令：`./tools/run_network_smoke.sh`
 - 协议：`docs/protocol/GAME_PROTOCOL.md`
-- 当前通过：Join Ticket 7 项、Protocol 12 项、Snapshot/Applier 17 项、Time Limit 24 项、单客户端 ENet 14 项、双 Roster 客户端各 19 项、观战客户端 21 项；P2-A 控制面 **145 项**、P2-B 联机大厅/房间 **92 项**、大厅回归 **71 项**、P2-C Battle 网络客户端 **98 项**、P2-C 生命周期 **55 项**通过。
+- 当前通过：Join Ticket 7 项、Protocol 12 项、Snapshot/Applier 17 项、Time Limit 24 项、单客户端 ENet 14 项、双 Roster 客户端各 19 项、观战客户端 21 项；P2-A 控制面 **145 项**、P2-B 联机大厅/房间 **96 项**、大厅回归 **71 项**、P2-C Battle 网络客户端 **98 项**、P2-C 生命周期 **55 项**通过。
 - 双人链路：Spring Boot Room 创建/加入/准备/开始、两名玩家独立票据、Headless Trusted Roster、`MATCH_READY`、Identity-bound 命令和伪造命令拒绝。
 - 观战链路：Room `IN_MATCH` 后可为认证非成员签发 `SPECTATOR` 票据；观战者不影响 Ready/开局，接收完整双方延迟快照，命令与 Ready 均返回只读拒绝。开发默认延迟 60 秒，Smoke 使用 2 秒。
 - Battle Remote QA：`Battle.tscn` 从 Headless Snapshot 重建世界，成功执行采集命令并继续接收推进快照。
@@ -332,8 +332,8 @@ adb exec-out run-as "$PKG" cat files/ai_perf_qa_result.json
 - 游客会话存于应用私有 `user://backend_session.json`，字段 `playerId/nickname/accessToken`；房间开局交接写入 `user://network_session.json`（含 `room_id`/`protocol_version`/`content_catalog_hash`），Battle 读取后立即消费，进入单机或返回大厅/结束时再次清理。日志只记方法/路径/状态，不打印 accessToken/joinTicket/Authorization。
 - Boot 默认“单人游戏”，首次选择“联机对战”才懒加载控制面客户端；房间 UI 从内容包 Registry 动态生成地图选项，支持 1V1–4V4、开放房间列表、创建/加入/准备/取消准备/离开/房主开始、轮询清理与两种票据交接路径。
 - Battle 网络客户端支持 `room_id` 鲜票重连、有界退避、`RESYNC_RESPONSE` 恢复、AUTH/快照/Tick 校验、断线未确认命令标记和重连/失败覆盖层；网络模式禁用本地重开/回放，MATCH_END/退出清理 `NetworkRuntime`、全局 peer、重连控制面客户端和会话文件。
-- 回归：`run_backend_client_tests.gd` → **145 checks**，`run_online_lobby_tests.gd` → **92 checks**，`run_lobby_tests.gd` → **71 checks**，`run_battle_network_client_tests.gd` → **98 checks**，`run_battle_network_lifecycle_tests.gd` → **55 checks**。真实 HTTPRequest GET/取消/超时与真实 Spring Boot 控制面双客户端联调证据 `~/.warfire/smoke/p2-client-control-api-20261216/EVIDENCE.md`，P2-B 场景回归证据 `~/.warfire/smoke/p2-client-lobby-ui-20261216/EVIDENCE.md`，P2-C 真实本机双 UI 链路/截图证据 `~/.warfire/smoke/p2-client-lan-20261216/EVIDENCE.md`，完成审计补缺证据 `~/.warfire/smoke/p2-completion-audit-20261216/EVIDENCE.md`，地图席位容量修复与最终全量门禁证据 `~/.warfire/smoke/map-slot-capacity-20261216/EVIDENCE.md`。详细契约、重连和错误映射见 `docs/testing/P2_CLIENT.md`。
-- 当前未完成：iPhone/Android 多物理设备 LAN/4V4、弱网/丢包/延迟矩阵、移动端联机 UI 体验、90 秒断线后的托管/判负规则；本机回环联调不替代这些项目。
+- 回归：`run_backend_client_tests.gd` → **145 checks**，`run_online_lobby_tests.gd` → **96 checks**（含轮询阻塞时用户操作等待回归），`run_lobby_tests.gd` → **71 checks**，`run_battle_network_client_tests.gd` → **98 checks**，`run_battle_network_lifecycle_tests.gd` → **55 checks**。真实 HTTPRequest GET/取消/超时与控制面证据 `~/.warfire/smoke/p2-client-control-api-20261216/EVIDENCE.md`，P2-B 场景回归 `~/.warfire/smoke/p2-client-lobby-ui-20261216/EVIDENCE.md`，P2-C 本机双 UI `~/.warfire/smoke/p2-client-lan-20261216/EVIDENCE.md`，地图席位容量修复 `~/.warfire/smoke/map-slot-capacity-20261216/EVIDENCE.md`，2026-12-16 真机 LAN 1V1 `~/.warfire/smoke/p2p3-real-device-lan-20261216/phase1-1v1/EVIDENCE.md`。详细契约、重连和错误映射见 `docs/testing/P2_CLIENT.md`。
+- 当前未完成：Android 真机联调（OPPO PFVM10 当前无 Wi-Fi/默认网络，且 ColorOS 安装安全验证阻塞）、4V4 多客户端真实 LAN/多物理设备、弱网/丢包/延迟矩阵、移动端联机 UI 体验、90 秒断线后的托管/判负规则（ADR-0014 待批准）；Android LAN APK 已含 `android.permission.INTERNET`，但不得把离线设备写成真机通过。
 
 ## 7. Python / Schema
 
@@ -484,7 +484,8 @@ Git LFS 的 Docker 方案不能解决 Gitee 仓库问题：LFS 是 Git 客户端
 - [x] 手机 `Battle.tscn` 接入 Headless Snapshot/Command 模式，并保留本地单机回退。
 - [x] 实现本机 Game Server Agent 自动开服、端口分配和进程监管。
 - [x] 4V4 地图、8-Human Room、Agent 和 Headless 8 客户端基线。
-- [ ] iOS/Android 多真机联机与 4V4 体验验收。
+- [x] 2026-12-16 iPhone 11 + 桌面 Godot Boot/Battle UI 真实 LAN 1V1（自动注入，CoreDevice HID/桌面驱动）。
+- [ ] Android 真机联机（设备离线/ColorOS 安装安全验证阻塞）、多物理设备 4V4 体验验收与弱网矩阵。
 - [ ] 保持 PostgreSQL 16.15；同一主版本内跟进安全补丁，跨主版本升级前补 ADR、迁移演练和回归测试。
 - [ ] 决定大文件策略（Gitee 企业 LFS 或 OSS，不把大资源直接提交 Git）。
 

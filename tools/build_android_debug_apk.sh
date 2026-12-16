@@ -64,6 +64,11 @@ if [[ "$VERSION_CODE" != "$EXPECTED_VERSION_CODE" ]]; then
   echo "ANDROID BUILD FAILED: versionCode $VERSION_CODE != $EXPECTED_VERSION_CODE" >&2
   exit 1
 fi
+PERMISSIONS="$("$AAPT" dump permissions "$APK")"
+if ! grep -Fq "android.permission.INTERNET" <<<"$PERMISSIONS"; then
+  echo "ANDROID BUILD FAILED: android.permission.INTERNET missing from APK manifest" >&2
+  exit 1
+fi
 
 ENTRIES="$(unzip -Z1 "$APK")"
 if ! grep -Fxq 'lib/arm64-v8a/libgodot_android.so' <<<"$ENTRIES"; then

@@ -1,7 +1,7 @@
 # P2 Headless 网络与控制面验收
 
 > 更新时间：2026-12-16
-> 状态：1V1、4V4 与 Headless 延迟观战闭环已打通；本机 Agent 自动开服已接入；P2-A 控制面 API/游客会话、P2-B Boot 联机大厅/房间 UI 与 P2-C 正式 Battle 重连/清理已实现（客户端回归 98 + 55 项），并完成本机两独立 Godot Boot/Battle UI 进程经真实 Spring Boot→Agent→Headless 的联调。多物理设备 LAN/4V4 真机、弱网质量、生产多实例 Agent、观战 UI 与移动端联机体验未完成。
+> 状态：1V1、4V4 与 Headless 延迟观战闭环已打通；本机 Agent 自动开服已接入；P2-A 控制面 API/游客会话、P2-B Boot 联机大厅/房间 UI 与 P2-C 正式 Battle 重连/清理已实现（客户端回归 145 + 96 + 71 + 98 + 55 项），完成本机两独立 Godot Boot/Battle UI 与 2026-12-16 iPhone 11 + 桌面 Boot/Battle UI 真实 LAN 1V1 联调。Android 真机因无 Wi-Fi/ColorOS 安装安全验证阻塞未联调；4V4 多客户端真实 LAN、弱网质量、生产多实例 Agent、观战 UI 与移动端联机体验仍未完成。
 
 ## 1. 当前范围
 
@@ -15,7 +15,7 @@
 - 客户端命令只按已认证连接绑定身份执行；payload 中的 `player_id`/`owner_id` 被删除。
 - 快照按当前视野过滤，不发送视野外敌方主基地、敌方资源/科技/生产队列。
 - 观战票据独立于 Room Roster；观战者不影响 Ready/开局，只接收默认 60 秒延迟的双方完整视图，Ready 与 Command 均被只读拒绝。
-- 断线席位保留 90 秒；重连换新 Ticket 后发送全量 `RESYNC_RESPONSE`。
+- 断线后席位保留；90 秒（1800 Tick）内允许鲜票重连，服务端换绑 Peer 后发送全量 `RESYNC_RESPONSE`。超过窗口后的托管/退出/判负规则由 ADR-0014 待批准冻结，不得在 Java 或客户端复制规则。
 - `Battle.tscn` 支持两种模式：
   - 默认本地单机 + AI，保证离线可体验；
   - 检测到联机会话配置后，切换为 Headless Snapshot 驱动和远端命令 ACK，不推进本地 Simulation。
@@ -94,7 +94,8 @@ cd tools && python3 test_map_hashes.py
 - 观战客户端：21 项通过；认证为 `SPECTATOR`、`player_id=0/team_id=0`，Ready 与命令均被 `SPECTATOR_READ_ONLY` 拒绝，接收双方完整延迟快照且不影响比赛开局，并显式确认收不到玩家私有 `COMMAND_REJECTED` 事件。
 - Battle Remote QA：真实 `BattleController` 接入双人服务器，收到权威快照并成功提交采集命令；应用期拒绝通过私有 `GAME_EVENT` 映射为玩家可见状态。
 - Spring Boot Maven：12 项通过（新增地图席位容量创建/开局拒绝与 OpenAPI ErrorResponse 业务错误映射回归）。
-- P2-A/P2-B/P2-C Godot 客户端：`run_backend_client_tests.gd` 145 项、`run_online_lobby_tests.gd` 92 项、`run_lobby_tests.gd` 71 项、`run_battle_network_client_tests.gd` 98 项、`run_battle_network_lifecycle_tests.gd` 55 项通过；覆盖游客会话、401 恢复、地图出生点容量与席位联动、房间列表/创建/加入/准备/离开/开局票据交接、轮询清理、单人隔离、鲜票换票重连、RESYNC 恢复、重连上限、MATCH_END/退出清理与网络 UI 结果层。P2-A/B 历史证据见 `~/.warfire/smoke/p2-client-control-api-20261216/`、`~/.warfire/smoke/p2-client-lobby-ui-20261216/`；P2-C 真实本机双 UI 链路证据见 `~/.warfire/smoke/p2-client-lan-20261216/EVIDENCE.md`，完成审计补缺见 `~/.warfire/smoke/p2-completion-audit-20261216/EVIDENCE.md`；地图席位容量修复、V11 迁移与最终全量门禁见 `~/.warfire/smoke/map-slot-capacity-20261216/EVIDENCE.md`。
+- P2-A/P2-B/P2-C Godot 客户端：`run_backend_client_tests.gd` 145 项、`run_online_lobby_tests.gd` 96 项（新增轮询竞争回归）、`run_lobby_tests.gd` 71 项、`run_battle_network_client_tests.gd` 98 项、`run_battle_network_lifecycle_tests.gd` 55 项通过；覆盖游客会话、401 恢复、地图出生点容量与席位联动、房间列表/创建/加入/准备/离开/开局票据交接、轮询清理与在途轮询等待、单人隔离、鲜票换票重连、RESYNC 恢复、重连上限、MATCH_END/退出清理与网络 UI 结果层。P2-A/B 历史证据见 `~/.warfire/smoke/p2-client-control-api-20261216/`、`~/.warfire/smoke/p2-client-lobby-ui-20261216/`；P2-C 真实本机双 UI 链路证据见 `~/.warfire/smoke/p2-client-lan-20261216/EVIDENCE.md`，完成审计补缺见 `~/.warfire/smoke/p2-completion-audit-20261216/EVIDENCE.md`；地图席位容量修复、V11 迁移见 `~/.warfire/smoke/map-slot-capacity-20261216/EVIDENCE.md`；iPhone 11 + 桌面真实 LAN 1V1 证据见 `~/.warfire/smoke/p2p3-real-device-lan-20261216/phase1-1v1/EVIDENCE.md`。
+- Android 联机构建门禁：`game/godot/export_presets.cfg` 已设置 `permissions/internet=true`，`tools/build_android_debug_apk.sh` 通过 `aapt dump permissions` 强制断言 `android.permission.INTERNET`；历史 `lobby-20261215-173501` APK 缺少该权限，不得用于联机；新 LAN APK `lan-20261216-140000` 已构建但 OPPO 设备无 Wi-Fi 且 ColorOS 安装安全验证阻塞，未进行 Android 真机联调。
 - 真实 PostgreSQL/Redis Smoke：Room 创建/加入/双人准备/开局、两张独立票据和 HMAC 校验通过。
 - Agent Smoke：Token 鉴权、Match 校验、端口分配、进程 `RUNNING`、停止和状态查询通过。
 - 完整链路 Smoke：Spring Boot → Game Server Agent → Headless Server；Agent 签发的两张 PLAYER 票据与一张 SPECTATOR 票据被 Server 接受，双玩家完成 Ready/Tick/命令授权，观战者完成延迟完整视图与只读拒绝检查。
@@ -130,8 +131,8 @@ cd tools && python3 test_map_hashes.py
 
 - 将当前本机 Agent 扩展为私网多实例 Agent：服务发现、Token 轮换、审计、指标、崩溃回收与端口池治理。
 - 4V4 地图、八席位 Room、本机 Agent 与 8 客户端 Headless 网络基线已通过；多真机联机、队伍协同和网络质量压测尚未完成。
-- 当前 iOS 独立 App 仍为已安装的 Release 配置 QA 包（`0dae65cc...`）；本轮使用桌面两独立 Godot UI 进程完成真实回环全链路验收，未构建/安装新的 iOS 联机 QA 包，也未宣称 iPhone/Android 真机联机通过。历史 hybrid 真机记录只作归档。
+- 2026-12-16 iPhone 11 当前安装 LAN Debug QA IPA `bd991ee...`（含 `NSLocalNetworkUsageDescription`），与桌面 Godot Boot/Battle UI 完成真实 LAN 1V1；CoreDevice HID/桌面驱动属自动注入，不写成真实手指通过。Release 配置 QA IPA `0dae65cc...` 仍保留在归档与 `~/.warfire/smoke/p1-ios-release-qa-20261215/`，阶段 4 恢复安装；Android 真机未联调。
 - 二进制协议、Delta Snapshot、分片、拥塞控制、丢包模拟和带宽预算。
 - 完整“已探索但当前不可见”迷雾记忆；观战仅完成 Headless 延迟流，尚无观战 UI、带宽预算和真机验收。
-- P2-C 本机闭环已完成（重取 join-ticket、RESYNC 恢复、网络 UI、MATCH_END/退出清理、堵截旧票/重复命令）；多物理设备、移动端真实 LAN/4V4 与弱网丢包矩阵仍需另行验收。
+- P2-C 本机闭环与 iPhone 11 + 桌面真实 LAN 1V1 已完成（重取 join-ticket、RESYNC 恢复、网络 UI、MATCH_END/退出清理、堵截旧票/重复命令）；Android 真机、4V4 多客户端真实 LAN 与弱网丢包矩阵仍需另行验收。
 - 断线超时后的托管/退出/判负规则需按玩法规范冻结。

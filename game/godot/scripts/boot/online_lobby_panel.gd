@@ -644,6 +644,8 @@ func _initialize_online_session() -> void:
 
 
 func _on_refresh_rooms_pressed() -> void:
+	if not await _wait_for_poll_idle():
+		return
 	if _begin_busy("refresh", INFO_LOADING_ROOMS_TEXT) == 0:
 		return
 	var token := _busy_token
@@ -660,6 +662,8 @@ func _on_refresh_rooms_pressed() -> void:
 
 
 func _on_create_room_pressed() -> void:
+	if not await _wait_for_poll_idle():
+		return
 	if selected_map_id.is_empty() or not map_buttons.has(selected_map_id):
 		_set_feedback(ERROR_MAP_REQUIRED_TEXT, true)
 		return
@@ -689,6 +693,8 @@ func _on_create_room_pressed() -> void:
 
 
 func _on_join_room_pressed(room_id: String) -> void:
+	if not await _wait_for_poll_idle():
+		return
 	if _begin_busy("join", INFO_JOINING_ROOM_TEXT) == 0:
 		return
 	var token := _busy_token
@@ -705,6 +711,8 @@ func _on_join_room_pressed(room_id: String) -> void:
 
 
 func _on_ready_pressed() -> void:
+	if not await _wait_for_poll_idle():
+		return
 	var room_id := str(current_room.get("id", ""))
 	if room_id.is_empty() or backend_client == null:
 		return
@@ -732,6 +740,8 @@ func _on_ready_pressed() -> void:
 
 
 func _on_start_pressed() -> void:
+	if not await _wait_for_poll_idle():
+		return
 	var room_id := str(current_room.get("id", ""))
 	if room_id.is_empty() or backend_client == null or not _is_local_owner():
 		return
@@ -757,6 +767,8 @@ func _on_start_pressed() -> void:
 
 
 func _on_leave_pressed() -> void:
+	if not await _wait_for_poll_idle():
+		return
 	var room_id := str(current_room.get("id", ""))
 	if room_id.is_empty() or backend_client == null:
 		_return_to_room_list()
@@ -1208,6 +1220,13 @@ func _notification(what: int) -> void:
 		_app_in_background = false
 		if visible and current_view == "room" and not current_room.is_empty() and not _launching_battle:
 			_start_poll_timer()
+
+
+func _wait_for_poll_idle() -> bool:
+	var generation := _request_generation
+	while _poll_in_flight and is_inside_tree():
+		await get_tree().process_frame
+	return is_inside_tree() and visible and generation == _request_generation
 
 
 func _begin_busy(operation: String, info_text: String = "") -> int:
