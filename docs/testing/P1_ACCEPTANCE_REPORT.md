@@ -2,7 +2,7 @@
 
 **日期：** 2026-12-15（2026-12-16 平衡冻结更新）
 **验收基线：** 上一轮自动验收基线 `8309297`，Release QA 门禁修复见 `aa6f772`；2026-12-16 仅冻结三档平衡与文档状态，不改产品代码、内容包、AIProfile、阈值或现有 APK/IPA。
-**结论：** P1 自动化闭环、Android 0.2.1 主要真机 QA、上一轮 iOS 0.2.1 Debug IPA 自动 QA 与当前 Release 配置 QA IPA 自动门禁通过；AI 三档矩阵已按当前结果冻结（`ai.normal` 四时代主线，`ai.easy`/`ai.hard` 早期决战）；iOS 真实手指系统手势退出、真实手指生命周期/退出确认、raw 双指硬件矩阵、小屏/大字号“更多”等人工项仍未完成，**P1 完整收官尚未勾选**。
+**结论：** P1 自动化闭环、Android 0.2.1 主要真机 QA、上一轮 iOS 0.2.1 Debug IPA 自动 QA 与当前 Release 配置 QA IPA 自动门禁通过（2026-12-16 阶段 4 已在 iPhone 11 恢复安装 Release QA 并冷启动至正常大厅）；AI 三档矩阵已按当前结果冻结（`ai.normal` 四时代主线，`ai.easy`/`ai.hard` 早期决战）；iOS 真实手指系统手势退出、真实手指生命周期/退出确认、raw 双指硬件矩阵、小屏/大字号“更多”等人工项仍未完成，**P1 完整收官尚未勾选**。
 
 ## 1. 版本与产物
 
@@ -160,12 +160,12 @@ WARFIRE_MATRIX_SEEDS=20261213,20261214,20261215 \
 - 退出按钮边界：按上一版 Debug 大厅“退出 App”按钮的物理位置在当前 `rot90` 方向映射下点击，点击前后截图哈希均为 `6b3ddf4a...a32d9`，未出现确认层、未调用 `OS.kill`、应用持续运行。
 - QA 负向门禁：写入 `render/zoom/visibility/age4/p1 combat/ai perf/runtime probe` 7 个 flag 与 `warfire_debug_map.txt`，以及三组 QA 环境变量（Render/Zoom/Visibility/AI Perf/Probe/Debug Map；Local/Replay/Age4/P1/Time Limit/Auto Start；Capture/No Focus Pause/Replay Path/Test Skip/End Match）和 Network QA/Trace/Client Trace + `WARFIRE_IOS_*` 文件桥变量，Release 下均不生效、无 QA 结果文件、无 bridge event、无异常退出。
 - 战斗闭环：点击“进入游戏”显示 Battle 准备层，点击“开始作战”进入实际战场（横屏/安全区/中文 HUD/计时），点击顶部“退出”返回大厅，截图与冷启动大厅一致，进程存活；系统崩溃日志无本轮 Warfire 崩溃。
-- 证据归档：`~/.warfire/smoke/p1-ios-release-qa-20261215/EVIDENCE.md`（包含构建、安装、截图、负向检查与 `Warfire-release-qa-20261215-232751.ipa` 副本）。真实手指系统手势退出仍待项目负责人确认。
+- 证据归档：`~/.warfire/smoke/p1-ios-release-qa-20261215/EVIDENCE.md`（包含构建、安装、截图、负向检查与 `Warfire-release-qa-20261215-232751.ipa` 副本）。2026-12-16 阶段 4 再次对 iPhone 11 fresh uninstall/install，无环境变量冷启动至正常大厅（PID `7658`，截图 `release-qa-lobby.png`，SHA-256 `6b3ddf4a...a32d9`），证据 `~/.warfire/smoke/p2p3-ios-restore-release-qa-20261216/EVIDENCE.md`；真实手指系统手势退出仍待项目负责人确认。
 - 基线边界：上一版设备已安装 Debug IPA `ac095967...` 仍对应旧基线包（Debug 默认 QA 行为不变、未重建/未重装）；本轮修改仅增加 Release 门禁与 Boot 诊断日志。已另做 `/tmp` Debug 构建兼容检查，输出 `iOS DEBUG IPA PASSED`，但不作为设备验收包或覆盖历史证据。
 
 ### 5.2 上一轮 Debug IPA 真机自动 QA（历史基线，已被 Release QA 替换安装）
 
-- 上一轮 Debug IPA：`game/godot/build/ios/lobby-20261215-173519/Warfire.ipa`，SHA-256 `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7`；已在 iPhone 11 校验 SHA、fresh uninstall 后安装，安装后 `Documents` 为空。该证据保留；随后由上述 Release QA IPA 验证，2026-12-16 联调期间当前设备由 LAN Debug QA IPA `bd991ee...` 替换安装，阶段 4 恢复 Release QA。
+- 上一轮 Debug IPA：`game/godot/build/ios/lobby-20261215-173519/Warfire.ipa`，SHA-256 `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7`；已在 iPhone 11 校验 SHA、fresh uninstall 后安装，安装后 `Documents` 为空。该证据保留；随后由上述 Release QA IPA 验证，2026-12-16 联调期间曾由 LAN Debug QA IPA `bd991ee...` 替换安装，阶段 4 已恢复 Release QA。
 - Info.plist / codesign / Profile：`com.warfire.game`、`0.1.0 (1)`、arm64、仅横屏、`UIRequiresFullScreen=true`、`UIStatusBarHidden=true`；`codesign --verify --deep --strict` 通过；Profile `WarfireGame_Development_iPhone11`（UUID `bc54b8df-19e6-447e-bfec-cd7832854311`、target device match、`get-task-allow=true`）；无旧 `uni-app-x` / UTS / DCloud 标记。
 - 冷启动大厅：`devicectl` 冷启动正常并保持进程存活，截图 `~/.warfire/smoke/p1-ios-021-recheck-20261215/01-ios-lobby-0.2.1.png`（`1792×828` 横屏）确认中文标题、难度、按钮、安全区与布局正常；系统崩溃日志没有该次会话的 Warfire 崩溃记录。
 - 自动 QA 执行方式：均由 `devicectl` 注入环境变量启动，Boot 大厅通过 CoreDevice HID 自动点击“进入游戏”，由 Battle hook 执行；全部 `ok=true`。Debug QA 写结果后通过 `OS.kill` 结束，`devicectl` 的 signal 9 / 退出码 1 是预期退出，不是崩溃。证据目录：`~/.warfire/smoke/p1-ios-021-recheck-20261215/`。

@@ -81,7 +81,7 @@ ERROR 不允许豁免。WARNING 如需在 Release 保留，必须提交负责人
 
 ```bash
 tools/ci.sh          # 快速门禁：内容、字体、Schema、核心 Godot 测试
-tools/ci.sh --full   # 发布前全量：快速门禁 + AI + Maven + 重连/4V4/观战/Backend 全链路
+tools/ci.sh --full   # 发布前全量：快速门禁 + AI + Maven + 弱网代理/重连/4V4/观战/Backend 全链路
 ```
 
 快速门禁至少执行：
@@ -105,11 +105,13 @@ Lobby 测试至少覆盖：启动停留大厅、不自动进入 Battle、标题/
 
 Battle UI 网络/4V4 Smoke 必须显式加载 `res://scenes/game/Battle.tscn`，不得依赖主场景自动进入 Battle；主场景 `Boot.tscn` 保持大厅并禁止 auto-enter。
 
+本地 UDP 弱网 Smoke 使用 `tools/udp_fault_proxy.py` + `tools/run_weak_network_smoke.sh`，固定延迟/抖动/丢包/重复包参数，验证鲜票认证/重连与单次命令 ACK；结果仅代表本机回环测试工具，不代表多真机弱网、带宽限速或拥塞控制验收。
+
 `apps/native-smoke/` 已从当前仓库移除，原完整目录仅保留在本机 `~/.warfire/archive/native-smoke-20261216/`；`docs/native/GODOT_RUNTIME_CONTRACT.md`、`docs/native/IOS_EMBED_SPIKE.md` 与 `game/godot/scripts/native/godot_runtime_bridge.gd` 继续作为历史说明/兼容测试 fixture，不属于当前产品构建链或发布门禁。
 
 没有执行 `tools/ci.sh` 或 `tools/ci.sh --full` 的任务，不得声称通过对应质量门禁。发布候选必须保留本地全量门禁日志、Git Commit、设备证据和未验证项。
 
-当前“单机基础玩法优先”阶段：`tools/ci.sh` 是每次提交/PR 的快速门禁；`tools/ci.sh --full` 在 Sprint 收口或发布候选执行。网络 Smoke、4V4、观战和 Backend Agent 仅用于防退化，不阻塞单机小改动，也不作为“多真机联网已完成”的证据。
+当前“单机基础玩法优先”阶段：`tools/ci.sh` 是每次提交/PR 的快速门禁；`tools/ci.sh --full` 在 Sprint 收口或发布候选执行。网络/本地弱网 Smoke、4V4、观战和 Backend Agent 仅用于防退化，不阻塞单机小改动，也不作为“多真机联网/真机弱网已完成”的证据。
 
 ### 5.1 远端 CI 状态
 

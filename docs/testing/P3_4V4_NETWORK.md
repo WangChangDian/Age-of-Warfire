@@ -66,7 +66,7 @@
 
 ## 5. 当前限制
 
-- 已完成 4V4 Headless 基线与 **1 台 iPhone 11 + 7 个本机 Boot/Battle UI 驱动**的真实 LAN 全链路；尚未完成 8 台物理设备、Android 真机（OPPO 无 Wi-Fi/ColorOS 安装安全验证阻塞）、真实手指触控和弱网质量压测。
+- 已完成 4V4 Headless 基线与 **1 台 iPhone 11 + 7 个本机 Boot/Battle UI 驱动**的真实 LAN 全链路；本机 `tools/run_weak_network_smoke.sh` 已覆盖 1V1 回环的延迟/抖动/丢包/重复包、鲜票重连与单次 ACK（证据 `~/.warfire/smoke/p2p3-weak-network-20261216/EVIDENCE.md`）；尚未完成 8 台物理设备、Android 真机（OPPO PFVM10 adb 已连接、Wi-Fi radio 开启但未关联/无 IP/默认路由，历史 ColorOS 安装安全验证阻塞）、4V4 真机弱网/带宽矩阵和真实手指触控。
 - 当前快照仍为全量 JSON，尚未实现 Delta、分片、拥塞控制和客户端带宽预算。
 - 暂无 4V4 专属大厅 UI、队伍语音/标记、观战 60 秒延迟和匹配系统。
 - 地图平衡仍为原型参数，尚未做长时间 AI/真人混战和资源距离统计冻结。

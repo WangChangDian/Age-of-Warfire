@@ -87,6 +87,7 @@ func _run() -> void:
 	state_hash = WarfireSnapshotSerializer.state_hash(runner.world)
 
 	await _test_initial_flow_and_shutdown()
+	await _test_duplicate_command_ack_is_ignored()
 	await _test_reconnect_success_with_fresh_ticket()
 	await _test_reconnect_player_already_connected_retry()
 	await _test_reconnect_rejects_reused_ticket()
@@ -135,6 +136,22 @@ func _test_initial_flow_and_shutdown() -> void:
 	_check(client.state == WarfireBattleNetworkClient.STATE_STOPPED and client.local_player_id == 0, "shutdown enters terminal STOPPED and clears identity")
 	client.shutdown()
 	_check(client.state == WarfireBattleNetworkClient.STATE_STOPPED, "shutdown is idempotent")
+	await _dispose_client(client)
+
+
+func _test_duplicate_command_ack_is_ignored() -> void:
+	var client := _create_client(null, false)
+	await _bring_live(client, 10)
+	var pending: Dictionary = client.send_command("MOVE", {"unit_ids": [1], "target_cell": [12, 12]})
+	_check(bool(pending.get("accepted", false)), "duplicate ACK test command is pending")
+	var command_id := str(pending.get("command_id", ""))
+	_feed_server(client, WarfireGameProtocol.COMMAND_ACK, {"command_id": command_id, "accepted": true})
+	_check(client.command_results.size() == 1, "first command ACK emits one result")
+	_feed_server(client, WarfireGameProtocol.COMMAND_ACK, {"command_id": command_id, "accepted": true})
+	_feed_server(client, WarfireGameProtocol.COMMAND_ACK, {"command_id": command_id, "accepted": false, "reason": "DUPLICATE"})
+	_check(client.command_results.size() == 1, "duplicate command ACKs are ignored")
+	_check(bool(client.command_results[0].get("accepted", false)) and str(client.command_results[0].get("reason", "")) == "", "first command ACK result is preserved")
+	_check(client.state == WarfireBattleNetworkClient.STATE_LIVE, "duplicate command ACK does not change LIVE state")
 	await _dispose_client(client)
 
 

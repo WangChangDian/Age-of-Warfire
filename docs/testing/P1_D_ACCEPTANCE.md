@@ -2,7 +2,7 @@
 
 **级别：MUST（P1 单机原型）**  
 **执行时机：契约与策略批次完成并获负责人放行后**  
-**当前状态：2026-12-16 三档平衡按现有矩阵冻结（不改 AIProfile/内容/阈值）；P1-D 自动化闭环通过；Android 0.2.1 APK 已在 Xiaomi 完成四时代/战斗维修 QA、在 OPPO PFVM10 完成 Replay UI 复测；iPhone 11 当前安装 Release 配置 QA IPA `0dae65cc...` 并完成隐藏退出按钮/旧区域无响应/QA 门禁/进入实战返回大厅自动验证，上一 Debug IPA `ac095967...` 的 Render/Visibility/Age4 UI/P1 Combat/Repair/Local（附加 Zoom/Replay）自动 QA 保留为历史基线；真实手指系统手势退出与生命周期等人工项仍待确认，P1 完整收官仍未勾选；最近完整门禁日志 `~/.warfire/smoke/p1-ios-release-qa-ci-full-20261215.log` 通过**
+**当前状态：2026-12-16 三档平衡按现有矩阵冻结（不改 AIProfile/内容/阈值）；P1-D 自动化闭环通过；Android 0.2.1 APK 已在 Xiaomi 完成四时代/战斗维修 QA、在 OPPO PFVM10 完成 Replay UI 复测；iPhone 11 当前安装 Release 配置 QA IPA `0dae65cc...` 并完成隐藏退出按钮/旧区域无响应/QA 门禁/进入实战返回大厅自动验证，上一 Debug IPA `ac095967...` 的 Render/Visibility/Age4 UI/P1 Combat/Repair/Local（附加 Zoom/Replay）自动 QA 保留为历史基线；真实手指系统手势退出与生命周期等人工项仍待确认，P1 完整收官仍未勾选；P1 验收日志 `~/.warfire/smoke/p1-ios-release-qa-ci-full-20261215.log` 与 2026-12-16 阶段 4 最新完整门禁 `~/.warfire/smoke/p2p3-stage4-ci-full-20261216.log` 通过**
 
 ## 1. 目标
 
@@ -122,4 +122,4 @@
 - iOS Release 配置 QA 包的隐藏退出按钮、旧区域无响应、QA 门禁与进入实战并返回大厅已自动通过；正式 Distribution 发布包、商店配置与真实手指系统手势退出仍待后续/人工确认。
 - 当前 P1 未完成项：真实手指系统手势退出、真实手指生命周期/退出确认、raw 双指硬件矩阵、小屏/大字号“更多”按钮；三档平衡已于 2026-12-16 冻结（`ai.normal` 四时代主线、`ai.easy`/`ai.hard` 早期决战；不改 Profile/内容/阈值）。详见 `P1_ACCEPTANCE_REPORT.md`。
 - 新增 Debug QA 入口：`WARFIRE_AGE4_UI_QA=1` 或 `user://warfire_age4_ui_qa.flag`（四时代科技/升级/建造/生产 UI 截图），`WARFIRE_P1_COMBAT_UI_QA=1` 或 `user://warfire_p1_combat_ui_qa.flag`（剑士攻击、受损建筑维修前后、引擎内双触点缩放）；两者均以 `OS.is_debug_build()` 门禁，Release 不启用。
-- 2026-12-15 在 P1-D 提交后的干净工作区执行 `tools/ci.sh --full`：✅ `CI FULL PASSED`（含全部 Godot 测试、双地图 AI smoke、Maven、网络/4V4/观战 Smoke、Backend dev/4V4 全链路），日志 `~/.warfire/smoke/p1d-four-age-ci-full-20261215.log`；首次提交 `41e4677` 的通过日志备份为 `~/.warfire/smoke/p1d-four-age-ci-full-41e4677-20261215.log`。2026-12-16 Release QA 门禁修复后的最近全量日志为 `~/.warfire/smoke/p1-ios-release-qa-ci-full-20261215.log`（`CI FULL PASSED`）。
+- 2026-12-15 在 P1-D 提交后的干净工作区执行 `tools/ci.sh --full`：✅ `CI FULL PASSED`（含全部 Godot 测试、双地图 AI smoke、Maven、网络/4V4/观战 Smoke、Backend dev/4V4 全链路），日志 `~/.warfire/smoke/p1d-four-age-ci-full-20261215.log`；首次提交 `41e4677` 的通过日志备份为 `~/.warfire/smoke/p1d-four-age-ci-full-41e4677-20261215.log`。2026-12-16 Release QA 门禁修复日志为 `~/.warfire/smoke/p1-ios-release-qa-ci-full-20261215.log`（`CI FULL PASSED`）；阶段 4 最新全量日志为 `~/.warfire/smoke/p2p3-stage4-ci-full-20261216.log`（`CI FULL PASSED`，含本机 UDP 弱网代理 Smoke）。

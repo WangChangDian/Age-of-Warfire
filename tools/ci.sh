@@ -100,6 +100,7 @@ fi
 if [[ "$MODE" == "--full" ]]; then
   run ./backend/spring-app/mvnw -f backend/spring-app/pom.xml test
   run tools/run_network_smoke.sh
+  run tools/run_weak_network_smoke.sh
   run tools/run_network_4v4_smoke.sh
   run tools/run_battle_4v4_smoke.sh
   run tools/run_network_spectator_smoke.sh

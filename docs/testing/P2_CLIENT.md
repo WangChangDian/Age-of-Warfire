@@ -1,7 +1,7 @@
 # P2 客户端联机与控制面 API
 
 > 更新时间：2026-12-16
-> 当前阶段：**P2-A 控制面基础层、P2-B 联机大厅/房间 UI、P2-C 联机 Battle 闭合与重连、P2-D 比赛详情/我的战绩/资料面板均已实现**；2026-12-16 完成 iPhone 11 + 桌面 Boot/Battle UI 真实 LAN 1V1 与 1 台 iPhone + 7 个本机 Boot/Battle UI 驱动的 4V4 LAN（自动注入），并修复 Android INTERNET 权限、房间轮询竞争与过期文案；Android 真机因无 Wi-Fi/ColorOS 安装安全验证阻塞未联调；8 台物理设备与弱网仍待后续。
+> 当前阶段：**P2-A 控制面基础层、P2-B 联机大厅/房间 UI、P2-C 联机 Battle 闭合与重连、P2-D 比赛详情/我的战绩/资料面板均已实现**；2026-12-16 完成 iPhone 11 + 桌面 Boot/Battle UI 真实 LAN 1V1、1 台 iPhone + 7 个本机 Boot/Battle UI 驱动的 4V4 LAN（自动注入）、本机 UDP 延迟/抖动/丢包/重复包弱网回归，并修复 Android INTERNET 权限、房间轮询竞争与过期文案；Android OPPO 当前 Wi-Fi 未关联且历史 ColorOS 安装安全验证阻塞，8 台物理设备与真机弱网仍待后续。
 
 ## 1. 范围与边界
 
@@ -68,7 +68,7 @@
   - 其他成员在房间进入 `IN_MATCH` 后单独调用 `GET /rooms/{roomId}/join-ticket`；
   - 客户端校验房间/对局 ID、地图、端口、协议版本与 Catalog Hash 后，将 snake_case 会话写入 `user://network_session.json` 再切换 `Battle.tscn`；不共享、不打印票据。
 - 进入单人前会清理残留 `user://network_session.json`，避免玩过联机后误入网络模式；现有 `WARFIRE_JOIN_TICKET` 环境变量入口与 QA smoke 不受影响。
-- 房间 UI 与票据交接已由 `run_online_lobby_tests.gd` 96 项、真实双进程 Boot 联调，以及 **iPhone 11 + 桌面 Godot Boot/Battle UI 真实 LAN 1V1** 验证；iPhone 侧使用 CoreDevice HID 自动注入（不是真实手指），完成连网权限、加入/准备/进入 Battle/采集命令 ACK/主动返回大厅；证据 `~/.warfire/smoke/p2p3-real-device-lan-20261216/phase1-1v1/EVIDENCE.md`。Android OPPO 因无 Wi-Fi 且 ColorOS 安装安全验证阻塞未安装/联调新 LAN APK。
+- 房间 UI 与票据交接已由 `run_online_lobby_tests.gd` 96 项、真实双进程 Boot 联调，以及 **iPhone 11 + 桌面 Godot Boot/Battle UI 真实 LAN 1V1** 验证；iPhone 侧使用 CoreDevice HID 自动注入（不是真实手指），完成连网权限、加入/准备/进入 Battle/采集命令 ACK/主动返回大厅；证据 `~/.warfire/smoke/p2p3-real-device-lan-20261216/phase1-1v1/EVIDENCE.md`。Android OPPO PFVM10 当前 adb 已连接、Wi-Fi radio 开启但未关联（无 IP/默认路由）且历史 ColorOS 安装安全验证阻塞，未完成 LAN 真机联调。
 
 ## 6. 联机 Battle 闭合、重连与清理（P2-C）
 
@@ -80,7 +80,7 @@
 - 断线时未确认的 `pending_commands` 不自动重放，逐个以 `RECONNECTED_UNKNOWN` 失败结果结束，防止服务端重复执行；重连恢复后新命令可继续 ACK。
 - 失败/重连状态使用全屏 `联机重连中 / 联机连接失败` 覆盖层，提供“返回大厅”；重连成功自动隐藏。网络模式不显示本地“再来一局”、不写本地回放，结算层区分胜利/战败/平局并显示结束原因，退出按钮为“返回大厅”。
 - `user://network_session.json` 是一次性 Battle 交接：Battle 在 `_ready()` 读取后立即清理；`MATCH_END`、主动退出、`_exit_tree()` 和返回大厅会幂等清理会话、停止重连、释放 `/root/NetworkRuntime`、全局 `multiplayer_peer` 与重连控制面客户端。进入单机前仍由 Boot 清理残留会话。
-- 当前限制：本机双 Godot UI 进程回环、iPhone 11 + 桌面 Boot/Battle UI 真实 LAN 1V1、iPhone 11 + 7 个本机 Boot/Battle UI 驱动的 4V4 LAN（1 台物理设备 + 7 个 UI 客户端，不是 8 台物理设备）及桌面真实后端资料/战绩流程已通过；Android 真机因设备离线/ColorOS 安装安全验证未联调；8 台物理设备、多真机资料/战绩 UI 排版、弱网/丢包/延迟矩阵仍待完成。90 秒重连窗口后的托管/判负策略见 ADR-0014（提议，待负责人批准），不得在客户端或 Java 复制规则。
+- 当前限制：本机双 Godot UI 进程回环、iPhone 11 + 桌面 Boot/Battle UI 真实 LAN 1V1、iPhone 11 + 7 个本机 Boot/Battle UI 驱动的 4V4 LAN（1 台物理设备 + 7 个 UI 客户端，不是 8 台物理设备）、桌面真实后端资料/战绩流程与本机 UDP 故障代理回归已通过；Android OPPO PFVM10 当前 adb 已连接、Wi-Fi radio 开启但未关联（无 IP/默认路由）且历史 ColorOS 安装安全验证阻塞，未完成 Android 真机联调；8 台物理设备、多真机资料/战绩 UI 排版、真机弱网/带宽矩阵仍待完成。90 秒重连窗口后的托管/判负策略见 ADR-0014（提议，待负责人批准），不得在客户端或 Java 复制规则。
 
 ## 6.1 资料/战绩与比赛历史（P2-D）
 
@@ -117,16 +117,19 @@
 ```bash
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game/godot \
   --script res://tests/run_backend_client_tests.gd
+./tools/run_weak_network_smoke.sh
 ./tools/ci.sh --full
 ```
 
 - `run_backend_client_tests.gd`：**218 项通过**（fake transport，无真实后端依赖），覆盖成功响应、全部端点/请求体/路径、缺字段/错类型/无效 JSON、超时、不可达、取消、401 单次重建上限、403/404/409/503 映射（含 `MAP_SLOTS_UNSUPPORTED`、`MATCH_NOT_FOUND`、`MATCH_PARTICIPANT_REQUIRED`、`LIMIT_INVALID` 与中文提示）、控制面通用错误别名（`BAD_REQUEST`/`FORBIDDEN`/`NOT_FOUND`/`CONFLICT`/`SERVICE_UNAVAILABLE`）、会话持久化/恢复/重置、资料 GET/PATCH 同步昵称与身份校验、`get_match`/`list_my_matches` 严格校验与 limit 边界、未配置后端离线隔离、敏感 token/ticket 不出现在日志或错误文案。
 - `run_online_lobby_tests.gd`：**168 项通过**（fake transport + 真实 Boot 场景），覆盖模式切换、懒加载、离线隔离、游客 401 恢复、房间列表字段（房间码/房主/地图/模式/人数上限/状态）、地图出生点容量与席位联动/创建/加入/准备/离开、房主/成员权限、中文错误提示、轮询前后台启停、在途轮询阻塞时用户操作等待、`NETWORK_REQUEST_BUSY` 误报防护、资料/战绩入口、资料 GET/PATCH 与昵称同步、最近比赛列表/空态/加载失败重试/离线不发请求、请求取消与返回、ui_cancel/Android Back、关闭房间、单人入口清理残留会话，以及房主 start 和成员 join-ticket 两种票据交接。
 - `run_lobby_tests.gd`：**71 项通过**；保留原 69 项大厅回归，新增单人入口忽略并清理残留网络会话的断言。
-- `run_battle_network_client_tests.gd`：**98 项通过**（fake connect/provider，无真实 ENet），覆盖首次流程、鲜票重连、`PLAYER_ALREADY_CONNECTED` 重试、旧票拒绝、非可恢复票据错误、重试耗尽、shutdown 取消、身份变化、AUTH/快照/单调 Tick 校验、MATCH_END 终止、无 provider 断开和 APP_RESUMED 活动超时。
+- `run_battle_network_client_tests.gd`：**105 项通过**（fake connect/provider，无真实 ENet），覆盖首次流程、鲜票重连、`PLAYER_ALREADY_CONNECTED` 重试、旧票拒绝、非可恢复票据错误、重试耗尽、shutdown 取消、身份变化、AUTH/快照/单调 Tick 校验、重复 `COMMAND_ACK` 仅处理一次、MATCH_END 终止、无 provider 断开和 APP_RESUMED 活动超时。
 - `run_battle_network_lifecycle_tests.gd`：**56 项通过**，覆盖网络 Battle 准备层 CONNECTING/AUTHENTICATING/AUTHENTICATED/LIVE/重连/失败状态文字、重连/失败覆盖层、重连窗口过期不宣称席位释放、胜利/战败/平局原因、MATCH_END 与主动退出清理、`NetworkRuntime`/全局 peer 释放、一次性会话消费，以及控制面 `get_join_ticket` 的映射/错误/超时/对局变化回归。
 - 真实 `HTTPRequest` transport 额外验证了本地 HTTP GET、取消、超时；真实 Spring Boot 控制面联调（两个客户端）完成游客登录、资料读取、房间列表/创建/加入/准备/离开，并确认重复创建房间收到 `ALREADY_IN_ROOM`。证据：`~/.warfire/smoke/p2-client-control-api-20261216/`（`EVIDENCE.md`、`live-backend-client.log`、`ci-quick.log`、`ci-full.log`）。
-- 本轮 `tools/ci.sh --full` 通过（`CI FULL PASSED`，日志 `~/.warfire/smoke/player-profile-matches-20261216/ci-full.log`），字体检查 `586 chars / 146264 bytes`，Maven 20 项（含 MatchQuery 8 项）与 Network/4V4/Spectator/Backend dev/Backend 4V4、真实本机双 UI 全链路及新增 `BACKEND MATCH QUERY SMOKE PASSED` 通过；地图席位容量修复、Android `INTERNET` 权限、房间轮询竞争/过期文案修复、iPhone+桌面 1V1 与 iPhone+7 UI 驱动 4V4 证据在 `~/.warfire/smoke/p2p3-real-device-lan-20261216/phase1-1v1/EVIDENCE.md`、`~/.warfire/smoke/p2p3-4v4-lan-20261216/EVIDENCE.md`；比赛详情/战绩/资料面板真实后端与截图证据在 `~/.warfire/smoke/player-profile-matches-20261216/EVIDENCE.md`。
+- 本轮（阶段 4）`tools/ci.sh --full` 通过（`CI FULL PASSED`，日志 `~/.warfire/smoke/p2p3-stage4-ci-full-20261216.log`），字体检查 `586 chars / 146264 bytes`，Maven 20 项（含 MatchQuery 8 项）与 Network/Weak Network/4V4/Spectator/Backend dev/Backend 4V4、真实本机双 UI 全链路及 `BACKEND MATCH QUERY SMOKE PASSED` 通过；地图席位容量修复、Android `INTERNET` 权限、房间轮询竞争/过期文案修复、iPhone+桌面 1V1 与 iPhone+7 UI 驱动 4V4 证据在 `~/.warfire/smoke/p2p3-real-device-lan-20261216/phase1-1v1/EVIDENCE.md`、`~/.warfire/smoke/p2p3-4v4-lan-20261216/EVIDENCE.md`；比赛详情/战绩/资料面板真实后端与截图证据在 `~/.warfire/smoke/player-profile-matches-20261216/EVIDENCE.md`。
+- 本地 UDP 弱网回归（2026-12-16）：`tools/run_weak_network_smoke.sh` 通过 35ms 延迟/15ms 抖动、每方向每 17 包丢 1、每 19 包复制 1 的真实 ENet 回环；鲜票重连成功、前后命令各仅 1 次 accepted ACK，归档运行 `proxy stats dropped=9 duplicated=8 delayed=173 max_queue=11`；`run_battle_network_client_tests.gd` 105 项验证重复 ACK 忽略，`run_battle_network_lifecycle_tests.gd` 56 项验证 MATCH_END/退出清理。证据 `~/.warfire/smoke/p2p3-weak-network-20261216/EVIDENCE.md`；真机弱网与 Android 真机仍未验收。
+- 设备收尾（2026-12-16）：iPhone 11 fresh uninstall 后恢复安装归档 Release 配置 QA IPA `0dae65cc...`，冷启动正常大厅（截图 SHA-256 `6b3ddf4a...a32d9`）；证据 `~/.warfire/smoke/p2p3-ios-restore-release-qa-20261216/EVIDENCE.md`。LAN Debug QA IPA `bd991ee...` 及其 1V1/4V4 证据保留归档；真实手指系统手势退出仍未人工验收。
 - 真实本机链路：`tools/run_online_ui_lan_smoke.sh` 启动两个独立 Godot Boot/Battle UI 进程，经真实 Spring Boot → Agent → Headless 完成创建/加入/准备/开局、双方首轮命令 ACK、owner 断线换票重连、双方重连后命令 ACK 和返回大厅清理；快速与完整门禁均通过。桌面可见窗口截图见 `~/.warfire/smoke/p2-client-lan-20261216/visible-ui/screenshots/`，总证据见同目录 `EVIDENCE.md`。真实本机属于回环拓扑，不替代多设备真机联调。
 - 2026-12-16 真实后端资料/战绩链路：`real_backend_profile_check.gd` 用真实 `WarfireBoot`/`OnlineLobbyPanel`/`WarfireBackendClient` 连接真实 Spring Boot/PostgreSQL/Agent，完成游客创建、资料 GET、昵称 PATCH 与会话同步、创建/加入/准备/开局、RUNNING 与 ENDED WIN 比赛详情、`list_my_matches` 摘要及资料/历史 UI 截图；`REAL_BACKEND_PROFILE_CHECK_PASSED checks=17`，证据 `~/.warfire/smoke/player-profile-matches-20261216/real-client.log`、`screenshots/profile-empty.png`、`profile-history-win.png`、`profile-nickname-saved.png`。该流程为桌面可见窗口自动 QA，不是手机真机/真实手指。
 - 2026-12-16 真实 LAN 1V1：Mac `192.168.110.177` 上启动 Spring Boot `*:8080`、Agent `*:18112`（`advertise-host=192.168.110.177`、`bind-ip=0.0.0.0`）和 Headless UDP `18021`；iPhone 11 安装 LAN Debug QA IPA `bd991ee...`（CoreDevice HID 自动注入）与桌面 Godot Boot/Battle UI 经真实 LAN 完成 1V1。客户端日志无 token/ticket/Authorization 泄漏；iPhone 采集命令显示“采集命令已下达”，食物 300→330→380→1270；桌面 owner 首轮命令与重连后命令 `accepted=true`、`reconnect_successes=1`。证据同上目录 `phase1-1v1/EVIDENCE.md`。
