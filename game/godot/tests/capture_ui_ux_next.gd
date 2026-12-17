@@ -51,8 +51,7 @@ func _capture_boot(out_dir: String) -> bool:
 		return false
 	if boot is WarfireBoot:
 		(boot as WarfireBoot)._on_settings_pressed()
-		for _frame in range(4):
-			await process_frame
+		await create_timer(0.25, true, false, true).timeout
 		return await _save_frame(out_dir.path_join("stage2-boot-settings.png"))
 	return true
 
@@ -517,8 +516,7 @@ func _capture_batch2_stage2(out_dir: String) -> bool:
 		return false
 	var lobby := boot as WarfireBoot
 	lobby._on_settings_pressed()
-	for _frame in range(5):
-		await process_frame
+	await create_timer(0.25, true, false, true).timeout
 	if not await _save_frame(out_dir.path_join("batch2-stage2-settings.png")):
 		return false
 	var manifest_raw: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/audio/AUDIO_MANIFEST.json"))

@@ -18,6 +18,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "game/godot/assets/audio"
 SAMPLE_RATE = 22050
+LOOP_DURATION_SECONDS = 32.0
+LOOP_TAIL_SECONDS = 2.0
+MIX_PROFILE = "warfire_audio_mix_v3"
+LOOP_SEAM_MAX_SAMPLE_DELTA = 128
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -105,6 +109,22 @@ def _normalize(buf: list[float], target_peak: float) -> list[float]:
         return buf
     scale = target_peak / peak
     return [max(-1.0, min(1.0, v * scale)) for v in buf]
+
+
+def _fold_loop(buf: list[float], duration: float) -> list[float]:
+    frame_count = int(round(duration * SAMPLE_RATE))
+    if len(buf) < frame_count:
+        buf = buf + [0.0] * (frame_count - len(buf))
+    folded = buf[:frame_count]
+    for index in range(frame_count, len(buf)):
+        folded[index - frame_count] += buf[index]
+    return folded
+
+
+def _seam_sample_delta(buf: list[float]) -> int:
+    first = int(max(-1.0, min(1.0, buf[0])) * 32767.0) if buf else 0
+    last = int(max(-1.0, min(1.0, buf[-1])) * 32767.0) if buf else 0
+    return abs(first - last)
 
 
 def _metrics(buf: list[float]) -> tuple[float, float]:
@@ -232,37 +252,95 @@ def build_assets() -> dict[str, list[float]]:
     assets["match_defeat"] = _normalize(buf, 0.48)
     assets["match_draw"] = _chime([440.0, 440.0, 659.25], 0.13, 0.66, 0.42, 2.6)
 
-    # Seamless 16-second lobby loop: pentatonic plucks + quiet sustained drone.
-    buf = _buffer(16.0)
+    # Seamless 32-second lobby loop: four contrasting phrases over a cyclic
+    # chord progression, with muted plucks, warm pad, bass pulse and soft wood rhythm.
+    loop_frames = int(round(LOOP_DURATION_SECONDS * SAMPLE_RATE))
+    buf = _buffer(LOOP_DURATION_SECONDS + LOOP_TAIL_SECONDS)
     melody = [
-        261.63, 293.66, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66,
-        261.63, 329.63, 392.0, 440.0, 523.25, 440.0, 392.0, 329.63,
-        293.66, 329.63, 392.0, 493.88, 440.0, 392.0, 329.63, 293.66,
-        261.63, 293.66, 329.63, 392.0, 440.0, 392.0, 329.63, 261.63,
+        261.63, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66, 329.63,
+        261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 440.0, 392.0,
+        329.63, 392.0, 440.0, 523.25, 587.33, 523.25, 440.0, 392.0,
+        329.63, 392.0, 440.0, 523.25, 440.0, 392.0, 329.63, 293.66,
+        220.0, 261.63, 329.63, 392.0, 329.63, 293.66, 261.63, 293.66,
+        220.0, 261.63, 293.66, 329.63, 392.0, 440.0, 392.0, 329.63,
+        293.66, 329.63, 392.0, 440.0, 523.25, 440.0, 392.0, 329.63,
+        293.66, 329.63, 392.0, 329.63, 293.66, 261.63, 293.66, 261.63,
     ]
-    for i, freq in enumerate(melody):
-        _add_tone(buf, i * 0.5, 0.46, freq, amp=0.16, decay=3.2, attack=0.03, release=0.11, harmonic=0.16)
-        _add_tone(buf, i * 0.5 + 0.02, 0.42, freq * 0.5, amp=0.055, decay=2.7, attack=0.04, release=0.12)
-        if i % 8 == 0:
-            _add_tone(buf, i * 0.5, 0.90, freq * 0.25, amp=0.045, decay=1.6, attack=0.08, release=0.22, harmonic=0.1)
-    for i in range(len(buf)):
-        t = i / SAMPLE_RATE
-        drone = 0.055 * math.sin(2.0 * math.pi * 130.5 * t) + 0.032 * math.sin(2.0 * math.pi * 196.0 * t)
-        swell = 0.55 + 0.25 * math.sin(2.0 * math.pi * 0.125 * t)
-        buf[i] += drone * swell
-    assets["lobby_music"] = _normalize(buf, 0.20)
+    for index, freq in enumerate(melody):
+        start = index * 0.5
+        duration = 0.46 if index < len(melody) - 1 else 0.55
+        _add_tone(buf, start, duration, freq, amp=0.125, decay=3.1, attack=0.028, release=0.11, harmonic=0.16)
+        _add_tone(buf, start + 0.02, 0.42, freq * 0.5, amp=0.044, decay=2.8, attack=0.04, release=0.12)
+        if index % 8 == 0:
+            _add_tone(buf, start, 0.95, freq * 0.25, amp=0.036, decay=1.7, attack=0.08, release=0.22, harmonic=0.12)
+    chords = [
+        (130.81, 196.0, 164.81),
+        (110.0, 164.81, 130.81),
+        (87.31, 130.81, 110.0),
+        (98.0, 146.83, 123.47),
+        (130.81, 196.0, 164.81),
+        (110.0, 164.81, 130.81),
+        (87.31, 130.81, 110.0),
+        (98.0, 146.83, 123.47),
+    ]
+    for chord_index, chord in enumerate(chords):
+        chord_start = chord_index * 4.0
+        for note_index, chord_note in enumerate(chord):
+            _add_tone(buf, chord_start, 3.78, chord_note, amp=0.036, decay=0.18, attack=0.5, release=0.62, harmonic=0.12, shape="triangle")
+        _add_tone(buf, chord_start + 0.25, 1.75, chord[2] * 2.0, amp=0.016, decay=1.8, attack=0.35, release=0.45, harmonic=0.1)
+        for beat in range(2):
+            bass_start = chord_start + beat * 2.0
+            _add_tone(buf, bass_start, 0.62, chord[0] * 0.5, amp=0.05, decay=3.5, attack=0.025, release=0.12, harmonic=0.2)
+            _add_tone(buf, bass_start + 0.03, 0.25, chord[0], amp=0.024, decay=4.5, attack=0.015, release=0.08, harmonic=0.14)
+        _add_tone(buf, chord_start, 0.24, 82.0, 54.0, amp=0.034, decay=7.0, attack=0.008, release=0.07)
+        _add_tone(buf, chord_start + 0.02, 0.07, 185.0, 150.0, amp=0.012, decay=10.0, attack=0.004, release=0.03)
+    for pulse in range(32):
+        pulse_start = pulse * 1.0
+        _add_noise(buf, pulse_start + 0.06, 0.07, 100 + pulse, amp=0.017, decay=10.0, smoothing=0.7, attack=0.003, release=0.025)
+        if pulse % 4 == 2:
+            _add_tone(buf, pulse_start + 0.12, 0.14, 246.94, 220.0, amp=0.012, decay=8.0, attack=0.005, release=0.04, shape="triangle")
+    for bell_index, bell_freq in enumerate([783.99, 880.0, 659.25, 783.99]):
+        _add_tone(buf, bell_index * 8.0 + 0.27, 1.75, bell_freq, amp=0.021, decay=2.8, attack=0.02, release=0.52, harmonic=0.18)
+    for index in range(loop_frames):
+        t = index / SAMPLE_RATE
+        drone = (
+            0.022 * math.sin(2.0 * math.pi * 65.0 * t)
+            + 0.017 * math.sin(2.0 * math.pi * 97.5 * t)
+            + 0.010 * math.sin(2.0 * math.pi * 130.0 * t)
+        )
+        swell = 0.62 + 0.24 * math.sin(2.0 * math.pi * 0.09375 * t) + 0.09 * math.sin(2.0 * math.pi * 0.1875 * t)
+        buf[index] += drone * swell
+    assets["lobby_music"] = _normalize(_fold_loop(buf, LOOP_DURATION_SECONDS), 0.20)
 
-    # Seamless 16-second battle ambience: low wind partials and sparse distant drums.
-    buf = _buffer(16.0)
-    for freq, amp in [(37.0, 0.16), (55.0, 0.11), (73.0, 0.07), (109.0, 0.04)]:
-        for i in range(len(buf)):
-            t = i / SAMPLE_RATE
-            lfo = 0.55 + 0.35 * math.sin(2.0 * math.pi * 0.125 * t + freq * 0.02)
-            buf[i] += amp * lfo * math.sin(2.0 * math.pi * freq * t)
+    # Seamless 32-second battle ambience: layered night wind, distant war drums,
+    # sparse horn calls and small camp embers. Periodic partials use integer
+    # cycles over the loop so the seam is zero-phase before event tails are folded.
+    buf = _buffer(LOOP_DURATION_SECONDS + LOOP_TAIL_SECONDS)
+    for freq, amp, lfo_rate in [(36.0, 0.125, 0.09375), (54.0, 0.090, 0.15625), (72.0, 0.056, 0.09375), (108.0, 0.032, 0.1875), (144.0, 0.017, 0.15625)]:
+        for index in range(loop_frames):
+            t = index / SAMPLE_RATE
+            lfo = 0.58 + 0.28 * math.sin(2.0 * math.pi * lfo_rate * t) + 0.10 * math.sin(2.0 * math.pi * 0.0625 * t)
+            buf[index] += amp * lfo * math.sin(2.0 * math.pi * freq * t)
+    for gust_index, gust_start in enumerate([1.5, 8.75, 15.25, 22.75, 26.5]):
+        _add_noise(buf, gust_start, 3.1, 240 + gust_index, amp=0.06, decay=0.35, smoothing=0.982, attack=0.75, release=0.85)
+    _add_tone(buf, 11.25, 4.3, 49.0, 38.0, amp=0.10, decay=0.28, attack=1.2, release=1.0, harmonic=0.15)
+    _add_tone(buf, 27.75, 4.1, 46.0, 36.0, amp=0.09, decay=0.3, attack=1.1, release=0.95, harmonic=0.15)
     for hit in range(16):
-        _add_tone(buf, hit * 1.0 + 0.06, 0.28, 68.0, 44.0, amp=0.26, decay=6.0, attack=0.005, release=0.08)
-    _add_noise(buf, 0.0, 16.0, 44, amp=0.11, decay=0.05, smoothing=0.985, attack=0.06, release=0.08)
-    assets["battle_ambient"] = _normalize(buf, 0.20)
+        hit_start = hit * 2.0 + 0.24
+        accent = 1.0 if hit % 4 == 0 else 0.72
+        _add_tone(buf, hit_start, 0.36, 66.0, 42.0, amp=0.20 * accent, decay=5.8, attack=0.007, release=0.11, harmonic=0.08)
+        _add_noise(buf, hit_start, 0.15, 300 + hit, amp=0.035 * accent, decay=9.0, smoothing=0.86, attack=0.004, release=0.06)
+        if hit % 2 == 1:
+            _add_tone(buf, hit_start + 0.72, 0.19, 92.0, 70.0, amp=0.045, decay=8.0, attack=0.006, release=0.06)
+    for horn_index, horn_start in enumerate([4.75, 12.75, 20.75, 28.75]):
+        root = [98.0, 87.31, 110.0, 98.0][horn_index]
+        _add_tone(buf, horn_start, 1.6, root, amp=0.044, decay=0.55, attack=0.26, release=0.48, harmonic=0.18, shape="triangle")
+        _add_tone(buf, horn_start + 0.78, 1.85, root * 1.5, amp=0.036, decay=0.55, attack=0.22, release=0.52, harmonic=0.15, shape="triangle")
+    ember_starts = [2.8, 5.9, 8.1, 13.6, 17.9, 21.2, 24.4, 29.8]
+    for ember_index, ember_start in enumerate(ember_starts):
+        _add_tone(buf, ember_start, 0.055, 880.0 + ember_index * 37.0, 610.0, amp=0.010, decay=10.0, attack=0.002, release=0.018, harmonic=0.2)
+        _add_noise(buf, ember_start, 0.045, 400 + ember_index, amp=0.016, decay=10.0, smoothing=0.55, attack=0.002, release=0.018)
+    assets["battle_ambient"] = _normalize(_fold_loop(buf, LOOP_DURATION_SECONDS), 0.20)
 
     return assets
 
@@ -294,8 +372,8 @@ ASSET_META = {
     "match_victory": ("SFX", False, ["audio.match.victory"], 0.20, 1, "Victory chord sequence"),
     "match_defeat": ("SFX", False, ["audio.match.defeat"], 0.20, 1, "Defeat descending phrase"),
     "match_draw": ("SFX", False, ["audio.match.draw"], 0.20, 1, "Neutral draw phrase"),
-    "lobby_music": ("Music", True, ["audio.music.lobby"], 0.0, 1, "Original seamless 16-second lobby music loop"),
-    "battle_ambient": ("Ambient", True, ["audio.ambient.battle"], 0.0, 1, "Original seamless 16-second battle ambience loop"),
+    "lobby_music": ("Music", True, ["audio.music.lobby"], 0.0, 1, "Original seamless 32-second layered lobby music loop"),
+    "battle_ambient": ("Ambient", True, ["audio.ambient.battle"], 0.0, 1, "Original seamless 32-second layered battle ambience loop"),
 }
 
 
@@ -325,6 +403,19 @@ VARIATION_GROUPS = {
     "building_damaged": [
         {"pitch_scale": 0.95, "gain_db": -0.2},
         {"pitch_scale": 1.00, "gain_db": 0.0},
+    ],
+    "command_attack": [
+        {"pitch_scale": 0.96, "gain_db": -0.4},
+        {"pitch_scale": 1.00, "gain_db": 0.0},
+        {"pitch_scale": 1.04, "gain_db": -0.3},
+    ],
+    "unit_produced": [
+        {"pitch_scale": 0.98, "gain_db": -0.1},
+        {"pitch_scale": 1.02, "gain_db": 0.0},
+    ],
+    "building_placed": [
+        {"pitch_scale": 0.97, "gain_db": -0.3},
+        {"pitch_scale": 1.03, "gain_db": 0.0},
     ],
 }
 
@@ -363,6 +454,7 @@ def main() -> int:
             "rms_dbfs": rms_db,
             "mix_role": _mix_role(bus, loop),
             "peak_headroom_to_minus_one_db": round(-1.0 - peak_db, 2),
+            "loop_seam_sample_delta": _seam_sample_delta(buf) if loop else 0,
             "variation_steps": variation_steps,
             "default_volume_db": 0.0,
             "cooldown_seconds": cooldown,
@@ -384,16 +476,17 @@ def main() -> int:
     manifest = {
         "schema_version": 1,
         "source_type": "project_original_procedural_synthesis",
-        "note": "Original procedurally synthesized UI/combat SFX, deterministic runtime variation profiles and 16-second seamless loops; no external or placeholder audio files.",
-        "mix_profile": "warfire_audio_mix_v2",
+        "note": "Original procedurally synthesized UI/combat SFX, deterministic runtime variation profiles and 32-second layered seamless loops; no external or placeholder audio files.",
+        "mix_profile": MIX_PROFILE,
         "mix_targets": {
             "ceiling_dbfs": -1.0,
             "max_rms_dbfs": -8.0,
             "sfx_peak_min_dbfs": -10.0,
             "sfx_peak_max_dbfs": -4.0,
-            "loop_min_duration_seconds": 16.0,
+            "loop_min_duration_seconds": LOOP_DURATION_SECONDS,
             "loop_peak_max_dbfs": -12.0,
             "loop_rms_max_dbfs": -16.0,
+            "loop_seam_max_sample_delta": LOOP_SEAM_MAX_SAMPLE_DELTA,
         },
         "variation_groups": VARIATION_GROUPS,
         "buses": ["Master", "Music", "SFX", "Ambient"],

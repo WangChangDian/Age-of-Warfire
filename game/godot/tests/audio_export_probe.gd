@@ -18,6 +18,10 @@ func _run() -> void:
 		_finish()
 		return
 	var manifest := manifest_raw as Dictionary
+	_check(str(manifest.get("mix_profile", "")) == "warfire_audio_mix_v3", "exported pack carries calibrated mix profile v3")
+	var mix_targets: Dictionary = manifest.get("mix_targets", {})
+	_check(is_equal_approx(float(mix_targets.get("loop_min_duration_seconds", 0.0)), 32.0), "exported pack requires 32-second loops")
+	_check(int(mix_targets.get("loop_seam_max_sample_delta", 0)) == 128, "exported pack records seam tolerance")
 	var assets: Array = manifest.get("assets", [])
 	var event_map: Dictionary = manifest.get("event_map", {})
 	_check(assets.size() == 28, "exported pack contains 28 audio assets")
@@ -45,7 +49,9 @@ func _run() -> void:
 			_check(wav.data.size() > 0, "exported stream carries decoded sample bytes: %s" % asset_id)
 			if is_loop:
 				_check(wav.loop_mode == AudioStreamWAV.LOOP_FORWARD, "exported loop enables forward mode: %s" % asset_id)
-				_check(wav.loop_begin == 0 and wav.loop_end >= 352800, "exported loop covers the full 16-second stream: %s" % asset_id)
+				_check(wav.loop_begin == 0 and wav.loop_end >= 705600, "exported loop covers the full 32-second stream: %s" % asset_id)
+				_check(float(asset.get("duration_seconds", 0.0)) >= 32.0, "exported loop duration is at least 32 seconds: %s" % asset_id)
+				_check(int(asset.get("loop_seam_sample_delta", -1)) >= 0 and int(asset.get("loop_seam_sample_delta", -1)) <= int(mix_targets.get("loop_seam_max_sample_delta", 0)), "exported loop records calibrated seam delta: %s" % asset_id)
 	var mapped_events := AudioManager.event_map()
 	_check(mapped_events.size() == 29, "runtime manifest loader maps all exported events")
 	for event_id in event_map:

@@ -37,7 +37,7 @@
 | `audio.ui.error` | 拒绝、校验失败、网络错误 |
 | `audio.ui.ready` | 联机准备/取消准备状态变化 |
 | `audio.ui.match_found` | 房间/对局启动就绪 |
-| `audio.ui.toast` | 轻量成功/信息提示（可选） |
+| `audio.ui.toast` | 轻量成功/信息提示（如回放 Seek 完成） |
 
 ### 3.2 战斗与单位
 
@@ -76,12 +76,12 @@
 新增正式音频资产必须在清单/授权记录中包含：
 
 - 稳定 `audio_asset_id`、文件路径/格式（优先 WAV/OGG）、来源（自制/委托/已授权开源）、作者/供应方、许可证、可商用范围与修改记录。
-- 响度/峰值记录：程序化批次采用 `warfire_audio_mix_v2` 校准门槛——全局峰值 ceiling `-1 dBFS`；SFX 峰值窗口 `-10..-4 dBFS` 且 RMS 不高于 `-8 dBFS`；循环不少于 `16 s`、峰值不高于 `-12 dBFS` 且 RMS 不高于 `-16 dBFS`。每个资产写入峰值、RMS、headroom 与 SHA；当前未做离线 LUFS/平台实测，不得把 peak/RMS 自动校准写成 LUFS 或真机听感通过。
+- 响度/峰值记录：程序化批次采用 `warfire_audio_mix_v3` 校准门槛——全局峰值 ceiling `-1 dBFS`；SFX 峰值窗口 `-10..-4 dBFS` 且 RMS 不高于 `-8 dBFS`；循环不少于 `32 s`、峰值不高于 `-12 dBFS`、RMS 不高于 `-16 dBFS`，且 22050 Hz/16-bit 首尾 PCM 样本差不超过 `128`。每个资产写入峰值、RMS、到 `-1 dBFS` 的 headroom、循环 seam delta 与 SHA；当前未做离线 LUFS/平台实测，不得把 peak/RMS 自动校准写成 LUFS 或真机听感通过。
 - 禁止使用来源不明、仅个人使用、未授权商业素材或从其它游戏提取的音频；不得把授权音频提交为无来源二进制。
 
 ## 6. 验收边界
 
-- 如未来新增音频但暂无合法自制/授权文件，只落地总线、设置接口与事件契约，并在证据中列出“待补资产清单”，不得伪造音频完成或使用占位侵权素材；当前 28 个项目原创合成资产覆盖 27 个既有事件与 2 个循环事件，并以 6 组运行时音高/增益变化补充高频反馈变化。
+- 如未来新增音频但暂无合法自制/授权文件，只落地总线、设置接口与事件契约，并在证据中列出“待补资产清单”，不得伪造音频完成或使用占位侵权素材；当前 28 个项目原创合成资产覆盖 27 个 SFX/UI 事件与 2 个循环事件，并以 9 组确定性运行时音高/增益变化补充高频反馈变化。
 - 自动测试可验证总线存在/路由、音量设置持久化、事件常量、后台恢复与场景退出不残留；真机扬声器/耳机/蓝牙与触感反馈仍须人工或真机证据，不能以桌面测试替代。
 
 ## 7. 2026-12-17 上一批阶段 2 实施状态（历史基线，非规范）
@@ -115,3 +115,12 @@
 - **统一加载与诊断**：`_load_stream()` 在编辑器和导出模板中均先走 `ResourceLoader.exists()/load()` 的导入资源路径；仅编辑器下导入资源不可用时才回退 `AudioStreamWAV.load_from_file()`。`WARFIRE_AUDIO_DIAG=1` 或 Debug 包存在 `user://warfire_audio_diag.flag` 时，输出单行、安全、非每帧的 `WARFIRE_AUDIO_DIAG` 日志（`settings_applied`、`boot_ready`、首事件、`master_capture`；包含驱动、总线音量/静音、资产与流格式/长度、播放器 `playing/in_tree`、非零帧数与峰值，不含 Token/密钥）。设置面板新增 `SettingsAudioStatus`，以“当前输出：正常 / 已静音 / 主音量为 0%”显示当前音量与总静音状态，避免开关含义误判。
 - **自动验证**：`run_audio_manager_tests`（796 checks）覆盖孤立池恢复、播放器入树与首帧播放、导入资源加载、总线/静音/音量、循环与 AudioEffectCapture 非零解码输出；`run_lobby_tests`（144 checks）覆盖设置状态自证与保存语义；`tools/verify_exported_audio_resources.py` 导出 Android PCK 并运行 `audio_export_probe.gd`（243 checks），验证 28 个资源、29 个事件、池恢复/重挂、循环与解码输出；可选 `--apk` 检查 APK 内 28 个 `.wav.import` 与 28 个 imported sample。
 - **Android 诊断证据**：Xiaomi `22081281AC`（`581a52db`）修复前 `AudioTrackImpl` 持续 `[zero]`；修复后 QOA 大厅循环与 UI 点击均 `player_in_tree=true`、`player_playing=true`，主总线 0.35 秒捕获 15360 帧中 15312 帧为非零（峰值 `0.0854`），系统 `AudioTrackImpl` 转为 `[fine] z:0`，5–25 秒 `maxAmplitude 245–255`。证据归档 `~/.warfire/smoke/task1-audio-silence-20261217/EVIDENCE.md`。真机扬声器/耳机听感仍按任务约束推迟到最终阶段由项目负责人确认，本轮不要求复测、不写成人工听感通过。
+
+## 11. 2026-12-17 视觉/音频第三批阶段 2：音频正式化与混音（非规范）
+
+- `tools/generate_ui_audio_assets.py` 继续本地程序化合成全部原创 WAV，不引入外部或未授权素材；29 个稳定事件 ID 与 28 个资产映射语义保持不变。`lobby_music` 与 `battle_ambient` 均延长为 **32.0 秒**（705600 帧 @ 22050 Hz、16-bit PCM 单声道），采用整数周期持续层与事件尾音回卷实现无缝循环：大厅包含四段 16 步旋律、循环和弦铺底、低音脉冲、木打击与钟声点缀；战斗环境包含分层夜风、阵风噪声、远鼓、号角与营火余烬。两轨峰值均为 `-13.98 dBFS`，RMS 分别为 `-27.82` / `-26.00 dBFS`，实测首尾 PCM 样本差为 `24` / `65`（门槛 `<=128`），无削波。
+- 混音门槛升级为 `warfire_audio_mix_v3`：全局 ceiling `-1 dBFS`，SFX 峰值窗口 `-10..-4 dBFS`、RMS 不高于 `-8 dBFS`，循环不少于 `32 s`、峰值不高于 `-12 dBFS`、RMS 不高于 `-16 dBFS`、`loop_seam_max_sample_delta=128`；每个资产记录峰值、RMS、headroom、`loop_seam_sample_delta` 与 SHA-256。`AUDIO_MANIFEST.json` 与 `AUDIO_LICENSES.json` 已由生成器更新，继续声明项目原创来源与许可。
+- 27 个 SFX/UI 事件均有实际调用路径且映射语义不变；确定性音高/增益变化组由 6 组扩展为 9 组，新增 `command_attack`（3 档）、`unit_produced`（2 档）与 `building_placed`（2 档），按事件顺序轮转，不引入系统随机、时间或模拟/回放依赖。回放 Seek 完成的轻量反馈使用 `audio.ui.toast`，不增加事件 ID。
+- 设置默认值保持主音量 `1.0`、音乐 `0.8`、音效 `0.9`、环境 `0.7`、总静音关闭、降低界面动效关闭、画质 `High`；滑杆拖动仅实时预览、不写盘，`drag_ended` 或关闭面板保存，设置副标题继续为“音量与界面动效立即生效；画质在进入战斗或回放后生效，关闭时自动保存”。Battle/Replay 生命周期与后台暂停恢复仍由 `AudioManager` 统一管理。
+- 自动验证：Audio Manager 835 checks、Lobby 144 checks、Battle Integration 165 checks、Replay UI 19 checks 通过；导出 Android PCK 的 `audio_export_probe.gd` 250 checks（28 资产、29 事件、2 条 32 秒循环、`warfire_audio_mix_v3`）通过；源码调用点审计确认 29 个事件均有调用且 27 个 SFX 无缺失。设置面板 1280×720 与 960×540 截图、日志与证据归档 `~/.warfire/smoke/ui-ux-third-batch-20261217/stage2/`。
+- 真机扬声器/耳机/蓝牙听感、32 秒循环长时间接缝听感、高并发战斗混音与前后台恢复听感仍待最终阶段由项目负责人人工确认；桌面 peak/RMS 校准、自动输出捕获与截图不得替代真机主观听感结论。

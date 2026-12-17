@@ -70,6 +70,14 @@
 - 项目负责人 2026-12-17 批准 ADR-0014 采用 **方案 C：保留至比赛结束**；方案 A（AI 托管）与方案 B（超时判负/释放席位）未采用。已更新 ADR、STATUS、INDEX、GAME_PROTOCOL、NETWORK_AND_BACKEND、GAMEPLAY_SPEC、README 与测试文档，明确 1800 Tick 宽限内允许鲜票重连、超窗拒绝本人重连但保留席位/单位/建筑/主基地/资源/队列至比赛结束、无 AI 托管/判负/席位释放/中途替补，断线前已接受/已排队命令继续由权威 Simulation 执行、未确认命令不重放，正常胜负/时限结算继续，启动前断线不计入比赛内 90 秒。
 - 新增 `game/godot/tests/run_disconnect_policy_tests.gd` 并接入 `tools/ci.sh` 快速门禁，覆盖 1800 Tick 闭区间、超窗拒绝、已连接/未知断线拒绝、断线绑定清理、canonical 实体与玩家主基地/建筑/单位保留、比赛仍 `RUNNING` 与超窗后实体保留；未修改 `headless_game_server.gd`、Simulation、协议版本、内容包、阈值、回放或任何权威规则代码。证据 `~/.warfire/smoke/task2-adr0014-option-c-20261217/EVIDENCE.md`。
 
+
+### 2026-12-17（视觉/音频第三批·阶段 2：音频正式化与混音）
+
+- `tools/generate_ui_audio_assets.py` 将 `lobby_music` 与 `battle_ambient` 扩为 32.0 秒（705600 帧 @ 22050 Hz）分层无缝循环：大厅为四段旋律、循环和弦铺底、低音脉冲、木打击与钟声；战斗环境为分层夜风、阵风噪声、远鼓、号角与营火余烬。以整数周期持续层 + 2 秒事件尾音回卷实现首尾连续，最终 PCM 样本差为 24/65；两轨峰值 `-13.98 dBFS`，RMS `-27.82` / `-26.00 dBFS`，无削波。仍为 28 个项目原创 WAV、29 个稳定事件 ID，未引入外部素材。
+- `AUDIO_MANIFEST.json` 与 `AUDIO_LICENSES.json` 由生成器更新为 `warfire_audio_mix_v3`：全局 ceiling `-1 dBFS`、SFX 峰值窗口 `-10..-4 dBFS` 且 RMS 不高于 `-8 dBFS`、循环不少于 32 秒且峰值不高于 `-12 dBFS`/RMS 不高于 `-16 dBFS`、`loop_seam_max_sample_delta=128`；每资产记录峰值、RMS、headroom、循环 seam delta 与 SHA-256。
+- 确定性运行时音高/增益变化组由 6 组扩至 9 组，新增 `command_attack`、`unit_produced`、`building_placed`，不引入系统随机、模拟或回放依赖。27 个 SFX/UI 事件调用点审计为零缺失，回放 Seek 完成改用既有 `audio.ui.toast`；Boot 设置默认音量（100%/80%/90%/70%）、总静音/降低动效/High、滑杆预览与 `drag_ended`/关闭保存、后台暂停恢复和副标题文案保持既有语义。
+- 自动验证：Audio Manager 835、Lobby 144、Battle Integration 165、Replay UI 19、导出 Android PCK 的 `audio_export_probe.gd` 250 checks（28 资产/29 事件/2 条 32 秒循环/`warfire_audio_mix_v3`）通过；源码调用点审计覆盖 29 事件（27 SFX、0 缺失）。1280×720 与 960×540 设置面板截图（使用临时默认值，原本机音频设置已恢复）与日志归档 `~/.warfire/smoke/ui-ux-third-batch-20261217/stage2/`，总证据见该目录 `EVIDENCE.md`。未运行 `tools/ci.sh --full`；真机扬声器/耳机/蓝牙听感、长循环接缝、高并发战斗混音与后台恢复听感仍待最终阶段人工确认，不写成通过。
+
 ## 3. 关键决策与 ADR 索引
 
 | ADR | 主题 | 当前状态/摘要 |

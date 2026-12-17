@@ -1,16 +1,17 @@
 {
   "schema_version": 1,
   "source_type": "project_original_procedural_synthesis",
-  "note": "Original procedurally synthesized UI/combat SFX, deterministic runtime variation profiles and 16-second seamless loops; no external or placeholder audio files.",
-  "mix_profile": "warfire_audio_mix_v2",
+  "note": "Original procedurally synthesized UI/combat SFX, deterministic runtime variation profiles and 32-second layered seamless loops; no external or placeholder audio files.",
+  "mix_profile": "warfire_audio_mix_v3",
   "mix_targets": {
     "ceiling_dbfs": -1.0,
     "max_rms_dbfs": -8.0,
     "sfx_peak_min_dbfs": -10.0,
     "sfx_peak_max_dbfs": -4.0,
-    "loop_min_duration_seconds": 16.0,
+    "loop_min_duration_seconds": 32.0,
     "loop_peak_max_dbfs": -12.0,
-    "loop_rms_max_dbfs": -16.0
+    "loop_rms_max_dbfs": -16.0,
+    "loop_seam_max_sample_delta": 128
   },
   "variation_groups": {
     "ui_click": [
@@ -78,6 +79,40 @@
       },
       {
         "pitch_scale": 1.0,
+        "gain_db": 0.0
+      }
+    ],
+    "command_attack": [
+      {
+        "pitch_scale": 0.96,
+        "gain_db": -0.4
+      },
+      {
+        "pitch_scale": 1.0,
+        "gain_db": 0.0
+      },
+      {
+        "pitch_scale": 1.04,
+        "gain_db": -0.3
+      }
+    ],
+    "unit_produced": [
+      {
+        "pitch_scale": 0.98,
+        "gain_db": -0.1
+      },
+      {
+        "pitch_scale": 1.02,
+        "gain_db": 0.0
+      }
+    ],
+    "building_placed": [
+      {
+        "pitch_scale": 0.97,
+        "gain_db": -0.3
+      },
+      {
+        "pitch_scale": 1.03,
         "gain_db": 0.0
       }
     ]
@@ -167,6 +202,7 @@
       "rms_dbfs": -20.37,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 5.38,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [
         {
           "pitch_scale": 0.96,
@@ -202,6 +238,7 @@
       "rms_dbfs": -17.58,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 5.02,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.05,
@@ -228,6 +265,7 @@
       "rms_dbfs": -19.22,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 6.54,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.05,
@@ -254,6 +292,7 @@
       "rms_dbfs": -18.83,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 5.38,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.06,
@@ -281,6 +320,7 @@
       "rms_dbfs": -16.61,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 4.68,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.06,
@@ -307,6 +347,7 @@
       "rms_dbfs": -20.7,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 8.37,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.06,
@@ -333,6 +374,7 @@
       "rms_dbfs": -21.28,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 6.96,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [
         {
           "pitch_scale": 0.97,
@@ -368,7 +410,21 @@
       "rms_dbfs": -21.81,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 5.02,
-      "variation_steps": [],
+      "loop_seam_sample_delta": 0,
+      "variation_steps": [
+        {
+          "pitch_scale": 0.96,
+          "gain_db": -0.4
+        },
+        {
+          "pitch_scale": 1.0,
+          "gain_db": 0.0
+        },
+        {
+          "pitch_scale": 1.04,
+          "gain_db": -0.3
+        }
+      ],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.05,
       "max_concurrent": 4,
@@ -394,6 +450,7 @@
       "rms_dbfs": -19.86,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 5.94,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.05,
@@ -420,6 +477,7 @@
       "rms_dbfs": -20.78,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 6.54,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.05,
@@ -446,6 +504,7 @@
       "rms_dbfs": -16.19,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 6.54,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.08,
@@ -472,6 +531,7 @@
       "rms_dbfs": -20.26,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 6.54,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [
         {
           "pitch_scale": 0.98,
@@ -507,7 +567,17 @@
       "rms_dbfs": -18.36,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 5.38,
-      "variation_steps": [],
+      "loop_seam_sample_delta": 0,
+      "variation_steps": [
+        {
+          "pitch_scale": 0.98,
+          "gain_db": -0.1
+        },
+        {
+          "pitch_scale": 1.02,
+          "gain_db": 0.0
+        }
+      ],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.08,
       "max_concurrent": 3,
@@ -533,7 +603,17 @@
       "rms_dbfs": -19.63,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 4.68,
-      "variation_steps": [],
+      "loop_seam_sample_delta": 0,
+      "variation_steps": [
+        {
+          "pitch_scale": 0.97,
+          "gain_db": -0.3
+        },
+        {
+          "pitch_scale": 1.03,
+          "gain_db": 0.0
+        }
+      ],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.08,
       "max_concurrent": 3,
@@ -559,6 +639,7 @@
       "rms_dbfs": -19.16,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 5.38,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.08,
@@ -585,6 +666,7 @@
       "rms_dbfs": -21.78,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 5.38,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [
         {
           "pitch_scale": 0.95,
@@ -620,6 +702,7 @@
       "rms_dbfs": -19.09,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 4.04,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.12,
@@ -646,6 +729,7 @@
       "rms_dbfs": -24.14,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 6.13,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [
         {
           "pitch_scale": 0.94,
@@ -685,6 +769,7 @@
       "rms_dbfs": -19.16,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 4.68,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [
         {
           "pitch_scale": 0.95,
@@ -724,6 +809,7 @@
       "rms_dbfs": -19.94,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 5.74,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.08,
@@ -750,6 +836,7 @@
       "rms_dbfs": -18.15,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 6.54,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.08,
@@ -776,6 +863,7 @@
       "rms_dbfs": -18.95,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 5.74,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.1,
@@ -802,6 +890,7 @@
       "rms_dbfs": -18.05,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 4.68,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.12,
@@ -828,6 +917,7 @@
       "rms_dbfs": -19.15,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 4.19,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.2,
@@ -854,6 +944,7 @@
       "rms_dbfs": -18.4,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 5.38,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.2,
@@ -880,6 +971,7 @@
       "rms_dbfs": -18.36,
       "mix_role": "sfx_short",
       "peak_headroom_to_minus_one_db": 6.54,
+      "loop_seam_sample_delta": 0,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.2,
@@ -898,23 +990,24 @@
       "event_ids": [
         "audio.music.lobby"
       ],
-      "duration_seconds": 16.0,
+      "duration_seconds": 32.0,
       "sample_rate_hz": 22050,
       "channels": 1,
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -13.98,
-      "rms_dbfs": -26.81,
+      "rms_dbfs": -27.82,
       "mix_role": "music_loop",
       "peak_headroom_to_minus_one_db": 12.98,
+      "loop_seam_sample_delta": 24,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.0,
       "max_concurrent": 1,
-      "sha256": "7418a891e8299dbf4d862fd1c35ead48d77a795f8a35676313e8a14eef030fd7",
+      "sha256": "18d8fd871a8e998f3cbf40ec3bc73905b7becc997cbbd92840f802585e206626",
       "source_type": "project_original_procedural_synthesis",
       "author": "Age of Warfire project",
       "license_id": "project_original_procedural_synthesis",
-      "description": "Original seamless 16-second lobby music loop"
+      "description": "Original seamless 32-second layered lobby music loop"
     },
     {
       "audio_asset_id": "battle_ambient",
@@ -924,23 +1017,24 @@
       "event_ids": [
         "audio.ambient.battle"
       ],
-      "duration_seconds": 16.0,
+      "duration_seconds": 32.0,
       "sample_rate_hz": 22050,
       "channels": 1,
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -13.98,
-      "rms_dbfs": -25.94,
+      "rms_dbfs": -26.0,
       "mix_role": "ambient_loop",
       "peak_headroom_to_minus_one_db": 12.98,
+      "loop_seam_sample_delta": 65,
       "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.0,
       "max_concurrent": 1,
-      "sha256": "aac8c5c9ad8c1755ee4e3b78664cf94aa54d606971363e3e9b39eac32de23a48",
+      "sha256": "089e27c2e8322997e9604a7b73d5bfe439101b09df1644e1020d163ea8a47dc7",
       "source_type": "project_original_procedural_synthesis",
       "author": "Age of Warfire project",
       "license_id": "project_original_procedural_synthesis",
-      "description": "Original seamless 16-second battle ambience loop"
+      "description": "Original seamless 32-second layered battle ambience loop"
     }
   ],
   "license_manifest": "res://assets/audio/AUDIO_LICENSES.json",

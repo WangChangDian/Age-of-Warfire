@@ -313,7 +313,7 @@ func _on_seek_ended(_value_changed: bool) -> void:
 	if errors.is_empty():
 		_sync_simulation()
 		_refresh()
-		AudioManager.play_event("audio.ui.click", self)
+		AudioManager.play_event("audio.ui.toast", self)
 
 
 func _refresh() -> void:

@@ -56,10 +56,11 @@ func _verify_manifest(event_ids: Array[String]) -> void:
 	if not audio_manifest is Dictionary:
 		return
 	var data := audio_manifest as Dictionary
-	_check(str(data.get("mix_profile", "")) == "warfire_audio_mix_v2", "audio manifest declares calibrated mix profile")
+	_check(str(data.get("mix_profile", "")) == "warfire_audio_mix_v3", "audio manifest declares calibrated mix profile")
 	var mix_targets: Dictionary = data.get("mix_targets", {})
 	_check(is_equal_approx(float(mix_targets.get("ceiling_dbfs", 0.0)), -1.0), "mix profile records -1 dBFS ceiling")
-	_check(is_equal_approx(float(mix_targets.get("loop_min_duration_seconds", 0.0)), 16.0), "mix profile requires 16-second seamless loops")
+	_check(is_equal_approx(float(mix_targets.get("loop_min_duration_seconds", 0.0)), 32.0), "mix profile requires 32-second seamless loops")
+	_check(int(mix_targets.get("loop_seam_max_sample_delta", 0)) == 128, "mix profile records calibrated loop seam tolerance")
 	var manifest_events: Array = data.get("event_ids", [])
 	_check(manifest_events.size() == event_ids.size(), "audio manifest matches runtime event ids")
 	var event_map: Dictionary = data.get("event_map", {})
@@ -98,8 +99,10 @@ func _verify_manifest(event_ids: Array[String]) -> void:
 		_check(peak_dbfs <= -1.0 and rms_dbfs <= -8.0, "asset records safe loudness: %s" % asset_id)
 		_check(absf(float(asset.get("peak_headroom_to_minus_one_db", 0.0)) - (-1.0 - peak_dbfs)) <= 0.011, "asset records calibrated headroom: %s" % asset_id)
 		if bool(asset.get("loop", false)):
-			_check(float(asset.get("duration_seconds", 0.0)) >= 16.0, "loop duration is at least 16 seconds: %s" % asset_id)
+			_check(float(asset.get("duration_seconds", 0.0)) >= 32.0, "loop duration is at least 32 seconds: %s" % asset_id)
 			_check(peak_dbfs <= -12.0 and rms_dbfs <= -16.0, "loop stays inside calibrated loudness envelope: %s" % asset_id)
+			var seam_delta := int(asset.get("loop_seam_sample_delta", -1))
+			_check(seam_delta >= 0 and seam_delta <= int(mix_targets.get("loop_seam_max_sample_delta", 0)), "loop records a calibrated seam delta: %s" % asset_id)
 		else:
 			_check(peak_dbfs >= -10.0 and peak_dbfs <= -4.0, "one-shot peak sits inside calibrated SFX window: %s" % asset_id)
 		var event_links: Array = asset.get("event_ids", [])
@@ -117,7 +120,7 @@ func _verify_manifest(event_ids: Array[String]) -> void:
 			_check(imported_wav.format >= 0 and imported_wav.format <= 3, "imported audio has a valid decoded stream format: %s" % asset_id)
 			_check(imported_wav.data.size() > 0, "imported audio carries decoded sample data: %s" % asset_id)
 			if bool(asset.get("loop", false)):
-				_check(imported_wav.loop_mode == AudioStreamWAV.LOOP_FORWARD and imported_wav.loop_begin == 0 and imported_wav.loop_end >= 352800, "imported loop stream sets full-range forward loop: %s" % asset_id)
+				_check(imported_wav.loop_mode == AudioStreamWAV.LOOP_FORWARD and imported_wav.loop_begin == 0 and imported_wav.loop_end >= 705600, "imported loop stream sets full-range forward loop: %s" % asset_id)
 		if FileAccess.file_exists(absolute):
 			var bytes := FileAccess.get_file_as_bytes(absolute)
 			_check(bytes.size() > 44, "audio asset has WAV payload: %s" % asset_id)
@@ -129,10 +132,14 @@ func _verify_manifest(event_ids: Array[String]) -> void:
 			if bool(asset.get("loop", false)) and bytes.size() >= 48:
 				var first_sample := bytes.decode_s16(44)
 				var last_sample := bytes.decode_s16(bytes.size() - 2)
-				_check(absi(first_sample - last_sample) <= 512, "loop boundary stays continuous at seam: %s" % asset_id)
+				var actual_seam_delta := absi(first_sample - last_sample)
+				_check(actual_seam_delta <= int(mix_targets.get("loop_seam_max_sample_delta", 0)), "loop boundary stays continuous at seam: %s" % asset_id)
+				_check(actual_seam_delta == int(asset.get("loop_seam_sample_delta", -1)), "loop seam delta matches manifest: %s" % asset_id)
 	_check(seen_assets.size() == assets.size(), "audio asset ids are unique")
 	var variation_groups: Dictionary = data.get("variation_groups", {})
-	_check(variation_groups.size() == 6, "six high-frequency events expose basic variation groups")
+	_check(variation_groups.size() == 9, "nine high-frequency events expose deterministic variation groups")
+	for expanded_group in ["command_attack", "unit_produced", "building_placed"]:
+		_check(variation_groups.has(expanded_group), "expanded runtime variation group exists: %s" % expanded_group)
 	for variation_asset_id in variation_groups:
 		_check(seen_assets.has(str(variation_asset_id)), "variation group references an existing asset: %s" % str(variation_asset_id))
 		var steps: Array = variation_groups[variation_asset_id] as Array
@@ -265,6 +272,9 @@ func _verify_playback() -> void:
 			variation_asset_ids.append(str(varied.get("asset_id", "")))
 	_check(variation_sequence.size() == 3 and is_equal_approx(variation_sequence[0], 0.94) and is_equal_approx(variation_sequence[1], 1.0) and is_equal_approx(variation_sequence[2], 1.05), "high-frequency SFX rotates deterministically through runtime pitch variations")
 	_check(variation_asset_ids == ["unit_attack", "unit_attack", "unit_attack"], "runtime variations reuse the original authored audio asset")
+	AudioManager.reset_playback_state_for_tests()
+	var expanded_variation := AudioManager.play_event("audio.command.attack", root, {"bypass_cooldown": true})
+	_check(bool(expanded_variation.get("ok", false)) and is_equal_approx(float(expanded_variation.get("pitch_scale", 0.0)), 0.96), "expanded variation group applies deterministically without changing simulation")
 	AudioManager.reset_playback_state_for_tests()
 	var loop := AudioManager.play_loop_event("audio.music.lobby", root)
 	_check(bool(loop.get("ok", false)) and bool(loop.get("loop", false)), "loop event starts through the shared pool")
