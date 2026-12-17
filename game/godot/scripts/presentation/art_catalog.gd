@@ -195,26 +195,63 @@ func frame_anchor(asset_id: String, quality: String = "high") -> Vector2:
 	return (_frames[resolved] as Dictionary).get("anchor", Vector2(0.5, 0.5)) as Vector2
 
 
-func terrain_asset_id(role: String, variant: int = 0, _quality: String = "high") -> String:
+func terrain_asset_id(role: String, variant: int = 0, quality: String = "high", theme_variant: int = 0) -> String:
 	ensure_loaded()
-	match role:
-		"grass":
-			var ids := ["terrain.grass.a", "terrain.grass.b", "terrain.grass.c"]
-			return ids[posmod(variant, ids.size())]
-		"transition":
-			return "terrain.transition.dirt"
-		"road":
-			return "terrain.road"
+	var highland := posmod(theme_variant, 2) == 1
+	var base_id := ""
+	if highland:
+		match role:
+			"grass":
+				var highland_grass := ["terrain.highland.grass.a", "terrain.highland.grass.b", "terrain.highland.grass.c"]
+				base_id = highland_grass[posmod(variant, highland_grass.size())]
+			"transition":
+				base_id = "terrain.highland.transition.dirt"
+			"road":
+				base_id = "terrain.highland.road"
+			"rock":
+				base_id = "terrain.highland.rock"
+			"water":
+				base_id = "terrain.highland.water.shallow"
+			"shore":
+				base_id = "terrain.highland.shore"
+	else:
+		match role:
+			"grass":
+				var meadow_grass := ["terrain.grass.a", "terrain.grass.b", "terrain.grass.c"]
+				base_id = meadow_grass[posmod(variant, meadow_grass.size())]
+			"transition":
+				base_id = "terrain.transition.dirt"
+			"road":
+				base_id = "terrain.road"
+			"rock":
+				base_id = "terrain.rock"
+			"water":
+				base_id = "terrain.water.shallow"
+			"shore":
+				base_id = "terrain.shore"
+	if base_id.is_empty():
+		return ""
+	return resolve_frame_id(base_id, quality)
+
+
+func terrain_prop_id(prop: String, theme_variant: int = 0) -> String:
+	ensure_loaded()
+	var highland := posmod(theme_variant, 2) == 1
+	match prop:
+		"tuft":
+			return "decor.dry_grass" if highland else "decor.grass.tuft"
+		"flowers":
+			return "decor.shrubs" if highland else "decor.flowers"
+		"pebbles":
+			return "decor.pebbles"
 		"rock":
-			return "terrain.rock"
-		"water":
-			return "terrain.water.shallow"
-		"shore":
-			return "terrain.shore"
+			return "natural.rock.highland" if highland else "natural.rock"
+		"rock_large":
+			return "natural.rock.highland.large" if highland else "natural.rock.large"
 	return ""
 
 
-func resource_asset_for_definition(definition: Dictionary, depleted: bool, _quality: String = "high") -> String:
+func resource_asset_for_definition(definition: Dictionary, depleted: bool, quality: String = "high") -> String:
 	ensure_loaded()
 	var tags: Array = definition.get("tags", [])
 	if tags.is_empty():
@@ -227,8 +264,8 @@ func resource_asset_for_definition(definition: Dictionary, depleted: bool, _qual
 				if depleted:
 					var depleted_id := str(frame.get("depleted_asset_id", ""))
 					if _frames.has(depleted_id):
-						return depleted_id
-				return asset_id
+						return resolve_frame_id(depleted_id, quality)
+				return resolve_frame_id(asset_id, quality)
 	return ""
 
 

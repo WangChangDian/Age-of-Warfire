@@ -19,6 +19,7 @@ const PAN_INERTIA_MAX_SPEED := 1800.0
 const PAN_INERTIA_DECAY := 6.0
 const PAN_INERTIA_VELOCITY_SMOOTHING := 0.35
 const ART_WATER_REGION_CELLS := 4
+const TERRAIN_THEME_VARIANTS := 2
 const UNIT_ANIMATION_REDRAW_USEC := 100000
 const MAX_ENTITY_LABELS := 24
 
@@ -149,6 +150,7 @@ func get_art_metrics() -> Dictionary:
 		"terrain_build_usec": _terrain_build_usec,
 		"terrain_texture_ready": _terrain_texture != null,
 		"map_cells": cells,
+		"terrain_theme_variant": _terrain_theme_variant(),
 		"unit_animation_redraw_interval_usec": UNIT_ANIMATION_REDRAW_USEC,
 		"visible_animated_units": _visible_animated_unit_count,
 		"vfx_art_assets_enabled": _effective_art_quality() != "low",
@@ -216,14 +218,31 @@ func note_unit_hit(entity_id: int) -> void:
 
 func add_unit_death_effect(cell: Vector2i, definition_id: String, team_id: int) -> void:
 	var asset_id := ""
+	var frame_entries: Array[Dictionary] = []
 	if art_catalog != null and art_catalog.has_method("is_ready") and bool(art_catalog.is_ready()) and simulation != null:
 		var definition: Dictionary = simulation.registry.units.get(definition_id, {})
-		asset_id = str(art_catalog.unit_asset_for_definition(definition, "death", _effective_art_quality()))
+		var quality := _effective_art_quality()
+		var sequence: Array[Dictionary] = art_catalog.unit_sequence_for_definition(definition, "death", quality)
+		for frame_item in sequence:
+			var frame_asset := str(frame_item.get("asset_id", ""))
+			if frame_asset.is_empty():
+				continue
+			frame_entries.append({
+				"asset_id": frame_asset,
+				"duration_ms": maxi(1, int(frame_item.get("duration_ms", 160))),
+			})
+		if frame_entries.is_empty():
+			asset_id = str(art_catalog.unit_asset_for_definition(definition, "death", quality))
+			if not asset_id.is_empty():
+				frame_entries.append({"asset_id": asset_id, "duration_ms": 1})
+		else:
+			asset_id = str(frame_entries[0].get("asset_id", ""))
 	unit_death_effects.append({
 		"cell": cell,
 		"definition_id": definition_id,
 		"team_id": team_id,
 		"asset_id": asset_id,
+		"frame_entries": frame_entries,
 		"life": 0.55,
 		"max_life": 0.55,
 	})
@@ -936,28 +955,45 @@ func _draw_art_tile(cell: Vector2i, center: Vector2) -> bool:
 		return false
 	var quality := _effective_art_quality()
 	var seed_value := int(simulation.map_state.definition.get("decoration_seed", 0))
+	var theme_variant := _terrain_theme_variant()
 	var role := _terrain_art_role(cell)
 	var variant := posmod(cell.x * 17 + cell.y * 31 + seed_value, 3)
-	var asset_id: String = art_catalog.terrain_asset_id(role, variant, quality)
+	var asset_id: String = art_catalog.terrain_asset_id(role, variant, quality, theme_variant)
 	if asset_id.is_empty() or not bool(art_catalog.has_frame(asset_id)):
 		return false
 	if not bool(art_catalog.draw_frame(self, asset_id, center, zoom * 1.015, quality)):
 		return false
-	if role == "grass" and _adjacent_to_water_art(cell):
-		art_catalog.draw_frame(self, "terrain.shore", center, zoom, quality, {"modulate": Color(1.0, 1.0, 1.0, 0.78)})
-	if role == "water" and _adjacent_to_walkable_art(cell):
-		art_catalog.draw_frame(self, "terrain.shore", center, zoom, quality, {"modulate": Color(0.95, 0.90, 0.76, 0.84)})
+	var shore_id: String = art_catalog.terrain_asset_id("shore", 0, quality, theme_variant)
+	if role == "grass" and _adjacent_to_water_art(cell) and not shore_id.is_empty():
+		art_catalog.draw_frame(self, shore_id, center, zoom, quality, {"modulate": Color(1.0, 1.0, 1.0, 0.78)})
+	if role == "water" and _adjacent_to_walkable_art(cell) and not shore_id.is_empty():
+		art_catalog.draw_frame(self, shore_id, center, zoom, quality, {"modulate": Color(0.95, 0.90, 0.76, 0.84)})
 	if quality != "low":
 		var hash_value := posmod(cell.x * 13 + cell.y * 7 + seed_value, 23)
 		if role == "rock" and posmod(cell.x * 11 + cell.y * 5, 4) == 0:
-			art_catalog.draw_frame(self, "natural.rock", center + Vector2(0.0, 4.0 * zoom), zoom, quality, {"display_scale": 0.52})
+			var rock_id: String = art_catalog.terrain_prop_id("rock", theme_variant)
+			if not rock_id.is_empty() and bool(art_catalog.has_frame(rock_id)):
+				art_catalog.draw_frame(self, rock_id, center + Vector2(0.0, 4.0 * zoom), zoom, quality, {"display_scale": 0.52})
 		elif role == "grass" and hash_value == 0:
-			art_catalog.draw_frame(self, "decor.grass.tuft", center + Vector2(4.0, 2.0) * zoom, zoom, quality, {"display_scale": 0.44})
+			var tuft_id: String = art_catalog.terrain_prop_id("tuft", theme_variant)
+			if not tuft_id.is_empty() and bool(art_catalog.has_frame(tuft_id)):
+				art_catalog.draw_frame(self, tuft_id, center + Vector2(4.0, 2.0) * zoom, zoom, quality, {"display_scale": 0.44})
 		elif role == "grass" and hash_value == 11:
-			art_catalog.draw_frame(self, "decor.flowers", center + Vector2(-3.0, 2.0) * zoom, zoom, quality, {"display_scale": 0.42})
+			var flower_id: String = art_catalog.terrain_prop_id("flowers", theme_variant)
+			if not flower_id.is_empty() and bool(art_catalog.has_frame(flower_id)):
+				art_catalog.draw_frame(self, flower_id, center + Vector2(-3.0, 2.0) * zoom, zoom, quality, {"display_scale": 0.42})
 		elif role == "road" and hash_value in [4, 18]:
-			art_catalog.draw_frame(self, "decor.pebbles", center + Vector2(2.0, 1.0) * zoom, zoom, quality, {"display_scale": 0.34})
+			var pebble_id: String = art_catalog.terrain_prop_id("pebbles", theme_variant)
+			if not pebble_id.is_empty() and bool(art_catalog.has_frame(pebble_id)):
+				art_catalog.draw_frame(self, pebble_id, center + Vector2(2.0, 1.0) * zoom, zoom, quality, {"display_scale": 0.34})
 	return true
+
+
+func _terrain_theme_variant() -> int:
+	if simulation == null or simulation.map_state == null:
+		return 0
+	var seed_value := int(simulation.map_state.definition.get("decoration_seed", 0))
+	return posmod(seed_value, TERRAIN_THEME_VARIANTS)
 
 
 func _terrain_art_role(cell: Vector2i) -> String:
@@ -1515,8 +1551,22 @@ func _draw_selection_markers() -> void:
 			]), Color(0.98, 0.70, 0.24, 0.95))
 
 
+func _command_vfx_id(kind: String) -> String:
+	match kind:
+		"MOVE":
+			return "vfx.command_move"
+		"ATTACK":
+			return "vfx.command_attack"
+		"ATTACK_MOVE":
+			return "vfx.attack_move"
+		"REPAIR":
+			return "vfx.repair_spark"
+	return ""
+
+
 func _draw_command_markers() -> void:
 	var motion_enabled := _vfx_motion_enabled()
+	var quality := _effective_art_quality()
 	for marker in command_markers:
 		var cell: Vector2i = marker.get("cell", Vector2i.ZERO)
 		var kind := String(marker.get("kind", "MOVE"))
@@ -1526,6 +1576,11 @@ func _draw_command_markers() -> void:
 		var color := _command_marker_color(kind)
 		color.a = ratio * 0.92
 		draw_arc(center, radius, 0.0, TAU, 28, color, maxf(1.0, 2.2 * zoom))
+		if motion_enabled and quality != "low":
+			var vfx_id := _command_vfx_id(kind)
+			if not vfx_id.is_empty() and art_catalog != null and art_catalog.has_method("has_frame") and bool(art_catalog.has_frame(vfx_id)):
+				if art_catalog.draw_frame(self, vfx_id, center, zoom, quality, {"modulate": Color(1.0, 1.0, 1.0, clampf(ratio * 1.15, 0.0, 1.0))}):
+					continue
 		match kind:
 			"ATTACK", "ATTACK_MOVE":
 				draw_line(center - Vector2(9, 0) * zoom, center + Vector2(9, 0) * zoom, color, 2.0)
@@ -1638,13 +1693,47 @@ func _draw_unit_death_effects() -> void:
 			draw_circle(screen + Vector2(0, -6) * zoom, 5.0 * zoom, Color(0.12, 0.12, 0.10, ratio * 0.35))
 			continue
 		var asset_id := str(effect.get("asset_id", ""))
+		var frame_entries: Array = effect.get("frame_entries", [])
+		if frame_entries.size() > 1 and quality != "low":
+			var total_ms := 0
+			for raw_entry in frame_entries:
+				if raw_entry is Dictionary:
+					total_ms += maxi(1, int((raw_entry as Dictionary).get("duration_ms", 160)))
+			var cursor := int(clampf(1.0 - ratio, 0.0, 0.9999) * float(maxi(1, total_ms)))
+			for raw_entry in frame_entries:
+				if not raw_entry is Dictionary:
+					continue
+				var entry := raw_entry as Dictionary
+				var frame_duration := maxi(1, int(entry.get("duration_ms", 160)))
+				if cursor < frame_duration:
+					asset_id = str(entry.get("asset_id", asset_id))
+					break
+				cursor -= frame_duration
 		var drawn := false
-		if not asset_id.is_empty() and quality != "low" and art_catalog != null and art_catalog.has_method("is_ready") and bool(art_catalog.is_ready()):
-			var team_tint := Color(0.93, 0.98, 1.0, 1.0) if int(effect.get("team_id", 1)) == human_team_id else Color(1.0, 0.92, 0.88, 1.0)
-			team_tint.a = ratio * 0.88
-			drawn = bool(art_catalog.draw_frame(self, asset_id, screen, zoom, quality, {"modulate": team_tint}))
+		if quality != "low" and art_catalog != null and art_catalog.has_method("is_ready") and bool(art_catalog.is_ready()):
+			if art_catalog.has_method("has_frame") and bool(art_catalog.has_frame("vfx.unit_died")):
+				art_catalog.draw_frame(self, "vfx.unit_died", screen + Vector2(0.0, -6.0 * zoom), zoom, quality, {
+					"modulate": Color(1.0, 1.0, 1.0, clampf(ratio * 0.86, 0.0, 0.86)),
+				})
+			if not asset_id.is_empty():
+				var team_tint := Color(0.93, 0.98, 1.0, 1.0) if int(effect.get("team_id", 1)) == human_team_id else Color(1.0, 0.92, 0.88, 1.0)
+				team_tint.a = ratio * 0.88
+				drawn = bool(art_catalog.draw_frame(self, asset_id, screen, zoom, quality, {"modulate": team_tint}))
 		if not drawn:
 			draw_circle(screen + Vector2(0, -8) * zoom, 8.0 * zoom * (1.1 - ratio * 0.35), Color(0.12, 0.12, 0.10, ratio * 0.35))
+
+
+func _pulse_vfx_id(kind: String) -> String:
+	match kind:
+		"building_destroyed":
+			return "vfx.building_destroyed"
+		"building_completed":
+			return "vfx.building_completed"
+		"age_researched":
+			return "vfx.age_researched"
+		"tech_researched":
+			return "vfx.tech_researched"
+	return ""
 
 
 func _draw_pulse_effects() -> void:
@@ -1670,8 +1759,9 @@ func _draw_pulse_effects() -> void:
 		if not motion_enabled:
 			draw_arc(center, 16.0 * zoom, 0.0, TAU, 24, Color(color.r, color.g, color.b, ratio * 0.65), maxf(1.2, 1.8 * zoom))
 			continue
-		if kind == "building_destroyed" and quality != "low" and art_catalog != null and art_catalog.has_method("has_frame") and bool(art_catalog.has_frame("vfx.building_destroyed")):
-			art_catalog.draw_frame(self, "vfx.building_destroyed", center + Vector2(0.0, -5.0 * zoom), zoom, quality, {
+		var pulse_vfx_id := _pulse_vfx_id(kind)
+		if quality != "low" and not pulse_vfx_id.is_empty() and art_catalog != null and art_catalog.has_method("has_frame") and bool(art_catalog.has_frame(pulse_vfx_id)):
+			art_catalog.draw_frame(self, pulse_vfx_id, center + Vector2(0.0, -5.0 * zoom), zoom, quality, {
 				"modulate": Color(1.0, 1.0, 1.0, ratio),
 			})
 		var radius := (18.0 + progress * (26.0 if quality != "low" else 14.0)) * zoom

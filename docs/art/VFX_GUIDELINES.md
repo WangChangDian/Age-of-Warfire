@@ -70,7 +70,16 @@ VFX 绑定稳定 `audio_event_id` 和 `camera_feedback_profile_id`；音量、�
 - Battlefield 保持攻击/死亡/脉冲列表上限与镜头裁剪，不创建每单位粒子发射器或 Shader；`low` 画质与 `reduce_motion=true` 继续走既有降级/静态路径。地形 tile 的无缝边界与轻微重叠只影响地形绘制，不改变地图逻辑、阻挡、视野或小地图语义。
 - 桌面 1280×720/960×540 截图归档 `~/.warfire/smoke/ui-ux-batch2-20261217/stage1-*`；真机性能、并发压力、动画观感与真实战斗/触控观感仍待项目负责人人工验收，本节不替代第 7 节正式验收清单。
 
-## 10. 2026-12-17 视觉/音频第三批阶段 3 实施记录（非规范）
+## 10. 2026-12-17 视觉/音频第三批阶段 3 实施记录（历史基线，非规范）
+
+> 以下为阶段 3 当时 101 帧基线的 VFX 复核；当前 15 个正式 VFX 帧与映射以 §11 为准。
 
 - 三档画质与 `reduce_motion` 复核通过：atlas-backed VFX（近战命中、箭矢飞行/命中、建筑摧毁）在 medium/high 启用，low 关闭并退回简化线段/圆点/单环；`reduce_motion=true` 优先关闭所有动态扩散、箭矢高亮与动态受击帧，仅保留静态目标/线段/环反馈。两者均不改变 Simulation、事件载荷、回放、缩放或小地图语义。
 - Battlefield 继续对攻击/死亡/脉冲列表做上限与镜头裁剪；新增 `get_art_metrics()` 暴露 `vfx_art_assets_enabled`、`vfx_motion_enabled` 与可见动画单位数，Art Pipeline 1843 checks 与 Battle Integration 168 checks 通过。桌面 1280×720 / 960×540 截图与观测归档 `~/.warfire/smoke/ui-ux-third-batch-20261217/stage3/`；真机并发压力、真实战斗观感与性能验收仍未完成。
+
+## 11. 2026-12-18 视觉/音频第三批阶段 1 关键 VFX 实施记录（非规范）
+
+- 当前原创 `temperate_v1` 图集提供 15 个正式 VFX/资源反馈帧：`resource.gather.spark`、`vfx.melee_hit`、`vfx.arrow_flight`、`vfx.arrow_hit`、`vfx.building_destroyed`、`vfx.gather_pulse`、`vfx.build_hammer`、`vfx.command_move`、`vfx.command_attack`、`vfx.attack_move`、`vfx.repair_spark`、`vfx.building_completed`、`vfx.age_researched`、`vfx.tech_researched`、`vfx.unit_died`；全部登记于 `ART_MANIFEST.json`/`ART_LICENSES.json`，不引入外部素材或 Shader。
+- 事件/状态绑定：MOVE、ATTACK、ATTACK_MOVE、REPAIR 命令标记由 Battlefield `_command_vfx_id()` 解析到对应命令/修复帧，其余 RALLY/BUILD/GATHER 保持既有程序化标记回退；建筑完成、建筑摧毁、升时代、科技完成由权威事件经 `_pulse_vfx_id()` 映射；单位死亡事件携带两帧死亡序列并叠加 `vfx.unit_died`；建造中的建筑绘制 `vfx.build_hammer`，采集资源在确认采集状态下绘制 `resource.gather.spark` 与 `vfx.gather_pulse`，近战与远程攻击分别在命中/投射/命中点使用对应 VFX。表现层不推导或改写权威伤害、资源或胜负。
+- 性能与降级：保持既有 attack/death/pulse 列表上限 32/24/16 与屏幕可见性裁剪，不创建每单位粒子节点或 Shader；low 画质关闭 atlas-backed 命中/箭矢/死亡精灵并退回简化线段/圆点/环，medium/high 使用正式帧；`reduce_motion=true` 关闭脉冲扩散、箭矢高亮与动态受击帧，只保留静态反馈。命令标记和瞬态列表清空/过期不触 Simulation。
+- 自动验证：Art Pipeline 3932 checks 与 Battle Integration 243 checks 覆盖 15 个 VFX ID、命令/脉冲映射、2 帧死亡反馈、low/reduce 降级及瞬态过期；阶段 1 双分辨率 VFX 截图以分隔网格展示全部正式帧及命令回退，归档 `~/.warfire/smoke/ui-ux-third-batch-20261217/stage1/`。真机并发压力、视觉观感与性能仍待最终人工验收，不写成真机通过。

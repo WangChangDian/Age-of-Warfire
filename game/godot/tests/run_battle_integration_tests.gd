@@ -160,6 +160,30 @@ func _run() -> void:
 	var workers := _find_units(controller.simulation, 1, "tag.worker")
 	_check(base != null, "human main base exists")
 	_check(workers.size() == 3, "initial workers selected by controller")
+	var sequence_checks := [
+		["unit.core.villager", true], ["unit.core.swordsman", false], ["unit.core.archer", false],
+		["unit.core.spearman", false], ["unit.core.light_cavalry", false],
+		["unit.core.heavy_cavalry", false], ["unit.core.siege_ram", false],
+	]
+	for sequence_entry in sequence_checks:
+		var unit_definition: Dictionary = controller.registry.units.get(str(sequence_entry[0]), {})
+		for sequence_state in ["idle", "move", "attack"]:
+			_check(label_view._unit_sequence_frames(unit_definition, sequence_state, "high").size() == 3, "battlefield selects three-frame sequence: %s/%s" % [str(sequence_entry[0]), sequence_state])
+			_check(label_view._unit_sequence_frames(unit_definition, sequence_state, "low").size() == 1, "battlefield keeps low-quality single frame: %s/%s" % [str(sequence_entry[0]), sequence_state])
+		for formal_state in ["hit", "death"]:
+			_check(label_view._unit_sequence_frames(unit_definition, formal_state, "high").size() == 2, "battlefield selects two-frame formal state: %s/%s" % [str(sequence_entry[0]), formal_state])
+			_check(label_view._unit_sequence_frames(unit_definition, formal_state, "low").size() == 1, "battlefield keeps one-frame formal fallback: %s/%s" % [str(sequence_entry[0]), formal_state])
+		if bool(sequence_entry[1]):
+			_check(label_view._unit_sequence_frames(unit_definition, "gather", "high").size() == 3 and label_view._unit_sequence_frames(unit_definition, "gather", "low").size() == 1, "battlefield selects villager gather sequence with low fallback")
+	_check(label_view._command_vfx_id("MOVE") == "vfx.command_move" and label_view._command_vfx_id("ATTACK") == "vfx.command_attack" and label_view._command_vfx_id("ATTACK_MOVE") == "vfx.attack_move" and label_view._command_vfx_id("REPAIR") == "vfx.repair_spark", "command markers resolve dedicated atlas VFX ids")
+	_check(label_view._pulse_vfx_id("building_destroyed") == "vfx.building_destroyed" and label_view._pulse_vfx_id("building_completed") == "vfx.building_completed" and label_view._pulse_vfx_id("age_researched") == "vfx.age_researched" and label_view._pulse_vfx_id("tech_researched") == "vfx.tech_researched", "world pulses resolve dedicated atlas VFX ids")
+	label_view.add_unit_death_effect(base.cell + Vector2i(4, 4), "unit.core.swordsman", 1)
+	var death_feedback: Dictionary = label_view.unit_death_effects[-1]
+	var death_frames: Array = death_feedback.get("frame_entries", [])
+	_check(death_frames.size() == 2, "unit death feedback queues both formal death frames")
+	if death_frames.size() == 2:
+		_check(str((death_frames[0] as Dictionary).get("asset_id", "")) == "unit.swordsman.death" and str((death_frames[1] as Dictionary).get("asset_id", "")) == "unit.swordsman.death.b", "unit death feedback preserves ordered death frame ids")
+	label_view.unit_death_effects.clear()
 	_check(controller.selected_ids.size() == 3, "controller owns initial selection")
 	_check(controller.ready_overlay.visible, "ready overlay is shown before battle")
 	_check(controller.ready_subtitle_label.text.contains(controller._ai_difficulty_text()), "ready overlay shows read-only lobby AI difficulty")

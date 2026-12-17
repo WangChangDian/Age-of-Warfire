@@ -173,6 +173,8 @@ func _run() -> void:
 			ok = await _capture_batch2_stage2(out_dir)
 		"batch2-stage3":
 			ok = await _capture_batch2_stage3(out_dir)
+		"batch3-stage1":
+			ok = await _capture_batch3_stage1(out_dir)
 		"batch3":
 			ok = await _capture_batch3(out_dir)
 		"all":
@@ -833,6 +835,17 @@ func _staged_camera_center(controller: WarfireBattleController, cells: Array) ->
 	return total / float(cells.size())
 
 
+func _screen_grid_span(columns: int, rows: int, column_step: int, row_step: int) -> int:
+	return (columns - 1) * column_step + (rows - 1) * row_step + 1
+
+
+func _screen_grid_cell(origin: Vector2i, column: int, row: int, columns: int, column_step: int, row_step: int) -> Vector2i:
+	return origin + Vector2i(
+		column * column_step + row * row_step,
+		(columns - 1) * column_step - column * column_step + row * row_step
+	)
+
+
 
 func _capture_batch3(out_dir: String) -> bool:
 	var boot_resource := load("res://scenes/boot/Boot.tscn") as PackedScene
@@ -1124,6 +1137,315 @@ func _write_capture_replay_fixture() -> bool:
 	replay_file.store_string(JSON.stringify(source.replay_recorder.to_dict(), "", true))
 	replay_file.close()
 	return true
+
+
+func _capture_batch3_stage1(out_dir: String) -> bool:
+	var map_specs := [
+		{"map_id": "map.warfire_crossroads", "slug": "crossroads"},
+		{"map_id": "map.warfire_grand_frontier", "slug": "frontier"},
+	]
+	for map_spec in map_specs:
+		var map_id := str(map_spec.get("map_id", ""))
+		var slug := str(map_spec.get("slug", "map"))
+		OS.set_environment("WARFIRE_DEBUG_MAP", map_id)
+		var scene_resource := load("res://scenes/game/Battle.tscn") as PackedScene
+		if scene_resource == null:
+			return false
+		var scene := scene_resource.instantiate()
+		root.add_child(scene)
+		for _frame in range(12):
+			await process_frame
+		var controller := scene as WarfireBattleController
+		if controller == null or controller.battlefield == null or controller.simulation == null:
+			return false
+		controller._start_battle()
+		controller.set_process(false)
+		var view: WarfireBattlefieldView = controller.battlefield
+		view.set_process(false)
+		_clear_fog_for_capture(controller)
+		view.art_quality_override = "high"
+		for _frame in range(30):
+			await process_frame
+			if view._terrain_texture != null or view._terrain_failed:
+				break
+		var base := _find_capture_main_base(controller)
+		if base == null:
+			return false
+		var base_cell := base.cell
+		var map_size := controller.simulation.map_state.size_cells
+		var theme_variant := int(view._terrain_theme_variant())
+		controller._set_selection([])
+
+		# 1) Both maps: terrain palette overview and resource cluster.
+		view.zoom = 0.80 if map_size.x <= 48 else 0.66
+		view.camera_center = view.projection.cell_to_local(Vector2(float(map_size.x) * 0.5, float(map_size.y) * 0.5))
+		view._clamp_camera()
+		view.queue_redraw()
+		if not await _save_frame(out_dir.path_join("%s-terrain.png" % slug)):
+			return false
+		var resource_cells: Array[Vector2i] = []
+		for entity_id in controller.simulation.world.entity_ids_sorted(WarfireEntityState.Kind.RESOURCE):
+			var resource_entity := controller.simulation.world.get_entity(entity_id)
+			if resource_entity != null and Vector2(resource_entity.cell).distance_to(Vector2(base_cell)) <= 6.5:
+				resource_cells.append(resource_entity.cell)
+		var resource_center: Vector2 = view.projection.cell_to_local(Vector2(base_cell))
+		if not resource_cells.is_empty():
+			resource_center = _staged_camera_center(controller, resource_cells)
+		view.zoom = 1.08 if map_size.x <= 48 else 0.96
+		view.camera_center = resource_center + Vector2(0.0, 8.0)
+		view._clamp_camera()
+		view.queue_redraw()
+		if not await _save_frame(out_dir.path_join("%s-resources.png" % slug)):
+			return false
+
+		# 2) All six buildings in normal state, then all three states across the set.
+		_clear_capture_world(controller, view)
+		var building_columns := 3
+		var building_rows := 2
+		var building_span := _screen_grid_span(building_columns, building_rows, 4, 7)
+		var building_origin := _find_open_gallery_origin(controller, Vector2i(building_span, building_span))
+		var building_entries := [
+			{"definition_id": "building.core.house", "column": 0, "row": 0},
+			{"definition_id": "building.core.main_base", "column": 1, "row": 0},
+			{"definition_id": "building.core.tower", "column": 2, "row": 0},
+			{"definition_id": "building.core.stable", "column": 0, "row": 1},
+			{"definition_id": "building.core.barracks", "column": 1, "row": 1},
+			{"definition_id": "building.core.siege_workshop", "column": 2, "row": 1},
+		]
+		var building_ids: Dictionary = {}
+		for entry in building_entries:
+			var building_cell := _screen_grid_cell(building_origin, int(entry.get("column", 0)), int(entry.get("row", 0)), building_columns, 4, 7)
+			var building_id := controller.simulation.spawn_building(1, str(entry.get("definition_id", "")), building_cell, true)
+			if building_id == 0:
+				return false
+			building_ids[str(entry.get("definition_id", ""))] = building_id
+		controller._set_selection([])
+		view.zoom = 1.22
+		view.camera_center = view.projection.cell_to_local(Vector2(building_origin) + Vector2(float(building_span - 1), float(building_span - 1)) * 0.5)
+		view._clamp_camera()
+		view.queue_redraw()
+		if not await _save_frame(out_dir.path_join("%s-buildings.png" % slug)):
+			return false
+		var damaged_house := controller.simulation.world.get_entity(int(building_ids.get("building.core.house", 0)))
+		var damaged_barracks := controller.simulation.world.get_entity(int(building_ids.get("building.core.barracks", 0)))
+		var building_tower := controller.simulation.world.get_entity(int(building_ids.get("building.core.tower", 0)))
+		var building_workshop := controller.simulation.world.get_entity(int(building_ids.get("building.core.siege_workshop", 0)))
+		if damaged_house != null:
+			damaged_house.hp = maxi(1, int(damaged_house.max_hp * 0.35))
+		if damaged_barracks != null:
+			damaged_barracks.hp = maxi(1, int(damaged_barracks.max_hp * 0.35))
+		if building_tower != null:
+			building_tower.complete = false
+			building_tower.construction_progress_ticks = int(building_tower.construction_time_ticks * 0.52)
+		if building_workshop != null:
+			building_workshop.complete = false
+			building_workshop.construction_progress_ticks = int(building_workshop.construction_time_ticks * 0.46)
+		view.queue_redraw()
+		if not await _save_frame(out_dir.path_join("%s-building-states.png" % slug)):
+			return false
+
+		# 3) All seven units in idle/move/attack sequences and villager gather frames.
+		_clear_capture_world(controller, view)
+		var unit_columns := 4
+		var unit_rows := 2
+		var unit_span := _screen_grid_span(unit_columns, unit_rows, 3, 5)
+		var unit_origin := _find_open_gallery_origin(controller, Vector2i(unit_span, unit_span))
+		var unit_entries := [
+			{"definition_id": "unit.core.villager", "column": 0, "row": 0},
+			{"definition_id": "unit.core.swordsman", "column": 1, "row": 0},
+			{"definition_id": "unit.core.archer", "column": 2, "row": 0},
+			{"definition_id": "unit.core.spearman", "column": 3, "row": 0},
+			{"definition_id": "unit.core.light_cavalry", "column": 0, "row": 1},
+			{"definition_id": "unit.core.heavy_cavalry", "column": 1, "row": 1},
+			{"definition_id": "unit.core.siege_ram", "column": 2, "row": 1},
+		]
+		var unit_ids: Array[int] = []
+		for entry in unit_entries:
+			var unit_cell := _screen_grid_cell(unit_origin, int(entry.get("column", 0)), int(entry.get("row", 0)), unit_columns, 3, 5)
+			var unit_id := controller.simulation.spawn_unit(1, str(entry.get("definition_id", "")), unit_cell)
+			if unit_id == 0:
+				return false
+			unit_ids.append(unit_id)
+		controller._set_selection([])
+		view.zoom = 1.22
+		view.camera_center = view.projection.cell_to_local(Vector2(unit_origin) + Vector2(float(unit_span - 1), float(unit_span - 1)) * 0.5)
+		view._clamp_camera()
+		view.unit_animation_time_override_ms = 0
+		view.queue_redraw()
+		if not await _save_frame(out_dir.path_join("%s-units-idle.png" % slug)):
+			return false
+		for unit_id in unit_ids:
+			var unit := controller.simulation.world.get_entity(unit_id)
+			if unit != null:
+				unit.order = {"type": "MOVE"}
+		view.unit_animation_time_override_ms = 160
+		view.queue_redraw()
+		if not await _save_frame(out_dir.path_join("%s-units-move.png" % slug)):
+			return false
+		for unit_id in unit_ids:
+			var unit := controller.simulation.world.get_entity(unit_id)
+			if unit != null:
+				unit.order = {"type": "ATTACK"}
+				unit.target_entity_id = 0
+		view.unit_animation_time_override_ms = 200
+		view.queue_redraw()
+		if not await _save_frame(out_dir.path_join("%s-units-attack.png" % slug)):
+			return false
+
+		_clear_capture_world(controller, view)
+		var gather_columns := 3
+		var gather_span := _screen_grid_span(gather_columns, 1, 4, 0)
+		var gather_open_origin := _find_open_gallery_origin(controller, Vector2i(gather_span + 2, gather_span + 2))
+		var gather_origin := gather_open_origin + Vector2i(0, 2)
+		for gather_index in range(gather_columns):
+			var gather_cell := _screen_grid_cell(gather_origin, gather_index, 0, gather_columns, 4, 0)
+			var gather_resource_id := _spawn_stage_resource(controller, "resource.food", gather_cell + Vector2i(2, -2))
+			var gather_id := controller.simulation.spawn_unit(1, "unit.core.villager", gather_cell)
+			if gather_resource_id == 0 or gather_id == 0:
+				return false
+			var gather_unit := controller.simulation.world.get_entity(gather_id)
+			if gather_unit != null:
+				gather_unit.order = {"type": "GATHER"}
+				gather_unit.target_entity_id = gather_resource_id
+				gather_unit.gather_carry = 1
+		controller._set_selection([])
+		view.zoom = 1.22
+		view.camera_center = view.projection.cell_to_local(Vector2(gather_origin) + Vector2(5.0, 3.0))
+		view._clamp_camera()
+		for gather_phase in range(3):
+			view.unit_animation_time_override_ms = gather_phase * 160
+			view.queue_redraw()
+			if not await _save_frame(out_dir.path_join("%s-worker-gather-%d.png" % [slug, gather_phase + 1])):
+				return false
+		view.unit_animation_time_override_ms = -1
+
+		# 4) Key VFX and command feedback gallery in a spaced 5x4 screen grid.
+		_clear_capture_world(controller, view)
+		var vfx_columns := 5
+		var vfx_rows := 4
+		var vfx_span := _screen_grid_span(vfx_columns, vfx_rows, 3, 5)
+		var vfx_origin := _find_open_gallery_origin(controller, Vector2i(vfx_span, vfx_span))
+		var command_specs := [
+			["MOVE", 0, 0], ["ATTACK", 1, 0], ["ATTACK_MOVE", 2, 0], ["REPAIR", 3, 0],
+			["RALLY", 4, 0], ["BUILD", 0, 1], ["GATHER", 1, 1],
+		]
+		for command_spec in command_specs:
+			var command_cell := _screen_grid_cell(vfx_origin, int(command_spec[1]), int(command_spec[2]), vfx_columns, 3, 5)
+			view.add_command_marker(command_cell, str(command_spec[0]))
+		var pulse_specs := [
+			["building_completed", 2, 1], ["building_destroyed", 3, 1], ["age_researched", 4, 1],
+			["tech_researched", 0, 2],
+		]
+		for pulse_spec in pulse_specs:
+			var pulse_cell := _screen_grid_cell(vfx_origin, int(pulse_spec[1]), int(pulse_spec[2]), vfx_columns, 3, 5)
+			view.add_world_pulse(pulse_cell, str(pulse_spec[0]), 1)
+		var melee_from := _screen_grid_cell(vfx_origin, 1, 2, vfx_columns, 3, 5)
+		var melee_to := _screen_grid_cell(vfx_origin, 2, 2, vfx_columns, 3, 5)
+		view.add_attack_effect(melee_from, melee_to, 1, "unit.core.swordsman", false)
+		if not view.attack_effects.is_empty():
+			view.attack_effects[-1]["life"] = 0.14
+			view.attack_effects[-1]["max_life"] = 0.22
+		var ranged_from := _screen_grid_cell(vfx_origin, 3, 2, vfx_columns, 3, 5)
+		var ranged_to := _screen_grid_cell(vfx_origin, 4, 2, vfx_columns, 3, 5)
+		view.add_attack_effect(ranged_from, ranged_to, 1, "unit.core.archer", true)
+		if not view.attack_effects.is_empty():
+			view.attack_effects[-1]["life"] = 0.14
+			view.attack_effects[-1]["max_life"] = 0.22
+		var death_cell := _screen_grid_cell(vfx_origin, 2, 3, vfx_columns, 3, 5)
+		view.add_unit_death_effect(death_cell, "unit.core.swordsman", 1)
+		if not view.unit_death_effects.is_empty():
+			view.unit_death_effects[-1]["life"] = 0.24
+			view.unit_death_effects[-1]["max_life"] = 0.55
+		var tower_cell := _screen_grid_cell(vfx_origin, 3, 3, vfx_columns, 3, 5)
+		var tower_id := controller.simulation.spawn_building(1, "building.core.tower", tower_cell, false)
+		if tower_id == 0:
+			return false
+		var tower := controller.simulation.world.get_entity(tower_id)
+		if tower != null:
+			tower.construction_progress_ticks = int(tower.construction_time_ticks * 0.55)
+		var gather_worker_cell := _screen_grid_cell(vfx_origin, 0, 3, vfx_columns, 3, 5)
+		var gather_resource_cell := _screen_grid_cell(vfx_origin, 1, 3, vfx_columns, 3, 5)
+		var gather_resource_id := _spawn_stage_resource(controller, "resource.food", gather_resource_cell)
+		var gather_worker_id := controller.simulation.spawn_unit(1, "unit.core.villager", gather_worker_cell)
+		if gather_resource_id == 0 or gather_worker_id == 0:
+			return false
+		var gather_worker := controller.simulation.world.get_entity(gather_worker_id)
+		if gather_worker != null:
+			gather_worker.order = {"type": "GATHER"}
+			gather_worker.target_entity_id = gather_resource_id
+			gather_worker.gather_carry = 1
+		controller._set_selection([])
+		view.unit_animation_time_override_ms = 0
+		view.zoom = 0.98
+		view.camera_center = view.projection.cell_to_local(Vector2(vfx_origin) + Vector2(float(vfx_span - 1), float(vfx_span - 1)) * 0.5)
+		view._clamp_camera()
+		view.queue_redraw()
+		if not await _save_frame(out_dir.path_join("%s-vfx.png" % slug)):
+			return false
+
+		var metrics: Dictionary = view.get_art_metrics()
+		print("WARFIRE_BATCH3_STAGE1_METRICS map=%s slug=%s theme=%d frames=%d catalog_us=%d terrain_us=%d atlas=%s" % [
+			map_id,
+			slug,
+			theme_variant,
+			int(metrics.get("atlas_frames", 0)),
+			int(metrics.get("catalog_load_usec", 0)),
+			int(metrics.get("terrain_build_usec", 0)),
+			str(metrics.get("atlas_dimensions", Vector2i.ZERO)),
+		])
+		OS.set_environment("WARFIRE_DEBUG_MAP", "")
+		scene.queue_free()
+		await process_frame
+		await process_frame
+	return true
+
+
+func _clear_capture_world(controller: WarfireBattleController, view) -> void:
+	controller._set_selection([])
+	controller.simulation.world.entities.clear()
+	controller.simulation.world.next_entity_id = 1
+	controller.simulation.world.command_log.clear()
+	controller.simulation.world.event_log.clear()
+	view.command_markers.clear()
+	view.attack_effects.clear()
+	view.unit_death_effects.clear()
+	view.pulse_effects.clear()
+	view._unit_hit_until_usec.clear()
+	view._visible_animated_unit_count = 0
+	view.unit_animation_time_override_ms = -1
+
+
+func _find_capture_main_base(controller: WarfireBattleController) -> WarfireEntityState:
+	for entity_id in controller.simulation.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
+		var entity := controller.simulation.world.get_entity(entity_id)
+		if entity != null and entity.owner_id == 1 and entity.has_tag("tag.main_base"):
+			return entity
+	return null
+
+
+func _find_open_gallery_origin(controller: WarfireBattleController, grid_size: Vector2i) -> Vector2i:
+	var map_state := controller.simulation.map_state
+	var map_size := map_state.size_cells
+	var center := Vector2i(int(map_size.x / 2), int(map_size.y / 2))
+	var max_radius := maxi(map_size.x, map_size.y)
+	for radius in range(max_radius + 1):
+		for dy in range(-radius, radius + 1):
+			for dx in range(-radius, radius + 1):
+				if maxi(absi(dx), absi(dy)) != radius:
+					continue
+				var origin := center - Vector2i(int(grid_size.x / 2), int(grid_size.y / 2)) + Vector2i(dx, dy)
+				var open := true
+				for gy in range(grid_size.y):
+					for gx in range(grid_size.x):
+						var cell := origin + Vector2i(gx, gy)
+						if not map_state.is_inside(cell) or not map_state.is_static_walkable(cell):
+							open = false
+							break
+					if not open:
+						break
+				if open:
+					return origin
+	return center - Vector2i(int(grid_size.x / 2), int(grid_size.y / 2))
 
 
 func _clear_fog_for_capture(controller: WarfireBattleController) -> void:

@@ -1,6 +1,6 @@
 # 烽火纪元当前状态
 
-> 更新时间：2026-12-17
+> 更新时间：2026-12-18
 > 本文件是项目当前基线、产物、设备安装状态、验收事实和待办的**单一事实源**。其他文档只保留规范、命令或历史快照，不再复制当前包/设备状态。
 > 原始证据统一保留在本机 `~/.warfire/smoke/`，本文件只记录可核对的路径与结论，不复制长日志。历史归档见 [docs/archive/INDEX.md](archive/INDEX.md)。
 
@@ -8,7 +8,7 @@
 
 | 项目 | 当前值 |
 |---|---|
-| 当前代码基线 | `e097c441cdb8fe320578313b745d8f52e4e05801`（`main == origin/main`，2026-12-17；视觉/音频第三批阶段 0、2 与 ADR-0014 方案 C 已提交并推送；阶段 3 可读性/性能/视觉归档随本轮提交） |
+| 当前代码基线 | `69d2ecaba585c6924598fcbeaffd136487318ba3`（2026-12-17；视觉/音频第三批阶段 0、ADR-0014 方案 C、阶段 2、阶段 3 已提交并推送；阶段 1 全量美术补齐将由紧随代码提交落地） |
 | 架构 | Godot 4.8 完整客户端 App（Boot 大厅 + Battle + Replay）；[ADR-0013](adr/0013-godot-complete-client.md) |
 | 内容包 | `core.base` 版本 `0.2.1` |
 | Catalog Hash | `sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913` |
@@ -41,12 +41,12 @@
 | 设备 | 系统 | 当前安装 | 实测状态与证据 |
 |---|---|---|---|
 | Xiaomi `25019PNF3C`（adb `e0ca50c3`） | Android 17 / API 37 | `com.warfire.game` `0.1.0 (1)`；`uiux-batch2-20261217-151235/Warfire.apk`，设备内 `base.apk` SHA-256 与构建包一致（`a666e087…1678`） | 2026-12-17 15:14 增量安装成功并冷启动到大厅（PID `18657`；`topResumedActivity=com.warfire.game/com.godot.game.GodotAppLauncher`；截图 3200×1440）。仅安装/冷启动确认，未做人工验收。证据 `~/.warfire/smoke/ui-ux-batch2-20261217/device-install-20261217-151235/EVIDENCE.md` |
-| Xiaomi `22081281AC`（adb `581a52db`） | Android 14 / API 34 | 当前连接与安装状态**未知**，本轮未连接、未重装 | 2026-12-17 01:51 曾在线并安装旧 LAN `224343` 包；02:17 已离线，之后状态未确认；旧记录仅作历史，不猜测当前安装或卸载。证据 `~/.warfire/smoke/p2p3-device-state-closeout-20261217/` |
+| Xiaomi `22081281AC`（adb `581a52db`） | Android 14 / API 34 | 当前正式交付包安装与连接未复查（不猜测） | 2026-12-17 视觉/音频第三批阶段 0 期间用于 Android 诊断包与 AudioTrack 根因验证：修复前系统 AudioTrack 持续全零，修复后 QOA 大厅/UI 点击主总线与系统 AudioTrack 均非零；诊断 flag 已从设备移除。诊断包仅用于根因与回归验证，不替代正式交付包。2026-12-17 01:51 旧 LAN 安装仅作历史；当前正式包安装/在线状态未复查，不猜测。证据 `~/.warfire/smoke/task1-audio-silence-20261217/EVIDENCE.md` |
 | OPPO `PFVM10`（adb `ONUCBAGQTWQGGIJB`） | Android 12 | 最近已知为 `uiux-next-20261217-124000/Warfire.apk`；本轮 `875c004` 测试包未能安装 | 2026-12-17 15:14 `adb devices -l` 未发现该设备，本轮未安装新包；最近已知安装为 12:45:03 的 `uiux-next` 包（历史证据 `~/.warfire/smoke/ui-ux-next-20261217/device-install-oppo-20261217/EVIDENCE.md`），当前安装状态未复查、不猜测。 |
 | iPhone 11（UDID `00008030-0009203A263B402E`） | iOS 27.2.1（Build `24B156`） | `com.warfire.game` `0.1.0 (1)`；`uiux-batch2-local-20261217-151235/Warfire.ipa`（local-only Debug QA，SHA-256 `857b240c…496a`） | 2026-12-17 15:16 `devicectl` 显示 connected/paired/booted/wired；fresh uninstall 后安装并启动到大厅（PID `8461`，截图 1792×828 确认 Debug QA 大厅显示“退出 App”）。Exit App 隐藏策略未在该 Debug QA 包验证；仅安装/冷启动确认，未做人工验收。证据 `~/.warfire/smoke/ui-ux-batch2-20261217/device-install-20261217-151235/EVIDENCE.md` |
 
-- 本节严格区分“安装/冷启动确认”与“人工验收通过”：`875c004` 测试包目前仅完成 Xiaomi `e0ca50c3` 与 iPhone 11 的安装/冷启动确认；OPPO 本轮未连接，`581a52db` 状态未知；两台在线设备的真机人工测试仍待项目负责人完成，不能写成通过。
-- `581a52db` 本轮未连接，当前安装与在线状态未知，不猜测；其旧 LAN 安装记录仅作历史。`p2p3-ios-restore-release-qa-20261217/` 记录的是已被替换的旧 Release QA 安装，旧包证据不能当作当前 Debug QA 或 Release 隐藏策略的新包验证。
+- 本节严格区分“安装/冷启动确认”与“人工验收通过”：`875c004` 测试包目前仅完成 Xiaomi `e0ca50c3` 与 iPhone 11 的安装/冷启动确认；OPPO 本轮未连接；`581a52db` 仅完成第三批阶段 0 诊断包与 AudioTrack 根因验证，不等同于正式交付包安装复查；在线设备的真机人工测试仍待项目负责人完成，不能写成通过。
+- `581a52db` 曾用于 Android 诊断包与 AudioTrack 根因验证，诊断 flag 已移除；诊断包不替代正式交付包，当前正式包安装与连接未复查则不猜测。其旧 LAN 安装记录仅作历史。`p2p3-ios-restore-release-qa-20261217/` 记录的是已被替换的旧 Release QA 安装，旧包证据不能当作当前 Debug QA 或 Release 隐藏策略的新包验证。
 - 本机残留端口检查（历史清理记录）：2026-12-17 02:17 最终复核 `8080`、`18112`、`18020–18040` 无 TCP 监听，三真机 final 尝试的本机进程已清理；证据 `~/.warfire/smoke/p2p3-device-state-closeout-20261217/final-state-after-reclean.txt`。
 
 ## 4. 阶段能力摘要
@@ -65,7 +65,10 @@
 | UI/UX 深化批次（2026-12-17） | 阶段 1–5 已完成：准备层难度去重与战斗 HUD 重排；AudioManager 播放池/持久静音、真实设置面板与 28 个项目原创 WAV；操作卡组抽屉与全局微动效；原创 SVG→PNG 美术管线（`temperate_v1`）与地形/资源接入；阶段 5 扩展至 48 帧并接入权威状态/事件驱动的命中、远程箭矢、死亡、建成/升级脉冲及 low/`reduce_motion` 降级。第二批收口（提交 `875c004`）把图集扩至 2048×1024/101 帧，补齐 tower/stable/siege_workshop 三态、spearman/light_cavalry/heavy_cavalry/siege_ram、农民/剑士/弓箭手 3 帧序列与 5 个关键 VFX；地形格线与重复渐变已弱化；音频为 28 个原创 WAV（2 条 16 秒循环、6 组确定性音高/增益变化、`warfire_audio_mix_v2` 峰值/响度校准），设置滑杆改为拖动预览、拖动结束或关闭保存；战斗/回放退出会停止 ambient 循环；单位标签最多 24 个并做确定性避让，未选中面板压缩至 64/72 逻辑高度。定向回归、最终 `tools/ci.sh` 快速门禁与 1280×720/960×540 可见窗口截图归档 `~/.warfire/smoke/ui-ux-batch2-20261217/`；已从 `875c004` 构建并安装测试包到 Xiaomi `e0ca50c3` 与 iPhone 11，OPPO 未连接。旧批次证据 `~/.warfire/smoke/ui-ux-next-20261217/` 保留。未跑 `tools/ci.sh --full`，真机新视觉/音频人工验收未完成 |
 | 音频无声根因修复（2026-12-17，第三批阶段 0） | 定位 Android 导出模板首次播放时 `WarfireAudioPool` 挂接 `SceneTree.root` 失败并被静态缓存为孤儿节点，导致 28 个音频资源与 UI/战斗/环境事件全部无法进入场景树；修复为仅在池有效入树时复用、首次挂到活动调用上下文并在下一帧安全重挂到根节点，统一编辑器/导出 ResourceLoader 加载路径并保留 QOA（A/B 证明 PCM 非根因）。新增安全 `WARFIRE_AUDIO_DIAG`（仅 Debug flag/环境变量、非每帧、无秘密）与设置“当前输出”状态自证、孤立池恢复/主总线非零输出/PCK 导出探针测试；Audio Manager 796、Lobby 144、Battle Integration 165、Replay UI 19、导出探针 243 通过。Android `581a52db` 修复前为全零 `AudioTrack`，修复后 QOA 大厅循环/UI 点击 `playing=true`、主总线 0.35 秒捕获 15360 帧中 15312 非零（峰值 0.0854）且系统 `AudioTrack` 为 `[fine] z:0`、maxAmplitude 245–255；真机听感仍留最终阶段人工确认。证据 `~/.warfire/smoke/task1-audio-silence-20261217/EVIDENCE.md`。 |
 | 视觉/音频第三批阶段 2（2026-12-17） | `lobby_music`/`battle_ambient` 升级为 32.0 秒分层无缝循环（705600 帧，首尾样本差 24/65，峰值 -13.98 dBFS，RMS -27.82/-26.00 dBFS）；28 个原创 WAV/29 个稳定事件 ID 不变，`warfire_audio_mix_v3` 记录 ceiling/SFX 峰值窗口/RMS/32 秒循环/seam 门槛与 headroom；确定性变化组扩至 9 组，27 个 SFX/UI 事件均有调用路径，回放 Seek 完成使用 `audio.ui.toast`。Audio Manager 835、Lobby 144、Battle Integration 165、Replay UI 19、导出 PCK 探针 250 与 1280×720/960×540 设置面板截图通过（`~/.warfire/smoke/ui-ux-third-batch-20261217/stage2/`）；真机听感/长循环接缝/后台恢复仍待最终阶段人工确认 |
-| 视觉/音频第三批阶段 3（2026-12-17） | 修复 `BattlefieldView` 同级高优先级标签避让（移除强制重叠回退；8 选中剑士、zoom=1.72、`candidates=13/drawn=11/overlaps=0`，1280×720 与 960×540 一致）并修复 Boot 背景旗帜自交多边形 `Invalid polygon data`；三档画质与 `reduce_motion` 覆盖地形/资源/单位序列/建筑/VFX，Art Pipeline 1843 与 Battle Integration 168 checks；桌面图集加载 14.32/13.49 ms、地形预构建 102.14/120.08 ms、30 帧平均 7.50/8.12 ms、静态内存监视 144.34/146.00 MB、未压缩图集估算 8 MiB；双分辨率 11 张×2 全量桌面截图归档 `~/.warfire/smoke/ui-ux-third-batch-20261217/stage3/`，真机/真实手指与真机性能仍未验收 |
+| 视觉/音频第三批阶段 3（2026-12-17，历史基线） | 修复 `BattlefieldView` 同级高优先级标签避让（移除强制重叠回退；8 选中剑士、zoom=1.72、`candidates=13/drawn=11/overlaps=0`，1280×720 与 960×540 一致）并修复 Boot 背景旗帜自交多边形 `Invalid polygon data`；三档画质与 `reduce_motion` 覆盖地形/资源/单位序列/建筑/VFX，Art Pipeline 1843 与 Battle Integration 168 checks；阶段 3 当时 2048×1024/101 帧图集桌面加载 14.32/13.49 ms、地形预构建 102.14/120.08 ms、30 帧平均 7.50/8.12 ms、静态内存监视 144.34/146.00 MB、未压缩估算 8 MiB（当前图集已扩至 2048×2048/173 帧，见下一行）；双分辨率 11 张×2 全量桌面截图归档 `~/.warfire/smoke/ui-ux-third-batch-20261217/stage3/`，真机/真实手指与真机性能仍未验收 |
+| 视觉/音频第三批阶段 1（2026-12-18，补齐） | `temperate_v1` 图集扩至 **2048×2048、16×16 槽位、173 帧**（PNG SHA-256 `f682916f357202e38c4daee3976efd6e77fae660f53018700935212f4b7e92d4`）：6 建筑三态 18 帧；7 单位共 36 个动画组（`idle`/`move`/`attack` 3 帧、`hit`/`death` 2 帧、农民 `gather` 3 帧，合计 94 帧）；两主题地形 28 帧、3 资源 normal/depleted/low 9 帧、装饰/自然 9 帧、关键 VFX 15 帧；低画质与 `reduce_motion` 降级不变，不修改内容包/地图逻辑/权威规则。Art Pipeline 3932、Battle Integration 243、Lobby 147、UI Theme 261、Safe Area 9、Input Gesture 62、Replay UI 19 checks 通过；1280×720/960×540 各 22 张桌面截图归档 `~/.warfire/smoke/ui-ux-third-batch-20261217/stage1/`。未重打 APK/IPA、未做真机人工验收 |
+
+第三批收口口径：`69d2eca` 已交付阶段 0、ADR-0014 方案 C、阶段 2、阶段 3；上一轮任务清单漏列阶段 1，本轮补齐后视觉/音频第三批完整收口，不改写历史提交。
 
 ## 5. 已完成证据索引（本机路径）
 
@@ -86,8 +89,9 @@
 - UI/UX 视觉/音频第二批测试包构建与真机安装（2026-12-17，`875c004`，Xiaomi + iPhone 11 安装/冷启动确认）：`~/.warfire/smoke/ui-ux-batch2-20261217/device-install-20261217-151235/EVIDENCE.md`
 - 视觉/音频第三批阶段 0 真机无声根因修复（2026-12-17，Android QOA/PCM A/B + 导出 PCK 探针 + 孤立池恢复证据）：`~/.warfire/smoke/task1-audio-silence-20261217/EVIDENCE.md`
 - 视觉/音频第三批阶段 2 音频正式化（2026-12-17，32 秒分层循环、mix v3、9 组确定性变化、27 个 SFX 调用点审计、导出 PCK 探针与 1280×720/960×540 设置面板截图）：`~/.warfire/smoke/ui-ux-third-batch-20261217/stage2/EVIDENCE.md`
-- 视觉/音频第三批阶段 3 可读性/画质/视觉归档（2026-12-17，同级标签避让、Boot 旗帜修复、三档画质与 reduce_motion 矩阵、双分辨率 22 张桌面截图与性能观测）：`~/.warfire/smoke/ui-ux-third-batch-20261217/stage3/EVIDENCE.md`
-- 视觉/音频第三批总证据汇总（阶段 0、2、3 实际完成项、边界与最终人工验收清单）：`~/.warfire/smoke/ui-ux-third-batch-20261217/EVIDENCE.md`
+- 视觉/音频第三批阶段 3 可读性/画质/视觉归档（2026-12-17，同级标签避让、Boot 旗帜修复、三档画质与 reduce_motion 矩阵、双分辨率 22 张桌面截图与历史 101 帧性能观测）：`~/.warfire/smoke/ui-ux-third-batch-20261217/stage3/EVIDENCE.md`
+- 视觉/音频第三批阶段 1 全量正式美术资产（2026-12-18，173 帧/36 动画组、两主题地形、全建筑三态、15 VFX、槽位边界与双分辨率各 22 张桌面截图）：`~/.warfire/smoke/ui-ux-third-batch-20261217/stage1/EVIDENCE.md`
+- 视觉/音频第三批总证据汇总（阶段 0、1、2、3 完整收口、边界与最终人工验收清单）：`~/.warfire/smoke/ui-ux-third-batch-20261217/EVIDENCE.md`
 
 ## 6. 项目负责人人工验收反馈（2026-12-17）
 
@@ -102,11 +106,11 @@
 
 - **最新三真机 4V4 尝试未收口**：`~/.warfire/smoke/p2p3-4v4-three-devices-20261216-final/` 无最终 `EVIDENCE.md`，不得写成通过。attempt-5 已到达 8 人房间并进入 Battle，但未完成三台物理设备命令确认、重连和退出校验（本机记录显示等待 `physical_commands_verified` 超时）；该目录保留本机证据。其状态从“阻塞项”降级为已知待办/可选验收，不阻塞后续功能开发。残留测试栈进程已清理，`8080`/`18112`/`18020–18040` 无监听。
 - **8 台物理设备 4V4**未验收；当前 `p2p3-4v4-lan-20261216` 是 1 台 iPhone 11 + 7 个本机 UI 驱动，不是 8 台物理设备。
-- **Android 真机 LAN 历史状态**：2026-12-17 01:51 两台 Android 曾在线安装旧 LAN `224343` 包；本轮 `e0ca50c3` 与 OPPO PFVM10 已更新为 `uiux-next` Debug 包，`581a52db` 未连接且当前安装状态未知，不猜测；未启动新的联机测试，历史 LAN 联调仍受 Wi-Fi 未关联/安装安全验证环境影响，不能写成 Android 真机 LAN 通过。
+- **Android 真机 LAN 历史状态**：2026-12-17 01:51 两台 Android 曾在线安装旧 LAN `224343` 包；`e0ca50c3` 与 OPPO PFVM10 已更新为 `uiux-next` Debug 包；`581a52db` 用于阶段 0 Android 诊断包与 AudioTrack 根因验证，诊断 flag 已移除，诊断包不替代正式交付包，当前正式包安装未复查则不猜测；未启动新的联机测试，历史 LAN 联调仍受 Wi-Fi 未关联/安装安全验证环境影响，不能写成 Android 真机 LAN 通过。
 - **真机弱网矩阵**：仅完成本机 UDP 回环代理；真实弱网、带宽、拥塞控制和多真机矩阵未验收。
 - **iOS Release QA 隐藏退出按钮与系统手势**：历史 Release QA 自动策略通过，但真实手指系统手势退出尚未人工确认；当前 iPhone 已 fresh uninstall 替换为 local-only Debug QA 包，不能把 Debug QA 大厅“退出 App”按钮或旧 Release 证据当作当前包的 Release 策略验证。P1 的 raw 双指硬件、小屏/大字号“更多”等人工项仍未确认。
 - **P4 回放当前限制**：加载时校验 `simulation_version`、内容版本、Catalog Hash、地图和 Roster，不匹配拒绝并提示 `re-record required`，不做静默迁移；当前没有旧版兼容运行时。自动检查点覆盖 `match_start`、`age_researched:*`、`building_completed:*`、`main_base_destroyed`、`match_end`（暂无单位死亡或固定 Tick 间隔检查点）；`seek_to_tick()` 当前从 Tick 0 重建，尚无 Keyframe 快照缓存/索引。远程 Match 只登记 `SERVER_LOCAL` 回放元数据，`downloadAvailable=false`，文件未上传 OSS、不提供按 Match ID 下载。服务端 60 秒延迟观战流已完成，但观战 UI、OSS/CDN、带宽预算和真机观战尚未实现；Replay UI 真实手指触控仍待人工确认。
 - **4V4 同时退出日志噪声**：历史 4V4 记录到 ENet `Unable to send packet on channel 0, max channels: 0`；不影响已记录的 8 人流程，但尚无修复后复测证据，列为后续广播清理项。
 - **ADR-0014 已批准（方案 C：保留至比赛结束）**：超窗只拒绝本人重连，席位/实体/队列保留至比赛结束；不启用 AI 托管、判负、席位释放或中途替补，已接受/已排队命令继续执行，未确认命令不重放；未修改权威规则代码，仅冻结决策并同步文档与回归断言。
 - **正式发布**：正式 Android applicationId / iOS Bundle ID、Distribution 签名、商店资料和正式发布包均未开始。
-- **UI/UX 深化边界**：真机新视觉排版、safe area、触控/双指缩放、后台音频恢复与真实扬声器/耳机/蓝牙听感未验收。第三批阶段 0 已修复真机音频池孤儿节点根因并在 Android 诊断包确认主总线/系统 `AudioTrack` 输出非零，但真机主观听感仍留最终阶段由项目负责人确认（本轮不要求复测）。当前第三批阶段 2 音频为 28 个项目原创程序化 WAV、29 个稳定事件 ID（2 条 32 秒分层无缝循环、9 组确定性音高/增益变化、`warfire_audio_mix_v3` 峰值/RMS/seam 校准，设置默认音量与延迟落盘回归通过），真机主观听感、长循环接缝与后台恢复听感仍待最终阶段人工确认；第二批历史为 16 秒/v2，保留其历史记录。第三批阶段 3 已修复同级选中标签强制重叠与 Boot 旗帜多边形绘制错误，桌面 2048×1024/101 帧图集加载 14.32/13.49 ms、地形预构建 102.14/120.08 ms、双分辨率 22 张截图与 30 帧观测归档；这些仅为桌面证据，真机视觉/性能与真实手指验收仍未完成。原创程序化矢量图集（`temperate_v1`）已扩至 2048×1024/101 帧：3 座剩余建筑三态、4 个剩余单位基础状态、农民/剑士/弓箭手 3 帧序列与关键 VFX 已接入，保持单帧/程序化回退；其余非关键单位状态仍为单帧，正式手绘/2.5D 资产、真机像素密度/动画观感/性能仍未验收。`875c004` 测试包已安装到 Xiaomi 与 iPhone 11 并停在正常大厅，等待项目负责人人工测试；上述项目不得写成通过。
+- **UI/UX 深化边界**：真机新视觉排版、safe area、触控/双指缩放、后台音频恢复与真实扬声器/耳机/蓝牙听感未验收。第三批阶段 0 已修复真机音频池孤儿节点根因并在 Android 诊断包确认主总线/系统 `AudioTrack` 输出非零（`581a52db` 诊断 flag 已移除，诊断包不替代正式交付包），真机主观听感仍留最终阶段确认。阶段 2 音频为 28 个项目原创程序化 WAV、29 个稳定事件 ID（2 条 32 秒分层无缝循环、9 组确定性音高/增益变化、`warfire_audio_mix_v3` 峰值/RMS/seam 校准），真机主观听感、长循环接缝与后台恢复听感仍待最终阶段人工确认；第二批 16 秒/v2 保留为历史。阶段 3 已修复同级选中标签强制重叠与 Boot 旗帜多边形绘制错误，其 2048×1024/101 帧桌面加载 14.32/13.49 ms、地形预构建 102.14/120.08 ms 与 22 张截图保留为历史基线。本轮阶段 1 已将 `temperate_v1` 正式原创程序化矢量/轻写实卡通资产补齐至 **2048×2048/173 帧**：6 建筑三态、7 单位 36 个动画组（`idle`/`move`/`attack` 3 帧、`hit`/`death` 2 帧、农民 `gather` 3 帧）、两套主题 28 地形、9 资源（含耗尽/low）、9 装饰/自然与 15 VFX；Art Pipeline 3932、Battle Integration 243 等通过，1280×720/960×540 各 22 张桌面截图归档。第三批阶段 0、1、2、3 至此完整收口；低画质仍回退单帧/简化帧，`reduce_motion` 保持静态反馈，真机像素密度、动画观感、VFX 并发与性能仍待最终人工验收。本轮未重打 APK/IPA，§2/§3 所列设备安装仍为此前阶段包，不含本轮阶段 1 新资产，不能作为阶段 1 真机证据。

@@ -218,9 +218,20 @@
 - 27 个 SFX/UI 事件均核查到 Boot / OnlineLobby / Battle / Replay 调用点；Replay Seek 完成使用 `audio.ui.toast`。设置默认音量、总静音、滑杆拖动预览/关闭或拖动结束保存、后台暂停恢复与设置副标题保持既有语义。
 - 自动验证：Audio Manager 835、Lobby 144、Battle Integration 165、Replay UI 19、导出 PCK 探针 250 通过；设置面板 1280×720 与 960×540 截图和日志归档 `~/.warfire/smoke/ui-ux-third-batch-20261217/stage2/`。真机主观听感、32 秒循环长时接缝、高并发战斗混音与后台恢复仍待最终阶段人工确认，桌面截图不代表真机通过。
 
-### 10.8 2026-12-17 视觉/音频第三批：阶段 3 可读性、三档画质性能与整体视觉归档（非规范）
+### 10.8 2026-12-17 视觉/音频第三批：阶段 3 可读性、三档画质性能与整体视觉归档（历史基线，非规范）
+
+> 本节 101 帧/2048×1024/8 MiB 与桌面性能数字是阶段 3 当时的历史观测；阶段 1 补齐后的当前 2048×2048/173 帧状态见 §10.9。
 
 - **标签与背景修复**：`BattlefieldView.layout_entity_labels()` 对 `priority>=80` 的选中/高优先级标签在 ±3 个行高槽位内依次避让，移除强制重叠回退；无槽位时隐藏次要标签，首个选中标签保持可读。1280×720 与 960×540 的 8 个选中剑士、zoom=1.72 簇拥测试均为 `candidates=13 / drawn=11 / overlaps=0`。Boot 营地背景 `_draw_flag()` 原先使用自交四边形导致 Godot 报 `Invalid polygon data, triangulation failed`，已改为简单四边形顺序并补 `Geometry2D.triangulate_polygon` 回归；双分辨率重拍日志均无该类错误。
 - **三档画质与 reduce_motion**：低画质地形的草地/道路、资源的木材/金矿改用简化帧；medium/high 保持完整帧；食物丛无简化帧时安全沿用有效基础帧。农民/剑士/弓箭手的关键状态序列在 medium/high 为 3 帧、low 为单帧待机回退；建筑三态在 low/medium/high 均可解析；atlas-backed VFX 只在 medium/high 启用，`reduce_motion=true` 关闭脉冲扩散、箭矢高亮与动态受击帧；标签避让独立于画质/动效设置。Art Pipeline 1843 checks、Battle Integration 168 checks 覆盖上述边界与同级标签避让。
 - **桌面性能观测**：101 帧 2048×1024 图集未压缩内存估算 8 MiB；`ArtCatalog` 加载：1280×720 为 14.32 ms、960×540 为 13.49 ms；`terrain_build_usec`：102.14 ms / 120.08 ms；12 个可见动画单位按 100 ms 上限重绘（仅 medium/high 且未启用 `reduce_motion` 时）；30 帧桌面 wall-clock 观测平均 7.50 ms / 8.12 ms，静态内存监视值 144.34 MB / 146.00 MB。未出现需要改动玩法/内容数据的瓶颈，观测值不等同于 Android/iOS 真机帧率或内存验收。
 - **整体视觉归档**：新增 `batch3` 桌面截图套件，双分辨率各 11 张：Boot 大厅、联机房间列表/4V4 房间/资料战绩、Battle 准备/HUD/单位选择/建造抽屉/高缩放密集标签/结算、Replay；人工目检中文、图标、对比度、48px 逻辑触控高度、紧凑布局、抽屉滚动与 HUD 边界无重叠或截断。证据 `~/.warfire/smoke/ui-ux-third-batch-20261217/stage3/`；真实触点、真机听感、动画观感与真机性能仍待最终阶段人工确认，桌面截图不代表真机通过。
+
+### 10.9 2026-12-18 视觉/音频第三批：阶段 1 全量正式美术资产、全单位动画与关键 VFX（非规范）
+
+- **补齐范围**：原创程序化矢量/轻写实卡通 `temperate_v1` 图集由阶段 3 的 2048×1024/101 帧扩至 **2048×2048、16×16 槽位、173 帧**（PNG SHA-256 `f682916f357202e38c4daee3976efd6e77fae660f53018700935212f4b7e92d4`），每帧保留 128px 槽位安全边距、不越界不重叠，全部为项目原创 SVG/PNG 并登记于 `ART_MANIFEST.json`/`ART_LICENSES.json`。
+- **建筑、单位与动画**：6 座建筑均完成 `normal`/`damaged`/`constructing` 三态（18 帧）；7 个单位均具备 `idle`/`move`/`attack` 各 3 帧、`hit`/`death` 各 2 帧，农民另有 `gather` 3 帧，共 36 组/94 帧。`BattlefieldView` 按权威状态与事件选帧，`low` 回退单帧、`reduce_motion` 固定首帧并关闭动态反馈；死亡事件带两帧序列，不改变 Simulation/回放。
+- **地图、资源与氛围**：两套地形主题各覆盖草地 a/b/c、泥土过渡、道路、岩石、浅水、岸线及 low 简化（共 28 帧），按 `decoration_seed % 2` 选择（十字路暖色高地感、大战前线青绿草地感），不按地图 ID 写死；木材/食物/金矿各 normal/depleted/low（9 帧），另有 5 个装饰帧与 4 个自然岩石帧。地形/资源仅影响表现，地图逻辑、阻挡、视野、小地图与内容包 0.2.1 未变。
+- **关键 VFX 与反馈**：保留原 7 个反馈帧并新增 8 个命令/修复/建成/升时代/科技/死亡反馈帧，共 15 个正式 VFX；命令标记、脉冲、近战/箭矢、单位死亡、建造锤击、采集火花/脉冲按事件或权威状态驱动，保持列表上限、镜头裁剪、low/`reduce_motion` 降级，不新增每单位粒子节点或 Shader。
+- **截图与测试**：`capture_ui_ux_next.gd` 新增 `batch3-stage1` 套件，用间隔屏幕网格展示全建筑、三态、全单位序列、三帧农民采集、15 个 VFX 与两地图，1280×720 与 960×540 各 22 张（全单位/建筑标签不重叠、无 960×540 溢出）；桌面捕获观测 `catalog_us` 约 21.9–22.8 ms、`terrain_us` 约 153.7–184.3 ms、173 帧 2048×2048 图集未压缩估算 16 MiB（仅桌面，不代表真机性能）。Art Pipeline 3932、Battle Integration 243、Lobby 147、UI Theme 261、Safe Area 9、Input Gesture 62、Replay UI 19 checks 通过，证据 `~/.warfire/smoke/ui-ux-third-batch-20261217/stage1/EVIDENCE.md`。
+- **收口口径**：`69d2eca` 已交付阶段 0、ADR-0014 方案 C、阶段 2、阶段 3；上一轮任务清单漏列阶段 1，本轮补齐后视觉/音频第三批完整收口，不改写历史提交。本轮未重打 APK/IPA、未做真机/多设备矩阵；当前设备安装仍为阶段 2/3 既有包，不含本轮阶段 1 新资产；真机像素密度、动画观感、VFX 并发性能与真实手指体验仍留最终阶段人工验收。
