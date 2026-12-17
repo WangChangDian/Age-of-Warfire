@@ -90,7 +90,7 @@ Android 构建使用 Godot `Android` 导出预设；当前开发包名为 `com.w
 
 ## 2. 当前设备与开发包入口
 
-- 当前测试设备为 Xiaomi `25019PNF3C`（adb `e0ca50c3`）、Xiaomi `22081281AC`（adb `581a52db`）与 iPhone 11；具体安装包、SHA-256、最终连接状态、运行状态和证据路径只记录在 [STATUS.md](STATUS.md) §3。
+- 最近登记测试设备为 Xiaomi `25019PNF3C`（adb `e0ca50c3`）、Xiaomi `22081281AC`（adb `581a52db`）、OPPO `PFVM10`（adb `ONUCBAGQTWQGGIJB`）与 iPhone 11；2026-12-17 15:14 本轮在线为 Xiaomi `e0ca50c3` 与 iPhone 11，OPPO 未连接；具体安装包、SHA-256、最终连接状态、运行状态和证据路径只记录在 [STATUS.md](STATUS.md) §3 与 `~/.warfire/smoke/ui-ux-batch2-20261217/device-install-20261217-151235/EVIDENCE.md`。
 - 当前构建入口：Android `./tools/build_android_debug_apk.sh [OUT_DIR]`；iOS Debug `./tools/build_ios_debug_ipa.sh`；iOS Release 配置 QA `./tools/build_ios_release_qa_ipa.sh`；LAN 包通过 `WARFIRE_IOS_LOCAL_ONLY=0` 和显式输出目录生成。签名和恢复步骤见 [BUILD_SIGNING.md](BUILD_SIGNING.md)。
 
 ## 3. 当前验证状态

@@ -8,7 +8,7 @@
 
 | 项目 | 当前值 |
 |---|---|
-| 当前代码基线 | `7773dc6681b59a187d42efa7db584895d56a7fc6`（`main == origin/main`，2026-12-17；UI/UX 深化阶段 1–5 已提交；视觉/音频第二批收口在工作区完成，尚未提交） |
+| 当前代码基线 | `875c004d459ae21f1bf34c95b38fd0aeda3b57b2`（`main == origin/main`，2026-12-17；视觉/音频第二批收口已提交并推送） |
 | 架构 | Godot 4.8 完整客户端 App（Boot 大厅 + Battle + Replay）；[ADR-0013](adr/0013-godot-complete-client.md) |
 | 内容包 | `core.base` 版本 `0.2.1` |
 | Catalog Hash | `sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913` |
@@ -24,13 +24,15 @@
 | 平台/用途 | 本机归档路径 | SHA-256 | 状态与说明 |
 |---|---|---|---|
 | Android 0.2.1 单机 Debug | `game/godot/build/android/lobby-20261215-173501/Warfire.apk` | `8b3a220fc36ffad2fa28c59ab7129262af0a013cf4ceb19228318c58c7b284b3` | 历史归档；缺 `android.permission.INTERNET`，仅可单机，不可联机 |
-| Android LAN Debug（历史归档，非当前安装） | `game/godot/build/android/lan-20261216-224343/Warfire.apk` | `9900d3cdc6bea137918bc42038795ee44ba666c521a9695dc880af9f8fce09a9` | 曾用于 2026-12-16 LAN 联调；当前 Xiaomi/OPPO 已更新为 `uiux-next` Debug APK；不再作为当前设备安装引用 |
-| Android Debug（UI/UX 深化阶段 5，当前安装） | `game/godot/build/android/uiux-next-20261217-124000/Warfire.apk` | `e8236308b36266f0009b0b1e202d124e4a9348dc5e5d524fce418bd66ec3e497` | 独立 Godot Debug App，含 `INTERNET`；2026-12-17 已安装并冷启动确认到 Xiaomi `e0ca50c3` 与 OPPO PFVM10；安装确认不代表人工验收 |
+| Android LAN Debug（历史归档，非当前安装） | `game/godot/build/android/lan-20261216-224343/Warfire.apk` | `9900d3cdc6bea137918bc42038795ee44ba666c521a9695dc880af9f8fce09a9` | 曾用于 2026-12-16 LAN 联调；当前 Xiaomi 已更新为 `875c004` 测试包，OPPO 本轮未连接未复查 |
+| Android Debug（UI/UX 深化阶段 5，历史归档） | `game/godot/build/android/uiux-next-20261217-124000/Warfire.apk` | `e8236308b36266f0009b0b1e202d124e4a9348dc5e5d524fce418bd66ec3e497` | 独立 Godot Debug App，含 `INTERNET`；曾于 2026-12-17 安装并冷启动确认到 Xiaomi `e0ca50c3` 与 OPPO PFVM10；已被 `875c004` 测试包替换 Xiaomi 当前安装，OPPO 当前状态未复查 |
+| Android Debug（视觉/音频第二批，当前 Xiaomi 测试包） | `game/godot/build/android/uiux-batch2-20261217-151235/Warfire.apk` | `a666e08770d93e81c4e88d734e4c12f22e4fe3a564a6c4bb9029903519011678` | 从 `875c004` 构建，含 `INTERNET`、arm64 运行时与游戏资源；2026-12-17 15:14 已增量安装并冷启动到 Xiaomi `e0ca50c3` 大厅，设备内 `base.apk` 哈希一致；仅安装/冷启动确认，人工验收待项目负责人 |
 | iOS 0.2.1 Debug QA 基线 | `game/godot/build/ios/lobby-20261215-173519/Warfire.ipa` | `ac095967734eeda80fbc1faa5aa31aa698c303ec7406130327ff4fdc49f41cc7` | 历史 Debug 自动 QA 基线；不含本地网络权限描述 |
 | iOS LAN Debug QA（1V1 联调归档） | `game/godot/build/ios/lan-20261216-135901/Warfire.ipa` | `bd991ee046c4b30e4685c65a0fd75da6cb0ba3329558265fe8b4fc5d4a906b54` | 保留归档；含 `NSLocalNetworkUsageDescription`；真实 LAN 1V1 自动注入证据使用该包 |
 | iOS LAN Debug QA（最新代码包） | `game/godot/build/ios/lan-20261216-224256/Warfire.ipa` | `3d01cee167c02f47cebd552b63134056310ead813a1af0f3193fb23356e654e2` | 保留归档；用于 2026-12-16 三真机 + 5 本机 UI 4V4 尝试；该尝试未完成、未通过 |
-| iOS Debug QA（local-only，当前安装） | `game/godot/build/ios/uiux-next-local-20261217-124000/Warfire.ipa` | `efe8e6710a3f21ccb08c0090f6fa5b23c9e70eae3e78719441b8ff5c8f1b002a` | Xcode Debug + Godot debug，Development 签名，不含 `NSLocalNetworkUsageDescription`；2026-12-17 fresh uninstall 后安装到 iPhone 11 并启动到大厅；原 Release QA 安装已被替换；Release 隐藏退出按钮策略未在该包验证 |
-| iOS Release 配置 QA（历史归档，已从当前 iPhone 替换） | `game/godot/build/ios/release-qa-20261215-232751/Warfire.ipa` | `0dae65cca920bc475ffa909a666d8005abe811098d360d3c622da74c475ee7d0` | Xcode Release 配置 + Development 签名 QA 包，**不是正式发布包**；2026-12-17 曾被恢复安装，随后由 `uiux-next` Debug QA fresh uninstall 替换；归档与旧证据保留 |
+| iOS Debug QA（UI/UX 深化阶段 5，历史归档） | `game/godot/build/ios/uiux-next-local-20261217-124000/Warfire.ipa` | `efe8e6710a3f21ccb08c0090f6fa5b23c9e70eae3e78719441b8ff5c8f1b002a` | Xcode Debug + Godot debug，Development 签名，不含 `NSLocalNetworkUsageDescription`；曾于 2026-12-17 fresh uninstall 后安装到 iPhone 11；已被 `875c004` 测试包替换 |
+| iOS Debug QA（local-only，视觉/音频第二批，当前 iPhone 测试包） | `game/godot/build/ios/uiux-batch2-local-20261217-151235/Warfire.ipa` | `857b240c560f6d931c336a9b7a2ca324bf30cdff72ccd6a4cd9c418e20c5496a` | 从 `875c004` 构建，Xcode Debug + Godot debug，Development Profile `WarfireGame_Development_iPhone11`，arm64，不含 `NSLocalNetworkUsageDescription`；2026-12-17 15:16 fresh uninstall 后安装到 iPhone 11 并启动到 Debug QA 大厅；Release 隐藏退出按钮策略未在该包验证 |
+| iOS Release 配置 QA（历史归档，已从当前 iPhone 替换） | `game/godot/build/ios/release-qa-20261215-232751/Warfire.ipa` | `0dae65cca920bc475ffa909a666d8005abe811098d360d3c622da74c475ee7d0` | Xcode Release 配置 + Development 签名 QA 包，**不是正式发布包**；2026-12-17 曾被恢复安装，随后依次由 `uiux-next` 与 `uiux-batch2`（`875c004`）Debug QA fresh uninstall 替换；归档与旧证据保留 |
 
 补充历史包：Android 上一版 LAN 归档 `game/godot/build/android/lan-20261216-140000/Warfire.apk`（SHA-256 `ecc229c45bab7e2f8a556f701794a78163b8f2f17380f6797714144ab6c80e0d`）保留本机，已被 `224343` 包取代，不作为当前安装。
 
@@ -38,12 +40,12 @@
 
 | 设备 | 系统 | 当前安装 | 实测状态与证据 |
 |---|---|---|---|
-| Xiaomi `25019PNF3C`（adb `e0ca50c3`） | Android 17 / API 37 | `com.warfire.game` `0.1.0 (1)`；`uiux-next-20261217-124000/Warfire.apk`，设备内 `base.apk` SHA-256 与构建包一致（`e8236308…e497`） | 2026-12-17 12:41 增量安装成功并冷启动到大厅（PID `22609`；`debug_build=true`、`exit_visible=true`；截图 3200×1440）。仅安装/冷启动确认，未做人工验收；12:45 复核 OPPO 时该序列不在线，不推断卸载。证据 `~/.warfire/smoke/ui-ux-next-20261217/device-install-20261217/EVIDENCE.md` |
+| Xiaomi `25019PNF3C`（adb `e0ca50c3`） | Android 17 / API 37 | `com.warfire.game` `0.1.0 (1)`；`uiux-batch2-20261217-151235/Warfire.apk`，设备内 `base.apk` SHA-256 与构建包一致（`a666e087…1678`） | 2026-12-17 15:14 增量安装成功并冷启动到大厅（PID `18657`；`topResumedActivity=com.warfire.game/com.godot.game.GodotAppLauncher`；截图 3200×1440）。仅安装/冷启动确认，未做人工验收。证据 `~/.warfire/smoke/ui-ux-batch2-20261217/device-install-20261217-151235/EVIDENCE.md` |
 | Xiaomi `22081281AC`（adb `581a52db`） | Android 14 / API 34 | 当前连接与安装状态**未知**，本轮未连接、未重装 | 2026-12-17 01:51 曾在线并安装旧 LAN `224343` 包；02:17 已离线，之后状态未确认；旧记录仅作历史，不猜测当前安装或卸载。证据 `~/.warfire/smoke/p2p3-device-state-closeout-20261217/` |
-| OPPO `PFVM10`（adb `ONUCBAGQTWQGGIJB`） | Android 12 | `com.warfire.game` `0.1.0 (1)`；`uiux-next-20261217-124000/Warfire.apk`，设备内 `base.apk` SHA-256 与构建包一致（`e8236308…e497`） | 2026-12-17 12:45:03 升级成功并冷启动到大厅（PID `9566`；`difficulty=normal`、`debug_build=true`、`exit_visible=true`；截图 1600×720）。仅安装/冷启动确认，未做人工验收。证据 `~/.warfire/smoke/ui-ux-next-20261217/device-install-oppo-20261217/EVIDENCE.md` |
-| iPhone 11（UDID `00008030-0009203A263B402E`） | iOS 27.2.1（Build `24B156`） | `com.warfire.game` `0.1.0 (1)`；`uiux-next-local-20261217-124000/Warfire.ipa`（local-only Debug QA，SHA-256 `efe8e671…002a`） | 2026-12-17 fresh uninstall 后安装并启动到大厅，截图 1792×828 确认 Debug QA 大厅显示“退出 App”。原 Release QA 安装已被替换；Exit App 隐藏策略未在该 Debug QA 包验证；仅安装/冷启动确认，未做人工验收。证据 `~/.warfire/smoke/ui-ux-next-20261217/device-install-20261217/EVIDENCE.md` |
+| OPPO `PFVM10`（adb `ONUCBAGQTWQGGIJB`） | Android 12 | 最近已知为 `uiux-next-20261217-124000/Warfire.apk`；本轮 `875c004` 测试包未能安装 | 2026-12-17 15:14 `adb devices -l` 未发现该设备，本轮未安装新包；最近已知安装为 12:45:03 的 `uiux-next` 包（历史证据 `~/.warfire/smoke/ui-ux-next-20261217/device-install-oppo-20261217/EVIDENCE.md`），当前安装状态未复查、不猜测。 |
+| iPhone 11（UDID `00008030-0009203A263B402E`） | iOS 27.2.1（Build `24B156`） | `com.warfire.game` `0.1.0 (1)`；`uiux-batch2-local-20261217-151235/Warfire.ipa`（local-only Debug QA，SHA-256 `857b240c…496a`） | 2026-12-17 15:16 `devicectl` 显示 connected/paired/booted/wired；fresh uninstall 后安装并启动到大厅（PID `8461`，截图 1792×828 确认 Debug QA 大厅显示“退出 App”）。Exit App 隐藏策略未在该 Debug QA 包验证；仅安装/冷启动确认，未做人工验收。证据 `~/.warfire/smoke/ui-ux-batch2-20261217/device-install-20261217-151235/EVIDENCE.md` |
 
-- 本节严格区分“安装/冷启动确认”与“人工验收通过”：三台设备目前只有自动安装、哈希核对与大厅截图证据，最新 `7773dc6` 包的真机人工操作验收尚未执行，不能写成人工通过。
+- 本节严格区分“安装/冷启动确认”与“人工验收通过”：`875c004` 测试包目前仅完成 Xiaomi `e0ca50c3` 与 iPhone 11 的安装/冷启动确认；OPPO 本轮未连接，`581a52db` 状态未知；两台在线设备的真机人工测试仍待项目负责人完成，不能写成通过。
 - `581a52db` 本轮未连接，当前安装与在线状态未知，不猜测；其旧 LAN 安装记录仅作历史。`p2p3-ios-restore-release-qa-20261217/` 记录的是已被替换的旧 Release QA 安装，旧包证据不能当作当前 Debug QA 或 Release 隐藏策略的新包验证。
 - 本机残留端口检查（历史清理记录）：2026-12-17 02:17 最终复核 `8080`、`18112`、`18020–18040` 无 TCP 监听，三真机 final 尝试的本机进程已清理；证据 `~/.warfire/smoke/p2p3-device-state-closeout-20261217/final-state-after-reclean.txt`。
 
@@ -60,7 +62,7 @@
 | P4 回放 | 本地回放加载、播放/暂停、倍速、Seek、基础 Replay UI 已实现；兼容规则与未完成限制见 §7 |
 | ADR-0014 | 仍为提议、待项目负责人批准；当前仅实现 1800 Tick（20 Tick/s × 90 秒）重连窗口，超窗后拒绝重连但保留席位/实体至比赛结束，无 AI 托管、判负或席位释放 |
 | UI/UX 体验升级 | 已建立 [UI_UX_DESIGN_SYSTEM.md](art/UI_UX_DESIGN_SYSTEM.md) 与 [AUDIO_GUIDELINES.md](art/AUDIO_GUIDELINES.md) 契约；阶段 1–4 的共享主题、主大厅、联机大厅/房间/资料战绩、战斗 HUD/上下文栏/覆盖层与回放界面重构已完成；阶段 5 已补统一原创矢量图标清单、音频总线/设置/后台恢复接口与 27 个事件 ID（未提交外部音频文件）。阶段 6 桌面截图、最终 `tools/ci.sh` 快速门禁、字体/链接/SHA 校验与边界记录见 `~/.warfire/smoke/ui-ux-sprint-20261217/EVIDENCE.md`；本轮未跑 `tools/ci.sh --full`，新视觉、音频与触控的真机/真实手指验收仍待项目负责人完成 |
-| UI/UX 深化批次（2026-12-17） | 阶段 1–5 已完成：准备层难度去重与战斗 HUD 重排；AudioManager 播放池/持久静音、真实设置面板与 28 个项目原创 WAV；操作卡组抽屉与全局微动效；原创 SVG→PNG 美术管线（`temperate_v1`）与地形/资源接入；阶段 5 扩展至 48 帧并接入权威状态/事件驱动的命中、远程箭矢、死亡、建成/升级脉冲及 low/`reduce_motion` 降级。第二批收口把图集扩至 2048×1024/101 帧，补齐 tower/stable/siege_workshop 三态、spearman/light_cavalry/heavy_cavalry/siege_ram、农民/剑士/弓箭手 3 帧序列与 5 个关键 VFX；地形格线与重复渐变已弱化；音频为 28 个原创 WAV（2 条 16 秒循环、6 组确定性音高/增益变化、`warfire_audio_mix_v2` 峰值/响度校准），设置滑杆改为拖动预览、拖动结束或关闭保存；战斗/回放退出会停止 ambient 循环；单位标签最多 24 个并做确定性避让，未选中面板压缩至 64/72 逻辑高度。定向回归、最终 `tools/ci.sh` 快速门禁与 1280×720/960×540 可见窗口截图归档 `~/.warfire/smoke/ui-ux-batch2-20261217/`；旧批次证据 `~/.warfire/smoke/ui-ux-next-20261217/` 保留。未跑 `tools/ci.sh --full`，真机新视觉/音频人工验收未完成 |
+| UI/UX 深化批次（2026-12-17） | 阶段 1–5 已完成：准备层难度去重与战斗 HUD 重排；AudioManager 播放池/持久静音、真实设置面板与 28 个项目原创 WAV；操作卡组抽屉与全局微动效；原创 SVG→PNG 美术管线（`temperate_v1`）与地形/资源接入；阶段 5 扩展至 48 帧并接入权威状态/事件驱动的命中、远程箭矢、死亡、建成/升级脉冲及 low/`reduce_motion` 降级。第二批收口（提交 `875c004`）把图集扩至 2048×1024/101 帧，补齐 tower/stable/siege_workshop 三态、spearman/light_cavalry/heavy_cavalry/siege_ram、农民/剑士/弓箭手 3 帧序列与 5 个关键 VFX；地形格线与重复渐变已弱化；音频为 28 个原创 WAV（2 条 16 秒循环、6 组确定性音高/增益变化、`warfire_audio_mix_v2` 峰值/响度校准），设置滑杆改为拖动预览、拖动结束或关闭保存；战斗/回放退出会停止 ambient 循环；单位标签最多 24 个并做确定性避让，未选中面板压缩至 64/72 逻辑高度。定向回归、最终 `tools/ci.sh` 快速门禁与 1280×720/960×540 可见窗口截图归档 `~/.warfire/smoke/ui-ux-batch2-20261217/`；已从 `875c004` 构建并安装测试包到 Xiaomi `e0ca50c3` 与 iPhone 11，OPPO 未连接。旧批次证据 `~/.warfire/smoke/ui-ux-next-20261217/` 保留。未跑 `tools/ci.sh --full`，真机新视觉/音频人工验收未完成 |
 
 ## 5. 已完成证据索引（本机路径）
 
@@ -71,13 +73,14 @@
 - 本机 UDP 弱网代理回归：`~/.warfire/smoke/p2p3-weak-network-20261216/EVIDENCE.md`
 - 资料/战绩/真实后端桌面联调：`~/.warfire/smoke/player-profile-matches-20261216/EVIDENCE.md`
 - 历史：2026-12-17 iPhone 恢复安装旧 Release QA 并冷启动大厅（现已被 `uiux-next` Debug QA 替换）：`~/.warfire/smoke/p2p3-ios-restore-release-qa-20261217/EVIDENCE.md`
-- 2026-12-17 当前包安装与冷启动确认（Xiaomi `e0ca50c3` + iPhone 11，`7773dc6`）：`~/.warfire/smoke/ui-ux-next-20261217/device-install-20261217/EVIDENCE.md`
-- 2026-12-17 当前包安装与冷启动确认（OPPO PFVM10，`7773dc6`）：`~/.warfire/smoke/ui-ux-next-20261217/device-install-oppo-20261217/EVIDENCE.md`
+- 2026-12-17 上一批包安装与冷启动确认（Xiaomi `e0ca50c3` + iPhone 11，`7773dc6`，历史）：`~/.warfire/smoke/ui-ux-next-20261217/device-install-20261217/EVIDENCE.md`
+- 2026-12-17 上一批包安装与冷启动确认（OPPO PFVM10，`7773dc6`，历史）：`~/.warfire/smoke/ui-ux-next-20261217/device-install-oppo-20261217/EVIDENCE.md`
 - 2026-12-17 Android 设备状态与进程清理：`~/.warfire/smoke/p2p3-device-state-closeout-20261217/EVIDENCE.md`
 - 最近一次完整门禁（2026-12-16 阶段 4）：`~/.warfire/smoke/p2p3-stage4-ci-full-20261216.log`；本轮治理不重跑 `tools/ci.sh --full`
 - UI/UX 体验升级 Sprint（2026-12-17，桌面截图 + 最终快速门禁，不含真机）：`~/.warfire/smoke/ui-ux-sprint-20261217/EVIDENCE.md`
 - UI/UX 深化批次（2026-12-17，阶段 1–5 桌面截图、回归与最终快速门禁，不含真机）：`~/.warfire/smoke/ui-ux-next-20261217/EVIDENCE.md`
 - UI/UX 视觉/音频第二批收口（2026-12-17，阶段 0–3 桌面截图、定向回归、快速门禁与边界记录，不含真机）：`~/.warfire/smoke/ui-ux-batch2-20261217/EVIDENCE.md`
+- UI/UX 视觉/音频第二批测试包构建与真机安装（2026-12-17，`875c004`，Xiaomi + iPhone 11 安装/冷启动确认）：`~/.warfire/smoke/ui-ux-batch2-20261217/device-install-20261217-151235/EVIDENCE.md`
 
 ## 6. 项目负责人人工验收反馈（2026-12-17）
 
@@ -99,4 +102,4 @@
 - **4V4 同时退出日志噪声**：历史 4V4 记录到 ENet `Unable to send packet on channel 0, max channels: 0`；不影响已记录的 8 人流程，但尚无修复后复测证据，列为后续广播清理项。
 - **ADR-0014 待批准**：批准前不得实现或描述 AI 托管、判负、席位释放为已生效。
 - **正式发布**：正式 Android applicationId / iOS Bundle ID、Distribution 签名、商店资料和正式发布包均未开始。
-- **UI/UX 深化边界**：真机新视觉排版、safe area、触控/双指缩放、后台音频恢复与真实扬声器/耳机/蓝牙听感未验收。第二批收口使用 28 个项目原创程序化 WAV（2 条 16 秒循环、6 组确定性音高/增益变化、峰值/响度校准），仍需项目负责人真机听感验收。原创程序化矢量图集（`temperate_v1`）已扩至 2048×1024/101 帧：3 座剩余建筑三态、4 个剩余单位基础状态、农民/剑士/弓箭手 3 帧序列与关键 VFX 已接入，保持单帧/程序化回退；其余非关键单位状态仍为单帧，正式手绘/2.5D 资产、真机像素密度/动画观感/性能仍未验收。上述项目不得写成通过。
+- **UI/UX 深化边界**：真机新视觉排版、safe area、触控/双指缩放、后台音频恢复与真实扬声器/耳机/蓝牙听感未验收。第二批收口使用 28 个项目原创程序化 WAV（2 条 16 秒循环、6 组确定性音高/增益变化、峰值/响度校准），仍需项目负责人真机听感验收。原创程序化矢量图集（`temperate_v1`）已扩至 2048×1024/101 帧：3 座剩余建筑三态、4 个剩余单位基础状态、农民/剑士/弓箭手 3 帧序列与关键 VFX 已接入，保持单帧/程序化回退；其余非关键单位状态仍为单帧，正式手绘/2.5D 资产、真机像素密度/动画观感/性能仍未验收。`875c004` 测试包已安装到 Xiaomi 与 iPhone 11 并停在正常大厅，等待项目负责人人工测试；上述项目不得写成通过。
