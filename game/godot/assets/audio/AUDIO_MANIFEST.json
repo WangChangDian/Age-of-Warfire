@@ -1,7 +1,87 @@
 {
   "schema_version": 1,
   "source_type": "project_original_procedural_synthesis",
-  "note": "Original procedurally synthesized UI/combat SFX and short loops; no external or placeholder audio files.",
+  "note": "Original procedurally synthesized UI/combat SFX, deterministic runtime variation profiles and 16-second seamless loops; no external or placeholder audio files.",
+  "mix_profile": "warfire_audio_mix_v2",
+  "mix_targets": {
+    "ceiling_dbfs": -1.0,
+    "max_rms_dbfs": -8.0,
+    "sfx_peak_min_dbfs": -10.0,
+    "sfx_peak_max_dbfs": -4.0,
+    "loop_min_duration_seconds": 16.0,
+    "loop_peak_max_dbfs": -12.0,
+    "loop_rms_max_dbfs": -16.0
+  },
+  "variation_groups": {
+    "ui_click": [
+      {
+        "pitch_scale": 0.96,
+        "gain_db": -0.4
+      },
+      {
+        "pitch_scale": 1.02,
+        "gain_db": 0.0
+      }
+    ],
+    "command_move": [
+      {
+        "pitch_scale": 0.97,
+        "gain_db": -0.3
+      },
+      {
+        "pitch_scale": 1.03,
+        "gain_db": 0.0
+      }
+    ],
+    "unit_select": [
+      {
+        "pitch_scale": 0.98,
+        "gain_db": 0.0
+      },
+      {
+        "pitch_scale": 1.04,
+        "gain_db": -0.3
+      }
+    ],
+    "unit_attack": [
+      {
+        "pitch_scale": 0.94,
+        "gain_db": -0.4
+      },
+      {
+        "pitch_scale": 1.0,
+        "gain_db": 0.0
+      },
+      {
+        "pitch_scale": 1.05,
+        "gain_db": -0.8
+      }
+    ],
+    "unit_hit": [
+      {
+        "pitch_scale": 0.95,
+        "gain_db": -0.3
+      },
+      {
+        "pitch_scale": 1.0,
+        "gain_db": 0.0
+      },
+      {
+        "pitch_scale": 1.06,
+        "gain_db": -0.7
+      }
+    ],
+    "building_damaged": [
+      {
+        "pitch_scale": 0.95,
+        "gain_db": -0.2
+      },
+      {
+        "pitch_scale": 1.0,
+        "gain_db": 0.0
+      }
+    ]
+  },
   "buses": [
     "Master",
     "Music",
@@ -85,6 +165,18 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -6.38,
       "rms_dbfs": -20.37,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 5.38,
+      "variation_steps": [
+        {
+          "pitch_scale": 0.96,
+          "gain_db": -0.4
+        },
+        {
+          "pitch_scale": 1.02,
+          "gain_db": 0.0
+        }
+      ],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.05,
       "max_concurrent": 4,
@@ -108,6 +200,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -6.02,
       "rms_dbfs": -17.58,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 5.02,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.05,
       "max_concurrent": 4,
@@ -131,6 +226,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -7.54,
       "rms_dbfs": -19.22,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 6.54,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.05,
       "max_concurrent": 4,
@@ -154,6 +252,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -6.38,
       "rms_dbfs": -18.83,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 5.38,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.06,
       "max_concurrent": 3,
@@ -178,6 +279,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -5.68,
       "rms_dbfs": -16.61,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 4.68,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.06,
       "max_concurrent": 3,
@@ -201,6 +305,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -9.37,
       "rms_dbfs": -20.7,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 8.37,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.06,
       "max_concurrent": 3,
@@ -224,6 +331,18 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -7.96,
       "rms_dbfs": -21.28,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 6.96,
+      "variation_steps": [
+        {
+          "pitch_scale": 0.97,
+          "gain_db": -0.3
+        },
+        {
+          "pitch_scale": 1.03,
+          "gain_db": 0.0
+        }
+      ],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.05,
       "max_concurrent": 4,
@@ -247,6 +366,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -6.02,
       "rms_dbfs": -21.81,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 5.02,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.05,
       "max_concurrent": 4,
@@ -270,6 +392,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -6.94,
       "rms_dbfs": -19.86,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 5.94,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.05,
       "max_concurrent": 4,
@@ -293,6 +418,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -7.54,
       "rms_dbfs": -20.78,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 6.54,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.05,
       "max_concurrent": 4,
@@ -316,6 +444,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -7.54,
       "rms_dbfs": -16.19,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 6.54,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.08,
       "max_concurrent": 3,
@@ -339,6 +470,18 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -7.54,
       "rms_dbfs": -20.26,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 6.54,
+      "variation_steps": [
+        {
+          "pitch_scale": 0.98,
+          "gain_db": 0.0
+        },
+        {
+          "pitch_scale": 1.04,
+          "gain_db": -0.3
+        }
+      ],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.04,
       "max_concurrent": 5,
@@ -362,6 +505,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -6.38,
       "rms_dbfs": -18.36,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 5.38,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.08,
       "max_concurrent": 3,
@@ -385,6 +531,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -5.68,
       "rms_dbfs": -19.63,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 4.68,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.08,
       "max_concurrent": 3,
@@ -408,6 +557,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -6.38,
       "rms_dbfs": -19.16,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 5.38,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.08,
       "max_concurrent": 3,
@@ -431,6 +583,18 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -6.38,
       "rms_dbfs": -21.78,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 5.38,
+      "variation_steps": [
+        {
+          "pitch_scale": 0.95,
+          "gain_db": -0.2
+        },
+        {
+          "pitch_scale": 1.0,
+          "gain_db": 0.0
+        }
+      ],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.12,
       "max_concurrent": 3,
@@ -454,6 +618,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -5.04,
       "rms_dbfs": -19.09,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 4.04,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.12,
       "max_concurrent": 2,
@@ -477,6 +644,22 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -7.13,
       "rms_dbfs": -24.14,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 6.13,
+      "variation_steps": [
+        {
+          "pitch_scale": 0.94,
+          "gain_db": -0.4
+        },
+        {
+          "pitch_scale": 1.0,
+          "gain_db": 0.0
+        },
+        {
+          "pitch_scale": 1.05,
+          "gain_db": -0.8
+        }
+      ],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.06,
       "max_concurrent": 4,
@@ -500,6 +683,22 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -5.68,
       "rms_dbfs": -19.16,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 4.68,
+      "variation_steps": [
+        {
+          "pitch_scale": 0.95,
+          "gain_db": -0.3
+        },
+        {
+          "pitch_scale": 1.0,
+          "gain_db": 0.0
+        },
+        {
+          "pitch_scale": 1.06,
+          "gain_db": -0.7
+        }
+      ],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.06,
       "max_concurrent": 4,
@@ -523,6 +722,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -6.74,
       "rms_dbfs": -19.94,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 5.74,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.08,
       "max_concurrent": 3,
@@ -546,6 +748,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -7.54,
       "rms_dbfs": -18.15,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 6.54,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.08,
       "max_concurrent": 3,
@@ -569,6 +774,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -6.74,
       "rms_dbfs": -18.95,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 5.74,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.1,
       "max_concurrent": 3,
@@ -592,6 +800,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -5.68,
       "rms_dbfs": -18.05,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 4.68,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.12,
       "max_concurrent": 2,
@@ -615,6 +826,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -5.19,
       "rms_dbfs": -19.15,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 4.19,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.2,
       "max_concurrent": 1,
@@ -638,6 +852,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -6.38,
       "rms_dbfs": -18.4,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 5.38,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.2,
       "max_concurrent": 1,
@@ -661,6 +878,9 @@
       "format": "WAV/16-bit PCM mono",
       "peak_dbfs": -7.54,
       "rms_dbfs": -18.36,
+      "mix_role": "sfx_short",
+      "peak_headroom_to_minus_one_db": 6.54,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.2,
       "max_concurrent": 1,
@@ -678,20 +898,23 @@
       "event_ids": [
         "audio.music.lobby"
       ],
-      "duration_seconds": 4.0,
+      "duration_seconds": 16.0,
       "sample_rate_hz": 22050,
       "channels": 1,
       "format": "WAV/16-bit PCM mono",
-      "peak_dbfs": -13.15,
-      "rms_dbfs": -26.33,
+      "peak_dbfs": -13.98,
+      "rms_dbfs": -26.81,
+      "mix_role": "music_loop",
+      "peak_headroom_to_minus_one_db": 12.98,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.0,
       "max_concurrent": 1,
-      "sha256": "60b35ceb00a58e006fe7075b256dd19d79e88db1b77f6621b4c580971ad3e9c6",
+      "sha256": "7418a891e8299dbf4d862fd1c35ead48d77a795f8a35676313e8a14eef030fd7",
       "source_type": "project_original_procedural_synthesis",
       "author": "Age of Warfire project",
       "license_id": "project_original_procedural_synthesis",
-      "description": "Original seamless lobby music loop"
+      "description": "Original seamless 16-second lobby music loop"
     },
     {
       "audio_asset_id": "battle_ambient",
@@ -701,20 +924,23 @@
       "event_ids": [
         "audio.ambient.battle"
       ],
-      "duration_seconds": 4.0,
+      "duration_seconds": 16.0,
       "sample_rate_hz": 22050,
       "channels": 1,
       "format": "WAV/16-bit PCM mono",
-      "peak_dbfs": -14.89,
-      "rms_dbfs": -26.89,
+      "peak_dbfs": -13.98,
+      "rms_dbfs": -25.94,
+      "mix_role": "ambient_loop",
+      "peak_headroom_to_minus_one_db": 12.98,
+      "variation_steps": [],
       "default_volume_db": 0.0,
       "cooldown_seconds": 0.0,
       "max_concurrent": 1,
-      "sha256": "2d1eb32e55c72667120e210758af47d27bf6069dcb42f85c86e33df895d0d29e",
+      "sha256": "aac8c5c9ad8c1755ee4e3b78664cf94aa54d606971363e3e9b39eac32de23a48",
       "source_type": "project_original_procedural_synthesis",
       "author": "Age of Warfire project",
       "license_id": "project_original_procedural_synthesis",
-      "description": "Original seamless battle ambience loop"
+      "description": "Original seamless 16-second battle ambience loop"
     }
   ],
   "license_manifest": "res://assets/audio/AUDIO_LICENSES.json",

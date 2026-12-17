@@ -1,5 +1,7 @@
 extends SceneTree
 
+const AudioManager = preload("res://scripts/audio/audio_manager.gd")
+
 var failures: Array[String] = []
 var checks: int = 0
 
@@ -88,6 +90,43 @@ func _run() -> void:
 	controller._compact_layout = false
 	controller._apply_safe_area_layout()
 	await process_frame
+	controller._set_selection([])
+	await process_frame
+	var empty_selection_rect := controller.selection_panel.get_global_rect()
+	_check(empty_selection_rect.size.y <= 76.0, "empty selection panel compresses to a compact one-row height")
+	_check(empty_selection_rect.size.x <= 430.0, "empty selection panel narrows when no formations exist")
+	_check(not controller.selection_bottom_row.visible, "empty selection panel hides inactive detail and formation controls")
+	controller._select_initial_workers()
+	await process_frame
+	_check(controller.selection_bottom_row.visible, "selecting units restores the detail and formation row")
+	_check(controller.selection_panel.get_global_rect().size.y >= 120.0, "selected panel restores full working height")
+	for group_button in controller.control_group_buttons.values():
+		_check((group_button as Button).custom_minimum_size.y >= 48.0, "formation buttons retain 48px logical touch height")
+	var label_view := controller.battlefield as WarfireBattlefieldView
+	label_view._entity_label_candidates.clear()
+	for label_index in range(40):
+		label_view._entity_label_candidates.append({
+			"text": "兵",
+			"preferred": Vector2(180.0 + float(label_index % 8) * 3.0, 240.0 + float(label_index / 8) * 3.0),
+			"font_size": 14,
+			"centered": true,
+			"priority": 90 if label_index == 0 else 40,
+			"entity_id": label_index + 1,
+		})
+	var laid_out_labels: Array[Dictionary] = label_view.layout_entity_labels(label_view._entity_label_candidates, label_view.get_theme_default_font(), label_view.size)
+	_check(laid_out_labels.size() <= WarfireBattlefieldView.MAX_ENTITY_LABELS, "dense unit labels respect the visible label budget")
+	var label_overlap := false
+	for first_index in range(laid_out_labels.size()):
+		for second_index in range(first_index + 1, laid_out_labels.size()):
+			var first_rect: Rect2 = laid_out_labels[first_index].get("rect", Rect2())
+			var second_rect: Rect2 = laid_out_labels[second_index].get("rect", Rect2())
+			if first_rect.intersects(second_rect):
+				label_overlap = true
+				break
+		if label_overlap:
+			break
+	_check(not label_overlap, "dense unit labels use deterministic collision avoidance")
+	label_view._entity_label_candidates.clear()
 	controller.minimap.set_alert_cells([Vector2i(3, 3)])
 	_check(controller.minimap.alert_cells.size() == 1, "minimap accepts alert markers")
 	controller.minimap.clear_alert_cells()
@@ -457,6 +496,12 @@ func _run() -> void:
 	_check("遭到攻击" in controller.status_label.text, "under-attack alert is shown")
 	_check(controller._damage_target_kind({"target_definition_id": "building.core.house"}) == WarfireEntityState.Kind.BUILDING, "damage event derives building target kind from content registry")
 	_check(controller._damage_target_kind({"target_definition_id": "unit.core.swordsman"}) == WarfireEntityState.Kind.UNIT, "damage event derives unit target kind from content registry")
+	var ranged_tower_id := controller.simulation.spawn_building(1, "building.core.tower", base.cell + Vector2i(-3, 0), true)
+	var ranged_tower := controller.simulation.world.get_entity(ranged_tower_id) if ranged_tower_id != 0 else null
+	_check(controller._attacker_is_ranged(ranged_tower), "tower attack profile is classified as ranged for projectile VFX")
+	_check(not controller._attacker_is_ranged(controller.simulation.world.get_entity(raider_id)), "melee attacker stays on melee VFX")
+	if ranged_tower_id != 0:
+		controller.simulation.world.remove_entity(ranged_tower_id)
 	_check(not controller.battlefield.attack_effects.is_empty(), "authoritative damage event emits battlefield attack feedback")
 	var marker_attacker_id := controller.simulation.spawn_unit(1, "unit.core.swordsman", base.cell + Vector2i(3, 1))
 	controller.simulation.refresh_visibility()
@@ -500,6 +545,11 @@ func _run() -> void:
 		_check(controller.match_result_label.text == "平局", "draw overlay shows result")
 		_check("双方指标相同" in controller.match_summary_label.text, "draw overlay shows draw reason")
 		_check("主基地 1:1" in controller.match_summary_label.text and "军力 300:300" in controller.match_summary_label.text, "draw overlay shows time-limit metrics")
+	_check(AudioManager.is_loop_playing("audio.ambient.battle"), "Battle starts the shared ambient loop")
+	scene.queue_free()
+	await process_frame
+	await process_frame
+	_check(not AudioManager.is_loop_playing("audio.ambient.battle"), "Battle _exit_tree stops the ambient loop even without lobby transition")
 	_finish()
 
 

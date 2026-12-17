@@ -23,6 +23,12 @@ func _run() -> void:
 			ok = await _capture_art(out_dir)
 		"stage5":
 			ok = await _capture_stage5(out_dir)
+		"batch2-stage1":
+			ok = await _capture_batch2_stage1(out_dir)
+		"batch2-stage2":
+			ok = await _capture_batch2_stage2(out_dir)
+		"batch2-stage3":
+			ok = await _capture_batch2_stage3(out_dir)
 		"all":
 			ok = await _capture_boot(out_dir)
 			if ok:
@@ -339,6 +345,299 @@ func _capture_stage5(out_dir: String) -> bool:
 		int(metrics.get("terrain_build_usec", 0)),
 	])
 	return true
+
+
+func _capture_batch2_stage1(out_dir: String) -> bool:
+	var scene_resource := load("res://scenes/game/Battle.tscn") as PackedScene
+	if scene_resource == null:
+		return false
+	var scene := scene_resource.instantiate()
+	root.add_child(scene)
+	for _frame in range(12):
+		await process_frame
+	var controller := scene as WarfireBattleController
+	if controller == null or controller.battlefield == null or controller.simulation == null:
+		return false
+	controller._start_battle()
+	controller.set_process(false)
+	_clear_fog_for_capture(controller)
+	controller.battlefield.art_quality_override = "high"
+	for _frame in range(30):
+		await process_frame
+		if controller.battlefield._terrain_texture != null or controller.battlefield._terrain_failed:
+			break
+	var view = controller.battlefield
+	controller._set_selection([])
+
+	var building_origin := Vector2i(22, 14)
+	var building_layout := [
+		{"definition_id": "building.core.house", "offset": Vector2i(-10, 2)},
+		{"definition_id": "building.core.main_base", "offset": Vector2i(-4, -4)},
+		{"definition_id": "building.core.tower", "offset": Vector2i(2, -10)},
+		{"definition_id": "building.core.stable", "offset": Vector2i(-2, 10)},
+		{"definition_id": "building.core.siege_workshop", "offset": Vector2i(4, 4)},
+		{"definition_id": "building.core.barracks", "offset": Vector2i(10, -2)},
+	]
+	var staged_buildings: Dictionary = {}
+	var staged_building_ids: Array[int] = []
+	for entry in building_layout:
+		var offset: Vector2i = entry.get("offset", Vector2i.ZERO)
+		var definition_id := str(entry.get("definition_id", ""))
+		var building_id := controller.simulation.spawn_building(1, definition_id, building_origin + offset, true)
+		if building_id == 0:
+			return false
+		staged_buildings[definition_id] = building_id
+		staged_building_ids.append(building_id)
+	view.zoom = 1.22
+	view.camera_center = view.projection.cell_to_local(Vector2(building_origin)) + Vector2(0.0, 30.0)
+	view._clamp_camera()
+	view.queue_redraw()
+	if not await _save_frame(out_dir.path_join("batch2-stage1-buildings.png")):
+		return false
+
+	var stable_id := int(staged_buildings.get("building.core.stable", 0))
+	var workshop_id := int(staged_buildings.get("building.core.siege_workshop", 0))
+	var stable := controller.simulation.world.get_entity(stable_id) if stable_id != 0 else null
+	var workshop := controller.simulation.world.get_entity(workshop_id) if workshop_id != 0 else null
+	if stable != null:
+		stable.hp = maxi(1, int(stable.max_hp * 0.35))
+	if workshop != null:
+		workshop.complete = false
+		workshop.construction_progress_ticks = int(workshop.construction_time_ticks * 0.5)
+	view.queue_redraw()
+	if not await _save_frame(out_dir.path_join("batch2-stage1-building-states.png")):
+		return false
+	if stable != null:
+		stable.hp = stable.max_hp
+	if workshop != null:
+		workshop.complete = true
+		workshop.construction_progress_ticks = workshop.construction_time_ticks
+	for building_id in staged_building_ids:
+		controller.simulation.world.remove_entity(building_id)
+
+	var unit_origin := Vector2i(24, 20)
+	var unit_layout := [
+		{"definition_id": "unit.core.villager", "offset": Vector2i(-11, 3)},
+		{"definition_id": "unit.core.swordsman", "offset": Vector2i(-5, -3)},
+		{"definition_id": "unit.core.archer", "offset": Vector2i(-1, -7)},
+		{"definition_id": "unit.core.spearman", "offset": Vector2i(3, -11)},
+		{"definition_id": "unit.core.light_cavalry", "offset": Vector2i(2, 6)},
+		{"definition_id": "unit.core.heavy_cavalry", "offset": Vector2i(4, 4)},
+		{"definition_id": "unit.core.siege_ram", "offset": Vector2i(6, 2)},
+	]
+	var staged_unit_ids: Array[int] = []
+	for entry in unit_layout:
+		var offset: Vector2i = entry.get("offset", Vector2i.ZERO)
+		var definition_id := str(entry.get("definition_id", ""))
+		var unit_id := controller.simulation.spawn_unit(1, definition_id, unit_origin + offset)
+		if unit_id == 0:
+			return false
+		staged_unit_ids.append(unit_id)
+	controller._set_selection([])
+	view.zoom = 1.42
+	view.camera_center = view.projection.cell_to_local(Vector2(unit_origin)) + Vector2(0.0, 22.0)
+	view._clamp_camera()
+	view.queue_redraw()
+	if not await _save_frame(out_dir.path_join("batch2-stage1-units.png")):
+		return false
+
+	for unit_id in staged_unit_ids:
+		var unit := controller.simulation.world.get_entity(unit_id)
+		if unit != null:
+			unit.order = {"type": "ATTACK"}
+			unit.target_entity_id = 0
+	view.unit_animation_time_override_ms = 240
+	view.queue_redraw()
+	if not await _save_frame(out_dir.path_join("batch2-stage1-animations.png")):
+		return false
+	view.unit_animation_time_override_ms = -1
+	for unit_id in staged_unit_ids:
+		controller.simulation.world.remove_entity(unit_id)
+
+	var vfx_origin := Vector2i(24, 20)
+	var food_cell := vfx_origin + Vector2i(-9, 3)
+	var gather_worker_cell := vfx_origin + Vector2i(-7, 1)
+	var construct_cell := vfx_origin + Vector2i(0, -8)
+	var archer_cell := vfx_origin + Vector2i(3, 7)
+	var enemy_cell := vfx_origin + Vector2i(7, 3)
+	var destroyed_cell := vfx_origin + Vector2i(10, -2)
+	var resource_id := _spawn_stage_resource(controller, "resource.food", food_cell)
+	var gather_worker_id := controller.simulation.spawn_unit(1, "unit.core.villager", gather_worker_cell)
+	var construct_building_id := controller.simulation.spawn_building(1, "building.core.tower", construct_cell, false)
+	var flash_archer_id := controller.simulation.spawn_unit(1, "unit.core.archer", archer_cell)
+	var flash_enemy_id := controller.simulation.spawn_unit(2, "unit.core.swordsman", enemy_cell)
+	if resource_id == 0 or gather_worker_id == 0 or construct_building_id == 0 or flash_archer_id == 0 or flash_enemy_id == 0:
+		return false
+	var gather_worker := controller.simulation.world.get_entity(gather_worker_id)
+	gather_worker.order = {"type": "GATHER"}
+	gather_worker.target_entity_id = resource_id
+	var construct_building := controller.simulation.world.get_entity(construct_building_id)
+	construct_building.complete = false
+	construct_building.construction_progress_ticks = int(construct_building.construction_time_ticks * 0.45)
+	var flash_archer := controller.simulation.world.get_entity(flash_archer_id)
+	var flash_enemy := controller.simulation.world.get_entity(flash_enemy_id)
+	flash_archer.order = {"type": "ATTACK"}
+	flash_archer.target_entity_id = flash_enemy_id
+	view.add_attack_effect(flash_archer.cell, flash_enemy.cell, 1, "unit.core.archer", true)
+	if not view.attack_effects.is_empty():
+		view.attack_effects[-1]["life"] = 0.14
+		view.attack_effects[-1]["max_life"] = 0.22
+	view.add_world_pulse(destroyed_cell, "building_destroyed", 1)
+	if not view.pulse_effects.is_empty():
+		view.pulse_effects[-1]["life"] = 0.58
+		view.pulse_effects[-1]["max_life"] = 0.75
+	controller._set_selection([])
+	view.zoom = 1.32
+	view.camera_center = view.projection.cell_to_local(Vector2(vfx_origin)) + Vector2(0.0, 28.0)
+	view._clamp_camera()
+	view.queue_redraw()
+	if not await _save_frame(out_dir.path_join("batch2-stage1-vfx.png")):
+		return false
+
+	var metrics: Dictionary = view.get_art_metrics()
+	print("WARFIRE_BATCH2_STAGE1_METRICS quality=%s frames=%d terrain_build_us=%d buildings=%d units=%d" % [
+		str(metrics.get("quality", "")),
+		int(metrics.get("atlas_frames", 0)),
+		int(metrics.get("terrain_build_usec", 0)),
+		controller.simulation.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING).size(),
+		controller.simulation.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT).size(),
+	])
+	return true
+
+
+func _capture_batch2_stage2(out_dir: String) -> bool:
+	var boot_resource := load("res://scenes/boot/Boot.tscn") as PackedScene
+	if boot_resource == null:
+		return false
+	var boot := boot_resource.instantiate()
+	root.add_child(boot)
+	for _frame in range(8):
+		await process_frame
+	if not boot is WarfireBoot:
+		return false
+	var lobby := boot as WarfireBoot
+	lobby._on_settings_pressed()
+	for _frame in range(5):
+		await process_frame
+	if not await _save_frame(out_dir.path_join("batch2-stage2-settings.png")):
+		return false
+	var manifest_raw: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/audio/AUDIO_MANIFEST.json"))
+	var loop_seconds := 0.0
+	var variation_group_count := 0
+	var mix_profile := ""
+	if manifest_raw is Dictionary:
+		var manifest := manifest_raw as Dictionary
+		mix_profile = str(manifest.get("mix_profile", ""))
+		variation_group_count = (manifest.get("variation_groups", {}) as Dictionary).size()
+		for raw_asset in manifest.get("assets", []):
+			if raw_asset is Dictionary:
+				var asset := raw_asset as Dictionary
+				if bool(asset.get("loop", false)):
+					var duration := float(asset.get("duration_seconds", 0.0))
+					if loop_seconds == 0.0 or duration < loop_seconds:
+						loop_seconds = duration
+	print("WARFIRE_BATCH2_STAGE2_METRICS mix_profile=%s loop_seconds=%.1f variation_groups=%d settings_subtitle=%s" % [
+		mix_profile,
+		loop_seconds,
+		variation_group_count,
+		lobby.settings_message_label.text,
+	])
+	lobby._close_settings()
+	return true
+
+
+func _capture_batch2_stage3(out_dir: String) -> bool:
+	var scene_resource := load("res://scenes/game/Battle.tscn") as PackedScene
+	if scene_resource == null:
+		return false
+	var scene := scene_resource.instantiate()
+	root.add_child(scene)
+	for _frame in range(12):
+		await process_frame
+	var controller := scene as WarfireBattleController
+	if controller == null or controller.battlefield == null or controller.simulation == null:
+		return false
+	controller._start_battle()
+	controller.set_process(false)
+	_clear_fog_for_capture(controller)
+	controller.battlefield.art_quality_override = "high"
+	for _frame in range(30):
+		await process_frame
+		if controller.battlefield._terrain_texture != null or controller.battlefield._terrain_failed:
+			break
+	var view = controller.battlefield
+	controller._set_selection([])
+	view.zoom = 1.42
+	var base: WarfireEntityState = null
+	for entity_id in controller.simulation.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
+		var candidate := controller.simulation.world.get_entity(entity_id)
+		if candidate != null and candidate.owner_id == 1 and candidate.has_tag("tag.main_base"):
+			base = candidate
+			break
+	if base == null:
+		return false
+	view.camera_center = view.projection.cell_to_local(Vector2(base.cell) + Vector2(3.0, 1.5))
+	view._clamp_camera()
+	view.queue_redraw()
+	for _frame in range(3):
+		await process_frame
+	if not await _save_frame(out_dir.path_join("batch2-stage3-empty-selection.png")):
+		return false
+	var empty_panel_height := controller.selection_panel.offset_bottom - controller.selection_panel.offset_top
+
+	var cluster_cell := base.cell + Vector2i(7, 2)
+	var cluster_types := [
+		"unit.core.villager", "unit.core.swordsman", "unit.core.archer", "unit.core.spearman",
+		"unit.core.light_cavalry", "unit.core.heavy_cavalry", "unit.core.siege_ram", "unit.core.swordsman",
+	]
+	var cluster_ids: Array[int] = []
+	for unit_index in range(16):
+		var definition_id := str(cluster_types[unit_index % cluster_types.size()])
+		var spawn_cell := cluster_cell + Vector2i(unit_index % 4, int(unit_index / 4))
+		var unit_id := controller.simulation.spawn_unit(1, definition_id, spawn_cell)
+		if unit_id == 0:
+			return false
+		cluster_ids.append(unit_id)
+		var unit := controller.simulation.world.get_entity(unit_id)
+		if unit == null:
+			return false
+		var offset := Vector2(-0.36 + float(unit_index % 4) * 0.24, -0.30 + float(int(unit_index / 4)) * 0.20)
+		unit.pos_q = Vector2(cluster_cell) * WarfireEntityState.Q_PER_CELL + offset * WarfireEntityState.Q_PER_CELL
+	view.zoom = 1.72
+	view.camera_center = view.projection.cell_to_local(Vector2(cluster_cell)) + Vector2(0.0, 18.0)
+	view._clamp_camera()
+	view.queue_redraw()
+	for _frame in range(4):
+		await process_frame
+	if not await _save_frame(out_dir.path_join("batch2-stage3-dense-labels.png")):
+		return false
+	var label_metrics: Dictionary = view.get_label_metrics()
+	print("WARFIRE_BATCH2_STAGE3_METRICS empty_panel_height=%.1f label_candidates=%d labels_drawn=%d max_labels=%d viewport=%s cluster_units=%d" % [
+		empty_panel_height,
+		int(label_metrics.get("candidates", 0)),
+		int(label_metrics.get("drawn", 0)),
+		int(label_metrics.get("max_labels", 0)),
+		str(view.size),
+		cluster_ids.size(),
+	])
+	return true
+
+
+func _spawn_stage_resource(controller: WarfireBattleController, definition_id: String, cell: Vector2i) -> int:
+	var definition: Dictionary = controller.simulation.registry.resources.get(definition_id, {})
+	if definition.is_empty():
+		return 0
+	var entity := WarfireEntityState.new()
+	entity.definition_id = definition_id
+	entity.kind = WarfireEntityState.Kind.RESOURCE
+	entity.cell = cell
+	entity.pos_q = cell * WarfireEntityState.Q_PER_CELL
+	entity.max_hp = 1
+	entity.hp = 1
+	entity.resource_amount = 1200
+	for tag in definition.get("tags", []):
+		entity.tags.append(str(tag))
+	return controller.simulation.world.spawn_entity(entity)
 
 
 func _staged_building_cell(controller: WarfireBattleController, origin: Vector2i, building_id: String, preferred_offset: Vector2i) -> Vector2i:

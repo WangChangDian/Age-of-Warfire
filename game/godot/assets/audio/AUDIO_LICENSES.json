@@ -172,13 +172,13 @@
     {
       "audio_asset_id": "lobby_music",
       "file": "res://assets/audio/lobby_music.wav",
-      "sha256": "60b35ceb00a58e006fe7075b256dd19d79e88db1b77f6621b4c580971ad3e9c6",
+      "sha256": "7418a891e8299dbf4d862fd1c35ead48d77a795f8a35676313e8a14eef030fd7",
       "license_id": "project_original_procedural_synthesis"
     },
     {
       "audio_asset_id": "battle_ambient",
       "file": "res://assets/audio/battle_ambient.wav",
-      "sha256": "2d1eb32e55c72667120e210758af47d27bf6069dcb42f85c86e33df895d0d29e",
+      "sha256": "aac8c5c9ad8c1755ee4e3b78664cf94aa54d606971363e3e9b39eac32de23a48",
       "license_id": "project_original_procedural_synthesis"
     }
   ]

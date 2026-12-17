@@ -24,7 +24,7 @@ const EXIT_CONFIRM_MESSAGE_TEXT := "确认结束 App 进程？"
 const EXIT_CONFIRM_CANCEL_TEXT := "取消"
 const EXIT_CONFIRM_CONFIRM_TEXT := "确定退出"
 const SETTINGS_TITLE_TEXT := "设置"
-const SETTINGS_SUBTITLE_TEXT := "音量、动效与画质会立即生效并自动保存。"
+const SETTINGS_SUBTITLE_TEXT := "音量与界面动效立即生效；画质在进入战斗或回放后生效，关闭时自动保存。"
 const SETTINGS_MASTER_TEXT := "主音量"
 const SETTINGS_MUSIC_TEXT := "音乐"
 const SETTINGS_SFX_TEXT := "音效"
@@ -110,6 +110,7 @@ var settings_quality_buttons: Dictionary = {}
 var _settings_quality_group: ButtonGroup
 var _settings_audio: Dictionary = {}
 var _suppress_settings_signals := false
+var _settings_dirty := false
 var _difficulty_group: ButtonGroup
 var _mode_button_group: ButtonGroup
 var _lobby_mode := "single"
@@ -311,6 +312,7 @@ func _make_settings_slider_row(key: String, label_text: String) -> HBoxContainer
 	slider.name = "%sSlider" % key.capitalize()
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.value_changed.connect(_on_settings_volume_changed.bind(key))
+	slider.drag_ended.connect(_on_settings_volume_drag_ended.bind(key))
 	row.add_child(slider)
 	var value_label := UiComponents.make_label("100%", "caption", 15)
 	value_label.name = "%sValueLabel" % key.capitalize()
@@ -324,6 +326,7 @@ func _make_settings_slider_row(key: String, label_text: String) -> HBoxContainer
 
 func _load_settings_controls() -> void:
 	_settings_audio = AudioManager.load_settings()
+	_settings_dirty = false
 	_suppress_settings_signals = true
 	for key in settings_sliders:
 		var slider := settings_sliders[key] as HSlider
@@ -354,7 +357,12 @@ func _refresh_settings_value_label(key: String, value: float) -> void:
 
 func _on_settings_volume_changed(value: float, key: String) -> void:
 	_refresh_settings_value_label(key, value)
-	_persist_and_apply_settings()
+	_preview_settings_from_controls()
+
+
+func _on_settings_volume_drag_ended(_value_changed: bool, _key: String) -> void:
+	if _settings_dirty:
+		_persist_and_apply_settings()
 
 
 func _on_settings_toggle_changed(_pressed: bool) -> void:
@@ -372,6 +380,27 @@ func _on_quality_selected(value: String) -> void:
 func _persist_and_apply_settings() -> void:
 	if _suppress_settings_signals:
 		return
+	var settings := _collect_settings_from_controls()
+	var saved := AudioManager.save_settings(settings)
+	if bool(saved.get("ok", false)):
+		_settings_audio = saved.get("settings", settings) as Dictionary
+	else:
+		_settings_audio = settings
+	_settings_dirty = false
+	AudioManager.apply_settings(_settings_audio)
+	_apply_reduce_motion_preference()
+
+
+func _preview_settings_from_controls() -> void:
+	if _suppress_settings_signals:
+		return
+	var settings := _collect_settings_from_controls()
+	_settings_audio = AudioManager.apply_settings(settings)
+	_settings_dirty = true
+	_apply_reduce_motion_preference()
+
+
+func _collect_settings_from_controls() -> Dictionary:
 	var settings := AudioManager.default_settings()
 	for key in settings_sliders:
 		settings[key] = (settings_sliders[key] as HSlider).value
@@ -382,13 +411,7 @@ func _persist_and_apply_settings() -> void:
 		if (settings_quality_buttons[key] as Button).button_pressed:
 			quality = str(key)
 	settings["quality"] = quality if quality in AudioManager.QUALITY_TIERS else "high"
-	var saved := AudioManager.save_settings(settings)
-	if bool(saved.get("ok", false)):
-		_settings_audio = saved.get("settings", settings) as Dictionary
-	else:
-		_settings_audio = settings
-	AudioManager.apply_settings(_settings_audio)
-	_apply_reduce_motion_preference()
+	return settings
 
 
 func _apply_reduce_motion_preference() -> void:
@@ -519,7 +542,8 @@ func _on_settings_close_pressed() -> void:
 func _close_settings() -> void:
 	if not _settings_open:
 		return
-	_persist_and_apply_settings()
+	if _settings_dirty:
+		_persist_and_apply_settings()
 	_settings_open = false
 	settings_overlay.visible = false
 	_set_lobby_input_disabled(false)

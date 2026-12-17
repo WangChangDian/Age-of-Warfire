@@ -39,10 +39,11 @@ game/godot/assets/art/
 ```
 
 - 生成脚本：`tools/generate_art_assets.py`（依赖本机 `rsvg-convert`；所有几何均由脚本原创生成，无外部图片）。
-- `art_profile_version`：`temperate_v1`；图集 1024×768、当前 48 帧，地形源帧 128×64，建筑/单位/资源帧 128×128，逻辑格 32×16，显示缩放由 `display_scale` 明确记录。
+- `art_profile_version`：`temperate_v1`；图集 2048×1024、16×8 个 128×128 槽位、当前 101 帧，地形源帧 128×64，建筑/单位/资源帧 128×128，逻辑格 32×16，显示缩放由 `display_scale` 明确记录。
 - 每个资产帧记录稳定 `asset_id`、`source_group_id`、`frame`（图集矩形）、`render_anchor`、`ground_anchor_px`、`display_scale`、`source_type`、作者、`license_id`、`source_sha256`/`sha256`（hash_scope=atlas_png）与 `lod`（low/medium/high）。运行时由 `ArtCatalog` 按角色/内容标签解析，缺失时回退既有程序化绘制。
-- 当前阶段 5 帧集：主基地/住房/兵营各 `normal`/`damaged`/`constructing` 三态（9 帧）、农民 `idle`/`move`/`gather`/`death`、剑士与弓箭手 `idle`/`move`/`attack`/`hit`/`death`（14 帧），以及 `vfx.melee_hit`（1 帧）；建筑/单位 `render_anchor=[0.5,0.88]`，VFX `render_anchor=[0.5,0.5]`，`display_scale` 分别为建筑 0.40–0.54、单位 0.52、VFX 0.46。表现层按 `visual_profile_id` 与权威状态/事件选帧，不读取未观察状态，也不把表现计时写回 Simulation；其他建筑/单位继续走程序化回退。
-- 质量降级：地形草地/道路、木材树、金矿等已有 low 简化帧；单位在 low 画质下把 `attack`/`hit`/`gather` 降级为 `idle`，`reduce_motion` 由表现层关闭动态扩散/高亮路径。当前资产是单帧状态精灵，不声称已交付逐帧时间序列动画；后续逐帧序列必须在 manifest 补帧时长/顺序字段并新增测试。
+- 当前 101 帧集：6 座建筑（主基地/住房/兵营/箭塔/马厩/攻城工坊）各 `normal`/`damaged`/`constructing` 三态（18 帧）；7 个单位各 5 个状态帧（其余 6 个单位使用 `idle`/`move`/`attack`/`hit`/`death`，农民使用 `idle`/`move`/`attack`/`gather`/`death`，共 35 帧）；农民/剑士/弓箭手的 `idle`/`move`/`attack` 各追加 2 个替代帧，形成 9 组 3 帧时间序列（+18 帧，合计 53 个单位帧）；另有 10 地形帧、8 资源帧、3 装饰帧、2 自然物帧与 7 个 VFX 帧（`resource.gather.spark`、`vfx.melee_hit`、`vfx.arrow_flight`、`vfx.arrow_hit`、`vfx.building_destroyed`、`vfx.gather_pulse`、`vfx.build_hammer`）。
+- 建筑/单位 `render_anchor=[0.5,0.88]`，VFX `render_anchor=[0.5,0.5]`；`display_scale` 按建筑 0.40–0.54、单位 0.52、VFX 0.46 记录。关键单位序列帧在 manifest 写入 `animation_group_id`、`animation_frame`（0..2）与 `frame_duration_ms`（idle 380 / move 150 / attack 120 ms），同组保持锚点、缩放和 visual profile 一致。表现层按 `visual_profile_id` 与权威状态/事件选帧，不读取未观察状态，也不把表现计时写回 Simulation；未知 visual profile 继续走程序化回退。
+- 质量降级：地形草地/道路、木材树、金矿等已有 low 简化帧；单位在 low 画质下按单帧/待机回退，`reduce_motion` 由表现层关闭动态扩散/高亮路径。非关键单位与部分状态仍为单帧，不声称全部单位状态均已逐帧动画化；后续扩展序列必须沿用 `animation_group_id`/`animation_frame`/`frame_duration_ms` 字段并新增测试。
 
 ## 3. 图像与尺寸
 

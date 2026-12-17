@@ -54,6 +54,10 @@ func _verify_manifest(event_ids: Array[String]) -> void:
 	if not audio_manifest is Dictionary:
 		return
 	var data := audio_manifest as Dictionary
+	_check(str(data.get("mix_profile", "")) == "warfire_audio_mix_v2", "audio manifest declares calibrated mix profile")
+	var mix_targets: Dictionary = data.get("mix_targets", {})
+	_check(is_equal_approx(float(mix_targets.get("ceiling_dbfs", 0.0)), -1.0), "mix profile records -1 dBFS ceiling")
+	_check(is_equal_approx(float(mix_targets.get("loop_min_duration_seconds", 0.0)), 16.0), "mix profile requires 16-second seamless loops")
 	var manifest_events: Array = data.get("event_ids", [])
 	_check(manifest_events.size() == event_ids.size(), "audio manifest matches runtime event ids")
 	var event_map: Dictionary = data.get("event_map", {})
@@ -87,7 +91,15 @@ func _verify_manifest(event_ids: Array[String]) -> void:
 		_check(licensed_assets.has(asset_id), "asset is listed in license manifest: %s" % asset_id)
 		_check(int(asset.get("channels", 0)) == 1 and int(asset.get("sample_rate_hz", 0)) == 22050, "asset records mono sample rate: %s" % asset_id)
 		_check(float(asset.get("duration_seconds", 0.0)) > 0.0, "asset records positive duration: %s" % asset_id)
-		_check(float(asset.get("peak_dbfs", 0.0)) <= -1.0 and float(asset.get("rms_dbfs", 0.0)) <= -8.0, "asset records safe loudness: %s" % asset_id)
+		var peak_dbfs := float(asset.get("peak_dbfs", 0.0))
+		var rms_dbfs := float(asset.get("rms_dbfs", 0.0))
+		_check(peak_dbfs <= -1.0 and rms_dbfs <= -8.0, "asset records safe loudness: %s" % asset_id)
+		_check(absf(float(asset.get("peak_headroom_to_minus_one_db", 0.0)) - (-1.0 - peak_dbfs)) <= 0.011, "asset records calibrated headroom: %s" % asset_id)
+		if bool(asset.get("loop", false)):
+			_check(float(asset.get("duration_seconds", 0.0)) >= 16.0, "loop duration is at least 16 seconds: %s" % asset_id)
+			_check(peak_dbfs <= -12.0 and rms_dbfs <= -16.0, "loop stays inside calibrated loudness envelope: %s" % asset_id)
+		else:
+			_check(peak_dbfs >= -10.0 and peak_dbfs <= -4.0, "one-shot peak sits inside calibrated SFX window: %s" % asset_id)
 		var event_links: Array = asset.get("event_ids", [])
 		for linked_event in event_links:
 			_check(str(event_map.get(str(linked_event), "")) == asset_id, "event links back to its asset: %s" % linked_event)
@@ -102,7 +114,31 @@ func _verify_manifest(event_ids: Array[String]) -> void:
 				_check(bytes[8] == 87 and bytes[9] == 65 and bytes[10] == 86 and bytes[11] == 69, "audio asset has WAVE header: %s" % asset_id)
 			var digest := FileAccess.get_sha256(absolute)
 			_check(digest == str(asset.get("sha256", "")), "audio asset hash matches manifest: %s" % asset_id)
+			if bool(asset.get("loop", false)) and bytes.size() >= 48:
+				var first_sample := bytes.decode_s16(44)
+				var last_sample := bytes.decode_s16(bytes.size() - 2)
+				_check(absi(first_sample - last_sample) <= 512, "loop boundary stays continuous at seam: %s" % asset_id)
 	_check(seen_assets.size() == assets.size(), "audio asset ids are unique")
+	var variation_groups: Dictionary = data.get("variation_groups", {})
+	_check(variation_groups.size() == 6, "six high-frequency events expose basic variation groups")
+	for variation_asset_id in variation_groups:
+		_check(seen_assets.has(str(variation_asset_id)), "variation group references an existing asset: %s" % str(variation_asset_id))
+		var steps: Array = variation_groups[variation_asset_id] as Array
+		_check(steps.size() >= 2 and steps.size() <= 3, "variation group carries two or three deterministic steps: %s" % str(variation_asset_id))
+		for raw_step in steps:
+			_check(raw_step is Dictionary, "variation step is a typed mapping: %s" % str(variation_asset_id))
+			if raw_step is Dictionary:
+				var step := raw_step as Dictionary
+				var pitch := float(step.get("pitch_scale", 0.0))
+				var gain := float(step.get("gain_db", 99.0))
+				_check(pitch >= 0.90 and pitch <= 1.10, "variation pitch stays subtle: %s" % str(variation_asset_id))
+				_check(gain >= -2.0 and gain <= 0.5, "variation gain stays subtle: %s" % str(variation_asset_id))
+		var primary_asset: Dictionary = {}
+		for candidate in assets:
+			if candidate is Dictionary and str((candidate as Dictionary).get("audio_asset_id", "")) == str(variation_asset_id):
+				primary_asset = candidate as Dictionary
+				break
+		_check((primary_asset.get("variation_steps", []) as Array).size() == steps.size(), "asset mirrors its manifest variation steps: %s" % str(variation_asset_id))
 	_check(event_map.get("audio.ui.match_found", "") == "ui_ready", "reused match-found event maps to ready chime")
 	_check(event_map.get("audio.music.lobby", "") == "lobby_music", "lobby loop mapping is explicit")
 	_check(event_map.get("audio.ambient.battle", "") == "battle_ambient", "battle loop mapping is explicit")
@@ -205,12 +241,28 @@ func _verify_playback() -> void:
 	var missing := AudioManager.play_event("audio.test.missing", root)
 	_check(not bool(missing.get("ok", true)) and str(missing.get("reason", "")) == "ASSET_MISSING", "missing mapped asset is a safe no-op")
 	AudioManager.reset_playback_state_for_tests()
+	var variation_sequence: Array[float] = []
+	var variation_asset_ids: Array[String] = []
+	for _index in range(3):
+		var varied := AudioManager.play_event("audio.unit.attack", root, {"bypass_cooldown": true})
+		if bool(varied.get("ok", false)):
+			variation_sequence.append(float(varied.get("pitch_scale", 0.0)))
+			variation_asset_ids.append(str(varied.get("asset_id", "")))
+	_check(variation_sequence.size() == 3 and is_equal_approx(variation_sequence[0], 0.94) and is_equal_approx(variation_sequence[1], 1.0) and is_equal_approx(variation_sequence[2], 1.05), "high-frequency SFX rotates deterministically through runtime pitch variations")
+	_check(variation_asset_ids == ["unit_attack", "unit_attack", "unit_attack"], "runtime variations reuse the original authored audio asset")
+	AudioManager.reset_playback_state_for_tests()
 	var loop := AudioManager.play_loop_event("audio.music.lobby", root)
 	_check(bool(loop.get("ok", false)) and bool(loop.get("loop", false)), "loop event starts through the shared pool")
 	_check(str(loop.get("bus", "")) == "Music", "lobby music routes to Music bus")
 	var duplicate_loop := AudioManager.play_loop_event("audio.music.lobby", root)
 	_check(not bool(duplicate_loop.get("ok", true)) and str(duplicate_loop.get("reason", "")) == "CONCURRENCY_LIMIT", "duplicate loop event does not stack")
+	_check(AudioManager.is_loop_playing("audio.music.lobby"), "loop playback query reports active lobby music")
 	AudioManager.stop_loop_event("audio.music.lobby")
+	_check(not AudioManager.is_loop_playing("audio.music.lobby"), "loop stop query clears lobby music")
+	var ambient := AudioManager.play_loop_event("audio.ambient.battle", root)
+	_check(bool(ambient.get("ok", false)) and AudioManager.is_loop_playing("audio.ambient.battle"), "battle ambient loop starts independently")
+	AudioManager.stop_loop_event("audio.ambient.battle")
+	_check(not AudioManager.is_loop_playing("audio.ambient.battle"), "battle ambient loop stops cleanly")
 
 
 func _run_playback_tests() -> void:

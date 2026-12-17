@@ -481,6 +481,10 @@ func _exit_replay() -> void:
 	get_tree().change_scene_to_file("res://scenes/game/Battle.tscn")
 
 
+func _exit_tree() -> void:
+	AudioManager.stop_loop_event("audio.ambient.battle")
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED:
 		AudioManager.set_backgrounded(true)

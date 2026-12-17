@@ -100,6 +100,7 @@ var top_resource_bar: HBoxContainer
 var minimap_panel: PanelContainer
 var bottom_bar_panel: PanelContainer
 var selection_panel: PanelContainer
+var selection_bottom_row: HBoxContainer
 var ready_overlay: ColorRect
 var ready_subtitle_label: Label
 var top_exit_button: Button
@@ -132,6 +133,8 @@ var _selection_icon_id: String = ""
 var _last_hud_resources: Dictionary = {}
 var _minimap_alert_until_tick: int = -1
 var _compact_layout: bool = false
+var _active_safe_insets: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
+var _selection_panel_expanded_cached: bool = true
 var _pending_death_cells: Dictionary = {}
 
 var theme_font: Font
@@ -351,6 +354,7 @@ func _reconnect_ticket_error(error_code: String) -> Dictionary:
 func _exit_tree() -> void:
 	RuntimeBridge.disconnect_app_event(self, &"_on_runtime_app_event")
 	_shutdown_network_client()
+	AudioManager.stop_loop_event("audio.ambient.battle")
 	if is_network_mode:
 		WarfireBattleSessionConfig.clear_user_session()
 
@@ -836,6 +840,7 @@ func _build_selection_panel() -> void:
 	selection_hp_bar.visible = false
 	box.add_child(selection_hp_bar)
 	var bottom_row := HBoxContainer.new()
+	selection_bottom_row = bottom_row
 	bottom_row.add_theme_constant_override("separation", UiTokens.SPACE_XS)
 	box.add_child(bottom_row)
 	combat_detail_label = UiComponents.make_label("", "caption", 13)
@@ -874,6 +879,7 @@ func _apply_safe_area_layout() -> void:
 	var top := float(insets.get("top", 0.0))
 	var right := float(insets.get("right", 0.0))
 	var bottom := float(insets.get("bottom", 0.0))
+	_active_safe_insets = {"left": left, "top": top, "right": right, "bottom": bottom}
 	var effective_size := size
 	if DisplayServer.get_name() != "headless":
 		var window_size := Vector2(DisplayServer.window_get_size())
@@ -917,14 +923,7 @@ func _layout_minimap_and_selection(left: float, right: float, top: float, bottom
 		top_bar_panel.offset_top = 10.0 + top
 		top_bar_panel.offset_right = -12.0 - right
 		top_bar_panel.offset_bottom = 64.0 + top
-	var selection_height := 132.0 if _compact_layout else 148.0
-	var selection_left := 12.0 + left
-	var selection_right := minf(selection_left + 640.0, size.x - 12.0 - right)
-	if selection_panel != null:
-		selection_panel.offset_left = selection_left
-		selection_panel.offset_right = maxf(selection_left + 320.0, selection_right)
-		selection_panel.offset_top = -100.0 - selection_height - bottom
-		selection_panel.offset_bottom = -100.0 - bottom
+	_layout_selection_panel(left, right, bottom)
 	if status_toast_panel != null:
 		var main_left := minimap_right + 8.0
 		var main_right := size.x - 12.0 - right
@@ -934,6 +933,45 @@ func _layout_minimap_and_selection(left: float, right: float, top: float, bottom
 		status_toast_panel.offset_right = toast_width * 0.5 + toast_shift
 		status_toast_panel.offset_top = 70.0 + top
 		status_toast_panel.offset_bottom = 112.0 + top
+
+
+func _selection_panel_expanded() -> bool:
+	if not selected_ids.is_empty():
+		return true
+	for group_index in control_group_buttons:
+		if not _valid_control_group_ids(int(group_index)).is_empty():
+			return true
+	return false
+
+
+func _layout_selection_panel(left: float, right: float, bottom: float) -> void:
+	if selection_panel == null:
+		return
+	var expanded := _selection_panel_expanded()
+	_selection_panel_expanded_cached = expanded
+	var selection_height := (132.0 if _compact_layout else 148.0) if expanded else (64.0 if _compact_layout else 72.0)
+	var selection_width := 640.0 if expanded else (360.0 if _compact_layout else 420.0)
+	var selection_left := 12.0 + left
+	var selection_right := minf(selection_left + selection_width, size.x - 12.0 - right)
+	selection_panel.offset_left = selection_left
+	selection_panel.offset_right = maxf(selection_left + 320.0, selection_right)
+	selection_panel.offset_top = -100.0 - selection_height - bottom
+	selection_panel.offset_bottom = -100.0 - bottom
+
+
+func _update_selection_panel_compact_state() -> void:
+	if selection_panel == null:
+		return
+	var expanded := _selection_panel_expanded()
+	if selection_bottom_row != null:
+		selection_bottom_row.visible = expanded
+	if expanded == _selection_panel_expanded_cached:
+		return
+	_layout_selection_panel(
+		float(_active_safe_insets.get("left", 0.0)),
+		float(_active_safe_insets.get("right", 0.0)),
+		float(_active_safe_insets.get("bottom", 0.0))
+	)
 
 
 func _apply_compact_hud_layout() -> void:
@@ -1762,6 +1800,7 @@ func _refresh_control_group_buttons() -> void:
 		var count := int(counts.get(group_index, 0))
 		button.text = str(group_index) if count == 0 else "%d·%d" % [group_index, count]
 		button.disabled = count == 0 and not assigning
+	_update_selection_panel_compact_state()
 
 
 func _selected_unit_ids(workers_only: bool) -> Array:
@@ -1887,11 +1926,13 @@ func _refresh_selection_text_only() -> void:
 	_update_selection_visual(visual_entity)
 	combat_detail_label.text = ""
 	if selected_ids.is_empty():
-		selection_label.text = "未选择单位。点击己方农民或建筑，或使用框选。"
+		selection_label.text = "未选择单位 · 点击己方单位或框选"
+		_update_selection_panel_compact_state()
 		return
 	var first := _view_entity(selected_ids[0])
 	if first == null:
 		selection_label.text = "选择已失效"
+		_update_selection_panel_compact_state()
 		return
 	var name := _entity_name(first)
 	var mode_text := _mode_text()
@@ -1940,6 +1981,7 @@ func _refresh_selection_text_only() -> void:
 			selection_label.text = "%s  ·  剩余 %s%s" % [name, amount_text, mode_text]
 		else:
 			selection_label.text = name + mode_text
+	_update_selection_panel_compact_state()
 
 
 func _unit_selection_detail(unit: WarfireEntityState) -> String:
@@ -2766,7 +2808,7 @@ func _collect_new_events() -> void:
 					Vector2i(int(to_value[0]), int(to_value[1])),
 					team_id,
 					attacker.definition_id if attacker != null else "",
-					attacker != null and attacker.has_tag("tag.ranged")
+					_attacker_is_ranged(attacker)
 				)
 			var damage_target_id := int(event.get("target_id", 0))
 			if target_kind == WarfireEntityState.Kind.UNIT and damage_target_id > 0 and battlefield != null:
@@ -2801,6 +2843,21 @@ func _damage_target_kind(event: Dictionary) -> int:
 		if registry.buildings.has(target_definition_id):
 			return WarfireEntityState.Kind.BUILDING
 	return -1
+
+
+func _attacker_is_ranged(attacker: WarfireEntityState) -> bool:
+	if attacker == null or registry == null:
+		return false
+	if attacker.has_tag("tag.ranged"):
+		return true
+	var definition: Dictionary = {}
+	if registry.units.has(attacker.definition_id):
+		definition = registry.units.get(attacker.definition_id, {})
+	elif registry.buildings.has(attacker.definition_id):
+		definition = registry.buildings.get(attacker.definition_id, {})
+	var attack_profile_id := str(definition.get("attack_profile_id", ""))
+	var attack_profile: Dictionary = registry.attack_profiles.get(attack_profile_id, {})
+	return int(attack_profile.get("range_cells", 0)) > 1
 
 
 func _show_match_end() -> void:

@@ -13,6 +13,7 @@ var _atlas_sha256 := ""
 var _resource_asset_ids: Array[String] = []
 var _building_profiles: Dictionary = {}
 var _unit_profiles: Dictionary = {}
+var _unit_sequences: Dictionary = {}
 
 
 func ensure_loaded() -> bool:
@@ -70,6 +71,9 @@ func ensure_loaded() -> bool:
 		)
 		var lod_raw: Variant = asset.get("lod", {})
 		var lod: Dictionary = lod_raw if lod_raw is Dictionary else {}
+		var animation_group_id := str(asset.get("animation_group_id", ""))
+		var animation_frame := int(asset.get("animation_frame", 0))
+		var frame_duration_ms := int(asset.get("frame_duration_ms", 0))
 		_frames[asset_id] = {
 			"rect": rect,
 			"anchor": anchor,
@@ -80,6 +84,9 @@ func ensure_loaded() -> bool:
 			"render_state": str(asset.get("render_state", "normal")),
 			"depleted_asset_id": str(asset.get("depleted_asset_id", "")),
 			"lod": lod.duplicate(true),
+			"animation_group_id": animation_group_id,
+			"animation_frame": animation_frame,
+			"frame_duration_ms": frame_duration_ms,
 		}
 		if str(asset.get("kind", "")) == "resource" and str(asset.get("render_state", "normal")) == "normal" and not (asset.get("content_tags", []) as Array).is_empty():
 			_resource_asset_ids.append(asset_id)
@@ -93,7 +100,31 @@ func ensure_loaded() -> bool:
 			elif str(asset.get("kind", "")) == "unit":
 				if not _unit_profiles.has(visual_profile_id):
 					_unit_profiles[visual_profile_id] = {}
-				(_unit_profiles[visual_profile_id] as Dictionary)[render_state] = asset_id
+				if animation_group_id.is_empty():
+					(_unit_profiles[visual_profile_id] as Dictionary)[render_state] = asset_id
+				else:
+					if not _unit_sequences.has(visual_profile_id):
+						_unit_sequences[visual_profile_id] = {}
+					var sequence_states: Dictionary = _unit_sequences[visual_profile_id]
+					if not sequence_states.has(render_state):
+						sequence_states[render_state] = []
+					(sequence_states[render_state] as Array).append({
+						"asset_id": asset_id,
+						"frame": animation_frame,
+						"duration_ms": frame_duration_ms,
+					})
+					var profile_states_map: Dictionary = _unit_profiles[visual_profile_id]
+					if animation_frame == 0 or not profile_states_map.has(render_state):
+						profile_states_map[render_state] = asset_id
+	for profile_id in _unit_sequences:
+		var sequence_states: Dictionary = _unit_sequences[profile_id]
+		for state_key in sequence_states:
+			var sequence: Array = sequence_states[state_key]
+			sequence.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+				return int(a.get("frame", 0)) < int(b.get("frame", 0))
+			)
+			if not sequence.is_empty():
+				(_unit_profiles[profile_id] as Dictionary)[state_key] = str((sequence[0] as Dictionary).get("asset_id", ""))
 	_resource_asset_ids.sort()
 	_load_time_usec = Time.get_ticks_usec() - started
 	return _atlas != null and not _frames.is_empty()
@@ -221,6 +252,49 @@ func unit_asset_for_definition(definition: Dictionary, state: String = "idle", q
 	return resolve_frame_id(asset_id, quality)
 
 
+func unit_sequence_ids(visual_profile_id: String, state: String) -> Array[String]:
+	ensure_loaded()
+	var frames: Array[String] = []
+	var profile_sequences: Dictionary = _unit_sequences.get(visual_profile_id, {})
+	var sequence: Array = profile_sequences.get(state, [])
+	for entry in sequence:
+		if entry is Dictionary:
+			frames.append(str((entry as Dictionary).get("asset_id", "")))
+	return frames
+
+
+func unit_sequence_for_definition(definition: Dictionary, state: String = "idle", quality: String = "high") -> Array[Dictionary]:
+	ensure_loaded()
+	var visual_profile_id := str(definition.get("visual_profile_id", ""))
+	var tier := quality.to_lower()
+	if not tier in QUALITY_TIERS:
+		tier = "high"
+	if tier == "low":
+		var low_id := unit_asset_for_definition(definition, state, tier)
+		if low_id.is_empty():
+			return []
+		return [{"asset_id": low_id, "duration_ms": 0}]
+	var profile_sequences: Dictionary = _unit_sequences.get(visual_profile_id, {})
+	if profile_sequences.has(state):
+		var frames: Array[Dictionary] = []
+		for entry in profile_sequences[state]:
+			if not entry is Dictionary:
+				continue
+			var resolved := resolve_frame_id(str((entry as Dictionary).get("asset_id", "")), tier)
+			if resolved.is_empty():
+				continue
+			frames.append({
+				"asset_id": resolved,
+				"duration_ms": maxi(1, int((entry as Dictionary).get("duration_ms", 160))),
+			})
+		if not frames.is_empty():
+			return frames
+	var fallback_id := unit_asset_for_definition(definition, state, tier)
+	if fallback_id.is_empty():
+		return []
+	return [{"asset_id": fallback_id, "duration_ms": 0}]
+
+
 func profile_states(kind: String, visual_profile_id: String) -> Array[String]:
 	ensure_loaded()
 	var source: Dictionary = _building_profiles if kind == "building" else _unit_profiles
@@ -244,9 +318,16 @@ func draw_frame(canvas: CanvasItem, asset_id: String, screen_position: Vector2, 
 	var base_scale := float(options.get("display_scale", frame.get("display_scale", 1.0)))
 	var scale_factor := base_scale * zoom
 	var dest_size := rect.size * scale_factor
-	var dest_position := screen_position - Vector2(rect.size.x * anchor.x, rect.size.y * anchor.y) * scale_factor
 	var modulate: Color = options.get("modulate", Color.WHITE)
-	canvas.draw_texture_rect_region(_atlas, Rect2(dest_position, dest_size), rect, modulate)
+	var rotation := float(options.get("rotation", 0.0))
+	if absf(rotation) > 0.001:
+		canvas.draw_set_transform(screen_position, rotation, Vector2.ONE)
+		var local_position := -Vector2(rect.size.x * anchor.x, rect.size.y * anchor.y) * scale_factor
+		canvas.draw_texture_rect_region(_atlas, Rect2(local_position, dest_size), rect, modulate)
+		canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	else:
+		var dest_position := screen_position - Vector2(rect.size.x * anchor.x, rect.size.y * anchor.y) * scale_factor
+		canvas.draw_texture_rect_region(_atlas, Rect2(dest_position, dest_size), rect, modulate)
 	return true
 
 

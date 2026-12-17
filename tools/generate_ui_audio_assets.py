@@ -232,30 +232,37 @@ def build_assets() -> dict[str, list[float]]:
     assets["match_defeat"] = _normalize(buf, 0.48)
     assets["match_draw"] = _chime([440.0, 440.0, 659.25], 0.13, 0.66, 0.42, 2.6)
 
-    # Seamless 4-second lobby loop: pentatonic plucks + quiet sustained drone.
-    buf = _buffer(4.0)
-    melody = [261.63, 293.66, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66]
+    # Seamless 16-second lobby loop: pentatonic plucks + quiet sustained drone.
+    buf = _buffer(16.0)
+    melody = [
+        261.63, 293.66, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66,
+        261.63, 329.63, 392.0, 440.0, 523.25, 440.0, 392.0, 329.63,
+        293.66, 329.63, 392.0, 493.88, 440.0, 392.0, 329.63, 293.66,
+        261.63, 293.66, 329.63, 392.0, 440.0, 392.0, 329.63, 261.63,
+    ]
     for i, freq in enumerate(melody):
         _add_tone(buf, i * 0.5, 0.46, freq, amp=0.16, decay=3.2, attack=0.03, release=0.11, harmonic=0.16)
         _add_tone(buf, i * 0.5 + 0.02, 0.42, freq * 0.5, amp=0.055, decay=2.7, attack=0.04, release=0.12)
+        if i % 8 == 0:
+            _add_tone(buf, i * 0.5, 0.90, freq * 0.25, amp=0.045, decay=1.6, attack=0.08, release=0.22, harmonic=0.1)
     for i in range(len(buf)):
         t = i / SAMPLE_RATE
         drone = 0.055 * math.sin(2.0 * math.pi * 130.5 * t) + 0.032 * math.sin(2.0 * math.pi * 196.0 * t)
-        swell = 0.55 + 0.25 * math.sin(2.0 * math.pi * 0.25 * t)
+        swell = 0.55 + 0.25 * math.sin(2.0 * math.pi * 0.125 * t)
         buf[i] += drone * swell
-    assets["lobby_music"] = _normalize(buf, 0.22)
+    assets["lobby_music"] = _normalize(buf, 0.20)
 
-    # Seamless 4-second battle ambience: low wind partials and sparse distant drums.
-    buf = _buffer(4.0)
+    # Seamless 16-second battle ambience: low wind partials and sparse distant drums.
+    buf = _buffer(16.0)
     for freq, amp in [(37.0, 0.16), (55.0, 0.11), (73.0, 0.07), (109.0, 0.04)]:
         for i in range(len(buf)):
             t = i / SAMPLE_RATE
-            lfo = 0.55 + 0.35 * math.sin(2.0 * math.pi * 0.25 * t + freq * 0.02)
+            lfo = 0.55 + 0.35 * math.sin(2.0 * math.pi * 0.125 * t + freq * 0.02)
             buf[i] += amp * lfo * math.sin(2.0 * math.pi * freq * t)
-    for hit in range(4):
+    for hit in range(16):
         _add_tone(buf, hit * 1.0 + 0.06, 0.28, 68.0, 44.0, amp=0.26, decay=6.0, attack=0.005, release=0.08)
-    _add_noise(buf, 0.0, 3.94, 44, amp=0.11, decay=0.25, smoothing=0.985, attack=0.06, release=0.08)
-    assets["battle_ambient"] = _normalize(buf, 0.18)
+    _add_noise(buf, 0.0, 16.0, 44, amp=0.11, decay=0.05, smoothing=0.985, attack=0.06, release=0.08)
+    assets["battle_ambient"] = _normalize(buf, 0.20)
 
     return assets
 
@@ -287,9 +294,45 @@ ASSET_META = {
     "match_victory": ("SFX", False, ["audio.match.victory"], 0.20, 1, "Victory chord sequence"),
     "match_defeat": ("SFX", False, ["audio.match.defeat"], 0.20, 1, "Defeat descending phrase"),
     "match_draw": ("SFX", False, ["audio.match.draw"], 0.20, 1, "Neutral draw phrase"),
-    "lobby_music": ("Music", True, ["audio.music.lobby"], 0.0, 1, "Original seamless lobby music loop"),
-    "battle_ambient": ("Ambient", True, ["audio.ambient.battle"], 0.0, 1, "Original seamless battle ambience loop"),
+    "lobby_music": ("Music", True, ["audio.music.lobby"], 0.0, 1, "Original seamless 16-second lobby music loop"),
+    "battle_ambient": ("Ambient", True, ["audio.ambient.battle"], 0.0, 1, "Original seamless 16-second battle ambience loop"),
 }
+
+
+VARIATION_GROUPS = {
+    "ui_click": [
+        {"pitch_scale": 0.96, "gain_db": -0.4},
+        {"pitch_scale": 1.02, "gain_db": 0.0},
+    ],
+    "command_move": [
+        {"pitch_scale": 0.97, "gain_db": -0.3},
+        {"pitch_scale": 1.03, "gain_db": 0.0},
+    ],
+    "unit_select": [
+        {"pitch_scale": 0.98, "gain_db": 0.0},
+        {"pitch_scale": 1.04, "gain_db": -0.3},
+    ],
+    "unit_attack": [
+        {"pitch_scale": 0.94, "gain_db": -0.4},
+        {"pitch_scale": 1.00, "gain_db": 0.0},
+        {"pitch_scale": 1.05, "gain_db": -0.8},
+    ],
+    "unit_hit": [
+        {"pitch_scale": 0.95, "gain_db": -0.3},
+        {"pitch_scale": 1.00, "gain_db": 0.0},
+        {"pitch_scale": 1.06, "gain_db": -0.7},
+    ],
+    "building_damaged": [
+        {"pitch_scale": 0.95, "gain_db": -0.2},
+        {"pitch_scale": 1.00, "gain_db": 0.0},
+    ],
+}
+
+
+def _mix_role(bus: str, loop: bool) -> str:
+    if loop:
+        return "music_loop" if bus == "Music" else "ambient_loop"
+    return "sfx_short"
 
 
 def main() -> int:
@@ -305,6 +348,7 @@ def main() -> int:
         bus, loop, event_ids, cooldown, max_concurrent, description = ASSET_META[asset_id]
         for event_id in event_ids:
             event_map[event_id] = asset_id
+        variation_steps = VARIATION_GROUPS.get(asset_id, [])
         asset_records.append({
             "audio_asset_id": asset_id,
             "file": f"res://assets/audio/{path.name}",
@@ -317,6 +361,9 @@ def main() -> int:
             "format": "WAV/16-bit PCM mono",
             "peak_dbfs": peak_db,
             "rms_dbfs": rms_db,
+            "mix_role": _mix_role(bus, loop),
+            "peak_headroom_to_minus_one_db": round(-1.0 - peak_db, 2),
+            "variation_steps": variation_steps,
             "default_volume_db": 0.0,
             "cooldown_seconds": cooldown,
             "max_concurrent": max_concurrent,
@@ -337,7 +384,18 @@ def main() -> int:
     manifest = {
         "schema_version": 1,
         "source_type": "project_original_procedural_synthesis",
-        "note": "Original procedurally synthesized UI/combat SFX and short loops; no external or placeholder audio files.",
+        "note": "Original procedurally synthesized UI/combat SFX, deterministic runtime variation profiles and 16-second seamless loops; no external or placeholder audio files.",
+        "mix_profile": "warfire_audio_mix_v2",
+        "mix_targets": {
+            "ceiling_dbfs": -1.0,
+            "max_rms_dbfs": -8.0,
+            "sfx_peak_min_dbfs": -10.0,
+            "sfx_peak_max_dbfs": -4.0,
+            "loop_min_duration_seconds": 16.0,
+            "loop_peak_max_dbfs": -12.0,
+            "loop_rms_max_dbfs": -16.0,
+        },
+        "variation_groups": VARIATION_GROUPS,
         "buses": ["Master", "Music", "SFX", "Ambient"],
         "event_ids": all_event_ids,
         "event_map": {key: event_map[key] for key in all_event_ids},

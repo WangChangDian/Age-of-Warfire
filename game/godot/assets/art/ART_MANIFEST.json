@@ -6,17 +6,24 @@
   "generator": "tools/generate_art_assets.py",
   "generator_dependency": "rsvg-convert",
   "license_manifest": "res://assets/art/ART_LICENSES.json",
+  "atlas_grid": {
+    "columns": 16,
+    "rows": 8,
+    "cell_size": 128,
+    "total_slots": 128,
+    "used_slots": 101
+  },
   "atlases": [
     {
       "atlas_id": "temperate_terrain_resources",
       "file": "res://assets/art/export/temperate_terrain_resources.png",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "size": [
-        1024,
-        768
+        2048,
+        1024
       ],
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262",
       "format": "PNG/RGBA8"
     }
   ],
@@ -52,8 +59,8 @@
         "high": "terrain.grass.a"
       },
       "terrain_role": "grass",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "terrain.grass.b",
@@ -86,8 +93,8 @@
         "high": "terrain.grass.b"
       },
       "terrain_role": "grass",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "terrain.grass.c",
@@ -120,8 +127,8 @@
         "high": "terrain.grass.c"
       },
       "terrain_role": "grass",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "terrain.transition.dirt",
@@ -154,8 +161,8 @@
         "high": "terrain.transition.dirt"
       },
       "terrain_role": "transition",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "terrain.road",
@@ -188,8 +195,8 @@
         "high": "terrain.road"
       },
       "terrain_role": "road",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "terrain.rock",
@@ -222,8 +229,8 @@
         "high": "terrain.rock"
       },
       "terrain_role": "rock",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "terrain.water.shallow",
@@ -256,8 +263,8 @@
         "high": "terrain.water.shallow"
       },
       "terrain_role": "water",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "terrain.shore",
@@ -290,8 +297,8 @@
         "high": "terrain.shore"
       },
       "terrain_role": "shore",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "resource.wood.tree",
@@ -299,8 +306,8 @@
       "kind": "resource",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 0,
-        "y": 128,
+        "x": 1024,
+        "y": 0,
         "w": 128,
         "h": 128
       },
@@ -328,8 +335,8 @@
       ],
       "render_state": "normal",
       "depleted_asset_id": "resource.wood.tree.depleted",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "resource.food.bush",
@@ -337,8 +344,8 @@
       "kind": "resource",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 128,
-        "y": 128,
+        "x": 1152,
+        "y": 0,
         "w": 128,
         "h": 128
       },
@@ -366,8 +373,8 @@
       ],
       "render_state": "normal",
       "depleted_asset_id": "resource.food.bush.depleted",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "resource.gold.mine",
@@ -375,8 +382,8 @@
       "kind": "resource",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 256,
-        "y": 128,
+        "x": 1280,
+        "y": 0,
         "w": 128,
         "h": 128
       },
@@ -404,8 +411,8 @@
       ],
       "render_state": "normal",
       "depleted_asset_id": "resource.gold.mine.depleted",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "natural.rock",
@@ -413,8 +420,8 @@
       "kind": "natural",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 384,
-        "y": 128,
+        "x": 1408,
+        "y": 0,
         "w": 128,
         "h": 128
       },
@@ -441,8 +448,8 @@
         "tag.natural.rock"
       ],
       "render_state": "normal",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "resource.wood.tree.depleted",
@@ -450,8 +457,8 @@
       "kind": "resource",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 512,
-        "y": 128,
+        "x": 1536,
+        "y": 0,
         "w": 128,
         "h": 128
       },
@@ -478,8 +485,8 @@
         "tag.resource.wood"
       ],
       "render_state": "depleted",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "resource.food.bush.depleted",
@@ -487,8 +494,8 @@
       "kind": "resource",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 640,
-        "y": 128,
+        "x": 1664,
+        "y": 0,
         "w": 128,
         "h": 128
       },
@@ -515,8 +522,8 @@
         "tag.resource.food"
       ],
       "render_state": "depleted",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "resource.gold.mine.depleted",
@@ -524,8 +531,8 @@
       "kind": "resource",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 768,
-        "y": 128,
+        "x": 1792,
+        "y": 0,
         "w": 128,
         "h": 128
       },
@@ -552,8 +559,8 @@
         "tag.resource.gold"
       ],
       "render_state": "depleted",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "resource.gather.spark",
@@ -561,8 +568,8 @@
       "kind": "fx",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 912,
-        "y": 160,
+        "x": 1936,
+        "y": 32,
         "w": 96,
         "h": 64
       },
@@ -586,8 +593,8 @@
         "high": "resource.gather.spark"
       },
       "render_state": "active",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "terrain.grass.low",
@@ -596,7 +603,7 @@
       "frame": {
         "atlas_id": "temperate_terrain_resources",
         "x": 0,
-        "y": 288,
+        "y": 160,
         "w": 128,
         "h": 64
       },
@@ -621,8 +628,8 @@
       },
       "terrain_role": "grass",
       "render_state": "low",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "terrain.road.low",
@@ -631,7 +638,7 @@
       "frame": {
         "atlas_id": "temperate_terrain_resources",
         "x": 128,
-        "y": 288,
+        "y": 160,
         "w": 128,
         "h": 64
       },
@@ -656,8 +663,8 @@
       },
       "terrain_role": "road",
       "render_state": "low",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "resource.wood.tree.low",
@@ -666,7 +673,7 @@
       "frame": {
         "atlas_id": "temperate_terrain_resources",
         "x": 256,
-        "y": 256,
+        "y": 128,
         "w": 128,
         "h": 128
       },
@@ -693,8 +700,8 @@
         "tag.resource.wood"
       ],
       "render_state": "low",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "resource.gold.mine.low",
@@ -703,7 +710,7 @@
       "frame": {
         "atlas_id": "temperate_terrain_resources",
         "x": 384,
-        "y": 256,
+        "y": 128,
         "w": 128,
         "h": 128
       },
@@ -730,8 +737,8 @@
         "tag.resource.gold"
       ],
       "render_state": "low",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "decor.grass.tuft",
@@ -740,7 +747,7 @@
       "frame": {
         "atlas_id": "temperate_terrain_resources",
         "x": 528,
-        "y": 288,
+        "y": 160,
         "w": 96,
         "h": 64
       },
@@ -763,8 +770,8 @@
         "medium": "decor.grass.tuft",
         "high": "decor.grass.tuft"
       },
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "decor.pebbles",
@@ -773,7 +780,7 @@
       "frame": {
         "atlas_id": "temperate_terrain_resources",
         "x": 656,
-        "y": 288,
+        "y": 160,
         "w": 96,
         "h": 64
       },
@@ -796,8 +803,8 @@
         "medium": "decor.pebbles",
         "high": "decor.pebbles"
       },
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "decor.flowers",
@@ -806,7 +813,7 @@
       "frame": {
         "atlas_id": "temperate_terrain_resources",
         "x": 784,
-        "y": 288,
+        "y": 160,
         "w": 96,
         "h": 64
       },
@@ -829,8 +836,8 @@
         "medium": "decor.flowers",
         "high": "decor.flowers"
       },
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "natural.rock.large",
@@ -839,7 +846,7 @@
       "frame": {
         "atlas_id": "temperate_terrain_resources",
         "x": 896,
-        "y": 256,
+        "y": 128,
         "w": 128,
         "h": 128
       },
@@ -863,8 +870,8 @@
         "high": "natural.rock.large"
       },
       "render_state": "large",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "building.main_base.normal",
@@ -872,8 +879,8 @@
       "kind": "building",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 0,
-        "y": 384,
+        "x": 1024,
+        "y": 128,
         "w": 128,
         "h": 128
       },
@@ -898,8 +905,8 @@
       },
       "render_state": "normal",
       "visual_profile_id": "visual.building.core.main_base",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "building.main_base.damaged",
@@ -907,8 +914,8 @@
       "kind": "building",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 128,
-        "y": 384,
+        "x": 1152,
+        "y": 128,
         "w": 128,
         "h": 128
       },
@@ -933,8 +940,8 @@
       },
       "render_state": "damaged",
       "visual_profile_id": "visual.building.core.main_base",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "building.main_base.constructing",
@@ -942,8 +949,8 @@
       "kind": "building",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 256,
-        "y": 384,
+        "x": 1280,
+        "y": 128,
         "w": 128,
         "h": 128
       },
@@ -968,8 +975,8 @@
       },
       "render_state": "constructing",
       "visual_profile_id": "visual.building.core.main_base",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "building.house.normal",
@@ -977,8 +984,8 @@
       "kind": "building",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 384,
-        "y": 384,
+        "x": 1408,
+        "y": 128,
         "w": 128,
         "h": 128
       },
@@ -1003,8 +1010,8 @@
       },
       "render_state": "normal",
       "visual_profile_id": "visual.building.core.house",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "building.house.damaged",
@@ -1012,8 +1019,8 @@
       "kind": "building",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 512,
-        "y": 384,
+        "x": 1536,
+        "y": 128,
         "w": 128,
         "h": 128
       },
@@ -1038,8 +1045,8 @@
       },
       "render_state": "damaged",
       "visual_profile_id": "visual.building.core.house",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "building.house.constructing",
@@ -1047,8 +1054,8 @@
       "kind": "building",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 640,
-        "y": 384,
+        "x": 1664,
+        "y": 128,
         "w": 128,
         "h": 128
       },
@@ -1073,8 +1080,8 @@
       },
       "render_state": "constructing",
       "visual_profile_id": "visual.building.core.house",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "building.barracks.normal",
@@ -1082,8 +1089,8 @@
       "kind": "building",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 768,
-        "y": 384,
+        "x": 1792,
+        "y": 128,
         "w": 128,
         "h": 128
       },
@@ -1108,8 +1115,8 @@
       },
       "render_state": "normal",
       "visual_profile_id": "visual.building.core.barracks",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "building.barracks.damaged",
@@ -1117,8 +1124,8 @@
       "kind": "building",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 896,
-        "y": 384,
+        "x": 1920,
+        "y": 128,
         "w": 128,
         "h": 128
       },
@@ -1143,8 +1150,8 @@
       },
       "render_state": "damaged",
       "visual_profile_id": "visual.building.core.barracks",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "building.barracks.constructing",
@@ -1153,7 +1160,7 @@
       "frame": {
         "atlas_id": "temperate_terrain_resources",
         "x": 0,
-        "y": 512,
+        "y": 256,
         "w": 128,
         "h": 128
       },
@@ -1178,8 +1185,323 @@
       },
       "render_state": "constructing",
       "visual_profile_id": "visual.building.core.barracks",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "building.tower.normal",
+      "source_group_id": "building.tower.normal",
+      "kind": "building",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 128,
+        "y": 256,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.5,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "building.tower.normal",
+        "medium": "building.tower.normal",
+        "high": "building.tower.normal"
+      },
+      "render_state": "normal",
+      "visual_profile_id": "visual.building.core.tower",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "building.tower.damaged",
+      "source_group_id": "building.tower.damaged",
+      "kind": "building",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 256,
+        "y": 256,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.5,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "building.tower.damaged",
+        "medium": "building.tower.damaged",
+        "high": "building.tower.damaged"
+      },
+      "render_state": "damaged",
+      "visual_profile_id": "visual.building.core.tower",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "building.tower.constructing",
+      "source_group_id": "building.tower.constructing",
+      "kind": "building",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 384,
+        "y": 256,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.5,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "building.tower.constructing",
+        "medium": "building.tower.constructing",
+        "high": "building.tower.constructing"
+      },
+      "render_state": "constructing",
+      "visual_profile_id": "visual.building.core.tower",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "building.stable.normal",
+      "source_group_id": "building.stable.normal",
+      "kind": "building",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 512,
+        "y": 256,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.54,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "building.stable.normal",
+        "medium": "building.stable.normal",
+        "high": "building.stable.normal"
+      },
+      "render_state": "normal",
+      "visual_profile_id": "visual.building.core.stable",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "building.stable.damaged",
+      "source_group_id": "building.stable.damaged",
+      "kind": "building",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 640,
+        "y": 256,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.54,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "building.stable.damaged",
+        "medium": "building.stable.damaged",
+        "high": "building.stable.damaged"
+      },
+      "render_state": "damaged",
+      "visual_profile_id": "visual.building.core.stable",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "building.stable.constructing",
+      "source_group_id": "building.stable.constructing",
+      "kind": "building",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 768,
+        "y": 256,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.54,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "building.stable.constructing",
+        "medium": "building.stable.constructing",
+        "high": "building.stable.constructing"
+      },
+      "render_state": "constructing",
+      "visual_profile_id": "visual.building.core.stable",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "building.siege_workshop.normal",
+      "source_group_id": "building.siege_workshop.normal",
+      "kind": "building",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 896,
+        "y": 256,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.55,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "building.siege_workshop.normal",
+        "medium": "building.siege_workshop.normal",
+        "high": "building.siege_workshop.normal"
+      },
+      "render_state": "normal",
+      "visual_profile_id": "visual.building.core.siege_workshop",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "building.siege_workshop.damaged",
+      "source_group_id": "building.siege_workshop.damaged",
+      "kind": "building",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1024,
+        "y": 256,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.55,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "building.siege_workshop.damaged",
+        "medium": "building.siege_workshop.damaged",
+        "high": "building.siege_workshop.damaged"
+      },
+      "render_state": "damaged",
+      "visual_profile_id": "visual.building.core.siege_workshop",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "building.siege_workshop.constructing",
+      "source_group_id": "building.siege_workshop.constructing",
+      "kind": "building",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1152,
+        "y": 256,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.55,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "building.siege_workshop.constructing",
+        "medium": "building.siege_workshop.constructing",
+        "high": "building.siege_workshop.constructing"
+      },
+      "render_state": "constructing",
+      "visual_profile_id": "visual.building.core.siege_workshop",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "unit.worker.idle",
@@ -1187,8 +1509,8 @@
       "kind": "unit",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 128,
-        "y": 512,
+        "x": 1280,
+        "y": 256,
         "w": 128,
         "h": 128
       },
@@ -1213,8 +1535,11 @@
       },
       "render_state": "idle",
       "visual_profile_id": "visual.unit.core.villager",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "animation_group_id": "unit.worker.idle",
+      "animation_frame": 0,
+      "frame_duration_ms": 380,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "unit.worker.move",
@@ -1222,8 +1547,8 @@
       "kind": "unit",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 256,
-        "y": 512,
+        "x": 1408,
+        "y": 256,
         "w": 128,
         "h": 128
       },
@@ -1248,8 +1573,49 @@
       },
       "render_state": "move",
       "visual_profile_id": "visual.unit.core.villager",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "animation_group_id": "unit.worker.move",
+      "animation_frame": 0,
+      "frame_duration_ms": 150,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.worker.attack",
+      "source_group_id": "unit.worker.attack",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1536,
+        "y": 256,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.worker.attack",
+        "medium": "unit.worker.attack",
+        "high": "unit.worker.attack"
+      },
+      "render_state": "attack",
+      "visual_profile_id": "visual.unit.core.villager",
+      "animation_group_id": "unit.worker.attack",
+      "animation_frame": 0,
+      "frame_duration_ms": 120,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "unit.worker.gather",
@@ -1257,8 +1623,8 @@
       "kind": "unit",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 384,
-        "y": 512,
+        "x": 1664,
+        "y": 256,
         "w": 128,
         "h": 128
       },
@@ -1283,8 +1649,8 @@
       },
       "render_state": "gather",
       "visual_profile_id": "visual.unit.core.villager",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "unit.worker.death",
@@ -1292,8 +1658,8 @@
       "kind": "unit",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 512,
-        "y": 512,
+        "x": 1792,
+        "y": 256,
         "w": 128,
         "h": 128
       },
@@ -1318,8 +1684,8 @@
       },
       "render_state": "death",
       "visual_profile_id": "visual.unit.core.villager",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "unit.swordsman.idle",
@@ -1327,8 +1693,8 @@
       "kind": "unit",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 640,
-        "y": 512,
+        "x": 1920,
+        "y": 256,
         "w": 128,
         "h": 128
       },
@@ -1353,8 +1719,11 @@
       },
       "render_state": "idle",
       "visual_profile_id": "visual.unit.core.swordsman",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "animation_group_id": "unit.swordsman.idle",
+      "animation_frame": 0,
+      "frame_duration_ms": 380,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "unit.swordsman.move",
@@ -1362,8 +1731,8 @@
       "kind": "unit",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 768,
-        "y": 512,
+        "x": 0,
+        "y": 384,
         "w": 128,
         "h": 128
       },
@@ -1388,8 +1757,11 @@
       },
       "render_state": "move",
       "visual_profile_id": "visual.unit.core.swordsman",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "animation_group_id": "unit.swordsman.move",
+      "animation_frame": 0,
+      "frame_duration_ms": 150,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "unit.swordsman.attack",
@@ -1397,8 +1769,8 @@
       "kind": "unit",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 896,
-        "y": 512,
+        "x": 128,
+        "y": 384,
         "w": 128,
         "h": 128
       },
@@ -1423,8 +1795,11 @@
       },
       "render_state": "attack",
       "visual_profile_id": "visual.unit.core.swordsman",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "animation_group_id": "unit.swordsman.attack",
+      "animation_frame": 0,
+      "frame_duration_ms": 120,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "unit.swordsman.hit",
@@ -1432,8 +1807,8 @@
       "kind": "unit",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 0,
-        "y": 640,
+        "x": 256,
+        "y": 384,
         "w": 128,
         "h": 128
       },
@@ -1458,8 +1833,8 @@
       },
       "render_state": "hit",
       "visual_profile_id": "visual.unit.core.swordsman",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "unit.swordsman.death",
@@ -1467,8 +1842,8 @@
       "kind": "unit",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 128,
-        "y": 640,
+        "x": 384,
+        "y": 384,
         "w": 128,
         "h": 128
       },
@@ -1493,8 +1868,8 @@
       },
       "render_state": "death",
       "visual_profile_id": "visual.unit.core.swordsman",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "unit.archer.idle",
@@ -1502,8 +1877,8 @@
       "kind": "unit",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 256,
-        "y": 640,
+        "x": 512,
+        "y": 384,
         "w": 128,
         "h": 128
       },
@@ -1528,8 +1903,11 @@
       },
       "render_state": "idle",
       "visual_profile_id": "visual.unit.core.archer",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "animation_group_id": "unit.archer.idle",
+      "animation_frame": 0,
+      "frame_duration_ms": 380,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "unit.archer.move",
@@ -1537,8 +1915,8 @@
       "kind": "unit",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 384,
-        "y": 640,
+        "x": 640,
+        "y": 384,
         "w": 128,
         "h": 128
       },
@@ -1563,8 +1941,11 @@
       },
       "render_state": "move",
       "visual_profile_id": "visual.unit.core.archer",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "animation_group_id": "unit.archer.move",
+      "animation_frame": 0,
+      "frame_duration_ms": 150,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "unit.archer.attack",
@@ -1572,8 +1953,8 @@
       "kind": "unit",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 512,
-        "y": 640,
+        "x": 768,
+        "y": 384,
         "w": 128,
         "h": 128
       },
@@ -1598,8 +1979,11 @@
       },
       "render_state": "attack",
       "visual_profile_id": "visual.unit.core.archer",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "animation_group_id": "unit.archer.attack",
+      "animation_frame": 0,
+      "frame_duration_ms": 120,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "unit.archer.hit",
@@ -1607,8 +1991,8 @@
       "kind": "unit",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 640,
-        "y": 640,
+        "x": 896,
+        "y": 384,
         "w": 128,
         "h": 128
       },
@@ -1633,8 +2017,8 @@
       },
       "render_state": "hit",
       "visual_profile_id": "visual.unit.core.archer",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "unit.archer.death",
@@ -1642,8 +2026,8 @@
       "kind": "unit",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 768,
-        "y": 640,
+        "x": 1024,
+        "y": 384,
         "w": 128,
         "h": 128
       },
@@ -1668,8 +2052,1392 @@
       },
       "render_state": "death",
       "visual_profile_id": "visual.unit.core.archer",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.spearman.idle",
+      "source_group_id": "unit.spearman.idle",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1152,
+        "y": 384,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.spearman.idle",
+        "medium": "unit.spearman.idle",
+        "high": "unit.spearman.idle"
+      },
+      "render_state": "idle",
+      "visual_profile_id": "visual.unit.core.spearman",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.spearman.move",
+      "source_group_id": "unit.spearman.move",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1280,
+        "y": 384,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.spearman.move",
+        "medium": "unit.spearman.move",
+        "high": "unit.spearman.move"
+      },
+      "render_state": "move",
+      "visual_profile_id": "visual.unit.core.spearman",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.spearman.attack",
+      "source_group_id": "unit.spearman.attack",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1408,
+        "y": 384,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.spearman.attack",
+        "medium": "unit.spearman.attack",
+        "high": "unit.spearman.attack"
+      },
+      "render_state": "attack",
+      "visual_profile_id": "visual.unit.core.spearman",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.spearman.hit",
+      "source_group_id": "unit.spearman.hit",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1536,
+        "y": 384,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.spearman.hit",
+        "medium": "unit.spearman.hit",
+        "high": "unit.spearman.hit"
+      },
+      "render_state": "hit",
+      "visual_profile_id": "visual.unit.core.spearman",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.spearman.death",
+      "source_group_id": "unit.spearman.death",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1664,
+        "y": 384,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.spearman.death",
+        "medium": "unit.spearman.death",
+        "high": "unit.spearman.death"
+      },
+      "render_state": "death",
+      "visual_profile_id": "visual.unit.core.spearman",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.light_cavalry.idle",
+      "source_group_id": "unit.light_cavalry.idle",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1792,
+        "y": 384,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.56,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.light_cavalry.idle",
+        "medium": "unit.light_cavalry.idle",
+        "high": "unit.light_cavalry.idle"
+      },
+      "render_state": "idle",
+      "visual_profile_id": "visual.unit.core.light_cavalry",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.light_cavalry.move",
+      "source_group_id": "unit.light_cavalry.move",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1920,
+        "y": 384,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.56,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.light_cavalry.move",
+        "medium": "unit.light_cavalry.move",
+        "high": "unit.light_cavalry.move"
+      },
+      "render_state": "move",
+      "visual_profile_id": "visual.unit.core.light_cavalry",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.light_cavalry.attack",
+      "source_group_id": "unit.light_cavalry.attack",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 0,
+        "y": 512,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.56,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.light_cavalry.attack",
+        "medium": "unit.light_cavalry.attack",
+        "high": "unit.light_cavalry.attack"
+      },
+      "render_state": "attack",
+      "visual_profile_id": "visual.unit.core.light_cavalry",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.light_cavalry.hit",
+      "source_group_id": "unit.light_cavalry.hit",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 128,
+        "y": 512,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.56,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.light_cavalry.hit",
+        "medium": "unit.light_cavalry.hit",
+        "high": "unit.light_cavalry.hit"
+      },
+      "render_state": "hit",
+      "visual_profile_id": "visual.unit.core.light_cavalry",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.light_cavalry.death",
+      "source_group_id": "unit.light_cavalry.death",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 256,
+        "y": 512,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.56,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.light_cavalry.death",
+        "medium": "unit.light_cavalry.death",
+        "high": "unit.light_cavalry.death"
+      },
+      "render_state": "death",
+      "visual_profile_id": "visual.unit.core.light_cavalry",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.heavy_cavalry.idle",
+      "source_group_id": "unit.heavy_cavalry.idle",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 384,
+        "y": 512,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.6,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.heavy_cavalry.idle",
+        "medium": "unit.heavy_cavalry.idle",
+        "high": "unit.heavy_cavalry.idle"
+      },
+      "render_state": "idle",
+      "visual_profile_id": "visual.unit.core.heavy_cavalry",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.heavy_cavalry.move",
+      "source_group_id": "unit.heavy_cavalry.move",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 512,
+        "y": 512,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.6,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.heavy_cavalry.move",
+        "medium": "unit.heavy_cavalry.move",
+        "high": "unit.heavy_cavalry.move"
+      },
+      "render_state": "move",
+      "visual_profile_id": "visual.unit.core.heavy_cavalry",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.heavy_cavalry.attack",
+      "source_group_id": "unit.heavy_cavalry.attack",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 640,
+        "y": 512,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.6,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.heavy_cavalry.attack",
+        "medium": "unit.heavy_cavalry.attack",
+        "high": "unit.heavy_cavalry.attack"
+      },
+      "render_state": "attack",
+      "visual_profile_id": "visual.unit.core.heavy_cavalry",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.heavy_cavalry.hit",
+      "source_group_id": "unit.heavy_cavalry.hit",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 768,
+        "y": 512,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.6,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.heavy_cavalry.hit",
+        "medium": "unit.heavy_cavalry.hit",
+        "high": "unit.heavy_cavalry.hit"
+      },
+      "render_state": "hit",
+      "visual_profile_id": "visual.unit.core.heavy_cavalry",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.heavy_cavalry.death",
+      "source_group_id": "unit.heavy_cavalry.death",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 896,
+        "y": 512,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.6,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.heavy_cavalry.death",
+        "medium": "unit.heavy_cavalry.death",
+        "high": "unit.heavy_cavalry.death"
+      },
+      "render_state": "death",
+      "visual_profile_id": "visual.unit.core.heavy_cavalry",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.siege_ram.idle",
+      "source_group_id": "unit.siege_ram.idle",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1024,
+        "y": 512,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.64,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.siege_ram.idle",
+        "medium": "unit.siege_ram.idle",
+        "high": "unit.siege_ram.idle"
+      },
+      "render_state": "idle",
+      "visual_profile_id": "visual.unit.core.siege_ram",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.siege_ram.move",
+      "source_group_id": "unit.siege_ram.move",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1152,
+        "y": 512,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.64,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.siege_ram.move",
+        "medium": "unit.siege_ram.move",
+        "high": "unit.siege_ram.move"
+      },
+      "render_state": "move",
+      "visual_profile_id": "visual.unit.core.siege_ram",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.siege_ram.attack",
+      "source_group_id": "unit.siege_ram.attack",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1280,
+        "y": 512,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.64,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.siege_ram.attack",
+        "medium": "unit.siege_ram.attack",
+        "high": "unit.siege_ram.attack"
+      },
+      "render_state": "attack",
+      "visual_profile_id": "visual.unit.core.siege_ram",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.siege_ram.hit",
+      "source_group_id": "unit.siege_ram.hit",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1408,
+        "y": 512,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.64,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.siege_ram.hit",
+        "medium": "unit.siege_ram.hit",
+        "high": "unit.siege_ram.hit"
+      },
+      "render_state": "hit",
+      "visual_profile_id": "visual.unit.core.siege_ram",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.siege_ram.death",
+      "source_group_id": "unit.siege_ram.death",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1536,
+        "y": 512,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.64,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.siege_ram.death",
+        "medium": "unit.siege_ram.death",
+        "high": "unit.siege_ram.death"
+      },
+      "render_state": "death",
+      "visual_profile_id": "visual.unit.core.siege_ram",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.worker.idle.b",
+      "source_group_id": "unit.worker.idle.b",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1664,
+        "y": 512,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.worker.idle.b",
+        "medium": "unit.worker.idle.b",
+        "high": "unit.worker.idle.b"
+      },
+      "render_state": "idle",
+      "visual_profile_id": "visual.unit.core.villager",
+      "animation_group_id": "unit.worker.idle",
+      "animation_frame": 1,
+      "frame_duration_ms": 380,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.worker.idle.c",
+      "source_group_id": "unit.worker.idle.c",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1792,
+        "y": 512,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.worker.idle.c",
+        "medium": "unit.worker.idle.c",
+        "high": "unit.worker.idle.c"
+      },
+      "render_state": "idle",
+      "visual_profile_id": "visual.unit.core.villager",
+      "animation_group_id": "unit.worker.idle",
+      "animation_frame": 2,
+      "frame_duration_ms": 380,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.worker.move.b",
+      "source_group_id": "unit.worker.move.b",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1920,
+        "y": 512,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.worker.move.b",
+        "medium": "unit.worker.move.b",
+        "high": "unit.worker.move.b"
+      },
+      "render_state": "move",
+      "visual_profile_id": "visual.unit.core.villager",
+      "animation_group_id": "unit.worker.move",
+      "animation_frame": 1,
+      "frame_duration_ms": 150,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.worker.move.c",
+      "source_group_id": "unit.worker.move.c",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 0,
+        "y": 640,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.worker.move.c",
+        "medium": "unit.worker.move.c",
+        "high": "unit.worker.move.c"
+      },
+      "render_state": "move",
+      "visual_profile_id": "visual.unit.core.villager",
+      "animation_group_id": "unit.worker.move",
+      "animation_frame": 2,
+      "frame_duration_ms": 150,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.worker.attack.b",
+      "source_group_id": "unit.worker.attack.b",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 128,
+        "y": 640,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.worker.attack.b",
+        "medium": "unit.worker.attack.b",
+        "high": "unit.worker.attack.b"
+      },
+      "render_state": "attack",
+      "visual_profile_id": "visual.unit.core.villager",
+      "animation_group_id": "unit.worker.attack",
+      "animation_frame": 1,
+      "frame_duration_ms": 120,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.worker.attack.c",
+      "source_group_id": "unit.worker.attack.c",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 256,
+        "y": 640,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.worker.attack.c",
+        "medium": "unit.worker.attack.c",
+        "high": "unit.worker.attack.c"
+      },
+      "render_state": "attack",
+      "visual_profile_id": "visual.unit.core.villager",
+      "animation_group_id": "unit.worker.attack",
+      "animation_frame": 2,
+      "frame_duration_ms": 120,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.swordsman.idle.b",
+      "source_group_id": "unit.swordsman.idle.b",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 384,
+        "y": 640,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.swordsman.idle.b",
+        "medium": "unit.swordsman.idle.b",
+        "high": "unit.swordsman.idle.b"
+      },
+      "render_state": "idle",
+      "visual_profile_id": "visual.unit.core.swordsman",
+      "animation_group_id": "unit.swordsman.idle",
+      "animation_frame": 1,
+      "frame_duration_ms": 380,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.swordsman.idle.c",
+      "source_group_id": "unit.swordsman.idle.c",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 512,
+        "y": 640,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.swordsman.idle.c",
+        "medium": "unit.swordsman.idle.c",
+        "high": "unit.swordsman.idle.c"
+      },
+      "render_state": "idle",
+      "visual_profile_id": "visual.unit.core.swordsman",
+      "animation_group_id": "unit.swordsman.idle",
+      "animation_frame": 2,
+      "frame_duration_ms": 380,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.swordsman.move.b",
+      "source_group_id": "unit.swordsman.move.b",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 640,
+        "y": 640,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.swordsman.move.b",
+        "medium": "unit.swordsman.move.b",
+        "high": "unit.swordsman.move.b"
+      },
+      "render_state": "move",
+      "visual_profile_id": "visual.unit.core.swordsman",
+      "animation_group_id": "unit.swordsman.move",
+      "animation_frame": 1,
+      "frame_duration_ms": 150,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.swordsman.move.c",
+      "source_group_id": "unit.swordsman.move.c",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 768,
+        "y": 640,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.swordsman.move.c",
+        "medium": "unit.swordsman.move.c",
+        "high": "unit.swordsman.move.c"
+      },
+      "render_state": "move",
+      "visual_profile_id": "visual.unit.core.swordsman",
+      "animation_group_id": "unit.swordsman.move",
+      "animation_frame": 2,
+      "frame_duration_ms": 150,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.swordsman.attack.b",
+      "source_group_id": "unit.swordsman.attack.b",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 896,
+        "y": 640,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.swordsman.attack.b",
+        "medium": "unit.swordsman.attack.b",
+        "high": "unit.swordsman.attack.b"
+      },
+      "render_state": "attack",
+      "visual_profile_id": "visual.unit.core.swordsman",
+      "animation_group_id": "unit.swordsman.attack",
+      "animation_frame": 1,
+      "frame_duration_ms": 120,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.swordsman.attack.c",
+      "source_group_id": "unit.swordsman.attack.c",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1024,
+        "y": 640,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.swordsman.attack.c",
+        "medium": "unit.swordsman.attack.c",
+        "high": "unit.swordsman.attack.c"
+      },
+      "render_state": "attack",
+      "visual_profile_id": "visual.unit.core.swordsman",
+      "animation_group_id": "unit.swordsman.attack",
+      "animation_frame": 2,
+      "frame_duration_ms": 120,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.archer.idle.b",
+      "source_group_id": "unit.archer.idle.b",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1152,
+        "y": 640,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.archer.idle.b",
+        "medium": "unit.archer.idle.b",
+        "high": "unit.archer.idle.b"
+      },
+      "render_state": "idle",
+      "visual_profile_id": "visual.unit.core.archer",
+      "animation_group_id": "unit.archer.idle",
+      "animation_frame": 1,
+      "frame_duration_ms": 380,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.archer.idle.c",
+      "source_group_id": "unit.archer.idle.c",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1280,
+        "y": 640,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.archer.idle.c",
+        "medium": "unit.archer.idle.c",
+        "high": "unit.archer.idle.c"
+      },
+      "render_state": "idle",
+      "visual_profile_id": "visual.unit.core.archer",
+      "animation_group_id": "unit.archer.idle",
+      "animation_frame": 2,
+      "frame_duration_ms": 380,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.archer.move.b",
+      "source_group_id": "unit.archer.move.b",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1408,
+        "y": 640,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.archer.move.b",
+        "medium": "unit.archer.move.b",
+        "high": "unit.archer.move.b"
+      },
+      "render_state": "move",
+      "visual_profile_id": "visual.unit.core.archer",
+      "animation_group_id": "unit.archer.move",
+      "animation_frame": 1,
+      "frame_duration_ms": 150,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.archer.move.c",
+      "source_group_id": "unit.archer.move.c",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1536,
+        "y": 640,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.archer.move.c",
+        "medium": "unit.archer.move.c",
+        "high": "unit.archer.move.c"
+      },
+      "render_state": "move",
+      "visual_profile_id": "visual.unit.core.archer",
+      "animation_group_id": "unit.archer.move",
+      "animation_frame": 2,
+      "frame_duration_ms": 150,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.archer.attack.b",
+      "source_group_id": "unit.archer.attack.b",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1664,
+        "y": 640,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.archer.attack.b",
+        "medium": "unit.archer.attack.b",
+        "high": "unit.archer.attack.b"
+      },
+      "render_state": "attack",
+      "visual_profile_id": "visual.unit.core.archer",
+      "animation_group_id": "unit.archer.attack",
+      "animation_frame": 1,
+      "frame_duration_ms": 120,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "unit.archer.attack.c",
+      "source_group_id": "unit.archer.attack.c",
+      "kind": "unit",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 1792,
+        "y": 640,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.88
+      ],
+      "ground_anchor_px": [
+        64,
+        113
+      ],
+      "display_scale": 0.52,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "unit.archer.attack.c",
+        "medium": "unit.archer.attack.c",
+        "high": "unit.archer.attack.c"
+      },
+      "render_state": "attack",
+      "visual_profile_id": "visual.unit.core.archer",
+      "animation_group_id": "unit.archer.attack",
+      "animation_frame": 2,
+      "frame_duration_ms": 120,
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     },
     {
       "asset_id": "vfx.melee_hit",
@@ -1677,7 +3445,7 @@
       "kind": "fx",
       "frame": {
         "atlas_id": "temperate_terrain_resources",
-        "x": 896,
+        "x": 1920,
         "y": 640,
         "w": 128,
         "h": 128
@@ -1702,8 +3470,178 @@
         "high": "vfx.melee_hit"
       },
       "render_state": "active",
-      "sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
-      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1"
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "vfx.arrow_flight",
+      "source_group_id": "vfx.arrow_flight",
+      "kind": "fx",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 0,
+        "y": 768,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.5
+      ],
+      "ground_anchor_px": [
+        64,
+        64
+      ],
+      "display_scale": 0.38,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "vfx.arrow_flight",
+        "medium": "vfx.arrow_flight",
+        "high": "vfx.arrow_flight"
+      },
+      "render_state": "active",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "vfx.arrow_hit",
+      "source_group_id": "vfx.arrow_hit",
+      "kind": "fx",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 128,
+        "y": 768,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.5
+      ],
+      "ground_anchor_px": [
+        64,
+        64
+      ],
+      "display_scale": 0.46,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "vfx.arrow_hit",
+        "medium": "vfx.arrow_hit",
+        "high": "vfx.arrow_hit"
+      },
+      "render_state": "active",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "vfx.building_destroyed",
+      "source_group_id": "vfx.building_destroyed",
+      "kind": "fx",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 256,
+        "y": 768,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.5
+      ],
+      "ground_anchor_px": [
+        64,
+        64
+      ],
+      "display_scale": 0.76,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "vfx.building_destroyed",
+        "medium": "vfx.building_destroyed",
+        "high": "vfx.building_destroyed"
+      },
+      "render_state": "active",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "vfx.gather_pulse",
+      "source_group_id": "vfx.gather_pulse",
+      "kind": "fx",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 384,
+        "y": 768,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.5
+      ],
+      "ground_anchor_px": [
+        64,
+        64
+      ],
+      "display_scale": 0.45,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "vfx.gather_pulse",
+        "medium": "vfx.gather_pulse",
+        "high": "vfx.gather_pulse"
+      },
+      "render_state": "active",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
+    },
+    {
+      "asset_id": "vfx.build_hammer",
+      "source_group_id": "vfx.build_hammer",
+      "kind": "fx",
+      "frame": {
+        "atlas_id": "temperate_terrain_resources",
+        "x": 512,
+        "y": 768,
+        "w": 128,
+        "h": 128
+      },
+      "render_anchor": [
+        0.5,
+        0.5
+      ],
+      "ground_anchor_px": [
+        64,
+        64
+      ],
+      "display_scale": 0.46,
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "source_type": "project_original_procedural_vector",
+      "author": "Age of Warfire project",
+      "license_id": "project_original_procedural_vector",
+      "hash_scope": "atlas_png",
+      "lod": {
+        "low": "vfx.build_hammer",
+        "medium": "vfx.build_hammer",
+        "high": "vfx.build_hammer"
+      },
+      "render_state": "active",
+      "sha256": "d98b99f08f0698e99548a5eaf4d1b43606c9d3bf40a4c5f99c7950270038cab8",
+      "source_sha256": "b56f4182749b37929f764043d11220323847d6d840c2b98acaae0b2085bed262"
     }
   ]
 }

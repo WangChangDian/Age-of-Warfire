@@ -55,6 +55,8 @@ static var _active_settings: Dictionary = {}
 static var _manifest_loaded: bool = false
 static var _event_map: Dictionary = {}
 static var _asset_defs: Dictionary = {}
+static var _variation_steps_by_asset: Dictionary = {}
+static var _variation_cursors: Dictionary = {}
 static var _stream_cache: Dictionary = {}
 static var _last_play_usec: Dictionary = {}
 static var _pool_root: Node = null
@@ -193,28 +195,25 @@ static func event_map() -> Dictionary:
 
 static func play_event(event_id: String, context: Node = null, options: Dictionary = {}) -> Dictionary:
 	_ensure_manifest_loaded()
-	var asset_id := str(_event_map.get(event_id, ""))
-	if asset_id.is_empty():
+	var primary_asset_id := str(_event_map.get(event_id, ""))
+	if primary_asset_id.is_empty():
 		return _play_result(false, "EVENT_UNKNOWN", event_id)
-	var asset: Dictionary = _asset_defs.get(asset_id, {})
+	var asset: Dictionary = _asset_defs.get(primary_asset_id, {})
 	if asset.is_empty():
-		return _play_result(false, "ASSET_MISSING", event_id, asset_id)
+		return _play_result(false, "ASSET_MISSING", event_id, primary_asset_id)
 	var is_loop := bool(asset.get("loop", false))
 	var bus := str(asset.get("bus", MUSIC_BUS if is_loop else SFX_BUS))
 	if not bus in [MUSIC_BUS, SFX_BUS, AMBIENT_BUS]:
 		bus = SFX_BUS
 	var tree := _tree_from_context(context)
 	if tree == null:
-		return _play_result(false, "NO_SCENE_TREE", event_id, asset_id, bus, is_loop)
-	var stream := _load_stream(str(asset.get("file", "")), is_loop)
-	if stream == null:
-		return _play_result(false, "ASSET_MISSING", event_id, asset_id, bus, is_loop)
+		return _play_result(false, "NO_SCENE_TREE", event_id, primary_asset_id, bus, is_loop)
 	var now_usec := Time.get_ticks_usec()
 	var cooldown_usec := int(float(options.get("cooldown_override", asset.get("cooldown_seconds", DEFAULT_SFX_COOLDOWN_SECONDS))) * 1_000_000.0)
 	if not bool(options.get("bypass_cooldown", false)) and cooldown_usec > 0:
 		var last_usec := int(_last_play_usec.get(event_id, -cooldown_usec - 1))
 		if now_usec - last_usec < cooldown_usec:
-			return _play_result(false, "COOLDOWN", event_id, asset_id, bus, is_loop)
+			return _play_result(false, "COOLDOWN", event_id, primary_asset_id, bus, is_loop)
 	_ensure_pool(tree)
 	var players: Array = _loop_players if is_loop else _sfx_players
 	var max_concurrent := maxi(1, int(asset.get("max_concurrent", DEFAULT_MAX_CONCURRENT)))
@@ -235,25 +234,53 @@ static func play_event(event_id: String, context: Node = null, options: Dictiona
 			oldest = player
 			oldest_usec = started_usec
 	if active_count >= max_concurrent:
-		return _play_result(false, "CONCURRENCY_LIMIT", event_id, asset_id, bus, is_loop)
+		return _play_result(false, "CONCURRENCY_LIMIT", event_id, primary_asset_id, bus, is_loop)
 	if chosen == null:
 		chosen = oldest
 	if chosen == null:
-		return _play_result(false, "POOL_UNAVAILABLE", event_id, asset_id, bus, is_loop)
+		return _play_result(false, "POOL_UNAVAILABLE", event_id, primary_asset_id, bus, is_loop)
+	var stream := _load_stream(str(asset.get("file", "")), is_loop)
+	if stream == null:
+		return _play_result(false, "ASSET_MISSING", event_id, primary_asset_id, bus, is_loop)
+	var variation_step := _select_variation_step(event_id, primary_asset_id, is_loop)
 	chosen.stop()
 	chosen.stream = stream
 	chosen.bus = bus
-	chosen.volume_db = float(options.get("volume_db", asset.get("default_volume_db", 0.0))) + float(options.get("gain_db", 0.0))
-	chosen.pitch_scale = clampf(float(options.get("pitch_scale", 1.0)), 0.5, 2.0)
+	var variation_gain_db := float(variation_step.get("gain_db", 0.0))
+	chosen.volume_db = float(options.get("volume_db", asset.get("default_volume_db", 0.0))) + float(options.get("gain_db", 0.0)) + variation_gain_db
+	chosen.pitch_scale = clampf(float(options.get("pitch_scale", 1.0)) * float(variation_step.get("pitch_scale", 1.0)), 0.5, 2.0)
 	chosen.set_meta("audio_event_id", event_id)
-	chosen.set_meta("audio_asset_id", asset_id)
+	chosen.set_meta("audio_asset_id", primary_asset_id)
 	chosen.set_meta("audio_started_usec", now_usec)
 	chosen.play()
 	_last_play_usec[event_id] = now_usec
-	var result := _play_result(true, "", event_id, asset_id, bus, is_loop)
+	var result := _play_result(true, "", event_id, primary_asset_id, bus, is_loop)
 	result["player_index"] = players.find(chosen)
 	result["duration_seconds"] = float(asset.get("duration_seconds", 0.0))
+	result["pitch_scale"] = chosen.pitch_scale
+	result["variation_gain_db"] = variation_gain_db
 	return result
+
+
+static func _select_variation_step(event_id: String, primary_asset_id: String, is_loop: bool) -> Dictionary:
+	if is_loop:
+		return {"pitch_scale": 1.0, "gain_db": 0.0}
+	var raw_steps: Variant = _variation_steps_by_asset.get(primary_asset_id, [])
+	if not raw_steps is Array or (raw_steps as Array).is_empty():
+		return {"pitch_scale": 1.0, "gain_db": 0.0}
+	var steps: Array = raw_steps as Array
+	var cursor := int(_variation_cursors.get(event_id, 0))
+	_variation_cursors[event_id] = posmod(cursor + 1, steps.size())
+	var value: Variant = steps[posmod(cursor, steps.size())]
+	return value as Dictionary if value is Dictionary else {"pitch_scale": 1.0, "gain_db": 0.0}
+
+
+static func is_loop_playing(event_id: String) -> bool:
+	for value in _loop_players:
+		var player := value as AudioStreamPlayer
+		if player != null and is_instance_valid(player) and player.playing and str(player.get_meta("audio_event_id", "")) == event_id:
+			return true
+	return false
 
 
 static func play_loop_event(event_id: String, context: Node = null, options: Dictionary = {}) -> Dictionary:
@@ -288,6 +315,8 @@ static func reset_playback_state_for_tests() -> void:
 	_manifest_loaded = false
 	_event_map.clear()
 	_asset_defs.clear()
+	_variation_steps_by_asset.clear()
+	_variation_cursors.clear()
 
 
 static func shutdown_runtime_for_tests() -> void:
@@ -306,6 +335,8 @@ static func shutdown_runtime_for_tests() -> void:
 	_manifest_loaded = false
 	_event_map.clear()
 	_asset_defs.clear()
+	_variation_steps_by_asset.clear()
+	_variation_cursors.clear()
 
 
 static func _sanitize_settings(raw: Dictionary) -> Dictionary:
@@ -342,6 +373,8 @@ static func _ensure_manifest_loaded() -> void:
 	_manifest_loaded = true
 	_event_map.clear()
 	_asset_defs.clear()
+	_variation_steps_by_asset.clear()
+	_variation_cursors.clear()
 	if not FileAccess.file_exists(MANIFEST_PATH):
 		return
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST_PATH))
@@ -359,6 +392,11 @@ static func _ensure_manifest_loaded() -> void:
 				var asset_id := str(item.get("audio_asset_id", ""))
 				if not asset_id.is_empty():
 					_asset_defs[asset_id] = item.duplicate(true)
+	for asset_id in _asset_defs:
+		var item: Dictionary = _asset_defs[asset_id] as Dictionary
+		var raw_steps: Variant = item.get("variation_steps", [])
+		if raw_steps is Array and not (raw_steps as Array).is_empty():
+			_variation_steps_by_asset[str(asset_id)] = (raw_steps as Array).duplicate(true)
 
 
 static func _tree_from_context(context: Node) -> SceneTree:

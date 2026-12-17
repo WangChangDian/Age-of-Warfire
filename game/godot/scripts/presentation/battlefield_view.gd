@@ -19,6 +19,8 @@ const PAN_INERTIA_MAX_SPEED := 1800.0
 const PAN_INERTIA_DECAY := 6.0
 const PAN_INERTIA_VELOCITY_SMOOTHING := 0.35
 const ART_WATER_REGION_CELLS := 4
+const UNIT_ANIMATION_REDRAW_USEC := 100000
+const MAX_ENTITY_LABELS := 24
 
 const ArtCatalogScript = preload("res://scripts/presentation/art_catalog.gd")
 const AudioManager = preload("res://scripts/audio/audio_manager.gd")
@@ -47,6 +49,12 @@ var command_markers: Array[Dictionary] = []
 var unit_death_effects: Array[Dictionary] = []
 var pulse_effects: Array[Dictionary] = []
 var _unit_hit_until_usec: Dictionary = {}
+var unit_animation_time_override_ms: int = -1
+var _next_unit_animation_redraw_usec: int = 0
+var _visible_animated_unit_count: int = 0
+var _entity_label_candidates: Array[Dictionary] = []
+var _last_drawn_label_rects: Array[Rect2] = []
+var _last_label_candidate_count: int = 0
 
 var camera_center: Vector2 = Vector2.ZERO
 var camera_frame_bottom_inset: float = 0.0
@@ -286,7 +294,13 @@ func _refresh_team_observation() -> void:
 
 
 func _process(delta: float) -> void:
-	if not _pan_inertia_active and attack_effects.is_empty() and command_markers.is_empty() and unit_death_effects.is_empty() and pulse_effects.is_empty():
+	var animation_due := false
+	if _visible_animated_unit_count > 0 and _effective_art_quality() != "low" and _vfx_motion_enabled():
+		var now_usec := Time.get_ticks_usec()
+		if now_usec >= _next_unit_animation_redraw_usec:
+			_next_unit_animation_redraw_usec = now_usec + UNIT_ANIMATION_REDRAW_USEC
+			animation_due = true
+	if not _pan_inertia_active and attack_effects.is_empty() and command_markers.is_empty() and unit_death_effects.is_empty() and pulse_effects.is_empty() and not animation_due:
 		return
 	if _pan_inertia_active:
 		var before := camera_center
@@ -708,6 +722,7 @@ func _rect_from_points(a: Vector2, b: Vector2) -> Rect2:
 
 
 func _draw() -> void:
+	_visible_animated_unit_count = 0
 	if terrain_only:
 		_draw_map_tiles()
 		return
@@ -724,6 +739,7 @@ func _draw() -> void:
 	_draw_fog_overlay()
 	var map_us := Time.get_ticks_usec() - map_started_us if _probe_enabled else 0
 	var entities_started_us := Time.get_ticks_usec() if _probe_enabled else 0
+	_entity_label_candidates.clear()
 	_draw_entities()
 	_draw_unit_death_effects()
 	var entities_us := Time.get_ticks_usec() - entities_started_us if _probe_enabled else 0
@@ -731,6 +747,7 @@ func _draw() -> void:
 	_draw_attack_effects()
 	_draw_pulse_effects()
 	_draw_selection_markers()
+	_draw_entity_labels()
 	_draw_input_overlay()
 	_flush_draw_probe(draw_started_us, map_us, entities_us)
 
@@ -902,7 +919,7 @@ func _draw_map_tiles() -> void:
 				var polygon := projection.tile_polygon(center, zoom)
 				var color := _tile_color(cell)
 				draw_colored_polygon(polygon, color)
-				draw_polyline(PackedVector2Array([polygon[0], polygon[1], polygon[2], polygon[3], polygon[0]]), Color(0.09, 0.11, 0.08, 0.34), 1.0)
+				draw_polyline(PackedVector2Array([polygon[0], polygon[1], polygon[2], polygon[3], polygon[0]]), Color(0.09, 0.11, 0.08, 0.10), 1.0)
 				_draw_tile_decor(cell, center, color)
 
 
@@ -916,7 +933,7 @@ func _draw_art_tile(cell: Vector2i, center: Vector2) -> bool:
 	var asset_id: String = art_catalog.terrain_asset_id(role, variant, quality)
 	if asset_id.is_empty() or not bool(art_catalog.has_frame(asset_id)):
 		return false
-	if not bool(art_catalog.draw_frame(self, asset_id, center, zoom, quality)):
+	if not bool(art_catalog.draw_frame(self, asset_id, center, zoom * 1.015, quality)):
 		return false
 	if role == "grass" and _adjacent_to_water_art(cell):
 		art_catalog.draw_frame(self, "terrain.shore", center, zoom, quality, {"modulate": Color(1.0, 1.0, 1.0, 0.78)})
@@ -1032,8 +1049,12 @@ func _draw_resource(entity: WarfireEntityState) -> void:
 		if not asset_id.is_empty():
 			var ground_point := screen + Vector2(0.0, 4.0 * zoom)
 			if bool(art_catalog.draw_frame(self, asset_id, ground_point, zoom, quality)):
-				if _resource_is_being_gathered(entity) and bool(art_catalog.has_frame("resource.gather.spark")):
-					art_catalog.draw_frame(self, "resource.gather.spark", screen + Vector2(0.0, -22.0 * zoom), zoom, quality, {"display_scale": 0.42, "modulate": Color(1.0, 1.0, 1.0, 0.72)})
+				if _resource_is_being_gathered(entity):
+					if bool(art_catalog.has_frame("resource.gather.spark")):
+						art_catalog.draw_frame(self, "resource.gather.spark", screen + Vector2(0.0, -22.0 * zoom), zoom, quality, {"display_scale": 0.42, "modulate": Color(1.0, 1.0, 1.0, 0.72)})
+					if quality != "low" and bool(art_catalog.has_frame("vfx.gather_pulse")):
+						var gather_alpha := 0.72 if _vfx_motion_enabled() else 0.42
+						art_catalog.draw_frame(self, "vfx.gather_pulse", screen + Vector2(0.0, -18.0 * zoom), zoom, quality, {"display_scale": 0.38, "modulate": Color(1.0, 1.0, 1.0, gather_alpha)})
 				return
 	if entity.definition_id == "resource.wood":
 		_draw_tree(screen, 1.0)
@@ -1118,12 +1139,8 @@ func _draw_building(entity: WarfireEntityState) -> void:
 		_draw_progress_bar(Vector2(-width * 0.5, 12), width, float(entity.hp) / float(entity.max_hp), Color(0.36, 0.86, 0.36))
 	var label := _building_short_label(entity)
 	if not label.is_empty() and zoom >= 0.75:
-		var font := get_theme_default_font()
 		var font_size := int(round(15.0 * zoom))
-		var label_size := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-		var label_position := Vector2(-label_size.x * 0.5, -height - 10 * zoom)
-		draw_string_outline(font, label_position, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, Color(0.03, 0.03, 0.02, 0.95), 0, 0, 0, 1.0)
-		draw_string(font, label_position, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0.96, 0.93, 0.82))
+		_queue_entity_label(entity, label, screen + Vector2(0.0, -height - 10.0 * zoom), font_size, true)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -1156,14 +1173,16 @@ func _draw_building_art(entity: WarfireEntityState, definition: Dictionary, foot
 		_draw_progress_bar(screen + Vector2(-width * 0.5, 8.0 * zoom), width, progress, Color(0.95, 0.65, 0.22))
 	elif entity.hp < entity.max_hp:
 		_draw_progress_bar(screen + Vector2(-width * 0.5, 8.0 * zoom), width, float(entity.hp) / float(entity.max_hp), Color(0.36, 0.86, 0.36))
+	if not entity.complete and quality != "low" and art_catalog.has_method("has_frame") and bool(art_catalog.has_frame("vfx.build_hammer")):
+		var hammer_alpha := 0.66 if _vfx_motion_enabled() else 0.38
+		art_catalog.draw_frame(self, "vfx.build_hammer", screen + Vector2(-width * 0.32, -visual_height * 0.62), zoom, quality, {
+			"display_scale": 0.34,
+			"modulate": Color(1.0, 1.0, 1.0, hammer_alpha),
+		})
 	var label := _building_short_label(entity)
 	if not label.is_empty() and zoom >= 0.75:
-		var font := get_theme_default_font()
 		var font_size := int(round(15.0 * zoom))
-		var label_size := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-		var label_position := screen + Vector2(-label_size.x * 0.5, -visual_height - 11.0 * zoom)
-		draw_string_outline(font, label_position, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, Color(0.03, 0.03, 0.02, 0.95), 0, 0, 0, 1.0)
-		draw_string(font, label_position, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0.96, 0.93, 0.82))
+		_queue_entity_label(entity, label, screen + Vector2(0.0, -visual_height - 11.0 * zoom), font_size, true)
 	return true
 
 
@@ -1219,14 +1238,54 @@ func _draw_unit_art(entity: WarfireEntityState, screen: Vector2, team_color: Col
 	var definition: Dictionary = simulation.registry.units.get(entity.definition_id, {})
 	var quality := _effective_art_quality()
 	var state := _unit_animation_state(entity, quality)
-	var asset_id: String = art_catalog.unit_asset_for_definition(definition, state, quality)
+	var frames: Array = _unit_sequence_frames(definition, state, quality)
+	if frames.is_empty():
+		return false
+	var asset_id := _select_unit_sequence_asset(frames, entity.entity_id)
 	if asset_id.is_empty():
 		return false
+	if frames.size() > 1 and quality != "low" and _vfx_motion_enabled():
+		_visible_animated_unit_count += 1
 	var tint := Color(0.93, 0.98, 1.0, 1.0) if entity.team_id == human_team_id else Color(1.0, 0.92, 0.88, 1.0)
 	if not bool(art_catalog.draw_frame(self, asset_id, screen + Vector2(0.0, 4.0 * zoom), zoom, quality, {"modulate": tint})):
 		return false
 	_draw_unit_team_marker(screen, team_color, quality)
 	return true
+
+
+func _unit_sequence_frames(definition: Dictionary, state: String, quality: String) -> Array:
+	if art_catalog != null and art_catalog.has_method("unit_sequence_for_definition"):
+		var frames: Array = art_catalog.unit_sequence_for_definition(definition, state, quality)
+		if not frames.is_empty():
+			return frames
+	if art_catalog == null or not art_catalog.has_method("unit_asset_for_definition"):
+		return []
+	var single_id := str(art_catalog.unit_asset_for_definition(definition, state, quality))
+	if single_id.is_empty():
+		return []
+	return [{"asset_id": single_id, "duration_ms": 0}]
+
+
+func _select_unit_sequence_asset(frames: Array, entity_id: int) -> String:
+	if frames.is_empty():
+		return ""
+	if frames.size() == 1 or not _vfx_motion_enabled():
+		return str((frames[0] as Dictionary).get("asset_id", ""))
+	var total_ms := 0
+	for frame_value in frames:
+		total_ms += maxi(1, int((frame_value as Dictionary).get("duration_ms", 160)))
+	if total_ms <= 0:
+		return str((frames[0] as Dictionary).get("asset_id", ""))
+	var elapsed_ms := unit_animation_time_override_ms if unit_animation_time_override_ms >= 0 else Time.get_ticks_msec()
+	var offset_ms := posmod(entity_id * 47, total_ms)
+	var cursor := posmod(elapsed_ms + offset_ms, total_ms)
+	for frame_value in frames:
+		var frame: Dictionary = frame_value
+		var duration_ms := maxi(1, int(frame.get("duration_ms", 160)))
+		if cursor < duration_ms:
+			return str(frame.get("asset_id", ""))
+		cursor -= duration_ms
+	return str((frames[0] as Dictionary).get("asset_id", ""))
 
 
 func _unit_animation_state(entity: WarfireEntityState, quality: String) -> String:
@@ -1268,12 +1327,122 @@ func _draw_unit_overlays(entity: WarfireEntityState, screen: Vector2, _team_colo
 		draw_arc(screen + Vector2(13, -24) * zoom, 4.5 * zoom, 0, TAU, 12, Color(0.95, 0.90, 0.72, 0.9), 1.2)
 	if zoom >= 0.9 and ((entity.entity_id in selection and selection.size() <= 1) or zoom >= 1.55):
 		var role_label := _unit_short_label(entity)
-		var font := get_theme_default_font()
 		var font_size := int(round(14.0 * zoom))
-		var label_size := font.get_string_size(role_label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-		var label_position := screen + Vector2(-label_size.x * 0.5, -42 * zoom)
-		draw_string_outline(font, label_position, role_label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, Color(0.03, 0.03, 0.02, 0.95), 0, 0, 0, 1.0)
-		draw_string(font, label_position, role_label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0.98, 0.94, 0.80))
+		_queue_entity_label(entity, role_label, screen + Vector2(0.0, -42.0 * zoom), font_size, true)
+
+
+func _queue_entity_label(entity: WarfireEntityState, text: String, preferred_baseline: Vector2, font_size: int, centered: bool) -> void:
+	if entity == null or text.is_empty():
+		return
+	var priority := 40
+	if entity.entity_id in selection:
+		priority = 90
+	elif entity.kind == WarfireEntityState.Kind.BUILDING:
+		priority = 75 if entity.has_tag("tag.main_base") else 60
+	_entity_label_candidates.append({
+		"text": text,
+		"preferred": preferred_baseline,
+		"font_size": maxi(10, font_size),
+		"centered": centered,
+		"priority": priority,
+		"entity_id": entity.entity_id,
+	})
+
+
+func _draw_entity_labels() -> void:
+	_last_drawn_label_rects.clear()
+	_last_label_candidate_count = _entity_label_candidates.size()
+	if _entity_label_candidates.is_empty():
+		return
+	var placed_labels := layout_entity_labels(_entity_label_candidates, get_theme_default_font(), size)
+	for placed in placed_labels:
+		var text := str(placed.get("text", ""))
+		var position: Vector2 = placed.get("position", Vector2.ZERO)
+		var font_size := int(placed.get("font_size", 12))
+		var font := get_theme_default_font()
+		draw_string_outline(font, position, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, Color(0.03, 0.03, 0.02, 0.95), 0, 0, 0, 1.0)
+		draw_string(font, position, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0.98, 0.94, 0.80))
+		var placed_rect: Rect2 = placed.get("rect", Rect2())
+		_last_drawn_label_rects.append(placed_rect)
+
+
+func layout_entity_labels(candidates: Array[Dictionary], font: Font, viewport_size: Vector2) -> Array[Dictionary]:
+	var placed_labels: Array[Dictionary] = []
+	if candidates.is_empty() or font == null:
+		return placed_labels
+	var sorted_candidates: Array[Dictionary] = candidates.duplicate()
+	sorted_candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ap := int(a.get("priority", 0))
+		var bp := int(b.get("priority", 0))
+		if ap != bp:
+			return ap > bp
+		return int(a.get("entity_id", 0)) < int(b.get("entity_id", 0))
+	)
+	var occupied: Array[Rect2] = []
+	for candidate in sorted_candidates:
+		if placed_labels.size() >= MAX_ENTITY_LABELS:
+			break
+		var text := str(candidate.get("text", ""))
+		if text.is_empty():
+			continue
+		var font_size := maxi(10, int(candidate.get("font_size", 12)))
+		var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+		var preferred: Vector2 = candidate.get("preferred", Vector2.ZERO)
+		var centered := bool(candidate.get("centered", true))
+		var base_position := preferred - Vector2(text_size.x * 0.5 if centered else 0.0, 0.0)
+		var priority := int(candidate.get("priority", 0))
+		var vertical_offsets: Array[float] = [0.0]
+		if priority < 90:
+			vertical_offsets.append(-(text_size.y + 3.0))
+			vertical_offsets.append(text_size.y + 3.0)
+		var placed := false
+		var placed_position := base_position
+		var placed_rect := Rect2()
+		for offset_y in vertical_offsets:
+			var candidate_position := base_position + Vector2(0.0, offset_y)
+			var candidate_rect := Rect2(
+				candidate_position.x - 3.0,
+				candidate_position.y - text_size.y - 2.0,
+				text_size.x + 6.0,
+				text_size.y + 6.0
+			)
+			if candidate_rect.position.x < 4.0 or candidate_rect.end.x > viewport_size.x - 4.0 or candidate_rect.position.y < 4.0 or candidate_rect.end.y > viewport_size.y - 4.0:
+				continue
+			if _label_rect_overlaps_any(candidate_rect, occupied):
+				continue
+			placed_position = candidate_position
+			placed_rect = candidate_rect
+			placed = true
+			break
+		if not placed and priority >= 80:
+			placed_position = base_position
+			placed_rect = Rect2(base_position.x - 3.0, base_position.y - text_size.y - 2.0, text_size.x + 6.0, text_size.y + 6.0)
+			placed = true
+		if not placed:
+			continue
+		occupied.append(placed_rect)
+		placed_labels.append({
+			"text": text,
+			"position": placed_position,
+			"font_size": font_size,
+			"rect": placed_rect,
+		})
+	return placed_labels
+
+
+func _label_rect_overlaps_any(candidate: Rect2, occupied: Array[Rect2]) -> bool:
+	for rect in occupied:
+		if candidate.intersects(rect):
+			return true
+	return false
+
+
+func get_label_metrics() -> Dictionary:
+	return {
+		"candidates": _last_label_candidate_count,
+		"drawn": _last_drawn_label_rects.size(),
+		"max_labels": MAX_ENTITY_LABELS,
+	}
 
 func _unit_short_label(entity: WarfireEntityState) -> String:
 	if entity.has_tag("tag.worker"):
@@ -1298,6 +1467,10 @@ func _building_short_label(entity: WarfireEntityState) -> String:
 		return "住房"
 	if entity.definition_id == "building.core.tower":
 		return "箭塔"
+	if entity.definition_id == "building.core.stable":
+		return "马厩"
+	if entity.definition_id == "building.core.siege_workshop":
+		return "工坊"
 	return ""
 
 
@@ -1407,13 +1580,30 @@ func _draw_attack_effects() -> void:
 			if direction.length_squared() < 0.001:
 				direction = Vector2.RIGHT
 			var perpendicular := Vector2(-direction.y, direction.x)
-			draw_line(from_screen, to_screen, color, maxf(1.0, 2.0 * zoom * ratio))
+			var progress := clampf(1.0 - ratio, 0.0, 1.0)
+			var projectile_screen := from_screen.lerp(to_screen, progress)
+			draw_line(from_screen, projectile_screen, Color(color.r, color.g, color.b, ratio * 0.38), maxf(1.0, 1.6 * zoom))
+			var projectile_drawn := false
+			if quality != "low" and art_catalog != null and art_catalog.has_method("has_frame") and bool(art_catalog.has_frame("vfx.arrow_flight")):
+				projectile_drawn = bool(art_catalog.draw_frame(self, "vfx.arrow_flight", projectile_screen, zoom, quality, {
+					"modulate": Color(1.0, 1.0, 1.0, clampf(ratio * 1.6, 0.0, 1.0)),
+					"rotation": direction.angle(),
+				}))
+			if not projectile_drawn:
+				draw_line(from_screen, to_screen, color, maxf(1.0, 2.0 * zoom * ratio))
 			if quality != "low":
-				draw_colored_polygon(PackedVector2Array([
-					to_screen + direction * 6.0 * zoom,
-					to_screen - direction * 8.0 * zoom + perpendicular * 4.0 * zoom,
-					to_screen - direction * 8.0 * zoom - perpendicular * 4.0 * zoom,
-				]), color)
+				if not projectile_drawn:
+					draw_colored_polygon(PackedVector2Array([
+						to_screen + direction * 6.0 * zoom,
+						to_screen - direction * 8.0 * zoom + perpendicular * 4.0 * zoom,
+						to_screen - direction * 8.0 * zoom - perpendicular * 4.0 * zoom,
+					]), color)
+				if art_catalog != null and art_catalog.has_method("has_frame") and bool(art_catalog.has_frame("vfx.arrow_hit")):
+					var hit_alpha := clampf(progress * 1.8, 0.0, 1.0) * clampf(ratio * 1.6, 0.0, 1.0)
+					if hit_alpha > 0.02:
+						art_catalog.draw_frame(self, "vfx.arrow_hit", to_screen, zoom, quality, {
+							"modulate": Color(1.0, 1.0, 1.0, hit_alpha),
+						})
 			draw_circle(to_screen, 3.2 * zoom * ratio, Color(color.r, color.g, color.b, ratio * 0.65))
 		else:
 			var hit_drawn := false
@@ -1471,6 +1661,10 @@ func _draw_pulse_effects() -> void:
 		if not motion_enabled:
 			draw_arc(center, 16.0 * zoom, 0.0, TAU, 24, Color(color.r, color.g, color.b, ratio * 0.65), maxf(1.2, 1.8 * zoom))
 			continue
+		if kind == "building_destroyed" and quality != "low" and art_catalog != null and art_catalog.has_method("has_frame") and bool(art_catalog.has_frame("vfx.building_destroyed")):
+			art_catalog.draw_frame(self, "vfx.building_destroyed", center + Vector2(0.0, -5.0 * zoom), zoom, quality, {
+				"modulate": Color(1.0, 1.0, 1.0, ratio),
+			})
 		var radius := (18.0 + progress * (26.0 if quality != "low" else 14.0)) * zoom
 		draw_arc(center, radius, 0.0, TAU, 28, color, maxf(1.2, 2.2 * zoom))
 		if quality != "low":
