@@ -146,6 +146,12 @@ func _test_components() -> void:
 	_check(input.placeholder_text == "请输入昵称" and input.custom_minimum_size.y >= 48.0, "input builder applies placeholder and touch height")
 	_check(input.get_theme_stylebox("focus") is StyleBoxFlat, "input has focus style")
 
+	var slider: HSlider = Components.make_slider(0.0, 1.0, 0.05, 0.6)
+	host.add_child(slider)
+	_check(is_equal_approx(slider.min_value, 0.0) and is_equal_approx(slider.max_value, 1.0) and is_equal_approx(slider.step, 0.05), "slider builder applies range and step")
+	_check(is_equal_approx(slider.value, 0.6) and slider.custom_minimum_size.y >= 28.0, "slider builder applies value and track height")
+	_check(slider.get_theme_stylebox("slider") is StyleBoxFlat and slider.get_theme_stylebox("grabber_area") is StyleBoxFlat, "slider builder applies themed track styles")
+
 	var progress: ProgressBar = Components.make_progress_bar(42.0, true)
 	host.add_child(progress)
 	_check(progress.value == 42.0 and progress.show_percentage, "progress builder applies value and percentage")

@@ -18,7 +18,7 @@
 | `SFX` | UI、命令、单位、战斗、建筑反馈 | `Master` |
 | `Ambient` | 风、水、火焰、薄雾等环境循环 | `Master` |
 
-- 运行时接口位于 `game/godot/scripts/audio/audio_manager.gd`，资产/事件清单位于 `game/godot/assets/audio/AUDIO_MANIFEST.json`；当前未提交任何外部音频文件。
+- 运行时接口位于 `game/godot/scripts/audio/audio_manager.gd`，资产/事件清单位于 `game/godot/assets/audio/AUDIO_MANIFEST.json`；当前提交的是由 `tools/generate_ui_audio_assets.py` 本地程序化合成的项目原创 WAV，不包含任何外部录音或版权素材。
 - 每个播放器必须明确分配目标总线，不直接绕过总线写入 Master。
 - 音量/静音设置独立于模拟和回放数据；切换场景、返回大厅、后台/恢复时不得静音整个 Master 后忘记恢复。
 - 同一事件短时间并发必须有冷却/并发上限，避免多单位同帧战斗造成削波与噪声；具体并发数在真实音频资产接入后由性能预算冻结。
@@ -81,10 +81,12 @@
 
 ## 6. 验收边界
 
-- 本轮如没有合法自制/授权音频文件，只落地总线、设置接口与事件契约，并在证据中列出“待补资产清单”，不得伪造音频完成或使用占位侵权素材。
+- 如未来新增音频但暂无合法自制/授权文件，只落地总线、设置接口与事件契约，并在证据中列出“待补资产清单”，不得伪造音频完成或使用占位侵权素材；当前批次已用项目原创合成资产覆盖 27 个既有事件与 2 个循环事件。
 - 自动测试可验证总线存在/路由、音量设置持久化、事件常量、后台恢复与场景退出不残留；真机扬声器/耳机/蓝牙与触感反馈仍须人工或真机证据，不能以桌面测试替代。
 
-## 7. 2026-12-17 Sprint 实施状态（非规范）
+## 7. 2026-12-17 下一批阶段 2 实施状态（非规范）
 
-- 已落地 `game/godot/scripts/audio/audio_manager.gd`、`game/godot/assets/audio/AUDIO_MANIFEST.json` 与 `run_audio_manager_tests.gd`：四总线路由、音量/静音持久化、后台恢复、场景播放器清理和 27 个稳定事件 ID；Boot/Battle/Replay 已接入生命周期清理。
-- `assets` 仍为空数组，未提交任何外部或占位音频文件；当前没有可见的音量设置 UI，也未执行真机扬声器/耳机/蓝牙与后台音频人工验收。后续制作必须按第 5 节补齐来源、授权和响度记录。
+- 已落地 `game/godot/scripts/audio/audio_manager.gd`：四总线路由、音量/静音/降低动效/画质档位持久化、后台恢复、统一播放器池、每事件冷却与并发限制、Music/SFX/Ambient 路由及缺失资产安全 no-op；Boot/Battle/Replay 启动时统一 `apply_settings()`，移除会覆盖用户静音的强制解除。
+- 已生成 28 个项目原创程序化 WAV（含 4 秒大厅音乐与战斗环境循环），覆盖 29 个稳定事件 ID（27 个 SFX/UI 事件 + `audio.music.lobby`、`audio.ambient.battle`）；`AUDIO_MANIFEST.json` 与 `AUDIO_LICENSES.json` 记录来源、许可、时长、采样率、声道、峰值/均方根、哈希和事件映射，生成器为 `tools/generate_ui_audio_assets.py`。
+- Boot 已提供真实设置面板（主音量/音乐/音效/环境、总静音、降低界面动效、Low/Medium/High 画质档位），修改立即应用并自动保存；Boot/OnlineLobby/Battle/Replay 关键交互与权威事件已调用统一事件播放。
+- 仍待项目负责人真机人工确认：扬声器/耳机/蓝牙听感、后台恢复实际听感、音量/静音在真机系统音频中断下的表现；自动化与桌面截图不能代替人工听感验收。

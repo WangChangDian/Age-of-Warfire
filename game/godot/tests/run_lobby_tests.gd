@@ -1,6 +1,7 @@
 extends SceneTree
 
 const UiTokens = preload("res://scripts/ui/ui_tokens.gd")
+const AudioManager = preload("res://scripts/audio/audio_manager.gd")
 
 const BOOT_SCENE := "res://scenes/boot/Boot.tscn"
 
@@ -9,6 +10,9 @@ var failures: Array[String] = []
 var _settings_abs := ""
 var _had_previous_settings := false
 var _previous_settings := ""
+var _audio_settings_abs := ""
+var _had_previous_audio_settings := false
+var _previous_audio_settings := ""
 var _had_network_session := false
 var _previous_network_session := ""
 
@@ -19,6 +23,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_backup_settings()
+	_backup_audio_settings()
 	_backup_network_session()
 	var settings_file := FileAccess.open(WarfireUserSettings.SETTINGS_PATH, FileAccess.WRITE)
 	if settings_file != null:
@@ -130,28 +135,63 @@ func _run() -> void:
 	boot._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	_check(not boot.exit_confirm_overlay.visible, "Android Back notification cancels exit confirmation")
 
-	_check(not boot.settings_overlay.visible and not boot._settings_open, "settings placeholder starts hidden")
+	_check(not boot.settings_overlay.visible and not boot._settings_open, "settings panel starts hidden")
+	_check(boot.settings_sliders.size() == 4, "settings panel defines four audio bus sliders")
+	_check(boot.settings_mute_toggle != null and boot.settings_reduce_motion_toggle != null, "settings panel defines mute and reduce-motion toggles")
+	_check(boot.settings_quality_buttons.size() == 3, "settings panel defines three quality tiers")
 	boot.settings_button.emit_signal("pressed")
-	_check(boot.settings_overlay.visible and boot._settings_open, "settings entry opens placeholder panel")
+	_check(boot.settings_overlay.visible and boot._settings_open, "settings entry opens the real settings panel")
 	_check(boot.settings_title_label.text == WarfireBoot.SETTINGS_TITLE_TEXT, "settings title is clear")
-	_check(boot.settings_message_label.text == WarfireBoot.SETTINGS_PLACEHOLDER_TEXT, "settings placeholder explains current scope")
-	_check(boot.settings_back_button.text == WarfireBoot.SETTINGS_BACK_TEXT, "settings placeholder has return action")
+	_check(boot.settings_message_label.text == WarfireBoot.SETTINGS_SUBTITLE_TEXT, "settings subtitle explains immediate autosave")
+	_check(boot.settings_back_button.text == WarfireBoot.SETTINGS_BACK_TEXT, "settings panel has return action")
 	_check(boot.enter_button.disabled and boot.settings_button.disabled and boot.profile_entry_button.disabled, "settings blocks lobby and utility controls")
 	_check(boot.settings_overlay.mouse_filter == Control.MOUSE_FILTER_STOP, "settings overlay blocks underlying input")
+	for key in ["master", "music", "sfx", "ambient"]:
+		var slider := boot.settings_sliders.get(key, null) as HSlider
+		_check(slider != null and is_equal_approx(slider.min_value, 0.0) and is_equal_approx(slider.max_value, 1.0), "volume slider uses 0..1 range: %s" % key)
+		_check(slider != null and is_equal_approx(slider.step, 0.05), "volume slider uses 5%% steps: %s" % key)
+	_check(boot.settings_quality_buttons.has("low") and boot.settings_quality_buttons.has("medium") and boot.settings_quality_buttons.has("high"), "quality buttons expose Low/Medium/High tiers")
+	var master_slider := boot.settings_sliders["master"] as HSlider
+	master_slider.set_value_no_signal(0.4)
+	master_slider.emit_signal("value_changed", 0.4)
+	_check(is_equal_approx(float(AudioManager.load_settings().get("master", 0.0)), 0.4), "master slider persists immediately")
+	_check((boot.settings_value_labels["master"] as Label).text == "40%", "master slider updates percentage label")
+	_check(absf(AudioServer.get_bus_volume_db(0) - linear_to_db(0.4)) < 0.1, "master slider applies immediately to Master bus")
+	boot.settings_mute_toggle.set_pressed_no_signal(true)
+	boot.settings_mute_toggle.emit_signal("toggled", true)
+	_check(bool(AudioManager.load_settings().get("muted", false)), "mute toggle persists")
+	_check(AudioServer.is_bus_mute(0), "mute toggle applies immediately")
+	boot.settings_reduce_motion_toggle.set_pressed_no_signal(true)
+	boot.settings_reduce_motion_toggle.emit_signal("toggled", true)
+	_check(bool(AudioManager.load_settings().get("reduce_motion", false)), "reduce-motion toggle persists")
+	_check(boot._backdrop != null and not bool(boot._backdrop.get("motion_enabled")), "reduce-motion disables backdrop motion")
+	var low_quality_button := boot.settings_quality_buttons["low"] as Button
+	low_quality_button.emit_signal("pressed")
+	_check(str(AudioManager.load_settings().get("quality", "")) == "low", "quality selection persists")
+	_check(low_quality_button.button_pressed, "quality selection updates toggle state")
 	boot.settings_button.emit_signal("pressed")
 	_check(boot._settings_open and boot.settings_overlay.visible, "repeated settings tap does not bypass open panel")
 	boot.settings_back_button.emit_signal("pressed")
-	_check(not boot.settings_overlay.visible and not boot._settings_open, "settings return button closes placeholder")
+	_check(not boot.settings_overlay.visible and not boot._settings_open, "settings return button closes panel")
 	_check(not boot.enter_button.disabled and not boot.settings_button.disabled and not boot.profile_entry_button.disabled, "closing settings restores lobby controls")
+	_check(bool(AudioManager.load_settings().get("muted", false)), "closing settings keeps saved mute state")
 	boot.settings_button.emit_signal("pressed")
+	_check(is_equal_approx((boot.settings_sliders["master"] as HSlider).value, 0.4), "reopening settings loads saved master volume")
+	_check(boot.settings_mute_toggle.button_pressed, "reopening settings loads saved mute state")
 	var settings_cancel_event := InputEventAction.new()
 	settings_cancel_event.action = "ui_cancel"
 	settings_cancel_event.pressed = true
 	boot._unhandled_input(settings_cancel_event)
-	_check(not boot._settings_open and not boot.settings_overlay.visible, "ui_cancel closes settings placeholder")
+	_check(not boot._settings_open and not boot.settings_overlay.visible, "ui_cancel closes settings panel")
 	boot.settings_button.emit_signal("pressed")
 	boot._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
-	_check(not boot._settings_open and not boot.settings_overlay.visible, "Android Back closes settings placeholder")
+	_check(not boot._settings_open and not boot.settings_overlay.visible, "Android Back closes settings panel")
+	boot.settings_button.emit_signal("pressed")
+	boot.settings_mute_toggle.set_pressed_no_signal(false)
+	boot.settings_mute_toggle.emit_signal("toggled", false)
+	_check(not bool(AudioManager.load_settings().get("muted", true)), "mute toggle can unmute and persist")
+	_check(not AudioServer.is_bus_mute(0), "unmuting restores Master output")
+	boot.settings_back_button.emit_signal("pressed")
 
 	boot.exit_app_button.visible = false
 	boot._on_exit_app_pressed()
@@ -183,6 +223,9 @@ func _run() -> void:
 	_check(not battle.is_network_mode, "single entry ignores residual saved network session")
 	_check(not FileAccess.file_exists(WarfireBattleSessionConfig.USER_SESSION_PATH), "single entry clears residual saved network session")
 	_check(battle.ready_overlay.visible, "Battle starts in its ready overlay")
+	_check(absf(AudioServer.get_bus_volume_db(0) - linear_to_db(0.4)) < 0.1, "Battle reapplies lobby audio volume")
+	_check(not AudioServer.is_bus_mute(0), "Battle preserves unmuted lobby preference")
+	_check(AudioManager.quality_tier() == "low", "Battle reads persisted quality tier")
 	_check(battle.ai_difficulty == "hard", "Battle reads the lobby-persisted hard difficulty")
 	_check(battle.ai.decision_interval == 30, "Battle applies the lobby-selected AI profile")
 	_check(battle.ready_subtitle_label.text.contains("强硬"), "ready overlay shows read-only lobby difficulty")
@@ -231,7 +274,11 @@ func _run() -> void:
 	_check(not audio.playing, "Battle audio cleanup stops scene audio")
 	audio.play()
 	paused = true
-	AudioServer.set_bus_mute(0, true)
+	var muted_settings := AudioManager.load_settings()
+	muted_settings["muted"] = true
+	AudioManager.save_settings(muted_settings)
+	AudioManager.apply_settings(muted_settings)
+	_check(AudioServer.is_bus_mute(0), "saved user mute applies before leaving Battle")
 	var battle_ref: WeakRef = weakref(battle)
 	battle._exit_game()
 	await process_frame
@@ -239,10 +286,12 @@ func _run() -> void:
 	await process_frame
 	_check(current_scene is WarfireBoot, "in-match exit switches to Godot lobby")
 	_check(not paused, "in-match exit restores scene tree")
-	_check(not AudioServer.is_bus_mute(0), "in-match exit unmutes the audio bus")
+	_check(AudioServer.is_bus_mute(0), "in-match exit preserves persisted user mute")
+	_check(bool(AudioManager.load_settings().get("muted", false)), "lobby reload keeps saved mute preference")
 	_check(battle_ref.get_ref() == null, "in-match exit disposes the old Battle scene")
 
 	_restore_settings()
+	_restore_audio_settings()
 	_restore_network_session()
 	_finish()
 
@@ -252,6 +301,27 @@ func _backup_settings() -> void:
 	_had_previous_settings = FileAccess.file_exists(WarfireUserSettings.SETTINGS_PATH)
 	if _had_previous_settings:
 		_previous_settings = FileAccess.get_file_as_string(WarfireUserSettings.SETTINGS_PATH)
+
+
+func _backup_audio_settings() -> void:
+	_audio_settings_abs = ProjectSettings.globalize_path(AudioManager.SETTINGS_PATH)
+	_had_previous_audio_settings = FileAccess.file_exists(AudioManager.SETTINGS_PATH)
+	if _had_previous_audio_settings:
+		_previous_audio_settings = FileAccess.get_file_as_string(AudioManager.SETTINGS_PATH)
+	AudioManager.save_settings(AudioManager.default_settings())
+	AudioManager.apply_settings(AudioManager.default_settings())
+
+
+func _restore_audio_settings() -> void:
+	if _had_previous_audio_settings:
+		var file := FileAccess.open(AudioManager.SETTINGS_PATH, FileAccess.WRITE)
+		if file != null:
+			file.store_string(_previous_audio_settings)
+			file.close()
+	elif not _audio_settings_abs.is_empty():
+		DirAccess.remove_absolute(_audio_settings_abs)
+	AudioManager.apply_settings()
+	AudioManager.set_backgrounded(false)
 
 
 func _backup_network_session() -> void:
@@ -289,7 +359,7 @@ func _check(condition: bool, message: String) -> void:
 
 func _finish() -> void:
 	paused = false
-	AudioServer.set_bus_mute(0, false)
+	AudioManager.apply_settings(AudioManager.default_settings())
 	if failures.is_empty():
 		print("LOBBY TESTS PASSED: %d checks" % checks)
 		quit(0)

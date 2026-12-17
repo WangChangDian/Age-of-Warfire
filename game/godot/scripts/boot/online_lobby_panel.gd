@@ -15,6 +15,7 @@ const UiTokens = preload("res://scripts/ui/ui_tokens.gd")
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 const UiComponents = preload("res://scripts/ui/ui_components.gd")
 const MapPreviewScript = preload("res://scripts/ui/map_preview.gd")
+const AudioManager = preload("res://scripts/audio/audio_manager.gd")
 const BASE_MARGIN_HORIZONTAL := 24
 const BASE_MARGIN_VERTICAL := 16
 
@@ -302,6 +303,7 @@ func close_overlay() -> void:
 
 
 func request_return_to_single() -> void:
+	AudioManager.play_event("audio.ui.cancel", self)
 	return_to_single_requested.emit()
 
 
@@ -761,6 +763,7 @@ func _select_map(map_id: String) -> void:
 		return
 	if not map_buttons.has(map_id):
 		return
+	AudioManager.play_event("audio.ui.click", self)
 	selected_map_id = map_id
 	_refresh_create_selection()
 	_refresh_controls()
@@ -773,6 +776,7 @@ func _select_slots(slots: int) -> void:
 	if slots < MIN_SLOTS_PER_TEAM or slots > MAX_SLOTS_PER_TEAM or slots > _selected_map_capacity():
 		_refresh_create_selection()
 		return
+	AudioManager.play_event("audio.ui.click", self)
 	selected_slots_per_team = slots
 	_refresh_create_selection()
 
@@ -864,6 +868,7 @@ func _initialize_online_session() -> void:
 func _on_profile_pressed() -> void:
 	if _busy_operation != "" or _launching_battle or current_view == "profile":
 		return
+	AudioManager.play_event("audio.ui.click", self)
 	_show_profile_view()
 	_set_feedback("", false)
 	_set_profile_feedback("", false)
@@ -895,6 +900,7 @@ func _load_recent_matches() -> void:
 	if not bool(result.get("ok", false)):
 		_show_profile_matches_failed()
 		_set_feedback(_result_message(result), true)
+		AudioManager.play_event("audio.ui.error", self)
 		return
 	_apply_profile_matches(result.get("data", []))
 	_set_feedback("", false)
@@ -905,14 +911,17 @@ func _on_save_nickname_pressed() -> void:
 		return
 	if backend_client == null or not backend_client.is_configured():
 		_set_profile_feedback(PROFILE_OFFLINE_TEXT, true)
+		AudioManager.play_event("audio.ui.error", self)
 		return
 	if not backend_client.session.has_session():
 		_set_profile_feedback(PROFILE_NOT_CONNECTED_TEXT, true)
+		AudioManager.play_event("audio.ui.error", self)
 		return
 	var nickname := nickname_edit.text.strip_edges()
 	if not WarfireBackendSession.is_nickname(nickname, 2):
 		_set_profile_feedback(PROFILE_NICKNAME_INVALID_TEXT, true)
 		_set_feedback(PROFILE_NICKNAME_INVALID_TEXT, true)
+		AudioManager.play_event("audio.ui.error", self)
 		return
 	if _begin_busy("profile_save", SAVING_NICKNAME_TEXT) == 0:
 		return
@@ -926,20 +935,24 @@ func _on_save_nickname_pressed() -> void:
 		var message := _result_message(result)
 		_set_profile_feedback(message, true)
 		_set_feedback(message, true)
+		AudioManager.play_event("audio.ui.error", self)
 		return
 	_refresh_connection_label()
 	_refresh_profile_identity(true)
 	_set_profile_feedback(PROFILE_NICKNAME_SAVED_TEXT, false)
 	_set_feedback(PROFILE_NICKNAME_SAVED_TEXT, false)
+	AudioManager.play_event("audio.ui.confirm", self)
 
 
 func _on_matches_retry_pressed() -> void:
 	if _busy_operation != "" or _launching_battle or current_view != "profile":
 		return
+	AudioManager.play_event("audio.ui.click", self)
 	await _load_recent_matches()
 
 
 func _on_profile_back_pressed() -> void:
+	AudioManager.play_event("audio.ui.cancel", self)
 	_invalidate_requests()
 	_set_feedback("", false)
 	_set_profile_feedback("", false)
@@ -949,6 +962,7 @@ func _on_profile_back_pressed() -> void:
 func _on_refresh_rooms_pressed() -> void:
 	if not await _wait_for_poll_idle():
 		return
+	AudioManager.play_event("audio.ui.click", self)
 	if _begin_busy("refresh", INFO_LOADING_ROOMS_TEXT) == 0:
 		return
 	_set_room_list_status(ROOM_LIST_LOADING_TEXT, "info")
@@ -962,6 +976,7 @@ func _on_refresh_rooms_pressed() -> void:
 		var message := _result_message(result)
 		_set_room_list_status(message, "danger")
 		_set_feedback(message, true)
+		AudioManager.play_event("audio.ui.error", self)
 		return
 	_apply_room_list(result.get("data", []))
 	_set_feedback("", false)
@@ -970,18 +985,22 @@ func _on_refresh_rooms_pressed() -> void:
 func _on_create_room_pressed() -> void:
 	if not await _wait_for_poll_idle():
 		return
+	AudioManager.play_event("audio.ui.click", self)
 	if selected_map_id.is_empty() or not map_buttons.has(selected_map_id):
 		_set_feedback(ERROR_MAP_REQUIRED_TEXT, true)
+		AudioManager.play_event("audio.ui.error", self)
 		return
 	var revision := int(MAP_CATALOG_REVISIONS.get(selected_map_id, 0))
 	if revision < 1:
 		_set_feedback(ERROR_MAP_REQUIRED_TEXT, true)
+		AudioManager.play_event("audio.ui.error", self)
 		return
 	var capacity := _selected_map_capacity()
 	if capacity < MIN_SLOTS_PER_TEAM or selected_slots_per_team > capacity:
 		_set_feedback(_slots_capacity_text(), true)
 		_refresh_create_selection()
 		_refresh_controls()
+		AudioManager.play_event("audio.ui.error", self)
 		return
 	if _begin_busy("create", INFO_CREATING_ROOM_TEXT) == 0:
 		return
@@ -993,14 +1012,17 @@ func _on_create_room_pressed() -> void:
 	_finish_busy(token)
 	if not bool(result.get("ok", false)):
 		_set_feedback(_result_message(result), true)
+		AudioManager.play_event("audio.ui.error", self)
 		return
 	_set_feedback("", false)
+	AudioManager.play_event("audio.ui.confirm", self)
 	_apply_room(result.get("data", {}))
 
 
 func _on_join_room_pressed(room_id: String) -> void:
 	if not await _wait_for_poll_idle():
 		return
+	AudioManager.play_event("audio.ui.click", self)
 	if _begin_busy("join", INFO_JOINING_ROOM_TEXT) == 0:
 		return
 	var token := _busy_token
@@ -1011,14 +1033,17 @@ func _on_join_room_pressed(room_id: String) -> void:
 	_finish_busy(token)
 	if not bool(result.get("ok", false)):
 		_set_feedback(_result_message(result), true)
+		AudioManager.play_event("audio.ui.error", self)
 		return
 	_set_feedback("", false)
+	AudioManager.play_event("audio.ui.confirm", self)
 	_apply_room(result.get("data", {}))
 
 
 func _on_ready_pressed() -> void:
 	if not await _wait_for_poll_idle():
 		return
+	AudioManager.play_event("audio.ui.ready", self)
 	var room_id := str(current_room.get("id", ""))
 	if room_id.is_empty() or backend_client == null:
 		return
@@ -1038,10 +1063,12 @@ func _on_ready_pressed() -> void:
 	_finish_busy(token)
 	if not bool(result.get("ok", false)):
 		_set_feedback(_result_message(result), true)
+		AudioManager.play_event("audio.ui.error", self)
 		if _is_room_membership_lost(result):
 			_return_to_room_list_after_loss()
 		return
 	_set_feedback("", false)
+	AudioManager.play_event("audio.ui.ready", self)
 	_apply_room(result.get("data", {}))
 
 
@@ -1054,7 +1081,9 @@ func _on_start_pressed() -> void:
 	var block_reason := _start_block_reason()
 	if not block_reason.is_empty():
 		_set_feedback(block_reason, true)
+		AudioManager.play_event("audio.ui.error", self)
 		return
+	AudioManager.play_event("audio.ui.match_found", self)
 	if _begin_busy("start", INFO_STARTING_MATCH_TEXT) == 0:
 		return
 	_stop_poll_timer()
@@ -1066,6 +1095,7 @@ func _on_start_pressed() -> void:
 	_finish_busy(token)
 	if not bool(result.get("ok", false)):
 		_set_feedback(_result_message(result), true)
+		AudioManager.play_event("audio.ui.error", self)
 		_start_poll_timer()
 		return
 	var ticket: Dictionary = result.get("data", {})
@@ -1075,6 +1105,7 @@ func _on_start_pressed() -> void:
 func _on_leave_pressed() -> void:
 	if not await _wait_for_poll_idle():
 		return
+	AudioManager.play_event("audio.ui.cancel", self)
 	var room_id := str(current_room.get("id", ""))
 	if room_id.is_empty() or backend_client == null:
 		_return_to_room_list()
@@ -1634,6 +1665,7 @@ func _on_view_tab_pressed(tab_id: String) -> void:
 		return
 	if not tab_id in ["rooms", "create"]:
 		return
+	AudioManager.play_event("audio.ui.click", self)
 	if current_view == "profile":
 		_invalidate_requests()
 		_set_feedback("", false)

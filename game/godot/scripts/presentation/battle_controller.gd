@@ -135,8 +135,8 @@ var ui_theme: Theme
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	AudioManager.ensure_buses()
 	AudioManager.set_backgrounded(false)
+	AudioManager.apply_settings()
 	_build_theme()
 	RuntimeBridge.connect_app_event(self, &"_on_runtime_app_event")
 	var debug_build := OS.is_debug_build()
@@ -191,6 +191,7 @@ func _ready() -> void:
 		_show_fatal_error("对局启动失败\n" + "\n".join(errors))
 		return
 	_build_layout()
+	AudioManager.play_loop_event("audio.ambient.battle", self)
 	if not is_network_mode:
 		_select_initial_workers()
 	_set_status("拖动地图平移，双指缩放。先选农民采集资源，再建兵营出兵。", UiTokens.COLOR_TEXT_PRIMARY)
@@ -1118,6 +1119,7 @@ func _start_battle() -> void:
 		ready_overlay.visible = false
 	if pause_button != null:
 		pause_button.disabled = false
+	AudioManager.play_event("audio.ui.confirm", self)
 	_set_game_paused(false)
 	_select_initial_workers()
 	_focus_home()
@@ -1321,6 +1323,7 @@ func _on_network_game_event(event: Dictionary) -> void:
 	if str(event.get("event_type", "")) != "COMMAND_REJECTED":
 		return
 	_set_status("命令失败：" + _reason_text(str(event.get("reason", ""))), UiTokens.COLOR_STATE_DANGER)
+	AudioManager.play_event("audio.command.rejected", self)
 
 
 func _on_network_command_result(_command_id: String, accepted: bool, reason: String) -> void:
@@ -1367,6 +1370,7 @@ func _on_network_connection_failed(reason: String) -> void:
 		return
 	var message := _network_failure_message(reason)
 	_set_status(message, UiTokens.COLOR_STATE_DANGER)
+	AudioManager.play_event("audio.ui.error", self)
 	if ready_network_status_label != null and ready_overlay != null and ready_overlay.visible and not simulation_started:
 		ready_network_status_label.text = "联机连接失败，请返回大厅"
 	_show_network_status("联机连接失败", message + "\n请返回大厅后重新创建或加入房间。")
@@ -1463,7 +1467,7 @@ func _issue_move(cell: Vector2i) -> void:
 		return
 	var result := _submit_command("MOVE", {"unit_ids": unit_ids, "target_cell": [cell.x, cell.y]})
 	_add_command_marker(result, cell, "MOVE")
-	_after_command(result, "移动命令已下达")
+	_after_command(result, "移动命令已下达", "audio.command.move")
 
 
 func _issue_attack_move(cell: Vector2i) -> void:
@@ -1473,7 +1477,7 @@ func _issue_attack_move(cell: Vector2i) -> void:
 	var result := _submit_command("ATTACK_MOVE", {"unit_ids": unit_ids, "target_cell": [cell.x, cell.y]})
 	_add_command_marker(result, cell, "ATTACK_MOVE")
 	input_modes.cancel()
-	_after_command(result, "攻击移动命令已下达")
+	_after_command(result, "攻击移动命令已下达", "audio.command.attack_move")
 	_rebuild_actions()
 
 
@@ -1485,7 +1489,7 @@ func _issue_attack(target_entity_id: int) -> void:
 	var result := _submit_command("ATTACK", {"unit_ids": unit_ids, "target_entity_id": target_entity_id})
 	if target != null:
 		_add_command_marker(result, target.cell, "ATTACK")
-	_after_command(result, "攻击命令已下达")
+	_after_command(result, "攻击命令已下达", "audio.command.attack")
 
 
 func _issue_gather(target_entity_id: int) -> Dictionary:
@@ -1496,7 +1500,7 @@ func _issue_gather(target_entity_id: int) -> Dictionary:
 	var result := _submit_command("GATHER", {"unit_ids": worker_ids, "target_entity_id": target_entity_id})
 	if target != null:
 		_add_command_marker(result, target.cell, "GATHER")
-	_after_command(result, "采集命令已下达")
+	_after_command(result, "采集命令已下达", "audio.command.move")
 	return result
 
 
@@ -1538,7 +1542,7 @@ func _confirm_build() -> void:
 		input_modes.cancel()
 		_clear_build_preview()
 		_rebuild_actions()
-	_after_command(result, "建造命令已下达")
+	_after_command(result, "建造命令已下达", "audio.building.placed")
 
 
 func _issue_repair(target_entity_id: int) -> void:
@@ -1552,7 +1556,7 @@ func _issue_repair(target_entity_id: int) -> void:
 	if bool(result.get("accepted", false)):
 		input_modes.cancel()
 		_rebuild_actions()
-	_after_command(result, "维修命令已下达")
+	_after_command(result, "维修命令已下达", "audio.ui.confirm")
 
 
 func _issue_rally(cell: Vector2i) -> void:
@@ -1564,7 +1568,7 @@ func _issue_rally(cell: Vector2i) -> void:
 	if bool(result.get("accepted", false)):
 		input_modes.cancel()
 		_rebuild_actions()
-	_after_command(result, "集结点已设置")
+	_after_command(result, "集结点已设置", "audio.command.move")
 
 
 func _train_unit(unit_id: String) -> void:
@@ -1572,7 +1576,7 @@ func _train_unit(unit_id: String) -> void:
 	if building == null:
 		return
 	var result := _submit_command("TRAIN_UNIT", {"building_id": building.entity_id, "unit_id": unit_id})
-	_after_command(result, "已加入生产队列")
+	_after_command(result, "已加入生产队列", "audio.ui.confirm")
 
 
 func _cancel_production() -> void:
@@ -1581,7 +1585,7 @@ func _cancel_production() -> void:
 		_set_status("当前建筑没有可取消的生产", UiTokens.COLOR_STATE_WARNING)
 		return
 	var result := _submit_command("CANCEL_PRODUCTION", {"building_id": building.entity_id, "queue_index": 0})
-	_after_command(result, "已取消队首生产并返还资源")
+	_after_command(result, "已取消队首生产并返还资源", "audio.ui.cancel")
 
 
 func _research(research_id: String) -> void:
@@ -1589,7 +1593,7 @@ func _research(research_id: String) -> void:
 	if building == null:
 		return
 	var result := _submit_command("RESEARCH_TECH", {"building_id": building.entity_id, "technology_id": research_id})
-	_after_command(result, "研究已开始")
+	_after_command(result, "研究已开始", "audio.research.started")
 
 
 func _stop_selected() -> void:
@@ -1597,7 +1601,7 @@ func _stop_selected() -> void:
 	if unit_ids.is_empty():
 		return
 	var result := _submit_command("STOP", {"unit_ids": unit_ids})
-	_after_command(result, "已停止当前指令")
+	_after_command(result, "已停止当前指令", "audio.command.stop")
 
 
 func _add_command_marker(result: Dictionary, cell: Vector2i, kind: String) -> void:
@@ -1605,11 +1609,14 @@ func _add_command_marker(result: Dictionary, cell: Vector2i, kind: String) -> vo
 		battlefield.add_command_marker(cell, kind)
 
 
-func _after_command(result: Dictionary, success_text: String) -> void:
+func _after_command(result: Dictionary, success_text: String, success_sound: String = "") -> void:
 	if bool(result.get("accepted", false)):
 		_set_status(success_text, UiTokens.COLOR_STATE_SUCCESS)
+		if not success_sound.is_empty():
+			AudioManager.play_event(success_sound, self)
 	else:
 		_set_status(_reason_text(String(result.get("reason", ""))), UiTokens.COLOR_STATE_DANGER)
+		AudioManager.play_event("audio.command.rejected", self)
 
 
 func _set_selection(entity_ids: Array) -> void:
@@ -1627,6 +1634,10 @@ func _set_selection(entity_ids: Array) -> void:
 	battlefield.set_selection(selected_ids)
 	_refresh_selection()
 	_rebuild_actions()
+	if not selected_ids.is_empty():
+		var first := simulation.world.get_entity(selected_ids[0])
+		if _is_own_entity(first):
+			AudioManager.play_event("audio.unit.select", self)
 
 
 func _toggle_control_group_assignment() -> void:
@@ -2093,6 +2104,8 @@ func _handle_action(action: String, data: Variant) -> void:
 	if action != "confirm_build":
 		input_modes.cancel()
 		_clear_build_preview()
+	if action in ["box_select", "attack_move", "cancel", "repair", "rally", "select_army", "select_workers", "select_idle_workers", "select_idle_army"]:
+		AudioManager.play_event("audio.ui.click", self)
 	match action:
 		"box_select":
 			input_modes.set_box_select()
@@ -2209,29 +2222,41 @@ func _collect_new_events() -> void:
 		if event_type == "COMMAND_REJECTED":
 			if event_player_id == local_player_id:
 				_set_status("命令失败：" + _reason_text(String(event.get("reason", ""))), UiTokens.COLOR_STATE_DANGER)
+				AudioManager.play_event("audio.command.rejected", self)
 		elif event_type == "BUILDING_COMPLETED" and event_player_id == local_player_id:
 			_set_status("建筑完成：" + _definition_name(String(event.get("definition_id", ""))), UiTokens.COLOR_STATE_SUCCESS)
+			AudioManager.play_event("audio.building.completed", self)
 		elif event_type == "UNIT_TRAINED" and event_player_id == local_player_id:
 			_set_status("训练完成：" + _definition_name(String(event.get("unit_id", ""))), UiTokens.COLOR_STATE_SUCCESS)
+			AudioManager.play_event("audio.unit.produced", self)
 		elif event_type == "AGE_RESEARCHED" and event_player_id == local_player_id:
 			_set_status("时代升级完成", UiTokens.COLOR_BRASS_BRIGHT)
+			AudioManager.play_event("audio.age.advanced", self)
 		elif event_type == "TECH_RESEARCHED" and event_player_id == local_player_id:
 			_set_status("科技研究完成：" + _definition_name(String(event.get("technology_id", ""))), UiTokens.COLOR_BRASS_BRIGHT)
-		elif event_type == "ENTITY_DIED" and int(event.get("owner_id", -1)) == local_player_id:
-			_refresh_control_group_buttons()
-			_set_status("我方单位或建筑被摧毁", UiTokens.COLOR_STATE_DANGER)
+			AudioManager.play_event("audio.research.completed", self)
+		elif event_type == "ENTITY_DIED":
+			var dead_definition_id := String(event.get("definition_id", ""))
+			AudioManager.play_event("audio.building.destroyed" if registry.buildings.has(dead_definition_id) else "audio.unit.died", self)
+			if int(event.get("owner_id", -1)) == local_player_id:
+				_refresh_control_group_buttons()
+				_set_status("我方单位或建筑被摧毁", UiTokens.COLOR_STATE_DANGER)
 		elif event_type == "DAMAGE_DEALT":
 			var from_value: Array = event.get("attacker_cell", [])
 			var to_value: Array = event.get("target_cell", [])
+			var attacker_id := int(event.get("attacker_id", 0))
+			var attacker := simulation.world.get_entity(attacker_id)
 			if int(event.get("target_owner_id", -1)) == local_player_id and to_value.size() == 2 and minimap != null:
 				if minimap.has_method("set_alert_cells"):
 					minimap.call("set_alert_cells", [Vector2i(int(to_value[0]), int(to_value[1]))])
 					_minimap_alert_until_tick = simulation.world.tick + 40
 			if from_value.size() == 2 and to_value.size() == 2:
-				var attacker_id := int(event.get("attacker_id", 0))
-				var attacker := simulation.world.get_entity(attacker_id)
 				var team_id := attacker.team_id if attacker != null else 1
 				battlefield.add_attack_effect(Vector2i(int(from_value[0]), int(from_value[1])), Vector2i(int(to_value[0]), int(to_value[1])), team_id)
+			if int(event.get("target_owner_id", -1)) == local_player_id:
+				AudioManager.play_event("audio.building.damaged" if int(event.get("target_kind", 0)) == WarfireEntityState.Kind.BUILDING else "audio.unit.hit", self)
+			elif attacker != null and attacker.owner_id == local_player_id:
+				AudioManager.play_event("audio.unit.attack", self)
 			if int(event.get("target_owner_id", -1)) == local_player_id and simulation.world.tick - _last_attack_notice_tick >= 20:
 				_last_attack_notice_tick = simulation.world.tick
 				if str(event.get("target_definition_id", "")) == "building.core.main_base":
@@ -2277,6 +2302,10 @@ func _show_match_end() -> void:
 	else:
 		match_result_label.text = "战败"
 		match_result_label.add_theme_color_override("font_color", UiTokens.COLOR_STATE_DANGER)
+	var result_event := "audio.match.draw"
+	if simulation.world.winner_team_id >= 0:
+		result_event = "audio.match.victory" if simulation.world.winner_team_id == local_team_id else "audio.match.defeat"
+	AudioManager.play_event(result_event, self, {"bypass_cooldown": true})
 	if simulation.world.match_end_reason == "TIME_LIMIT":
 		match_summary_label.text = "比赛时限到达，按主基地与军事单位价值判定"
 		if simulation.world.winner_team_id < 0:
@@ -2322,6 +2351,7 @@ func _match_end_reason_text(reason: String) -> String:
 
 
 func _toggle_pause() -> void:
+	AudioManager.play_event("audio.ui.cancel" if game_paused else "audio.ui.click", self)
 	_set_game_paused(not game_paused)
 
 
@@ -2599,6 +2629,7 @@ func _on_runtime_app_event(event_type: String) -> void:
 
 
 func _exit_game() -> void:
+	AudioManager.play_event("audio.ui.cancel", self)
 	_return_to_lobby()
 
 
@@ -2618,7 +2649,6 @@ func _return_to_lobby() -> int:
 	WarfireBattleSessionConfig.clear_user_session()
 	_stop_scene_audio()
 	get_tree().paused = false
-	AudioServer.set_bus_mute(0, false)
 	var error := get_tree().change_scene_to_file(LOBBY_SCENE)
 	if error != OK:
 		_returning_to_lobby = false
@@ -2629,6 +2659,7 @@ func _return_to_lobby() -> int:
 
 func _stop_scene_audio() -> void:
 	AudioManager.stop_players(self)
+	AudioManager.stop_loop_event("audio.ambient.battle")
 	AudioManager.set_backgrounded(false)
 
 

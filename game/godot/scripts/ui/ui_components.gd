@@ -182,6 +182,17 @@ static func make_progress_bar(value: float = 0.0, show_percentage: bool = false)
 	return progress
 
 
+static func make_slider(min_value: float = 0.0, max_value: float = 1.0, step: float = 0.05, value: float = 1.0) -> HSlider:
+	var slider := HSlider.new()
+	slider.min_value = min_value
+	slider.max_value = maxf(min_value + 0.0001, max_value)
+	slider.step = maxf(0.0001, step)
+	slider.value = clampf(value, slider.min_value, slider.max_value)
+	slider.mouse_filter = Control.MOUSE_FILTER_STOP
+	ThemeBuilder.apply_slider_style(slider)
+	return slider
+
+
 static func make_dialog(title: String, message: String, confirm_text: String = "确定退出", cancel_text: String = "取消", confirm_variant: String = "primary") -> Dictionary:
 	var overlay := ColorRect.new()
 	overlay.name = "UiDialogOverlay"

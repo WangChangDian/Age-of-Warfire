@@ -24,7 +24,15 @@ const EXIT_CONFIRM_MESSAGE_TEXT := "确认结束 App 进程？"
 const EXIT_CONFIRM_CANCEL_TEXT := "取消"
 const EXIT_CONFIRM_CONFIRM_TEXT := "确定退出"
 const SETTINGS_TITLE_TEXT := "设置"
-const SETTINGS_PLACEHOLDER_TEXT := "音量、画质与操作偏好设置将在后续版本开放。"
+const SETTINGS_SUBTITLE_TEXT := "音量、动效与画质会立即生效并自动保存。"
+const SETTINGS_MASTER_TEXT := "主音量"
+const SETTINGS_MUSIC_TEXT := "音乐"
+const SETTINGS_SFX_TEXT := "音效"
+const SETTINGS_AMBIENT_TEXT := "环境"
+const SETTINGS_MUTE_TEXT := "总静音"
+const SETTINGS_REDUCE_MOTION_TEXT := "降低界面动效"
+const SETTINGS_QUALITY_TEXT := "画质档位"
+const SETTINGS_QUALITY_OPTIONS := [["low", "Low"], ["medium", "Medium"], ["high", "High"]]
 const SETTINGS_BACK_TEXT := "返回"
 const PROFILE_GUEST_TEXT := "游客"
 const PROFILE_TOOLTIP_TEXT := "资料 / 战绩"
@@ -91,6 +99,16 @@ var settings_panel: PanelContainer
 var settings_title_label: Label
 var settings_message_label: Label
 var settings_back_button: Button
+var settings_content: VBoxContainer
+var settings_buttons: HBoxContainer
+var settings_sliders: Dictionary = {}
+var settings_value_labels: Dictionary = {}
+var settings_mute_toggle: Button
+var settings_reduce_motion_toggle: Button
+var settings_quality_buttons: Dictionary = {}
+var _settings_quality_group: ButtonGroup
+var _settings_audio: Dictionary = {}
+var _suppress_settings_signals := false
 var _difficulty_group: ButtonGroup
 var _mode_button_group: ButtonGroup
 var _lobby_mode := "single"
@@ -107,15 +125,17 @@ var _backdrop: Control
 
 
 func _ready() -> void:
-	# The lobby is always an active scene: never leave the tree paused or muted.
+	# The lobby is always an active scene; user audio preferences are applied below.
 	get_tree().paused = false
-	AudioServer.set_bus_mute(0, false)
 	AudioManager.ensure_buses()
 	AudioManager.set_backgrounded(false)
+	AudioManager.apply_settings()
 	_build_theme()
 	_build_backdrop()
+	_apply_reduce_motion_preference()
 	_build_lobby_chrome()
 	_apply_copy_and_buttons()
+	_load_settings_controls()
 	WarfireUserSettings.load_settings()
 	ai_difficulty = WarfireUserSettings.ai_difficulty
 	if not ai_difficulty in WarfireUserSettings.VALID_AI_DIFFICULTIES:
@@ -130,6 +150,7 @@ func _ready() -> void:
 	_settings_open = false
 	_apply_responsive_layout()
 	_apply_safe_area_layout()
+	AudioManager.play_loop_event("audio.music.lobby", self)
 	resized.connect(_on_lobby_resized)
 	print("Warfire lobby ready: v%s difficulty=%s exit_visible=%s debug_build=%s" % [
 		APP_VERSION,
@@ -206,9 +227,13 @@ func _build_lobby_chrome() -> void:
 	settings_button.name = "SettingsButton"
 	top_bar.add_child(settings_button)
 
+	_build_settings_dialog()
+
+
+func _build_settings_dialog() -> void:
 	var dialog := UiComponents.make_dialog(
 		SETTINGS_TITLE_TEXT,
-		SETTINGS_PLACEHOLDER_TEXT,
+		SETTINGS_SUBTITLE_TEXT,
 		SETTINGS_BACK_TEXT,
 		"",
 		"secondary"
@@ -219,11 +244,158 @@ func _build_lobby_chrome() -> void:
 	settings_title_label = dialog.get("title_label") as Label
 	settings_message_label = dialog.get("message_label") as Label
 	settings_back_button = dialog.get("confirm_button") as Button
+	settings_content = dialog.get("content") as VBoxContainer
+	settings_buttons = dialog.get("buttons") as HBoxContainer
 	settings_overlay.name = "SettingsOverlay"
 	settings_back_button.name = "SettingsBackButton"
 	settings_title_label.name = "SettingsTitle"
 	settings_message_label.name = "SettingsMessage"
+	settings_panel.custom_minimum_size = Vector2(620.0, 0.0)
+	if settings_buttons != null:
+		settings_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	settings_back_button.custom_minimum_size = Vector2(180.0, UiTokens.BUTTON_MIN_HEIGHT)
 	add_child(settings_overlay)
+
+	var controls := VBoxContainer.new()
+	controls.name = "SettingsControls"
+	controls.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+	settings_content.add_child(controls)
+	settings_content.move_child(controls, settings_buttons.get_index())
+	for entry in [["master", SETTINGS_MASTER_TEXT], ["music", SETTINGS_MUSIC_TEXT], ["sfx", SETTINGS_SFX_TEXT], ["ambient", SETTINGS_AMBIENT_TEXT]]:
+		controls.add_child(_make_settings_slider_row(str(entry[0]), str(entry[1])))
+
+	var toggles := HBoxContainer.new()
+	toggles.name = "SettingsToggles"
+	toggles.add_theme_constant_override("separation", UiTokens.SPACE_MD)
+	controls.add_child(toggles)
+	settings_mute_toggle = UiComponents.make_toggle_button(SETTINGS_MUTE_TEXT, 16)
+	settings_mute_toggle.name = "SettingsMuteToggle"
+	settings_mute_toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	settings_mute_toggle.toggled.connect(_on_settings_toggle_changed)
+	toggles.add_child(settings_mute_toggle)
+	settings_reduce_motion_toggle = UiComponents.make_toggle_button(SETTINGS_REDUCE_MOTION_TEXT, 16)
+	settings_reduce_motion_toggle.name = "SettingsReduceMotionToggle"
+	settings_reduce_motion_toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	settings_reduce_motion_toggle.toggled.connect(_on_settings_toggle_changed)
+	toggles.add_child(settings_reduce_motion_toggle)
+
+	var quality_row := HBoxContainer.new()
+	quality_row.name = "SettingsQualityRow"
+	quality_row.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+	controls.add_child(quality_row)
+	var quality_label := UiComponents.make_label(SETTINGS_QUALITY_TEXT, "label", 16)
+	quality_label.custom_minimum_size.x = 96.0
+	quality_row.add_child(quality_label)
+	_settings_quality_group = ButtonGroup.new()
+	for option in SETTINGS_QUALITY_OPTIONS:
+		var quality_key := str(option[0])
+		var quality_button := UiComponents.make_toggle_button(str(option[1]), 16)
+		quality_button.name = "%sQualityButton" % quality_key.capitalize()
+		quality_button.button_group = _settings_quality_group
+		quality_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		quality_button.pressed.connect(_on_quality_selected.bind(quality_key))
+		quality_row.add_child(quality_button)
+		settings_quality_buttons[quality_key] = quality_button
+
+
+func _make_settings_slider_row(key: String, label_text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.name = "%sSettingsRow" % key.capitalize()
+	row.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+	var row_label := UiComponents.make_label(label_text, "label", 16)
+	row_label.custom_minimum_size.x = 88.0
+	row.add_child(row_label)
+	var default_value := float(AudioManager.default_settings().get(key, 1.0))
+	var slider := UiComponents.make_slider(0.0, 1.0, 0.05, default_value)
+	slider.name = "%sSlider" % key.capitalize()
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.value_changed.connect(_on_settings_volume_changed.bind(key))
+	row.add_child(slider)
+	var value_label := UiComponents.make_label("100%", "caption", 15)
+	value_label.name = "%sValueLabel" % key.capitalize()
+	value_label.custom_minimum_size.x = 52.0
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(value_label)
+	settings_sliders[key] = slider
+	settings_value_labels[key] = value_label
+	return row
+
+
+func _load_settings_controls() -> void:
+	_settings_audio = AudioManager.load_settings()
+	_suppress_settings_signals = true
+	for key in settings_sliders:
+		var slider := settings_sliders[key] as HSlider
+		if slider == null:
+			continue
+		var value := clampf(float(_settings_audio.get(key, 1.0)), 0.0, 1.0)
+		slider.set_value_no_signal(value)
+		_refresh_settings_value_label(key, value)
+	if settings_mute_toggle != null:
+		settings_mute_toggle.set_pressed_no_signal(bool(_settings_audio.get("muted", false)))
+	if settings_reduce_motion_toggle != null:
+		settings_reduce_motion_toggle.set_pressed_no_signal(bool(_settings_audio.get("reduce_motion", false)))
+	var quality := str(_settings_audio.get("quality", "high"))
+	if not quality in AudioManager.QUALITY_TIERS:
+		quality = "high"
+	for key in settings_quality_buttons:
+		var button := settings_quality_buttons[key] as Button
+		if button != null:
+			button.set_pressed_no_signal(str(key) == quality)
+	_suppress_settings_signals = false
+
+
+func _refresh_settings_value_label(key: String, value: float) -> void:
+	var label := settings_value_labels.get(key, null) as Label
+	if label != null:
+		label.text = "%d%%" % int(round(clampf(value, 0.0, 1.0) * 100.0))
+
+
+func _on_settings_volume_changed(value: float, key: String) -> void:
+	_refresh_settings_value_label(key, value)
+	_persist_and_apply_settings()
+
+
+func _on_settings_toggle_changed(_pressed: bool) -> void:
+	_persist_and_apply_settings()
+	AudioManager.play_event("audio.ui.click", self)
+
+
+func _on_quality_selected(value: String) -> void:
+	for key in settings_quality_buttons:
+		(settings_quality_buttons[key] as Button).set_pressed_no_signal(str(key) == value)
+	_persist_and_apply_settings()
+	AudioManager.play_event("audio.ui.click", self)
+
+
+func _persist_and_apply_settings() -> void:
+	if _suppress_settings_signals:
+		return
+	var settings := AudioManager.default_settings()
+	for key in settings_sliders:
+		settings[key] = (settings_sliders[key] as HSlider).value
+	settings["muted"] = settings_mute_toggle != null and settings_mute_toggle.button_pressed
+	settings["reduce_motion"] = settings_reduce_motion_toggle != null and settings_reduce_motion_toggle.button_pressed
+	var quality := str(AudioManager.active_settings().get("quality", "high"))
+	for key in settings_quality_buttons:
+		if (settings_quality_buttons[key] as Button).button_pressed:
+			quality = str(key)
+	settings["quality"] = quality if quality in AudioManager.QUALITY_TIERS else "high"
+	var saved := AudioManager.save_settings(settings)
+	if bool(saved.get("ok", false)):
+		_settings_audio = saved.get("settings", settings) as Dictionary
+	else:
+		_settings_audio = settings
+	AudioManager.apply_settings(_settings_audio)
+	_apply_reduce_motion_preference()
+
+
+func _apply_reduce_motion_preference() -> void:
+	var reduced := AudioManager.is_reduced_motion_enabled()
+	if not _settings_audio.is_empty():
+		reduced = bool(_settings_audio.get("reduce_motion", reduced))
+	if _backdrop != null:
+		_backdrop.set("motion_enabled", not reduced)
 
 
 func _apply_copy_and_buttons() -> void:
@@ -329,10 +501,12 @@ func _on_profile_entry_pressed() -> void:
 func _on_settings_pressed() -> void:
 	if _entering_battle or _exit_confirmation_open or _online_overlay_open or _settings_open:
 		return
+	_load_settings_controls()
 	_settings_open = true
 	settings_overlay.visible = true
 	feedback_label.text = ""
 	_set_lobby_input_disabled(true)
+	AudioManager.play_event("audio.ui.click", self)
 	print("WARFIRE_SETTINGS_OPEN")
 
 
@@ -343,9 +517,11 @@ func _on_settings_close_pressed() -> void:
 func _close_settings() -> void:
 	if not _settings_open:
 		return
+	_persist_and_apply_settings()
 	_settings_open = false
 	settings_overlay.visible = false
 	_set_lobby_input_disabled(false)
+	AudioManager.play_event("audio.ui.cancel", self)
 	print("WARFIRE_SETTINGS_CLOSED")
 
 
@@ -357,6 +533,7 @@ func _set_ai_difficulty(value: String) -> void:
 	ai_difficulty = value
 	WarfireUserSettings.save_ai_difficulty(value)
 	_refresh_difficulty_buttons()
+	AudioManager.play_event("audio.ui.click", self)
 
 
 func _refresh_difficulty_buttons() -> void:
@@ -384,6 +561,7 @@ func _on_single_mode_pressed() -> void:
 	if _online_overlay_open:
 		_close_online_lobby()
 		return
+	AudioManager.play_event("audio.ui.click", self)
 	_lobby_mode = "single"
 	single_mode_button.set_pressed_no_signal(true)
 	online_mode_button.set_pressed_no_signal(false)
@@ -396,6 +574,7 @@ func _on_online_mode_pressed() -> void:
 		single_mode_button.set_pressed_no_signal(_lobby_mode == "single")
 		online_mode_button.set_pressed_no_signal(_lobby_mode == "online")
 		return
+	AudioManager.play_event("audio.ui.click", self)
 	_lobby_mode = "online"
 	single_mode_button.set_pressed_no_signal(false)
 	online_mode_button.set_pressed_no_signal(true)
@@ -452,6 +631,8 @@ func _apply_responsive_layout() -> void:
 	mode_hint_label.custom_minimum_size.y = 20.0 if _compact_layout else 22.0
 	if exit_confirm_panel != null:
 		exit_confirm_panel.custom_minimum_size.x = 408.0 if _compact_layout else 480.0
+	if settings_panel != null:
+		settings_panel.custom_minimum_size.x = 540.0 if _compact_layout else 620.0
 
 
 func _open_online_lobby() -> void:
@@ -521,12 +702,15 @@ func _enter_battle() -> void:
 	_entering_battle = true
 	enter_button.disabled = true
 	feedback_label.text = ""
+	AudioManager.play_event("audio.ui.confirm", self)
+	AudioManager.stop_loop_event("audio.music.lobby")
 	var error := get_tree().change_scene_to_file(BATTLE_SCENE)
 	if error == OK:
 		return
 	_entering_battle = false
 	enter_button.disabled = false
 	feedback_label.text = SCENE_LOAD_FAILED_TEXT
+	AudioManager.play_loop_event("audio.music.lobby", self)
 	print("WARFIRE_LOBBY_ENTER_FAILED error=%d" % error)
 
 
@@ -535,6 +719,8 @@ func _enter_online_battle() -> void:
 		return
 	_entering_battle = true
 	_set_lobby_input_disabled(true)
+	AudioManager.play_event("audio.ui.confirm", self)
+	AudioManager.stop_loop_event("audio.music.lobby")
 	var error := get_tree().change_scene_to_file(BATTLE_SCENE)
 	if error == OK:
 		print("WARFIRE_LOBBY_ONLINE_ENTERED")
@@ -543,6 +729,7 @@ func _enter_online_battle() -> void:
 	WarfireBattleSessionConfig.clear_user_session()
 	online_lobby_overlay.notify_launch_failed(SCENE_LOAD_FAILED_TEXT)
 	_set_lobby_input_disabled(true)
+	AudioManager.play_loop_event("audio.music.lobby", self)
 	print("WARFIRE_LOBBY_ONLINE_ENTER_FAILED error=%d" % error)
 
 
@@ -559,6 +746,7 @@ func _on_exit_app_pressed() -> void:
 		return
 	if not exit_app_button.visible or not _exit_button_allowed():
 		return
+	AudioManager.play_event("audio.ui.click", self)
 	_show_exit_confirmation()
 
 
@@ -575,6 +763,7 @@ func _show_exit_confirmation() -> void:
 func _cancel_exit_confirmation() -> void:
 	if not _exit_confirmation_open:
 		return
+	AudioManager.play_event("audio.ui.cancel", self)
 	_exit_confirmation_open = false
 	exit_confirm_overlay.visible = false
 	_set_lobby_input_disabled(false)
@@ -597,6 +786,8 @@ func _on_confirm_exit_pressed() -> void:
 	_exit_confirmation_open = false
 	exit_confirm_overlay.visible = false
 	_set_lobby_input_disabled(true)
+	AudioManager.play_event("audio.ui.confirm", self)
+	AudioManager.stop_loop_event("audio.music.lobby")
 	print("WARFIRE_EXIT_CONFIRM_ACCEPTED")
 	print("Warfire app exit requested")
 	if action == "kill":

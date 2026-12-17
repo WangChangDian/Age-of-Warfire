@@ -39,8 +39,8 @@ var _safe_area_reported := false
 
 
 func _ready() -> void:
-	AudioManager.ensure_buses()
 	AudioManager.set_backgrounded(false)
+	AudioManager.apply_settings()
 	_build_theme()
 	registry = WarfireContentRegistry.new()
 	var errors := registry.load_pack("res://data/content_packs/core.base/manifest.json")
@@ -244,6 +244,7 @@ func _build_layout() -> void:
 	resized.connect(_apply_safe_area_layout)
 	_apply_safe_area_layout()
 	_refresh_timeline()
+	AudioManager.play_loop_event("audio.ambient.battle", self)
 
 func _apply_safe_area_layout() -> void:
 	var insets := SafeArea.display_insets(size) if OS.has_feature("mobile") else {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
@@ -286,10 +287,12 @@ func _toggle_play() -> void:
 	_playing = not _playing
 	_accumulator = 0.0
 	_update_play_button()
+	AudioManager.play_event("audio.ui.confirm" if _playing else "audio.ui.cancel", self)
 
 func _cycle_speed() -> void:
 	_speed_index = (_speed_index + 1) % SPEEDS.size()
 	speed_button.text = "%d×" % int(SPEEDS[_speed_index])
+	AudioManager.play_event("audio.ui.click", self)
 
 
 func _on_seek_changed(value: float) -> void:
@@ -310,6 +313,7 @@ func _on_seek_ended(_value_changed: bool) -> void:
 	if errors.is_empty():
 		_sync_simulation()
 		_refresh()
+		AudioManager.play_event("audio.ui.click", self)
 
 
 func _refresh() -> void:
@@ -470,7 +474,9 @@ func _qa_exit(code: int) -> void:
 
 
 func _exit_replay() -> void:
+	AudioManager.play_event("audio.ui.cancel", self)
 	AudioManager.stop_players(self)
+	AudioManager.stop_loop_event("audio.ambient.battle")
 	AudioManager.set_backgrounded(false)
 	get_tree().change_scene_to_file("res://scenes/game/Battle.tscn")
 

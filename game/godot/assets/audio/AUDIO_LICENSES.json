@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "licenses": [
+    {
+      "license_id": "project_original_procedural_synthesis",
+      "source_type": "project_original",
+      "author": "Age of Warfire project",
+      "commercial_use_allowed": true,
+      "attribution_required": false,
+      "modification_allowed": true,
+      "generator": "tools/generate_ui_audio_assets.py",
+      "description": "Locally synthesized original audio waveforms; no external samples or third-party recordings."
+    }
+  ],
+  "assets": [
+    {
+      "audio_asset_id": "ui_click",
+      "file": "res://assets/audio/ui_click.wav",
+      "sha256": "c618d117b9e487ded8a1f6dbcf78b2e22e698da6fb99e86405a36cd237105092",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "ui_confirm",
+      "file": "res://assets/audio/ui_confirm.wav",
+      "sha256": "37b794145a2a6bcdd84a9b842e5199f920dfe9a366bc53a0308fea3349492b78",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "ui_cancel",
+      "file": "res://assets/audio/ui_cancel.wav",
+      "sha256": "e26a4f308c77f91c77769db490ef62edbc6d7adf93916b10b734439c7e93dd1f",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "ui_error",
+      "file": "res://assets/audio/ui_error.wav",
+      "sha256": "d0d6cca92e007d04eed6757716d0194887e44fe17f082caf0fe5dfaa6d821f3a",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "ui_ready",
+      "file": "res://assets/audio/ui_ready.wav",
+      "sha256": "ff2d12eb89f3393dd28c17dd1c65431dc4e3fabecef64a25b38b0b301237d461",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "ui_toast",
+      "file": "res://assets/audio/ui_toast.wav",
+      "sha256": "25987b838e17427636aef02401f0178838f99a92d2e21a440762f39b41e06d99",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "command_move",
+      "file": "res://assets/audio/command_move.wav",
+      "sha256": "ada672ca57e67d7d2757147969e149a6dc805866777507fe5babc7b4185a8f05",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "command_attack",
+      "file": "res://assets/audio/command_attack.wav",
+      "sha256": "a38631298afcefb95d676ba41e996e26473fda3dc38ea2e8a0b65ff36073bfa1",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "command_attack_move",
+      "file": "res://assets/audio/command_attack_move.wav",
+      "sha256": "fdabede69d453a3ad687a32477861537396c55a0c87331af471820a31f98f8d7",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "command_stop",
+      "file": "res://assets/audio/command_stop.wav",
+      "sha256": "a9d50e3c3fbf4db950b5497db1661f9a89c53de252f204454c6420e63adca9c7",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "command_rejected",
+      "file": "res://assets/audio/command_rejected.wav",
+      "sha256": "bfad404bbfeeac260d884dbf5c10ef8bbb974c6137a302e3d8352b76126ac506",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "unit_select",
+      "file": "res://assets/audio/unit_select.wav",
+      "sha256": "f723e1a8bde596b0070d040d97ffc20c7909fb8e538565ed66f020857651be9f",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "unit_produced",
+      "file": "res://assets/audio/unit_produced.wav",
+      "sha256": "a0c6c64a87cbbd0efb975ef871701d9717a3c3f8ffccadd1ba9634dc83f086a3",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "building_placed",
+      "file": "res://assets/audio/building_placed.wav",
+      "sha256": "805a5e10e5183d67374a7894122759bfa8608d0cca8872d351ba26844cad0744",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "building_completed",
+      "file": "res://assets/audio/building_completed.wav",
+      "sha256": "0665baee47c6106ebb992a3c1cb473cb6cbe60f9ab1045d87db017c26c297d0e",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "building_damaged",
+      "file": "res://assets/audio/building_damaged.wav",
+      "sha256": "890014d5ba11b21095c44e91b5fba1877d5a4af6c1358af09fccfde1d54786c9",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "building_destroyed",
+      "file": "res://assets/audio/building_destroyed.wav",
+      "sha256": "55ecce23bcc31b810a91f4549c1ad187a07b585206fe9439db5d449723ad74cb",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "unit_attack",
+      "file": "res://assets/audio/unit_attack.wav",
+      "sha256": "466e4d28e85b55d859318654ab61b5bafa99fe5d47033d3a9e592d5d0a2821df",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "unit_hit",
+      "file": "res://assets/audio/unit_hit.wav",
+      "sha256": "689b4f70390271a3d23670a5bff08cd62b32922841313fc49c254f9f18f2035e",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "unit_died",
+      "file": "res://assets/audio/unit_died.wav",
+      "sha256": "a156da1a9325d4ffb09948291d9d8db4e515283d9e5576bcebf343ed98ab8620",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "research_started",
+      "file": "res://assets/audio/research_started.wav",
+      "sha256": "90dcc3d9d30105b5c1a4276124e2b2329889b9a0d871e17adc8c4fc88b550837",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "research_completed",
+      "file": "res://assets/audio/research_completed.wav",
+      "sha256": "853890cb9270690f2409066946b3f8e5ef66ad48d09085f287faa1bc40243b4b",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "age_advanced",
+      "file": "res://assets/audio/age_advanced.wav",
+      "sha256": "6fc1e2afec8ec188473d73fb6853c2441e43bb8dae138a18b38a5acd0be5253c",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "match_victory",
+      "file": "res://assets/audio/match_victory.wav",
+      "sha256": "31dd6a47474fba1a34d659ea7165858ed0ce83ff6362c309feca30f9aba78363",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "match_defeat",
+      "file": "res://assets/audio/match_defeat.wav",
+      "sha256": "b26ff81ef45ccabcd6514b9274f4d01a2b4e69d32a36ebe242ef1d086ab0fb4f",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "match_draw",
+      "file": "res://assets/audio/match_draw.wav",
+      "sha256": "1446ab00b3b80d62cde3439ce7878b4084ee6f40376288715d9ced2217b0070a",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "lobby_music",
+      "file": "res://assets/audio/lobby_music.wav",
+      "sha256": "60b35ceb00a58e006fe7075b256dd19d79e88db1b77f6621b4c580971ad3e9c6",
+      "license_id": "project_original_procedural_synthesis"
+    },
+    {
+      "audio_asset_id": "battle_ambient",
+      "file": "res://assets/audio/battle_ambient.wav",
+      "sha256": "2d1eb32e55c72667120e210758af47d27bf6069dcb42f85c86e33df895d0d29e",
+      "license_id": "project_original_procedural_synthesis"
+    }
+  ]
+}

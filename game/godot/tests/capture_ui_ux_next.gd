@@ -37,7 +37,14 @@ func _capture_boot(out_dir: String) -> bool:
 	root.add_child(boot)
 	for _frame in range(8):
 		await process_frame
-	return await _save_frame(out_dir.path_join("stage1-boot-lobby.png"))
+	if not await _save_frame(out_dir.path_join("stage1-boot-lobby.png")):
+		return false
+	if boot is WarfireBoot:
+		(boot as WarfireBoot)._on_settings_pressed()
+		for _frame in range(4):
+			await process_frame
+		return await _save_frame(out_dir.path_join("stage2-boot-settings.png"))
+	return true
 
 
 func _capture_battle(out_dir: String) -> bool:

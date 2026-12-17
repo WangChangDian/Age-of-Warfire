@@ -45,6 +45,7 @@
 ### 2026-12-17（视觉与交互体验提升·下一批）
 
 - **阶段 1 用户 UI 修正**：移除 Battle 准备层第二套可选 AI 难度按钮，改为只读展示大厅持久化难度；大厅 `mode_label`/`mode_hint_label` 与版本号重复文案收敛为各一处。Battle HUD 重排为左上小地图、右侧资源/时间横条、右上操作按钮、左下紧凑选择/编队面板、底部操作栏；小地图折叠、960×540 紧凑布局与 1280×720 主战斗均通过截图和自动化验证。验证：Lobby 106、Battle Integration 127、Battle Network Lifecycle 62、UI Theme 247、Safe Area 9、Input Gesture 62、Release QA Gate 12、User Settings 5 通过；截图与日志位于 `~/.warfire/smoke/ui-ux-next-20261217/stage1-*` 与 `logs/stage1-*.log`。
+- **阶段 2 音频闭环与设置面板**：修复 Boot/Battle/Replay 无条件解除 Master 静音的 bug，统一 `apply_settings()` 与 `set_backgrounded()` 的 Music/Ambient 暂停/恢复及持久静音；AudioManager 新增 12 个 SFX + 4 个循环播放器的共享池、事件冷却/并发限制与缺失资源安全 no-op。Boot 设置面板替换占位弹窗，提供主音量/音乐/音效/环境滑杆、总静音、降低界面动效和 Low/Medium/High 画质档位并即时持久化。新增 `tools/generate_ui_audio_assets.py`、28 个项目原创程序化 WAV、29 个事件映射及 `AUDIO_LICENSES.json`；Boot/OnlineLobby/Battle/Replay 关键交互与权威事件已接入事件播放。验证：Audio Manager 511、Lobby 137、Online Lobby 187、Battle Integration 127、Battle Network Lifecycle 62、Replay UI 19、Replay Playback 15、UI Theme 250、User Settings 5、Safe Area 9、Release QA Gate 12、Input Gesture 62 通过；设置面板截图归档 `stage2-1280x720/stage2-boot-settings.png` 与 `stage2-960x540/stage2-boot-settings.png`。
 
 ## 3. 关键决策与 ADR 索引
 

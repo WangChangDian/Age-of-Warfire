@@ -1,11 +1,15 @@
 extends SceneTree
 
+const AudioManager = preload("res://scripts/audio/audio_manager.gd")
 const REPLAY_PATH := "user://replay_ui_sprint_test.json"
 const REGISTRY_MANIFEST := "res://data/content_packs/core.base/manifest.json"
 
 var checks: int = 0
 var failures: Array[String] = []
 var _previous_replay_path := ""
+var _audio_settings_abs := ""
+var _had_previous_audio_settings := false
+var _previous_audio_settings := ""
 
 
 func _initialize() -> void:
@@ -42,6 +46,12 @@ func _run() -> void:
 	if file != null:
 		file.store_string(JSON.stringify(source.replay_recorder.to_dict(), "", true))
 		file.close()
+	_backup_audio_settings()
+	var muted_settings := AudioManager.default_settings()
+	muted_settings["master"] = 0.4
+	muted_settings["muted"] = true
+	AudioManager.save_settings(muted_settings)
+	AudioManager.apply_settings(muted_settings)
 	OS.set_environment("WARFIRE_REPLAY_PATH", REPLAY_PATH)
 	OS.set_environment("WARFIRE_REPLAY_QA", "")
 	change_scene_to_file("res://scenes/game/Replay.tscn")
@@ -50,6 +60,8 @@ func _run() -> void:
 	var replay := current_scene as WarfireReplayController
 	_check(replay != null, "replay scene instantiates")
 	if replay != null:
+		_check(AudioServer.is_bus_mute(0), "replay startup preserves saved user mute")
+		_check(absf(AudioServer.get_bus_volume_db(0) - linear_to_db(0.4)) < 0.1, "replay startup applies saved audio volume")
 		_check(replay.top_panel != null and replay.bottom_panel != null and replay.minimap_panel != null, "replay uses unified top, bottom and minimap cards")
 		_check(replay.timeline_ruler != null and replay.seek_slider != null, "replay exposes checkpoint ruler and seek slider")
 		_check(replay.checkpoint_strip != null and replay.checkpoint_strip.get_child_count() > 0, "replay labels key checkpoints")
@@ -80,7 +92,27 @@ func _run() -> void:
 	OS.set_environment("WARFIRE_REPLAY_QA", "")
 	if FileAccess.file_exists(REPLAY_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(REPLAY_PATH))
+	_restore_audio_settings()
+	AudioManager.shutdown_runtime_for_tests()
 	_finish()
+
+
+func _backup_audio_settings() -> void:
+	_audio_settings_abs = ProjectSettings.globalize_path(AudioManager.SETTINGS_PATH)
+	_had_previous_audio_settings = FileAccess.file_exists(AudioManager.SETTINGS_PATH)
+	if _had_previous_audio_settings:
+		_previous_audio_settings = FileAccess.get_file_as_string(AudioManager.SETTINGS_PATH)
+
+
+func _restore_audio_settings() -> void:
+	if _had_previous_audio_settings:
+		var file := FileAccess.open(AudioManager.SETTINGS_PATH, FileAccess.WRITE)
+		if file != null:
+			file.store_string(_previous_audio_settings)
+			file.close()
+	elif not _audio_settings_abs.is_empty():
+		DirAccess.remove_absolute(_audio_settings_abs)
+	AudioManager.apply_settings()
 
 
 func _check(condition: bool, message: String) -> void:
