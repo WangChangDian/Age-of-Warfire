@@ -17,192 +17,384 @@
       "asset_id": "terrain.grass.a",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "terrain.grass.b",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "terrain.grass.c",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "terrain.transition.dirt",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "terrain.road",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "terrain.rock",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "terrain.water.shallow",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "terrain.shore",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "resource.wood.tree",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "resource.food.bush",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "resource.gold.mine",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "natural.rock",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "resource.wood.tree.depleted",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "resource.food.bush.depleted",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "resource.gold.mine.depleted",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "resource.gather.spark",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "terrain.grass.low",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "terrain.road.low",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "resource.wood.tree.low",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "resource.gold.mine.low",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "decor.grass.tuft",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "decor.pebbles",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "decor.flowers",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     },
     {
       "asset_id": "natural.rock.large",
       "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
       "atlas_id": "temperate_terrain_resources",
-      "source_sha256": "116650c3e6f6b662d74a4c5ba87103a028b1f57183e04575b11815a131013a90",
-      "atlas_sha256": "432b30c37f6f99ed51602653f4d08351db0d336572f5142a25269b5417036b1b",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "building.main_base.normal",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "building.main_base.damaged",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "building.main_base.constructing",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "building.house.normal",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "building.house.damaged",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "building.house.constructing",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "building.barracks.normal",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "building.barracks.damaged",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "building.barracks.constructing",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "unit.worker.idle",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "unit.worker.move",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "unit.worker.gather",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "unit.worker.death",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "unit.swordsman.idle",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "unit.swordsman.move",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "unit.swordsman.attack",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "unit.swordsman.hit",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "unit.swordsman.death",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "unit.archer.idle",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "unit.archer.move",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "unit.archer.attack",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "unit.archer.hit",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "unit.archer.death",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
+      "license_id": "project_original_procedural_vector"
+    },
+    {
+      "asset_id": "vfx.melee_hit",
+      "source_file": "res://assets/art/source/temperate_terrain_resources.svg",
+      "atlas_id": "temperate_terrain_resources",
+      "source_sha256": "f660e17891467b0b450561485c906364cec14cebb3d50b960782469ec7644ea1",
+      "atlas_sha256": "19564650ade2131d74fb4f4a27935d715976bc50ba6236938267be7b13dca7f3",
       "license_id": "project_original_procedural_vector"
     }
   ]

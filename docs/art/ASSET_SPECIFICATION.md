@@ -39,8 +39,10 @@ game/godot/assets/art/
 ```
 
 - 生成脚本：`tools/generate_art_assets.py`（依赖本机 `rsvg-convert`；所有几何均由脚本原创生成，无外部图片）。
-- `art_profile_version`：`temperate_v1`；图集 1024×768，地形源帧 128×64，资源帧 128×128，逻辑格 32×16，显示缩放由 `display_scale` 明确记录。
+- `art_profile_version`：`temperate_v1`；图集 1024×768、当前 48 帧，地形源帧 128×64，建筑/单位/资源帧 128×128，逻辑格 32×16，显示缩放由 `display_scale` 明确记录。
 - 每个资产帧记录稳定 `asset_id`、`source_group_id`、`frame`（图集矩形）、`render_anchor`、`ground_anchor_px`、`display_scale`、`source_type`、作者、`license_id`、`source_sha256`/`sha256`（hash_scope=atlas_png）与 `lod`（low/medium/high）。运行时由 `ArtCatalog` 按角色/内容标签解析，缺失时回退既有程序化绘制。
+- 当前阶段 5 帧集：主基地/住房/兵营各 `normal`/`damaged`/`constructing` 三态（9 帧）、农民 `idle`/`move`/`gather`/`death`、剑士与弓箭手 `idle`/`move`/`attack`/`hit`/`death`（14 帧），以及 `vfx.melee_hit`（1 帧）；建筑/单位 `render_anchor=[0.5,0.88]`，VFX `render_anchor=[0.5,0.5]`，`display_scale` 分别为建筑 0.40–0.54、单位 0.52、VFX 0.46。表现层按 `visual_profile_id` 与权威状态/事件选帧，不读取未观察状态，也不把表现计时写回 Simulation；其他建筑/单位继续走程序化回退。
+- 质量降级：地形草地/道路、木材树、金矿等已有 low 简化帧；单位在 low 画质下把 `attack`/`hit`/`gather` 降级为 `idle`，`reduce_motion` 由表现层关闭动态扩散/高亮路径。当前资产是单帧状态精灵，不声称已交付逐帧时间序列动画；后续逐帧序列必须在 manifest 补帧时长/顺序字段并新增测试。
 
 ## 3. 图像与尺寸
 
@@ -48,7 +50,7 @@ game/godot/assets/art/
 - 地形 tile 遵循项目锁定的 2:1 菱形格；其源像素密度以通过验收的 art profile 为准。
 - 大型建筑和树木允许多格覆盖；Definition 必须记录落地点、视觉包围盒和逻辑占地。
 - 单位 Sprite 必须记录逻辑脚底锚点；建筑记录占地锚点/入口锚点；特效记录发射/附着锚点。
-- 图集需记录帧矩形、帧顺序、方向、动画名称和帧时长；禁止依赖文件名排序猜测动画。
+- 图集需记录帧矩形、帧顺序、方向、动画名称；逐帧动画还必须记录帧时长，禁止依赖文件名排序猜测动画。当前阶段 5 为单帧状态精灵，状态切换由权威状态/事件驱动，不依赖逐帧时间轴。
 - 目标平台纹理尺寸应控制在项目设备预算内；超过批准尺寸需说明 mip/分辨率/分片策略。
 
 ## 4. 锚点与逻辑碰撞

@@ -240,6 +240,148 @@ def _decor_flowers() -> str:
     return "".join(p)
 
 
+
+def _building_sprite(kind: str, state: str) -> str:
+    p: list[str] = ['<ellipse cx="64" cy="113" rx="45" ry="11" fill="#061008" opacity=".34"/>']
+    if state == "constructing":
+        p.append('<polygon points="25,111 30,91 63,82 100,91 104,111" fill="#66675f" stroke="#2b2e29" stroke-width="2"/>')
+        p.append('<polygon points="34,94 63,85 95,94" fill="none" stroke="#d1c39d" stroke-width="3"/>')
+        for x, y, h in [(28, 62, 46), (98, 60, 48), (63, 48, 61), (45, 67, 39), (81, 66, 40)]:
+            p.append(f'<rect x="{x}" y="{y}" width="4" height="{h}" fill="#8d673d" stroke="#3b2918" stroke-width="1.2"/>')
+        p.append('<path d="M29 76 L63 64 L98 75 M40 92 L63 69 L88 92 M63 47 L63 106" stroke="#b08a59" stroke-width="3" fill="none" stroke-linecap="round"/>')
+        p.append('<path d="M74 105 L91 106 L96 111 L74 111 Z" fill="#5a3b22" stroke="#2c1c10" stroke-width="1.4"/>')
+        if kind == "main_base":
+            p.append('<rect x="42" y="101" width="44" height="10" fill="#73756c" opacity=".75"/><path d="M50 103 h28 M56 108 h20" stroke="#30342f" stroke-width="1.5"/>')
+        elif kind == "house":
+            p.append('<rect x="41" y="101" width="34" height="10" fill="#8a7a61" opacity=".75"/>')
+        else:
+            p.append('<path d="M26 103 L42 94 L47 111 L29 111 Z" fill="#6c4d30" stroke="#302113" stroke-width="1.4"/>')
+        return "".join(p)
+    if kind == "main_base":
+        p.append('<polygon points="20,111 20,79 43,68 64,74 85,68 108,79 108,111" fill="url(#stoneGrad)" stroke="#242a25" stroke-width="2.2"/>')
+        p.append('<rect x="45" y="48" width="40" height="61" fill="#8a8a7d" stroke="#262b26" stroke-width="2"/>')
+        for x in [24, 38, 86, 100]:
+            p.append(f'<rect x="{x}" y="73" width="9" height="8" fill="#85867c" stroke="#2a2f29" stroke-width="1.3"/>')
+        for x in [46, 58, 72]:
+            p.append(f'<rect x="{x}" y="43" width="10" height="9" fill="#9a9a8c" stroke="#2a2f29" stroke-width="1.2"/>')
+        p.append('<polygon points="41,51 65,27 89,51 82,57 48,57" fill="url(#slateGrad)" stroke="#202823" stroke-width="2"/>')
+        p.append('<path d="M56,111 L56,92 Q64,82 72,92 L72,111 Z" fill="#4a321e" stroke="#1e160f" stroke-width="1.8"/>')
+        p.append('<path d="M60,111 L60,94 M68,111 L68,94" stroke="#a77c4b" stroke-width="1.2" opacity=".65"/>')
+        p.append('<rect x="31" y="90" width="10" height="12" fill="#d6b05e" stroke="#3a2c19" stroke-width="1.3"/><rect x="89" y="90" width="10" height="12" fill="#d6b05e" stroke="#3a2c19" stroke-width="1.3"/>')
+        p.append('<path d="M66,31 L66,11 M66,11 L86,17 L66,24" stroke="#352a1d" stroke-width="2" fill="#8e9e9b"/>')
+        p.append('<circle cx="64" cy="72" r="5" fill="#b88949" stroke="#4a301c" stroke-width="1.3"/>')
+        if state == "damaged":
+            p.append('<polygon points="68,34 84,50 77,58 64,48 58,52 54,44" fill="#1b211d" opacity=".72"/>')
+            p.append('<path d="M31 79 L43 86 L37 96 L53 101 M82 72 L74 84 L90 94 M60 61 L55 72 L64 78" stroke="#29241f" stroke-width="2.2" fill="none"/>')
+            p.append('<circle cx="93" cy="108" r="5" fill="#77786f"/><circle cx="101" cy="110" r="3.5" fill="#64675f"/>')
+        return "".join(p)
+    if kind == "house":
+        p.append('<rect x="30" y="79" width="68" height="32" fill="#a39378" stroke="#332a20" stroke-width="2"/>')
+        p.append('<path d="M20 82 L64 43 L108 82 L98 88 L64 59 L30 88 Z" fill="url(#roofGrad)" stroke="#2b2118" stroke-width="2"/>')
+        p.append('<path d="M31 79 L31 111 M97 79 L97 111 M31 91 L97 91 M51 79 L51 111 M78 79 L78 111" stroke="#5d4229" stroke-width="2.3" fill="none"/>')
+        p.append('<rect x="82" y="52" width="10" height="28" fill="#6f675b" stroke="#2d2c28" stroke-width="1.7"/>')
+        p.append('<rect x="58" y="91" width="14" height="20" fill="#5a3b22" stroke="#2b1c11" stroke-width="1.7"/>')
+        p.append('<rect x="39" y="88" width="11" height="11" fill="#d9b768" stroke="#3c2d19" stroke-width="1.3"/><rect x="79" y="88" width="11" height="11" fill="#d9b768" stroke="#3c2d19" stroke-width="1.3"/>')
+        if state == "damaged":
+            p.append('<polygon points="57,47 70,58 63,70 53,66 47,77 40,71" fill="#1c211d" opacity=".7"/>')
+            p.append('<path d="M35 85 L46 94 L40 100 M82 83 L75 95 L88 101 M61 99 L68 106" stroke="#27211c" stroke-width="2" fill="none"/>')
+            p.append('<circle cx="96" cy="109" r="4" fill="#77786f"/><circle cx="24" cy="110" r="3" fill="#66685f"/>')
+        return "".join(p)
+    # barracks
+    p.append('<rect x="18" y="86" width="92" height="24" fill="#6f532f" stroke="#2d2216" stroke-width="2"/>')
+    for x in range(22, 108, 10):
+        p.append(f'<path d="M{x} 87 L{x-1} 110" stroke="#b08550" stroke-width="2" opacity=".55"/>')
+    p.append('<polygon points="31,85 31,61 64,47 97,61 97,86" fill="#826e58" stroke="#29251f" stroke-width="2"/>')
+    p.append('<polygon points="22,63 64,35 106,63 98,68 64,47 30,68" fill="url(#roofGrad)" stroke="#2a2017" stroke-width="2"/>')
+    p.append('<rect x="54" y="82" width="20" height="27" fill="#47311f" stroke="#26190f" stroke-width="1.7"/>')
+    p.append('<path d="M76 86 L104 78 M78 93 L104 87 M78 100 L102 96" stroke="#c4c1ae" stroke-width="2.2"/><circle cx="103" cy="77" r="3" fill="#d4c16e"/>')
+    p.append('<path d="M36 60 L36 27 M36 27 L54 33 L36 40" stroke="#33281d" stroke-width="2" fill="#8e9e9b"/>')
+    if state == "damaged":
+        p.append('<polygon points="49,47 61,53 66,65 53,61 42,70 34,58" fill="#1b211c" opacity=".7"/>')
+        p.append('<path d="M39 77 L48 86 L43 98 M83 68 L73 79 L89 87 M62 91 L70 101" stroke="#28211b" stroke-width="2.1" fill="none"/>')
+        p.append('<circle cx="23" cy="108" r="4.5" fill="#77796f"/><rect x="88" y="104" width="12" height="7" fill="#5e4329" transform="rotate(-18 94 107)"/>')
+    return "".join(p)
+
+
+def _unit_humanoid(kind: str, state: str) -> str:
+    shadow = '<ellipse cx="64" cy="111" rx="19" ry="6" fill="#061008" opacity=".32"/>'
+    if state == "death":
+        body = _unit_body(kind, "idle")
+        extra = '<path d="M86 105 L105 98" stroke="#b6bdbb" stroke-width="3" stroke-linecap="round"/>' if kind == "swordsman" else ('<path d="M91 103 Q103 96 104 108" stroke="#8e673f" stroke-width="2.3" fill="none"/>' if kind == "archer" else '<path d="M85 104 L101 108" stroke="#765431" stroke-width="3" stroke-linecap="round"/>')
+        return shadow + f'<g transform="rotate(68 64 103) translate(-2 7)">{body}</g>' + extra + '<circle cx="48" cy="113" r="3" fill="#8d8e85"/>'
+    return shadow + _unit_body(kind, state)
+
+
+def _unit_body(kind: str, state: str) -> str:
+    p: list[str] = []
+    lean = "-8" if state == "hit" else ("8" if state in ["move", "attack"] and kind != "worker" else "0")
+    tx = 0 if state == "idle" else (5 if state in ["move", "attack"] else 0)
+    if state == "gather":
+        p.append('<path d="M48 108 L40 94 L52 86" stroke="#4f3b29" stroke-width="6" stroke-linecap="round"/>')
+        p.append('<path d="M64 97 L76 108" stroke="#5e4932" stroke-width="6" stroke-linecap="round"/>')
+        p.append('<path d="M52 92 Q63 78 76 84 Q84 93 78 102 Q64 106 52 99 Z" fill="#8c6c45" stroke="#33261a" stroke-width="2"/>')
+        p.append('<circle cx="78" cy="80" r="8" fill="#d1a173" stroke="#4a321f" stroke-width="1.7"/>')
+        p.append('<path d="M75 73 Q84 71 87 79 L81 83 Z" fill="#6e5c38"/>')
+        p.append('<path d="M83 82 L94 90 L103 82" stroke="#8b653d" stroke-width="3.5" fill="none" stroke-linecap="round"/>')
+        p.append('<path d="M101 78 L109 85 L102 92 L95 85 Z" fill="#b9c0b7" stroke="#3d423d" stroke-width="1.4"/>')
+        p.append('<circle cx="55" cy="94" r="10" fill="#65794d" opacity=".75"/>')
+        return "".join(p)
+    # legs
+    if state == "move":
+        p.append('<path d="M57 93 L48 109 L55 111 L64 96 M68 93 L78 106 L85 103 L73 91" fill="#59442f" stroke="#2b2118" stroke-width="1.7"/>')
+    else:
+        p.append('<path d="M56 92 L54 109 L61 110 L64 96 M68 92 L70 109 L77 108 L74 92" fill="#59442f" stroke="#2b2118" stroke-width="1.7"/>')
+    # torso
+    tunic = "#7a6547" if kind == "worker" else ("#737b78" if kind == "swordsman" else "#526d4f")
+    p.append(f'<path d="M53 75 Q64 68 77 75 L75 96 Q64 102 54 95 Z" fill="{tunic}" stroke="#29271f" stroke-width="2"/>')
+    if kind == "swordsman":
+        p.append('<path d="M54 76 Q64 72 76 76 L74 87 Q64 82 55 87 Z" fill="#9da5a3" stroke="#353b39" stroke-width="1.5"/>')
+    # head
+    p.append('<circle cx="65" cy="62" r="10" fill="#d1a173" stroke="#4c3320" stroke-width="1.8"/>')
+    if kind == "worker":
+        p.append('<path d="M54 61 Q58 49 69 51 Q77 54 75 63 L67 58 L55 65 Z" fill="#6c5837" stroke="#332a1d" stroke-width="1.6"/>')
+    elif kind == "swordsman":
+        p.append('<path d="M54 62 Q56 49 67 49 Q77 51 77 62 L70 57 L56 59 Z" fill="#a6aeac" stroke="#363c3a" stroke-width="1.6"/>')
+        p.append('<rect x="60" y="57" width="10" height="3" rx="1" fill="#3a403e"/>')
+    else:
+        p.append('<path d="M53 63 Q54 48 67 49 Q79 52 78 65 L70 57 L55 61 Z" fill="#526b46" stroke="#273521" stroke-width="1.6"/>')
+    # arms and equipment
+    if kind == "worker":
+        p.append('<path d="M52 80 L42 91 M78 80 L88 87" stroke="#c99a6d" stroke-width="5" stroke-linecap="round"/>')
+        p.append('<path d="M87 84 L96 44 M91 45 L104 52 L98 60 L88 52 Z" fill="#b7c0b7" stroke="#3c423e" stroke-width="1.6"/>')
+    elif kind == "swordsman":
+        p.append('<circle cx="45" cy="86" r="12" fill="#7d5c37" stroke="#302316" stroke-width="2"/><circle cx="45" cy="86" r="7" fill="#9da5a3" opacity=".55"/>')
+        if state == "attack":
+            p.append('<path d="M76 82 L103 72 L108 78 L81 91 Z" fill="#c6cfcc" stroke="#3c4340" stroke-width="1.7"/>')
+            p.append('<path d="M97 63 Q108 70 108 84" stroke="#f4df9e" stroke-width="3" fill="none" opacity=".8"/>')
+        elif state == "hit":
+            p.append('<path d="M76 82 L91 67 L97 72 L83 90 Z" fill="#c6cfcc" stroke="#3c4340" stroke-width="1.7"/>')
+        else:
+            p.append('<path d="M76 84 L94 51 L100 54 L82 90 Z" fill="#c6cfcc" stroke="#3c4340" stroke-width="1.7"/>')
+            p.append('<path d="M90 52 L100 48" stroke="#d6d8c8" stroke-width="2.3"/>')
+    else:
+        p.append('<path d="M75 82 L88 76" stroke="#c99a6d" stroke-width="5" stroke-linecap="round"/>')
+        if state == "attack":
+            p.append('<path d="M87 56 Q104 74 88 94" stroke="#9b6d3f" stroke-width="3" fill="none"/>')
+            p.append('<path d="M87 56 L86 92 M86 74 L104 74 M102 71 L109 74 L102 78 Z" stroke="#e4d6ae" stroke-width="1.8" fill="#d7d7c6"/>')
+        else:
+            p.append('<path d="M83 56 Q96 72 83 91" stroke="#9b6d3f" stroke-width="3" fill="none"/>')
+            p.append('<rect x="79" y="67" width="5" height="20" fill="#8a623a" stroke="#36281a" stroke-width="1.2"/>')
+    if state == "hit":
+        p.append('<polygon points="44,66 51,72 43,79 37,72" fill="#f1b165" opacity=".9"/><circle cx="47" cy="72" r="4" fill="#fff0b0" opacity=".75"/>')
+    return "".join(p)
+
+
+def _vfx_melee_hit() -> str:
+    p = ['<circle cx="64" cy="64" r="24" fill="#f7d98c" opacity=".12"/>']
+    p.append('<path d="M26 72 Q52 28 98 34" stroke="#fff1b2" stroke-width="5" fill="none" stroke-linecap="round"/>')
+    p.append('<path d="M35 94 Q68 62 104 76" stroke="#e9b34f" stroke-width="4" fill="none" stroke-linecap="round"/>')
+    p.append('<path d="M64 24 L71 55 L101 64 L71 73 L64 104 L57 73 L27 64 L57 55 Z" fill="#f6d271" opacity=".88"/>')
+    p.append('<circle cx="64" cy="64" r="9" fill="#fff3c1" opacity=".85"/>')
+    for x, y, r in [(27, 44, 3), (98, 96, 3.5), (101, 30, 2.4), (22, 91, 2.2)]:
+        p.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ffe9a6" opacity=".8"/>')
+    return "".join(p)
+
 def _manifest_asset(asset_id: str, kind: str, col: int, row: int, w: int, h: int, x_off: int, y_off: int, anchor: list[float], **extra: object) -> dict:
     record: dict[str, object] = {
         "asset_id": asset_id,
@@ -297,6 +439,32 @@ def build_svg() -> tuple[str, list[dict]]:
     add_group("decor.flowers", 6, 2, 96, 64, 16, 32, _decor_flowers(), [0.5, 0.86], kind="decor")
     add_group("natural.rock.large", 7, 2, 128, 128, 0, 0, _natural_rock(True), [0.5, 0.88], kind="natural", display_scale=0.72, render_state="large")
 
+    b_anchor = [0.5, 0.88]
+    add_group("building.main_base.normal", 0, 3, 128, 128, 0, 0, _building_sprite("main_base", "normal"), b_anchor, kind="building", render_state="normal", visual_profile_id="visual.building.core.main_base", display_scale=0.54)
+    add_group("building.main_base.damaged", 1, 3, 128, 128, 0, 0, _building_sprite("main_base", "damaged"), b_anchor, kind="building", render_state="damaged", visual_profile_id="visual.building.core.main_base", display_scale=0.54)
+    add_group("building.main_base.constructing", 2, 3, 128, 128, 0, 0, _building_sprite("main_base", "constructing"), b_anchor, kind="building", render_state="constructing", visual_profile_id="visual.building.core.main_base", display_scale=0.54)
+    add_group("building.house.normal", 3, 3, 128, 128, 0, 0, _building_sprite("house", "normal"), b_anchor, kind="building", render_state="normal", visual_profile_id="visual.building.core.house", display_scale=0.40)
+    add_group("building.house.damaged", 4, 3, 128, 128, 0, 0, _building_sprite("house", "damaged"), b_anchor, kind="building", render_state="damaged", visual_profile_id="visual.building.core.house", display_scale=0.40)
+    add_group("building.house.constructing", 5, 3, 128, 128, 0, 0, _building_sprite("house", "constructing"), b_anchor, kind="building", render_state="constructing", visual_profile_id="visual.building.core.house", display_scale=0.40)
+    add_group("building.barracks.normal", 6, 3, 128, 128, 0, 0, _building_sprite("barracks", "normal"), b_anchor, kind="building", render_state="normal", visual_profile_id="visual.building.core.barracks", display_scale=0.52)
+    add_group("building.barracks.damaged", 7, 3, 128, 128, 0, 0, _building_sprite("barracks", "damaged"), b_anchor, kind="building", render_state="damaged", visual_profile_id="visual.building.core.barracks", display_scale=0.52)
+    add_group("building.barracks.constructing", 0, 4, 128, 128, 0, 0, _building_sprite("barracks", "constructing"), b_anchor, kind="building", render_state="constructing", visual_profile_id="visual.building.core.barracks", display_scale=0.52)
+
+    u_anchor = [0.5, 0.88]
+    unit_specs = [
+        ("unit.worker.idle", 1, 4, "worker", "idle"), ("unit.worker.move", 2, 4, "worker", "move"),
+        ("unit.worker.gather", 3, 4, "worker", "gather"), ("unit.worker.death", 4, 4, "worker", "death"),
+        ("unit.swordsman.idle", 5, 4, "swordsman", "idle"), ("unit.swordsman.move", 6, 4, "swordsman", "move"),
+        ("unit.swordsman.attack", 7, 4, "swordsman", "attack"), ("unit.swordsman.hit", 0, 5, "swordsman", "hit"),
+        ("unit.swordsman.death", 1, 5, "swordsman", "death"), ("unit.archer.idle", 2, 5, "archer", "idle"),
+        ("unit.archer.move", 3, 5, "archer", "move"), ("unit.archer.attack", 4, 5, "archer", "attack"),
+        ("unit.archer.hit", 5, 5, "archer", "hit"), ("unit.archer.death", 6, 5, "archer", "death"),
+    ]
+    profile_by_kind = {"worker": "visual.unit.core.villager", "swordsman": "visual.unit.core.swordsman", "archer": "visual.unit.core.archer"}
+    for aid, col, row, kind, state in unit_specs:
+        add_group(aid, col, row, 128, 128, 0, 0, _unit_humanoid(kind, state), u_anchor, kind="unit", render_state=state, visual_profile_id=profile_by_kind[kind], display_scale=0.52)
+    add_group("vfx.melee_hit", 7, 5, 128, 128, 0, 0, _vfx_melee_hit(), [0.5, 0.5], kind="fx", render_state="active", display_scale=0.46)
+
     # LOD mappings: low uses simplified frames where available; medium/high share full frames.
     by_id = {a["asset_id"]: a for a in assets}
     for aid, low_id in {
@@ -322,6 +490,9 @@ def build_svg() -> tuple[str, list[dict]]:
       <linearGradient id="rockGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#85847a"/><stop offset=".55" stop-color="#5a5c55"/><stop offset="1" stop-color="#343832"/></linearGradient>
       <linearGradient id="waterGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6da0a0"/><stop offset=".5" stop-color="#407478"/><stop offset="1" stop-color="#244b57"/></linearGradient>
       <linearGradient id="woodGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5e37"/><stop offset=".5" stop-color="#5d3c21"/><stop offset="1" stop-color="#342114"/></linearGradient>
+      <linearGradient id="stoneGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#aaa99b"/><stop offset=".55" stop-color="#777970"/><stop offset="1" stop-color="#434840"/></linearGradient>
+      <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b6946"/><stop offset="1" stop-color="#4a3322"/></linearGradient>
+      <linearGradient id="slateGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#73827e"/><stop offset="1" stop-color="#354747"/></linearGradient>
     </defs>
     """
     svg = (

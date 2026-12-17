@@ -90,3 +90,10 @@
 - 已生成 28 个项目原创程序化 WAV（含 4 秒大厅音乐与战斗环境循环），覆盖 29 个稳定事件 ID（27 个 SFX/UI 事件 + `audio.music.lobby`、`audio.ambient.battle`）；`AUDIO_MANIFEST.json` 与 `AUDIO_LICENSES.json` 记录来源、许可、时长、采样率、声道、峰值/均方根、哈希和事件映射，生成器为 `tools/generate_ui_audio_assets.py`。
 - Boot 已提供真实设置面板（主音量/音乐/音效/环境、总静音、降低界面动效、Low/Medium/High 画质档位），修改立即应用并自动保存；Boot/OnlineLobby/Battle/Replay 关键交互与权威事件已调用统一事件播放。
 - 仍待项目负责人真机人工确认：扬声器/耳机/蓝牙听感、后台恢复实际听感、音量/静音在真机系统音频中断下的表现；自动化与桌面截图不能代替人工听感验收。
+
+## 8. 2026-12-17 下一批阶段 5 实施状态（非规范）
+
+- 本轮未新增外部音频文件，继续使用阶段 2 的 28 个项目原创程序化 WAV 与 29 个稳定事件映射；战斗/建造/升级表现继续只通过 `WarfireAudioManager.play_event()` 触发。
+- `DAMAGE_DEALT` 事件本身不携带 `target_kind`；`BattleController` 在表现层依据 `target_definition_id` 从 ContentRegistry 推导单位/建筑类型，使 `audio.unit.hit`、`audio.building.damaged` 与“主基地/建筑/部队遭到攻击”提示进入正确分支，不修改事件负载、模拟、回放或网络协议。
+- `ENTITY_DIED` 使用 `DAMAGE_DEALT` 已记录的目标格缓存播放单位死亡帧或建筑摧毁脉冲；`BUILDING_COMPLETED`、`AGE_RESEARCHED`、`TECH_RESEARCHED` 触发对应的世界脉冲反馈。所有视觉/音频计时与 `reduce_motion`/画质降级只属于表现层，不决定 Tick、伤害、资源或胜负。
+- 真机扬声器/耳机/蓝牙听感、真实战斗并发噪声与后台恢复听感仍待项目负责人人工验收；自动化测试与桌面截图不能替代。

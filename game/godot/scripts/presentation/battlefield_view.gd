@@ -44,6 +44,9 @@ var build_preview_valid: bool = false
 var build_preview_footprint: Vector2i = Vector2i.ONE
 var attack_effects: Array[Dictionary] = []
 var command_markers: Array[Dictionary] = []
+var unit_death_effects: Array[Dictionary] = []
+var pulse_effects: Array[Dictionary] = []
+var _unit_hit_until_usec: Dictionary = {}
 
 var camera_center: Vector2 = Vector2.ZERO
 var camera_frame_bottom_inset: float = 0.0
@@ -117,6 +120,10 @@ func _effective_art_quality() -> String:
 	return quality if quality in ["low", "medium", "high"] else "high"
 
 
+func _vfx_motion_enabled() -> bool:
+	return not AudioManager.is_reduced_motion_enabled()
+
+
 func get_art_metrics() -> Dictionary:
 	var cells := 0
 	if simulation != null and simulation.map_state != null:
@@ -170,14 +177,56 @@ func clear_build_preview() -> void:
 	queue_redraw()
 
 
-func add_attack_effect(attacker_cell: Vector2i, target_cell: Vector2i, team_id: int) -> void:
+func add_attack_effect(attacker_cell: Vector2i, target_cell: Vector2i, team_id: int, attacker_definition_id: String = "", ranged: bool = false) -> void:
 	attack_effects.append({
 		"from": attacker_cell,
 		"to": target_cell,
 		"team_id": team_id,
+		"definition_id": attacker_definition_id,
+		"ranged": ranged,
 		"life": 0.22,
 		"max_life": 0.22,
 	})
+	if attack_effects.size() > 32:
+		attack_effects.pop_front()
+	queue_redraw()
+
+
+func note_unit_hit(entity_id: int) -> void:
+	if entity_id <= 0:
+		return
+	_unit_hit_until_usec[entity_id] = Time.get_ticks_usec() + 170000
+
+
+func add_unit_death_effect(cell: Vector2i, definition_id: String, team_id: int) -> void:
+	var asset_id := ""
+	if art_catalog != null and art_catalog.has_method("is_ready") and bool(art_catalog.is_ready()) and simulation != null:
+		var definition: Dictionary = simulation.registry.units.get(definition_id, {})
+		asset_id = str(art_catalog.unit_asset_for_definition(definition, "death", _effective_art_quality()))
+	unit_death_effects.append({
+		"cell": cell,
+		"definition_id": definition_id,
+		"team_id": team_id,
+		"asset_id": asset_id,
+		"life": 0.55,
+		"max_life": 0.55,
+	})
+	if unit_death_effects.size() > 24:
+		unit_death_effects.pop_front()
+	queue_redraw()
+
+
+func add_world_pulse(cell: Vector2i, kind: String, team_id: int = 1) -> void:
+	pulse_effects.append({
+		"cell": cell,
+		"kind": kind,
+		"team_id": team_id,
+		"life": 0.75,
+		"max_life": 0.75,
+	})
+	if pulse_effects.size() > 16:
+		pulse_effects.pop_front()
+	queue_redraw()
 
 
 func add_command_marker(cell: Vector2i, kind: String) -> void:
@@ -237,7 +286,7 @@ func _refresh_team_observation() -> void:
 
 
 func _process(delta: float) -> void:
-	if not _pan_inertia_active and attack_effects.is_empty() and command_markers.is_empty():
+	if not _pan_inertia_active and attack_effects.is_empty() and command_markers.is_empty() and unit_death_effects.is_empty() and pulse_effects.is_empty():
 		return
 	if _pan_inertia_active:
 		var before := camera_center
@@ -260,6 +309,14 @@ func _process(delta: float) -> void:
 		command_markers[index]["life"] = float(command_markers[index].get("life", 0.0)) - delta
 		if float(command_markers[index]["life"]) <= 0.0:
 			command_markers.remove_at(index)
+	for index in range(unit_death_effects.size() - 1, -1, -1):
+		unit_death_effects[index]["life"] = float(unit_death_effects[index].get("life", 0.0)) - delta
+		if float(unit_death_effects[index]["life"]) <= 0.0:
+			unit_death_effects.remove_at(index)
+	for index in range(pulse_effects.size() - 1, -1, -1):
+		pulse_effects[index]["life"] = float(pulse_effects[index].get("life", 0.0)) - delta
+		if float(pulse_effects[index]["life"]) <= 0.0:
+			pulse_effects.remove_at(index)
 	queue_redraw()
 
 
@@ -668,9 +725,11 @@ func _draw() -> void:
 	var map_us := Time.get_ticks_usec() - map_started_us if _probe_enabled else 0
 	var entities_started_us := Time.get_ticks_usec() if _probe_enabled else 0
 	_draw_entities()
+	_draw_unit_death_effects()
 	var entities_us := Time.get_ticks_usec() - entities_started_us if _probe_enabled else 0
 	_draw_command_markers()
 	_draw_attack_effects()
+	_draw_pulse_effects()
 	_draw_selection_markers()
 	_draw_input_overlay()
 	_flush_draw_probe(draw_started_us, map_us, entities_us)
@@ -1015,6 +1074,8 @@ func _draw_building(entity: WarfireEntityState) -> void:
 	var top_color := owner_color.lightened(0.18)
 	var width := (float(footprint[0]) + float(footprint[1])) * projection.cell_width * 0.34 * zoom
 	var height := maxf(24.0, 16.0 * float(footprint[0]) * zoom)
+	if _draw_building_art(entity, definition, footprint, screen, owner_color):
+		return
 	draw_set_transform(screen, 0.0, Vector2.ONE)
 	_draw_ellipse(Vector2(0, 5), width * 1.15, width * 0.35, Color(0, 0, 0, 0.28))
 	var top_center := Vector2(0, -height)
@@ -1066,6 +1127,56 @@ func _draw_building(entity: WarfireEntityState) -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+func _draw_building_art(entity: WarfireEntityState, definition: Dictionary, footprint: Array, screen: Vector2, owner_color: Color) -> bool:
+	if art_catalog == null or not art_catalog.has_method("is_ready") or not bool(art_catalog.is_ready()):
+		return false
+	var quality := _effective_art_quality()
+	var state := _building_art_state(entity)
+	var asset_id: String = art_catalog.building_asset_for_definition(definition, state, quality)
+	if asset_id.is_empty():
+		return false
+	var tint := Color(0.92, 0.98, 1.0, 1.0) if entity.team_id == human_team_id else Color(1.0, 0.91, 0.87, 1.0)
+	if not bool(art_catalog.draw_frame(self, asset_id, screen + Vector2(0.0, 4.0 * zoom), zoom, quality, {"modulate": tint})):
+		return false
+	var width := (float(footprint[0]) + float(footprint[1])) * projection.cell_width * 0.34 * zoom
+	var footprint_max := maxf(float(footprint[0]), float(footprint[1]))
+	var visual_height := maxf(34.0, 22.0 * footprint_max * zoom)
+	var badge_center := screen + Vector2(width * 0.52, -visual_height * 0.86)
+	draw_colored_polygon(_diamond(badge_center, 18.0 * zoom, 20.0 * zoom), owner_color)
+	draw_polyline(PackedVector2Array([
+		badge_center + Vector2(0, -10.0 * zoom),
+		badge_center + Vector2(9.0 * zoom, 0),
+		badge_center + Vector2(0, 10.0 * zoom),
+		badge_center + Vector2(-9.0 * zoom, 0),
+		badge_center + Vector2(0, -10.0 * zoom),
+	]), Color(0.04, 0.05, 0.04, 0.85), 1.6)
+	draw_circle(badge_center, 2.8 * zoom, owner_color.lightened(0.35))
+	if not entity.complete:
+		var progress := float(entity.construction_progress_ticks) / maxf(1.0, float(entity.construction_time_ticks))
+		_draw_progress_bar(screen + Vector2(-width * 0.5, 8.0 * zoom), width, progress, Color(0.95, 0.65, 0.22))
+	elif entity.hp < entity.max_hp:
+		_draw_progress_bar(screen + Vector2(-width * 0.5, 8.0 * zoom), width, float(entity.hp) / float(entity.max_hp), Color(0.36, 0.86, 0.36))
+	var label := _building_short_label(entity)
+	if not label.is_empty() and zoom >= 0.75:
+		var font := get_theme_default_font()
+		var font_size := int(round(15.0 * zoom))
+		var label_size := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+		var label_position := screen + Vector2(-label_size.x * 0.5, -visual_height - 11.0 * zoom)
+		draw_string_outline(font, label_position, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, Color(0.03, 0.03, 0.02, 0.95), 0, 0, 0, 1.0)
+		draw_string(font, label_position, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0.96, 0.93, 0.82))
+	return true
+
+
+func _building_art_state(entity: WarfireEntityState) -> String:
+	if entity == null:
+		return "normal"
+	if not entity.complete:
+		return "constructing"
+	if entity.hp * 100 < entity.max_hp * 55:
+		return "damaged"
+	return "normal"
+
+
 func _draw_unit(entity: WarfireEntityState) -> void:
 	var screen := _screen_for_world(Vector2(entity.pos_q) / WarfireEntityState.Q_PER_CELL)
 	if not _is_screen_visible(screen, 80.0):
@@ -1074,6 +1185,9 @@ func _draw_unit(entity: WarfireEntityState) -> void:
 	var is_selected := entity.entity_id in selection
 	if is_selected:
 		draw_arc(screen + Vector2(0, 4) * zoom, 23.0 * zoom, 0.0, TAU, 28, Color(0.98, 0.82, 0.31), 3.0)
+	if _draw_unit_art(entity, screen, team_color):
+		_draw_unit_overlays(entity, screen, team_color)
+		return
 	_draw_ellipse(screen + Vector2(0, 5) * zoom, 14.0 * zoom, 6.0 * zoom, Color(0, 0, 0, 0.25))
 	var body_color := Color(0.64, 0.54, 0.38)
 	if entity.has_tag("tag.cavalry"):
@@ -1096,6 +1210,56 @@ func _draw_unit(entity: WarfireEntityState) -> void:
 		draw_line(screen + Vector2(7, -6) * zoom, screen + Vector2(16, -20) * zoom, Color(0.75, 0.70, 0.55), 2.0)
 	elif entity.has_tag("tag.melee"):
 		draw_line(screen + Vector2(8, -6) * zoom, screen + Vector2(18, -24) * zoom, Color(0.86, 0.86, 0.78), 2.0)
+	_draw_unit_overlays(entity, screen, team_color)
+
+
+func _draw_unit_art(entity: WarfireEntityState, screen: Vector2, team_color: Color) -> bool:
+	if art_catalog == null or not art_catalog.has_method("is_ready") or not bool(art_catalog.is_ready()):
+		return false
+	var definition: Dictionary = simulation.registry.units.get(entity.definition_id, {})
+	var quality := _effective_art_quality()
+	var state := _unit_animation_state(entity, quality)
+	var asset_id: String = art_catalog.unit_asset_for_definition(definition, state, quality)
+	if asset_id.is_empty():
+		return false
+	var tint := Color(0.93, 0.98, 1.0, 1.0) if entity.team_id == human_team_id else Color(1.0, 0.92, 0.88, 1.0)
+	if not bool(art_catalog.draw_frame(self, asset_id, screen + Vector2(0.0, 4.0 * zoom), zoom, quality, {"modulate": tint})):
+		return false
+	_draw_unit_team_marker(screen, team_color, quality)
+	return true
+
+
+func _unit_animation_state(entity: WarfireEntityState, quality: String) -> String:
+	var state := "idle"
+	if entity != null:
+		var order_type := str(entity.order.get("type", ""))
+		if order_type == "ATTACK" or (order_type == "ATTACK_MOVE" and entity.target_entity_id != 0):
+			state = "attack"
+		elif order_type == "GATHER" or entity.gather_carry > 0:
+			state = "gather"
+		elif order_type in ["MOVE", "BUILD", "REPAIR", "ATTACK_MOVE"] or not entity.path.is_empty():
+			state = "move"
+		if int(_unit_hit_until_usec.get(entity.entity_id, 0)) > Time.get_ticks_usec():
+			state = "hit"
+	if quality == "low" and state in ["attack", "hit", "gather"]:
+		state = "idle"
+	return state
+
+
+func _draw_unit_team_marker(screen: Vector2, team_color: Color, quality: String) -> void:
+	draw_arc(screen + Vector2(0.0, 5.0 * zoom), 11.0 * zoom, 0.15, PI - 0.15, 16, Color(team_color.r, team_color.g, team_color.b, 0.9), maxf(1.2, 1.8 * zoom))
+	if quality == "low":
+		return
+	var flag_base := screen + Vector2(14.0, -21.0) * zoom
+	draw_line(flag_base, flag_base + Vector2(0.0, -12.0) * zoom, Color(0.16, 0.12, 0.08), maxf(1.0, 1.5 * zoom))
+	draw_colored_polygon(PackedVector2Array([
+		flag_base + Vector2(0.0, -12.0) * zoom,
+		flag_base + Vector2(10.0, -8.0) * zoom,
+		flag_base + Vector2(0.0, -3.0) * zoom,
+	]), team_color)
+
+
+func _draw_unit_overlays(entity: WarfireEntityState, screen: Vector2, _team_color: Color) -> void:
 	if entity.hp < entity.max_hp:
 		_draw_progress_bar(screen + Vector2(-18, -36) * zoom, 36.0 * zoom, float(entity.hp) / float(entity.max_hp), Color(0.34, 0.84, 0.34))
 	if entity.gather_carry > 0:
@@ -1110,7 +1274,6 @@ func _draw_unit(entity: WarfireEntityState) -> void:
 		var label_position := screen + Vector2(-label_size.x * 0.5, -42 * zoom)
 		draw_string_outline(font, label_position, role_label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, Color(0.03, 0.03, 0.02, 0.95), 0, 0, 0, 1.0)
 		draw_string(font, label_position, role_label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0.98, 0.94, 0.80))
-
 
 func _unit_short_label(entity: WarfireEntityState) -> String:
 	if entity.has_tag("tag.worker"):
@@ -1171,12 +1334,13 @@ func _draw_selection_markers() -> void:
 
 
 func _draw_command_markers() -> void:
+	var motion_enabled := _vfx_motion_enabled()
 	for marker in command_markers:
 		var cell: Vector2i = marker.get("cell", Vector2i.ZERO)
 		var kind := String(marker.get("kind", "MOVE"))
 		var ratio := clampf(float(marker.get("life", 0.0)) / float(marker.get("max_life", 0.8)), 0.0, 1.0)
 		var center := _screen_for_cell(cell) + Vector2(0, 8) * zoom
-		var radius := (13.0 + (1.0 - ratio) * 9.0) * zoom
+		var radius := (13.0 + ((1.0 - ratio) * 9.0 if motion_enabled else 0.0)) * zoom
 		var color := _command_marker_color(kind)
 		color.a = ratio * 0.92
 		draw_arc(center, radius, 0.0, TAU, 28, color, maxf(1.0, 2.2 * zoom))
@@ -1225,15 +1389,95 @@ func _command_marker_color(kind: String) -> Color:
 
 
 func _draw_attack_effects() -> void:
+	var quality := _effective_art_quality()
+	var motion_enabled := _vfx_motion_enabled()
 	for effect in attack_effects:
 		var from_cell: Vector2i = effect.get("from", Vector2i.ZERO)
 		var to_cell: Vector2i = effect.get("to", Vector2i.ZERO)
 		var ratio := clampf(float(effect.get("life", 0.0)) / float(effect.get("max_life", 1.0)), 0.0, 1.0)
 		var color := Color(0.48, 0.78, 1.0, ratio) if int(effect.get("team_id", 1)) == 1 else Color(1.0, 0.48, 0.36, ratio)
-		var from_screen := _screen_for_cell(from_cell) + Vector2(0, -28) * zoom
-		var to_screen := _screen_for_cell(to_cell) + Vector2(0, -10) * zoom
-		draw_line(from_screen, to_screen, color, maxf(1.0, 2.5 * ratio))
-		draw_circle(to_screen, 4.0 * zoom * ratio, Color(color.r, color.g, color.b, ratio * 0.7))
+		var from_screen := _screen_for_cell(from_cell) + Vector2(0, -22) * zoom
+		var to_screen := _screen_for_cell(to_cell) + Vector2(0, -8) * zoom
+		if not motion_enabled:
+			draw_line(from_screen, to_screen, Color(color.r, color.g, color.b, ratio * 0.45), maxf(1.0, 1.3 * zoom))
+			draw_circle(to_screen, 3.2 * zoom, Color(color.r, color.g, color.b, ratio * 0.7))
+			continue
+		if bool(effect.get("ranged", false)):
+			var direction := (to_screen - from_screen).normalized()
+			if direction.length_squared() < 0.001:
+				direction = Vector2.RIGHT
+			var perpendicular := Vector2(-direction.y, direction.x)
+			draw_line(from_screen, to_screen, color, maxf(1.0, 2.0 * zoom * ratio))
+			if quality != "low":
+				draw_colored_polygon(PackedVector2Array([
+					to_screen + direction * 6.0 * zoom,
+					to_screen - direction * 8.0 * zoom + perpendicular * 4.0 * zoom,
+					to_screen - direction * 8.0 * zoom - perpendicular * 4.0 * zoom,
+				]), color)
+			draw_circle(to_screen, 3.2 * zoom * ratio, Color(color.r, color.g, color.b, ratio * 0.65))
+		else:
+			var hit_drawn := false
+			if quality != "low" and art_catalog != null and art_catalog.has_method("has_frame") and bool(art_catalog.has_frame("vfx.melee_hit")):
+				hit_drawn = bool(art_catalog.draw_frame(self, "vfx.melee_hit", to_screen + Vector2(0.0, -4.0 * zoom), zoom, quality, {"modulate": Color(1.0, 1.0, 1.0, ratio)}))
+			if not hit_drawn:
+				draw_line(from_screen, to_screen, Color(color.r, color.g, color.b, ratio * 0.55), maxf(1.0, 1.4 * zoom))
+				draw_circle(to_screen, 4.0 * zoom * ratio, Color(color.r, color.g, color.b, ratio * 0.7))
+
+
+func _draw_unit_death_effects() -> void:
+	if unit_death_effects.is_empty():
+		return
+	var quality := _effective_art_quality()
+	var motion_enabled := _vfx_motion_enabled()
+	for effect in unit_death_effects:
+		var cell: Vector2i = effect.get("cell", Vector2i.ZERO)
+		var ratio := clampf(float(effect.get("life", 0.0)) / float(effect.get("max_life", 0.55)), 0.0, 1.0)
+		var screen := _screen_for_cell(cell) + Vector2(0, 4.0 * zoom)
+		if not _is_screen_visible(screen, 70.0):
+			continue
+		if not motion_enabled:
+			draw_circle(screen + Vector2(0, -6) * zoom, 5.0 * zoom, Color(0.12, 0.12, 0.10, ratio * 0.35))
+			continue
+		var asset_id := str(effect.get("asset_id", ""))
+		var drawn := false
+		if not asset_id.is_empty() and quality != "low" and art_catalog != null and art_catalog.has_method("is_ready") and bool(art_catalog.is_ready()):
+			var team_tint := Color(0.93, 0.98, 1.0, 1.0) if int(effect.get("team_id", 1)) == human_team_id else Color(1.0, 0.92, 0.88, 1.0)
+			team_tint.a = ratio * 0.88
+			drawn = bool(art_catalog.draw_frame(self, asset_id, screen, zoom, quality, {"modulate": team_tint}))
+		if not drawn:
+			draw_circle(screen + Vector2(0, -8) * zoom, 8.0 * zoom * (1.1 - ratio * 0.35), Color(0.12, 0.12, 0.10, ratio * 0.35))
+
+
+func _draw_pulse_effects() -> void:
+	if pulse_effects.is_empty():
+		return
+	var quality := _effective_art_quality()
+	var motion_enabled := _vfx_motion_enabled()
+	for effect in pulse_effects:
+		var cell: Vector2i = effect.get("cell", Vector2i.ZERO)
+		var ratio := clampf(float(effect.get("life", 0.0)) / float(effect.get("max_life", 0.75)), 0.0, 1.0)
+		var progress := 1.0 - ratio
+		var center := _screen_for_cell(cell) + Vector2(0, 4.0 * zoom)
+		if not _is_screen_visible(center, 90.0):
+			continue
+		var kind := str(effect.get("kind", ""))
+		var color := Color(0.95, 0.78, 0.34, ratio * 0.9)
+		if kind == "building_completed":
+			color = Color(0.58, 0.88, 0.52, ratio * 0.9)
+		elif kind == "tech_researched":
+			color = Color(0.50, 0.78, 0.95, ratio * 0.9)
+		elif kind == "building_destroyed":
+			color = Color(0.95, 0.42, 0.30, ratio * 0.9)
+		if not motion_enabled:
+			draw_arc(center, 16.0 * zoom, 0.0, TAU, 24, Color(color.r, color.g, color.b, ratio * 0.65), maxf(1.2, 1.8 * zoom))
+			continue
+		var radius := (18.0 + progress * (26.0 if quality != "low" else 14.0)) * zoom
+		draw_arc(center, radius, 0.0, TAU, 28, color, maxf(1.2, 2.2 * zoom))
+		if quality != "low":
+			draw_arc(center, radius * 0.62, 0.0, TAU, 20, Color(color.r, color.g, color.b, ratio * 0.45), maxf(1.0, 1.4 * zoom))
+			for angle in [-PI * 0.5, PI * 0.25, PI * 0.75]:
+				var direction := Vector2(cos(angle), sin(angle))
+				draw_line(center + direction * radius * 0.35, center + direction * radius * 0.62, color, maxf(1.0, 1.5 * zoom))
 
 
 func _draw_input_overlay() -> void:

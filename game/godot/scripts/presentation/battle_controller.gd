@@ -132,6 +132,7 @@ var _selection_icon_id: String = ""
 var _last_hud_resources: Dictionary = {}
 var _minimap_alert_until_tick: int = -1
 var _compact_layout: bool = false
+var _pending_death_cells: Dictionary = {}
 
 var theme_font: Font
 var ui_theme: Theme
@@ -2714,18 +2715,37 @@ func _collect_new_events() -> void:
 		elif event_type == "BUILDING_COMPLETED" and event_player_id == local_player_id:
 			_set_status("建筑完成：" + _definition_name(String(event.get("definition_id", ""))), UiTokens.COLOR_STATE_SUCCESS)
 			AudioManager.play_event("audio.building.completed", self)
+			var completed_building := simulation.world.get_entity(int(event.get("entity_id", 0)))
+			if completed_building != null and battlefield != null:
+				battlefield.add_world_pulse(completed_building.cell, "building_completed", local_team_id)
 		elif event_type == "UNIT_TRAINED" and event_player_id == local_player_id:
 			_set_status("训练完成：" + _definition_name(String(event.get("unit_id", ""))), UiTokens.COLOR_STATE_SUCCESS)
 			AudioManager.play_event("audio.unit.produced", self)
 		elif event_type == "AGE_RESEARCHED" and event_player_id == local_player_id:
 			_set_status("时代升级完成", UiTokens.COLOR_BRASS_BRIGHT)
 			AudioManager.play_event("audio.age.advanced", self)
+			var age_base := _qa_main_base(local_player_id)
+			if age_base != null and battlefield != null:
+				battlefield.add_world_pulse(age_base.cell, "age_researched", local_team_id)
 		elif event_type == "TECH_RESEARCHED" and event_player_id == local_player_id:
 			_set_status("科技研究完成：" + _definition_name(String(event.get("technology_id", ""))), UiTokens.COLOR_BRASS_BRIGHT)
 			AudioManager.play_event("audio.research.completed", self)
+			var tech_base := _qa_main_base(local_player_id)
+			if tech_base != null and battlefield != null:
+				battlefield.add_world_pulse(tech_base.cell, "tech_researched", local_team_id)
 		elif event_type == "ENTITY_DIED":
 			var dead_definition_id := String(event.get("definition_id", ""))
 			AudioManager.play_event("audio.building.destroyed" if registry.buildings.has(dead_definition_id) else "audio.unit.died", self)
+			var dead_entity_id := int(event.get("entity_id", 0))
+			var death_cell := Vector2i(-1, -1)
+			if _pending_death_cells.has(dead_entity_id):
+				death_cell = _pending_death_cells[dead_entity_id]
+				_pending_death_cells.erase(dead_entity_id)
+			if death_cell.x >= 0 and battlefield != null:
+				if registry.units.has(dead_definition_id):
+					battlefield.add_unit_death_effect(death_cell, dead_definition_id, int(event.get("owner_id", 1)))
+				elif registry.buildings.has(dead_definition_id):
+					battlefield.add_world_pulse(death_cell, "building_destroyed", int(event.get("owner_id", 1)))
 			if int(event.get("owner_id", -1)) == local_player_id:
 				_refresh_control_group_buttons()
 				_set_status("我方单位或建筑被摧毁", UiTokens.COLOR_STATE_DANGER)
@@ -2734,28 +2754,53 @@ func _collect_new_events() -> void:
 			var to_value: Array = event.get("target_cell", [])
 			var attacker_id := int(event.get("attacker_id", 0))
 			var attacker := simulation.world.get_entity(attacker_id)
+			var target_kind := _damage_target_kind(event)
 			if int(event.get("target_owner_id", -1)) == local_player_id and to_value.size() == 2 and minimap != null:
 				if minimap.has_method("set_alert_cells"):
 					minimap.call("set_alert_cells", [Vector2i(int(to_value[0]), int(to_value[1]))])
 					_minimap_alert_until_tick = simulation.world.tick + 40
 			if from_value.size() == 2 and to_value.size() == 2:
 				var team_id := attacker.team_id if attacker != null else 1
-				battlefield.add_attack_effect(Vector2i(int(from_value[0]), int(from_value[1])), Vector2i(int(to_value[0]), int(to_value[1])), team_id)
+				battlefield.add_attack_effect(
+					Vector2i(int(from_value[0]), int(from_value[1])),
+					Vector2i(int(to_value[0]), int(to_value[1])),
+					team_id,
+					attacker.definition_id if attacker != null else "",
+					attacker != null and attacker.has_tag("tag.ranged")
+				)
+			var damage_target_id := int(event.get("target_id", 0))
+			if target_kind == WarfireEntityState.Kind.UNIT and damage_target_id > 0 and battlefield != null:
+				battlefield.note_unit_hit(damage_target_id)
+			if int(event.get("target_hp", 1)) <= 0 and to_value.size() == 2:
+				_pending_death_cells[damage_target_id] = Vector2i(int(to_value[0]), int(to_value[1]))
 			if int(event.get("target_owner_id", -1)) == local_player_id:
-				AudioManager.play_event("audio.building.damaged" if int(event.get("target_kind", 0)) == WarfireEntityState.Kind.BUILDING else "audio.unit.hit", self)
+				AudioManager.play_event("audio.building.damaged" if target_kind == WarfireEntityState.Kind.BUILDING else "audio.unit.hit", self)
 			elif attacker != null and attacker.owner_id == local_player_id:
 				AudioManager.play_event("audio.unit.attack", self)
 			if int(event.get("target_owner_id", -1)) == local_player_id and simulation.world.tick - _last_attack_notice_tick >= 20:
 				_last_attack_notice_tick = simulation.world.tick
 				if str(event.get("target_definition_id", "")) == "building.core.main_base":
 					_set_status("主基地遭到攻击！", UiTokens.COLOR_STATE_DANGER)
-				elif int(event.get("target_kind", 0)) == WarfireEntityState.Kind.BUILDING:
+				elif target_kind == WarfireEntityState.Kind.BUILDING:
 					_set_status("我方建筑遭到攻击！", UiTokens.COLOR_STATE_DANGER)
 				else:
 					_set_status("我方部队正在交战", UiTokens.COLOR_STATE_WARNING)
 		elif event_type == "MATCH_END":
 			_set_status("对局结束", UiTokens.COLOR_BRASS_BRIGHT)
 	_last_event_index = events.size()
+
+
+func _damage_target_kind(event: Dictionary) -> int:
+	var explicit_kind := int(event.get("target_kind", -1))
+	if explicit_kind >= 0:
+		return explicit_kind
+	if registry != null:
+		var target_definition_id := str(event.get("target_definition_id", ""))
+		if registry.units.has(target_definition_id):
+			return WarfireEntityState.Kind.UNIT
+		if registry.buildings.has(target_definition_id):
+			return WarfireEntityState.Kind.BUILDING
+	return -1
 
 
 func _show_match_end() -> void:

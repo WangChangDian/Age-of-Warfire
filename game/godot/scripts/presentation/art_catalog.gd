@@ -11,6 +11,8 @@ var _manifest: Dictionary = {}
 var _load_time_usec := 0
 var _atlas_sha256 := ""
 var _resource_asset_ids: Array[String] = []
+var _building_profiles: Dictionary = {}
+var _unit_profiles: Dictionary = {}
 
 
 func ensure_loaded() -> bool:
@@ -81,6 +83,17 @@ func ensure_loaded() -> bool:
 		}
 		if str(asset.get("kind", "")) == "resource" and str(asset.get("render_state", "normal")) == "normal" and not (asset.get("content_tags", []) as Array).is_empty():
 			_resource_asset_ids.append(asset_id)
+		var visual_profile_id := str(asset.get("visual_profile_id", ""))
+		var render_state := str(asset.get("render_state", ""))
+		if not visual_profile_id.is_empty():
+			if str(asset.get("kind", "")) == "building":
+				if not _building_profiles.has(visual_profile_id):
+					_building_profiles[visual_profile_id] = {}
+				(_building_profiles[visual_profile_id] as Dictionary)[render_state] = asset_id
+			elif str(asset.get("kind", "")) == "unit":
+				if not _unit_profiles.has(visual_profile_id):
+					_unit_profiles[visual_profile_id] = {}
+				(_unit_profiles[visual_profile_id] as Dictionary)[render_state] = asset_id
 	_resource_asset_ids.sort()
 	_load_time_usec = Time.get_ticks_usec() - started
 	return _atlas != null and not _frames.is_empty()
@@ -174,6 +187,49 @@ func resource_asset_for_definition(definition: Dictionary, depleted: bool, _qual
 						return depleted_id
 				return asset_id
 	return ""
+
+
+func building_asset_for_definition(definition: Dictionary, state: String = "normal", quality: String = "high") -> String:
+	ensure_loaded()
+	var visual_profile_id := str(definition.get("visual_profile_id", ""))
+	var profile: Dictionary = _building_profiles.get(visual_profile_id, {})
+	if profile.is_empty():
+		return ""
+	var asset_id := str(profile.get(state, profile.get("normal", "")))
+	if asset_id.is_empty():
+		return ""
+	return resolve_frame_id(asset_id, quality)
+
+
+func unit_asset_for_definition(definition: Dictionary, state: String = "idle", quality: String = "high") -> String:
+	ensure_loaded()
+	var visual_profile_id := str(definition.get("visual_profile_id", ""))
+	var profile: Dictionary = _unit_profiles.get(visual_profile_id, {})
+	if profile.is_empty():
+		return ""
+	var requested := state
+	if quality.to_lower() == "low" and requested in ["attack", "hit", "gather"]:
+		requested = "idle"
+	var asset_id := str(profile.get(requested, ""))
+	if asset_id.is_empty():
+		for fallback_state in ["idle", "move", "gather"]:
+			if profile.has(fallback_state):
+				asset_id = str(profile[fallback_state])
+				break
+	if asset_id.is_empty():
+		return ""
+	return resolve_frame_id(asset_id, quality)
+
+
+func profile_states(kind: String, visual_profile_id: String) -> Array[String]:
+	ensure_loaded()
+	var source: Dictionary = _building_profiles if kind == "building" else _unit_profiles
+	var profile: Dictionary = source.get(visual_profile_id, {})
+	var states: Array[String] = []
+	for state in profile.keys():
+		states.append(str(state))
+	states.sort()
+	return states
 
 
 func draw_frame(canvas: CanvasItem, asset_id: String, screen_position: Vector2, zoom: float, quality: String = "high", options: Dictionary = {}) -> bool:

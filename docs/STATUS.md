@@ -56,7 +56,7 @@
 | P4 回放 | 本地回放加载、播放/暂停、倍速、Seek、基础 Replay UI 已实现；兼容规则与未完成限制见 §7 |
 | ADR-0014 | 仍为提议、待项目负责人批准；当前仅实现 1800 Tick（20 Tick/s × 90 秒）重连窗口，超窗后拒绝重连但保留席位/实体至比赛结束，无 AI 托管、判负或席位释放 |
 | UI/UX 体验升级 | 已建立 [UI_UX_DESIGN_SYSTEM.md](art/UI_UX_DESIGN_SYSTEM.md) 与 [AUDIO_GUIDELINES.md](art/AUDIO_GUIDELINES.md) 契约；阶段 1–4 的共享主题、主大厅、联机大厅/房间/资料战绩、战斗 HUD/上下文栏/覆盖层与回放界面重构已完成；阶段 5 已补统一原创矢量图标清单、音频总线/设置/后台恢复接口与 27 个事件 ID（未提交外部音频文件）。阶段 6 桌面截图、最终 `tools/ci.sh` 快速门禁、字体/链接/SHA 校验与边界记录见 `~/.warfire/smoke/ui-ux-sprint-20261217/EVIDENCE.md`；本轮未跑 `tools/ci.sh --full`，新视觉、音频与触控的真机/真实手指验收仍待项目负责人完成 |
-| UI/UX 深化批次（2026-12-17） | 阶段 1 已完成：移除 Battle 准备层重复 AI 难度选择，HUD 重排与 960×540 紧凑布局验证。阶段 2 已完成：AudioManager 事件播放池/持久静音修复、真实设置面板、28 个项目原创 WAV 覆盖 29 个事件。阶段 3 已完成：建造/生产/科技/时代/部队命令分组卡片抽屉与全局微动效、`reduce_motion` 降级。阶段 4 已完成：原创 SVG→PNG 美术资产管线（`temperate_v1`）、草地/泥土/道路/石地/浅水岸线、树木/食物/金矿/岩石及耗尽变体接入 Battlefield，缺失帧保留程序化回退；1280×720 近/标准/远截图与加载/渲染指标归档。证据 `~/.warfire/smoke/ui-ux-next-20261217/EVIDENCE.md`；后续阶段按 5 收口 |
+| UI/UX 深化批次（2026-12-17） | 阶段 1–5 已完成：准备层难度去重与战斗 HUD 重排；AudioManager 播放池/持久静音、真实设置面板与 28 个项目原创 WAV；操作卡组抽屉与全局微动效；原创 SVG→PNG 美术管线（`temperate_v1`）与地形/资源接入；阶段 5 扩展至 48 帧，新增主基地/住房/兵营 3 态（normal/damaged/constructing）、农民/剑士/弓箭手基础状态与 `vfx.melee_hit`，接入权威状态/事件驱动的命中/远程箭矢/死亡/建成/升级脉冲及 low/`reduce_motion` 降级，其余建筑/单位保留程序化回退。1280×720/960×540 截图、Art Pipeline 681、Battle Integration 150 等相关回归与最终 `tools/ci.sh` 快速门禁通过；证据 `~/.warfire/smoke/ui-ux-next-20261217/`（日志 `logs/final-ci-quick.log`）；未跑 `tools/ci.sh --full`，新视觉真机验收未完成 |
 
 ## 5. 已完成证据索引（本机路径）
 
@@ -70,7 +70,7 @@
 - 2026-12-17 Android 设备状态与进程清理：`~/.warfire/smoke/p2p3-device-state-closeout-20261217/EVIDENCE.md`
 - 最近一次完整门禁（2026-12-16 阶段 4）：`~/.warfire/smoke/p2p3-stage4-ci-full-20261216.log`；本轮治理不重跑 `tools/ci.sh --full`
 - UI/UX 体验升级 Sprint（2026-12-17，桌面截图 + 最终快速门禁，不含真机）：`~/.warfire/smoke/ui-ux-sprint-20261217/EVIDENCE.md`
-- UI/UX 深化批次（2026-12-17，阶段 1 桌面截图与回归，不含真机）：`~/.warfire/smoke/ui-ux-next-20261217/EVIDENCE.md`
+- UI/UX 深化批次（2026-12-17，阶段 1–5 桌面截图、回归与最终快速门禁，不含真机）：`~/.warfire/smoke/ui-ux-next-20261217/EVIDENCE.md`
 
 ## 6. 项目负责人人工验收反馈（2026-12-17）
 
@@ -92,4 +92,4 @@
 - **4V4 同时退出日志噪声**：历史 4V4 记录到 ENet `Unable to send packet on channel 0, max channels: 0`；不影响已记录的 8 人流程，但尚无修复后复测证据，列为后续广播清理项。
 - **ADR-0014 待批准**：批准前不得实现或描述 AI 托管、判负、席位释放为已生效。
 - **正式发布**：正式 Android applicationId / iOS Bundle ID、Distribution 签名、商店资料和正式发布包均未开始。
-- **UI/UX 深化边界**：真机新视觉排版、safe area、触控/双指缩放、后台音频恢复与真实扬声器/耳机/蓝牙听感未验收；上一轮仅落地音频接口，本批阶段 2 已补 28 个项目原创程序化 WAV 和真实设置面板，但音频资产仍需项目负责人真机听感验收。地图 2.5D/手绘资产垂直切片尚未开始，仅完成大厅程序化背景。上述项目不得写成通过。
+- **UI/UX 深化边界**：真机新视觉排版、safe area、触控/双指缩放、后台音频恢复与真实扬声器/耳机/蓝牙听感未验收；阶段 2 已补 28 个项目原创程序化 WAV 和真实设置面板，但音频资产仍需项目负责人真机听感验收。阶段 4–5 已完成原创程序化矢量图集（`temperate_v1`、48 帧）的地形/资源、3 座建筑、3 个单位和基础 VFX 垂直切片；其余建筑/单位仍使用程序化回退，正式手绘/2.5D 资产、真机像素密度/性能验收均未完成。上述项目不得写成通过。

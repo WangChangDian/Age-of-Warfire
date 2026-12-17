@@ -1,6 +1,7 @@
 extends SceneTree
 
 const ArtCatalogScript = preload("res://scripts/presentation/art_catalog.gd")
+const AudioManager = preload("res://scripts/audio/audio_manager.gd")
 const MANIFEST_PATH := "res://assets/art/ART_MANIFEST.json"
 const LICENSES_PATH := "res://assets/art/ART_LICENSES.json"
 
@@ -124,10 +125,28 @@ func _run() -> void:
 	_check(not catalog.draw_frame(null, "terrain.grass.a", Vector2.ZERO, 1.0), "missing canvas draw returns false safely")
 	_check(not catalog.draw_frame(Control.new(), "missing.asset", Vector2.ZERO, 1.0), "missing catalog asset returns false safely")
 	_check(int(catalog.load_time_usec()) >= 0, "catalog records load timing")
+	for profile_id in ["visual.building.core.main_base", "visual.building.core.house", "visual.building.core.barracks"]:
+		var building_states: Array[String] = catalog.profile_states("building", profile_id)
+		for required_state in ["normal", "damaged", "constructing"]:
+			_check(required_state in building_states, "building profile contains state: %s/%s" % [profile_id, required_state])
+	for profile_entry in [
+		["visual.unit.core.villager", ["idle", "move", "gather", "death"]],
+		["visual.unit.core.swordsman", ["idle", "move", "attack", "hit", "death"]],
+		["visual.unit.core.archer", ["idle", "move", "attack", "hit", "death"]],
+	]:
+		var unit_states: Array[String] = catalog.profile_states("unit", str(profile_entry[0]))
+		for required_state in profile_entry[1]:
+			_check(str(required_state) in unit_states, "unit profile contains state: %s/%s" % [profile_entry[0], required_state])
+	_check(catalog.has_frame("vfx.melee_hit"), "original melee hit VFX frame exists")
 
 	var registry := WarfireContentRegistry.new()
 	var errors := registry.load_pack("res://data/content_packs/core.base/manifest.json")
 	_check(errors.is_empty(), "content pack remains loadable without art content changes")
+	_check(str(catalog.building_asset_for_definition(registry.buildings.get("building.core.main_base", {}), "damaged", "high")) == "building.main_base.damaged", "main base definition maps to damaged sprite by visual profile")
+	_check(str(catalog.unit_asset_for_definition(registry.units.get("unit.core.archer", {}), "attack", "high")) == "unit.archer.attack", "archer definition maps to attack frame by visual profile")
+	_check(str(catalog.unit_asset_for_definition(registry.units.get("unit.core.villager", {}), "gather", "high")) == "unit.worker.gather", "worker definition maps to gather frame by visual profile")
+	_check(str(catalog.unit_asset_for_definition(registry.units.get("unit.core.swordsman", {}), "attack", "low")) == "unit.swordsman.idle", "low quality degrades attack animation to idle frame")
+	_check(str(catalog.unit_asset_for_definition({"visual_profile_id": "visual.unit.core.spearman"}, "idle", "high")).is_empty(), "unimplemented unit visual falls back to procedural path")
 	var simulation := WarfireSimulationRunner.new()
 	errors = simulation.start_match(registry, "map.warfire_crossroads", [
 		{"player_id": 1, "team_id": 1, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team1.slot1", "team_slot": 1},
@@ -137,6 +156,7 @@ func _run() -> void:
 	var view = load("res://scripts/presentation/battlefield_view.gd").new()
 	root.add_child(view)
 	view.configure(simulation, 1, WarfireInputModeController.new())
+	view.art_quality_override = "high"
 	_check(view.art_catalog != null and bool(view.art_catalog.is_ready()), "battlefield view attaches loaded art catalog")
 	var role_counts: Dictionary = {}
 	for y in range(simulation.map_state.size_cells.y):
@@ -157,6 +177,42 @@ func _run() -> void:
 	var metrics: Dictionary = view.get_art_metrics()
 	_check(bool(metrics.get("catalog_ready", false)) and int(metrics.get("map_cells", 0)) == 48 * 48, "battlefield reports art catalog metrics and map size")
 	_check(str(metrics.get("quality", "")) in ["low", "medium", "high"], "battlefield exposes low/medium/high quality interface")
+	var base := _find_building(simulation, 1, "tag.main_base")
+	_check(base != null, "main base exists for building art state checks")
+	if base != null:
+		_check(view._building_art_state(base) == "normal", "completed undamaged building resolves normal art state")
+		var original_hp := base.hp
+		base.hp = 1
+		_check(view._building_art_state(base) == "damaged", "low-health building resolves damaged art state")
+		base.complete = false
+		_check(view._building_art_state(base) == "constructing", "incomplete building resolves constructing art state")
+		base.complete = true
+		base.hp = original_hp
+	var test_unit_id := simulation.spawn_unit(1, "unit.core.swordsman", Vector2i(10, 10))
+	var test_unit := simulation.world.get_entity(test_unit_id)
+	_check(view._unit_animation_state(test_unit, "high") == "idle", "idle authoritative unit resolves idle sprite state")
+	test_unit.order = {"type": "MOVE"}
+	_check(view._unit_animation_state(test_unit, "high") == "move", "moving authoritative unit resolves move sprite state")
+	test_unit.order = {"type": "ATTACK"}
+	_check(view._unit_animation_state(test_unit, "high") == "attack", "attacking authoritative unit resolves attack sprite state")
+	view.note_unit_hit(test_unit_id)
+	_check(view._unit_animation_state(test_unit, "high") == "hit", "recent damage event resolves hit sprite state")
+	_check(view._unit_animation_state(test_unit, "low") == "idle", "low quality suppresses transient hit animation")
+	view.add_attack_effect(Vector2i(10, 10), Vector2i(11, 10), 1, "unit.core.archer", true)
+	_check(not view.attack_effects.is_empty() and bool(view.attack_effects[-1].get("ranged", false)), "ranged attack effect records projectile presentation")
+	view.add_unit_death_effect(Vector2i(10, 10), "unit.core.swordsman", 1)
+	_check(not view.unit_death_effects.is_empty() and str(view.unit_death_effects[-1].get("asset_id", "")) == "unit.swordsman.death", "death event resolves authoritative unit death frame")
+	view.add_world_pulse(Vector2i(8, 8), "age_researched", 1)
+	_check(not view.pulse_effects.is_empty(), "upgrade event queues world feedback pulse")
+	var previous_settings := AudioManager.active_settings()
+	var reduced_settings := previous_settings.duplicate(true)
+	reduced_settings["reduce_motion"] = true
+	AudioManager.apply_settings(reduced_settings)
+	_check(not view._vfx_motion_enabled(), "reduced-motion setting disables animated VFX paths")
+	AudioManager.apply_settings(previous_settings)
+	_check(view._vfx_motion_enabled() == not bool(previous_settings.get("reduce_motion", false)), "VFX motion preference restores after settings change")
+	view._process(1.0)
+	_check(view.attack_effects.is_empty() and view.unit_death_effects.is_empty() and view.pulse_effects.is_empty(), "transient VFX expire without touching simulation state")
 	view.queue_free()
 	await process_frame
 	_finish()
@@ -166,6 +222,14 @@ func _check(condition: bool, message: String) -> void:
 	checks += 1
 	if not condition:
 		failures.append(message)
+
+
+func _find_building(sim: WarfireSimulationRunner, player_id: int, tag: String) -> WarfireEntityState:
+	for entity_id in sim.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
+		var entity := sim.world.get_entity(entity_id)
+		if entity.owner_id == player_id and entity.has_tag(tag):
+			return entity
+	return null
 
 
 func _finish() -> void:

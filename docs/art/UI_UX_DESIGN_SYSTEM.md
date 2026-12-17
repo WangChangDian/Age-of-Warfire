@@ -174,7 +174,7 @@
 
 - 已落地：共享主题/组件与原创内联矢量图标、主大厅程序化背景与难度卡片、联机大厅/创建房间/房间页/资料战绩、战斗 HUD/选择面板/操作栏/覆盖层、回放时间轴与只读小地图；音频总线/事件接口在 Boot/Battle/Replay 生命周期接入。
 - 桌面验证：36 张 1280×720 / 960×540 可见窗口截图、最终 `tools/ci.sh` 快速门禁与字体/链接/SHA 校验通过，详见 `~/.warfire/smoke/ui-ux-sprint-20261217/EVIDENCE.md`。
-- 未完成边界：真机新视觉/真实手指与硬件触控尚未人工验收；正式授权音频资产与地图 2.5D/手绘视觉垂直切片尚未制作，不得将接口或桌面截图写成资产完成。
+- Sprint 结束时边界：真机新视觉/真实手指与硬件触控尚未人工验收；正式授权音频资产与地图 2.5D/手绘视觉垂直切片尚未制作，不得将接口或桌面截图写成资产完成。后续深化阶段的阶段 2 音频资产与阶段 4–5 原创美术垂直切片见 10.2、10.4–10.5，仍不代表正式发布级资产或真机验收完成。
 
 ### 10.1 2026-12-17 下一批深化：阶段 1
 
@@ -195,3 +195,10 @@
 
 - 建立原创 SVG → PNG 图集资产管线（`tools/generate_art_assets.py`、`ART_MANIFEST.json`、`ART_LICENSES.json`），记录 `art_profile_version=temperate_v1`、帧矩形、渲染/落地锚点、来源许可、哈希及 low/medium/high LOD；不修改内容包 0.2.1。
 - Battlefield 已用图集绘制草地、泥土过渡、道路、石地、浅水与岸线，以及树木、食物丛、金矿、岩石和资源耗尽变体；资源映射按内容 tags，缺失帧回退程序化绘制。桌面 1280×720 近/标准/远三档截图与 24 帧图集加载/地形预渲染指标已归档 `~/.warfire/smoke/ui-ux-next-20261217/`。
+
+### 10.5 2026-12-17 下一批深化：阶段 5
+
+- 原创 `temperate_v1` 图集扩展至 48 帧：主基地/住房/兵营各正常、受损、在建三态，农民待机/移动/采集/死亡，剑士与弓箭手待机/移动/攻击/受击/死亡，以及近战命中帧 `vfx.melee_hit`；建筑/单位按 `visual_profile_id` 映射，缺失画像继续使用既有程序化绘制。
+- Battlefield 以权威状态/事件驱动姿态与反馈：近战命中、远程箭矢与命中、受击瞬态、单位死亡帧、建筑受损/在建态、建筑完成/摧毁、科技与升时代脉冲；保留选择圈、目标圈、移动/攻击/攻击移动/建造/维修/集结点标记及低/中/高画质接口。`DAMAGE_DEALT` 的目标类型在表现层通过 ContentRegistry 由 `target_definition_id` 推导，不修改权威事件载荷或 Simulation。
+- 降级行为：low 画质切换简化地形/资源帧，并把攻击/受击/采集姿态降级为待机；`reduce_motion=true` 时关闭脉冲扩散、箭矢箭头/高亮和动态受击帧，保留静态命令/目标反馈，不阻塞输入或改变 Tick/伤害判定。
+- 桌面验证：1280×720 与 960×540 的 3 建筑/3 单位、建筑状态、选择/命令、操作抽屉、战斗 VFX、升级脉冲截图归档 `~/.warfire/smoke/ui-ux-next-20261217/stage5-*`；Art Pipeline 681、Battle Integration 150、Input Gesture 62、Visibility 61、Safe Area 9、UI Theme 261、Replay UI 19、Audio Manager 511、Battle Network Lifecycle 62、Release QA Gate 12、Lobby 137、Combat Targeting 17 与最终 `tools/ci.sh` 快速门禁通过（`logs/final-ci-quick.log`）。未执行 `tools/ci.sh --full`，新视觉真机/真实手指验收未完成，其他建筑/单位仍为程序化回退。
