@@ -4,6 +4,9 @@ const Tokens = preload("res://scripts/ui/ui_tokens.gd")
 const ThemeBuilder = preload("res://scripts/ui/ui_theme.gd")
 const Components = preload("res://scripts/ui/ui_components.gd")
 const BootScript = preload("res://scripts/boot/Boot.gd")
+const Effects = preload("res://scripts/ui/ui_effects.gd")
+const AudioManager = preload("res://scripts/audio/audio_manager.gd")
+const DrawerScript = preload("res://scripts/ui/action_drawer.gd")
 
 var checks: int = 0
 var failures: Array[String] = []
@@ -83,6 +86,7 @@ func _test_theme() -> void:
 
 
 func _test_components() -> void:
+	AudioManager.apply_settings(AudioManager.default_settings())
 	var host := Control.new()
 	host.size = Vector2(800, 600)
 	root.add_child(host)
@@ -205,6 +209,45 @@ func _test_components() -> void:
 		host.add_child(icon)
 		_check(icon.get("icon_id") == icon_id, "icon builder preserves id: %s" % icon_id)
 	_check(Components.icon_id_for_resource("resource.food") == Tokens.ICON_RESOURCE_FOOD, "resource icon mapping")
+
+	var fx_button: Button = Components.make_button("动效", "secondary")
+	host.add_child(fx_button)
+	_check(Effects.motion_enabled(), "micro-motion is enabled by default")
+	Effects.button_press(fx_button)
+	_check(fx_button.has_meta("ui_effect_tween"), "button press starts a scale feedback tween")
+	Effects.button_release(fx_button)
+	var fx_control := Control.new()
+	host.add_child(fx_control)
+	Effects.fade_in(fx_control, 0.12, 0.0)
+	_check(fx_control.has_meta("ui_effect_tween") and fx_control.modulate.a < 1.0, "panel fade starts from transparent")
+	var drawer = DrawerScript.new()
+	host.add_child(drawer)
+	drawer.open_drawer("建造", "选择卡片", [
+		{"section": "建筑", "icon": Tokens.ICON_COMMAND_BUILD, "title": "住房", "meta": "木 50", "detail": "时代：第一时代 · 人口", "reason": "资源不足", "enabled": false, "action": "build", "data": "test"},
+		{"section": "建筑", "icon": Tokens.ICON_COMMAND_BUILD, "title": "兵营", "meta": "木 150", "detail": "时代：第一时代 · 军事", "reason": "", "enabled": true, "action": "build", "data": "test2"},
+	])
+	_check(drawer.is_open() and drawer.header_title_label.text == "建造", "action drawer opens with contextual title")
+	var drawer_cards: Array = drawer.items_box.find_children("*", "Button", true, false)
+	_check(drawer_cards.size() == 2, "action drawer builds one card per item")
+	_check(drawer.items_box.find_children("DrawerSection", "Label", true, false).size() == 1, "action drawer groups cards by section")
+	_check((drawer_cards[0] as Button).disabled and (drawer_cards[0] as Button).tooltip_text == "资源不足", "disabled action card exposes its reason")
+	drawer.close_drawer()
+	_check(not drawer.is_open(), "action drawer closes without touching selection")
+
+	var reduced := AudioManager.default_settings()
+	reduced["reduce_motion"] = true
+	AudioManager.apply_settings(reduced)
+	_check(not Effects.motion_enabled(), "reduce-motion preference disables effects")
+	var static_button: Button = Components.make_button("静态", "secondary")
+	host.add_child(static_button)
+	Effects.button_press(static_button)
+	_check(static_button.scale == Vector2.ONE and not static_button.has_meta("ui_effect_tween"), "reduced motion keeps button feedback static")
+	var static_fade := Control.new()
+	static_fade.modulate.a = 0.2
+	host.add_child(static_fade)
+	Effects.fade_in(static_fade, 0.12, 0.0)
+	_check(is_equal_approx(static_fade.modulate.a, 1.0) and not static_fade.has_meta("ui_effect_tween"), "reduced motion makes fades instant")
+	AudioManager.apply_settings(AudioManager.default_settings())
 
 	for _frame in range(2):
 		await process_frame

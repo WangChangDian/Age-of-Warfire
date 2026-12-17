@@ -14,6 +14,7 @@ const MAX_SLOTS_PER_TEAM := 4
 const UiTokens = preload("res://scripts/ui/ui_tokens.gd")
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 const UiComponents = preload("res://scripts/ui/ui_components.gd")
+const UiEffects = preload("res://scripts/ui/ui_effects.gd")
 const MapPreviewScript = preload("res://scripts/ui/map_preview.gd")
 const AudioManager = preload("res://scripts/audio/audio_manager.gd")
 const BASE_MARGIN_HORIZONTAL := 24
@@ -870,6 +871,7 @@ func _on_profile_pressed() -> void:
 		return
 	AudioManager.play_event("audio.ui.click", self)
 	_show_profile_view()
+	UiEffects.fade_in(right_stack, 0.12, 0.0)
 	_set_feedback("", false)
 	_set_profile_feedback("", false)
 	_clear_profile_matches()
@@ -957,6 +959,7 @@ func _on_profile_back_pressed() -> void:
 	_set_feedback("", false)
 	_set_profile_feedback("", false)
 	_show_browser_view()
+	UiEffects.fade_in(right_stack, 0.12, 0.0)
 
 
 func _on_refresh_rooms_pressed() -> void:
@@ -1672,6 +1675,7 @@ func _on_view_tab_pressed(tab_id: String) -> void:
 		_set_profile_feedback("", false)
 	_browser_tab = tab_id
 	_show_browser_view()
+	UiEffects.fade_in(right_stack, 0.12, 0.0)
 
 
 func _set_room_list_status(text: String, tone: String) -> void:

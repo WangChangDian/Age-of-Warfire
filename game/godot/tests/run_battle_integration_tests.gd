@@ -125,6 +125,25 @@ func _run() -> void:
 	var group_a := controller.simulation.spawn_unit(1, "unit.core.swordsman", base.cell + Vector2i(5, 0))
 	var group_b := controller.simulation.spawn_unit(1, "unit.core.swordsman", base.cell + Vector2i(6, 0))
 	controller._set_selection([group_a, group_b])
+	var combat_payload: Dictionary = controller._build_context_drawer_payload()
+	var combat_items: Array = combat_payload.get("items", [])
+	var combat_sections: Dictionary = {}
+	var formation_count := 0
+	for raw_item in combat_items:
+		if raw_item is Dictionary:
+			var item := raw_item as Dictionary
+			combat_sections[str(item.get("section", ""))] = true
+			if str(item.get("action", "")) == "control_group":
+				formation_count += 1
+	_check(str(combat_payload.get("title", "")) == "部队指令" and combat_sections.has("常用指令") and combat_sections.has("编队") and combat_sections.has("快捷"), "unit selection groups common commands, formations and shortcuts in drawer data")
+	_check(formation_count == 4, "unit drawer exposes four compact formation cards")
+	_check(controller.action_context_button != null and controller.action_context_button.visible, "context drawer button is always reachable")
+	controller._on_context_action_pressed()
+	await process_frame
+	_check(controller.action_drawer != null and controller.action_drawer.is_open(), "unit context button opens the action drawer")
+	_check(controller.action_drawer.items_box.get_child_count() >= combat_items.size(), "unit drawer renders its grouped cards")
+	controller.action_drawer.close_drawer()
+	_check(not controller.action_drawer.is_open() and controller.selected_ids == [group_a, group_b], "closing unit drawer preserves selection")
 	controller.control_group_toggle.set_pressed_no_signal(true)
 	controller._toggle_control_group_assignment()
 	_check(controller.control_group_toggle.text == "取消", "control group assignment mode has visible state")
@@ -151,6 +170,21 @@ func _run() -> void:
 		controller.simulation.world.remove_entity(entity_id)
 	controller._set_selection([base.entity_id])
 	_check(controller.selection_hp_bar != null and controller.selection_hp_bar.visible and int(controller.selection_hp_bar.value) == base.hp, "selection card shows authoritative health bar")
+	var building_payload: Dictionary = controller._build_context_drawer_payload()
+	var building_items: Array = building_payload.get("items", [])
+	var building_sections: Dictionary = {}
+	var building_meta_complete := true
+	for raw_item in building_items:
+		if raw_item is Dictionary:
+			var item := raw_item as Dictionary
+			building_sections[str(item.get("section", ""))] = true
+			if not item.has("meta") or not item.has("detail") or not item.has("reason") or not item.has("enabled"):
+				building_meta_complete = false
+	_check(str(building_payload.get("title", "")) == controller._definition_name(base.definition_id), "building drawer uses content-driven title")
+	_check(building_sections.has("生产") and building_sections.has("科技") and building_sections.has("时代"), "building drawer groups production, technology and age cards")
+	_check(building_meta_complete, "building cards expose cost, prerequisites and disabled-reason fields")
+	var context_label := controller.action_context_button.get_node_or_null("ButtonContent/ButtonLabel") as Label
+	_check(context_label != null and context_label.text == "生产/科技", "building context button labels grouped production and research")
 	_check(controller.action_bar.get_child_count() > 0 and _action_button_exists(controller, "空闲农民") and _action_button_exists(controller, "空闲部队"), "context bar exposes idle quick actions")
 	_check(controller.action_scroll != null, "context actions use a horizontal scroll container")
 	_check(controller.action_scroll.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO, "context action scroll is automatic")
@@ -172,6 +206,39 @@ func _run() -> void:
 	controller._apply_safe_area_layout()
 	controller._start_battle()
 	_check(not controller.ready_overlay.visible, "start button hides ready overlay")
+	controller._set_selection([workers[0].entity_id])
+	var worker_payload: Dictionary = controller._build_context_drawer_payload()
+	var worker_items: Array = worker_payload.get("items", [])
+	var worker_build_card: Dictionary = {}
+	for raw_item in worker_items:
+		if raw_item is Dictionary and str((raw_item as Dictionary).get("action", "")) == "build":
+			worker_build_card = raw_item as Dictionary
+			break
+	_check(str(worker_payload.get("title", "")) == "建造" and not worker_build_card.is_empty(), "worker drawer exposes data-driven building cards")
+	_check(str(worker_build_card.get("meta", "")) != "" and str(worker_build_card.get("detail", "")).contains("时代："), "worker build card shows cost and age context")
+	var worker_player := controller.simulation.world.get_player(1)
+	var saved_worker_resources: Dictionary = worker_player.resources.duplicate(true)
+	for resource_id in worker_player.resources:
+		worker_player.resources[resource_id] = 0
+	var poor_worker_items: Array = controller._build_worker_drawer_items()
+	var poor_reason := ""
+	for raw_item in poor_worker_items:
+		if raw_item is Dictionary and str((raw_item as Dictionary).get("action", "")) == "build":
+			poor_reason = str((raw_item as Dictionary).get("reason", ""))
+			_check(not bool((raw_item as Dictionary).get("enabled", true)), "unaffordable building card is disabled")
+			break
+	_check(poor_reason == "资源不足", "unaffordable building card explains resource shortage")
+	worker_player.resources = saved_worker_resources
+	controller._on_context_action_pressed()
+	await process_frame
+	_check(controller.action_drawer.is_open() and controller.action_drawer.header_title_label.text == "建造", "worker context opens the build card drawer")
+	_check(controller.action_drawer.items_box.get_child_count() >= worker_items.size(), "build drawer renders building and repair cards")
+	controller._handle_back_request()
+	_check(not controller.action_drawer.is_open() and controller.selected_ids == [workers[0].entity_id], "Back closes build drawer without changing worker selection")
+	controller._on_action_drawer_item_selected(worker_build_card)
+	_check(controller.input_modes.mode == WarfireInputModeController.Mode.BUILD_PLACEMENT, "selecting a build card enters placement mode")
+	_check(controller.selected_ids == [workers[0].entity_id], "build card keeps current worker selection")
+	controller._handle_action("cancel", null)
 	controller._set_game_paused(true)
 	var paused_tick := controller.simulation.world.tick
 	controller._process(1.0)
@@ -296,11 +363,8 @@ func _run() -> void:
 	player_one.research = {"kind": "technology", "id": "manual.pending", "building_id": base.entity_id, "remaining_ticks": 5}
 	controller._set_selection([base.entity_id])
 	controller._refresh_runtime()
-	var age_button_disabled := false
-	for child in controller.action_bar.get_children():
-		if child is Button and "升级第二时代" in child.text:
-			age_button_disabled = child.disabled
-	_check(age_button_disabled, "research action buttons disable while research is active")
+	var age_card := _drawer_card(controller, "升级第二时代")
+	_check(not age_card.is_empty() and not bool(age_card.get("enabled", true)) and "研究或升级" in str(age_card.get("reason", "")), "age and research cards disable while research is active")
 	controller._research("tech.core.improved_tools")
 	controller.simulation.step(1)
 	controller._refresh_runtime()
@@ -318,14 +382,16 @@ func _run() -> void:
 	player_one.completed_technology_ids.append("tech.core.improved_tools")
 	controller._set_selection([base.entity_id])
 	controller._refresh_runtime()
-	_check(not _action_button_enabled(controller, "升级第二时代"), "age action waits for required buildings")
+	age_card = _drawer_card(controller, "升级第二时代")
+	_check(not age_card.is_empty() and not bool(age_card.get("enabled", true)) and "前置：" in str(age_card.get("reason", "")), "age card waits for required buildings")
 	var age_gate_cell := controller.simulation._find_free_building_anchor(base.cell, "building.core.barracks", 14, 1)
 	_check(age_gate_cell != WarfireSimulationRunner.INVALID_CELL, "age gate barracks placement found")
 	var age_gate_barracks := 0
 	if age_gate_cell != WarfireSimulationRunner.INVALID_CELL:
 		age_gate_barracks = controller.simulation.spawn_building(1, "building.core.barracks", age_gate_cell, true)
 		controller._refresh_runtime()
-		_check(_action_button_enabled(controller, "升级第二时代"), "age action enables when required buildings complete")
+		age_card = _drawer_card(controller, "升级第二时代")
+		_check(bool(age_card.get("enabled", false)), "age card enables when required buildings complete")
 	if age_gate_barracks != 0:
 		controller.simulation.world.remove_entity(age_gate_barracks)
 	player_one.completed_technology_ids.erase("tech.core.improved_tools")
@@ -449,6 +515,14 @@ func _action_button_enabled(controller, text_fragment: String) -> bool:
 		if child is Button and text_fragment in child.text:
 			return not child.disabled
 	return false
+
+
+func _drawer_card(controller, title_fragment: String) -> Dictionary:
+	var payload: Dictionary = controller._build_context_drawer_payload()
+	for raw_item in payload.get("items", []):
+		if raw_item is Dictionary and title_fragment in str((raw_item as Dictionary).get("title", "")):
+			return raw_item as Dictionary
+	return {}
 
 
 func _find_units(sim: WarfireSimulationRunner, player_id: int, tag: String) -> Array[WarfireEntityState]:

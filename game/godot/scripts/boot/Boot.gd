@@ -51,6 +51,7 @@ const SafeArea = preload("res://scripts/presentation/safe_area.gd")
 const UiTokens = preload("res://scripts/ui/ui_tokens.gd")
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 const UiComponents = preload("res://scripts/ui/ui_components.gd")
+const UiEffects = preload("res://scripts/ui/ui_effects.gd")
 const BackdropScript = preload("res://scripts/boot/boot_backdrop.gd")
 const DifficultyCardScript = preload("res://scripts/ui/difficulty_card.gd")
 const BackendSession = preload("res://scripts/network/backend_session.gd")
@@ -504,6 +505,7 @@ func _on_settings_pressed() -> void:
 	_load_settings_controls()
 	_settings_open = true
 	settings_overlay.visible = true
+	UiEffects.fade_in(settings_panel, 0.14, 0.0)
 	feedback_label.text = ""
 	_set_lobby_input_disabled(true)
 	AudioManager.play_event("audio.ui.click", self)
@@ -641,6 +643,7 @@ func _open_online_lobby() -> void:
 	_prepare_online_overlay()
 	_online_overlay_open = true
 	online_lobby_overlay.visible = true
+	UiEffects.fade_in(online_lobby_overlay, 0.14, 0.0)
 	_set_lobby_input_disabled(true)
 	online_lobby_overlay.open_overlay()
 

@@ -65,6 +65,12 @@ func _capture_battle(out_dir: String) -> bool:
 		await process_frame
 	if not await _save_frame(out_dir.path_join("stage1-battle-main-worker-selected.png")):
 		return false
+	controller._on_context_action_pressed()
+	for _frame in range(3):
+		await process_frame
+	if not await _save_frame(out_dir.path_join("stage3-battle-build-drawer.png")):
+		return false
+	controller.action_drawer.close_drawer()
 	var base: WarfireEntityState = null
 	for entity_id in controller.simulation.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
 		var building := controller.simulation.world.get_entity(entity_id)
@@ -78,12 +84,24 @@ func _capture_battle(out_dir: String) -> bool:
 		await process_frame
 	if not await _save_frame(out_dir.path_join("stage1-battle-building-selected.png")):
 		return false
+	controller._on_context_action_pressed()
+	for _frame in range(3):
+		await process_frame
+	if not await _save_frame(out_dir.path_join("stage3-battle-building-drawer.png")):
+		return false
+	controller.action_drawer.close_drawer()
 	var unit_id := controller.simulation.spawn_unit(1, "unit.core.swordsman", base.cell + Vector2i(5, 0))
 	controller._set_selection([unit_id])
 	for _frame in range(3):
 		await process_frame
 	if not await _save_frame(out_dir.path_join("stage1-battle-unit-selected.png")):
 		return false
+	controller._on_context_action_pressed()
+	for _frame in range(3):
+		await process_frame
+	if not await _save_frame(out_dir.path_join("stage3-battle-unit-drawer.png")):
+		return false
+	controller.action_drawer.close_drawer()
 	var worker_ids: Array[int] = []
 	for entity_id in controller.simulation.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
 		var unit := controller.simulation.world.get_entity(entity_id)

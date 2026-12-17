@@ -3,6 +3,7 @@ extends RefCounted
 
 const Tokens = preload("res://scripts/ui/ui_tokens.gd")
 const ThemeBuilder = preload("res://scripts/ui/ui_theme.gd")
+const Effects = preload("res://scripts/ui/ui_effects.gd")
 
 
 static func make_button(text: String, variant: String = "secondary", font_size: int = Tokens.FONT_SIZE_BODY) -> Button:
@@ -16,6 +17,8 @@ static func make_button(text: String, variant: String = "secondary", font_size: 
 		button.custom_minimum_size = Vector2(Tokens.ICON_BUTTON_SIZE, Tokens.ICON_BUTTON_SIZE)
 	else:
 		button.custom_minimum_size = Vector2(button.custom_minimum_size.x, Tokens.BUTTON_MIN_HEIGHT)
+	button.button_down.connect(Effects.button_press.bind(button))
+	button.button_up.connect(Effects.button_release.bind(button))
 	return button
 
 

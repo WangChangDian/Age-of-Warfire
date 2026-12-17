@@ -14,6 +14,8 @@ const RuntimeBridge = preload("res://scripts/native/godot_runtime_bridge.gd")
 const UiTokens = preload("res://scripts/ui/ui_tokens.gd")
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 const UiComponents = preload("res://scripts/ui/ui_components.gd")
+const UiEffects = preload("res://scripts/ui/ui_effects.gd")
+const ActionDrawerScript = preload("res://scripts/ui/action_drawer.gd")
 const AudioManager = preload("res://scripts/audio/audio_manager.gd")
 
 
@@ -89,7 +91,9 @@ var control_group_toggle: Button
 var action_bar: HBoxContainer
 var action_scroll: ScrollContainer
 var action_row: HBoxContainer
+var action_context_button: Button
 var action_more_button: Button
+var action_drawer
 var top_bar_panel: PanelContainer
 var top_bar_margin: MarginContainer
 var top_resource_bar: HBoxContainer
@@ -192,6 +196,8 @@ func _ready() -> void:
 		return
 	_build_layout()
 	AudioManager.play_loop_event("audio.ambient.battle", self)
+	if ready_overlay != null and ready_overlay.visible:
+		UiEffects.fade_in(ready_overlay, 0.18, 0.0)
 	if not is_network_mode:
 		_select_initial_workers()
 	_set_status("拖动地图平移，双指缩放。先选农民采集资源，再建兵营出兵。", UiTokens.COLOR_TEXT_PRIMARY)
@@ -495,6 +501,11 @@ func _handle_back_request() -> void:
 	if network_status_overlay != null and network_status_overlay.visible:
 		_exit_game()
 		return
+	if action_drawer != null and action_drawer.is_open():
+		action_drawer.close_drawer()
+		AudioManager.play_event("audio.ui.cancel", self)
+		_set_status("已关闭指挥面板，当前选择保持不变", UiTokens.COLOR_TEXT_MUTED)
+		return
 	if not input_modes.is_default():
 		input_modes.cancel()
 		_clear_build_preview()
@@ -534,6 +545,7 @@ func _build_layout() -> void:
 	_build_minimap()
 	_build_bottom_bar()
 	_build_selection_panel()
+	_build_action_drawer()
 	_build_match_overlay()
 	_build_ready_overlay()
 	_build_pause_overlay()
@@ -561,9 +573,7 @@ func _update_hud_resource(label: Label, key: String, value: int, text: String) -
 		return
 	label.text = text
 	if _last_hud_resources.has(key) and int(_last_hud_resources[key]) != value:
-		label.modulate = UiTokens.COLOR_BRASS_BRIGHT
-		var tween := create_tween()
-		tween.tween_property(label, "modulate", Color.WHITE, 0.32)
+		UiEffects.flash_label(label, UiTokens.COLOR_BRASS_BRIGHT, 0.32)
 	_last_hud_resources[key] = value
 
 
@@ -776,9 +786,16 @@ func _build_bottom_bar() -> void:
 	action_bar.add_theme_constant_override("separation", UiTokens.SPACE_SM)
 	action_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	action_scroll.add_child(action_bar)
-	action_more_button = UiComponents.make_icon_text_button(UiTokens.ICON_UI_MORE, "更多", "secondary", 14, 88.0)
+	action_context_button = UiComponents.make_icon_text_button(UiTokens.ICON_UI_MORE, "指挥", "primary", 16, 124.0)
+	action_context_button.name = "ContextActionButton"
+	action_context_button.custom_minimum_size = Vector2(124.0, 58.0)
+	action_context_button.tooltip_text = "打开当前选择的操作卡片"
+	action_context_button.pressed.connect(_on_context_action_pressed)
+	action_row.add_child(action_context_button)
+	action_more_button = UiComponents.make_icon_text_button(UiTokens.ICON_UI_MORE, "翻页", "secondary", 14, 72.0)
 	action_more_button.name = "MoreActionsButton"
-	action_more_button.custom_minimum_size = Vector2(88.0, 58.0)
+	action_more_button.custom_minimum_size = Vector2(72.0, 58.0)
+	action_more_button.tooltip_text = "查看后续操作按钮"
 	action_more_button.visible = false
 	action_more_button.pressed.connect(_advance_action_scroll)
 	action_row.add_child(action_more_button)
@@ -842,6 +859,14 @@ func _build_selection_panel() -> void:
 		control_group_buttons[group_index] = group_button
 	_refresh_control_group_buttons()
 
+
+func _build_action_drawer() -> void:
+	action_drawer = ActionDrawerScript.new()
+	action_drawer.name = "ActionDrawer"
+	add_child(action_drawer)
+	action_drawer.item_selected.connect(_on_action_drawer_item_selected)
+
+
 func _apply_safe_area_layout() -> void:
 	var insets := SafeArea.display_insets(size) if OS.has_feature("mobile") else {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
 	var left := float(insets.get("left", 0.0))
@@ -868,6 +893,8 @@ func _apply_safe_area_layout() -> void:
 		battlefield.set_camera_frame_bottom_inset(BOTTOM_BAR_TOP_OFFSET + bottom + CAMERA_HUD_CLEARANCE)
 	if minimap != null and battlefield != null:
 		minimap.set_camera(battlefield.camera_center, battlefield.get_camera_view_rect())
+	if action_drawer != null:
+		action_drawer.apply_safe_area(left, top, right, bottom, _compact_layout)
 	_sync_observations()
 	_queue_action_scroll_refresh()
 
@@ -925,6 +952,10 @@ func _apply_compact_hud_layout() -> void:
 		pause_button.custom_minimum_size.x = 64.0 if _compact_layout else 72.0
 	if top_exit_button != null:
 		top_exit_button.custom_minimum_size.x = 76.0 if _compact_layout else 88.0
+	if action_context_button != null:
+		action_context_button.custom_minimum_size.x = 108.0 if _compact_layout else 128.0
+	if action_more_button != null:
+		action_more_button.custom_minimum_size.x = 64.0 if _compact_layout else 72.0
 
 func _build_match_overlay() -> void:
 	match_overlay = ColorRect.new()
@@ -1634,6 +1665,8 @@ func _set_selection(entity_ids: Array) -> void:
 	battlefield.set_selection(selected_ids)
 	_refresh_selection()
 	_rebuild_actions()
+	if selection_panel != null:
+		UiEffects.pulse_control(selection_panel, 1.012, 0.10)
 	if not selected_ids.is_empty():
 		var first := simulation.world.get_entity(selected_ids[0])
 		if _is_own_entity(first):
@@ -2003,66 +2036,20 @@ func _rebuild_actions() -> void:
 	_add_action("取消", "cancel", null, not input_modes.is_default())
 	if input_modes.mode == WarfireInputModeController.Mode.BUILD_PLACEMENT:
 		_add_action("确认建造", "confirm_build", null, pending_build_valid)
-
 	if _selected_has_workers():
-		var worker_player := simulation.world.get_player(local_player_id)
-		if worker_player != null:
-			for building_id in registry.get_unlocked_building_ids_for_age(worker_player.age_id):
-				var building_definition: Dictionary = registry.buildings.get(building_id, {})
-				if building_definition.is_empty() or "tag.main_base" in building_definition.get("tags", []):
-					continue
-				var building_label := "%s\n%s" % [_definition_name(building_id), _cost_text(building_definition.get("cost", {}))]
-				_add_action(building_label, "build", building_id, _is_building_unlocked(building_id))
 		_add_action("维修", "repair", null, true)
-
 	var building := _single_selected_building()
 	if building != null:
 		var definition: Dictionary = registry.buildings.get(building.definition_id, {})
-		if not String(definition.get("production_profile_id", "")).is_empty():
-			for entry in registry.production_profiles.get(String(definition.get("production_profile_id", "")), {}).get("entries", []):
-				var unit_id := String(entry.get("unit_id", ""))
-				var unit_definition: Dictionary = registry.units.get(unit_id, {})
-				var label := "%s·%s\n%s" % [_definition_name(unit_id), _unit_role_text(unit_definition), _cost_text(unit_definition.get("cost", {}))]
-				_add_action(label, "train", unit_id, _is_unit_unlocked(unit_id))
-				if not building.production_queue.is_empty():
-					_add_action("取消生产", "cancel_production", null, true)
-		var player := simulation.world.get_player(local_player_id)
-		var research_active := not player.research.is_empty()
-		if building.has_tag("tag.technology_research"):
-			for technology_id in registry.get_technology_ids_for_civilization_age(player.civilization_id, player.age_id):
-				var technology: Dictionary = registry.technologies.get(technology_id, {})
-				if technology.is_empty() or player.completed_technology_ids.has(technology_id):
-					continue
-				var prerequisites_met := true
-				for prerequisite_id in technology.get("prerequisite_ids", []):
-					if not player.completed_technology_ids.has(str(prerequisite_id)):
-						prerequisites_met = false
-						break
-				var label := "%s\n%s" % [_definition_name(technology_id), _cost_text(technology.get("cost", {}))]
-				_add_action(label, "research", technology_id, not research_active and prerequisites_met)
-		if building.has_tag("tag.age_research"):
-			var next_age := registry.get_next_age_for_civilization(player.civilization_id, player.age_id)
-			if not next_age.is_empty():
-				var next_age_id := str(next_age.get("id", ""))
-				var age_prerequisites_met := true
-				for required_technology_id in registry.get_required_technology_ids_for_civilization_age(player.civilization_id, next_age_id):
-					if not player.completed_technology_ids.has(required_technology_id):
-						age_prerequisites_met = false
-						break
-				if age_prerequisites_met:
-					for required_building_id in registry.get_required_building_ids_for_civilization_age(player.civilization_id, next_age_id):
-						if not _has_complete_building(required_building_id):
-							age_prerequisites_met = false
-							break
-				var age_label_text := "升级%s\n%s" % [_definition_name(next_age_id), _cost_text(next_age.get("upgrade_cost", {}))]
-				_add_action(age_label_text, "research", next_age_id, not research_active and age_prerequisites_met)
 		if bool(definition.get("rally_point_allowed", false)):
 			_add_action("集结点", "rally", null, true)
+		if not building.production_queue.is_empty():
+			_add_action("取消生产", "cancel_production", null, true)
 	_add_action("选择农民", "select_workers", null, true)
+	_refresh_context_action_button()
 	if action_scroll != null:
 		action_scroll.set_deferred("scroll_horizontal", previous_scroll)
 	_queue_action_scroll_refresh()
-
 
 func _queue_action_scroll_refresh() -> void:
 	if action_more_button != null:
@@ -2144,6 +2131,507 @@ func _handle_action(action: String, data: Variant) -> void:
 			_research(String(data))
 	_rebuild_actions()
 	_refresh_selection_text_only()
+
+
+func _refresh_context_action_button() -> void:
+	if action_context_button == null:
+		return
+	var icon_id := UiTokens.ICON_UI_MORE
+	var label_text := "快捷指令"
+	var tooltip := "打开快捷操作卡片"
+	var building := _single_selected_building()
+	if _selected_has_workers():
+		icon_id = UiTokens.ICON_COMMAND_BUILD
+		label_text = "建造"
+		tooltip = "打开建筑卡片面板"
+	elif building != null and _building_drawer_has_actions(building):
+		var definition: Dictionary = registry.buildings.get(building.definition_id, {})
+		var has_production := _building_has_production(definition)
+		var has_research := building.has_tag("tag.technology_research") or building.has_tag("tag.age_research")
+		if has_production and has_research:
+			icon_id = UiTokens.ICON_COMMAND_TRAIN
+			label_text = "生产/科技"
+		elif has_production:
+			icon_id = UiTokens.ICON_COMMAND_TRAIN
+			label_text = "生产"
+		elif has_research:
+			icon_id = UiTokens.ICON_COMMAND_RESEARCH
+			label_text = "科技/时代"
+		else:
+			icon_id = UiTokens.ICON_COMMAND_BUILD
+			label_text = "建筑操作"
+		tooltip = "打开建筑操作卡片"
+	elif _selected_has_combat_units():
+		icon_id = UiTokens.ICON_COMMAND_FORMATION
+		label_text = "更多指令"
+		tooltip = "打开部队指令卡片"
+	_swap_button_icon(action_context_button, icon_id, 20.0)
+	UiComponents.set_button_label_text(action_context_button, label_text)
+	action_context_button.tooltip_text = tooltip
+	action_context_button.visible = true
+
+
+func _on_context_action_pressed() -> void:
+	AudioManager.play_event("audio.ui.click", self)
+	if action_drawer == null:
+		return
+	var payload := _build_context_drawer_payload()
+	action_drawer.open_drawer(str(payload.get("title", "指挥面板")), str(payload.get("subtitle", "")), payload.get("items", []))
+
+
+func _on_action_drawer_item_selected(item: Dictionary) -> void:
+	var action := str(item.get("action", ""))
+	var data: Variant = item.get("data", null)
+	if action == "control_group":
+		AudioManager.play_event("audio.ui.click", self)
+		_handle_control_group(int(data))
+		return
+	if action == "focus_home":
+		AudioManager.play_event("audio.ui.click", self)
+		_focus_home()
+		_set_status("镜头已回到主基地", UiTokens.COLOR_STATE_INFO)
+		return
+	if action == "attack_hint":
+		AudioManager.play_event("audio.ui.click", self)
+		_set_status("点击敌方单位发起攻击；保持当前选择即可操作", UiTokens.COLOR_STATE_INFO)
+		return
+	_handle_action(action, data)
+
+
+func _build_context_drawer_payload() -> Dictionary:
+	if _selected_has_workers():
+		return {
+			"title": "建造",
+			"subtitle": "选择建筑卡片进入放置模式；关闭面板不会清空当前选择。",
+			"items": _build_worker_drawer_items(),
+		}
+	var building := _single_selected_building()
+	if building != null and _building_drawer_has_actions(building):
+		return {
+			"title": _definition_name(building.definition_id),
+			"subtitle": _building_drawer_subtitle(building),
+			"items": _build_building_drawer_items(building),
+		}
+	if _selected_has_combat_units():
+		return {
+			"title": "部队指令",
+			"subtitle": "常用战斗命令与编队分组；关闭面板保留当前部队选择。",
+			"items": _build_combat_drawer_items(),
+		}
+	return {
+		"title": "快捷指令",
+		"subtitle": "当前没有可指挥单位，可快速选择单位或切换操作模式。",
+		"items": _build_shortcut_drawer_items(),
+	}
+
+
+func _building_drawer_has_actions(building: WarfireEntityState) -> bool:
+	if building == null:
+		return false
+	var definition: Dictionary = registry.buildings.get(building.definition_id, {})
+	return _building_has_production(definition) or building.has_tag("tag.technology_research") or building.has_tag("tag.age_research") or bool(definition.get("rally_point_allowed", false)) or not building.production_queue.is_empty()
+
+
+func _building_has_production(definition: Dictionary) -> bool:
+	var profile_id := str(definition.get("production_profile_id", ""))
+	if profile_id.is_empty():
+		return false
+	var profile: Dictionary = registry.production_profiles.get(profile_id, {})
+	return not (profile.get("entries", []) as Array).is_empty()
+
+
+func _build_worker_drawer_items() -> Array:
+	var items: Array = []
+	var player := simulation.world.get_player(local_player_id)
+	if player == null:
+		return items
+	for building_id in registry.get_unlocked_building_ids_for_age(player.age_id):
+		var definition: Dictionary = registry.buildings.get(building_id, {})
+		if definition.is_empty() or "tag.main_base" in definition.get("tags", []):
+			continue
+		var cost: Dictionary = definition.get("cost", {})
+		var unlocked := _is_building_unlocked(building_id)
+		var affordable := _can_afford_player(local_player_id, cost)
+		var reason := ""
+		if not unlocked:
+			reason = "当前时代未解锁"
+		elif not affordable:
+			reason = "资源不足"
+		var unlock_age_id := _unlocking_age_id(building_id)
+		if unlock_age_id.is_empty():
+			unlock_age_id = player.age_id
+		items.append({
+			"section": "建筑",
+			"icon": _building_icon_id(definition),
+			"title": _definition_name(building_id),
+			"meta": _cost_text(cost),
+			"detail": "时代：%s · %s" % [_definition_name(unlock_age_id), _building_role_text(definition)],
+			"reason": reason,
+			"enabled": unlocked and affordable,
+			"action": "build",
+			"data": building_id,
+		})
+	items.append({
+		"section": "操作",
+		"icon": UiTokens.ICON_COMMAND_REPAIR,
+		"title": "维修",
+		"meta": "",
+		"detail": "维修受损的己方建筑，保留当前农民选择",
+		"reason": "",
+		"enabled": true,
+		"action": "repair",
+		"data": null,
+	})
+	return items
+
+
+func _build_building_drawer_items(building: WarfireEntityState) -> Array:
+	var items: Array = []
+	if building == null:
+		return items
+	var player := simulation.world.get_player(local_player_id)
+	if player == null:
+		return items
+	var definition: Dictionary = registry.buildings.get(building.definition_id, {})
+	var research_active := not player.research.is_empty()
+	if _building_has_production(definition):
+		var profile: Dictionary = registry.production_profiles.get(str(definition.get("production_profile_id", "")), {})
+		for entry in profile.get("entries", []):
+			if not entry is Dictionary:
+				continue
+			var unit_id := str((entry as Dictionary).get("unit_id", ""))
+			var unit_definition: Dictionary = registry.units.get(unit_id, {})
+			if unit_definition.is_empty():
+				continue
+			var cost: Dictionary = unit_definition.get("cost", {})
+			var unlocked := _is_unit_unlocked(unit_id)
+			var affordable := _can_afford_player(local_player_id, cost)
+			var reason := ""
+			if not building.complete:
+				reason = "建筑尚未完成"
+			elif not unlocked:
+				reason = "尚未解锁"
+			elif not affordable:
+				reason = "资源不足"
+			items.append({
+				"section": "生产",
+				"icon": _unit_icon_id(unit_definition),
+				"title": _definition_name(unit_id),
+				"meta": _cost_text(cost),
+				"detail": "角色：%s" % _unit_role_text(unit_definition),
+				"reason": reason,
+				"enabled": reason.is_empty(),
+				"action": "train",
+				"data": unit_id,
+			})
+	if not building.production_queue.is_empty():
+		items.append({
+			"section": "队列",
+			"icon": UiTokens.ICON_UI_CLOSE,
+			"title": "取消队首生产",
+			"meta": "队列 %d" % building.production_queue.size(),
+			"detail": "返还队首单位生产成本",
+			"reason": "",
+			"enabled": true,
+			"action": "cancel_production",
+			"data": null,
+		})
+	if building.has_tag("tag.technology_research"):
+		for technology_id in registry.get_technology_ids_for_civilization_age(player.civilization_id, player.age_id):
+			var technology: Dictionary = registry.technologies.get(technology_id, {})
+			if technology.is_empty() or player.completed_technology_ids.has(technology_id):
+				continue
+			var missing := _missing_technology_prerequisites(technology_id, player)
+			var reason := ""
+			if research_active:
+				reason = "已有研究或升级进行中"
+			elif not missing.is_empty():
+				reason = "前置：" + "、".join(missing)
+			elif not _can_afford_player(local_player_id, technology.get("cost", {})):
+				reason = "资源不足"
+			var technology_detail := registry.get_localization(str(technology.get("description_key", "")), "")
+			if technology_detail.is_empty():
+				technology_detail = "研究后可解锁对应文明能力"
+			items.append({
+				"section": "科技",
+				"icon": UiTokens.ICON_COMMAND_RESEARCH,
+				"title": _definition_name(technology_id),
+				"meta": _cost_text(technology.get("cost", {})),
+				"detail": technology_detail,
+				"reason": reason,
+				"enabled": reason.is_empty(),
+				"action": "research",
+				"data": technology_id,
+			})
+	if building.has_tag("tag.age_research"):
+		var next_age := registry.get_next_age_for_civilization(player.civilization_id, player.age_id)
+		if not next_age.is_empty():
+			var next_age_id := str(next_age.get("id", ""))
+			var missing := _missing_age_requirements(next_age_id, player)
+			var reason := ""
+			if research_active:
+				reason = "已有研究或升级进行中"
+			elif not missing.is_empty():
+				reason = "前置：" + "、".join(missing)
+			elif not _can_afford_player(local_player_id, next_age.get("upgrade_cost", {})):
+				reason = "资源不足"
+			items.append({
+				"section": "时代",
+				"icon": UiTokens.ICON_STATUS_AGE,
+				"title": "升级%s" % _definition_name(next_age_id),
+				"meta": _cost_text(next_age.get("upgrade_cost", {})),
+				"detail": "解锁下一时代及对应科技、建筑与单位",
+				"reason": reason,
+				"enabled": reason.is_empty(),
+				"action": "research",
+				"data": next_age_id,
+			})
+	if bool(definition.get("rally_point_allowed", false)):
+		items.append({
+			"section": "建筑",
+			"icon": UiTokens.ICON_COMMAND_MOVE,
+			"title": "设置集结点",
+			"meta": "",
+			"detail": "选择地面位置作为新单位的默认集结点",
+			"reason": "",
+			"enabled": true,
+			"action": "rally",
+			"data": null,
+		})
+	return items
+
+
+func _build_combat_drawer_items() -> Array:
+	var items: Array = [
+		{
+			"section": "常用指令",
+			"icon": UiTokens.ICON_COMMAND_ATTACK,
+			"title": "攻击目标",
+			"meta": "",
+			"detail": "关闭面板后直接点击敌方单位发起攻击",
+			"reason": "",
+			"enabled": true,
+			"action": "attack_hint",
+			"data": null,
+		},
+		{
+			"section": "常用指令",
+			"icon": UiTokens.ICON_COMMAND_ATTACK_MOVE,
+			"title": "攻击移动",
+			"meta": "",
+			"detail": "向目标地点推进并自动交战",
+			"reason": "" if _selected_has_combat_units() else "当前未选择战斗部队",
+			"enabled": _selected_has_combat_units(),
+			"action": "attack_move",
+			"data": null,
+		},
+		{
+			"section": "常用指令",
+			"icon": UiTokens.ICON_COMMAND_STOP,
+			"title": "停止",
+			"meta": "",
+			"detail": "停止当前移动或攻击指令",
+			"reason": "" if _selected_has_usable_units() else "当前未选择可用单位",
+			"enabled": _selected_has_usable_units(),
+			"action": "stop",
+			"data": null,
+		},
+		{
+			"section": "常用指令",
+			"icon": UiTokens.ICON_COMMAND_ATTACK,
+			"title": "全选军队",
+			"meta": "",
+			"detail": "选中所有己方战斗单位",
+			"reason": "",
+			"enabled": true,
+			"action": "select_army",
+			"data": null,
+		},
+	]
+	for group_index in [1, 2, 3, 4]:
+		var group_members: Array = control_groups.get(group_index, [])
+		items.append({
+			"section": "编队",
+			"icon": UiTokens.ICON_COMMAND_FORMATION,
+			"title": "编队 %d" % group_index,
+			"meta": "成员 %d" % group_members.size(),
+			"detail": "保存当前部队或召回已存编队",
+			"reason": "",
+			"enabled": true,
+			"action": "control_group",
+			"data": group_index,
+		})
+	items.append_array(_build_shortcut_drawer_items("快捷"))
+	return items
+
+
+func _build_shortcut_drawer_items(section: String = "快捷操作") -> Array:
+	return [
+		{
+			"section": section,
+			"icon": UiTokens.ICON_COMMAND_GATHER,
+			"title": "空闲农民",
+			"meta": "",
+			"detail": "选择当前空闲的己方农民",
+			"reason": "",
+			"enabled": true,
+			"action": "select_idle_workers",
+			"data": null,
+		},
+		{
+			"section": section,
+			"icon": UiTokens.ICON_COMMAND_FORMATION,
+			"title": "空闲部队",
+			"meta": "",
+			"detail": "选择当前空闲的己方战斗单位",
+			"reason": "",
+			"enabled": true,
+			"action": "select_idle_army",
+			"data": null,
+		},
+		{
+			"section": section,
+			"icon": UiTokens.ICON_COMMAND_GATHER,
+			"title": "选择农民",
+			"meta": "",
+			"detail": "选中所有己方农民",
+			"reason": "",
+			"enabled": true,
+			"action": "select_workers",
+			"data": null,
+		},
+		{
+			"section": section,
+			"icon": UiTokens.ICON_UI_BACK,
+			"title": "回到基地",
+			"meta": "",
+			"detail": "将镜头移回己方主基地",
+			"reason": "",
+			"enabled": true,
+			"action": "focus_home",
+			"data": null,
+		},
+		{
+			"section": section,
+			"icon": UiTokens.ICON_UI_CLOSE,
+			"title": "取消当前模式",
+			"meta": "",
+			"detail": "退出框选、建造、维修或集结点模式",
+			"reason": "" if not input_modes.is_default() else "当前没有待取消的模式",
+			"enabled": not input_modes.is_default(),
+			"action": "cancel",
+			"data": null,
+		},
+	]
+
+
+func _building_drawer_subtitle(building: WarfireEntityState) -> String:
+	var player := simulation.world.get_player(local_player_id)
+	var parts: Array[String] = [_definition_name(building.definition_id)]
+	parts.append("队列 %d" % building.production_queue.size())
+	if not building.production_queue.is_empty():
+		var first: Dictionary = building.production_queue[0]
+		parts.append("队首 %s 剩余 %d Tick" % [_definition_name(str(first.get("unit_id", ""))), int(first.get("remaining_ticks", 0))])
+	if player != null and not player.research.is_empty():
+		parts.append(_research_progress_text(player))
+	var subtitle := " · ".join(parts)
+	subtitle += " · 关闭面板保留当前建筑选择"
+	return subtitle
+
+
+func _missing_technology_prerequisites(technology_id: String, player: WarfirePlayerState) -> Array[String]:
+	var missing: Array[String] = []
+	var technology: Dictionary = registry.technologies.get(technology_id, {})
+	for prerequisite_id in technology.get("prerequisite_ids", []):
+		var prerequisite := str(prerequisite_id)
+		if not player.completed_technology_ids.has(prerequisite):
+			missing.append(_definition_name(prerequisite))
+	return missing
+
+
+func _missing_age_requirements(next_age_id: String, player: WarfirePlayerState) -> Array[String]:
+	var missing: Array[String] = []
+	for technology_id in registry.get_required_technology_ids_for_civilization_age(player.civilization_id, next_age_id):
+		if not player.completed_technology_ids.has(technology_id):
+			var label := _definition_name(technology_id)
+			if not label in missing:
+				missing.append(label)
+	for building_id in registry.get_required_building_ids_for_civilization_age(player.civilization_id, next_age_id):
+		if not _has_complete_building(building_id):
+			var label := _definition_name(building_id)
+			if not label in missing:
+				missing.append(label)
+	return missing
+
+
+func _research_progress_text(player: WarfirePlayerState) -> String:
+	if player == null or player.research.is_empty():
+		return ""
+	var research_id := str(player.research.get("id", ""))
+	var remaining := int(player.research.get("remaining_ticks", 0))
+	var total := 0
+	var age_definition: Dictionary = registry.ages.get(research_id, {})
+	if not age_definition.is_empty():
+		total = int(age_definition.get("upgrade_time_ticks", 0))
+	else:
+		var technology: Dictionary = registry.technologies.get(research_id, {})
+		total = int(technology.get("research_time_ticks", 0))
+	var percent := 0
+	if total > 0:
+		percent = clampi(int(round(100.0 * float(total - remaining) / float(total))), 0, 100)
+	return "当前研究 %s %d%% · 剩余 %d Tick" % [_definition_name(research_id), percent, remaining]
+
+
+func _unlocking_age_id(building_id: String) -> String:
+	var age_ids: Array = registry.ages.keys()
+	age_ids.sort()
+	for age_id_value in age_ids:
+		var age_id := str(age_id_value)
+		var age: Dictionary = registry.ages.get(age_id, {})
+		if building_id in age.get("unlock_building_ids", []):
+			return age_id
+	return ""
+
+
+func _building_icon_id(definition: Dictionary) -> String:
+	var tags: Array = definition.get("tags", [])
+	if "tag.main_base" in tags:
+		return UiTokens.ICON_STATUS_AGE
+	if "tag.production" in tags:
+		return UiTokens.ICON_COMMAND_TRAIN
+	if "tag.technology_research" in tags:
+		return UiTokens.ICON_COMMAND_RESEARCH
+	if "tag.age_research" in tags:
+		return UiTokens.ICON_STATUS_AGE
+	if "tag.defense" in tags:
+		return UiTokens.ICON_UI_HEALTH
+	return UiTokens.ICON_COMMAND_BUILD
+
+
+func _building_role_text(definition: Dictionary) -> String:
+	var tags: Array = definition.get("tags", [])
+	if "tag.main_base" in tags:
+		return "核心"
+	if "tag.population" in tags:
+		return "人口"
+	if "tag.defense" in tags:
+		return "防御"
+	if "tag.military" in tags:
+		return "军事"
+	if "tag.technology_research" in tags or "tag.age_research" in tags:
+		return "科技"
+	if "tag.economy" in tags:
+		return "经济"
+	return "建筑"
+
+
+func _unit_icon_id(definition: Dictionary) -> String:
+	var tags: Array = definition.get("tags", [])
+	if "tag.worker" in tags:
+		return UiTokens.ICON_COMMAND_GATHER
+	if "tag.cavalry" in tags or "tag.siege" in tags:
+		return UiTokens.ICON_COMMAND_FORMATION
+	return UiTokens.ICON_COMMAND_ATTACK
 
 
 func _clear_build_preview() -> void:
@@ -2293,6 +2781,7 @@ func _show_match_end() -> void:
 			replay_file.store_string(JSON.stringify(simulation.replay_recorder.to_dict(), "", true))
 			replay_file.close()
 	match_overlay.visible = true
+	UiEffects.fade_in(match_overlay, 0.18, 0.0)
 	if simulation.world.winner_team_id < 0:
 		match_result_label.text = "平局"
 		match_result_label.add_theme_color_override("font_color", UiTokens.COLOR_TEXT_PRIMARY)
@@ -2362,6 +2851,8 @@ func _set_game_paused(paused: bool) -> void:
 	_tick_accumulator = 0.0
 	if pause_overlay != null:
 		pause_overlay.visible = paused
+		if paused:
+			UiEffects.fade_in(pause_overlay, 0.14, 0.0)
 	if pause_button != null:
 		pause_button.text = "继续" if paused else "暂停"
 	if paused:
@@ -2412,9 +2903,7 @@ func _set_status(text: String, color: Color) -> void:
 	if status_toast_panel != null:
 		status_toast_panel.visible = not text.is_empty()
 		if not text.is_empty():
-			status_toast_panel.modulate.a = 0.72
-			var tween := create_tween()
-			tween.tween_property(status_toast_panel, "modulate:a", 1.0, 0.16)
+			UiEffects.fade_in(status_toast_panel, 0.16, 0.72)
 
 
 func _mode_text() -> String:
