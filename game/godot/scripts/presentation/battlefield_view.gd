@@ -18,6 +18,10 @@ const PAN_INERTIA_MIN_SPEED := 35.0
 const PAN_INERTIA_MAX_SPEED := 1800.0
 const PAN_INERTIA_DECAY := 6.0
 const PAN_INERTIA_VELOCITY_SMOOTHING := 0.35
+const ART_WATER_REGION_CELLS := 4
+
+const ArtCatalogScript = preload("res://scripts/presentation/art_catalog.gd")
+const AudioManager = preload("res://scripts/audio/audio_manager.gd")
 
 var simulation: WarfireSimulationRunner
 var team_observation
@@ -31,6 +35,9 @@ var _terrain_scale: float = 1.0
 var _terrain_bounds := Rect2()
 var _terrain_building: bool = false
 var _terrain_failed: bool = false
+var _terrain_build_usec: int = 0
+var art_catalog
+var art_quality_override: String = ""
 var selection: Array[int] = []
 var build_preview_cell: Vector2i = Vector2i(-1, -1)
 var build_preview_valid: bool = false
@@ -89,9 +96,43 @@ func configure(runner: WarfireSimulationRunner, player_id: int, modes: WarfireIn
 	_terrain_bounds = Rect2()
 	_terrain_building = false
 	_terrain_failed = false
+	_terrain_build_usec = 0
+	_ensure_art_catalog()
 	_update_zoom_limits()
 	set_human_player(player_id, 1)
 	_ensure_terrain_texture()
+
+
+func _ensure_art_catalog() -> void:
+	if art_catalog == null:
+		art_catalog = ArtCatalogScript.new()
+	if art_catalog != null and art_catalog.has_method("ensure_loaded"):
+		art_catalog.ensure_loaded()
+
+
+func _effective_art_quality() -> String:
+	if art_quality_override in ["low", "medium", "high"]:
+		return art_quality_override
+	var quality := AudioManager.quality_tier()
+	return quality if quality in ["low", "medium", "high"] else "high"
+
+
+func get_art_metrics() -> Dictionary:
+	var cells := 0
+	if simulation != null and simulation.map_state != null:
+		cells = simulation.map_state.size_cells.x * simulation.map_state.size_cells.y
+	var catalog_ready: bool = false
+	if art_catalog != null and art_catalog.has_method("is_ready"):
+		catalog_ready = bool(art_catalog.is_ready())
+	return {
+		"quality": _effective_art_quality(),
+		"catalog_ready": catalog_ready,
+		"catalog_load_usec": int(art_catalog.load_time_usec()) if catalog_ready else 0,
+		"atlas_frames": int(art_catalog.frame_count()) if catalog_ready else 0,
+		"terrain_build_usec": _terrain_build_usec,
+		"terrain_texture_ready": _terrain_texture != null,
+		"map_cells": cells,
+	}
 
 
 func set_human_player(player_id: int, team_id: int) -> void:
@@ -647,6 +688,8 @@ func _ensure_terrain_texture() -> void:
 
 func _build_terrain_texture() -> void:
 	_terrain_building = true
+	_terrain_build_usec = 0
+	var build_started_usec := Time.get_ticks_usec()
 	var local_bounds := _map_local_bounds()
 	var render_scale := TERRAIN_RENDER_SCALE
 	var pixel_size := local_bounds.size * render_scale
@@ -665,6 +708,8 @@ func _build_terrain_texture() -> void:
 	layer.terrain_only = true
 	layer.simulation = simulation
 	layer.projection = projection
+	layer.art_catalog = art_catalog
+	layer.art_quality_override = art_quality_override
 	layer.camera_center = local_bounds.get_center()
 	layer.zoom = render_scale
 	layer.size = Vector2(viewport_size)
@@ -681,6 +726,7 @@ func _build_terrain_texture() -> void:
 		queue_redraw()
 	else:
 		_terrain_failed = true
+	_terrain_build_usec = Time.get_ticks_usec() - build_started_usec
 	viewport.queue_free()
 	_terrain_building = false
 
@@ -793,11 +839,76 @@ func _draw_map_tiles() -> void:
 				_probe_tiles += 1
 			var cell := Vector2i(x, y)
 			var center := _screen_for_cell(cell)
-			var polygon := projection.tile_polygon(center, zoom)
-			var color := _tile_color(cell)
-			draw_colored_polygon(polygon, color)
-			draw_polyline(PackedVector2Array([polygon[0], polygon[1], polygon[2], polygon[3], polygon[0]]), Color(0.09, 0.11, 0.08, 0.34), 1.0)
-			_draw_tile_decor(cell, center, color)
+			if not _draw_art_tile(cell, center):
+				var polygon := projection.tile_polygon(center, zoom)
+				var color := _tile_color(cell)
+				draw_colored_polygon(polygon, color)
+				draw_polyline(PackedVector2Array([polygon[0], polygon[1], polygon[2], polygon[3], polygon[0]]), Color(0.09, 0.11, 0.08, 0.34), 1.0)
+				_draw_tile_decor(cell, center, color)
+
+
+func _draw_art_tile(cell: Vector2i, center: Vector2) -> bool:
+	if art_catalog == null or not art_catalog.has_method("is_ready") or not bool(art_catalog.is_ready()):
+		return false
+	var quality := _effective_art_quality()
+	var seed_value := int(simulation.map_state.definition.get("decoration_seed", 0))
+	var role := _terrain_art_role(cell)
+	var variant := posmod(cell.x * 17 + cell.y * 31 + seed_value, 3)
+	var asset_id: String = art_catalog.terrain_asset_id(role, variant, quality)
+	if asset_id.is_empty() or not bool(art_catalog.has_frame(asset_id)):
+		return false
+	if not bool(art_catalog.draw_frame(self, asset_id, center, zoom, quality)):
+		return false
+	if role == "grass" and _adjacent_to_water_art(cell):
+		art_catalog.draw_frame(self, "terrain.shore", center, zoom, quality, {"modulate": Color(1.0, 1.0, 1.0, 0.78)})
+	if role == "water" and _adjacent_to_walkable_art(cell):
+		art_catalog.draw_frame(self, "terrain.shore", center, zoom, quality, {"modulate": Color(0.95, 0.90, 0.76, 0.84)})
+	if quality != "low":
+		var hash_value := posmod(cell.x * 13 + cell.y * 7 + seed_value, 23)
+		if role == "rock" and posmod(cell.x * 11 + cell.y * 5, 4) == 0:
+			art_catalog.draw_frame(self, "natural.rock", center + Vector2(0.0, 4.0 * zoom), zoom, quality, {"display_scale": 0.52})
+		elif role == "grass" and hash_value == 0:
+			art_catalog.draw_frame(self, "decor.grass.tuft", center + Vector2(4.0, 2.0) * zoom, zoom, quality, {"display_scale": 0.44})
+		elif role == "grass" and hash_value == 11:
+			art_catalog.draw_frame(self, "decor.flowers", center + Vector2(-3.0, 2.0) * zoom, zoom, quality, {"display_scale": 0.42})
+		elif role == "road" and hash_value in [4, 18]:
+			art_catalog.draw_frame(self, "decor.pebbles", center + Vector2(2.0, 1.0) * zoom, zoom, quality, {"display_scale": 0.34})
+	return true
+
+
+func _terrain_art_role(cell: Vector2i) -> String:
+	if not simulation.map_state.is_static_walkable(cell):
+		return "water" if _is_water_art_cell(cell) else "rock"
+	var cost := simulation.map_state.get_move_cost(cell)
+	if cost == 2:
+		var seed_value := int(simulation.map_state.definition.get("decoration_seed", 0))
+		return "road" if posmod(cell.x * 3 + cell.y * 5 + seed_value, 4) == 0 else "transition"
+	if cost >= 3:
+		return "road"
+	return "grass"
+
+
+func _is_water_art_cell(cell: Vector2i) -> bool:
+	if not simulation.map_state.is_inside(cell) or simulation.map_state.is_static_walkable(cell):
+		return false
+	var region := Vector2i(cell.x / ART_WATER_REGION_CELLS, cell.y / ART_WATER_REGION_CELLS)
+	var seed_value := int(simulation.map_state.definition.get("decoration_seed", 0))
+	return posmod(region.x * 73 + region.y * 151 + seed_value * 19, 7) == 1
+
+
+func _adjacent_to_water_art(cell: Vector2i) -> bool:
+	for direction in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if _is_water_art_cell(cell + direction):
+			return true
+	return false
+
+
+func _adjacent_to_walkable_art(cell: Vector2i) -> bool:
+	for direction in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var neighbor: Vector2i = cell + direction
+		if simulation.map_state.is_inside(neighbor) and simulation.map_state.is_static_walkable(neighbor):
+			return true
+	return false
 
 
 func _tile_color(cell: Vector2i) -> Color:
@@ -855,6 +966,16 @@ func _draw_resource(entity: WarfireEntityState) -> void:
 	var screen := _screen_for_cell(entity.cell)
 	if not _is_screen_visible(screen, 80.0):
 		return
+	if art_catalog != null and art_catalog.has_method("is_ready") and bool(art_catalog.is_ready()):
+		var resource_definition: Dictionary = simulation.registry.resources.get(entity.definition_id, {})
+		var quality := _effective_art_quality()
+		var asset_id: String = art_catalog.resource_asset_for_definition(resource_definition, entity.resource_amount <= 0, quality)
+		if not asset_id.is_empty():
+			var ground_point := screen + Vector2(0.0, 4.0 * zoom)
+			if bool(art_catalog.draw_frame(self, asset_id, ground_point, zoom, quality)):
+				if _resource_is_being_gathered(entity) and bool(art_catalog.has_frame("resource.gather.spark")):
+					art_catalog.draw_frame(self, "resource.gather.spark", screen + Vector2(0.0, -22.0 * zoom), zoom, quality, {"display_scale": 0.42, "modulate": Color(1.0, 1.0, 1.0, 0.72)})
+				return
 	if entity.definition_id == "resource.wood":
 		_draw_tree(screen, 1.0)
 	elif entity.definition_id == "resource.gold":
@@ -868,6 +989,18 @@ func _draw_resource(entity: WarfireEntityState) -> void:
 		draw_circle(screen + Vector2(10, -10) * zoom, 1.8 * zoom, Color(0.85, 0.25, 0.16))
 	if entity.resource_amount <= 0:
 		draw_arc(screen + Vector2(0, -6) * zoom, 18 * zoom, 0, TAU, 24, Color(0.4, 0.4, 0.4, 0.6), 2.0)
+
+
+func _resource_is_being_gathered(resource_entity: WarfireEntityState) -> bool:
+	if resource_entity == null or simulation == null or simulation.world == null:
+		return false
+	for entity_id in simulation.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var unit := simulation.world.get_entity(entity_id)
+		if unit == null or unit.owner_id != human_player_id or unit.target_entity_id != resource_entity.entity_id:
+			continue
+		if str(unit.order.get("type", "")) == "GATHER" or unit.gather_resource_id == resource_entity.definition_id:
+			return true
+	return false
 
 
 func _draw_building(entity: WarfireEntityState) -> void:

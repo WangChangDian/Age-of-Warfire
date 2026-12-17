@@ -19,6 +19,8 @@ func _run() -> void:
 			ok = await _capture_boot(out_dir)
 		"battle":
 			ok = await _capture_battle(out_dir)
+		"art":
+			ok = await _capture_art(out_dir)
 		"all":
 			ok = await _capture_boot(out_dir)
 			if ok:
@@ -124,3 +126,64 @@ func _save_frame(path: String) -> bool:
 	var error := image.save_png(path)
 	print("WARFIRE_UI_CAPTURE path=%s size=%s error=%d" % [path, str(image.get_size()), error])
 	return error == OK
+
+
+func _capture_art(out_dir: String) -> bool:
+	var scene_resource := load("res://scenes/game/Battle.tscn") as PackedScene
+	if scene_resource == null:
+		return false
+	var scene := scene_resource.instantiate()
+	root.add_child(scene)
+	for _frame in range(12):
+		await process_frame
+	var controller := scene as WarfireBattleController
+	if controller == null or controller.battlefield == null:
+		return false
+	controller._start_battle()
+	controller.set_process(false)
+	controller.team_observation = null
+	controller.battlefield.set_team_observation(null)
+	controller.battlefield.art_quality_override = "high"
+	for _frame in range(30):
+		await process_frame
+		if controller.battlefield._terrain_texture != null or controller.battlefield._terrain_failed:
+			break
+	var view = controller.battlefield
+	view.camera_center = view.projection.cell_to_local(Vector2(10.0, 10.0))
+	view._clamp_camera()
+	view.zoom = 1.75
+	view.queue_redraw()
+	for _frame in range(4):
+		await process_frame
+	if not await _save_frame(out_dir.path_join("stage4-art-near.png")):
+		return false
+	view.zoom = 1.15
+	view.queue_redraw()
+	for _frame in range(4):
+		await process_frame
+	if not await _save_frame(out_dir.path_join("stage4-art-standard.png")):
+		return false
+	var started := Time.get_ticks_usec()
+	for _frame in range(60):
+		await process_frame
+	var frame_avg_ms := float(Time.get_ticks_usec() - started) / 1000.0 / 60.0
+	view.zoom = maxf(view.min_zoom * 1.05, 0.05)
+	view.camera_center = view.projection.cell_to_local(Vector2(24.0, 24.0))
+	view._clamp_camera()
+	view.queue_redraw()
+	for _frame in range(4):
+		await process_frame
+	if not await _save_frame(out_dir.path_join("stage4-art-far.png")):
+		return false
+	var metrics: Dictionary = view.get_art_metrics()
+	print("WARFIRE_ART_METRICS quality=%s catalog_ready=%s catalog_us=%d terrain_build_us=%d frames=%d map_cells=%d frame_avg_ms=%.3f frame_avg_fps=%.1f" % [
+		str(metrics.get("quality", "")),
+		str(metrics.get("catalog_ready", false)),
+		int(metrics.get("catalog_load_usec", 0)),
+		int(metrics.get("terrain_build_usec", 0)),
+		int(metrics.get("atlas_frames", 0)),
+		int(metrics.get("map_cells", 0)),
+		frame_avg_ms,
+		1000.0 / maxf(0.001, frame_avg_ms),
+	])
+	return true

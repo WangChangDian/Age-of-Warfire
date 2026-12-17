@@ -28,6 +28,20 @@ assets/
 
 正式源资产与引擎导入产物分开管理。生成的 `.godot/` 缓存不得提交为源内容。目录可以按项目增长调整，但稳定 ID 和 manifest 引用不得因此改变。
 
+当前原创美术管线落地为：
+
+```text
+game/godot/assets/art/
+├── source/                          # 原创 SVG 源（含 .gdignore，不参与引擎导入）
+├── export/                          # 导出的 PNG 图集与 .import
+├── ART_MANIFEST.json                # art_profile_version、帧矩形、锚点、LOD、哈希与授权字段
+└── ART_LICENSES.json                # 项目原创许可与资产-图集哈希映射
+```
+
+- 生成脚本：`tools/generate_art_assets.py`（依赖本机 `rsvg-convert`；所有几何均由脚本原创生成，无外部图片）。
+- `art_profile_version`：`temperate_v1`；图集 1024×768，地形源帧 128×64，资源帧 128×128，逻辑格 32×16，显示缩放由 `display_scale` 明确记录。
+- 每个资产帧记录稳定 `asset_id`、`source_group_id`、`frame`（图集矩形）、`render_anchor`、`ground_anchor_px`、`display_scale`、`source_type`、作者、`license_id`、`source_sha256`/`sha256`（hash_scope=atlas_png）与 `lod`（low/medium/high）。运行时由 `ArtCatalog` 按角色/内容标签解析，缺失时回退既有程序化绘制。
+
 ## 3. 图像与尺寸
 
 - 使用透明背景的单位、建筑、树木、图标应保持正确 Alpha 边缘，不得有明显白边/黑边。
