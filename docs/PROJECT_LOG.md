@@ -65,6 +65,11 @@
 - **修复与诊断**：`_ensure_pool()` 仅复用有效且在树内的池并清理孤儿缓存；首次创建挂到活动调用上下文，下一帧安全 `reparent` 到 `SceneTree.root` 且 `PROCESS_MODE_ALWAYS`；`_load_stream()` 编辑器与导出统一优先 `ResourceLoader`（仅编辑器缺导入时回退原始 WAV）；新增仅 Debug flag 或 `WARFIRE_AUDIO_DIAG=1` 的单行安全日志与 `master_capture` 非零输出探针，不产生每帧日志。Boot 设置新增“当前输出”状态行（正常/已静音/主音量为 0%）与总静音 tooltip，中文文案已重生成字体子集（622 chars）。`tools/verify_exported_audio_resources.py` 与 `audio_export_probe.gd` 已接入 `tools/ci.sh` 快速门禁。
 - **验证**：Audio Manager 796、Lobby 144、Battle Integration 165、Replay UI 19、导出 PCK 探针 243 通过；Android `581a52db` 修复后 QOA 大厅/UI 点击 `player_in_tree=true`、`player_playing=true`、主总线 0.35 秒捕获 15360 帧中 15312 非零（峰值 0.0854），系统 `AudioTrackImpl` 从 `[zero]` 转为 `[fine] z:0`（5–25 秒 maxAmplitude 245–255）。证据 `~/.warfire/smoke/task1-audio-silence-20261217/EVIDENCE.md`；人工听感仍按任务约束推迟最终阶段，不写成通过。
 
+### 2026-12-17（ADR-0014 方案 C 决策冻结）
+
+- 项目负责人 2026-12-17 批准 ADR-0014 采用 **方案 C：保留至比赛结束**；方案 A（AI 托管）与方案 B（超时判负/释放席位）未采用。已更新 ADR、STATUS、INDEX、GAME_PROTOCOL、NETWORK_AND_BACKEND、GAMEPLAY_SPEC、README 与测试文档，明确 1800 Tick 宽限内允许鲜票重连、超窗拒绝本人重连但保留席位/单位/建筑/主基地/资源/队列至比赛结束、无 AI 托管/判负/席位释放/中途替补，断线前已接受/已排队命令继续由权威 Simulation 执行、未确认命令不重放，正常胜负/时限结算继续，启动前断线不计入比赛内 90 秒。
+- 新增 `game/godot/tests/run_disconnect_policy_tests.gd` 并接入 `tools/ci.sh` 快速门禁，覆盖 1800 Tick 闭区间、超窗拒绝、已连接/未知断线拒绝、断线绑定清理、canonical 实体与玩家主基地/建筑/单位保留、比赛仍 `RUNNING` 与超窗后实体保留；未修改 `headless_game_server.gd`、Simulation、协议版本、内容包、阈值、回放或任何权威规则代码。证据 `~/.warfire/smoke/task2-adr0014-option-c-20261217/EVIDENCE.md`。
+
 ## 3. 关键决策与 ADR 索引
 
 | ADR | 主题 | 当前状态/摘要 |
@@ -76,7 +81,7 @@
 | ADR-0011 | iOS Engine-resident 宿主语义 | 已被 ADR-0013 取代（历史记录） |
 | ADR-0012 | 四时代经济预算 | 已批准；四时代经济/解锁预算与可测门禁 |
 | ADR-0013 | Godot 完整客户端 App | 已批准；移除 uni-app x/UTS/HBuilderX/DCloud 宿主链 |
-| ADR-0014 | 断线宽限期后托管、判负与席位处理 | 提议、待项目负责人批准；批准前保持当前实现 |
+| ADR-0014 | 断线宽限期后托管、判负与席位处理 | 已批准（2026-12-17，方案 C：保留至比赛结束）：超窗拒绝本人重连但保留席位/单位/建筑/主基地/资源/队列至结束，无 AI 托管、判负或席位释放；已接受/已排队命令继续，未确认命令不重放 |
 
 完整 ADR 见 `docs/adr/`；历史记录不删除，只在索引标注取代关系。
 
@@ -85,7 +90,7 @@
 - **P1**：单机、四时代、回放与双端 QA 已实现；三档平衡已冻结。P1 完整收官仍因真实手指、raw 双指、小屏“更多”等人工项未勾选。
 - **P2/P3**：控制面、联机大厅/房间、Battle 重连、资料/战绩和本机 LAN/弱网验证已有证据；8 台物理设备、Android 真机 LAN 最新状态、真机弱网矩阵仍未验收。
 - **P4**：本地回放播放/倍速/Seek 已实现；跨版本兼容运行时、Keyframe Index、远程回放 OSS 下载、观战 UI/分发尚未实现。当前限制与回放兼容规则保留在 `docs/testing/REGRESSION_TESTS.md` 与 `docs/STATUS.md`。
-- **ADR-0014**：待批准；当前 1800 Tick 仅作为重连窗口，超窗后拒绝重连但保留席位/实体至比赛结束，不实现 AI 托管、判负或席位释放。
+- **ADR-0014（已批准，方案 C）**：1800 Tick 仅作为重连认证窗口；超窗后拒绝本人重连，但席位/实体/队列保留至比赛结束；不启用 AI 托管、判负、席位释放或中途替补；未修改权威规则代码，仅冻结决策、同步文档与回归断言。
 - **发布**：正式 Android applicationId / iOS Bundle ID、Distribution 签名、商店配置与正式发布包均未开始。
 
 更详细的当前证据、人工反馈、设备状态和已知降级项统一见 `docs/STATUS.md`。

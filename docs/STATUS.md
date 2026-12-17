@@ -8,14 +8,14 @@
 
 | 项目 | 当前值 |
 |---|---|
-| 当前代码基线 | `875c004d459ae21f1bf34c95b38fd0aeda3b57b2`（`main == origin/main`，2026-12-17；视觉/音频第二批收口已提交并推送） |
+| 当前代码基线 | `8c87ce84ecb3c2864a1d4e134fdafa9380b05337`（`main == origin/main`，2026-12-17；视觉/音频第三批阶段 0 真机无声修复已提交并推送） |
 | 架构 | Godot 4.8 完整客户端 App（Boot 大厅 + Battle + Replay）；[ADR-0013](adr/0013-godot-complete-client.md) |
 | 内容包 | `core.base` 版本 `0.2.1` |
 | Catalog Hash | `sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913` |
 | `simulation_version` | `0.1.3` |
 | 网络协议 | `protocol_version = 1`（[GAME_PROTOCOL.md](protocol/GAME_PROTOCOL.md)） |
 | 开发包标识 | Android/iOS 均为 `com.warfire.game`、`0.1.0 (1)`；正式 applicationId / Bundle ID 未配置 |
-| 当前架构待批准项 | [ADR-0014](adr/0014-disconnect-timeout-policy.md) 为提议、待项目负责人批准；批准前保持当前实现 |
+| 当前架构决策 | [ADR-0014](adr/0014-disconnect-timeout-policy.md) 已批准（2026-12-17，方案 C：保留至比赛结束）；无 AI 托管、判负或席位释放 |
 
 ## 2. 主要本机归档包
 
@@ -60,7 +60,7 @@
 | Android `INTERNET` 权限修复 | 当前 Android LAN 包 `224343` 已含 `android.permission.INTERNET` 并由构建脚本校验；历史单机包 `lobby-20261215-173501` 缺该权限，不可用于联机 |
 | 地图席位容量修复 | 房间/后端/UI 按地图出生点容量校验 1V1–4V4；十字路仅 1V1，大战前线支持 1–4V4，超限返回 `MAP_SLOTS_UNSUPPORTED` |
 | P4 回放 | 本地回放加载、播放/暂停、倍速、Seek、基础 Replay UI 已实现；兼容规则与未完成限制见 §7 |
-| ADR-0014 | 仍为提议、待项目负责人批准；当前仅实现 1800 Tick（20 Tick/s × 90 秒）重连窗口，超窗后拒绝重连但保留席位/实体至比赛结束，无 AI 托管、判负或席位释放 |
+| ADR-0014 | 已批准（2026-12-17，方案 C：保留至比赛结束）：1800 Tick（20 Tick/s × 90 秒）宽限内允许鲜票重连；超窗后拒绝本人重连但保留席位、单位、建筑、主基地、资源与队列至比赛结束；无 AI 托管、判负或席位释放，已接受/已排队命令继续执行，未确认命令不重放 |
 | UI/UX 体验升级 | 已建立 [UI_UX_DESIGN_SYSTEM.md](art/UI_UX_DESIGN_SYSTEM.md) 与 [AUDIO_GUIDELINES.md](art/AUDIO_GUIDELINES.md) 契约；阶段 1–4 的共享主题、主大厅、联机大厅/房间/资料战绩、战斗 HUD/上下文栏/覆盖层与回放界面重构已完成；阶段 5 已补统一原创矢量图标清单、音频总线/设置/后台恢复接口与 27 个事件 ID（未提交外部音频文件）。阶段 6 桌面截图、最终 `tools/ci.sh` 快速门禁、字体/链接/SHA 校验与边界记录见 `~/.warfire/smoke/ui-ux-sprint-20261217/EVIDENCE.md`；本轮未跑 `tools/ci.sh --full`，新视觉、音频与触控的真机/真实手指验收仍待项目负责人完成 |
 | UI/UX 深化批次（2026-12-17） | 阶段 1–5 已完成：准备层难度去重与战斗 HUD 重排；AudioManager 播放池/持久静音、真实设置面板与 28 个项目原创 WAV；操作卡组抽屉与全局微动效；原创 SVG→PNG 美术管线（`temperate_v1`）与地形/资源接入；阶段 5 扩展至 48 帧并接入权威状态/事件驱动的命中、远程箭矢、死亡、建成/升级脉冲及 low/`reduce_motion` 降级。第二批收口（提交 `875c004`）把图集扩至 2048×1024/101 帧，补齐 tower/stable/siege_workshop 三态、spearman/light_cavalry/heavy_cavalry/siege_ram、农民/剑士/弓箭手 3 帧序列与 5 个关键 VFX；地形格线与重复渐变已弱化；音频为 28 个原创 WAV（2 条 16 秒循环、6 组确定性音高/增益变化、`warfire_audio_mix_v2` 峰值/响度校准），设置滑杆改为拖动预览、拖动结束或关闭保存；战斗/回放退出会停止 ambient 循环；单位标签最多 24 个并做确定性避让，未选中面板压缩至 64/72 逻辑高度。定向回归、最终 `tools/ci.sh` 快速门禁与 1280×720/960×540 可见窗口截图归档 `~/.warfire/smoke/ui-ux-batch2-20261217/`；已从 `875c004` 构建并安装测试包到 Xiaomi `e0ca50c3` 与 iPhone 11，OPPO 未连接。旧批次证据 `~/.warfire/smoke/ui-ux-next-20261217/` 保留。未跑 `tools/ci.sh --full`，真机新视觉/音频人工验收未完成 |
 | 音频无声根因修复（2026-12-17，第三批阶段 0） | 定位 Android 导出模板首次播放时 `WarfireAudioPool` 挂接 `SceneTree.root` 失败并被静态缓存为孤儿节点，导致 28 个音频资源与 UI/战斗/环境事件全部无法进入场景树；修复为仅在池有效入树时复用、首次挂到活动调用上下文并在下一帧安全重挂到根节点，统一编辑器/导出 ResourceLoader 加载路径并保留 QOA（A/B 证明 PCM 非根因）。新增安全 `WARFIRE_AUDIO_DIAG`（仅 Debug flag/环境变量、非每帧、无秘密）与设置“当前输出”状态自证、孤立池恢复/主总线非零输出/PCK 导出探针测试；Audio Manager 796、Lobby 144、Battle Integration 165、Replay UI 19、导出探针 243 通过。Android `581a52db` 修复前为全零 `AudioTrack`，修复后 QOA 大厅循环/UI 点击 `playing=true`、主总线 0.35 秒捕获 15360 帧中 15312 非零（峰值 0.0854）且系统 `AudioTrack` 为 `[fine] z:0`、maxAmplitude 245–255；真机听感仍留最终阶段人工确认。证据 `~/.warfire/smoke/task1-audio-silence-20261217/EVIDENCE.md`。 |
@@ -102,6 +102,6 @@
 - **iOS Release QA 隐藏退出按钮与系统手势**：历史 Release QA 自动策略通过，但真实手指系统手势退出尚未人工确认；当前 iPhone 已 fresh uninstall 替换为 local-only Debug QA 包，不能把 Debug QA 大厅“退出 App”按钮或旧 Release 证据当作当前包的 Release 策略验证。P1 的 raw 双指硬件、小屏/大字号“更多”等人工项仍未确认。
 - **P4 回放当前限制**：加载时校验 `simulation_version`、内容版本、Catalog Hash、地图和 Roster，不匹配拒绝并提示 `re-record required`，不做静默迁移；当前没有旧版兼容运行时。自动检查点覆盖 `match_start`、`age_researched:*`、`building_completed:*`、`main_base_destroyed`、`match_end`（暂无单位死亡或固定 Tick 间隔检查点）；`seek_to_tick()` 当前从 Tick 0 重建，尚无 Keyframe 快照缓存/索引。远程 Match 只登记 `SERVER_LOCAL` 回放元数据，`downloadAvailable=false`，文件未上传 OSS、不提供按 Match ID 下载。服务端 60 秒延迟观战流已完成，但观战 UI、OSS/CDN、带宽预算和真机观战尚未实现；Replay UI 真实手指触控仍待人工确认。
 - **4V4 同时退出日志噪声**：历史 4V4 记录到 ENet `Unable to send packet on channel 0, max channels: 0`；不影响已记录的 8 人流程，但尚无修复后复测证据，列为后续广播清理项。
-- **ADR-0014 待批准**：批准前不得实现或描述 AI 托管、判负、席位释放为已生效。
+- **ADR-0014 已批准（方案 C：保留至比赛结束）**：超窗只拒绝本人重连，席位/实体/队列保留至比赛结束；不启用 AI 托管、判负、席位释放或中途替补，已接受/已排队命令继续执行，未确认命令不重放；未修改权威规则代码，仅冻结决策并同步文档与回归断言。
 - **正式发布**：正式 Android applicationId / iOS Bundle ID、Distribution 签名、商店资料和正式发布包均未开始。
 - **UI/UX 深化边界**：真机新视觉排版、safe area、触控/双指缩放、后台音频恢复与真实扬声器/耳机/蓝牙听感未验收。第三批阶段 0 已修复真机音频池孤儿节点根因并在 Android 诊断包确认主总线/系统 `AudioTrack` 输出非零，但真机主观听感仍留最终阶段由项目负责人确认（本轮不要求复测）。第二批收口使用 28 个项目原创程序化 WAV（2 条 16 秒循环、6 组确定性音高/增益变化、峰值/响度校准）；原创程序化矢量图集（`temperate_v1`）已扩至 2048×1024/101 帧：3 座剩余建筑三态、4 个剩余单位基础状态、农民/剑士/弓箭手 3 帧序列与关键 VFX 已接入，保持单帧/程序化回退；其余非关键单位状态仍为单帧，正式手绘/2.5D 资产、真机像素密度/动画观感/性能仍未验收。`875c004` 测试包已安装到 Xiaomi 与 iPhone 11 并停在正常大厅，等待项目负责人人工测试；上述项目不得写成通过。

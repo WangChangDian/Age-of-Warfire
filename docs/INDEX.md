@@ -33,7 +33,7 @@
 | 修改可见性/迷雾/目标授权 | [VISIBILITY_SPEC.md](gameplay/VISIBILITY_SPEC.md)、[GAMEPLAY_SPEC.md](gameplay/GAMEPLAY_SPEC.md)、[ADR-0009](adr/0009-visibility-team-observation.md)、[REGRESSION_TESTS.md](testing/REGRESSION_TESTS.md) |
 | 修改单位移动/寻路/占位 | [MAP_DATA_SPEC.md](maps/MAP_DATA_SPEC.md)、[GAMEPLAY_SPEC.md](gameplay/GAMEPLAY_SPEC.md)、[REGRESSION_TESTS.md](testing/REGRESSION_TESTS.md) |
 | 修改模拟/回放 | 蓝图 §6/§8/§29、[REGRESSION_TESTS.md](testing/REGRESSION_TESTS.md)、[CONTENT_VERSIONING.md](content/CONTENT_VERSIONING.md)、[GAME_PROTOCOL.md](protocol/GAME_PROTOCOL.md) |
-| 修改联机/后端/弱网 | [NETWORK_AND_BACKEND.md](testing/NETWORK_AND_BACKEND.md)、[GAME_PROTOCOL.md](protocol/GAME_PROTOCOL.md)、[http-openapi.yaml](../contracts/http-openapi.yaml)、[QUALITY_GATES.md](testing/QUALITY_GATES.md)、[ADR-0014](adr/0014-disconnect-timeout-policy.md)（先确认是否已批准） |
+| 修改联机/后端/弱网 | [NETWORK_AND_BACKEND.md](testing/NETWORK_AND_BACKEND.md)、[GAME_PROTOCOL.md](protocol/GAME_PROTOCOL.md)、[http-openapi.yaml](../contracts/http-openapi.yaml)、[QUALITY_GATES.md](testing/QUALITY_GATES.md)、[ADR-0014](adr/0014-disconnect-timeout-policy.md)（已批准：方案 C） |
 | 修改 Warfire Studio | [WARFIRE_STUDIO_SPEC.md](studio/WARFIRE_STUDIO_SPEC.md)、对应子编辑器规范、Schema、[CONTENT_VALIDATION.md](content/CONTENT_VALIDATION.md) |
 | 修改内容包/发布 | [CONTENT_PACK_SPEC.md](content/CONTENT_PACK_SPEC.md)、[CONTENT_VERSIONING.md](content/CONTENT_VERSIONING.md)、[PACK_BUILDER_SPEC.md](pack/PACK_BUILDER_SPEC.md)、[QUALITY_GATES.md](testing/QUALITY_GATES.md) |
 | 双端构建/签名/环境 | [BUILD_SIGNING.md](BUILD_SIGNING.md)、[ENVIRONMENT.md](ENVIRONMENT.md)、[QUALITY_GATES.md](testing/QUALITY_GATES.md)、[STATUS.md](STATUS.md) |
@@ -58,7 +58,7 @@
 | [0009](adr/0009-visibility-team-observation.md)、[0010](adr/0010-technology-tree-definition.md)、[0012](adr/0012-four-age-economy-budget.md) | 已批准并现行有效 |
 | [0011](adr/0011-ios-engine-resident-host.md) | 已被 ADR-0013 取代（历史记录） |
 | [0013](adr/0013-godot-complete-client.md) | 已批准；Godot 完整客户端 App |
-| [0014](adr/0014-disconnect-timeout-policy.md) | 提议，待项目负责人批准；批准前保持当前实现 |
+| [0014](adr/0014-disconnect-timeout-policy.md) | 已批准（2026-12-17，方案 C：保留至比赛结束）；超窗拒绝本人重连但保留席位与实体至结束，无 AI 托管、判负或席位释放 |
 
 ## 2. 当前状态与工作流
 

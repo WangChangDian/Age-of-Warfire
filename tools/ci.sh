@@ -87,6 +87,7 @@ GODOT_TESTS=(
   run_protocol_tests.gd
   run_join_ticket_tests.gd
   run_network_snapshot_tests.gd
+  run_disconnect_policy_tests.gd
   run_command_event_routing_tests.gd
   run_pathfinding_tests.gd
   run_combat_targeting_tests.gd
