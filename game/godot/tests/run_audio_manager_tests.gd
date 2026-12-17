@@ -32,6 +32,8 @@ func _run() -> void:
 	await _run_output_capture_tests()
 	await _run_playback_tests()
 	await _run_pool_recovery_tests()
+	_verify_ios_audio_policy()
+	_verify_diagnostics_file()
 
 	var icon_manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/icons/ui_icon_manifest.json"))
 	_check(icon_manifest is Dictionary, "UI icon manifest loads")
@@ -370,6 +372,37 @@ func _run_output_capture_tests() -> void:
 	AudioServer.remove_bus_effect(bus_index, 0)
 	AudioServer.remove_bus(bus_index)
 	AudioManager.reset_playback_state_for_tests()
+
+
+func _verify_ios_audio_policy() -> void:
+	_check(int(ProjectSettings.get_setting("audio/general/ios/session_category", -1)) == 3, "iOS audio session uses Playback category rather than Ambient silent-switch behavior")
+	_check(not bool(ProjectSettings.get_setting("audio/general/ios/mix_with_others", true)), "iOS game audio does not mix/crossfade with other apps")
+
+
+func _verify_diagnostics_file() -> void:
+	var previous_diag := OS.get_environment(AudioManager.DIAG_ENV)
+	var diag_abs := ProjectSettings.globalize_path(AudioManager.DIAG_FILE_PATH)
+	OS.set_environment(AudioManager.DIAG_ENV, "1")
+	AudioManager.reset_playback_state_for_tests()
+	if FileAccess.file_exists(AudioManager.DIAG_FILE_PATH):
+		DirAccess.remove_absolute(diag_abs)
+	AudioManager.log_diagnostics("test_diag_reason", {"probe": true})
+	_check(FileAccess.file_exists(AudioManager.DIAG_FILE_PATH), "explicit diagnostics flag writes safe JSONL file for iOS device retrieval")
+	if FileAccess.file_exists(AudioManager.DIAG_FILE_PATH):
+		var raw := FileAccess.get_file_as_string(AudioManager.DIAG_FILE_PATH).strip_edges()
+		var lines := raw.split("\n", false)
+		_check(lines.size() == 1 and str(lines[0]).begins_with("WARFIRE_AUDIO_DIAG "), "diagnostic file contains the expected prefixed line")
+		if lines.size() == 1:
+			var parsed: Variant = JSON.parse_string(str(lines[0]).trim_prefix("WARFIRE_AUDIO_DIAG "))
+			_check(parsed is Dictionary, "diagnostic file line is valid JSON")
+			if parsed is Dictionary:
+				var payload := parsed as Dictionary
+				_check(str(payload.get("reason", "")) == "test_diag_reason" and bool(payload.get("probe", false)), "diagnostic file preserves reason and custom fields")
+				_check(int(payload.get("ios_session_category", -1)) == 3, "diagnostic snapshot records the Playback iOS session category")
+	OS.set_environment(AudioManager.DIAG_ENV, previous_diag)
+	AudioManager.reset_playback_state_for_tests()
+	if FileAccess.file_exists(AudioManager.DIAG_FILE_PATH):
+		DirAccess.remove_absolute(diag_abs)
 
 
 func _finish() -> void:

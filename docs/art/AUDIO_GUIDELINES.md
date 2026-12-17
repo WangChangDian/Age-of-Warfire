@@ -124,3 +124,11 @@
 - 设置默认值保持主音量 `1.0`、音乐 `0.8`、音效 `0.9`、环境 `0.7`、总静音关闭、降低界面动效关闭、画质 `High`；滑杆拖动仅实时预览、不写盘，`drag_ended` 或关闭面板保存，设置副标题继续为“音量与界面动效立即生效；画质在进入战斗或回放后生效，关闭时自动保存”。Battle/Replay 生命周期与后台暂停恢复仍由 `AudioManager` 统一管理。
 - 自动验证：Audio Manager 835 checks、Lobby 144 checks、Battle Integration 165 checks、Replay UI 19 checks 通过；导出 Android PCK 的 `audio_export_probe.gd` 250 checks（28 资产、29 事件、2 条 32 秒循环、`warfire_audio_mix_v3`）通过；源码调用点审计确认 29 个事件均有调用且 27 个 SFX 无缺失。设置面板 1280×720 与 960×540 截图、日志与证据归档 `~/.warfire/smoke/ui-ux-third-batch-20261217/stage2/`。
 - 真机扬声器/耳机/蓝牙听感、32 秒循环长时间接缝听感、高并发战斗混音与前后台恢复听感仍待最终阶段由项目负责人人工确认；桌面 peak/RMS 校准、自动输出捕获与截图不得替代真机主观听感结论。
+
+## 12. 2026-12-18 iOS 真机无声修复：Playback 音频会话（非规范）
+
+- **现象与诊断边界**：Android 真机音乐/音效正常；iPhone 11 上旧 local-only Debug QA 无声。iOS 27 的 `devicectl --console` 不转发 GDScript stdout，因此显式开启 `WARFIRE_AUDIO_DIAG=1` 时，除现有 stdout 日志外增加安全 JSONL 持久化到 `user://warfire_audio_diag.jsonl`，由 `devicectl device copy from` 取回；只记录音频驱动、总线、播放器、流摘要与会话配置，不写 Token、密钥或个人信息。
+- **修复前根因证据**：旧包诊断显示 `driver=CoreAudio`、`mix_rate=48000`、`event_count=29`、`asset_count=28`、四路总线 `mute=false`、大厅音乐 `playing=true`、播放位置持续推进，且主总线捕获 15316/15360 帧非零（峰值 `0.12435`）；同时 `ios_session_category=0`（Ambient）。因此资源缺失、QOA 解码、播放池未入树与总线静音已被排除；旧包使用 `AVAudioSessionCategoryAmbient`，该类别在硬件 Ring/Silent 开关打开时会被系统静音，本轮将修复目标定位于切换为 `AVAudioSessionCategoryPlayback`。
+- **修复内容**：`game/godot/project.godot` 设置 `audio/general/ios/session_category=3`（Playback）并保持 `audio/general/ios/mix_with_others=false`；`AudioManager.log_diagnostics()` 的载荷补充 `os`、`mix_rate`、`output_latency_ms`、`ios_session_category`、`ios_mix_with_others`、`stream_cache_count`、`variation_group_count`，并在显式 Debug 诊断启用时写 JSONL 文件（默认不启用）。本轮未修改 28 个音频资产、29 个事件 ID、32 秒循环、混音校准、内容包或网络/模拟规则。
+- **修复后验证**：新构建的 local-only Debug QA IPA 已 fresh uninstall 后安装到 iPhone 11；真机诊断确认 `ios_session_category=3`、`ios_mix_with_others=false`、CoreAudio 48000 Hz、大厅循环 `playing=true`、主总线捕获 16339/16384 帧非零（峰值 `0.20480`）。`run_audio_manager_tests.gd` 842 checks（含 Playback 会话与诊断文件回归）、`run_lobby_tests.gd` 147 checks 与 `tools/ci.sh` 快速门禁 `CI QUICK PASSED` 通过；未运行 `--full`。证据 `~/.warfire/smoke/ios-audio-nosound-20261218/EVIDENCE.md`。
+- **人工边界**：引擎内部非零音频与 Playback 会话配置不替代项目负责人真机扬声器/耳机主观听感；Playback 不受 Ring/Silent 开关静音，但仍遵守 iPhone 媒体音量。Android 包不受该 iOS 会话设置影响，继续沿用既有事件/混音资产。

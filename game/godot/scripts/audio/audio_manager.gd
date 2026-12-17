@@ -5,6 +5,7 @@ const SETTINGS_PATH := "user://audio_settings.json"
 const MANIFEST_PATH := "res://assets/audio/AUDIO_MANIFEST.json"
 const DIAG_ENV := "WARFIRE_AUDIO_DIAG"
 const DIAG_FLAG_PATH := "user://warfire_audio_diag.flag"
+const DIAG_FILE_PATH := "user://warfire_audio_diag.jsonl"
 const MASTER_BUS := "Master"
 const MUSIC_BUS := "Music"
 const SFX_BUS := "SFX"
@@ -67,6 +68,7 @@ static var _loop_players: Array = []
 static var _diag_events_logged: Dictionary = {}
 static var _diag_load_failures_logged: Dictionary = {}
 static var _diag_last_settings_signature: String = ""
+static var _diag_file_started: bool = false
 
 
 static func default_settings() -> Dictionary:
@@ -360,6 +362,7 @@ static func reset_playback_state_for_tests() -> void:
 	_diag_events_logged.clear()
 	_diag_load_failures_logged.clear()
 	_diag_last_settings_signature = ""
+	_diag_file_started = false
 
 
 static func shutdown_runtime_for_tests() -> void:
@@ -383,6 +386,7 @@ static func shutdown_runtime_for_tests() -> void:
 	_diag_events_logged.clear()
 	_diag_load_failures_logged.clear()
 	_diag_last_settings_signature = ""
+	_diag_file_started = false
 
 
 static func _sanitize_settings(raw: Dictionary) -> Dictionary:
@@ -565,14 +569,21 @@ static func log_diagnostics(reason: String, extra: Dictionary = {}) -> void:
 		})
 	var payload := {
 		"reason": reason,
+		"os": OS.get_name(),
 		"template": bool(snapshot.get("template", false)),
 		"debug_build": bool(snapshot.get("debug_build", false)),
 		"driver": str(snapshot.get("driver", "")),
+		"mix_rate": int(snapshot.get("mix_rate", 0)),
+		"output_latency_ms": float(snapshot.get("output_latency_ms", 0.0)),
+		"ios_session_category": int(ProjectSettings.get_setting("audio/general/ios/session_category", -1)),
+		"ios_mix_with_others": bool(ProjectSettings.get_setting("audio/general/ios/mix_with_others", false)),
 		"backgrounded": bool(snapshot.get("backgrounded", false)),
 		"manifest_path_exists": bool(snapshot.get("manifest_path_exists", false)),
 		"manifest_loaded": bool(snapshot.get("manifest_loaded", false)),
 		"event_count": int(snapshot.get("event_count", 0)),
 		"asset_count": int(snapshot.get("asset_count", 0)),
+		"stream_cache_count": int(snapshot.get("stream_cache_count", 0)),
+		"variation_group_count": int(snapshot.get("variation_group_count", 0)),
 		"settings_exists": bool(snapshot.get("settings_exists", false)),
 		"active": snapshot.get("active", {}),
 		"buses": bus_summary,
@@ -580,7 +591,16 @@ static func log_diagnostics(reason: String, extra: Dictionary = {}) -> void:
 		"sfx_playing": int(snapshot.get("sfx_playing", 0)),
 	}
 	payload.merge(extra, true)
-	print("WARFIRE_AUDIO_DIAG " + JSON.stringify(payload))
+	var line := "WARFIRE_AUDIO_DIAG " + JSON.stringify(payload)
+	print(line)
+	var mode := FileAccess.WRITE if not _diag_file_started else FileAccess.READ_WRITE
+	var file := FileAccess.open(DIAG_FILE_PATH, mode)
+	if file != null:
+		_diag_file_started = true
+		if mode == FileAccess.READ_WRITE:
+			file.seek_end()
+		file.store_line(line)
+		file.close()
 
 
 static func run_master_capture_diagnostic(context: Node, duration_seconds: float = 0.35) -> void:
