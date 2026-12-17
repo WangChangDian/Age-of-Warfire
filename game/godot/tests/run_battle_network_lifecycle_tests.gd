@@ -86,6 +86,12 @@ func _test_network_battle_ui_and_match_cleanup() -> void:
 		_check(false, "network battle controller becomes active scene")
 		return
 	_check(battle.is_network_mode, "valid handoff session starts Battle in network mode")
+	var network_ready_difficulty_controls := 0
+	for ready_button in battle.ready_overlay.find_children("*", "Button", true, false):
+		if (ready_button as Button).text.strip_edges() in ["轻松", "标准", "强硬"]:
+			network_ready_difficulty_controls += 1
+	_check(network_ready_difficulty_controls == 0, "network ready overlay has no local AI difficulty buttons")
+	_check(battle.ready_subtitle_label != null and not battle.ready_subtitle_label.text.contains("AI"), "network ready subtitle stays multiplayer-specific")
 	_check(not FileAccess.file_exists(WarfireBattleSessionConfig.USER_SESSION_PATH), "Battle consumes one-shot network session handoff on load")
 	_check(battle.network_client != null, "network runtime client is created")
 	if battle.network_client != null:

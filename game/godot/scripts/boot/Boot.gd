@@ -6,6 +6,7 @@ const TITLE_TEXT := "烽火纪元"
 const ENGLISH_TITLE_TEXT := "AGE OF WARFIRE"
 const SUBTITLE_TEXT := "移动端 2D 即时战略 · 标准发展战"
 const MODE_TEXT := "离线 AI 对局  ·  1V1 标准发展战"
+const HERO_TAGLINE_TEXT := "建立经济 · 科技升级 · 军团作战"
 const MODE_ONLINE_HINT_TEXT := "联机大厅 · 房间协作 · 1V1–4V4"
 const SINGLE_MODE_TEXT := "单人游戏"
 const ONLINE_MODE_TEXT := "联机对战"
@@ -28,7 +29,7 @@ const SETTINGS_BACK_TEXT := "返回"
 const PROFILE_GUEST_TEXT := "游客"
 const PROFILE_TOOLTIP_TEXT := "资料 / 战绩"
 const FOOTER_HINT_TEXT := "拖动地图 · 双指缩放 · 编队作战"
-const VERSION_TEMPLATE := "v%s  ·  单机垂直切片"
+const VERSION_TAG_TEXT := "单机垂直切片"
 const SCENE_LOAD_FAILED_TEXT := "无法进入战场，请重试"
 const EXIT_FAILED_TEXT := "退出失败，请使用系统手势退出"
 const SESSION_CLEAR_FAILED_TEXT := "无法清理残留联机会话，请重试"
@@ -229,12 +230,12 @@ func _apply_copy_and_buttons() -> void:
 	english_title_label.text = ENGLISH_TITLE_TEXT
 	title_label.text = TITLE_TEXT
 	subtitle_label.text = SUBTITLE_TEXT
-	mode_label.text = MODE_TEXT
+	mode_label.text = HERO_TAGLINE_TEXT
 	mode_hint_label.text = MODE_TEXT
 	prep_label.text = PREP_LABEL_TEXT
 	difficulty_heading_label.text = DIFFICULTY_HEADING_TEXT
 	footer_hint_label.text = FOOTER_HINT_TEXT
-	version_label.text = VERSION_TEMPLATE % APP_VERSION
+	version_label.text = VERSION_TAG_TEXT
 	enter_button.text = ENTER_BATTLE_TEXT
 	exit_app_button.text = EXIT_APP_TEXT
 	single_mode_button.text = SINGLE_MODE_TEXT
@@ -386,7 +387,7 @@ func _on_single_mode_pressed() -> void:
 	_lobby_mode = "single"
 	single_mode_button.set_pressed_no_signal(true)
 	online_mode_button.set_pressed_no_signal(false)
-	mode_label.text = MODE_TEXT
+	mode_label.text = HERO_TAGLINE_TEXT
 	_update_mode_hint()
 
 
@@ -502,7 +503,7 @@ func _close_online_lobby() -> void:
 	online_lobby_overlay.visible = false
 	single_mode_button.set_pressed_no_signal(true)
 	online_mode_button.set_pressed_no_signal(false)
-	mode_label.text = MODE_TEXT
+	mode_label.text = HERO_TAGLINE_TEXT
 	_update_mode_hint()
 	_refresh_profile_entry()
 	_set_lobby_input_disabled(false)

@@ -20,6 +20,8 @@ func _run() -> void:
 		return
 	var controller := scene as WarfireBattleController
 	_check(not bool(ProjectSettings.get_setting("application/config/quit_on_go_back")), "mobile back requests are routed into the game")
+	_check(WarfireBattleController.is_compact_viewport(Vector2(960, 540)), "battle classifies 960x540 as compact HUD")
+	_check(not WarfireBattleController.is_compact_viewport(Vector2(1280, 720)), "battle keeps 1280x720 in standard HUD layout")
 	_check(controller.simulation != null, "battle simulation starts")
 	if controller.simulation == null:
 		_finish()
@@ -55,10 +57,37 @@ func _run() -> void:
 	_check(controller.minimap.team_observation != null, "minimap observation is attached")
 	_check(controller.minimap_panel != null and controller.minimap_toggle_button != null, "minimap exposes a visual collapse control")
 	_check(not controller.minimap_collapsed and controller.minimap.visible, "minimap starts expanded")
+	await process_frame
+	var expanded_minimap_rect := controller.minimap_panel.get_global_rect()
+	var top_bar_rect := controller.top_bar_panel.get_global_rect()
+	var selection_rect := controller.selection_panel.get_global_rect()
+	var bottom_bar_rect := controller.bottom_bar_panel.get_global_rect()
+	_check(controller.minimap_panel.anchor_top == 0.0 and controller.minimap_panel.anchor_bottom == 0.0, "minimap is anchored to the top-left HUD area")
+	_check(expanded_minimap_rect.position.x <= 20.0 and expanded_minimap_rect.position.y <= 20.0, "expanded minimap sits in the upper-left corner")
+	_check(not expanded_minimap_rect.intersects(top_bar_rect), "minimap and resource/action bar do not overlap")
+	_check(top_bar_rect.position.x >= expanded_minimap_rect.end.x, "resource/time HUD starts to the right of the minimap")
+	_check(selection_rect.position.x <= 20.0, "selection and formation panel hugs the left safe edge")
+	_check(not selection_rect.intersects(expanded_minimap_rect), "selection panel stays clear of the minimap")
+	_check(not selection_rect.intersects(bottom_bar_rect), "selection panel stays clear of the bottom action bar")
+	_check(selection_rect.size.y <= 155.0, "selection panel uses a compact height")
 	controller.minimap_toggle_button.emit_signal("pressed")
+	await process_frame
 	_check(controller.minimap_collapsed and not controller.minimap.visible, "minimap collapse hides the map view")
+	var collapsed_minimap_rect := controller.minimap_panel.get_global_rect()
+	_check(collapsed_minimap_rect.size.y < expanded_minimap_rect.size.y, "collapsed minimap releases vertical HUD space")
+	_check(not collapsed_minimap_rect.intersects(controller.top_bar_panel.get_global_rect()), "collapsed minimap stays clear of the top bar")
 	controller.minimap_toggle_button.emit_signal("pressed")
+	await process_frame
 	_check(not controller.minimap_collapsed and controller.minimap.visible, "minimap collapse toggles back to expanded")
+	controller._compact_layout = true
+	controller._layout_minimap_and_selection(0.0, 0.0, 0.0, 0.0)
+	_check(controller.minimap_panel.offset_right <= 190.0, "compact HUD narrows the minimap")
+	_check(controller.top_bar_panel.offset_left >= controller.minimap_panel.offset_right + 8.0, "compact top bar remains right of the minimap")
+	_check(controller.selection_panel.offset_left <= 16.0, "compact selection panel remains at the left edge")
+	_check(controller.selection_panel.offset_top >= -236.0, "compact selection panel reduces vertical footprint")
+	controller._compact_layout = false
+	controller._apply_safe_area_layout()
+	await process_frame
 	controller.minimap.set_alert_cells([Vector2i(3, 3)])
 	_check(controller.minimap.alert_cells.size() == 1, "minimap accepts alert markers")
 	controller.minimap.clear_alert_cells()
@@ -70,6 +99,12 @@ func _run() -> void:
 	_check(workers.size() == 3, "initial workers selected by controller")
 	_check(controller.selected_ids.size() == 3, "controller owns initial selection")
 	_check(controller.ready_overlay.visible, "ready overlay is shown before battle")
+	_check(controller.ready_subtitle_label.text.contains(controller._ai_difficulty_text()), "ready overlay shows read-only lobby AI difficulty")
+	var ready_difficulty_choices := 0
+	for ready_button in controller.ready_overlay.find_children("*", "Button", true, false):
+		if (ready_button as Button).text.strip_edges() in ["轻松", "标准", "强硬"]:
+			ready_difficulty_choices += 1
+	_check(ready_difficulty_choices == 0, "ready overlay has no selectable AI difficulty buttons")
 	_check(controller.top_exit_button != null and controller.top_exit_button.pressed.is_connected(Callable(controller, "_exit_game")), "top exit button returns to lobby")
 	_check(controller.ready_exit_button != null and controller.ready_exit_button.pressed.is_connected(Callable(controller, "_exit_game")), "ready overlay exit button returns to lobby")
 	_check(controller.pause_exit_button != null and controller.pause_exit_button.pressed.is_connected(Callable(controller, "_exit_game")), "pause overlay exit button returns to lobby")

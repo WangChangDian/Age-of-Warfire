@@ -56,6 +56,7 @@
 | P4 回放 | 本地回放加载、播放/暂停、倍速、Seek、基础 Replay UI 已实现；兼容规则与未完成限制见 §7 |
 | ADR-0014 | 仍为提议、待项目负责人批准；当前仅实现 1800 Tick（20 Tick/s × 90 秒）重连窗口，超窗后拒绝重连但保留席位/实体至比赛结束，无 AI 托管、判负或席位释放 |
 | UI/UX 体验升级 | 已建立 [UI_UX_DESIGN_SYSTEM.md](art/UI_UX_DESIGN_SYSTEM.md) 与 [AUDIO_GUIDELINES.md](art/AUDIO_GUIDELINES.md) 契约；阶段 1–4 的共享主题、主大厅、联机大厅/房间/资料战绩、战斗 HUD/上下文栏/覆盖层与回放界面重构已完成；阶段 5 已补统一原创矢量图标清单、音频总线/设置/后台恢复接口与 27 个事件 ID（未提交外部音频文件）。阶段 6 桌面截图、最终 `tools/ci.sh` 快速门禁、字体/链接/SHA 校验与边界记录见 `~/.warfire/smoke/ui-ux-sprint-20261217/EVIDENCE.md`；本轮未跑 `tools/ci.sh --full`，新视觉、音频与触控的真机/真实手指验收仍待项目负责人完成 |
+| UI/UX 深化批次（2026-12-17） | 阶段 1 已完成：移除 Battle 准备层重复 AI 难度选择（改为只读大厅难度），清理大厅重复模式/版本文案；小地图移至左上，资源/时间横条从右侧排列，选择/编队面板贴左下并压缩高度，右上操作与底部操作栏保持独立，960×540 紧凑布局与折叠状态通过自动化/桌面截图；证据 `~/.warfire/smoke/ui-ux-next-20261217/EVIDENCE.md`。后续阶段按 2→3→4→5 顺序推进 |
 
 ## 5. 已完成证据索引（本机路径）
 
@@ -69,6 +70,7 @@
 - 2026-12-17 Android 设备状态与进程清理：`~/.warfire/smoke/p2p3-device-state-closeout-20261217/EVIDENCE.md`
 - 最近一次完整门禁（2026-12-16 阶段 4）：`~/.warfire/smoke/p2p3-stage4-ci-full-20261216.log`；本轮治理不重跑 `tools/ci.sh --full`
 - UI/UX 体验升级 Sprint（2026-12-17，桌面截图 + 最终快速门禁，不含真机）：`~/.warfire/smoke/ui-ux-sprint-20261217/EVIDENCE.md`
+- UI/UX 深化批次（2026-12-17，阶段 1 桌面截图与回归，不含真机）：`~/.warfire/smoke/ui-ux-next-20261217/EVIDENCE.md`
 
 ## 6. 项目负责人人工验收反馈（2026-12-17）
 

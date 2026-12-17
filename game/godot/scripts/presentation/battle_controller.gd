@@ -20,6 +20,10 @@ const AudioManager = preload("res://scripts/audio/audio_manager.gd")
 static func debug_qa_enabled(is_debug_build: bool, environment_enabled: bool, flag_present: bool = false) -> bool:
 	return is_debug_build and (environment_enabled or flag_present)
 
+
+static func is_compact_viewport(viewport_size: Vector2) -> bool:
+	return viewport_size.x < float(UiTokens.COMPACT_WIDTH_BREAKPOINT) or viewport_size.y < float(UiTokens.COMPACT_HEIGHT_BREAKPOINT)
+
 var registry: WarfireContentRegistry
 var simulation: WarfireSimulationRunner
 var ai: WarfireSimpleAIController
@@ -40,7 +44,6 @@ var network_qa_command_accepted: bool = false
 var local_player_id: int = 1
 var local_team_id: int = 1
 var ai_difficulty: String = "normal"
-var difficulty_buttons: Dictionary = {}
 
 var selected_ids: Array[int] = []
 var control_groups: Dictionary = {1: [], 2: [], 3: [], 4: []}
@@ -88,11 +91,15 @@ var action_scroll: ScrollContainer
 var action_row: HBoxContainer
 var action_more_button: Button
 var top_bar_panel: PanelContainer
+var top_bar_margin: MarginContainer
+var top_resource_bar: HBoxContainer
 var minimap_panel: PanelContainer
 var bottom_bar_panel: PanelContainer
 var selection_panel: PanelContainer
 var ready_overlay: ColorRect
+var ready_subtitle_label: Label
 var top_exit_button: Button
+var top_home_button: Button
 var ready_exit_button: Button
 var ready_start_button: Button
 var ready_network_status_label: Label
@@ -120,6 +127,7 @@ var status_toast_panel: PanelContainer
 var _selection_icon_id: String = ""
 var _last_hud_resources: Dictionary = {}
 var _minimap_alert_until_tick: int = -1
+var _compact_layout: bool = false
 
 var theme_font: Font
 var ui_theme: Theme
@@ -176,6 +184,8 @@ func _ready() -> void:
 	else:
 		WarfireUserSettings.load_settings()
 		ai_difficulty = WarfireUserSettings.ai_difficulty
+		if not ai_difficulty in WarfireUserSettings.VALID_AI_DIFFICULTIES:
+			ai_difficulty = "normal"
 		errors = _prepare_local_simulation()
 	if not errors.is_empty():
 		_show_fatal_error("对局启动失败\n" + "\n".join(errors))
@@ -637,16 +647,18 @@ func _build_top_bar() -> void:
 	var panel := _panel("hud")
 	top_bar_panel = panel
 	panel.anchor_right = 1.0
-	panel.offset_left = 12.0
+	panel.offset_left = 236.0
 	panel.offset_top = 10.0
 	panel.offset_right = -12.0
 	panel.offset_bottom = 64.0
 	add_child(panel)
 	var margin := _margin_container(UiTokens.SPACE_MD, UiTokens.SPACE_SM, UiTokens.SPACE_MD, UiTokens.SPACE_SM)
+	top_bar_margin = margin
 	panel.add_child(margin)
 	var bar := HBoxContainer.new()
 	bar.name = "TopResourceBar"
 	bar.add_theme_constant_override("separation", UiTokens.SPACE_MD)
+	top_resource_bar = bar
 	margin.add_child(bar)
 	food_label = _add_hud_stat(bar, UiTokens.ICON_RESOURCE_FOOD, "食物 0", UiTokens.COLOR_STATE_WARNING)
 	wood_label = _add_hud_stat(bar, UiTokens.ICON_RESOURCE_WOOD, "木材 0", UiTokens.COLOR_STATE_SUCCESS)
@@ -661,9 +673,10 @@ func _build_top_bar() -> void:
 	network_state_badge.visible = is_network_mode
 	network_state_label = network_state_badge.get_node_or_null("BadgeLabel") as Label
 	bar.add_child(network_state_badge)
-	var base_button := UiComponents.make_icon_text_button(UiTokens.ICON_UI_BACK, "回到基地", "ghost", 15, 112.0)
-	base_button.pressed.connect(_focus_home)
-	bar.add_child(base_button)
+	top_home_button = UiComponents.make_icon_text_button(UiTokens.ICON_UI_BACK, "回到基地", "ghost", 15, 112.0)
+	top_home_button.name = "TopHomeButton"
+	top_home_button.pressed.connect(_focus_home)
+	bar.add_child(top_home_button)
 	pause_button = UiComponents.make_button("暂停", "secondary", 16)
 	pause_button.custom_minimum_size = Vector2(72.0, 48.0)
 	pause_button.visible = not is_network_mode
@@ -699,12 +712,10 @@ func _build_top_bar() -> void:
 func _build_minimap() -> void:
 	var panel := _panel("hud")
 	minimap_panel = panel
-	panel.anchor_top = 1.0
-	panel.anchor_bottom = 1.0
 	panel.offset_left = 12.0
-	panel.offset_top = -276.0
+	panel.offset_top = 10.0
 	panel.offset_right = 228.0
-	panel.offset_bottom = -100.0
+	panel.offset_bottom = 186.0
 	add_child(panel)
 	var margin := _margin_container(UiTokens.SPACE_SM, UiTokens.SPACE_SM, UiTokens.SPACE_SM, UiTokens.SPACE_SM)
 	panel.add_child(margin)
@@ -776,9 +787,9 @@ func _build_selection_panel() -> void:
 	selection_panel = panel
 	panel.anchor_top = 1.0
 	panel.anchor_bottom = 1.0
-	panel.offset_left = 240.0
-	panel.offset_top = -260.0
-	panel.offset_right = 880.0
+	panel.offset_left = 12.0
+	panel.offset_top = -248.0
+	panel.offset_right = 652.0
 	panel.offset_bottom = -100.0
 	add_child(panel)
 	var margin := _margin_container(UiTokens.SPACE_SM, UiTokens.SPACE_SM, UiTokens.SPACE_SM, UiTokens.SPACE_SM)
@@ -836,23 +847,22 @@ func _apply_safe_area_layout() -> void:
 	var top := float(insets.get("top", 0.0))
 	var right := float(insets.get("right", 0.0))
 	var bottom := float(insets.get("bottom", 0.0))
+	var effective_size := size
+	if DisplayServer.get_name() != "headless":
+		var window_size := Vector2(DisplayServer.window_get_size())
+		if window_size.x > 0.0 and window_size.y > 0.0:
+			effective_size = window_size
+	_compact_layout = is_compact_viewport(effective_size)
 	if OS.has_feature("mobile") and not _safe_area_reported:
 		_safe_area_reported = true
 		print("WARFIRE_SAFE_AREA scene=Battle viewport=%s window=%s safe=%s insets=%s" % [size, DisplayServer.window_get_size(), DisplayServer.get_display_safe_area(), insets])
-	if top_bar_panel != null:
-		top_bar_panel.offset_left = 12.0 + left
-		top_bar_panel.offset_top = 10.0 + top
-		top_bar_panel.offset_right = -12.0 - right
-		top_bar_panel.offset_bottom = 64.0 + top
 	if bottom_bar_panel != null:
 		bottom_bar_panel.offset_left = 10.0 + left
 		bottom_bar_panel.offset_right = -10.0 - right
 		bottom_bar_panel.offset_top = -BOTTOM_BAR_TOP_OFFSET - bottom
 		bottom_bar_panel.offset_bottom = -BOTTOM_BAR_BOTTOM_OFFSET - bottom
-	_layout_minimap_and_selection(left, right, bottom)
-	if status_toast_panel != null:
-		status_toast_panel.offset_top = 70.0 + top
-		status_toast_panel.offset_bottom = 112.0 + top
+	_layout_minimap_and_selection(left, right, top, bottom)
+	_apply_compact_hud_layout()
 	if battlefield != null:
 		battlefield.set_camera_frame_bottom_inset(BOTTOM_BAR_TOP_OFFSET + bottom + CAMERA_HUD_CLEARANCE)
 	if minimap != null and battlefield != null:
@@ -861,19 +871,59 @@ func _apply_safe_area_layout() -> void:
 	_queue_action_scroll_refresh()
 
 
-func _layout_minimap_and_selection(left: float, right: float, bottom: float) -> void:
+func _layout_minimap_and_selection(left: float, right: float, top: float, bottom: float) -> void:
+	var minimap_width := 176.0 if _compact_layout else 216.0
+	var minimap_map_width := minimap_width - 20.0
+	var minimap_map_height := 78.0 if _compact_layout else 108.0
+	var minimap_right := 12.0 + left + minimap_width
 	if minimap_panel != null:
 		minimap_panel.offset_left = 12.0 + left
-		minimap_panel.offset_right = 12.0 + left + 216.0
-		minimap_panel.offset_bottom = -100.0 - bottom
-		minimap_panel.offset_top = (-164.0 if minimap_collapsed else -276.0) - bottom
-	var selection_left := 12.0 + left + (0.0 if minimap_collapsed else 228.0)
+		minimap_panel.offset_right = minimap_right
+		minimap_panel.offset_top = 10.0 + top
+		minimap_panel.offset_bottom = 10.0 + top + (64.0 if minimap_collapsed else 68.0 + minimap_map_height)
+	if minimap != null:
+		minimap.custom_minimum_size = Vector2(minimap_map_width, minimap_map_height)
+	if top_bar_panel != null:
+		top_bar_panel.offset_left = minimap_right + 8.0
+		top_bar_panel.offset_top = 10.0 + top
+		top_bar_panel.offset_right = -12.0 - right
+		top_bar_panel.offset_bottom = 64.0 + top
+	var selection_height := 132.0 if _compact_layout else 148.0
+	var selection_left := 12.0 + left
 	var selection_right := minf(selection_left + 640.0, size.x - 12.0 - right)
 	if selection_panel != null:
 		selection_panel.offset_left = selection_left
 		selection_panel.offset_right = maxf(selection_left + 320.0, selection_right)
-		selection_panel.offset_top = -260.0 - bottom
+		selection_panel.offset_top = -100.0 - selection_height - bottom
 		selection_panel.offset_bottom = -100.0 - bottom
+	if status_toast_panel != null:
+		var main_left := minimap_right + 8.0
+		var main_right := size.x - 12.0 - right
+		var toast_width := minf(620.0, maxf(240.0, main_right - main_left))
+		var toast_shift := (main_left - 12.0 - right) * 0.5
+		status_toast_panel.offset_left = -toast_width * 0.5 + toast_shift
+		status_toast_panel.offset_right = toast_width * 0.5 + toast_shift
+		status_toast_panel.offset_top = 70.0 + top
+		status_toast_panel.offset_bottom = 112.0 + top
+
+
+func _apply_compact_hud_layout() -> void:
+	var stat_font_size := 14 if _compact_layout else 17
+	for label in [food_label, wood_label, gold_label, population_label, age_label, time_label]:
+		if label != null:
+			label.add_theme_font_size_override("font_size", stat_font_size)
+	if top_resource_bar != null:
+		top_resource_bar.add_theme_constant_override("separation", 6 if _compact_layout else UiTokens.SPACE_MD)
+	if top_bar_margin != null:
+		var side := 8 if _compact_layout else UiTokens.SPACE_MD
+		top_bar_margin.add_theme_constant_override("margin_left", side)
+		top_bar_margin.add_theme_constant_override("margin_right", side)
+	if top_home_button != null:
+		top_home_button.custom_minimum_size.x = 92.0 if _compact_layout else 112.0
+	if pause_button != null:
+		pause_button.custom_minimum_size.x = 64.0 if _compact_layout else 72.0
+	if top_exit_button != null:
+		top_exit_button.custom_minimum_size.x = 76.0 if _compact_layout else 88.0
 
 func _build_match_overlay() -> void:
 	match_overlay = ColorRect.new()
@@ -1009,7 +1059,7 @@ func _build_ready_overlay() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ready_overlay.add_child(center)
 	var panel := _panel("dialog")
-	panel.custom_minimum_size = Vector2(760.0, 540.0)
+	panel.custom_minimum_size = Vector2(720.0, 480.0)
 	center.add_child(panel)
 	var margin := _margin_container(UiTokens.SPACE_4XL, UiTokens.SPACE_3XL, UiTokens.SPACE_4XL, UiTokens.SPACE_3XL)
 	panel.add_child(margin)
@@ -1019,10 +1069,10 @@ func _build_ready_overlay() -> void:
 	var title := UiComponents.make_label("烽火纪元", "display", 44)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
-	var subtitle := UiComponents.make_label("联机标准发展战 · %s" % _match_format_text() if is_network_mode else "单人标准发展战 · 1V1", "section", 20)
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_color_override("font_color", UiTokens.COLOR_TEXT_SECONDARY)
-	box.add_child(subtitle)
+	ready_subtitle_label = UiComponents.make_label(_ready_subtitle_text(), "section", 20)
+	ready_subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ready_subtitle_label.add_theme_color_override("font_color", UiTokens.COLOR_TEXT_SECONDARY)
+	box.add_child(ready_subtitle_label)
 	var line := HSeparator.new()
 	line.add_theme_constant_override("separation", UiTokens.SPACE_SM)
 	box.add_child(line)
@@ -1041,21 +1091,6 @@ func _build_ready_overlay() -> void:
 		ready_network_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		ready_network_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(ready_network_status_label)
-	if not is_network_mode:
-		var difficulty_row := HBoxContainer.new()
-		difficulty_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		difficulty_row.add_theme_constant_override("separation", UiTokens.SPACE_SM)
-		var difficulty_label := UiComponents.make_label("AI 难度", "caption", 16)
-		difficulty_row.add_child(difficulty_label)
-		for entry in [["easy", "轻松"], ["normal", "标准"], ["hard", "强硬"]]:
-			var difficulty_button := UiComponents.make_button(str(entry[1]), "toggle", 16)
-			difficulty_button.toggle_mode = true
-			difficulty_button.custom_minimum_size = Vector2(110.0, 48.0)
-			difficulty_button.pressed.connect(_set_ai_difficulty.bind(str(entry[0])))
-			difficulty_row.add_child(difficulty_button)
-			difficulty_buttons[str(entry[0])] = difficulty_button
-		box.add_child(difficulty_row)
-		_refresh_difficulty_buttons()
 	ready_start_button = UiComponents.make_button("连接战场中…" if is_network_mode else "开始作战", "primary", 22)
 	ready_start_button.custom_minimum_size = Vector2(220.0, 60.0)
 	ready_start_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -1100,10 +1135,10 @@ func _set_ai_difficulty(value: String) -> void:
 		return
 	ai_difficulty = value if value in ["easy", "normal", "hard"] else "normal"
 	_apply_ai_difficulty(ai_difficulty)
-	WarfireUserSettings.save_ai_difficulty(ai_difficulty)
-	_refresh_difficulty_buttons()
+	if ready_subtitle_label != null:
+		ready_subtitle_label.text = _ready_subtitle_text()
 	var label := "轻松" if ai_difficulty == "easy" else "强硬" if ai_difficulty == "hard" else "标准"
-	_set_status("已选择%s AI", UiTokens.COLOR_STATE_SUCCESS)
+	_set_status("已选择%s AI" % label, UiTokens.COLOR_STATE_SUCCESS)
 
 
 func _apply_ai_difficulty(value: String) -> void:
@@ -1115,10 +1150,18 @@ func _apply_ai_difficulty(value: String) -> void:
 	ai.apply_profile(profile)
 
 
-func _refresh_difficulty_buttons() -> void:
-	for key in difficulty_buttons:
-		var button: Button = difficulty_buttons[key]
-		button.button_pressed = str(key) == ai_difficulty
+func _ai_difficulty_text(value: String = ai_difficulty) -> String:
+	if value == "easy":
+		return "轻松"
+	if value == "hard":
+		return "强硬"
+	return "标准"
+
+
+func _ready_subtitle_text() -> String:
+	if is_network_mode:
+		return "联机标准发展战 · %s" % _match_format_text()
+	return "单人标准发展战 · 1V1 · %s AI" % _ai_difficulty_text()
 
 
 func _on_network_state_changed(next_state: String, message: String) -> void:
@@ -1740,17 +1783,18 @@ func _refresh_runtime() -> void:
 		var wood_value := int(player.resources.get("resource.wood", 0))
 		var gold_value := int(player.resources.get("resource.gold", 0))
 		var population_value := simulation.get_population_used(local_player_id)
-		_update_hud_resource(food_label, "food", food_value, "食物 %d" % food_value)
-		_update_hud_resource(wood_label, "wood", wood_value, "木材 %d" % wood_value)
-		_update_hud_resource(gold_label, "gold", gold_value, "黄金 %d" % gold_value)
-		_update_hud_resource(population_label, "population", population_value, "人口 %d/%d" % [population_value, player.population_cap])
+		_update_hud_resource(food_label, "food", food_value, ("食 %d" if _compact_layout else "食物 %d") % food_value)
+		_update_hud_resource(wood_label, "wood", wood_value, ("木 %d" if _compact_layout else "木材 %d") % wood_value)
+		_update_hud_resource(gold_label, "gold", gold_value, ("金 %d" if _compact_layout else "黄金 %d") % gold_value)
+		_update_hud_resource(population_label, "population", population_value, ("人 %d/%d" if _compact_layout else "人口 %d/%d") % [population_value, player.population_cap])
 		if not player.research.is_empty():
-			age_label.text = "研究 %s %dT" % [_definition_name(str(player.research.get("id", ""))), int(player.research.get("remaining_ticks", 0))]
+			age_label.text = ("研究 %dT" % int(player.research.get("remaining_ticks", 0))) if _compact_layout else ("研究 %s %dT" % [_definition_name(str(player.research.get("id", ""))), int(player.research.get("remaining_ticks", 0))])
 		else:
 			age_label.text = _definition_name(player.age_id)
 	var elapsed_text := _format_time(float(simulation.world.tick) / TICKS_PER_SECOND)
 	if simulation.world.match_time_limit_ticks > 0:
-		time_label.text = "%s / %s" % [elapsed_text, _format_time(float(simulation.world.match_time_limit_ticks) / TICKS_PER_SECOND)]
+		var limit_text := _format_time(float(simulation.world.match_time_limit_ticks) / TICKS_PER_SECOND)
+		time_label.text = ("%s/%s" if _compact_layout else "%s / %s") % [elapsed_text, limit_text]
 	else:
 		time_label.text = elapsed_text
 	if _minimap_alert_until_tick >= 0 and simulation.world.tick > _minimap_alert_until_tick:

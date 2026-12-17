@@ -42,6 +42,10 @@
 - **阶段 5 第二批基础能力**：补齐统一原创内联矢量图标清单 `game/godot/assets/icons/ui_icon_manifest.json`；新增 `game/godot/scripts/audio/audio_manager.gd`（Master/Music/SFX/Ambient 总线、音量/静音持久化、后台恢复、播放器清理与 27 个事件 ID）及 `game/godot/assets/audio/AUDIO_MANIFEST.json`，并在 Boot/Battle/Replay 生命周期接入；新增状态 Toast 淡入与资源 HUD 变化高亮。验证：Audio Manager 60、UI Theme 247、Lobby 97、Online Lobby 187、Battle Integration 109、Battle Network Lifecycle 60、Replay UI 17、Replay Playback 15 通过；未提交外部音频资产，待补授权音频见音频规范。
 - **阶段 6 集中验证与交付收口**：最终 `tools/ci.sh` 快速门禁通过（日志 `~/.warfire/smoke/ui-ux-sprint-20261217/logs/final-ci-quick.log`），覆盖 Lobby/OnlineLobby/Battle Integration/Battle Network Lifecycle/Replay/Input Gesture/Safe Area/User Settings/Release QA Gate 等；生成 36 张 1280×720 与 960×540 桌面窗口截图并归档至 `~/.warfire/smoke/ui-ux-sprint-20261217/`，证据说明见同目录 `EVIDENCE.md`。字体 `--check`、文档链接、`SHA256SUMS` 与 `git diff --check` 均通过；本轮按约定未执行 `tools/ci.sh --full`、真机/多设备矩阵或真实手指验收。
 
+### 2026-12-17（视觉与交互体验提升·下一批）
+
+- **阶段 1 用户 UI 修正**：移除 Battle 准备层第二套可选 AI 难度按钮，改为只读展示大厅持久化难度；大厅 `mode_label`/`mode_hint_label` 与版本号重复文案收敛为各一处。Battle HUD 重排为左上小地图、右侧资源/时间横条、右上操作按钮、左下紧凑选择/编队面板、底部操作栏；小地图折叠、960×540 紧凑布局与 1280×720 主战斗均通过截图和自动化验证。验证：Lobby 106、Battle Integration 127、Battle Network Lifecycle 62、UI Theme 247、Safe Area 9、Input Gesture 62、Release QA Gate 12、User Settings 5 通过；截图与日志位于 `~/.warfire/smoke/ui-ux-next-20261217/stage1-*` 与 `logs/stage1-*.log`。
+
 ## 3. 关键决策与 ADR 索引
 
 | ADR | 主题 | 当前状态/摘要 |

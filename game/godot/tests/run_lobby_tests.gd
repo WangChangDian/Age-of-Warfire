@@ -43,7 +43,11 @@ func _run() -> void:
 	_check(boot.title_label.text == WarfireBoot.TITLE_TEXT, "lobby shows Chinese title")
 	_check(boot.english_title_label.text == WarfireBoot.ENGLISH_TITLE_TEXT, "lobby shows English title")
 	_check("标准发展战" in boot.subtitle_label.text, "lobby shows subtitle")
-	_check(WarfireBoot.APP_VERSION in boot.version_label.text, "lobby shows version")
+	_check(WarfireBoot.APP_VERSION in boot.top_version_label.text, "top bar shows current version")
+	_check(boot.version_label.text == WarfireBoot.VERSION_TAG_TEXT, "hero shows build stage without repeating version")
+	_check(WarfireBoot.APP_VERSION not in boot.version_label.text, "hero does not duplicate version text")
+	_check(boot.mode_label.text == WarfireBoot.HERO_TAGLINE_TEXT, "hero shows a distinct feature tagline")
+	_check(boot.mode_label.text != boot.mode_hint_label.text, "hero and mode hint do not duplicate each other")
 	_check(boot.enter_button.text == WarfireBoot.ENTER_BATTLE_TEXT, "lobby has enter-game button")
 	_check(boot.exit_app_button.text == WarfireBoot.EXIT_APP_TEXT, "lobby has exit-app button")
 	_check(boot.difficulty_buttons.size() == 3, "lobby exposes three AI difficulties")
@@ -165,6 +169,8 @@ func _run() -> void:
 			"join_ticket": "stale-ticket",
 		}, "", true))
 		residual_session.close()
+	boot.difficulty_buttons["hard"].emit_signal("pressed")
+	_check(WarfireUserSettings.ai_difficulty == "hard", "hard difficulty persists before entering Battle")
 	boot.enter_button.emit_signal("pressed")
 	await process_frame
 	await process_frame
@@ -177,6 +183,15 @@ func _run() -> void:
 	_check(not battle.is_network_mode, "single entry ignores residual saved network session")
 	_check(not FileAccess.file_exists(WarfireBattleSessionConfig.USER_SESSION_PATH), "single entry clears residual saved network session")
 	_check(battle.ready_overlay.visible, "Battle starts in its ready overlay")
+	_check(battle.ai_difficulty == "hard", "Battle reads the lobby-persisted hard difficulty")
+	_check(battle.ai.decision_interval == 30, "Battle applies the lobby-selected AI profile")
+	_check(battle.ready_subtitle_label.text.contains("强硬"), "ready overlay shows read-only lobby difficulty")
+	var ready_difficulty_choices := 0
+	for ready_button in battle.ready_overlay.find_children("*", "Button", true, false):
+		var button_text := (ready_button as Button).text.strip_edges()
+		if button_text in ["轻松", "标准", "强硬"]:
+			ready_difficulty_choices += 1
+	_check(ready_difficulty_choices == 0, "ready overlay has no duplicate AI difficulty selectors")
 	_check(battle.top_exit_button.pressed.is_connected(Callable(battle, "_exit_game")), "top exit returns to lobby")
 	_check(battle.ready_exit_button.pressed.is_connected(Callable(battle, "_exit_game")), "ready exit returns to lobby")
 	_check(battle.pause_exit_button.pressed.is_connected(Callable(battle, "_exit_game")), "pause exit returns to lobby")
