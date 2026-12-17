@@ -106,3 +106,12 @@
 - Boot 设置滑杆在拖动时只预览（更新百分比与总线音量），不逐档写盘；`drag_ended` 或关闭面板（返回/`ui_cancel`/Android Back）时保存。设置副标题明确“音量与界面动效立即生效；画质在进入战斗或回放后生效，关闭时自动保存”。
 - Battle 与 Replay 的 `_exit_tree()` 均停止共享 `audio.ambient.battle` 循环，避免场景直接释放或退回大厅时残留环境音；测试覆盖 Battle 启动与环境循环退出收口。
 - 仍需项目负责人真机扬声器/耳机/蓝牙听感、长时间循环接缝听感、高并发战斗混音与前后台恢复听感验收；自动 peak/RMS 校准与桌面截图不得替代人工听感结论。
+
+## 10. 2026-12-17 视觉/音频第三批阶段 0：真机无声根因修复（非规范）
+
+- **根因**：`AudioManager._ensure_pool()` 首次在 Boot `_ready` 创建 `WarfireAudioPool` 时直接调用 `SceneTree.root.add_child()`；Android 导出模板此时根节点正忙于装配场景子节点，`add_child()` 失败（logcat：`Parent node is busy setting up children`）。代码仍把未入树的孤儿节点写入静态 `_pool_root` 并在后续调用中直接复用，导致其下所有 `AudioStreamPlayer.play()` 被引擎拒绝（`Playback can only happen when a node is inside the scene tree`），系统 `AudioTrack` 持续输出全零 PCM。总线未静音、音量正常、28 个资产/29 个事件已加载，设置文件也不存在残留静音，因此问题不是“用户把声音关了”或 QOA 解码。
+- **A/B 结论**：在未修复音频池前，将 `compress/mode=2`（QOA）临时改为 `compress/mode=0`（16-bit PCM）重建诊断包，`player_playing` 仍为 `false`；切回 QOA 后仅修复池入树，QOA 的 28 个资产全部可正常播放。因此保留 QOA 导入配置，不引入 PCM 体积膨胀，也不改变 28 个资产语义。
+- **修复**：`_ensure_pool()` 仅复用“有效且在场景树内”的池；若静态缓存是孤儿则释放。首次创建时优先挂到当前活动的调用上下文（Boot/Battle/Replay 等），下一帧通过 `process_frame` 一次性回调安全 `reparent` 到 `SceneTree.root`，池设置 `PROCESS_MODE_ALWAYS` 以保持暂停覆盖层期间音频语义稳定。`play_event` 的 `context` 继续作为生命周期提示，不改变事件 ID、总线名或播放池上限。
+- **统一加载与诊断**：`_load_stream()` 在编辑器和导出模板中均先走 `ResourceLoader.exists()/load()` 的导入资源路径；仅编辑器下导入资源不可用时才回退 `AudioStreamWAV.load_from_file()`。`WARFIRE_AUDIO_DIAG=1` 或 Debug 包存在 `user://warfire_audio_diag.flag` 时，输出单行、安全、非每帧的 `WARFIRE_AUDIO_DIAG` 日志（`settings_applied`、`boot_ready`、首事件、`master_capture`；包含驱动、总线音量/静音、资产与流格式/长度、播放器 `playing/in_tree`、非零帧数与峰值，不含 Token/密钥）。设置面板新增 `SettingsAudioStatus`，以“当前输出：正常 / 已静音 / 主音量为 0%”显示当前音量与总静音状态，避免开关含义误判。
+- **自动验证**：`run_audio_manager_tests`（796 checks）覆盖孤立池恢复、播放器入树与首帧播放、导入资源加载、总线/静音/音量、循环与 AudioEffectCapture 非零解码输出；`run_lobby_tests`（144 checks）覆盖设置状态自证与保存语义；`tools/verify_exported_audio_resources.py` 导出 Android PCK 并运行 `audio_export_probe.gd`（243 checks），验证 28 个资源、29 个事件、池恢复/重挂、循环与解码输出；可选 `--apk` 检查 APK 内 28 个 `.wav.import` 与 28 个 imported sample。
+- **Android 诊断证据**：Xiaomi `22081281AC`（`581a52db`）修复前 `AudioTrackImpl` 持续 `[zero]`；修复后 QOA 大厅循环与 UI 点击均 `player_in_tree=true`、`player_playing=true`，主总线 0.35 秒捕获 15360 帧中 15312 帧为非零（峰值 `0.0854`），系统 `AudioTrackImpl` 转为 `[fine] z:0`，5–25 秒 `maxAmplitude 245–255`。证据归档 `~/.warfire/smoke/task1-audio-silence-20261217/EVIDENCE.md`。真机扬声器/耳机听感仍按任务约束推迟到最终阶段由项目负责人确认，本轮不要求复测、不写成人工听感通过。

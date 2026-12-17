@@ -58,6 +58,7 @@ run "$PYTHON_BIN" tools/test_technology_tree_validation.py
 run "$PYTHON_BIN" tools/validate_content_pack.py game/godot/data/content_packs/core.base
 run "$PYTHON_BIN" tools/check_p1d_age_budget.py --strict
 run "$PYTHON_BIN" tools/build_ui_font_subset.py --check
+run env GODOT_BIN="$GODOT_BIN" "$PYTHON_BIN" tools/verify_exported_audio_resources.py
 
 GODOT_TESTS=(
   run_simulation_tests.gd

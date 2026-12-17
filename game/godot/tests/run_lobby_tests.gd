@@ -143,6 +143,7 @@ func _run() -> void:
 	_check(boot.settings_overlay.visible and boot._settings_open, "settings entry opens the real settings panel")
 	_check(boot.settings_title_label.text == WarfireBoot.SETTINGS_TITLE_TEXT, "settings title is clear")
 	_check(boot.settings_message_label.text == WarfireBoot.SETTINGS_SUBTITLE_TEXT, "settings subtitle explains immediate autosave")
+	_check(boot.settings_audio_status_label != null and "正常" in boot.settings_audio_status_label.text, "settings panel exposes current audio output status")
 	_check(boot.settings_back_button.text == WarfireBoot.SETTINGS_BACK_TEXT, "settings panel has return action")
 	_check(boot.enter_button.disabled and boot.settings_button.disabled and boot.profile_entry_button.disabled, "settings blocks lobby and utility controls")
 	_check(boot.settings_overlay.mouse_filter == Control.MOUSE_FILTER_STOP, "settings overlay blocks underlying input")
@@ -164,6 +165,7 @@ func _run() -> void:
 	boot.settings_mute_toggle.emit_signal("toggled", true)
 	_check(bool(AudioManager.load_settings().get("muted", false)), "mute toggle persists")
 	_check(AudioServer.is_bus_mute(0), "mute toggle applies immediately")
+	_check("已静音" in boot.settings_audio_status_label.text, "settings audio status makes mute state explicit")
 	boot.settings_reduce_motion_toggle.set_pressed_no_signal(true)
 	boot.settings_reduce_motion_toggle.emit_signal("toggled", true)
 	_check(bool(AudioManager.load_settings().get("reduce_motion", false)), "reduce-motion toggle persists")
@@ -203,6 +205,7 @@ func _run() -> void:
 	boot.settings_mute_toggle.emit_signal("toggled", false)
 	_check(not bool(AudioManager.load_settings().get("muted", true)), "mute toggle can unmute and persist")
 	_check(not AudioServer.is_bus_mute(0), "unmuting restores Master output")
+	_check("正常" in boot.settings_audio_status_label.text, "settings audio status clears mute indication")
 	boot.settings_back_button.emit_signal("pressed")
 
 	boot.exit_app_button.visible = false

@@ -30,6 +30,7 @@ const SETTINGS_MUSIC_TEXT := "音乐"
 const SETTINGS_SFX_TEXT := "音效"
 const SETTINGS_AMBIENT_TEXT := "环境"
 const SETTINGS_MUTE_TEXT := "总静音"
+const SETTINGS_AUDIO_STATUS_TEXT := "当前输出："
 const SETTINGS_REDUCE_MOTION_TEXT := "降低界面动效"
 const SETTINGS_QUALITY_TEXT := "画质档位"
 const SETTINGS_QUALITY_OPTIONS := [["low", "Low"], ["medium", "Medium"], ["high", "High"]]
@@ -106,6 +107,7 @@ var settings_sliders: Dictionary = {}
 var settings_value_labels: Dictionary = {}
 var settings_mute_toggle: Button
 var settings_reduce_motion_toggle: Button
+var settings_audio_status_label: Label
 var settings_quality_buttons: Dictionary = {}
 var _settings_quality_group: ButtonGroup
 var _settings_audio: Dictionary = {}
@@ -152,7 +154,14 @@ func _ready() -> void:
 	_settings_open = false
 	_apply_responsive_layout()
 	_apply_safe_area_layout()
-	AudioManager.play_loop_event("audio.music.lobby", self)
+	var lobby_music_result := AudioManager.play_loop_event("audio.music.lobby", self)
+	AudioManager.log_diagnostics("boot_ready", {
+		"boot_lobby_music_started": bool(lobby_music_result.get("ok", false)),
+		"boot_lobby_music_playing": AudioManager.is_loop_playing("audio.music.lobby"),
+		"exit_visible": exit_app_button.visible,
+	})
+	if AudioManager.diagnostics_enabled():
+		call_deferred("_run_audio_diagnostics_deferred")
 	resized.connect(_on_lobby_resized)
 	print("Warfire lobby ready: v%s difficulty=%s exit_visible=%s debug_build=%s" % [
 		APP_VERSION,
@@ -160,6 +169,11 @@ func _ready() -> void:
 		str(exit_app_button.visible),
 		str(OS.is_debug_build()),
 	])
+
+
+func _run_audio_diagnostics_deferred() -> void:
+	await AudioManager.run_playback_bootstrap_diagnostic(self)
+	await AudioManager.run_master_capture_diagnostic(self, 0.35)
 
 
 static func should_show_exit_button(os_name: String, is_debug: bool, debug_enabled: bool = true) -> bool:
@@ -263,6 +277,10 @@ func _build_settings_dialog() -> void:
 	controls.add_theme_constant_override("separation", UiTokens.SPACE_SM)
 	settings_content.add_child(controls)
 	settings_content.move_child(controls, settings_buttons.get_index())
+	settings_audio_status_label = UiComponents.make_label("", "caption", 15)
+	settings_audio_status_label.name = "SettingsAudioStatus"
+	settings_audio_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	controls.add_child(settings_audio_status_label)
 	for entry in [["master", SETTINGS_MASTER_TEXT], ["music", SETTINGS_MUSIC_TEXT], ["sfx", SETTINGS_SFX_TEXT], ["ambient", SETTINGS_AMBIENT_TEXT]]:
 		controls.add_child(_make_settings_slider_row(str(entry[0]), str(entry[1])))
 
@@ -273,6 +291,7 @@ func _build_settings_dialog() -> void:
 	settings_mute_toggle = UiComponents.make_toggle_button(SETTINGS_MUTE_TEXT, 16)
 	settings_mute_toggle.name = "SettingsMuteToggle"
 	settings_mute_toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	settings_mute_toggle.tooltip_text = "开启后所有声音静音；再次点击关闭"
 	settings_mute_toggle.toggled.connect(_on_settings_toggle_changed)
 	toggles.add_child(settings_mute_toggle)
 	settings_reduce_motion_toggle = UiComponents.make_toggle_button(SETTINGS_REDUCE_MOTION_TEXT, 16)
@@ -347,6 +366,7 @@ func _load_settings_controls() -> void:
 		if button != null:
 			button.set_pressed_no_signal(str(key) == quality)
 	_suppress_settings_signals = false
+	_refresh_settings_audio_status()
 
 
 func _refresh_settings_value_label(key: String, value: float) -> void:
@@ -367,6 +387,7 @@ func _on_settings_volume_drag_ended(_value_changed: bool, _key: String) -> void:
 
 func _on_settings_toggle_changed(_pressed: bool) -> void:
 	_persist_and_apply_settings()
+	_refresh_settings_audio_status()
 	AudioManager.play_event("audio.ui.click", self)
 
 
@@ -389,6 +410,7 @@ func _persist_and_apply_settings() -> void:
 	_settings_dirty = false
 	AudioManager.apply_settings(_settings_audio)
 	_apply_reduce_motion_preference()
+	_refresh_settings_audio_status()
 
 
 func _preview_settings_from_controls() -> void:
@@ -398,6 +420,7 @@ func _preview_settings_from_controls() -> void:
 	_settings_audio = AudioManager.apply_settings(settings)
 	_settings_dirty = true
 	_apply_reduce_motion_preference()
+	_refresh_settings_audio_status()
 
 
 func _collect_settings_from_controls() -> Dictionary:
@@ -412,6 +435,33 @@ func _collect_settings_from_controls() -> Dictionary:
 			quality = str(key)
 	settings["quality"] = quality if quality in AudioManager.QUALITY_TIERS else "high"
 	return settings
+
+
+func _refresh_settings_audio_status() -> void:
+	if settings_audio_status_label == null:
+		return
+	var master := 1.0
+	var music := 1.0
+	var sfx := 1.0
+	var ambient := 1.0
+	var labels := {"master": master, "music": music, "sfx": sfx, "ambient": ambient}
+	for key in labels:
+		var slider := settings_sliders.get(key, null) as HSlider
+		if slider != null:
+			labels[key] = clampf(slider.value, 0.0, 1.0)
+	master = float(labels["master"])
+	music = float(labels["music"])
+	sfx = float(labels["sfx"])
+	ambient = float(labels["ambient"])
+	if settings_mute_toggle != null and settings_mute_toggle.button_pressed:
+		settings_audio_status_label.text = SETTINGS_AUDIO_STATUS_TEXT + "已静音（再次点击“总静音”恢复）"
+		settings_audio_status_label.add_theme_color_override("font_color", UiTokens.COLOR_STATE_WARNING)
+	elif master <= 0.0001:
+		settings_audio_status_label.text = SETTINGS_AUDIO_STATUS_TEXT + "主音量为 0%"
+		settings_audio_status_label.add_theme_color_override("font_color", UiTokens.COLOR_STATE_WARNING)
+	else:
+		settings_audio_status_label.text = SETTINGS_AUDIO_STATUS_TEXT + "正常 · 主音量 %d%% · 音乐 %d%% · 音效 %d%% · 环境 %d%%" % [int(round(master * 100.0)), int(round(music * 100.0)), int(round(sfx * 100.0)), int(round(ambient * 100.0))]
+		settings_audio_status_label.add_theme_color_override("font_color", UiTokens.COLOR_TEXT_SECONDARY)
 
 
 func _apply_reduce_motion_preference() -> void:

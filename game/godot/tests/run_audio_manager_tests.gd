@@ -29,7 +29,9 @@ func _run() -> void:
 	_verify_manifest(event_ids)
 	_verify_settings()
 	_verify_playback()
+	await _run_output_capture_tests()
 	await _run_playback_tests()
+	await _run_pool_recovery_tests()
 
 	var icon_manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/icons/ui_icon_manifest.json"))
 	_check(icon_manifest is Dictionary, "UI icon manifest loads")
@@ -106,6 +108,16 @@ func _verify_manifest(event_ids: Array[String]) -> void:
 		var file_path := str(asset.get("file", ""))
 		var absolute := ProjectSettings.globalize_path(file_path)
 		_check(FileAccess.file_exists(absolute), "audio asset file exists: %s" % file_path)
+		var imported_stream: AudioStream = AudioManager._load_stream(file_path, bool(asset.get("loop", false)))
+		_check(imported_stream != null and imported_stream is AudioStreamWAV, "imported audio resource loads: %s" % asset_id)
+		if imported_stream is AudioStreamWAV:
+			var imported_wav := imported_stream as AudioStreamWAV
+			_check(absf(imported_wav.get_length() - float(asset.get("duration_seconds", 0.0))) <= 0.05, "imported audio length matches manifest: %s" % asset_id)
+			_check(imported_wav.mix_rate == 22050 and not imported_wav.stereo, "imported audio keeps mono 22050 Hz format: %s" % asset_id)
+			_check(imported_wav.format >= 0 and imported_wav.format <= 3, "imported audio has a valid decoded stream format: %s" % asset_id)
+			_check(imported_wav.data.size() > 0, "imported audio carries decoded sample data: %s" % asset_id)
+			if bool(asset.get("loop", false)):
+				_check(imported_wav.loop_mode == AudioStreamWAV.LOOP_FORWARD and imported_wav.loop_begin == 0 and imported_wav.loop_end >= 352800, "imported loop stream sets full-range forward loop: %s" % asset_id)
 		if FileAccess.file_exists(absolute):
 			var bytes := FileAccess.get_file_as_bytes(absolute)
 			_check(bytes.size() > 44, "audio asset has WAV payload: %s" % asset_id)
@@ -142,6 +154,9 @@ func _verify_manifest(event_ids: Array[String]) -> void:
 	_check(event_map.get("audio.ui.match_found", "") == "ui_ready", "reused match-found event maps to ready chime")
 	_check(event_map.get("audio.music.lobby", "") == "lobby_music", "lobby loop mapping is explicit")
 	_check(event_map.get("audio.ambient.battle", "") == "battle_ambient", "battle loop mapping is explicit")
+	var diagnostics := AudioManager.diagnostics_snapshot()
+	_check(diagnostics.has("driver") and diagnostics.has("buses") and diagnostics.has("active") and diagnostics.has("loop_players"), "audio diagnostics snapshot exposes safe runtime state")
+	_check((diagnostics.get("buses", {}) as Dictionary).size() == 4, "audio diagnostics snapshot covers all four buses")
 
 
 func _verify_settings() -> void:
@@ -269,6 +284,82 @@ func _run_playback_tests() -> void:
 	await process_frame
 	AudioManager.stop_all_loops()
 	await process_frame
+
+
+func _run_pool_recovery_tests() -> void:
+	AudioManager.reset_playback_state_for_tests()
+	AudioManager.apply_settings(AudioManager.default_settings())
+	var context := Node.new()
+	context.name = "AudioPoolTestContext"
+	root.add_child(context)
+	await process_frame
+	var orphan := Node.new()
+	orphan.name = AudioManager.POOL_NODE_NAME
+	AudioManager._pool_root = orphan
+	var result := AudioManager.play_event("audio.ui.click", context, {"bypass_cooldown": true})
+	_check(bool(result.get("ok", false)), "play_event recovers from an orphaned static audio pool")
+	_check(AudioManager._pool_root != orphan and is_instance_valid(AudioManager._pool_root), "orphaned audio pool is replaced")
+	_check(AudioManager._pool_root != null and AudioManager._pool_root.is_inside_tree(), "recreated audio pool enters the scene tree")
+	_check(AudioManager._pool_root != null and AudioManager._pool_root.get_parent() == context, "audio pool attaches to its live call context when root setup is unavailable")
+	var player_index := int(result.get("player_index", -1))
+	_check(player_index >= 0 and player_index < AudioManager._sfx_players.size(), "recovered pool reports a valid player index")
+	if player_index >= 0 and player_index < AudioManager._sfx_players.size():
+		var player := AudioManager._sfx_players[player_index] as AudioStreamPlayer
+		_check(player != null and player.is_inside_tree() and player.playing, "recovered pool player starts playback")
+	if is_instance_valid(orphan):
+		orphan.free()
+	AudioManager.shutdown_runtime_for_tests()
+	context.queue_free()
+	await process_frame
+
+
+func _run_output_capture_tests() -> void:
+	AudioManager.reset_playback_state_for_tests()
+	AudioManager.apply_settings(AudioManager.default_settings())
+	var bus_name := "AudioCaptureProbe"
+	var bus_index := AudioServer.get_bus_index(bus_name)
+	if bus_index == -1:
+		AudioServer.add_bus()
+		bus_index = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(bus_index, bus_name)
+		AudioServer.set_bus_send(bus_index, "Master")
+	AudioServer.set_bus_mute(bus_index, false)
+	AudioServer.set_bus_volume_db(bus_index, 0.0)
+	var capture := AudioEffectCapture.new()
+	capture.buffer_length = 1.0
+	AudioServer.add_bus_effect(bus_index, capture)
+	var probes := [
+		["res://assets/audio/ui_click.wav", false, 0.25, "click"],
+		["res://assets/audio/lobby_music.wav", true, 0.25, "loop"],
+	]
+	for probe in probes:
+		var stream: AudioStream = AudioManager._load_stream(str(probe[0]), bool(probe[1]))
+		_check(stream != null, "capture probe stream loads: %s" % str(probe[3]))
+		if stream == null:
+			continue
+		var player := AudioStreamPlayer.new()
+		player.bus = bus_name
+		player.stream = stream
+		root.add_child(player)
+		player.play()
+		await create_timer(float(probe[2]), true, false, true).timeout
+		var frames := capture.get_buffer(capture.get_frames_available())
+		var peak := 0.0
+		var non_zero := 0
+		for frame in frames:
+			var value := maxf(absf(frame.x), absf(frame.y))
+			peak = maxf(peak, value)
+			if value > 0.0001:
+				non_zero += 1
+		_check(non_zero > 0 and peak > 0.01, "decoded audio output contains nonzero samples: %s" % str(probe[3]))
+		if bool(probe[1]):
+			_check(player.playing, "loop stream stays playing during capture")
+		player.stop()
+		player.queue_free()
+		await process_frame
+	AudioServer.remove_bus_effect(bus_index, 0)
+	AudioServer.remove_bus(bus_index)
+	AudioManager.reset_playback_state_for_tests()
 
 
 func _finish() -> void:

@@ -59,6 +59,12 @@
 - **验证与边界**：最终定向日志与 `tools/ci.sh` 快速门禁归档 `~/.warfire/smoke/ui-ux-batch2-20261217/logs/`（`final-ci-quick.log` → `CI QUICK PASSED`，含双地图 AI smoke），总证据见 `~/.warfire/smoke/ui-ux-batch2-20261217/EVIDENCE.md`；`check_docs_links.py` 通过（75 files / 247 links），字体 `--check` 通过（621 chars / 156696 bytes）。未运行 `tools/ci.sh --full`，未做多真机矩阵，桌面截图不代表真机/人工验收通过；真机扬声器/耳机听感、真实触控与新视觉人工验收仍待项目负责人确认。内容包 0.2.1、Catalog Hash、`simulation_version`、网络协议、P1 阈值、AIProfile、缩放/小地图语义均未修改。
 - **提交、构建与真机安装**：本批已提交并推送为 `875c004`（`feat: 完成视觉音频第二批收口并优化战斗可读性`）。从该提交本地构建 Android Debug APK `game/godot/build/android/uiux-batch2-20261217-151235/Warfire.apk`（SHA-256 `a666e087…1678`）与 iOS local-only Debug QA IPA `game/godot/build/ios/uiux-batch2-local-20261217-151235/Warfire.ipa`（SHA-256 `857b240c…496a`）。Xiaomi `e0ca50c3` 已增量安装到新 APK、设备内 base.apk 哈希一致并冷启动到大厅（PID `18657`）；iPhone 11 fresh uninstall 后安装新 Debug QA IPA 并启动到大厅（PID `8461`，PID 与截图见证据）；OPPO `ONUCBAGQTWQGGIJB` 本轮未连接，未安装新包。证据 `~/.warfire/smoke/ui-ux-batch2-20261217/device-install-20261217-151235/EVIDENCE.md`；只确认安装/冷启动，真机人工体验与音频听感仍待项目负责人测试。
 
+### 2026-12-17（视觉/音频第三批·阶段 0：真机无声根因修复）
+
+- **根因**：Android 导出模板在 Boot `_ready` 首次播放大厅循环时，`AudioManager._ensure_pool()` 直接 `SceneTree.root.add_child()` 被根节点“busy setting up children”拒绝，仍将未入树的孤儿节点缓存为静态 `_pool_root`；其下全部 `AudioStreamPlayer.play()` 被引擎拒绝，系统 `AudioTrack` 持续输出全零 PCM。总线/音量/静音/设置文件/28 个导入资源均正常。QOA 与 PCM A/B 在修池前均失败，故保留 QOA，不误判导入格式。
+- **修复与诊断**：`_ensure_pool()` 仅复用有效且在树内的池并清理孤儿缓存；首次创建挂到活动调用上下文，下一帧安全 `reparent` 到 `SceneTree.root` 且 `PROCESS_MODE_ALWAYS`；`_load_stream()` 编辑器与导出统一优先 `ResourceLoader`（仅编辑器缺导入时回退原始 WAV）；新增仅 Debug flag 或 `WARFIRE_AUDIO_DIAG=1` 的单行安全日志与 `master_capture` 非零输出探针，不产生每帧日志。Boot 设置新增“当前输出”状态行（正常/已静音/主音量为 0%）与总静音 tooltip，中文文案已重生成字体子集（622 chars）。`tools/verify_exported_audio_resources.py` 与 `audio_export_probe.gd` 已接入 `tools/ci.sh` 快速门禁。
+- **验证**：Audio Manager 796、Lobby 144、Battle Integration 165、Replay UI 19、导出 PCK 探针 243 通过；Android `581a52db` 修复后 QOA 大厅/UI 点击 `player_in_tree=true`、`player_playing=true`、主总线 0.35 秒捕获 15360 帧中 15312 非零（峰值 0.0854），系统 `AudioTrackImpl` 从 `[zero]` 转为 `[fine] z:0`（5–25 秒 maxAmplitude 245–255）。证据 `~/.warfire/smoke/task1-audio-silence-20261217/EVIDENCE.md`；人工听感仍按任务约束推迟最终阶段，不写成通过。
+
 ## 3. 关键决策与 ADR 索引
 
 | ADR | 主题 | 当前状态/摘要 |
