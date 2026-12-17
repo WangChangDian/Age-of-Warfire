@@ -149,6 +149,18 @@ func frame_count() -> int:
 	return _frames.size()
 
 
+func atlas_dimensions() -> Vector2i:
+	ensure_loaded()
+	if _atlas == null:
+		return Vector2i.ZERO
+	return Vector2i(_atlas.get_width(), _atlas.get_height())
+
+
+func atlas_uncompressed_bytes_estimate() -> int:
+	var dimensions := atlas_dimensions()
+	return dimensions.x * dimensions.y * 4
+
+
 func has_frame(asset_id: String) -> bool:
 	ensure_loaded()
 	return _frames.has(asset_id)

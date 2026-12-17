@@ -69,3 +69,8 @@ VFX 绑定稳定 `audio_event_id` 和 `camera_feedback_profile_id`；音量、�
 - 原创图集已包含 7 个 VFX/资源反馈帧：`resource.gather.spark`、`vfx.melee_hit`、`vfx.arrow_flight`、`vfx.arrow_hit`、`vfx.building_destroyed`、`vfx.gather_pulse`、`vfx.build_hammer`。箭矢飞行按方向旋转绘制，命中、建筑摧毁、采集与施工锤击由权威状态/已有表现事件驱动，不改变 Simulation 事件载荷、回放或网络协议。
 - Battlefield 保持攻击/死亡/脉冲列表上限与镜头裁剪，不创建每单位粒子发射器或 Shader；`low` 画质与 `reduce_motion=true` 继续走既有降级/静态路径。地形 tile 的无缝边界与轻微重叠只影响地形绘制，不改变地图逻辑、阻挡、视野或小地图语义。
 - 桌面 1280×720/960×540 截图归档 `~/.warfire/smoke/ui-ux-batch2-20261217/stage1-*`；真机性能、并发压力、动画观感与真实战斗/触控观感仍待项目负责人人工验收，本节不替代第 7 节正式验收清单。
+
+## 10. 2026-12-17 视觉/音频第三批阶段 3 实施记录（非规范）
+
+- 三档画质与 `reduce_motion` 复核通过：atlas-backed VFX（近战命中、箭矢飞行/命中、建筑摧毁）在 medium/high 启用，low 关闭并退回简化线段/圆点/单环；`reduce_motion=true` 优先关闭所有动态扩散、箭矢高亮与动态受击帧，仅保留静态目标/线段/环反馈。两者均不改变 Simulation、事件载荷、回放、缩放或小地图语义。
+- Battlefield 继续对攻击/死亡/脉冲列表做上限与镜头裁剪；新增 `get_art_metrics()` 暴露 `vfx_art_assets_enabled`、`vfx_motion_enabled` 与可见动画单位数，Art Pipeline 1843 checks 与 Battle Integration 168 checks 通过。桌面 1280×720 / 960×540 截图与观测归档 `~/.warfire/smoke/ui-ux-third-batch-20261217/stage3/`；真机并发压力、真实战斗观感与性能验收仍未完成。

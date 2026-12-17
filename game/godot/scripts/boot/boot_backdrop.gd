@@ -253,14 +253,18 @@ func _draw_tents(width: float, height: float, unit: float) -> void:
 			_draw_flag(pos + Vector2(0.0, -tent_height), 28.0 * unit, 12.0 * unit, FLAG_STEEL, 0.2)
 
 
+static func flag_polygon(top: Vector2, flag_width: float, wave: float) -> PackedVector2Array:
+	var tip := top + Vector2(flag_width, 2.0 + wave)
+	var lower := top + Vector2(flag_width, 12.0 + wave)
+	var mid := top + Vector2(flag_width * 0.55, 7.0 - wave * 0.5)
+	return PackedVector2Array([top, tip, lower, mid])
+
+
 func _draw_flag(base: Vector2, pole_height: float, flag_width: float, color: Color, phase: float) -> void:
 	var top := base - Vector2(0.0, pole_height)
 	draw_line(base, top, WOOD_LIGHT, 2.0, true)
 	var wave := sin(_elapsed * 2.1 + phase) * 3.0
-	var tip := top + Vector2(flag_width, 2.0 + wave)
-	var mid := top + Vector2(flag_width * 0.55, 7.0 - wave * 0.5)
-	var lower := top + Vector2(flag_width, 12.0 + wave)
-	draw_colored_polygon(PackedVector2Array([top, tip, mid, lower]), color)
+	draw_colored_polygon(flag_polygon(top, flag_width, wave), color)
 
 
 func _draw_brief_glow(center: Vector2) -> void:

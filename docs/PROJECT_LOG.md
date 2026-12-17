@@ -78,6 +78,16 @@
 - 确定性运行时音高/增益变化组由 6 组扩至 9 组，新增 `command_attack`、`unit_produced`、`building_placed`，不引入系统随机、模拟或回放依赖。27 个 SFX/UI 事件调用点审计为零缺失，回放 Seek 完成改用既有 `audio.ui.toast`；Boot 设置默认音量（100%/80%/90%/70%）、总静音/降低动效/High、滑杆预览与 `drag_ended`/关闭保存、后台暂停恢复和副标题文案保持既有语义。
 - 自动验证：Audio Manager 835、Lobby 144、Battle Integration 165、Replay UI 19、导出 Android PCK 的 `audio_export_probe.gd` 250 checks（28 资产/29 事件/2 条 32 秒循环/`warfire_audio_mix_v3`）通过；源码调用点审计覆盖 29 事件（27 SFX、0 缺失）。1280×720 与 960×540 设置面板截图（使用临时默认值，原本机音频设置已恢复）与日志归档 `~/.warfire/smoke/ui-ux-third-batch-20261217/stage2/`，总证据见该目录 `EVIDENCE.md`。未运行 `tools/ci.sh --full`；真机扬声器/耳机/蓝牙听感、长循环接缝、高并发战斗混音与后台恢复听感仍待最终阶段人工确认，不写成通过。
 
+
+### 2026-12-17（视觉/音频第三批·阶段 3：可读性、三档画质性能与整体视觉归档）
+
+- 修复 `WarfireBattlefieldView.layout_entity_labels()`：`priority>=80` 的选中/高优先级标签与普通标签一样执行确定性矩形避让，在 ±3 个行高槽位内寻找不重叠位置，取消强制重叠回退；空间不足时隐藏次要标签而保留首个选中标签可读。1280×720 与 960×540 的 8 个选中剑士、zoom=1.72 簇拥测试均记录 `candidates=13/drawn=11/max=24/overlaps=0`，新增同级簇拥回归断言，未改选择、缩放或小地图语义。
+- 复核三档画质与 `reduce_motion` 并补测试：low 地形草地/道路与资源木材/金矿解析简化帧、medium/high 完整帧；食物丛无 low 变体时安全沿用基础帧；关键单位序列 medium/high 为 3 帧、low 单帧待机；建筑 normal/damaged/constructing 在三档均可解析；atlas-backed VFX 仅 medium/high 启用，`reduce_motion=true` 关闭动态扩散、箭矢高亮与动态受击帧。`ArtCatalog`/`BattlefieldView` 增加图集尺寸、8 MiB 未压缩估算、动画重绘上限与 VFX 开关指标；Art Pipeline 1843 checks、Battle Integration 168 checks、Lobby 147 checks 通过。
+- 桌面捕获发现并修复 Boot 营地背景 `_draw_flag()` 自交四边形导致的 `Invalid polygon data, triangulation failed` 绘制错误（捕获阶段日志出现 triangulation failed）；旗帜顶点改为简单四边形顺序并抽为 `flag_polygon()`，Lobby 测试用 `Geometry2D.triangulate_polygon` 覆盖 3 个波相位，双分辨率重拍日志均为 0 次该错误。
+- 新增 `capture_ui_ux_next.gd` 的 `batch3` 桌面套件，1280×720 与 960×540 各 11 张：Boot 大厅、联机房间列表/4V4 房间/资料战绩、Battle 准备/HUD/单位选择/建造抽屉/高缩放密集标签/结算、Replay；联网画面使用本地可复现 mock 数据与临时默认音频设置，捕获后恢复原本机设置；Battle 截图只为显示完整美术而用测试 helper 清除迷雾，不冒充真机/人工验收。人工目检中文、图标、对比度、安全区、48px 逻辑触控高度、抽屉滚动与 HUD 边界无重叠或截断；字体子集未新增中文文案，仍为 622 chars。
+- 桌面性能观测（仅桌面，不替代真机）：`ArtCatalog` 加载 14.32 ms（1280×720）/13.49 ms（960×540），`terrain_build_usec` 102.14/120.08 ms，101 帧 2048×1024 图集未压缩估算 8 MiB，12 个可见动画单位按 100 ms 上限重绘，30 帧 wall-clock 平均 7.50/8.12 ms，静态内存监视 144.34/146.00 MB；未发现需改动玩法或内容数据的明显瓶颈。
+- 证据：`~/.warfire/smoke/ui-ux-third-batch-20261217/stage3/EVIDENCE.md` 与总证据 `~/.warfire/smoke/ui-ux-third-batch-20261217/EVIDENCE.md`；日志/截图/指标 JSON 归档 `~/.warfire/smoke/ui-ux-third-batch-20261217/stage3/`。未运行 `tools/ci.sh --full`、未做多真机矩阵或真实手指验收；最终手动真机视觉/触控/性能清单保留在总证据中，内容包、Catalog Hash、`simulation_version`、协议、阈值、AIProfile 与缩放/小地图语义不变。
+
 ## 3. 关键决策与 ADR 索引
 
 | ADR | 主题 | 当前状态/摘要 |

@@ -1,5 +1,149 @@
 extends SceneTree
 
+const AudioManager = preload("res://scripts/audio/audio_manager.gd")
+
+
+class CaptureBackendTransport extends WarfireBackendTransport:
+	const BASE_URL := "http://127.0.0.1:8080"
+	const PLAYER_ONE := "11111111-1111-4111-8111-111111111111"
+	const PLAYER_TWO := "22222222-2222-4222-8222-222222222222"
+	const PLAYER_THREE := "33333333-3333-4333-8333-333333333333"
+	const PLAYER_FOUR := "44444444-4444-4444-8444-444444444444"
+	const CREATED_AT := "2026-12-17T08:00:00Z"
+	const UPDATED_AT := "2026-12-17T08:12:30Z"
+
+	func execute(request: Dictionary) -> Dictionary:
+		var method := str(request.get("method", ""))
+		var url := str(request.get("url", ""))
+		var path := url.trim_prefix(BASE_URL)
+		var base_path := path.get_slice("?", 0)
+		if method == "POST" and base_path == "/api/v1/auth/guest":
+			return _json(201, {
+				"playerId": PLAYER_ONE,
+				"nickname": "烽火队长",
+				"accessToken": "capture-only-token",
+				"expiresInSeconds": 3600,
+			})
+		if method == "GET" and base_path == "/api/v1/rooms":
+			return _json(200, room_summaries())
+		if method == "GET" and base_path == "/api/v1/profile/me":
+			return _json(200, {"playerId": PLAYER_ONE, "nickname": "烽火队长"})
+		if method == "GET" and base_path == "/api/v1/players/me/matches":
+			return _json(200, profile_matches())
+		return _json(404, {"error": "NOT_FOUND", "message": "NOT_FOUND"})
+
+	func room_summaries() -> Array:
+		return [
+			{
+				"id": "55555555-5555-4555-8555-000000000001",
+				"roomCode": "C7K2Q9",
+				"ownerPlayerId": PLAYER_TWO,
+				"status": "OPEN",
+				"mapId": "map.warfire_crossroads",
+				"mapRevision": 1,
+				"slotsPerTeam": 1,
+				"maxPlayers": 2,
+				"memberCount": 1,
+				"createdAt": "2026-12-17T08:04:00Z",
+			},
+			{
+				"id": "55555555-5555-4555-8555-000000000002",
+				"roomCode": "F4M8X2",
+				"ownerPlayerId": PLAYER_ONE,
+				"status": "OPEN",
+				"mapId": "map.warfire_grand_frontier",
+				"mapRevision": 1,
+				"slotsPerTeam": 4,
+				"maxPlayers": 8,
+				"memberCount": 4,
+				"createdAt": "2026-12-17T08:06:00Z",
+			},
+		]
+
+	func room_detail() -> Dictionary:
+		return {
+			"id": "55555555-5555-4555-8555-000000000002",
+			"roomCode": "F4M8X2",
+			"ownerPlayerId": PLAYER_ONE,
+			"status": "OPEN",
+			"mapId": "map.warfire_grand_frontier",
+			"mapRevision": 1,
+			"slotsPerTeam": 4,
+			"maxPlayers": 8,
+			"members": [
+				{"playerId": PLAYER_ONE, "nickname": "烽火队长", "teamNo": 1, "seatNo": 1, "ready": true, "owner": true},
+				{"playerId": PLAYER_TWO, "nickname": "烽火总兵", "teamNo": 2, "seatNo": 1, "ready": true, "owner": false},
+				{"playerId": PLAYER_THREE, "nickname": "烽火将军", "teamNo": 1, "seatNo": 2, "ready": true, "owner": false},
+				{"playerId": PLAYER_FOUR, "nickname": "烽火玩家", "teamNo": 2, "seatNo": 2, "ready": true, "owner": false},
+			],
+			"createdAt": "2026-12-17T08:06:00Z",
+			"updatedAt": UPDATED_AT,
+		}
+
+	func profile_matches() -> Array:
+		return [
+			{
+				"matchId": "77777777-7777-4777-8777-000000000001",
+				"roomId": "88888888-8888-4888-8888-000000000001",
+				"roomCode": "MATCH0001",
+				"mapId": "map.warfire_crossroads",
+				"mapRevision": 1,
+				"mapTitle": "烽火十字路",
+				"status": "ENDED",
+				"createdAt": "2026-12-17T07:00:00Z",
+				"startedAt": "2026-12-17T07:01:00Z",
+				"endedAt": "2026-12-17T07:12:30Z",
+				"teamNo": 1,
+				"seatNo": 1,
+				"outcome": "WIN",
+				"winnerTeamId": 1,
+				"replayStatus": "READY",
+			},
+			{
+				"matchId": "77777777-7777-4777-8777-000000000002",
+				"roomId": "88888888-8888-4888-8888-000000000002",
+				"roomCode": "MATCH0002",
+				"mapId": "map.warfire_grand_frontier",
+				"mapRevision": 1,
+				"mapTitle": null,
+				"status": "ENDED",
+				"createdAt": "2026-12-17T06:00:00Z",
+				"startedAt": "2026-12-17T06:01:00Z",
+				"endedAt": "2026-12-17T06:18:45Z",
+				"teamNo": 2,
+				"seatNo": 2,
+				"outcome": "LOSS",
+				"winnerTeamId": 1,
+				"replayStatus": "READY",
+			},
+			{
+				"matchId": "77777777-7777-4777-8777-000000000003",
+				"roomId": "88888888-8888-4888-8888-000000000003",
+				"roomCode": "MATCH0003",
+				"mapId": "map.warfire_crossroads",
+				"mapRevision": 1,
+				"mapTitle": "烽火十字路",
+				"status": "RUNNING",
+				"createdAt": "2026-12-17T08:10:00Z",
+				"startedAt": "2026-12-17T08:11:00Z",
+				"endedAt": null,
+				"teamNo": 1,
+				"seatNo": 1,
+				"outcome": null,
+				"winnerTeamId": null,
+				"replayStatus": "PENDING",
+			},
+		]
+
+	func _json(status: int, payload: Variant) -> Dictionary:
+		return {
+			"ok": true,
+			"http_status": status,
+			"body": JSON.stringify(payload),
+			"error_code": "",
+			"message": "",
+		}
+
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -29,6 +173,8 @@ func _run() -> void:
 			ok = await _capture_batch2_stage2(out_dir)
 		"batch2-stage3":
 			ok = await _capture_batch2_stage3(out_dir)
+		"batch3":
+			ok = await _capture_batch3(out_dir)
 		"all":
 			ok = await _capture_boot(out_dir)
 			if ok:
@@ -685,6 +831,299 @@ func _staged_camera_center(controller: WarfireBattleController, cells: Array) ->
 		var cell: Vector2i = cell_value
 		total += controller.battlefield.projection.cell_to_local(Vector2(cell))
 	return total / float(cells.size())
+
+
+
+func _capture_batch3(out_dir: String) -> bool:
+	var boot_resource := load("res://scenes/boot/Boot.tscn") as PackedScene
+	if boot_resource == null:
+		return false
+	var boot := boot_resource.instantiate()
+	root.add_child(boot)
+	for _frame in range(8):
+		await process_frame
+	await create_timer(0.2, true, false, true).timeout
+	if not boot is WarfireBoot:
+		return false
+	var lobby := boot as WarfireBoot
+	if not await _save_frame(out_dir.path_join("batch3-boot-lobby.png")):
+		return false
+
+	var transport := CaptureBackendTransport.new()
+	var client := WarfireBackendClient.new()
+	client.name = "CaptureBackendClient"
+	client.session_path = "user://capture_online_session.json"
+	client.add_child(transport)
+	var configured := client.configure({"configured": true, "base_url": CaptureBackendTransport.BASE_URL}, transport)
+	if not bool(configured.get("ok", false)):
+		return false
+	client.session.player_id = CaptureBackendTransport.PLAYER_ONE
+	client.session.nickname = "烽火队长"
+	client.session.access_token = "capture-only-token"
+	boot.add_child(client)
+	lobby.attach_backend_client(client)
+	lobby._open_online_lobby()
+	await create_timer(0.35, true, false, true).timeout
+	var panel := lobby.online_lobby_overlay
+	if panel == null or not panel._ui_built:
+		return false
+	panel._stop_poll_timer()
+	panel._apply_room_list(transport.room_summaries())
+	panel._show_browser_view()
+	panel._set_feedback("", false)
+	await create_timer(0.25, true, false, true).timeout
+	if not await _save_frame(out_dir.path_join("batch3-online-lobby.png")):
+		return false
+
+	panel._apply_room(transport.room_detail())
+	await create_timer(0.25, true, false, true).timeout
+	if not await _save_frame(out_dir.path_join("batch3-online-room.png")):
+		return false
+
+	panel._stop_poll_timer()
+	panel.current_room = {}
+	panel._show_profile_view()
+	panel._refresh_profile_identity(true)
+	panel._apply_profile_matches(transport.profile_matches())
+	await create_timer(0.25, true, false, true).timeout
+	if not await _save_frame(out_dir.path_join("batch3-online-profile.png")):
+		return false
+
+	lobby._close_online_lobby()
+	await process_frame
+	boot.queue_free()
+	await process_frame
+	await process_frame
+	AudioManager.stop_all_loops()
+
+	var scene_resource := load("res://scenes/game/Battle.tscn") as PackedScene
+	if scene_resource == null:
+		return false
+	var scene := scene_resource.instantiate()
+	root.add_child(scene)
+	for _frame in range(12):
+		await process_frame
+	await create_timer(0.25, true, false, true).timeout
+	var controller := scene as WarfireBattleController
+	if controller == null or controller.battlefield == null or controller.simulation == null:
+		return false
+	if not await _save_frame(out_dir.path_join("batch3-battle-ready.png")):
+		return false
+
+	controller._start_battle()
+	controller.set_process(false)
+	_clear_fog_for_capture(controller)
+	var view = controller.battlefield
+	view.art_quality_override = "high"
+	for _frame in range(30):
+		await process_frame
+		if view._terrain_texture != null or view._terrain_failed:
+			break
+	var base: WarfireEntityState = _find_main_base_for_capture(controller)
+	if base == null:
+		return false
+	controller._set_selection([])
+	view.zoom = 1.30
+	view.camera_center = view.projection.cell_to_local(Vector2(base.cell) + Vector2(1.5, 1.0))
+	view._clamp_camera()
+	view.queue_redraw()
+	if not await _save_frame(out_dir.path_join("batch3-battle-hud.png")):
+		return false
+
+	var sword_cell := _staged_unit_cell(controller, base.cell + Vector2i(4, 2), base.cell, 5)
+	var sword_id := controller.simulation.spawn_unit(1, "unit.core.swordsman", sword_cell)
+	if sword_id <= 0:
+		return false
+	controller._set_selection([sword_id])
+	view.zoom = 1.62
+	view.camera_center = view.projection.cell_to_local(Vector2(sword_cell) + Vector2(0.0, 0.5))
+	view._clamp_camera()
+	view.queue_redraw()
+	if not await _save_frame(out_dir.path_join("batch3-battle-selection.png")):
+		return false
+
+	controller._select_initial_workers()
+	view.zoom = 1.34
+	view.camera_center = view.projection.cell_to_local(Vector2(base.cell) + Vector2(1.0, 1.0))
+	view._clamp_camera()
+	controller._on_context_action_pressed()
+	await create_timer(0.25, true, false, true).timeout
+	if not await _save_frame(out_dir.path_join("batch3-battle-action-drawer.png")):
+		return false
+	if controller.action_drawer != null and controller.action_drawer.is_open():
+		controller.action_drawer.close_drawer()
+	await process_frame
+
+	var cluster_origin := base.cell + Vector2i(6, 3)
+	var cluster_ids: Array[int] = []
+	var cluster_cells: Array[Vector2i] = []
+	for cluster_index in range(8):
+		var cluster_cell := _find_empty_cell(controller, cluster_origin, 2)
+		if cluster_cell == WarfireSimulationRunner.INVALID_CELL:
+			break
+		var cluster_unit_id := controller.simulation.spawn_unit(1, "unit.core.swordsman", cluster_cell)
+		if cluster_unit_id > 0:
+			cluster_ids.append(cluster_unit_id)
+			cluster_cells.append(cluster_cell)
+	if cluster_ids.size() < 4:
+		return false
+	controller._set_selection(cluster_ids)
+	view.zoom = 1.72
+	view.camera_center = _staged_camera_center(controller, cluster_cells) + Vector2(0.0, 12.0)
+	view._clamp_camera()
+	view.queue_redraw()
+	if not await _save_frame(out_dir.path_join("batch3-battle-dense-labels.png")):
+		return false
+	var label_metrics: Dictionary = view.get_label_metrics()
+	var overlap_count := _count_rect_overlaps(view._last_drawn_label_rects)
+	print("WARFIRE_BATCH3_LABELS candidates=%d drawn=%d max=%d overlaps=%d cluster=%d zoom=%.2f" % [
+		int(label_metrics.get("candidates", 0)),
+		int(label_metrics.get("drawn", 0)),
+		int(label_metrics.get("max_labels", 0)),
+		overlap_count,
+		cluster_ids.size(),
+		view.zoom,
+	])
+	if overlap_count > 0:
+		return false
+
+	var metrics: Dictionary = view.get_art_metrics()
+	var avg_frame_usec := await _measure_average_frame_usec(30)
+	var static_memory_mb := float(Performance.get_monitor(Performance.MEMORY_STATIC)) / 1048576.0
+	var dimensions: Variant = metrics.get("atlas_dimensions", Vector2i.ZERO)
+	var dimensions_array: Array[int] = [0, 0]
+	if dimensions is Vector2i:
+		dimensions_array = [int((dimensions as Vector2i).x), int((dimensions as Vector2i).y)]
+	var window_size := DisplayServer.window_get_size()
+	var perf := {
+		"viewport": [int(window_size.x), int(window_size.y)],
+		"quality": str(metrics.get("quality", "")),
+		"catalog_load_usec": int(metrics.get("catalog_load_usec", 0)),
+		"terrain_build_usec": int(metrics.get("terrain_build_usec", 0)),
+		"terrain_texture_ready": bool(metrics.get("terrain_texture_ready", false)),
+		"atlas_frames": int(metrics.get("atlas_frames", 0)),
+		"atlas_dimensions": dimensions_array,
+		"atlas_uncompressed_bytes_estimate": int(metrics.get("atlas_uncompressed_bytes_estimate", 0)),
+		"unit_animation_redraw_interval_usec": int(metrics.get("unit_animation_redraw_interval_usec", 0)),
+		"visible_animated_units": int(metrics.get("visible_animated_units", 0)),
+		"vfx_art_assets_enabled": bool(metrics.get("vfx_art_assets_enabled", false)),
+		"vfx_motion_enabled": bool(metrics.get("vfx_motion_enabled", false)),
+		"average_frame_usec": avg_frame_usec,
+		"average_frame_ms": snappedf(float(avg_frame_usec) / 1000.0, 0.01),
+		"static_memory_mb": snappedf(static_memory_mb, 0.01),
+		"label_candidates": int(label_metrics.get("candidates", 0)),
+		"label_drawn": int(label_metrics.get("drawn", 0)),
+		"label_overlaps": overlap_count,
+	}
+	var metrics_file := FileAccess.open(out_dir.path_join("batch3-metrics.json"), FileAccess.WRITE)
+	if metrics_file == null:
+		return false
+	metrics_file.store_string(JSON.stringify(perf, "", true))
+	metrics_file.close()
+	print("WARFIRE_BATCH3_METRICS " + JSON.stringify(perf))
+
+	controller._set_selection([])
+	view.zoom = 1.30
+	view.camera_center = view.projection.cell_to_local(Vector2(base.cell) + Vector2(1.0, 1.0))
+	view._clamp_camera()
+	controller.simulation.world.tick = 2468
+	controller.simulation.world.winner_team_id = 1
+	controller.simulation.world.match_end_reason = "BASE_DESTROYED"
+	controller.simulation.world.match_phase = "ENDED"
+	controller._show_match_end()
+	await create_timer(0.3, true, false, true).timeout
+	if not await _save_frame(out_dir.path_join("batch3-battle-result.png")):
+		return false
+
+	scene.queue_free()
+	await process_frame
+	await process_frame
+	AudioManager.stop_all_loops()
+	if not _write_capture_replay_fixture():
+		return false
+	var replay_resource := load("res://scenes/game/Replay.tscn") as PackedScene
+	if replay_resource == null:
+		return false
+	var replay_scene := replay_resource.instantiate()
+	root.add_child(replay_scene)
+	for _frame in range(12):
+		await process_frame
+	await create_timer(0.25, true, false, true).timeout
+	var replay := replay_scene as WarfireReplayController
+	if replay == null or replay.playback == null:
+		return false
+	var midpoint := int(replay.playback.max_tick / 2)
+	var seek_errors := replay.playback.seek_to_tick(midpoint)
+	if not seek_errors.is_empty():
+		return false
+	replay._sync_simulation()
+	replay._refresh()
+	for _frame in range(4):
+		await process_frame
+	if not await _save_frame(out_dir.path_join("batch3-replay.png")):
+		return false
+	replay_scene.queue_free()
+	await process_frame
+	return true
+
+
+func _find_main_base_for_capture(controller: WarfireBattleController) -> WarfireEntityState:
+	for entity_id in controller.simulation.world.entity_ids_sorted(WarfireEntityState.Kind.BUILDING):
+		var entity := controller.simulation.world.get_entity(entity_id)
+		if entity != null and entity.owner_id == 1 and entity.has_tag("tag.main_base"):
+			return entity
+	return null
+
+
+func _count_rect_overlaps(rects: Array[Rect2]) -> int:
+	var overlaps := 0
+	for first_index in range(rects.size()):
+		for second_index in range(first_index + 1, rects.size()):
+			if rects[first_index].intersects(rects[second_index]):
+				overlaps += 1
+	return overlaps
+
+
+func _measure_average_frame_usec(frame_count: int) -> int:
+	var started := Time.get_ticks_usec()
+	for _frame in range(maxi(1, frame_count)):
+		await process_frame
+	return maxi(1, int(round(float(Time.get_ticks_usec() - started) / float(maxi(1, frame_count)))))
+
+
+func _write_capture_replay_fixture() -> bool:
+	var registry := WarfireContentRegistry.new()
+	var errors := registry.load_pack("res://data/content_packs/core.base/manifest.json")
+	if not errors.is_empty():
+		return false
+	var source := WarfireSimulationRunner.new()
+	var specs := [
+		{"player_id": 1, "team_id": 1, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team1.slot1", "team_slot": 1},
+		{"player_id": 2, "team_id": 2, "civilization_id": "civ.warfire", "spawn_id": "spawn.warfire.team2.slot1", "team_slot": 1},
+	]
+	errors = source.start_match(registry, "map.warfire_crossroads", specs, 20261217)
+	if not errors.is_empty():
+		return false
+	var worker_id := 0
+	for entity_id in source.world.entity_ids_sorted(WarfireEntityState.Kind.UNIT):
+		var entity := source.world.get_entity(entity_id)
+		if entity.owner_id == 1 and entity.has_tag("tag.worker"):
+			worker_id = entity.entity_id
+			break
+	if worker_id <= 0:
+		return false
+	var moved := source.submit_command(1, "MOVE", {"unit_ids": [worker_id], "target_cell": [18, 18]})
+	if not bool(moved.get("accepted", false)):
+		return false
+	source.step(80)
+	source.replay_recorder.record_checkpoint(source.world, "after_move")
+	source.step(80)
+	var replay_file := FileAccess.open("user://local_match_replay.json", FileAccess.WRITE)
+	if replay_file == null:
+		return false
+	replay_file.store_string(JSON.stringify(source.replay_recorder.to_dict(), "", true))
+	replay_file.close()
+	return true
 
 
 func _clear_fog_for_capture(controller: WarfireBattleController) -> void:

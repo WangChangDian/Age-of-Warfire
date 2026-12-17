@@ -144,9 +144,17 @@ func get_art_metrics() -> Dictionary:
 		"catalog_ready": catalog_ready,
 		"catalog_load_usec": int(art_catalog.load_time_usec()) if catalog_ready else 0,
 		"atlas_frames": int(art_catalog.frame_count()) if catalog_ready else 0,
+		"atlas_dimensions": art_catalog.atlas_dimensions() if catalog_ready else Vector2i.ZERO,
+		"atlas_uncompressed_bytes_estimate": int(art_catalog.atlas_uncompressed_bytes_estimate()) if catalog_ready else 0,
 		"terrain_build_usec": _terrain_build_usec,
 		"terrain_texture_ready": _terrain_texture != null,
 		"map_cells": cells,
+		"unit_animation_redraw_interval_usec": UNIT_ANIMATION_REDRAW_USEC,
+		"visible_animated_units": _visible_animated_unit_count,
+		"vfx_art_assets_enabled": _effective_art_quality() != "low",
+		"vfx_motion_enabled": _vfx_motion_enabled(),
+		"max_entity_labels": MAX_ENTITY_LABELS,
+		"label_rendering_mode": "deterministic_no_overlap",
 	}
 
 
@@ -1391,10 +1399,13 @@ func layout_entity_labels(candidates: Array[Dictionary], font: Font, viewport_si
 		var centered := bool(candidate.get("centered", true))
 		var base_position := preferred - Vector2(text_size.x * 0.5 if centered else 0.0, 0.0)
 		var priority := int(candidate.get("priority", 0))
-		var vertical_offsets: Array[float] = [0.0]
-		if priority < 90:
-			vertical_offsets.append(-(text_size.y + 3.0))
-			vertical_offsets.append(text_size.y + 3.0)
+		var step := text_size.y + 3.0
+		var vertical_offsets: Array[float] = [0.0, -step, step]
+		if priority >= 80:
+			# Selected/high-priority labels try several stacked slots as well.
+			# Never force an overlapping fallback: excess labels are hidden so the
+			# first selected label remains readable in dense clusters.
+			vertical_offsets = [0.0, -step, step, -step * 2.0, step * 2.0, -step * 3.0, step * 3.0]
 		var placed := false
 		var placed_position := base_position
 		var placed_rect := Rect2()
@@ -1414,10 +1425,6 @@ func layout_entity_labels(candidates: Array[Dictionary], font: Font, viewport_si
 			placed_rect = candidate_rect
 			placed = true
 			break
-		if not placed and priority >= 80:
-			placed_position = base_position
-			placed_rect = Rect2(base_position.x - 3.0, base_position.y - text_size.y - 2.0, text_size.x + 6.0, text_size.y + 6.0)
-			placed = true
 		if not placed:
 			continue
 		occupied.append(placed_rect)
@@ -1426,6 +1433,8 @@ func layout_entity_labels(candidates: Array[Dictionary], font: Font, viewport_si
 			"position": placed_position,
 			"font_size": font_size,
 			"rect": placed_rect,
+			"entity_id": int(candidate.get("entity_id", 0)),
+			"priority": priority,
 		})
 	return placed_labels
 

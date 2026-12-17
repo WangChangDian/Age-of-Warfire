@@ -92,3 +92,9 @@ game/godot/assets/art/
 - [ ] 文件类型属于白名单。
 - [ ] 版权来源与授权字段完整。
 - [ ] 哈希生成成功。
+
+## 9. 2026-12-17 视觉/音频第三批阶段 3 实施记录（非规范）
+
+- 图集资产保持 2048×1024、101 帧、原创 SVG/PNG 与现有授权记录不变；`ArtCatalog` 新增 `atlas_dimensions()` 与 `atlas_uncompressed_bytes_estimate()`，桌面与测试可报告 2048×1024 RGBA 未压缩估算 8 MiB，不把该估算等同于实际 GPU 压缩纹理占用。
+- 三档画质矩阵已补测试：low 地形的草地/道路和资源的木材/金矿解析到简化帧，medium/high 解析到完整帧；食物丛无 low 变体时沿用有效基础帧；建筑 normal/damaged/constructing 在 low/medium/high 均能解析；关键单位序列在 low 为单帧、medium/high 为 3 帧。未知 visual profile 仍回退程序化绘制，不新增外部素材或内容字段。
+- 桌面 1280×720 / 960×540 图集加载观测为 14.32 / 13.49 ms，地形纹理预构建 102.14 / 120.08 ms；详见 `~/.warfire/smoke/ui-ux-third-batch-20261217/stage3/EVIDENCE.md`。该观测仅用于桌面回归，不替代 Android/iOS 像素密度、内存和真机性能验收。

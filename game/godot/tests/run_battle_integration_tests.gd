@@ -126,6 +126,30 @@ func _run() -> void:
 		if label_overlap:
 			break
 	_check(not label_overlap, "dense unit labels use deterministic collision avoidance")
+	var high_priority_cluster: Array[Dictionary] = []
+	for cluster_index in range(12):
+		high_priority_cluster.append({
+			"text": "剑",
+			"preferred": Vector2(640.0 + float(cluster_index % 4) * 2.0, 360.0 + float(cluster_index / 4) * 2.0),
+			"font_size": 18,
+			"centered": true,
+			"priority": 90,
+			"entity_id": 100 + cluster_index,
+		})
+	var cluster_labels: Array[Dictionary] = label_view.layout_entity_labels(high_priority_cluster, label_view.get_theme_default_font(), Vector2(1280.0, 720.0))
+	_check(cluster_labels.size() >= 1 and cluster_labels.size() <= WarfireBattlefieldView.MAX_ENTITY_LABELS, "same-priority selected cluster keeps at least one readable label")
+	var cluster_overlap := false
+	for first_index in range(cluster_labels.size()):
+		for second_index in range(first_index + 1, cluster_labels.size()):
+			var first_rect: Rect2 = cluster_labels[first_index].get("rect", Rect2())
+			var second_rect: Rect2 = cluster_labels[second_index].get("rect", Rect2())
+			if first_rect.intersects(second_rect):
+				cluster_overlap = true
+				break
+		if cluster_overlap:
+			break
+	_check(not cluster_overlap, "same-priority selected labels also avoid overlap in dense clusters")
+	_check(int(cluster_labels[0].get("entity_id", 0)) == 100 and int(cluster_labels[0].get("priority", 0)) == 90, "highest-priority selected label remains placed first")
 	label_view._entity_label_candidates.clear()
 	controller.minimap.set_alert_cells([Vector2i(3, 3)])
 	_check(controller.minimap.alert_cells.size() == 1, "minimap accepts alert markers")

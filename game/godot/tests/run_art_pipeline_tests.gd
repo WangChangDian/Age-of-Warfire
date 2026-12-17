@@ -223,6 +223,17 @@ func _run() -> void:
 	var worker_idle_medium: Array[Dictionary] = catalog.unit_sequence_for_definition(worker_definition, "idle", "medium")
 	var worker_attack_low: Array[Dictionary] = catalog.unit_sequence_for_definition(worker_definition, "attack", "low")
 	_check(worker_idle_high.size() == 3 and worker_idle_medium.size() == 3, "key-unit idle sequences play three frames at medium/high quality")
+	_check(str(worker_idle_high[0].get("asset_id", "")) == str(worker_idle_medium[0].get("asset_id", "")), "key-unit medium/high sequences stay consistent")
+	_check(str(catalog.resolve_frame_id("terrain.grass.a", "low")) == "terrain.grass.low" and str(catalog.resolve_frame_id("terrain.road", "low")) == "terrain.road.low", "low terrain quality resolves simplified grass and road frames")
+	_check(str(catalog.resolve_frame_id("terrain.grass.a", "medium")) == "terrain.grass.a" and str(catalog.resolve_frame_id("terrain.grass.a", "high")) == "terrain.grass.a", "medium/high terrain quality keeps full detail frames")
+	_check(str(catalog.resolve_frame_id("resource.wood.tree", "low")) == "resource.wood.tree.low" and str(catalog.resolve_frame_id("resource.gold.mine", "low")) == "resource.gold.mine.low", "low resource quality resolves simplified wood and gold frames")
+	_check(str(catalog.resolve_frame_id("resource.wood.tree", "medium")) == "resource.wood.tree" and str(catalog.resolve_frame_id("resource.gold.mine", "high")) == "resource.gold.mine", "medium/high resource quality keeps full detail frames")
+	_check(str(catalog.resolve_frame_id("resource.food.bush", "low")) == "resource.food.bush", "resource without a simplified low variant keeps its valid base frame")
+	for tier in ["low", "medium", "high"]:
+		for building_id in registry.buildings:
+			var building_definition: Dictionary = registry.buildings[building_id]
+			for state_name in ["normal", "damaged", "constructing"]:
+				_check(not str(catalog.building_asset_for_definition(building_definition, state_name, tier)).is_empty(), "building tier resolves every state: %s/%s/%s" % [tier, building_id, state_name])
 	_check(worker_idle_high.size() == 3 and str(worker_idle_high[0].get("asset_id", "")) == "unit.worker.idle" and str(worker_idle_high[1].get("asset_id", "")) == "unit.worker.idle.b" and str(worker_idle_high[2].get("asset_id", "")) == "unit.worker.idle.c", "catalog preserves explicit key-unit frame order")
 	_check(worker_attack_low.size() == 1 and str(worker_attack_low[0].get("asset_id", "")) == "unit.worker.idle", "low quality falls back to one idle frame instead of attack sequence")
 	for building_id in registry.buildings:
@@ -287,6 +298,11 @@ func _run() -> void:
 	var metrics: Dictionary = view.get_art_metrics()
 	_check(bool(metrics.get("catalog_ready", false)) and int(metrics.get("map_cells", 0)) == 48 * 48, "battlefield reports art catalog metrics and map size")
 	_check(str(metrics.get("quality", "")) in ["low", "medium", "high"], "battlefield exposes low/medium/high quality interface")
+	_check(metrics.get("atlas_dimensions", Vector2i.ZERO) == Vector2i(2048, 1024), "battlefield reports atlas dimensions for memory estimates")
+	_check(int(metrics.get("atlas_uncompressed_bytes_estimate", 0)) == 2048 * 1024 * 4, "battlefield estimates uncompressed atlas memory as 8 MiB")
+	_check(int(metrics.get("unit_animation_redraw_interval_usec", 0)) == WarfireBattlefieldView.UNIT_ANIMATION_REDRAW_USEC, "battlefield exposes animation redraw cadence")
+	_check(bool(metrics.get("vfx_art_assets_enabled", false)) and bool(metrics.get("vfx_motion_enabled", false)), "high quality enables art VFX and motion")
+	_check(str(metrics.get("label_rendering_mode", "")) == "deterministic_no_overlap", "battlefield records deterministic label overlap policy")
 	var base := _find_building(simulation, 1, "tag.main_base")
 	_check(base != null, "main base exists for building art state checks")
 	if base != null:
@@ -308,6 +324,13 @@ func _run() -> void:
 	view.note_unit_hit(test_unit_id)
 	_check(view._unit_animation_state(test_unit, "high") == "hit", "recent damage event resolves hit sprite state")
 	_check(view._unit_animation_state(test_unit, "low") == "idle", "low quality suppresses transient hit animation")
+	view.art_quality_override = "low"
+	var low_metrics: Dictionary = view.get_art_metrics()
+	_check(not bool(low_metrics.get("vfx_art_assets_enabled", true)), "low quality disables atlas-backed VFX assets")
+	view.art_quality_override = "medium"
+	var medium_metrics: Dictionary = view.get_art_metrics()
+	_check(bool(medium_metrics.get("vfx_art_assets_enabled", false)), "medium quality keeps atlas-backed VFX assets")
+	view.art_quality_override = "high"
 	view.add_attack_effect(Vector2i(10, 10), Vector2i(11, 10), 1, "unit.core.archer", true)
 	_check(not view.attack_effects.is_empty() and bool(view.attack_effects[-1].get("ranged", false)), "ranged attack effect records projectile presentation")
 	view.add_unit_death_effect(Vector2i(10, 10), "unit.core.swordsman", 1)

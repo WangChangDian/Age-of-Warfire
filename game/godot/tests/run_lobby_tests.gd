@@ -31,6 +31,10 @@ func _run() -> void:
 		settings_file.close()
 
 	var change_error := change_scene_to_file(BOOT_SCENE)
+	for wave in [-3.0, 0.0, 2.5]:
+		var flag_poly := WarfireBootBackdrop.flag_polygon(Vector2(100.0, 100.0), 44.0, wave)
+		_check(Geometry2D.triangulate_polygon(flag_poly).size() > 0, "boot backdrop flag polygon triangulates at wave %.1f" % wave)
+
 	_check(change_error == OK, "lobby scene loads")
 	await process_frame
 	await process_frame
