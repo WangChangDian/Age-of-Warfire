@@ -1,0 +1,23 @@
+02_20大文明阵营详细设计方案_v1.1.docx: 889 paragraphs, 76 tables, 22 images
+01_游戏总体架构与核心系统设计方案_v1.2.docx: 706 paragraphs, 20 tables, 0 images
+03_地图与地形系统详细设计方案_v1.0.docx: 228 paragraphs, 2 tables, 0 images
+09_maurya_4k.jpg: (3840, 2560), SHA256 identical
+20_yamato_4k.jpg: (3840, 2560), SHA256 identical
+10_scythian_4k.jpg: (3840, 2560), SHA256 identical
+18_byzantine_4k.jpg: (3840, 2560), SHA256 identical
+04_rome_4k.jpg: (3840, 2560), SHA256 identical
+03_greek_4k.jpg: (3840, 2560), SHA256 identical
+19_norse_4k.jpg: (3840, 2560), SHA256 identical
+06_assyria_4k.jpg: (3840, 2560), SHA256 identical
+16_inca_4k.jpg: (3840, 2560), SHA256 identical
+14_hittite_4k.jpg: (3840, 2560), SHA256 identical
+15_phoenician_4k.jpg: (3840, 2560), SHA256 identical
+11_celtic_4k.jpg: (3840, 2560), SHA256 identical
+13_babylon_4k.jpg: (3840, 2560), SHA256 identical
+02_maya_4k.jpg: (3840, 2560), SHA256 identical
+08_han_4k.jpg: (3840, 2560), SHA256 identical
+07_carthage_4k.jpg: (3840, 2560), SHA256 identical
+05_persia_4k.jpg: (3840, 2560), SHA256 identical
+12_aztec_4k.jpg: (3840, 2560), SHA256 identical
+01_egypt_4k.jpg: (3840, 2560), SHA256 identical
+17_macedon_4k.jpg: (3840, 2560), SHA256 identical
