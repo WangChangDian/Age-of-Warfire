@@ -1,0 +1,4 @@
+02_20大文明阵营详细设计方案_v1.5.docx: headings2=32, tables=152, inline_images=22
+03_地图与地形系统详细设计方案_v1.2.docx: headings2=46, tables=7, inline_images=0
+01_游戏总体架构与核心系统设计方案_v1.4.docx: headings2=40, tables=20, inline_images=0
+B media byte hashes identical: True
