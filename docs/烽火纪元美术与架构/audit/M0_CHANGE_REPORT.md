@@ -58,3 +58,15 @@
 - 主治理提交：`855091e46ea16e1b3b6d5fa00fa9f8e640f75f2d`（`docs: 完成 M0 架构治理并建立 ADR-0015 至 ADR-0024`）。
 - 本报告与 `SHA256SUMS.txt` 的提交哈希回填位于紧随其后的 docs 收口提交；最终 `HEAD == origin/main`、工作区干净与 SHA 校验在推送前复查。
 - 本报告为最终 HEAD 中的交付入口；本轮开始基线 `a31f0335a7b7ac48f5db4f5f87cab68e564f8d4e` 保留在上方。
+
+## 7. M0.1 文档小修补（2026-12-21）
+
+- 本轮修补基线：`HEAD == origin/main == 252c3db46441a762d888df723c64a1e7c45185d1`，工作区干净；只改文档、ADR、Word、README/日志/审计与 SHA256SUMS，不改游戏代码、`core.base 0.2.1`、Schema、测试行为、构建脚本、协议或产物；未运行 `tools/ci.sh --full`。
+- **B v1.5 §2.1**：将重复的两个“3.”及重复列出的第二轮文明改为连续编号 1–5；采用 B 文档既有文明名称（`孔雀王朝、斯基泰-萨迦、凯尔特-高卢、墨西加/阿兹特克`；后续为 `新巴比伦、赫梯、腓尼基、印加、马其顿王国、拜占庭/东罗马、诺斯/维京、古日本·大和/古坟`），不改变 20 文明定位/顺序/历史边界。
+- **B v1.5 古埃及 §07**：将“沙地移动与黄金经济优势”改为“遵循统一地形规则、不享有沙地或其他地形特权；黄金经济、战车/弓兵科技突出；建筑耐热、开阔、低矮外墙与高耸神庙形成对比”。同步扫描 B 中沙地/丛林/草原/高地移速或视野表述：未发现需额外改动的明确文明地形特权旧句（其余为“不享有……”免责声明或非地形的基础移速/文化描述），未改任何 UNSET/PROPOSED 数值。
+- **README.md**：移除 `摘要（2026-12-17）` 及会过期的设备/包状态（含 `0dae65cc…`、iPhone 11、测试栈端口等摘要）；保留 `docs/STATUS.md` 唯一事实源入口、M0 目标/过渡架构与状态分层说明、现有能力概览，不再保留当前包/设备细节。
+- **归档蓝图快照**：用 `git show a31f0335a7b7ac48f5db4f5f87cab68e564f8d4e:Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md` 的精确字节恢复 `docs/archive/history/Fenghuo_Jiyuan_Technical_Blueprint_v1.4_pre_m0.md`；恢复后 **98,033 bytes**、SHA-256 `660223c8b1c41be653139220342fd3e0a75ee3f91773b640d7be16da1305d2ea`，与 a31f033 原文件逐字节一致（修补前 98,032 bytes / `54e45d…`）；根目录带 M0 状态注的蓝图不改，archive INDEX 已记录精确字节与 SHA。
+- **ADR 结构补齐**：ADR-0015–0024 均新增“备选方案与取舍”“风险与影响”“回滚 / 未采用方案边界”三节，内容仅基于既有已批准决策与 TRANSITIONAL/LEGACY/UNSET/DEFERRED 边界，不改变状态、编号、替代范围或规则。
+- **Word 同步**：以 Markdown 为源重新生成 `docs/烽火纪元美术与架构/02_20大文明阵营详细设计方案_v1.5.docx`；新文件 **34,530,575 bytes**、SHA-256 `ea1aec566b81329d4653ad1dce9717f902612e31200eeed3fe0bd1e862decf40`（旧文件 34,530,567 bytes / `cf7b5951…`），验证为有效 docx（1,824 段落、152 表格、22 张本地引用图片，zip 检验通过）。
+- **验证结果**：`python3 tools/check_docs_links.py` → `DOC_LINKS_OK files=115 links=688 images=22`；`python3 tools/build_ui_font_subset.py --check` → `FONT CHECK PASSED: 622 chars, 156856 bytes`；`python3 tools/verify_sha256sums.py` → `SHA256SUMS_OK files=689 tracked-coverage=complete`；`git diff --check` 对全部非归档文档通过；归档快照因按 a31f033 精确恢复原文件末尾空行，提交前对单文件会报 `new blank line at EOF`（保留精确 98,033 bytes），提交后工作区干净时 `git diff --check` 通过。未运行 `tools/ci.sh --full`；本轮为文档-only，未运行 `tools/ci.sh` 快速门禁。
+- **提交记录**：主修补提交待提交后回填；紧随的 docs 收口提交回填最终校验/哈希，最终 `HEAD == origin/main` 与工作区干净状态在推送前复查。

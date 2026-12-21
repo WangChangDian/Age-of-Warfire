@@ -1593,3 +1593,4 @@ v1.4 的开发范围不要求实现完整传输加密体系、STUN/TURN、客户
 - Godot 4.8 文档：https://docs.godotengine.org/en/4.8/
 
 **v1.4 架构结论：** 保留 v1.3 的 Godot + Spring Boot + PostgreSQL/Redis + Headless 权威模拟、4V4、观战、回放、视觉规范、地图数据、Warfire Studio 和内容包体系；客户端外壳由 ADR-0013 改为 Godot 完整客户端 App。新增玩法与触控的产品规则，补齐可执行 Schema，并强化模拟回放与群体移动验收。数值持续数据驱动；公网安全、反作弊增强及运营商业化不阻塞当前核心开发。
+

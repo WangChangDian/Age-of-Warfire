@@ -24,7 +24,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| [Fenghuo_Jiyuan_Technical_Blueprint_v1.4_pre_m0.md](history/Fenghuo_Jiyuan_Technical_Blueprint_v1.4_pre_m0.md) | M0 前的蓝图 v1.4 原始状态快照（只作追溯；当前过渡工程合同见根目录已加状态注的蓝图） |
+| [Fenghuo_Jiyuan_Technical_Blueprint_v1.4_pre_m0.md](history/Fenghuo_Jiyuan_Technical_Blueprint_v1.4_pre_m0.md) | M0 前的蓝图 v1.4 原始状态快照；与基线 `a31f0335a7b7ac48f5db4f5f87cab68e564f8d4e` 的 `Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md` 逐字节一致（98,033 bytes，SHA-256 `660223c8b1c41be653139220342fd3e0a75ee3f91773b640d7be16da1305d2ea`）；只作追溯，当前过渡工程合同见根目录已加状态注的蓝图 |
 | [ENVIRONMENT_HISTORY.md](history/ENVIRONMENT_HISTORY.md) | 2026-12-16 前 `docs/ENVIRONMENT.md` 原始快照，含旧宿主与工具链流水 |
 | [PROJECT_LOG_HISTORY.md](history/PROJECT_LOG_HISTORY.md) | 2026-12-16 前 `docs/PROJECT_LOG.md` 逐日流水 |
 | [CHANGELOG_v1.3.md](history/CHANGELOG_v1.3.md) | 历史 v1.3 变更记录 |

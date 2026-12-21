@@ -43,3 +43,15 @@
 ## 6. UNSET
 
 具体吞吐、网络带宽、房间承载数、增量快照最终频率、GC 调优、Redis/PostgreSQL 拓扑、ECS 实例规格、Java/Netty/Spring Boot 依赖版本与迁移排期均为 `UNSET`，登记于 [UNSET_REGISTER](../烽火纪元美术与架构/audit/UNSET_REGISTER.md)。ADR-0014 方案 C 的断线行为继续有效，但其 4V4 语境由 ADR-0016 部分替代。
+
+## 7. 备选方案与取舍
+
+P1 立即迁移 Java/30 Tick、在 P1 长期并行维护 Godot Headless 与 Java 两套完整权威内核、以及立即部署阿里云 ECS/把 Godot Headless 作为首发生产实例，均未采用。保留现有 P1 运行系统，待 P1 后单独立项迁移专项并验证通过，再部署 ECS 和逐步替换旧系统。
+
+## 8. 风险与影响
+
+主要风险是目标架构与当前实现被混写、未经压测承诺容量、提前迁移造成联机回归或双内核漂移。通过 TARGET/TRANSITIONAL/LEGACY 标签、P1 后迁移门槛、保留现有测试与被验证前不删除旧系统控制影响；吞吐、快照频率、GC 与 ECS 规格保持 UNSET。
+
+## 9. 回滚 / 未采用方案边界
+
+不改变当前运行系统，因此不存在运行时代码回滚；未采用即刻迁移、双内核并行和提前部署 ECS。若未来迁移专项未达标，保留 Godot Headless/ENet/20 Tick 过渡系统，不部署 ECS，不把目标栈写成已上线。

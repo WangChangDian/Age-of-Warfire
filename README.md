@@ -11,13 +11,6 @@
 
 当前基线、内容包/Catalog Hash、主要归档包 SHA、设备安装状态、自动与人工证据、未完成和降级项统一维护在 **[docs/STATUS.md](docs/STATUS.md)**，本 README 不重复维护这些易过期事实。
 
-摘要（2026-12-17）：
-
-- UI/UX 体验升级 Sprint 已完成阶段 1–5（代码基线 `904bce3`）：共享主题/组件、主大厅、联机大厅与房间、资料战绩、战斗 HUD、回放界面及音频基础接口均已落地；内容包 `0.2.1`、`simulation_version=0.1.3`、网络协议 `v1` 保持不变。阶段 6 的桌面验证与证据见 [docs/STATUS.md](docs/STATUS.md) 与 `~/.warfire/smoke/ui-ux-sprint-20261217/EVIDENCE.md`；架构为 Godot 完整客户端 App（ADR-0013），ADR-0014 已批准（方案 C：保留至比赛结束）。
-- P2/P3 控制面、联机大厅/房间、Battle 鲜票重连、资料/战绩已实现；iPhone 11 + 桌面真实 LAN 1V1 与“1 台 iPhone 11 + 7 个本机 UI 驱动”的 4V4 LAN 自动验证有证据，但**不是 8 台物理设备**。最新三真机 + 5 本机 UI 的 4V4 尝试未收口，不算通过；该项已降级为已知待办/可选验收，不阻塞后续功能开发。
-- 2026-12-17 项目负责人人工反馈已记录在 [docs/STATUS.md](docs/STATUS.md) §6：Android/iOS 退出确认弹窗及确认后进程退出正常，iOS 系统手势退出并重开正常。该记录是人工反馈而非 Codex 自动测试，不外推为 iOS Release 隐藏“退出 App”按钮或其它包已通过。
-- 本机测试栈已清理，`8080`、`18112`、`18020–18040` 当前无监听；iPhone 11 已恢复安装归档 Release 配置 QA 包 `0dae65cc…` 并冷启动到正常大厅。Android 设备安装包核对和最终连接状态见 [docs/STATUS.md](docs/STATUS.md) §3。
-
 ## 当前能力
 
 - **客户端**：Godot Boot 大厅、AI 难度选择与持久化、单机对战、四时代经济/科技/生产、Battle、Replay、用户设置；默认离线单人，进入“联机对战”才加载控制面客户端。
