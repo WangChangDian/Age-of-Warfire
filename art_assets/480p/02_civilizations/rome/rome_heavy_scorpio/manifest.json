@@ -1,0 +1,27 @@
+{
+  "asset_id": "rome_heavy_scorpio",
+  "name_zh": "重型蝎弩",
+  "name_en": "Heavy Scorpio",
+  "civilization_slug": "rome",
+  "civilization_zh": "古罗马",
+  "sample_slot": "large_mobile",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/rome/rome_heavy_scorpio/references/rome_heavy_scorpio_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 438,
+    "bytes": 331098,
+    "sha256": "d2145898609b676e784509d458dd9d5910e635f80a78941793dbdd9d5b8924e1",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_02.json",
+  "prompt_refs": [
+    "P04"
+  ],
+  "era": "IV",
+  "category": "unit"
+}

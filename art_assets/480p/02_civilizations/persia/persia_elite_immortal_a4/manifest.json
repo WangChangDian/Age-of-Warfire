@@ -1,0 +1,27 @@
+{
+  "asset_id": "persia_elite_immortal_a4",
+  "name_zh": "精锐不死军",
+  "name_en": "Elite Immortal",
+  "civilization_slug": "persia",
+  "civilization_zh": "阿契美尼德波斯",
+  "sample_slot": "elite_unit",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/persia/persia_elite_immortal_a4/references/persia_elite_immortal_a4_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 323693,
+    "sha256": "aa7a821e3766c6829ed3b658a6dc748f78725d10f0e4eca555346e0fa609efd2",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_03.json",
+  "prompt_refs": [
+    "P01"
+  ],
+  "era": "IV",
+  "category": "unit"
+}

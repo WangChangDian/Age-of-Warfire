@@ -1,0 +1,27 @@
+{
+  "asset_id": "carthage_sacred_band",
+  "name_zh": "神圣军团",
+  "name_en": null,
+  "civilization_slug": "carthage",
+  "civilization_zh": "迦太基/布匿",
+  "sample_slot": "elite_unit",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/carthage/carthage_sacred_band/references/carthage_sacred_band_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 327316,
+    "sha256": "bb7ba6802eedd97eb20661ebc7d14dfeb9df9fdb0391bd9313f5fbfbcc205e4c",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_04.json",
+  "prompt_refs": [
+    "P01"
+  ],
+  "era": "III",
+  "category": "unit"
+}

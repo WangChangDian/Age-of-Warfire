@@ -1,0 +1,27 @@
+{
+  "asset_id": "egypt_chariot_archer",
+  "name_zh": "埃及战车弓手",
+  "name_en": "Egyptian Chariot Archer",
+  "civilization_slug": "egypt",
+  "civilization_zh": "古埃及",
+  "sample_slot": "large_mobile",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/egypt/egypt_chariot_archer/references/egypt_chariot_archer_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 438,
+    "bytes": 318646,
+    "sha256": "3fd5739575b2024e48783edbb4ca2243b697dbcd6891253cd5c26d29528e52af",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_01.json",
+  "prompt_refs": [
+    "P02"
+  ],
+  "era": "III",
+  "category": "mounted"
+}

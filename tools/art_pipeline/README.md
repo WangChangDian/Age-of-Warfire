@@ -147,12 +147,12 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
   2. **Git LFS**：为 `*.blend`, `*.blend1`, 原始 `renders/**`, `*.psd` 等设置 LFS，并配置清理/锁定策略；需评估克隆体积、CI 流量、本地缓存与历史大文件迁移。
 - 无论哪种方案，均应保留每个源/导出文件 SHA-256、Blender/Godot 版本、生成命令、授权记录与可重建脚本；大型二进制不直接进入普通 Git 历史。
 
-## 9. 真实验证快照（2026-12-21）
+## 9. 真实验证快照（2026-12-22 更新）
 
 本轮实际运行结果（更新时间以本机 `EVIDENCE.md` 为准）：
 
 - 相机标定：`max_ground_projection_error_px=0.000283`、`anchor_projection_error_px=0.000257`、`max_footprint_corner_error_px=0.000254`、`height_scale_error_px=0.000040`，pass。
-- 代表性场景 1280×720、32 samples：Eevee 稳定测量 5 次 median `0.5471s`（mean `0.5497s`）；Cycles Metal Apple M5 GPU 3 次 median `2.535s`（mean `3.0944s`，warm-up 5.3332s 已排除）。结论：迭代优先 Eevee，Cycles 按需高质量成图。
+- 代表性场景 1280×720、32 samples：Eevee 稳定测量 5 次 median `0.7663s`（mean `0.7687s`）；Cycles Metal Apple M5 GPU 3 次 median `3.4707s`（mean `4.4406s`，warm-up 12.6154s 已排除）。结论：迭代优先 Eevee，Cycles 按需高质量成图。
 - Godot 4.8 真实运行：21 个关键资源加载通过，TileMapLayer↔`WarfireMapProjection` 最大误差 `0.000000000 px`、529 tiles、8 directions x Idle/Walk 全帧切换 64/64 通过；7 张运行截图（含 1280×720 标准/近景与 960×540 标准）已生成。
 - Asset Validator：**88/88 通过**，覆盖 250 个运行时文件、帧/方向完整、RGBA/Alpha、无裁切、局部队色 Mask、树冠透明边缘、过渡对比度、哈希、引用与 Godot 截图/日志标记。
 - 快速门禁：本轮最终运行一次 `tools/ci.sh`（快速模式）并得到 `CI QUICK PASSED`，日志 `~/.warfire/smoke/m1-p0-egypt-art-20261221/logs/ci_quick.log`；按要求未运行 `tools/ci.sh --full`。

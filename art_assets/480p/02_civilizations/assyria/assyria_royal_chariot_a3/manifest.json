@@ -1,0 +1,27 @@
+{
+  "asset_id": "assyria_royal_chariot_a3",
+  "name_zh": "皇家战车",
+  "name_en": "Royal Chariot",
+  "civilization_slug": "assyria",
+  "civilization_zh": "新亚述",
+  "sample_slot": "large_mobile",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/assyria/assyria_royal_chariot_a3/references/assyria_royal_chariot_a3_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 362978,
+    "sha256": "1217b6b93f2419335dca6e9212c904a76e8688504a05438b9ab73411af7ad94d",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_03.json",
+  "prompt_refs": [
+    "P02"
+  ],
+  "era": "III",
+  "category": "unit"
+}

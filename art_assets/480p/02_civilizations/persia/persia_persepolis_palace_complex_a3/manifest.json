@@ -1,0 +1,27 @@
+{
+  "asset_id": "persia_persepolis_palace_complex_a3",
+  "name_zh": "波斯波利斯宫殿群",
+  "name_en": "Persepolis Palace Complex",
+  "civilization_slug": "persia",
+  "civilization_zh": "阿契美尼德波斯",
+  "sample_slot": "late_building",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/persia/persia_persepolis_palace_complex_a3/references/persia_persepolis_palace_complex_a3_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 438,
+    "bytes": 376926,
+    "sha256": "7e47fda557914b9c8cada6d911483912f83e4eeb1e5fdd62cc420af4e7b81dbb",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_03.json",
+  "prompt_refs": [
+    "P03"
+  ],
+  "era": "III",
+  "category": "building"
+}

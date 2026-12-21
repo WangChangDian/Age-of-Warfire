@@ -1,0 +1,27 @@
+{
+  "asset_id": "rome_town_center_a1",
+  "name_zh": "城镇中心 I",
+  "name_en": "Town Center I",
+  "civilization_slug": "rome",
+  "civilization_zh": "古罗马",
+  "sample_slot": "early_building",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/rome/rome_town_center_a1/references/rome_town_center_a1_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 438,
+    "bytes": 348313,
+    "sha256": "7410e0ba34edbaf3905d1db9f6b938928adeea8d53e5cfa5c5cff13378c3f8d5",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_02.json",
+  "prompt_refs": [
+    "P03"
+  ],
+  "era": "I",
+  "category": "building"
+}

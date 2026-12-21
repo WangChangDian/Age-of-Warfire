@@ -1,0 +1,27 @@
+{
+  "asset_id": "rome_landmark_a4",
+  "name_zh": "地标 IV",
+  "name_en": "Landmark IV",
+  "civilization_slug": "rome",
+  "civilization_zh": "古罗马",
+  "sample_slot": "late_building",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/rome/rome_landmark_a4/references/rome_landmark_a4_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 438,
+    "bytes": 394495,
+    "sha256": "c71adc80f0e1dbf60c24144b55ef1966d0e284853eeeaadcb4cb10defe581fa1",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_02.json",
+  "prompt_refs": [
+    "P03"
+  ],
+  "era": "IV",
+  "category": "building"
+}

@@ -1,0 +1,27 @@
+{
+  "asset_id": "egypt_simple_spearman",
+  "name_zh": "简易矛兵",
+  "name_en": "Simple Spearman",
+  "civilization_slug": "egypt",
+  "civilization_zh": "古埃及",
+  "sample_slot": "basic_unit",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/egypt/egypt_simple_spearman/references/egypt_simple_spearman_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 278942,
+    "sha256": "a53e1d650da2d3adc299ed825b584a7e0504a23e761cc8f70b4f8b64ce0b5106",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_01.json",
+  "prompt_refs": [
+    "P01"
+  ],
+  "era": "I",
+  "category": "unit"
+}

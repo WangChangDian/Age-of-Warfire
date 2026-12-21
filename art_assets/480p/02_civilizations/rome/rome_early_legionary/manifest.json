@@ -1,0 +1,27 @@
+{
+  "asset_id": "rome_early_legionary",
+  "name_zh": "早期军团兵",
+  "name_en": "Early Legionary",
+  "civilization_slug": "rome",
+  "civilization_zh": "古罗马",
+  "sample_slot": "basic_unit",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/rome/rome_early_legionary/references/rome_early_legionary_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 288705,
+    "sha256": "6001d5f18a6d007ff8c0fccd3da61d60fcd553f98aec24407fa7fbf2d1be7799",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_02.json",
+  "prompt_refs": [
+    "P01"
+  ],
+  "era": "II",
+  "category": "unit"
+}

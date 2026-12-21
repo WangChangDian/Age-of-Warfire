@@ -1,0 +1,27 @@
+{
+  "asset_id": "han_xiangbing",
+  "name_zh": "乡兵",
+  "name_en": null,
+  "civilization_slug": "han",
+  "civilization_zh": "汉朝",
+  "sample_slot": "basic_unit",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/han/han_xiangbing/references/han_xiangbing_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 294287,
+    "sha256": "1c988f5c29e69968bc22665e26d648a75fb9f3464f937b796826dd83aef2d496",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_04.json",
+  "prompt_refs": [
+    "P01"
+  ],
+  "era": "I",
+  "category": "unit"
+}

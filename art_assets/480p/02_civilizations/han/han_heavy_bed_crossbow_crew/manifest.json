@@ -1,0 +1,27 @@
+{
+  "asset_id": "han_heavy_bed_crossbow_crew",
+  "name_zh": "重型床弩机组",
+  "name_en": null,
+  "civilization_slug": "han",
+  "civilization_zh": "汉朝",
+  "sample_slot": "large_mobile",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/han/han_heavy_bed_crossbow_crew/references/han_heavy_bed_crossbow_crew_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 438,
+    "bytes": 341178,
+    "sha256": "8fdf4246962924aadef4addec33c5d94fc96bc692245b17c98c218095a2b671d",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_04.json",
+  "prompt_refs": [
+    "P04"
+  ],
+  "era": "IV",
+  "category": "unit"
+}

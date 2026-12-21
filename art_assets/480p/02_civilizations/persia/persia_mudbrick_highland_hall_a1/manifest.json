@@ -1,0 +1,27 @@
+{
+  "asset_id": "persia_mudbrick_highland_hall_a1",
+  "name_zh": "泥砖高原厅",
+  "name_en": "Mudbrick Highland Hall",
+  "civilization_slug": "persia",
+  "civilization_zh": "阿契美尼德波斯",
+  "sample_slot": "early_building",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/persia/persia_mudbrick_highland_hall_a1/references/persia_mudbrick_highland_hall_a1_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 438,
+    "bytes": 351351,
+    "sha256": "25b48c1ec3db1091fd74ff96f564a965c616a35de06a04f8f02a85f30183830e",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_03.json",
+  "prompt_refs": [
+    "P03"
+  ],
+  "era": "I",
+  "category": "building"
+}

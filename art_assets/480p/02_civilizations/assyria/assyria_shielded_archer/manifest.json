@@ -1,0 +1,27 @@
+{
+  "asset_id": "assyria_shielded_archer",
+  "name_zh": "亚述盾牌弓兵",
+  "name_en": "Assyrian Shielded Archer",
+  "civilization_slug": "assyria",
+  "civilization_zh": "新亚述",
+  "sample_slot": "elite_unit",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/assyria/assyria_shielded_archer/references/assyria_shielded_archer_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 351355,
+    "sha256": "682f55677d3b67644b604de07a1b9ffb87eed663599e855d690f29340bc40980",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_03.json",
+  "prompt_refs": [
+    "P01"
+  ],
+  "era": "unspecified",
+  "category": "unit"
+}

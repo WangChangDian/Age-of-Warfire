@@ -329,7 +329,7 @@ def run_villager(out_dir: Path, scenes: list[str], actions_filter: str, directio
         "reference_height_px_range": [128, 160],
         "model_height_world": villager["height_world"],
         "reference_height_px": round(villager["height_world"] * math.cos(math.radians(30.0)) * PX_PER_WORLD_UNIT, 2),
-        "rig": "EgyptVillagerRig (16 bones, rigid low-poly skin groups)",
+        "rig": "EgyptVillagerRig (16 bones, voxel-remeshed fused body with smooth skin weights; layered clothing and tool pieces)",
         "directions": directions,
         "animations": {
             action: {
@@ -344,7 +344,7 @@ def run_villager(out_dir: Path, scenes: list[str], actions_filter: str, directio
         "team_mask": {
             "enabled": True,
             "scope": "local_only",
-            "description": "Headband, belt and sash only; skin, linen, tool, bronze and eyes remain untinted.",
+            "description": "Headband, fitted waist sash with hanging side sash, left upper arm band and right wrist band only; skin, linen, tool, bronze and eyes remain untinted.",
         },
         "source_blend": "sources/egypt_villager.blend",
         "source_blend_sha256": sha256_file(out_dir / "sources" / "egypt_villager.blend"),
@@ -364,7 +364,9 @@ def run_town_center(out_dir: Path, samples: int) -> dict:
     render_to(scene, game_path)
     original_mats = set_mask_materials(town["team"])
     town["body"].hide_render = True
+    town["shadow"].hide_render = True
     render_to(scene, mask_path)
+    town["shadow"].hide_render = False
     town["body"].hide_render = False
     restore_materials(town["team"], original_mats)
 
@@ -416,7 +418,7 @@ def run_town_center(out_dir: Path, samples: int) -> dict:
         "team_mask": {
             "enabled": True,
             "scope": "local_only",
-            "description": "Two porch hanging banners and split-tail pennants only; architecture, linen awning, wood and metals keep their own colors.",
+            "description": "Two gate flag banners only; architecture, linen awning, wood, pottery and metals keep their own colors.",
         },
         "sprite": write_manifest_entry(out_dir, game_path),
         "mask": write_manifest_entry(out_dir, mask_path),

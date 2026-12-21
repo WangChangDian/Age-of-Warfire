@@ -1,0 +1,27 @@
+{
+  "asset_id": "carthage_war_elephant",
+  "name_zh": "迦太基战象",
+  "name_en": null,
+  "civilization_slug": "carthage",
+  "civilization_zh": "迦太基/布匿",
+  "sample_slot": "large_mobile",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/carthage/carthage_war_elephant/references/carthage_war_elephant_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 381625,
+    "sha256": "9f528af66f2c8d1760b80398aea2fe7d5569d18eb58953867d1eb74e4ce6377a",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_04.json",
+  "prompt_refs": [
+    "P02"
+  ],
+  "era": "III",
+  "category": "unit"
+}

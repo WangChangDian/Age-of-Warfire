@@ -1,0 +1,860 @@
+{
+  "generated_at": "2026-12-21T11:59:04.568997+00:00",
+  "scope": "20文明代表性模型参考样本（非全量库存）",
+  "planned_total": 100,
+  "completed": 34,
+  "pending": 66,
+  "active_png_total": 34,
+  "bad_dimensions_or_signature": [],
+  "duplicate_hashes": [],
+  "completed_by_civ": {
+    "egypt": 4,
+    "greek": 5,
+    "rome": 5,
+    "persia": 5,
+    "assyria": 5,
+    "carthage": 5,
+    "han": 5
+  },
+  "completed_assets": [
+    {
+      "order": 1,
+      "asset_id": "egypt_simple_spearman",
+      "civilization_slug": "egypt",
+      "slot": "basic_unit",
+      "path": "art_assets/480p/02_civilizations/egypt/egypt_simple_spearman/references/egypt_simple_spearman_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 278942,
+      "sha256": "a53e1d650da2d3adc299ed825b584a7e0504a23e761cc8f70b4f8b64ce0b5106"
+    },
+    {
+      "order": 2,
+      "asset_id": "egypt_royal_guard",
+      "civilization_slug": "egypt",
+      "slot": "elite_unit",
+      "path": "art_assets/480p/02_civilizations/egypt/egypt_royal_guard/references/egypt_royal_guard_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 309340,
+      "sha256": "383e7b208e5163e72e432bffd98e6066c296b9022ce27e491efec21f2496cffe"
+    },
+    {
+      "order": 3,
+      "asset_id": "egypt_chariot_archer",
+      "civilization_slug": "egypt",
+      "slot": "large_mobile",
+      "path": "art_assets/480p/02_civilizations/egypt/egypt_chariot_archer/references/egypt_chariot_archer_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 318646,
+      "sha256": "3fd5739575b2024e48783edbb4ca2243b697dbcd6891253cd5c26d29528e52af"
+    },
+    {
+      "order": 4,
+      "asset_id": "egypt_town_center_a1",
+      "civilization_slug": "egypt",
+      "slot": "early_building",
+      "path": "art_assets/480p/02_civilizations/egypt/egypt_town_center_a1/references/egypt_town_center_a1_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 333898,
+      "sha256": "f18b8edce23660890625fe9f961597364a1865fe757f782dee6bfed6f9785887"
+    },
+    {
+      "order": 11,
+      "asset_id": "greek_light_militia",
+      "civilization_slug": "greek",
+      "slot": "basic_unit",
+      "path": "art_assets/480p/02_civilizations/greek/greek_light_militia/references/greek_light_militia_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 282754,
+      "sha256": "156bc4f88f4c96eec09f8adb11808d0bca1c9283d86b7836aa38a544ada93a50"
+    },
+    {
+      "order": 12,
+      "asset_id": "greek_elite_phalanx",
+      "civilization_slug": "greek",
+      "slot": "elite_unit",
+      "path": "art_assets/480p/02_civilizations/greek/greek_elite_phalanx/references/greek_elite_phalanx_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 294334,
+      "sha256": "cde90991c7a1e1fe81d7abfd6d571757f76307c2715c10634249cd18ac1270ed"
+    },
+    {
+      "order": 13,
+      "asset_id": "greek_elite_cavalry",
+      "civilization_slug": "greek",
+      "slot": "large_mobile",
+      "path": "art_assets/480p/02_civilizations/greek/greek_elite_cavalry/references/greek_elite_cavalry_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 317750,
+      "sha256": "5545fd3bb292da74511fd5fc80c93a5b471e1eeb2067620c1bbdd521e76a30fc"
+    },
+    {
+      "order": 14,
+      "asset_id": "greek_town_center_a1",
+      "civilization_slug": "greek",
+      "slot": "early_building",
+      "path": "art_assets/480p/02_civilizations/greek/greek_town_center_a1/references/greek_town_center_a1_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 347707,
+      "sha256": "6212e5b159bd15eaca792fe6b32c93c2278934042974130869d97c8358ab3777"
+    },
+    {
+      "order": 15,
+      "asset_id": "greek_landmark_a4",
+      "civilization_slug": "greek",
+      "slot": "late_building",
+      "path": "art_assets/480p/02_civilizations/greek/greek_landmark_a4/references/greek_landmark_a4_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 374952,
+      "sha256": "f771503ebd15a0dddc610257ad84668d2c7c53fd81c2c995ecae4dc2ab4c61a5"
+    },
+    {
+      "order": 16,
+      "asset_id": "rome_early_legionary",
+      "civilization_slug": "rome",
+      "slot": "basic_unit",
+      "path": "art_assets/480p/02_civilizations/rome/rome_early_legionary/references/rome_early_legionary_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 288705,
+      "sha256": "6001d5f18a6d007ff8c0fccd3da61d60fcd553f98aec24407fa7fbf2d1be7799"
+    },
+    {
+      "order": 17,
+      "asset_id": "rome_praetorian_legion",
+      "civilization_slug": "rome",
+      "slot": "elite_unit",
+      "path": "art_assets/480p/02_civilizations/rome/rome_praetorian_legion/references/rome_praetorian_legion_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 312119,
+      "sha256": "28a5f041ce1fe5aeb440fb3b086b285ade3bb5304a9b356ad2750235c3bb3967"
+    },
+    {
+      "order": 18,
+      "asset_id": "rome_heavy_scorpio",
+      "civilization_slug": "rome",
+      "slot": "large_mobile",
+      "path": "art_assets/480p/02_civilizations/rome/rome_heavy_scorpio/references/rome_heavy_scorpio_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 331098,
+      "sha256": "d2145898609b676e784509d458dd9d5910e635f80a78941793dbdd9d5b8924e1"
+    },
+    {
+      "order": 19,
+      "asset_id": "rome_town_center_a1",
+      "civilization_slug": "rome",
+      "slot": "early_building",
+      "path": "art_assets/480p/02_civilizations/rome/rome_town_center_a1/references/rome_town_center_a1_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 348313,
+      "sha256": "7410e0ba34edbaf3905d1db9f6b938928adeea8d53e5cfa5c5cff13378c3f8d5"
+    },
+    {
+      "order": 20,
+      "asset_id": "rome_landmark_a4",
+      "civilization_slug": "rome",
+      "slot": "late_building",
+      "path": "art_assets/480p/02_civilizations/rome/rome_landmark_a4/references/rome_landmark_a4_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 394495,
+      "sha256": "c71adc80f0e1dbf60c24144b55ef1966d0e284853eeeaadcb4cb10defe581fa1"
+    },
+    {
+      "order": 21,
+      "asset_id": "persia_light_spearman_a1",
+      "civilization_slug": "persia",
+      "slot": "basic_unit",
+      "path": "art_assets/480p/02_civilizations/persia/persia_light_spearman_a1/references/persia_light_spearman_a1_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 290799,
+      "sha256": "d7c8d798c995bd29952b7a798b0012872ebded9a968de00ba99a4b195c92b8cf"
+    },
+    {
+      "order": 22,
+      "asset_id": "persia_elite_immortal_a4",
+      "civilization_slug": "persia",
+      "slot": "elite_unit",
+      "path": "art_assets/480p/02_civilizations/persia/persia_elite_immortal_a4/references/persia_elite_immortal_a4_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 323693,
+      "sha256": "aa7a821e3766c6829ed3b658a6dc748f78725d10f0e4eca555346e0fa609efd2"
+    },
+    {
+      "order": 23,
+      "asset_id": "persia_royal_horse_archer_a4",
+      "civilization_slug": "persia",
+      "slot": "large_mobile",
+      "path": "art_assets/480p/02_civilizations/persia/persia_royal_horse_archer_a4/references/persia_royal_horse_archer_a4_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 361005,
+      "sha256": "55fa0e073ec3f2ba49c6befc9d433605717cf8eec0e577e805456085b8d3d0bf"
+    },
+    {
+      "order": 24,
+      "asset_id": "persia_mudbrick_highland_hall_a1",
+      "civilization_slug": "persia",
+      "slot": "early_building",
+      "path": "art_assets/480p/02_civilizations/persia/persia_mudbrick_highland_hall_a1/references/persia_mudbrick_highland_hall_a1_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 351351,
+      "sha256": "25b48c1ec3db1091fd74ff96f564a965c616a35de06a04f8f02a85f30183830e"
+    },
+    {
+      "order": 25,
+      "asset_id": "persia_persepolis_palace_complex_a3",
+      "civilization_slug": "persia",
+      "slot": "late_building",
+      "path": "art_assets/480p/02_civilizations/persia/persia_persepolis_palace_complex_a3/references/persia_persepolis_palace_complex_a3_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 376926,
+      "sha256": "7e47fda557914b9c8cada6d911483912f83e4eeb1e5fdd62cc420af4e7b81dbb"
+    },
+    {
+      "order": 26,
+      "asset_id": "assyria_light_spearman_a1",
+      "civilization_slug": "assyria",
+      "slot": "basic_unit",
+      "path": "art_assets/480p/02_civilizations/assyria/assyria_light_spearman_a1/references/assyria_light_spearman_a1_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 300085,
+      "sha256": "5064021135282118ec8264c48c1a7cc3245de1eacc5e8b9574b9581ff4bee447"
+    },
+    {
+      "order": 27,
+      "asset_id": "assyria_shielded_archer",
+      "civilization_slug": "assyria",
+      "slot": "elite_unit",
+      "path": "art_assets/480p/02_civilizations/assyria/assyria_shielded_archer/references/assyria_shielded_archer_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 351355,
+      "sha256": "682f55677d3b67644b604de07a1b9ffb87eed663599e855d690f29340bc40980"
+    },
+    {
+      "order": 28,
+      "asset_id": "assyria_royal_chariot_a3",
+      "civilization_slug": "assyria",
+      "slot": "large_mobile",
+      "path": "art_assets/480p/02_civilizations/assyria/assyria_royal_chariot_a3/references/assyria_royal_chariot_a3_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 362978,
+      "sha256": "1217b6b93f2419335dca6e9212c904a76e8688504a05438b9ab73411af7ad94d"
+    },
+    {
+      "order": 29,
+      "asset_id": "assyria_mudbrick_admin_hall_a1",
+      "civilization_slug": "assyria",
+      "slot": "early_building",
+      "path": "art_assets/480p/02_civilizations/assyria/assyria_mudbrick_admin_hall_a1/references/assyria_mudbrick_admin_hall_a1_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 359435,
+      "sha256": "4d548af6f8319342ff3ae3f789cffd9f9ef65f2ce933d3d15b7cb72685913ecb"
+    },
+    {
+      "order": 30,
+      "asset_id": "assyria_nimrud_nineveh_royal_palace_complex_a4",
+      "civilization_slug": "assyria",
+      "slot": "late_building",
+      "path": "art_assets/480p/02_civilizations/assyria/assyria_nimrud_nineveh_royal_palace_complex_a4/references/assyria_nimrud_nineveh_royal_palace_complex_a4_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 385930,
+      "sha256": "a916f7e72391cef1f1bc45ed181aaa831c5094a428dc57a0106312af8101ab3a"
+    },
+    {
+      "order": 31,
+      "asset_id": "carthage_light_infantry",
+      "civilization_slug": "carthage",
+      "slot": "basic_unit",
+      "path": "art_assets/480p/02_civilizations/carthage/carthage_light_infantry/references/carthage_light_infantry_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 302867,
+      "sha256": "4e34685487eda923a06124f491b7d282cb88b4df6be92c71e6e02159e4d5ae4f"
+    },
+    {
+      "order": 32,
+      "asset_id": "carthage_sacred_band",
+      "civilization_slug": "carthage",
+      "slot": "elite_unit",
+      "path": "art_assets/480p/02_civilizations/carthage/carthage_sacred_band/references/carthage_sacred_band_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 327316,
+      "sha256": "bb7ba6802eedd97eb20661ebc7d14dfeb9df9fdb0391bd9313f5fbfbcc205e4c"
+    },
+    {
+      "order": 33,
+      "asset_id": "carthage_war_elephant",
+      "civilization_slug": "carthage",
+      "slot": "large_mobile",
+      "path": "art_assets/480p/02_civilizations/carthage/carthage_war_elephant/references/carthage_war_elephant_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 381625,
+      "sha256": "9f528af66f2c8d1760b80398aea2fe7d5569d18eb58953867d1eb74e4ce6377a"
+    },
+    {
+      "order": 34,
+      "asset_id": "carthage_administrative_center_a1",
+      "civilization_slug": "carthage",
+      "slot": "early_building",
+      "path": "art_assets/480p/02_civilizations/carthage/carthage_administrative_center_a1/references/carthage_administrative_center_a1_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 362326,
+      "sha256": "2e141c04990db315225011ea5cdea2b23b6bddcbbf43af2694d340c91e93d051"
+    },
+    {
+      "order": 35,
+      "asset_id": "carthage_punic_double_harbor_naval_port_landmark",
+      "civilization_slug": "carthage",
+      "slot": "late_building",
+      "path": "art_assets/480p/02_civilizations/carthage/carthage_punic_double_harbor_naval_port_landmark/references/carthage_punic_double_harbor_naval_port_landmark_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 386228,
+      "sha256": "6aeb22b9e1379abec8247b2a1e1c465ac30a2e0381db5a8162523748d70b7f0e"
+    },
+    {
+      "order": 36,
+      "asset_id": "han_xiangbing",
+      "civilization_slug": "han",
+      "slot": "basic_unit",
+      "path": "art_assets/480p/02_civilizations/han/han_xiangbing/references/han_xiangbing_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 294287,
+      "sha256": "1c988f5c29e69968bc22665e26d648a75fb9f3464f937b796826dd83aef2d496"
+    },
+    {
+      "order": 37,
+      "asset_id": "han_yulin_jinjun",
+      "civilization_slug": "han",
+      "slot": "elite_unit",
+      "path": "art_assets/480p/02_civilizations/han/han_yulin_jinjun/references/han_yulin_jinjun_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 321597,
+      "sha256": "34b131e771c627a9485db8d282638ab81675273829990e595456c812ae0dbefb"
+    },
+    {
+      "order": 38,
+      "asset_id": "han_heavy_bed_crossbow_crew",
+      "civilization_slug": "han",
+      "slot": "large_mobile",
+      "path": "art_assets/480p/02_civilizations/han/han_heavy_bed_crossbow_crew/references/han_heavy_bed_crossbow_crew_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 341178,
+      "sha256": "8fdf4246962924aadef4addec33c5d94fc96bc692245b17c98c218095a2b671d"
+    },
+    {
+      "order": 39,
+      "asset_id": "han_administrative_center_a1",
+      "civilization_slug": "han",
+      "slot": "early_building",
+      "path": "art_assets/480p/02_civilizations/han/han_administrative_center_a1/references/han_administrative_center_a1_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 377436,
+      "sha256": "4baaed0e4ba98095eeebe5a35830e7be6f4f6db06d2f017848ada479ec46f456"
+    },
+    {
+      "order": 40,
+      "asset_id": "han_administrative_center_a4",
+      "civilization_slug": "han",
+      "slot": "late_building",
+      "path": "art_assets/480p/02_civilizations/han/han_administrative_center_a4/references/han_administrative_center_a4_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 383743,
+      "sha256": "e5f24c612d50af47b594ecc68f6b8a5a44eb8892f89819fd331cb3a66d4bd448"
+    }
+  ],
+  "pending_assets": [
+    {
+      "order": 5,
+      "asset_id": "egypt_landmark_a4",
+      "civilization_slug": "egypt",
+      "slot": "late_building",
+      "name_zh": "巨型太阳神殿"
+    },
+    {
+      "order": 6,
+      "asset_id": "maya_short_spearman",
+      "civilization_slug": "maya",
+      "slot": "basic_unit",
+      "name_zh": "短矛兵"
+    },
+    {
+      "order": 7,
+      "asset_id": "maya_jaguar_elite",
+      "civilization_slug": "maya",
+      "slot": "elite_unit",
+      "name_zh": "豹纹勇士"
+    },
+    {
+      "order": 8,
+      "asset_id": "maya_heavy_stone_projectile_engine",
+      "civilization_slug": "maya",
+      "slot": "large_mobile",
+      "name_zh": "重型石弹器械"
+    },
+    {
+      "order": 9,
+      "asset_id": "maya_town_center_a1",
+      "civilization_slug": "maya",
+      "slot": "early_building",
+      "name_zh": "茅草大厅/木桩平台"
+    },
+    {
+      "order": 10,
+      "asset_id": "maya_landmark_a4",
+      "civilization_slug": "maya",
+      "slot": "late_building",
+      "name_zh": "天文/历法神庙群（文明地标）"
+    },
+    {
+      "order": 41,
+      "asset_id": "maurya_short_spearman_a1",
+      "civilization_slug": "maurya",
+      "slot": "basic_unit",
+      "name_zh": "短矛兵"
+    },
+    {
+      "order": 42,
+      "asset_id": "maurya_imperial_guard_a4",
+      "civilization_slug": "maurya",
+      "slot": "elite_unit",
+      "name_zh": "帝国禁卫"
+    },
+    {
+      "order": 43,
+      "asset_id": "maurya_royal_war_elephant_a4",
+      "civilization_slug": "maurya",
+      "slot": "large_mobile",
+      "name_zh": "皇家战象"
+    },
+    {
+      "order": 44,
+      "asset_id": "maurya_wood_stone_council_hall_a1",
+      "civilization_slug": "maurya",
+      "slot": "early_building",
+      "name_zh": "木石议事厅"
+    },
+    {
+      "order": 45,
+      "asset_id": "maurya_sanchi_stupa",
+      "civilization_slug": "maurya",
+      "slot": "late_building",
+      "name_zh": "桑奇式佛塔"
+    },
+    {
+      "order": 46,
+      "asset_id": "scythian_light_archer_a1",
+      "civilization_slug": "scythian",
+      "slot": "basic_unit",
+      "name_zh": "轻弓手"
+    },
+    {
+      "order": 47,
+      "asset_id": "scythian_steppe_guard_a4",
+      "civilization_slug": "scythian",
+      "slot": "elite_unit",
+      "name_zh": "草原近卫"
+    },
+    {
+      "order": 48,
+      "asset_id": "scythian_horse_archer",
+      "civilization_slug": "scythian",
+      "slot": "large_mobile",
+      "name_zh": "草原复合弓骑手"
+    },
+    {
+      "order": 49,
+      "asset_id": "scythian_mobile_grand_tent_camp_a1",
+      "civilization_slug": "scythian",
+      "slot": "early_building",
+      "name_zh": "移动大帐营地"
+    },
+    {
+      "order": 50,
+      "asset_id": "scythian_royal_kurgan",
+      "civilization_slug": "scythian",
+      "slot": "late_building",
+      "name_zh": "王族库尔干"
+    },
+    {
+      "order": 51,
+      "asset_id": "celtic_long_swordsman_a2",
+      "civilization_slug": "celtic",
+      "slot": "basic_unit",
+      "name_zh": "长剑兵"
+    },
+    {
+      "order": 52,
+      "asset_id": "celtic_druid_elder",
+      "civilization_slug": "celtic",
+      "slot": "elite_unit",
+      "name_zh": "德鲁伊长老"
+    },
+    {
+      "order": 53,
+      "asset_id": "celtic_chariot",
+      "civilization_slug": "celtic",
+      "slot": "large_mobile",
+      "name_zh": "凯尔特战车"
+    },
+    {
+      "order": 54,
+      "asset_id": "celtic_wood_stone_tribal_hall_a1",
+      "civilization_slug": "celtic",
+      "slot": "early_building",
+      "name_zh": "木石部族大厅"
+    },
+    {
+      "order": 55,
+      "asset_id": "celtic_large_hillfort_assembly_hall_a4",
+      "civilization_slug": "celtic",
+      "slot": "late_building",
+      "name_zh": "大型山堡与集会大厅"
+    },
+    {
+      "order": 56,
+      "asset_id": "aztec_obsidian_swordsman_a2",
+      "civilization_slug": "aztec",
+      "slot": "basic_unit",
+      "name_zh": "黑曜石剑士"
+    },
+    {
+      "order": 57,
+      "asset_id": "aztec_elite_jaguar_warrior_a4",
+      "civilization_slug": "aztec",
+      "slot": "elite_unit",
+      "name_zh": "精锐豹勇士"
+    },
+    {
+      "order": 58,
+      "asset_id": "aztec_heavy_stone_projectile_siege_corps_a4",
+      "civilization_slug": "aztec",
+      "slot": "large_mobile",
+      "name_zh": "重型石弹/攻城工队"
+    },
+    {
+      "order": 59,
+      "asset_id": "aztec_lakeside_wood_stone_council_hall_a1",
+      "civilization_slug": "aztec",
+      "slot": "early_building",
+      "name_zh": "湖畔木石议事厅"
+    },
+    {
+      "order": 60,
+      "asset_id": "aztec_tenochtitlan_twin_temple",
+      "civilization_slug": "aztec",
+      "slot": "late_building",
+      "name_zh": "特诺奇蒂特兰双神庙"
+    },
+    {
+      "order": 61,
+      "asset_id": "babylon_short_spearman_a1",
+      "civilization_slug": "babylon",
+      "slot": "basic_unit",
+      "name_zh": "短矛兵"
+    },
+    {
+      "order": 62,
+      "asset_id": "babylon_blue_glazed_palace_guard_a4",
+      "civilization_slug": "babylon",
+      "slot": "elite_unit",
+      "name_zh": "蓝釉宫廷卫队"
+    },
+    {
+      "order": 63,
+      "asset_id": "babylon_royal_chariot_a4",
+      "civilization_slug": "babylon",
+      "slot": "large_mobile",
+      "name_zh": "皇家战车"
+    },
+    {
+      "order": 64,
+      "asset_id": "babylon_mud_brick_administrative_hall_a1",
+      "civilization_slug": "babylon",
+      "slot": "early_building",
+      "name_zh": "泥砖行政院"
+    },
+    {
+      "order": 65,
+      "asset_id": "babylon_ishtar_gate",
+      "civilization_slug": "babylon",
+      "slot": "late_building",
+      "name_zh": "伊什塔尔门"
+    },
+    {
+      "order": 66,
+      "asset_id": "hittite_light_spearman_a1",
+      "civilization_slug": "hittite",
+      "slot": "basic_unit",
+      "name_zh": "轻矛兵"
+    },
+    {
+      "order": 67,
+      "asset_id": "hittite_lion_gate_guard_a4",
+      "civilization_slug": "hittite",
+      "slot": "elite_unit",
+      "name_zh": "狮门卫队"
+    },
+    {
+      "order": 68,
+      "asset_id": "hittite_heavy_chariot_a3",
+      "civilization_slug": "hittite",
+      "slot": "large_mobile",
+      "name_zh": "重型战车"
+    },
+    {
+      "order": 69,
+      "asset_id": "hittite_wood_stone_highland_council_hall_a1",
+      "civilization_slug": "hittite",
+      "slot": "early_building",
+      "name_zh": "木石高原议事厅"
+    },
+    {
+      "order": 70,
+      "asset_id": "hittite_lion_gate",
+      "civilization_slug": "hittite",
+      "slot": "late_building",
+      "name_zh": "狮门"
+    },
+    {
+      "order": 71,
+      "asset_id": "phoenician_light_spearman",
+      "civilization_slug": "phoenician",
+      "slot": "basic_unit",
+      "name_zh": "轻矛兵"
+    },
+    {
+      "order": 72,
+      "asset_id": "phoenician_royal_harbor_guard",
+      "civilization_slug": "phoenician",
+      "slot": "elite_unit",
+      "name_zh": "皇家商港卫队"
+    },
+    {
+      "order": 73,
+      "asset_id": "phoenician_light_cavalry",
+      "civilization_slug": "phoenician",
+      "slot": "large_mobile",
+      "name_zh": "轻骑兵"
+    },
+    {
+      "order": 74,
+      "asset_id": "phoenician_cedar_harbor_hall_a1",
+      "civilization_slug": "phoenician",
+      "slot": "early_building",
+      "name_zh": "雪松木港厅"
+    },
+    {
+      "order": 75,
+      "asset_id": "phoenician_grand_port_royal_harbor_center_a4",
+      "civilization_slug": "phoenician",
+      "slot": "late_building",
+      "name_zh": "大型商港与王室港务中心"
+    },
+    {
+      "order": 76,
+      "asset_id": "inca_mountain_runner",
+      "civilization_slug": "inca",
+      "slot": "basic_unit",
+      "name_zh": "山地跑者"
+    },
+    {
+      "order": 77,
+      "asset_id": "inca_sun_guard",
+      "civilization_slug": "inca",
+      "slot": "elite_unit",
+      "name_zh": "太阳卫队"
+    },
+    {
+      "order": 78,
+      "asset_id": "inca_heavy_masonry_siege_crew",
+      "civilization_slug": "inca",
+      "slot": "large_mobile",
+      "name_zh": "重型石工攻城组"
+    },
+    {
+      "order": 79,
+      "asset_id": "inca_earth_stone_ayllu_hall_a1",
+      "civilization_slug": "inca",
+      "slot": "early_building",
+      "name_zh": "土石 ayllu 会堂"
+    },
+    {
+      "order": 80,
+      "asset_id": "inca_sun_temple",
+      "civilization_slug": "inca",
+      "slot": "late_building",
+      "name_zh": "太阳神庙"
+    },
+    {
+      "order": 81,
+      "asset_id": "macedon_sarissa_phalanx",
+      "civilization_slug": "macedon",
+      "slot": "basic_unit",
+      "name_zh": "萨里沙方阵兵"
+    },
+    {
+      "order": 82,
+      "asset_id": "macedon_royal_hypaspist",
+      "civilization_slug": "macedon",
+      "slot": "elite_unit",
+      "name_zh": "皇家 Hypaspist"
+    },
+    {
+      "order": 83,
+      "asset_id": "macedon_elite_companion_cavalry",
+      "civilization_slug": "macedon",
+      "slot": "large_mobile",
+      "name_zh": "精锐伙伴骑兵"
+    },
+    {
+      "order": 84,
+      "asset_id": "macedon_philip_palace",
+      "civilization_slug": "macedon",
+      "slot": "early_building",
+      "name_zh": "腓力王宫"
+    },
+    {
+      "order": 85,
+      "asset_id": "macedon_imperial_court_triumphal_plaza",
+      "civilization_slug": "macedon",
+      "slot": "late_building",
+      "name_zh": "帝国王庭与凯旋广场"
+    },
+    {
+      "order": 86,
+      "asset_id": "byzantine_light_spearman",
+      "civilization_slug": "byzantine",
+      "slot": "basic_unit",
+      "name_zh": "轻矛兵"
+    },
+    {
+      "order": 87,
+      "asset_id": "byzantine_varangian_guard",
+      "civilization_slug": "byzantine",
+      "slot": "elite_unit",
+      "name_zh": "瓦兰吉卫队"
+    },
+    {
+      "order": 88,
+      "asset_id": "byzantine_elite_cataphract",
+      "civilization_slug": "byzantine",
+      "slot": "large_mobile",
+      "name_zh": "精锐甲骑"
+    },
+    {
+      "order": 89,
+      "asset_id": "byzantine_border_town_admin_hall",
+      "civilization_slug": "byzantine",
+      "slot": "early_building",
+      "name_zh": "边镇行政厅"
+    },
+    {
+      "order": 90,
+      "asset_id": "byzantine_hagia_sophia_style_great_dome",
+      "civilization_slug": "byzantine",
+      "slot": "late_building",
+      "name_zh": "圣索菲亚式大穹顶"
+    },
+    {
+      "order": 91,
+      "asset_id": "norse_light_spearman_a1",
+      "civilization_slug": "norse",
+      "slot": "basic_unit",
+      "name_zh": "轻矛兵"
+    },
+    {
+      "order": 92,
+      "asset_id": "norse_elite_hirdman_a4",
+      "civilization_slug": "norse",
+      "slot": "elite_unit",
+      "name_zh": "精锐 Hirdman"
+    },
+    {
+      "order": 93,
+      "asset_id": "norse_battering_ram_a3",
+      "civilization_slug": "norse",
+      "slot": "large_mobile",
+      "name_zh": "冲车"
+    },
+    {
+      "order": 94,
+      "asset_id": "norse_wooden_longhouse_a1",
+      "civilization_slug": "norse",
+      "slot": "early_building",
+      "name_zh": "木制长屋"
+    },
+    {
+      "order": 95,
+      "asset_id": "norse_royal_hall_a4",
+      "civilization_slug": "norse",
+      "slot": "late_building",
+      "name_zh": "诺斯王权大厅"
+    },
+    {
+      "order": 96,
+      "asset_id": "yamato_short_spearman_a1",
+      "civilization_slug": "yamato",
+      "slot": "basic_unit",
+      "name_zh": "短矛兵"
+    },
+    {
+      "order": 97,
+      "asset_id": "yamato_royal_guard_a4",
+      "civilization_slug": "yamato",
+      "slot": "elite_unit",
+      "name_zh": "王室卫队"
+    },
+    {
+      "order": 98,
+      "asset_id": "yamato_elite_keiko_cavalry_a4",
+      "civilization_slug": "yamato",
+      "slot": "large_mobile",
+      "name_zh": "精锐挂甲骑兵"
+    },
+    {
+      "order": 99,
+      "asset_id": "yamato_raised_wood_hall_a1",
+      "civilization_slug": "yamato",
+      "slot": "early_building",
+      "name_zh": "高床木构厅"
+    },
+    {
+      "order": 100,
+      "asset_id": "yamato_asuka_temple_shrine_composite_landmark",
+      "civilization_slug": "yamato",
+      "slot": "late_building",
+      "name_zh": "飞鸟式寺院/神社复合地标"
+    }
+  ],
+  "quota_note": "网页端 ChatGPT 图像额度于 2026-12-21 23:30（本地时间）重置；当前在 egypt_landmark_a4 处暂停。"
+}

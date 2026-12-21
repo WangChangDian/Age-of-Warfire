@@ -1,0 +1,27 @@
+{
+  "asset_id": "rome_praetorian_legion",
+  "name_zh": "禁卫军团",
+  "name_en": "Praetorian Legion",
+  "civilization_slug": "rome",
+  "civilization_zh": "古罗马",
+  "sample_slot": "elite_unit",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/rome/rome_praetorian_legion/references/rome_praetorian_legion_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 312119,
+    "sha256": "28a5f041ce1fe5aeb440fb3b086b285ade3bb5304a9b356ad2750235c3bb3967",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_02.json",
+  "prompt_refs": [
+    "P01"
+  ],
+  "era": "IV",
+  "category": "unit"
+}

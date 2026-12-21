@@ -1,0 +1,27 @@
+{
+  "asset_id": "carthage_light_infantry",
+  "name_zh": "轻步兵",
+  "name_en": null,
+  "civilization_slug": "carthage",
+  "civilization_zh": "迦太基/布匿",
+  "sample_slot": "basic_unit",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/carthage/carthage_light_infantry/references/carthage_light_infantry_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 302867,
+    "sha256": "4e34685487eda923a06124f491b7d282cb88b4df6be92c71e6e02159e4d5ae4f",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_04.json",
+  "prompt_refs": [
+    "P01"
+  ],
+  "era": "I",
+  "category": "unit"
+}

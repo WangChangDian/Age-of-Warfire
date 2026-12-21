@@ -1,0 +1,27 @@
+{
+  "asset_id": "carthage_punic_double_harbor_naval_port_landmark",
+  "name_zh": "布匿双港与军港",
+  "name_en": null,
+  "civilization_slug": "carthage",
+  "civilization_zh": "迦太基/布匿",
+  "sample_slot": "late_building",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/carthage/carthage_punic_double_harbor_naval_port_landmark/references/carthage_punic_double_harbor_naval_port_landmark_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 438,
+    "bytes": 386228,
+    "sha256": "6aeb22b9e1379abec8247b2a1e1c465ac30a2e0381db5a8162523748d70b7f0e",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_04.json",
+  "prompt_refs": [
+    "P03"
+  ],
+  "era": null,
+  "category": "building"
+}

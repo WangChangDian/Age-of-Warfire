@@ -1,0 +1,27 @@
+{
+  "asset_id": "assyria_mudbrick_admin_hall_a1",
+  "name_zh": "土坯行政厅",
+  "name_en": "Mudbrick Administrative Hall",
+  "civilization_slug": "assyria",
+  "civilization_zh": "新亚述",
+  "sample_slot": "early_building",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/assyria/assyria_mudbrick_admin_hall_a1/references/assyria_mudbrick_admin_hall_a1_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 438,
+    "bytes": 359435,
+    "sha256": "4d548af6f8319342ff3ae3f789cffd9f9ef65f2ce933d3d15b7cb72685913ecb",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_03.json",
+  "prompt_refs": [
+    "P03"
+  ],
+  "era": "I",
+  "category": "building"
+}

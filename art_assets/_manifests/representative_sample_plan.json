@@ -1,0 +1,1629 @@
+{
+  "scope": "20文明代表性模型参考样本（非全量库存）",
+  "version": "1.0",
+  "resolution_profile": "480p_max_edge",
+  "civs_already_covered": [],
+  "planned_new_assets": 100,
+  "selection_rule": "20文明各5项：基础单位、精锐/特色单位、骑乘/战车/大型器械、早期建筑、晚期标志性建筑；所有最终展示图统一使用去AI味提示词和480P规格。此前埃及/玛雅旧批次已删除并由新代表样本替换。",
+  "assets": [
+    {
+      "civilization_slug": "egypt",
+      "civilization_zh": "古埃及",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "egypt_simple_spearman",
+      "name_zh": "简易矛兵",
+      "name_en": "Simple Spearman",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "visual_brief": "",
+      "role_or_use": "尼罗聚落（I）解锁兵种"
+    },
+    {
+      "civilization_slug": "egypt",
+      "civilization_zh": "古埃及",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "egypt_royal_guard",
+      "name_zh": "皇家卫队",
+      "name_en": "Royal Guard",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "visual_brief": "",
+      "role_or_use": "太阳帝国（IV）解锁兵种"
+    },
+    {
+      "civilization_slug": "egypt",
+      "civilization_zh": "古埃及",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "egypt_chariot_archer",
+      "name_zh": "埃及战车弓手",
+      "name_en": "Egyptian Chariot Archer",
+      "category": "mounted",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "visual_brief": "双马战车剪影；战车轮轴、骑手与接地点独立锚定。",
+      "role_or_use": "特色兵种；移动中可保持部分射击能力，沙地移速优势；转向半径大。"
+    },
+    {
+      "civilization_slug": "egypt",
+      "civilization_zh": "古埃及",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "egypt_town_center_a1",
+      "name_zh": "泥砖行政院",
+      "name_en": "Mud-Brick Administrative Compound",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "visual_brief": "泥砖行政院；泥砖院落、棕榈木梁、蓝布旗",
+      "role_or_use": "城镇中心（I级外观）"
+    },
+    {
+      "civilization_slug": "egypt",
+      "civilization_zh": "古埃及",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "egypt_landmark_a4",
+      "name_zh": "巨型太阳神殿",
+      "name_en": "Colossal Sun Temple",
+      "category": "landmark",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "visual_brief": "巨型太阳神殿（文明地标）",
+      "role_or_use": "文明地标（IV级外观）"
+    },
+    {
+      "civilization_slug": "maya",
+      "civilization_zh": "玛雅",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "maya_short_spearman",
+      "name_zh": "短矛兵",
+      "name_en": "Short Spearman",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "visual_brief": "",
+      "role_or_use": "雨林聚落（I）解锁兵种"
+    },
+    {
+      "civilization_slug": "maya",
+      "civilization_zh": "玛雅",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "maya_jaguar_elite",
+      "name_zh": "豹纹勇士",
+      "name_en": "Jaguar Elite Warrior",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "visual_brief": "",
+      "role_or_use": "特色兵种；精锐近战，具备通用轻步机动与突击能力，正面抗线弱于重盾兵。"
+    },
+    {
+      "civilization_slug": "maya",
+      "civilization_zh": "玛雅",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "maya_heavy_stone_projectile_engine",
+      "name_zh": "重型石弹器械",
+      "name_en": "Heavy Stone-Projectile Engine",
+      "category": "siege_vehicle",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "visual_brief": "",
+      "role_or_use": "神庙联盟时代（IV）解锁兵种"
+    },
+    {
+      "civilization_slug": "maya",
+      "civilization_zh": "玛雅",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "maya_town_center_a1",
+      "name_zh": "茅草大厅/木桩平台",
+      "name_en": "Thatched Hall / Timber Platform",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "visual_brief": "茅草大厅、木桩平台",
+      "role_or_use": "城镇中心（I级外观）"
+    },
+    {
+      "civilization_slug": "maya",
+      "civilization_zh": "玛雅",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "maya_landmark_a4",
+      "name_zh": "天文/历法神庙群（文明地标）",
+      "name_en": "Astronomical/Calendar Temple Complex (Civilization Landmark)",
+      "category": "landmark",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "visual_brief": "天文/历法神庙群（文明地标）",
+      "role_or_use": "文明地标（IV级外观）"
+    },
+    {
+      "civilization_slug": "greek",
+      "civilization_zh": "古希腊",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "greek_light_militia",
+      "name_zh": "轻装民兵",
+      "name_en": "Light Militia",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "visual_brief": "",
+      "role_or_use": "轻步兵"
+    },
+    {
+      "civilization_slug": "greek",
+      "civilization_zh": "古希腊",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "greek_elite_phalanx",
+      "name_zh": "精锐方阵",
+      "name_en": "Elite Phalanx",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "visual_brief": "",
+      "role_or_use": ""
+    },
+    {
+      "civilization_slug": "greek",
+      "civilization_zh": "古希腊",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "greek_elite_cavalry",
+      "name_zh": "精锐骑兵",
+      "name_en": "Elite Cavalry",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "visual_brief": "",
+      "role_or_use": ""
+    },
+    {
+      "civilization_slug": "greek",
+      "civilization_zh": "古希腊",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "greek_town_center_a1",
+      "name_zh": "城镇中心 I",
+      "name_en": "Town Center I",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "visual_brief": "木梁石基议事厅",
+      "role_or_use": "城镇中心/行政中心：村民生产、时代升级、基地核心"
+    },
+    {
+      "civilization_slug": "greek",
+      "civilization_zh": "古希腊",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "greek_landmark_a4",
+      "name_zh": "地标 IV",
+      "name_en": "Landmark IV",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "visual_brief": "巨型卫城地标",
+      "role_or_use": "文明地标"
+    },
+    {
+      "civilization_slug": "rome",
+      "civilization_zh": "古罗马",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "rome_early_legionary",
+      "name_zh": "早期军团兵",
+      "name_en": "Early Legionary",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "visual_brief": "",
+      "role_or_use": ""
+    },
+    {
+      "civilization_slug": "rome",
+      "civilization_zh": "古罗马",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "rome_praetorian_legion",
+      "name_zh": "禁卫军团",
+      "name_en": "Praetorian Legion",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "visual_brief": "",
+      "role_or_use": ""
+    },
+    {
+      "civilization_slug": "rome",
+      "civilization_zh": "古罗马",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "rome_heavy_scorpio",
+      "name_zh": "重型蝎弩",
+      "name_en": "Heavy Scorpio",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "visual_brief": "",
+      "role_or_use": "攻城单位"
+    },
+    {
+      "civilization_slug": "rome",
+      "civilization_zh": "古罗马",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "rome_town_center_a1",
+      "name_zh": "城镇中心 I",
+      "name_en": "Town Center I",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "visual_brief": "木栅军营、土垒指挥所",
+      "role_or_use": "城镇中心/行政中心：村民生产、时代升级、基地核心"
+    },
+    {
+      "civilization_slug": "rome",
+      "civilization_zh": "古罗马",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "rome_landmark_a4",
+      "name_zh": "地标 IV",
+      "name_en": "Landmark IV",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "visual_brief": "帝国凯旋门/竞技场式地标",
+      "role_or_use": "文明地标"
+    },
+    {
+      "civilization_slug": "persia",
+      "civilization_zh": "阿契美尼德波斯",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "persia_light_spearman_a1",
+      "name_zh": "轻装矛兵",
+      "name_en": "Light Spearman",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "visual_brief": "P01人形单兵参考图；轻装矛兵，轻装长矛人形剪影，圆盾/长矛元素仅按源文文明规范表达且不堆叠未定义重甲。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "role_or_use": "I时代轻装矛兵近战人形单位；专属机制与数值UNSET。"
+    },
+    {
+      "civilization_slug": "persia",
+      "civilization_zh": "阿契美尼德波斯",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "persia_elite_immortal_a4",
+      "name_zh": "精锐不死军",
+      "name_en": "Elite Immortal",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "visual_brief": "P01人形单兵参考图；精锐不死军，与三级不死军卫队形成高阶精锐区分，保持阿契美尼德轮廓并避免萨珊重甲混淆。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "role_or_use": "IV时代精锐不死军人形单位；精确兵种机制与数值UNSET。"
+    },
+    {
+      "civilization_slug": "persia",
+      "civilization_zh": "阿契美尼德波斯",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "persia_royal_horse_archer_a4",
+      "name_zh": "皇家骑射手",
+      "name_en": "Royal Horse Archer",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "visual_brief": "P02单一复合骑兵单位，不拆分为多个资产；皇家骑射手，在三级骑射手基础上升级为皇家层级，骑射姿态与复合弓关系明确。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。在同一资产参考中清晰表达骑手、坐骑、鞍具、缰绳、武器和连接关系，保持合理骑乘空间关系；源文未定义的甲胄与装饰不补造。",
+      "role_or_use": "IV时代皇家骑射机动骑兵；精确兵种机制与数值UNSET。"
+    },
+    {
+      "civilization_slug": "persia",
+      "civilization_zh": "阿契美尼德波斯",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "persia_mudbrick_highland_hall_a1",
+      "name_zh": "泥砖高原厅",
+      "name_en": "Mudbrick Highland Hall",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "visual_brief": "P03 RTS建筑模型参考；泥砖高原厅，I时代泥砖高原厅，作为行政中心升级链起点。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "role_or_use": "行政/城镇中心建筑链第一形态。"
+    },
+    {
+      "civilization_slug": "persia",
+      "civilization_zh": "阿契美尼德波斯",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "persia_persepolis_palace_complex_a3",
+      "name_zh": "波斯波利斯宫殿群",
+      "name_en": "Persepolis Palace Complex",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "visual_brief": "P03 RTS建筑模型参考；波斯波利斯宫殿群，阿契美尼德帝国地标宫殿群，体现波斯波利斯、石灰岩柱廊与宫廷视觉。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "role_or_use": "帝国地标建筑候选；原文未给出独立功能或精确时代，按阿契美尼德帝国阶段候选归档。"
+    },
+    {
+      "civilization_slug": "assyria",
+      "civilization_zh": "新亚述",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "assyria_light_spearman_a1",
+      "name_zh": "轻装矛兵",
+      "name_en": "Light Spearman",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "visual_brief": "P01人形单兵参考图；轻装矛兵，轻装长矛剪影，卷发/胡须、锥形头盔与装备只按适用项表达。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "role_or_use": "I时代轻装矛兵近战人形单位；专属机制与数值UNSET。"
+    },
+    {
+      "civilization_slug": "assyria",
+      "civilization_zh": "新亚述",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "assyria_shielded_archer",
+      "name_zh": "亚述盾牌弓兵",
+      "name_en": "Assyrian Shielded Archer",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "unspecified",
+      "visual_brief": "P01人形单兵参考图；亚述盾牌弓兵，大盾掩护下的弓兵特色剪影，弓与可独立参考的大盾结构清晰；体现转向较慢的厚重轮廓但不添加源文未定义甲胄。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "role_or_use": "特色远程步兵；大盾掩护下作战，正面减伤但转向慢；反制为骑兵绕后、投石范围伤害；专属数值UNSET，原文未将其绑定到单一四时代条目。"
+    },
+    {
+      "civilization_slug": "assyria",
+      "civilization_zh": "新亚述",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "assyria_royal_chariot_a3",
+      "name_zh": "皇家战车",
+      "name_en": "Royal Chariot",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "visual_brief": "P02单一复合战车单位，不拆分为多个资产；皇家战车，III时代皇家战车复合单位，基础车体、乘员与牵引结构整体输出；不擅自等同于特色资产assyria_royal_chariot。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。在同一资产参考中清晰表达乘员、牵引坐骑、车体、车轮、车轴、武器及连接结构，车轮与牵引关系合理；源文未定义的甲胄、车饰和装备不补造。",
+      "role_or_use": "III时代皇家战车机动/突击单位；与§05/§13“亚述皇家战车”的关系未明确，按本名保留为独立候选。"
+    },
+    {
+      "civilization_slug": "assyria",
+      "civilization_zh": "新亚述",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "assyria_mudbrick_admin_hall_a1",
+      "name_zh": "土坯行政厅",
+      "name_en": "Mudbrick Administrative Hall",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "visual_brief": "P03 RTS建筑模型参考；土坯行政厅，I时代土坯行政厅，作为行政中心升级起点。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "role_or_use": "行政/城镇中心建筑链第一形态。"
+    },
+    {
+      "civilization_slug": "assyria",
+      "civilization_zh": "新亚述",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "assyria_nimrud_nineveh_royal_palace_complex_a4",
+      "name_zh": "尼姆鲁德/尼尼微皇家宫殿群",
+      "name_en": "Nimrud/Nineveh Royal Palace Complex",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "visual_brief": "P03 RTS建筑模型参考；尼姆鲁德/尼尼微皇家宫殿群，大型皇家宫殿群地标，体现尼姆鲁德、尼尼微宫殿浮雕、翼牛与高墙视觉；不添加未定义人物、背景或第二套建筑。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。若后续明确尼姆鲁德与尼尼微为两套不同模型，应拆分为独立资产。",
+      "role_or_use": "帝国皇家宫殿群地标；原文以尼姆鲁德/尼尼微并列，按同一候选模型保留，别名记录两地名。"
+    },
+    {
+      "civilization_slug": "carthage",
+      "civilization_zh": "迦太基/布匿",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "carthage_light_infantry",
+      "name_zh": "轻步兵",
+      "name_en": null,
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "visual_brief": "布匿雇佣军体系中的轻装步兵，小尺寸近战剪影明确；紫布、圆盾、短剑与海蓝/象牙白配色线索",
+      "role_or_use": "前期轻装近战步兵；I 布匿港镇解锁"
+    },
+    {
+      "civilization_slug": "carthage",
+      "civilization_zh": "迦太基/布匿",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "carthage_sacred_band",
+      "name_zh": "神圣军团",
+      "name_en": null,
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "visual_brief": "布匿神圣军团步兵，强化紫布、圆盾、短剑式文明剪影与小尺寸识别，采用海蓝、紫红、象牙白、古金配色",
+      "role_or_use": "神圣军团训练院培养的特色步兵；III 迦太基霸权解锁"
+    },
+    {
+      "civilization_slug": "carthage",
+      "civilization_zh": "迦太基/布匿",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "carthage_war_elephant",
+      "name_zh": "迦太基战象",
+      "name_en": null,
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "visual_brief": "复合战象单位（不拆分，战象表名称作为别名）；战象、鞍具/乘员结构与冲击姿态整体参考，突出象牙、青铜、紫布和布匿装饰语汇，视觉体积不改变通行规则",
+      "role_or_use": "特色重型冲击与范围扰乱单位；人口/成本高、转向慢，受长枪阵、分散远程和地形瓶颈克制"
+    },
+    {
+      "civilization_slug": "carthage",
+      "civilization_zh": "迦太基/布匿",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "carthage_administrative_center_a1",
+      "name_zh": "海岸石屋议事厅",
+      "name_en": null,
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "visual_brief": "海岸石灰岩与灰泥石屋议事厅，入口和接地点清晰；海蓝、紫红、象牙白、古金配色，底部统一地平面",
+      "role_or_use": "行政中心/城镇中心升级链 I 阶"
+    },
+    {
+      "civilization_slug": "carthage",
+      "civilization_zh": "迦太基/布匿",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "carthage_punic_double_harbor_naval_port_landmark",
+      "name_zh": "布匿双港与军港",
+      "name_en": null,
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "visual_brief": "布匿双港与军港地标，表现港池、船坞与军港体系的大型商贸海港轮廓；石灰岩、木船、青铜、象牙、海蓝和紫红为主，不含无关人物",
+      "role_or_use": "文明地标；布匿双港与军港"
+    },
+    {
+      "civilization_slug": "han",
+      "civilization_zh": "汉朝",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "han_xiangbing",
+      "name_zh": "乡兵",
+      "name_en": null,
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "visual_brief": "汉朝乡兵，反映乡里聚落早期步兵身份；主色朱红、玄黑、土黄、青铜绿，材料夯土、木构、漆器、青铜、铁、丝织物",
+      "role_or_use": "地方乡兵步兵；I 乡里聚落解锁"
+    },
+    {
+      "civilization_slug": "han",
+      "civilization_zh": "汉朝",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "han_yulin_jinjun",
+      "name_zh": "羽林/禁军",
+      "name_en": null,
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "visual_brief": "汉朝羽林/禁军，强化禁卫身份、札甲和礼仪甲胄层级，采用朱红、玄黑、土黄、青铜绿、铁与丝织物；不拆分组合名称",
+      "role_or_use": "禁卫步兵；IV 帝国边塞解锁"
+    },
+    {
+      "civilization_slug": "han",
+      "civilization_zh": "汉朝",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "han_heavy_bed_crossbow_crew",
+      "name_zh": "重型床弩机组",
+      "name_en": null,
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "visual_brief": "复合重型床弩机组（不拆分）；床弩弩臂、机架、绞盘、轮轴与操作位按 P04 整体设计，采用木构、铁、青铜绿、朱红和玄黑色",
+      "role_or_use": "重型床弩机械与操作机组；IV 帝国边塞解锁"
+    },
+    {
+      "civilization_slug": "han",
+      "civilization_zh": "汉朝",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "han_administrative_center_a1",
+      "name_zh": "夯土官署与木栅",
+      "name_en": null,
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "visual_brief": "汉朝夯土官署与木栅，夯土墙、木栅、官署入口与接地点清晰；主色朱红、玄黑、土黄、青铜绿，材料夯土、木构、瓦与漆器",
+      "role_or_use": "行政中心/城镇中心升级链 I 阶"
+    },
+    {
+      "civilization_slug": "han",
+      "civilization_zh": "汉朝",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "han_administrative_center_a4",
+      "name_zh": "帝国宫阙",
+      "name_en": null,
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "visual_brief": "汉朝帝国宫阙，最高行政建筑形态，突出重檐瓦顶、宫阙层台、朱红漆木与青铜绿装饰，结构可拆分重建",
+      "role_or_use": "行政中心/城镇中心升级链 IV 阶"
+    },
+    {
+      "civilization_slug": "maurya",
+      "civilization_zh": "孔雀王朝",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "maurya_short_spearman_a1",
+      "name_zh": "短矛兵",
+      "name_en": "Maurya Short Spearman",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "visual_brief": "P01人形角色；短矛兵，前期轻步兵近战与骚扰。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "role_or_use": "前期轻步兵近战与骚扰"
+    },
+    {
+      "civilization_slug": "maurya",
+      "civilization_zh": "孔雀王朝",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "maurya_imperial_guard_a4",
+      "name_zh": "帝国禁卫",
+      "name_en": "Maurya Imperial Guard",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "visual_brief": "P01人形角色；帝国禁卫，重装近战、占点与正面推进。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "role_or_use": "重装近战、占点与正面推进"
+    },
+    {
+      "civilization_slug": "maurya",
+      "civilization_zh": "孔雀王朝",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "maurya_royal_war_elephant_a4",
+      "name_zh": "皇家战象",
+      "name_en": "Maurya Royal War Elephant",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "visual_brief": "P02复合行动单位；皇家骑手、战象、鞍具与连接结构整体建档、不拆成独立资产；皇家战象用于皇家重型战象突破。骑手、坐骑/象体或车体、鞍具/连接结构须空间关系合理；原文未逐项定义护甲与装饰，沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青与所列材质，不补造未定义装备。",
+      "role_or_use": "皇家重型战象突破"
+    },
+    {
+      "civilization_slug": "maurya",
+      "civilization_zh": "孔雀王朝",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "maurya_wood_stone_council_hall_a1",
+      "name_zh": "木石议事厅",
+      "name_en": "Timber-and-Stone Council Hall",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "visual_brief": "P03建筑；木石议事厅，用途为城镇中心/行政中心（第一时代外观）；四阶段建筑链第I变体，表现为木石议事厅。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "role_or_use": "城镇中心/行政中心（第一时代外观）"
+    },
+    {
+      "civilization_slug": "maurya",
+      "civilization_zh": "孔雀王朝",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "maurya_sanchi_stupa",
+      "name_zh": "桑奇式佛塔",
+      "name_en": "Sanchi-Style Stupa",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "visual_brief": "P03建筑；桑奇式佛塔，用途为文明地标/佛塔；原文明确列为文明地标，具体时代未注明。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "role_or_use": "文明地标/佛塔"
+    },
+    {
+      "civilization_slug": "scythian",
+      "civilization_zh": "斯基泰-萨迦",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "scythian_light_archer_a1",
+      "name_zh": "轻弓手",
+      "name_en": "Light Archer",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "visual_brief": "P01人形角色；轻弓手，持续远程火力。原文未逐项定义该单位的专属服饰、护甲与装备细节；沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰等文明特征，不补造未定义装备或魔法能力。",
+      "role_or_use": "持续远程火力"
+    },
+    {
+      "civilization_slug": "scythian",
+      "civilization_zh": "斯基泰-萨迦",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "scythian_steppe_guard_a4",
+      "name_zh": "草原近卫",
+      "name_en": "Steppe Guard",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "visual_brief": "P01人形角色；草原近卫，精锐近卫；原文未明确是否骑乘。原文未逐项定义该单位的专属服饰、护甲与装备细节；沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰等文明特征，不补造未定义装备或魔法能力。 原文未说明坐骑，按P01人形候选建档，待确认后再决定是否改用P02。",
+      "role_or_use": "精锐近卫；原文未明确是否骑乘"
+    },
+    {
+      "civilization_slug": "scythian",
+      "civilization_zh": "斯基泰-萨迦",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "scythian_horse_archer",
+      "name_zh": "草原复合弓骑手",
+      "name_en": "Steppe Composite Horse Archer",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "未注明",
+      "visual_brief": "P02复合行动单位；骑手、坐骑、马具、缰绳与复合弓整体建档、不拆成独立资产；草原复合弓骑手用于高速远程骚扰，移动射击效率高但移动中精度下降。骑手与坐骑或机械活动组件须连接合理且锚点稳定；原文未逐项定义护甲、装饰和具体机械结构，仅使用斯基泰-萨迦赭金、深棕、天蓝、铜绿与皮革、毡毯、木、青铜、黄金动物纹饰等已定义文明特征，不补造未定义武器或机构。",
+      "role_or_use": "高速远程骚扰，移动射击效率高但移动中精度下降"
+    },
+    {
+      "civilization_slug": "scythian",
+      "civilization_zh": "斯基泰-萨迦",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "scythian_mobile_grand_tent_camp_a1",
+      "name_zh": "移动大帐营地",
+      "name_en": "Mobile Grand Tent Camp",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "visual_brief": "P03建筑；移动大帐营地，用途为城镇中心/行政中心（第一时代外观）；四阶段建筑链第I变体，表现为移动大帐营地。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "role_or_use": "城镇中心/行政中心（第一时代外观）"
+    },
+    {
+      "civilization_slug": "scythian",
+      "civilization_zh": "斯基泰-萨迦",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "scythian_royal_kurgan",
+      "name_zh": "王族库尔干",
+      "name_en": "Royal Kurgan",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "帝国时代",
+      "visual_brief": "P03建筑；王族库尔干，用途为特色一次性地标，提供声望与侦察增益；原文明确为帝国时代王族库尔干一次性地标；未说明其与通用“库尔干”是否同一模型，故不擅自合并。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "role_or_use": "特色一次性地标，提供声望与侦察增益"
+    },
+    {
+      "civilization_slug": "celtic",
+      "civilization_zh": "凯尔特-高卢",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "celtic_long_swordsman_a2",
+      "name_zh": "长剑兵",
+      "name_en": "Longswordsman",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "visual_brief": "凯尔特长剑兵，长剑、彩绘圆盾、皮革与少量锁子甲、金属项圈及长发；长剑与大圆盾形成清晰剪影，森林绿、深红与铜金配色。",
+      "role_or_use": "中期通用近战步兵，承担剑盾突击与正面推进"
+    },
+    {
+      "civilization_slug": "celtic",
+      "civilization_zh": "凯尔特-高卢",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "celtic_druid_elder",
+      "name_zh": "德鲁伊长老",
+      "name_en": "Druid Elder",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "visual_brief": "凯尔特德鲁伊长老，层叠自然色长袍、编结披肩、铜金别针、木质仪式杖与橡叶/圣林饰纹，年长体态和较长须发；克制写实，不添加夸张魔法特效或尖帽。",
+      "role_or_use": "有限治疗、士气或解除减益的支援单位；不提供高伤害法术"
+    },
+    {
+      "civilization_slug": "celtic",
+      "civilization_zh": "凯尔特-高卢",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "celtic_chariot",
+      "name_zh": "凯尔特战车",
+      "name_en": "Celtic Chariot",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "visual_brief": "凯尔特战车复合单位，木制双轮战车车体、车轴、牵引马匹、缰绳与御手/战士组合；铜金轮箍、森林绿与深红布饰、彩绘盾面清晰，所有连接与转向结构可拆分建模。",
+      "role_or_use": "开阔地快速突进的战车单位；遵循公共障碍与一格通行规则"
+    },
+    {
+      "civilization_slug": "celtic",
+      "civilization_zh": "凯尔特-高卢",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "celtic_wood_stone_tribal_hall_a1",
+      "name_zh": "木石部族大厅",
+      "name_en": "Wood-and-Stone Tribal Hall",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "visual_brief": "I时代木石部族大厅，低矮粗石基座与原木梁柱、深坡茅草屋顶、中央入口和木石围栏，森林绿旗帜、铜金结饰；结构基础、墙顶门窗清晰，不依赖地形高差。",
+      "role_or_use": "城镇中心/行政中心；基地核心与时代升级（公共功能）"
+    },
+    {
+      "civilization_slug": "celtic",
+      "civilization_zh": "凯尔特-高卢",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "celtic_large_hillfort_assembly_hall_a4",
+      "name_zh": "大型山堡与集会大厅",
+      "name_en": "Large Hillfort and Assembly Hall",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "visual_brief": "IV时代大型山堡与集会大厅作为单一复合城镇中心模型，石木环形堡墙、强化门楼与宏伟木石集会大厅连成整体，森林绿和深红旗、铜金结饰与兽纹；结构可拆分但不拆为多资产。",
+      "role_or_use": "城镇中心/行政中心；基地核心与时代升级（公共功能）"
+    },
+    {
+      "civilization_slug": "aztec",
+      "civilization_zh": "墨西加/阿兹特克",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "aztec_obsidian_swordsman_a2",
+      "name_zh": "黑曜石剑士",
+      "name_en": "Obsidian Swordsman",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "visual_brief": "墨西加黑曜石剑士，黑曜石刃木剑、彩绘圆盾、棉甲与朱红/玉石绿束带，头部短羽与简单护耳；黑曜石刃高对比，明确区别于普通短棍兵。",
+      "role_or_use": "中期近战步兵，承担黑曜石剑盾突击"
+    },
+    {
+      "civilization_slug": "aztec",
+      "civilization_zh": "墨西加/阿兹特克",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "aztec_elite_jaguar_warrior_a4",
+      "name_zh": "精锐豹勇士",
+      "name_en": "Elite Jaguar Warrior",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "visual_brief": "墨西加精锐豹勇士，完整豹首披覆、层叠豹皮战衣、精良棉甲、黑曜石刃与高阶圆盾，玉石绿和朱红饰带强化等级；与标准豹勇士相比护具和纹样更复杂、轮廓更显精锐。",
+      "role_or_use": "高阶精锐豹勇士，承担近战伏击、追击与突破"
+    },
+    {
+      "civilization_slug": "aztec",
+      "civilization_zh": "墨西加/阿兹特克",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "aztec_heavy_stone_projectile_siege_corps_a4",
+      "name_zh": "重型石弹/攻城工队",
+      "name_en": "Heavy Stone-Projectile / Siege Engineer Corps",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "visual_brief": "墨西加重型石弹/攻城工队作为单一复合资产，完整设计重型木石投石机构、粗壮支架、绳索与承托结构、备料区及随队攻城工程人员；黑曜石黑、朱红、玉石绿和青蓝标识，结构可拆但资产不拆分。",
+      "role_or_use": "高阶重型攻城复合工队，用于攻破建筑与防线"
+    },
+    {
+      "civilization_slug": "aztec",
+      "civilization_zh": "墨西加/阿兹特克",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "aztec_lakeside_wood_stone_council_hall_a1",
+      "name_zh": "湖畔木石议事厅",
+      "name_en": "Lakeside Wood-and-Stone Council Hall",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "visual_brief": "I时代湖畔木石议事厅，火山石低基座、木柱与芦苇/木片坡顶、临水栈台轮廓和中央议事入口，玉石绿与朱红饰带、少量青蓝羽标；结构清晰且不依赖外部水体底图。",
+      "role_or_use": "城镇中心/行政中心；基地核心与时代升级（公共功能）"
+    },
+    {
+      "civilization_slug": "aztec",
+      "civilization_zh": "墨西加/阿兹特克",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "aztec_tenochtitlan_twin_temple",
+      "name_zh": "特诺奇蒂特兰双神庙",
+      "name_en": "Tenochtitlan Twin Temple",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "visual_brief": "特诺奇蒂特兰双神庙地标，巨大共用阶梯基座上并列两座神殿、对称双跑台阶、高耸羽饰门楣与祭台广场，石灰灰泥、火山石、朱红与玉石绿彩绘、青蓝羽冠标识；塔顶轮廓明确成对。",
+      "role_or_use": "文明地标；特诺奇蒂特兰式双神庙独特建筑"
+    },
+    {
+      "civilization_slug": "babylon",
+      "civilization_zh": "新巴比伦",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "babylon_short_spearman_a1",
+      "name_zh": "短矛兵",
+      "name_en": "Short Spearman",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "visual_brief": "§04在I时代明确解锁短矛兵。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "role_or_use": "I时代单位；I时代近战人形单位"
+    },
+    {
+      "civilization_slug": "babylon",
+      "civilization_zh": "新巴比伦",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "babylon_blue_glazed_palace_guard_a4",
+      "name_zh": "蓝釉宫廷卫队",
+      "name_en": "Blue-Glazed Palace Guard",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "visual_brief": "§04在IV时代“蓝釉帝国”明确解锁蓝釉宫廷卫队。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "role_or_use": "IV时代单位；IV时代宫廷人形单位"
+    },
+    {
+      "civilization_slug": "babylon",
+      "civilization_zh": "新巴比伦",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "babylon_royal_chariot_a4",
+      "name_zh": "皇家战车",
+      "name_en": "Royal Chariot",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "visual_brief": "§04在IV时代明确解锁皇家战车；作为复合载具单位整体建模。 按P02设计复合行动单位，完整组合概念图与正交三视图不拆分骑手和战车；车体、车轮、车轴、连接与牵引关系须明确。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "role_or_use": "IV时代单位；IV时代战车单位"
+    },
+    {
+      "civilization_slug": "babylon",
+      "civilization_zh": "新巴比伦",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "babylon_mud_brick_administrative_hall_a1",
+      "name_zh": "泥砖行政院",
+      "name_en": "Mud-Brick Administrative Hall",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "visual_brief": "§07箭头序列明确四时代行政中心外观，本条为I时代“泥砖行政院”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "role_or_use": "I时代外观；城镇中心/行政中心"
+    },
+    {
+      "civilization_slug": "babylon",
+      "civilization_zh": "新巴比伦",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "babylon_ishtar_gate",
+      "name_zh": "伊什塔尔门",
+      "name_en": "Ishtar Gate",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "visual_brief": "§07地标与§08候选c13_b01均明确“伊什塔尔门”，为强力城门地标；§01/§02/§15强调蓝釉门与狮纹核心识别。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "role_or_use": "时代未明确；文明地标/城门地标"
+    },
+    {
+      "civilization_slug": "hittite",
+      "civilization_zh": "赫梯",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "hittite_light_spearman_a1",
+      "name_zh": "轻矛兵",
+      "name_en": "Light Spearman",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "visual_brief": "§04在I时代明确解锁轻矛兵。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "role_or_use": "I时代单位；I时代近战人形单位"
+    },
+    {
+      "civilization_slug": "hittite",
+      "civilization_zh": "赫梯",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "hittite_lion_gate_guard_a4",
+      "name_zh": "狮门卫队",
+      "name_en": "Lion Gate Guard",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "visual_brief": "§04在IV时代明确解锁狮门卫队。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "role_or_use": "IV时代单位；IV时代守门人形单位"
+    },
+    {
+      "civilization_slug": "hittite",
+      "civilization_zh": "赫梯",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "hittite_heavy_chariot_a3",
+      "name_zh": "重型战车",
+      "name_en": "Heavy Chariot",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "visual_brief": "§04在III时代“赫梯帝国”明确解锁重型战车；作为复合载具单位整体建模。 按P02设计复合行动单位，完整组合概念图与正交三视图不拆分骑手和战车；车体、车轮、车轴、连接与牵引关系须明确。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "role_or_use": "III时代单位；III时代战车单位"
+    },
+    {
+      "civilization_slug": "hittite",
+      "civilization_zh": "赫梯",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "hittite_wood_stone_highland_council_hall_a1",
+      "name_zh": "木石高原议事厅",
+      "name_en": "Wood-and-Stone Highland Council Hall",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "visual_brief": "§07箭头序列明确四时代行政中心外观，本条为I时代“木石高原议事厅”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "role_or_use": "I时代外观；城镇中心/行政中心"
+    },
+    {
+      "civilization_slug": "hittite",
+      "civilization_zh": "赫梯",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "hittite_lion_gate",
+      "name_zh": "狮门",
+      "name_en": "Lion Gate",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "visual_brief": "§07城防与地标、§08候选c14_b01均指向狮门；§07另写“哈图沙狮门”，按同一地标模型合并别名。§01/§02/§15强调狮门与战车浮雕的文化辨识度。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "role_or_use": "时代未明确；特色城防/文明地标/城门"
+    },
+    {
+      "civilization_slug": "phoenician",
+      "civilization_zh": "腓尼基",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "phoenician_light_spearman",
+      "name_zh": "轻矛兵",
+      "name_en": "Light Spearman",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "I"
+      ],
+      "visual_brief": "I 时代轻矛兵，轻装长矛近战兵；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "role_or_use": "轻步兵；前期低成本近战与牵制"
+    },
+    {
+      "civilization_slug": "phoenician",
+      "civilization_zh": "腓尼基",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "phoenician_royal_harbor_guard",
+      "name_zh": "皇家商港卫队",
+      "name_en": "Royal Harbor Guard",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "IV"
+      ],
+      "visual_brief": "IV 时代皇家商港卫队；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "role_or_use": "精锐近战/守备步兵；皇家商港卫队"
+    },
+    {
+      "civilization_slug": "phoenician",
+      "civilization_zh": "腓尼基",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "phoenician_light_cavalry",
+      "name_zh": "轻骑兵",
+      "name_en": "Light Cavalry",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": [
+        "III"
+      ],
+      "visual_brief": "III 时代轻骑兵，骑手与坐骑作为完整复合单位，不拆分；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "role_or_use": "机动兵；骑乘突击与追击复合单位"
+    },
+    {
+      "civilization_slug": "phoenician",
+      "civilization_zh": "腓尼基",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "phoenician_cedar_harbor_hall_a1",
+      "name_zh": "雪松木港厅",
+      "name_en": "Cedar-Wood Harbor Hall",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": [
+        "I"
+      ],
+      "visual_brief": "雪松木港厅形态的早期港口行政核心；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "role_or_use": "城镇中心/行政中心；I 时代外观"
+    },
+    {
+      "civilization_slug": "phoenician",
+      "civilization_zh": "腓尼基",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "phoenician_grand_port_royal_harbor_center_a4",
+      "name_zh": "大型商港与王室港务中心",
+      "name_en": "Grand Commercial Port and Royal Harbor Authority Center",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": [
+        "IV"
+      ],
+      "visual_brief": "大型商港与王室港务中心组合的晚期港口行政核心；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "role_or_use": "城镇中心/行政中心；IV 时代外观"
+    },
+    {
+      "civilization_slug": "inca",
+      "civilization_zh": "印加",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "inca_mountain_runner",
+      "name_zh": "山地跑者",
+      "name_en": "Mountain Runner",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "I"
+      ],
+      "visual_brief": "I 时代山地跑者；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "role_or_use": "快速步兵；山地奔跑与侦察"
+    },
+    {
+      "civilization_slug": "inca",
+      "civilization_zh": "印加",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "inca_sun_guard",
+      "name_zh": "太阳卫队",
+      "name_en": "Sun Guard",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "IV"
+      ],
+      "visual_brief": "IV 时代太阳卫队，动作参考 Guard/Attack/Formation；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "role_or_use": "特色精锐步兵；高地防御与阵地稳定强，移速一般、追击弱"
+    },
+    {
+      "civilization_slug": "inca",
+      "civilization_zh": "印加",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "inca_heavy_masonry_siege_crew",
+      "name_zh": "重型石工攻城组",
+      "name_en": "Heavy Masonry Siege Crew",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": [
+        "IV"
+      ],
+      "visual_brief": "IV 时代重型石工攻城组，作为重型攻城复合单位整体设计；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "role_or_use": "重型攻城复合单位；石工攻城机械与操作组不拆分"
+    },
+    {
+      "civilization_slug": "inca",
+      "civilization_zh": "印加",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "inca_earth_stone_ayllu_hall_a1",
+      "name_zh": "土石 ayllu 会堂",
+      "name_en": "Earth-and-Stone Ayllu Hall",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": [
+        "I"
+      ],
+      "visual_brief": "土石 ayllu 会堂形态的早期聚落行政核心；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "role_or_use": "城镇中心/行政中心；I 时代外观"
+    },
+    {
+      "civilization_slug": "inca",
+      "civilization_zh": "印加",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "inca_sun_temple",
+      "name_zh": "太阳神庙",
+      "name_en": "Sun Temple / Intihuatana",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "visual_brief": "太阳神庙/Intihuatana 地标，同一模型合并支援与地标条目；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "role_or_use": "支援建筑/地标；古典时代，有限视野、农业或士气科技（候选）"
+    },
+    {
+      "civilization_slug": "macedon",
+      "civilization_zh": "马其顿王国",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "macedon_sarissa_phalanx",
+      "name_zh": "萨里沙方阵兵",
+      "name_en": "Sarissa Phalanx",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a2",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。超长萨里沙长矛、太阳星盾、王冠头盔与密集方阵姿态；青铜/亚麻甲、王室紫布，按 P01 保留武器、盾牌及可替换装备独立参考。",
+      "role_or_use": "II 腓力王权改革解锁；§05/§06 特色方阵，正面长矛压制优秀，侧翼、背后与障碍地形为弱点；§13 动画为 Formation/Attack/Brace/Turn。"
+    },
+    {
+      "civilization_slug": "macedon",
+      "civilization_zh": "马其顿王国",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "macedon_royal_hypaspist",
+      "name_zh": "皇家 Hypaspist",
+      "name_en": "Royal Hypaspist",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a4",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。比标准 Hypaspist 更完整的王室紫披布、青铜装饰与强识别重盾，保持护卫侧翼轮廓，不另造未定义部件。",
+      "role_or_use": "IV 王国帝国继承解锁；王室级 Hypaspist 盾牌护卫升级型。"
+    },
+    {
+      "civilization_slug": "macedon",
+      "civilization_zh": "马其顿王国",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "macedon_elite_companion_cavalry",
+      "name_zh": "精锐伙伴骑兵",
+      "name_en": "Elite Companion Cavalry",
+      "category": "unit",
+      "prompt_refs": [
+        "P02_骑兵战象战车.md"
+      ],
+      "era": "a4",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。精锐骑手与重装坐骑单一复合资产，强化楔形冲击、王室紫/青铜装饰、长骑枪与鞍具连接，不拆人马。",
+      "role_or_use": "IV 王国帝国继承解锁；精锐伙伴骑兵。"
+    },
+    {
+      "civilization_slug": "macedon",
+      "civilization_zh": "马其顿王国",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "macedon_philip_palace",
+      "name_zh": "腓力王宫",
+      "name_en": "Philip Palace",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "a2",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。王寨厅升级后的规整王宫体量，石砌墙、柱廊与阶梯式主入口体现腓力王权。",
+      "role_or_use": "II 时代城镇中心/行政中心四阶段链第二项。"
+    },
+    {
+      "civilization_slug": "macedon",
+      "civilization_zh": "马其顿王国",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "macedon_imperial_court_triumphal_plaza",
+      "name_zh": "帝国王庭与凯旋广场",
+      "name_en": "Imperial Court and Triumphal Plaza",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "a4",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。帝国王庭与凯旋广场作为一个复合行政中心模型整体设计，王庭主体、广场铺装与纪念性入口关系清晰，不拆分。",
+      "role_or_use": "IV 时代城镇中心/行政中心四阶段链终项。"
+    },
+    {
+      "civilization_slug": "byzantine",
+      "civilization_zh": "拜占庭/东罗马",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "byzantine_light_spearman",
+      "name_zh": "轻矛兵",
+      "name_en": "Light Spearman",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a1",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。轻矛、轻盾与基础护甲轮廓，低负重边防步兵体态，不增补额外武器。",
+      "role_or_use": "I 东罗马边镇解锁；轻装长矛守势步兵。"
+    },
+    {
+      "civilization_slug": "byzantine",
+      "civilization_zh": "拜占庭/东罗马",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "byzantine_varangian_guard",
+      "name_zh": "瓦兰吉卫队",
+      "name_en": "Varangian Guard",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a4",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。精锐重步兵轮廓、重盾与重型近战装备、强化肩甲和深紫/金饰；保持耐战卫队剪影，不增补未定义魔法能力。",
+      "role_or_use": "IV 君士坦丁堡辉煌解锁；§05/§06 精锐重步兵，近战耐久与反冲击高，移速慢、训练成本高；§13 动画 Walk/Attack/Guard/Hurt。"
+    },
+    {
+      "civilization_slug": "byzantine",
+      "civilization_zh": "拜占庭/东罗马",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "byzantine_elite_cataphract",
+      "name_zh": "精锐甲骑",
+      "name_en": "Elite Cataphract",
+      "category": "unit",
+      "prompt_refs": [
+        "P02_骑兵战象战车.md"
+      ],
+      "era": "a4",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。精锐重甲骑手与具甲坐骑单一复合资产，强化长枪、链甲、金紫绛红马具与鞍具连接，不拆人马。",
+      "role_or_use": "IV 君士坦丁堡辉煌解锁；精锐甲骑单位。"
+    },
+    {
+      "civilization_slug": "byzantine",
+      "civilization_zh": "拜占庭/东罗马",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "byzantine_border_town_admin_hall",
+      "name_zh": "边镇行政厅",
+      "name_en": "Border Town Administrative Hall",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "a1",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。边镇石砌行政厅，紧凑体量、清晰正门与低层院落式轮廓，体现东罗马边防行政。",
+      "role_or_use": "I 东罗马边镇城镇中心/行政中心四阶段链首项。"
+    },
+    {
+      "civilization_slug": "byzantine",
+      "civilization_zh": "拜占庭/东罗马",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "byzantine_hagia_sophia_style_great_dome",
+      "name_zh": "圣索菲亚式大穹顶",
+      "name_en": "Hagia Sophia-Style Great Dome",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "a4",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。大型中央穹顶、鼓座、半穹顶层次与厚重砖石基座，金底圣像/马赛克、金箔与皇室紫绛红装饰；作为单一地标建筑，不补造周边广场或附属建筑。",
+      "role_or_use": "§07 文明地标；§08 帝国时代（IV 君士坦丁堡辉煌阶段）特色建筑，提供有限支援科技/区域士气；§07/§08 同名合并，§08 候选ID c18_b01。"
+    },
+    {
+      "civilization_slug": "norse",
+      "civilization_zh": "诺斯/维京",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "norse_light_spearman_a1",
+      "name_zh": "轻矛兵",
+      "name_en": "Light Spearman",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "visual_brief": "轻矛、圆盾、简易皮甲与羊毛衣；小尺寸轮廓突出矛与圆盾，铁灰/木棕，不使用带角头盔。",
+      "role_or_use": "I时代低成本轻步兵与前期骚扰。"
+    },
+    {
+      "civilization_slug": "norse",
+      "civilization_zh": "诺斯/维京",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "norse_elite_hirdman_a4",
+      "name_zh": "精锐 Hirdman",
+      "name_en": "Elite Hirdman",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "visual_brief": "升级版Hirdman重步兵，精工圆盾、重斧或矛与更完整铁片甲，铁灰、海蓝与琥珀金识别；不使用带角头盔。",
+      "role_or_use": "IV时代精锐Hirdman重步兵。"
+    },
+    {
+      "civilization_slug": "norse",
+      "civilization_zh": "诺斯/维京",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "norse_battering_ram_a3",
+      "name_zh": "冲车",
+      "name_en": "Battering Ram",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "visual_brief": "橡木/松木框架、车轮车轴、绳索与撞木组成的诺斯冲车；铁件和皮革加固，木棕/铁灰，机械活动件可动且整体为一资产、不拆件。",
+      "role_or_use": "III时代机械攻城单位：冲车。"
+    },
+    {
+      "civilization_slug": "norse",
+      "civilization_zh": "诺斯/维京",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "norse_wooden_longhouse_a1",
+      "name_zh": "木制长屋",
+      "name_en": "Wooden Longhouse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "visual_brief": "I时代木制长屋式中心，橡木/松木长屋、木板或茅草顶、铁件加固与雕木门楣，低矮入口；木棕、海蓝、铁灰。",
+      "role_or_use": "I时代城镇中心/行政中心外观。"
+    },
+    {
+      "civilization_slug": "norse",
+      "civilization_zh": "诺斯/维京",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "norse_royal_hall_a4",
+      "name_zh": "诺斯王权大厅",
+      "name_en": "Royal Hall",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "visual_brief": "IV时代诺斯王权大厅，恢弘木构王厅、雕刻木柱与龙首/盾饰，铁灰、海蓝、木棕与琥珀金。",
+      "role_or_use": "IV时代城镇中心/行政中心外观。"
+    },
+    {
+      "civilization_slug": "yamato",
+      "civilization_zh": "古日本·大和/古坟",
+      "slot": "basic_unit",
+      "slot_order": 1,
+      "asset_id": "yamato_short_spearman_a1",
+      "name_zh": "短矛兵",
+      "name_en": "Short Spearman",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "visual_brief": "短矛、木盾、麻布/皮护具，土陶赭与木色为主；早期直刀或短剑辅助但不做后世武士造型。",
+      "role_or_use": "I时代近战短矛兵。"
+    },
+    {
+      "civilization_slug": "yamato",
+      "civilization_zh": "古日本·大和/古坟",
+      "slot": "elite_unit",
+      "slot_order": 2,
+      "asset_id": "yamato_royal_guard_a4",
+      "name_zh": "王室卫队",
+      "name_en": "Royal Guard",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "visual_brief": "挂甲片与漆甲细节、早期直刀/短剑、木弓/箭，漆黑朱红与青铜金装饰；保持古坟/飞鸟早期形制，不使用后世武士甲。",
+      "role_or_use": "IV时代王室精锐卫队。"
+    },
+    {
+      "civilization_slug": "yamato",
+      "civilization_zh": "古日本·大和/古坟",
+      "slot": "large_mobile",
+      "slot_order": 3,
+      "asset_id": "yamato_elite_keiko_cavalry_a4",
+      "name_zh": "精锐挂甲骑兵",
+      "name_en": "Elite Keiko Cavalry",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "visual_brief": "骑手、马匹、鞍具、缰绳与护具整体复合建模不拆分；骑手着挂甲片与榴红/漆黑漆甲细节，马具为早期形制，不采用战国马铠。",
+      "role_or_use": "IV时代精锐挂甲骑兵。"
+    },
+    {
+      "civilization_slug": "yamato",
+      "civilization_zh": "古日本·大和/古坟",
+      "slot": "early_building",
+      "slot_order": 4,
+      "asset_id": "yamato_raised_wood_hall_a1",
+      "name_zh": "高床木构厅",
+      "name_en": "Raised Wooden Hall",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "visual_brief": "I时代高床木构厅，架空木柱、茅草或木板顶、低矮入口与栏缘；漆黑、朱红、土陶赭与木材。",
+      "role_or_use": "I时代城镇中心/行政中心外观。"
+    },
+    {
+      "civilization_slug": "yamato",
+      "civilization_zh": "古日本·大和/古坟",
+      "slot": "late_building",
+      "slot_order": 5,
+      "asset_id": "yamato_asuka_temple_shrine_composite_landmark",
+      "name_zh": "飞鸟式寺院/神社复合地标",
+      "name_en": "Asuka Temple-Shrine Composite Landmark",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "visual_brief": "飞鸟式寺院/神社复合地标，木构堂塔与高床小社复合布局，朱红/漆黑木、石基与青铜金；不拆复合地标。",
+      "role_or_use": "支援建筑/飞鸟式寺院与神社复合地标，整体一资产。"
+    }
+  ],
+  "errors": []
+}

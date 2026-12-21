@@ -1,0 +1,27 @@
+{
+  "asset_id": "greek_elite_phalanx",
+  "name_zh": "精锐方阵",
+  "name_en": "Elite Phalanx",
+  "civilization_slug": "greek",
+  "civilization_zh": "古希腊",
+  "sample_slot": "elite_unit",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/greek/greek_elite_phalanx/references/greek_elite_phalanx_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 294334,
+    "sha256": "cde90991c7a1e1fe81d7abfd6d571757f76307c2715c10634249cd18ac1270ed",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_02.json",
+  "prompt_refs": [
+    "P01"
+  ],
+  "era": "IV",
+  "category": "unit"
+}

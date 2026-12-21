@@ -1,0 +1,27 @@
+{
+  "asset_id": "assyria_light_spearman_a1",
+  "name_zh": "轻装矛兵",
+  "name_en": "Light Spearman",
+  "civilization_slug": "assyria",
+  "civilization_zh": "新亚述",
+  "sample_slot": "basic_unit",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/assyria/assyria_light_spearman_a1/references/assyria_light_spearman_a1_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 300085,
+    "sha256": "5064021135282118ec8264c48c1a7cc3245de1eacc5e8b9574b9581ff4bee447",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_03.json",
+  "prompt_refs": [
+    "P01"
+  ],
+  "era": "I",
+  "category": "unit"
+}

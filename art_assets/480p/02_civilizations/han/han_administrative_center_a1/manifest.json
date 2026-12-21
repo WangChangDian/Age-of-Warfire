@@ -1,0 +1,27 @@
+{
+  "asset_id": "han_administrative_center_a1",
+  "name_zh": "夯土官署与木栅",
+  "name_en": null,
+  "civilization_slug": "han",
+  "civilization_zh": "汉朝",
+  "sample_slot": "early_building",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/han/han_administrative_center_a1/references/han_administrative_center_a1_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 438,
+    "bytes": 377436,
+    "sha256": "4baaed0e4ba98095eeebe5a35830e7be6f4f6db06d2f017848ada479ec46f456",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_04.json",
+  "prompt_refs": [
+    "P03"
+  ],
+  "era": "I",
+  "category": "building"
+}

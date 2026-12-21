@@ -1,0 +1,27 @@
+{
+  "asset_id": "persia_royal_horse_archer_a4",
+  "name_zh": "皇家骑射手",
+  "name_en": "Royal Horse Archer",
+  "civilization_slug": "persia",
+  "civilization_zh": "阿契美尼德波斯",
+  "sample_slot": "large_mobile",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/persia/persia_royal_horse_archer_a4/references/persia_royal_horse_archer_a4_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 361005,
+    "sha256": "55fa0e073ec3f2ba49c6befc9d433605717cf8eec0e577e805456085b8d3d0bf",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_03.json",
+  "prompt_refs": [
+    "P02"
+  ],
+  "era": "IV",
+  "category": "unit"
+}

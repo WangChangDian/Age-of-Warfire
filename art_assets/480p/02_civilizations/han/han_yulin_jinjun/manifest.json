@@ -1,0 +1,27 @@
+{
+  "asset_id": "han_yulin_jinjun",
+  "name_zh": "羽林/禁军",
+  "name_en": null,
+  "civilization_slug": "han",
+  "civilization_zh": "汉朝",
+  "sample_slot": "elite_unit",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/han/han_yulin_jinjun/references/han_yulin_jinjun_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 321597,
+    "sha256": "34b131e771c627a9485db8d282638ab81675273829990e595456c812ae0dbefb",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_04.json",
+  "prompt_refs": [
+    "P01"
+  ],
+  "era": "IV",
+  "category": "unit"
+}

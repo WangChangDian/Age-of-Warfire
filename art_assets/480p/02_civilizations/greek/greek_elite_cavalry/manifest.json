@@ -1,0 +1,27 @@
+{
+  "asset_id": "greek_elite_cavalry",
+  "name_zh": "精锐骑兵",
+  "name_en": "Elite Cavalry",
+  "civilization_slug": "greek",
+  "civilization_zh": "古希腊",
+  "sample_slot": "large_mobile",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/greek/greek_elite_cavalry/references/greek_elite_cavalry_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 317750,
+    "sha256": "5545fd3bb292da74511fd5fc80c93a5b471e1eeb2067620c1bbdd521e76a30fc",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_02.json",
+  "prompt_refs": [
+    "P02"
+  ],
+  "era": "IV",
+  "category": "unit"
+}

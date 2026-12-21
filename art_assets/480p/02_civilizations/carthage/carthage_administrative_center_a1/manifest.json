@@ -1,0 +1,27 @@
+{
+  "asset_id": "carthage_administrative_center_a1",
+  "name_zh": "海岸石屋议事厅",
+  "name_en": null,
+  "civilization_slug": "carthage",
+  "civilization_zh": "迦太基/布匿",
+  "sample_slot": "early_building",
+  "status": "generated_pending_final_visual_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/carthage/carthage_administrative_center_a1/references/carthage_administrative_center_a1_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 438,
+    "bytes": 362326,
+    "sha256": "2e141c04990db315225011ea5cdea2b23b6bddcbbf43af2694d340c91e93d051",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_04.json",
+  "prompt_refs": [
+    "P03"
+  ],
+  "era": "I",
+  "category": "building"
+}

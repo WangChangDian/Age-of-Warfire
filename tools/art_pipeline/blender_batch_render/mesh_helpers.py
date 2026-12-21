@@ -448,3 +448,41 @@ def create_radial_shadow(
     apply_rotation_and_scale(obj)
     assign_material(obj, mat)
     return obj
+
+def add_solidify(obj: bpy.types.Object, thickness: float = 0.01, offset: float = 0.0) -> None:
+    mod = obj.modifiers.new(name="P0_Solidify", type="SOLIDIFY")
+    mod.thickness = thickness
+    mod.offset = offset
+    mod.use_even_offset = True
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    obj.select_set(False)
+
+
+def join_and_voxel_remesh(
+    objs: list[bpy.types.Object],
+    name: str,
+    *,
+    voxel_size: float = 0.02,
+    smooth_iterations: int = 2,
+    smooth_factor: float = 0.18,
+) -> bpy.types.Object:
+    """Fuse overlapping organic volumes into one continuous watertight low-poly mesh."""
+    obj = join_objects(objs, name, origin_to_cursor=True)
+    remesh = obj.modifiers.new(name="P0_VoxelRemesh", type="REMESH")
+    remesh.mode = "VOXEL"
+    remesh.voxel_size = voxel_size
+    remesh.use_remove_disconnected = False
+    remesh.use_smooth_shade = True
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.modifier_apply(modifier=remesh.name)
+    if smooth_iterations > 0:
+        smooth = obj.modifiers.new(name="P0_Smooth", type="SMOOTH")
+        smooth.factor = smooth_factor
+        smooth.iterations = smooth_iterations
+        bpy.ops.object.modifier_apply(modifier=smooth.name)
+    obj.select_set(False)
+    set_smooth(obj, True)
+    return obj
