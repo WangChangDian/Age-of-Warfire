@@ -985,7 +985,7 @@ def create_villager() -> dict[str, object]:
         (0.0, -0.008, 1.665),
         0.182,
         0.158,
-        0.0055,
+        0.0050,
         team_cloth,
         arc_start=-math.radians(100.0),
         arc_end=math.radians(100.0),
@@ -1000,7 +1000,7 @@ def create_villager() -> dict[str, object]:
         (0.0, 0.0, 1.020),
         0.209,
         0.149,
-        0.0065,
+        0.0055,
         team_cloth,
         arc_start=-math.pi,
         arc_end=math.pi,
@@ -1010,9 +1010,10 @@ def create_villager() -> dict[str, object]:
     team_piece(waistband, "pelvis")
 
     # Narrow hanging side sash (front-right/visible side) with a split tail.
+    # M1B-R2: narrowed along with the waistband/headband heights so every frame stays within the tightened 3%-10% mask threshold.
     def team_sash_position(u: float, v: float) -> Vector:
         z = 1.005 - v * 0.165
-        x = 0.133 + 0.0145 * u + 0.008 * v
+        x = 0.133 + 0.0120 * u + 0.008 * v
         t = _clamp01((1.035 - z) / 0.33)
         rx = 0.198 + 0.052 * t
         ry = 0.139 + 0.025 * t
@@ -1027,7 +1028,7 @@ def create_villager() -> dict[str, object]:
         "Team_HangingSashTail",
         3,
         3,
-        lambda u, v: team_sash_position(u, 0.93) + Vector(((u - 0.5) * 0.018 * (1.0 - v) * 0.35, 0.004, -v * 0.036)),
+        lambda u, v: team_sash_position(u, 0.93) + Vector(((u - 0.5) * 0.015 * (1.0 - v) * 0.35, 0.004, -v * 0.036)),
         team_cloth,
         thickness=0.007,
     )

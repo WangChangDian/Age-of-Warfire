@@ -58,7 +58,7 @@ from character_egypt import (  # noqa: E402
 from mesh_helpers import create_box, create_cone, create_plane  # noqa: E402
 
 DEFAULT_CONFIG = SCRIPT_DIR.parent / "config" / "p0_egypt_age1.json"
-DEFAULT_OUTPUT = Path.home() / ".warfire" / "smoke" / "m1-p0-egypt-art-20261221"
+DEFAULT_OUTPUT = Path.home() / ".warfire" / "smoke" / "m1b-r2-egypt-art-20261222"
 ORIGIN = (640.0, 360.0)
 DIRECTIONS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 

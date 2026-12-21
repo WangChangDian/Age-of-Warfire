@@ -18,7 +18,7 @@ from typing import Any
 
 from PIL import Image, ImageChops, ImageStat
 
-DEFAULT_RENDER_DIR = Path.home() / ".warfire" / "smoke" / "m1-p0-egypt-art-20261221"
+DEFAULT_RENDER_DIR = Path.home() / ".warfire" / "smoke" / "m1b-r2-egypt-art-20261222"
 DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "config" / "p0_egypt_age1.json"
 
 
@@ -89,6 +89,19 @@ def team_fraction(beauty_path: Path, mask_path: Path, threshold: int = 12) -> tu
         return (masked_count / beauty_count if beauty_count else 0.0), masked_count, beauty_count
 
 
+def parse_key_values(line: str) -> dict[str, str]:
+    tokens: dict[str, str] = {}
+    for token in line.strip().split():
+        if "=" in token:
+            key, value = token.split("=", 1)
+            tokens[key] = value
+    return tokens
+
+
+def _lines_with_prefix(lines: list[str], prefix: str) -> list[str]:
+    return [line.strip() for line in lines if line.strip().startswith(prefix)]
+
+
 def _walk_manifest_paths(node: Any, out: list[tuple[str, str]]) -> None:
     if isinstance(node, list):
         for item in node:
@@ -121,7 +134,7 @@ def main() -> int:
 
     if not manifest_path.is_file() or not draft_path.is_file():
         check("manifest_files_exist", False, {"runtime_manifest": manifest_path.is_file(), "manifest_draft": draft_path.is_file()})
-        report = {"schema_version": "m1b-asset-validator-v1", "summary": {"passed": False, "total_checks": len(checks), "failed_checks": 1}, "checks": checks}
+        report = {"schema_version": "m1b-asset-validator-v2", "summary": {"passed": False, "total_checks": len(checks), "passed_checks": 0, "failed_checks": len(checks), "failed_ids": [c["id"] for c in checks], "runtime_files_checked": 0}, "checks": checks}
         (root / "validator_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         return 1
     runtime = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -242,13 +255,43 @@ def main() -> int:
         if not spec:
             check(f"villager_{action}_atlas_present", False, "missing atlas spec")
             continue
-        high_cell = int(config["atlas_builder"]["villager_cell_high_px"])
-        low_cell = int(config["atlas_builder"]["villager_cell_low_px"])
+        atlas_cfg = config["atlas_builder"]
+        high_cell = int(atlas_cfg["villager_cell_high_px"])
+        low_cell = int(atlas_cfg["villager_cell_low_px"])
+        tier_contracts = {
+            "high": {
+                "cell": high_cell,
+                "display_scale": float(atlas_cfg.get("villager_high_display_scale", 1.0)),
+                "filter": str(atlas_cfg.get("villager_high_filter", "linear")),
+            },
+            "low": {
+                "cell": low_cell,
+                "display_scale": float(atlas_cfg.get("villager_low_display_scale", 2.0)),
+                "filter": str(atlas_cfg.get("villager_low_filter", "nearest")),
+            },
+        }
         check(f"villager_{action}_atlas_layout", spec.get("columns") == frame_count and spec.get("rows") == len(directions), {"columns": spec.get("columns"), "rows": spec.get("rows")})
-        for tier, cell in (("high", high_cell), ("low", low_cell)):
+        for tier, contract in tier_contracts.items():
+            cell = contract["cell"]
+            tier_data = spec.get(tier, {})
+            expected_size = [frame_count * cell, len(directions) * cell]
+            contract_errors = []
+            if tier_data.get("cell_px") != cell:
+                contract_errors.append(f"cell_px={tier_data.get('cell_px')} expected={cell}")
+            try:
+                scale_ok = abs(float(tier_data.get("display_scale", -1.0)) - contract["display_scale"]) < 1e-6
+            except (TypeError, ValueError):
+                scale_ok = False
+            if not scale_ok:
+                contract_errors.append(f"display_scale={tier_data.get('display_scale')} expected={contract['display_scale']}")
+            if tier_data.get("filter") != contract["filter"]:
+                contract_errors.append(f"filter={tier_data.get('filter')} expected={contract['filter']}")
+            if tier_data.get("size_px") != expected_size:
+                contract_errors.append(f"size_px={tier_data.get('size_px')} expected={expected_size}")
+            check(f"villager_{action}_{tier}_tier_contract", not contract_errors, {"cell": cell, "display_scale": contract["display_scale"], "filter": contract["filter"], "errors": contract_errors})
             for kind in ("beauty", "mask"):
-                rel = spec.get(tier, {}).get(kind)
-                expected_sha = spec.get(tier, {}).get(f"{kind}_sha256")
+                rel = tier_data.get(kind)
+                expected_sha = tier_data.get(f"{kind}_sha256")
                 p = root / "runtime" / rel if rel else root / "__missing__"
                 ok, stats, _ = check_png(p, (frame_count * cell, len(directions) * cell), True)
                 hash_ok = p.is_file() and sha256_file(p) == expected_sha
@@ -386,49 +429,184 @@ def main() -> int:
             ref_errors.append(f"sha_mismatch:{rel}")
     check("runtime_manifest_references_and_hashes", not ref_errors, {"checked": len(runtime_refs), "errors": ref_errors[:20], "error_count": len(ref_errors)})
 
-    # 9. Optional Godot 4.8 runtime evidence checks (screenshots + logs).
+    # 9. Optional Godot 4.8 runtime evidence checks (clean vs annotated screenshot groups + real-computed log markers).
     if args.require_godot_evidence:
-        expected_screenshots = {
+        expected_clean = {
             "01_standard_1280x720.png": (1280, 720),
             "01b_standard_960x540.png": (960, 540),
             "02_tree_occlusion_closeup_1280x720.png": (1280, 720),
             "03_building_occlusion_closeup_1280x720.png": (1280, 720),
             "04_directions_idle_walk_1280x720.png": (1280, 720),
             "05_teamcolor_quality_tiers_1280x720.png": (1280, 720),
-            "06_grid_calibration_1280x720.png": (1280, 720),
         }
-        shots_dir = root / "screenshots"
-        for name, (ew, eh) in expected_screenshots.items():
-            shot_path = shots_dir / name
-            if not shot_path.is_file():
-                check(f"godot_screenshot_{name}", False, {"error": "missing_file", "path": str(shot_path)})
-                continue
-            with Image.open(shot_path) as shot:
+        expected_annotated = {
+            "02_tree_occlusion_annotated_1280x720.png": (1280, 720),
+            "03_building_occlusion_annotated_1280x720.png": (1280, 720),
+            "04_directions_idle_walk_annotated_1280x720.png": (1280, 720),
+            "05_teamcolor_quality_tiers_annotated_1280x720.png": (1280, 720),
+            "06_grid_calibration_annotated_1280x720.png": (1280, 720),
+        }
+        screenshot_shas: dict[str, str] = {}
+        for group_label, folder, expected in (("clean", "screenshots", expected_clean), ("annotated", "annotated", expected_annotated)):
+            group_dir = root / folder
+            actual_names = sorted(p.name for p in group_dir.glob("*.png")) if group_dir.is_dir() else []
+            check(f"godot_{group_label}_group_files", actual_names == sorted(expected), {"folder": folder, "actual": actual_names, "expected": sorted(expected)})
+            for name, (ew, eh) in expected.items():
+                shot_path = group_dir / name
+                if not shot_path.is_file():
+                    check(f"godot_{group_label}_screenshot_{name}", False, {"error": "missing_file", "path": str(shot_path)})
+                    continue
+                with Image.open(shot_path) as shot:
+                    rgb = shot.convert("RGB")
+                    stats = {"size": list(shot.size), "mode": shot.mode, "sha256": sha256_file(shot_path), "bytes": shot_path.stat().st_size}
+                    stat = ImageStat.Stat(rgb)
+                    variance_ok = max(stat.stddev) > 0.5
+                    size_ok = shot.size == (ew, eh)
+                    check(f"godot_{group_label}_screenshot_{name}", size_ok and variance_ok, {**stats, "expected_size": [ew, eh], "stddev": [round(v, 3) for v in stat.stddev]})
+                    screenshot_shas[f"{group_label}:{name}"] = stats["sha256"]
+        for clean_name, annotated_name in (
+            ("02_tree_occlusion_closeup_1280x720.png", "02_tree_occlusion_annotated_1280x720.png"),
+            ("03_building_occlusion_closeup_1280x720.png", "03_building_occlusion_annotated_1280x720.png"),
+            ("04_directions_idle_walk_1280x720.png", "04_directions_idle_walk_annotated_1280x720.png"),
+            ("05_teamcolor_quality_tiers_1280x720.png", "05_teamcolor_quality_tiers_annotated_1280x720.png"),
+        ):
+            clean_sha = screenshot_shas.get(f"clean:{clean_name}")
+            annotated_sha = screenshot_shas.get(f"annotated:{annotated_name}")
+            check(
+                f"godot_clean_vs_annotated_{clean_name[:2]}",
+                bool(clean_sha and annotated_sha and clean_sha != annotated_sha),
+                {"clean_sha256": clean_sha, "annotated_sha256": annotated_sha},
+            )
+        # Verify 05 lower half actually contains local team-coloured pixels (high=blue, low=red).
+        shot_05 = root / "screenshots" / "05_teamcolor_quality_tiers_1280x720.png"
+        if shot_05.is_file():
+            with Image.open(shot_05) as shot:
                 rgb = shot.convert("RGB")
-                stats = {"size": list(shot.size), "mode": shot.mode, "sha256": sha256_file(shot_path), "bytes": shot_path.stat().st_size}
-                stat = ImageStat.Stat(rgb)
-                variance_ok = max(stat.stddev) > 0.5
-                size_ok = shot.size == (ew, eh)
-                check(f"godot_screenshot_{name}", size_ok and variance_ok, {**stats, "expected_size": [ew, eh], "stddev": [round(v, 3) for v in stat.stddev]})
+                lower = rgb.crop((0, rgb.height // 2, rgb.width, rgb.height))
+                blue_pixels = 0
+                red_pixels = 0
+                for r, g, b in lower.getdata():
+                    if b > 90 and b > r * 1.35 and b > g * 1.10:
+                        blue_pixels += 1
+                    if r > 90 and r > b * 1.35 and r > g * 1.20:
+                        red_pixels += 1
+                check(
+                    "godot_screenshot_05_lower_team_colors",
+                    blue_pixels >= 50 and red_pixels >= 50,
+                    {"lower_half_blue_pixels": blue_pixels, "lower_half_red_pixels": red_pixels, "min_required_each": 50},
+                )
+
         log_path = root / "godot_prototype.log"
         if not log_path.is_file():
             check("godot_prototype_log_markers", False, {"error": "missing_file"})
+            check("godot_quality_tier_marker", False, {"error": "missing_file"})
+            check("godot_screenshot_log_groups", False, {"error": "missing_file"})
         else:
             log_text = log_path.read_text(encoding="utf-8", errors="replace")
-            marker_checks = {
-                "GODOT_PROTOTYPE_OK screenshots=7 failures=0": "GODOT_PROTOTYPE_OK screenshots=7 failures=0" in log_text,
-                "DIRECTION_ANIMATION_SWITCH": "idle_changes=64 expected=64 walk_changes=64 expected=64 ok=true" in log_text,
-                "GODOT_ISO_CALIBRATION": "map_to_local_max_delta_px=0.000000000 roundtrip_max_cells=0.000000000000 used_cells=529 pass=true" in log_text,
-                "TREE_OCCLUSION_SORT": "behind_before_tree=true front_after_tree=true" in log_text,
-                "BUILDING_OCCLUSION_SORT": "behind_before_building=true front_after_building=true" in log_text,
-                "QUALITY_TIER_CHECK": "high_atlas_loaded=true low_atlas_loaded=true high_cell=256 low_cell=128 low_display_scale=2.0" in log_text,
-                "NO_FAILURE_MARKERS": "GODOT_PROTOTYPE_FAIL" not in log_text,
-            }
+            log_lines = log_text.splitlines()
+            marker_checks: dict[str, bool] = {}
+            ok_lines = _lines_with_prefix(log_lines, "GODOT_PROTOTYPE_OK")
+            ok_tokens = parse_key_values(ok_lines[0]) if len(ok_lines) == 1 else {}
+            marker_checks["GODOT_PROTOTYPE_OK"] = (
+                len(ok_lines) == 1
+                and ok_tokens.get("clean_screenshots") == str(len(expected_clean))
+                and ok_tokens.get("annotated_screenshots") == str(len(expected_annotated))
+                and ok_tokens.get("failures") == "0"
+            )
+            import_lines = _lines_with_prefix(log_lines, "ASSET_IMPORT_LOAD_CHECK")
+            import_tokens = parse_key_values(import_lines[0]) if len(import_lines) == 1 else {}
+            marker_checks["ASSET_IMPORT_LOAD_CHECK"] = len(import_lines) == 1 and import_tokens.get("ok") == "true" and import_tokens.get("failures") == "0"
+            direction_lines = _lines_with_prefix(log_lines, "DIRECTION_ANIMATION_SWITCH")
+            direction_tokens = parse_key_values(direction_lines[0]) if len(direction_lines) == 1 else {}
+            marker_checks["DIRECTION_ANIMATION_SWITCH"] = (
+                len(direction_lines) == 1
+                and direction_tokens.get("idle_changes") == "64"
+                and direction_tokens.get("walk_changes") == "64"
+                and direction_tokens.get("expected") == "64"
+                and direction_tokens.get("ok") == "true"
+            )
+            iso_lines = _lines_with_prefix(log_lines, "GODOT_ISO_CALIBRATION")
+            iso_tokens = parse_key_values(iso_lines[0]) if len(iso_lines) == 1 else {}
+            try:
+                iso_delta = float(iso_tokens.get("map_to_local_max_delta_px", "nan"))
+                iso_roundtrip = float(iso_tokens.get("roundtrip_max_cells", "nan"))
+            except ValueError:
+                iso_delta = float("nan")
+                iso_roundtrip = float("nan")
+            marker_checks["GODOT_ISO_CALIBRATION"] = (
+                len(iso_lines) == 1
+                and math.isfinite(iso_delta)
+                and math.isfinite(iso_roundtrip)
+                and iso_delta <= 0.001
+                and iso_roundtrip <= 0.000001
+                and iso_tokens.get("used_cells") == "529"
+                and iso_tokens.get("pass") == "true"
+            )
+            tree_lines = _lines_with_prefix(log_lines, "TREE_SORT_KEY_POSITION_CHECK")
+            tree_tokens = parse_key_values(tree_lines[0]) if len(tree_lines) == 1 else {}
+            marker_checks["TREE_SORT_KEY_POSITION_CHECK"] = (
+                len(tree_lines) == 1
+                and tree_tokens.get("behind_before_tree") == "true"
+                and tree_tokens.get("front_after_tree") == "true"
+                and tree_tokens.get("note") == "sort_key_position_only_not_pixel_occlusion_assertion"
+            )
+            building_lines = _lines_with_prefix(log_lines, "BUILDING_SORT_KEY_POSITION_CHECK")
+            building_tokens = parse_key_values(building_lines[0]) if len(building_lines) == 1 else {}
+            marker_checks["BUILDING_SORT_KEY_POSITION_CHECK"] = (
+                len(building_lines) == 1
+                and building_tokens.get("behind_before_building") == "true"
+                and building_tokens.get("front_after_building") == "true"
+                and building_tokens.get("note") == "sort_key_position_only_not_pixel_occlusion_assertion"
+            )
+            marker_checks["NO_FAILURE_MARKERS"] = "GODOT_PROTOTYPE_FAIL" not in log_text
+            marker_checks["LEGACY_OCCLUSION_MARKERS_ABSENT"] = (
+                not _lines_with_prefix(log_lines, "TREE_OCCLUSION_SORT")
+                and not _lines_with_prefix(log_lines, "BUILDING_OCCLUSION_SORT")
+            )
             check("godot_prototype_log_markers", all(marker_checks.values()), {"path": str(log_path), "sha256": sha256_file(log_path), "markers": marker_checks})
+
+            quality_lines = _lines_with_prefix(log_lines, "QUALITY_TIER_CHECK")
+            quality_tokens = parse_key_values(quality_lines[0]) if len(quality_lines) == 1 else {}
+            quality_required = {
+                "high_atlas_loaded": "true",
+                "low_atlas_loaded": "true",
+                "high_mask_loaded": "true",
+                "low_mask_loaded": "true",
+                "high_cell": str(config["atlas_builder"]["villager_cell_high_px"]),
+                "low_cell": str(config["atlas_builder"]["villager_cell_low_px"]),
+                "high_display_scale": "1.0",
+                "low_display_scale": "2.0",
+                "high_filter": str(config["atlas_builder"].get("villager_high_filter", "linear")),
+                "low_filter": str(config["atlas_builder"].get("villager_low_filter", "nearest")),
+                "high_team": "blue",
+                "low_team": "red",
+                "pass": "true",
+            }
+            quality_mismatches = {key: {"actual": quality_tokens.get(key), "expected": expected} for key, expected in quality_required.items() if quality_tokens.get(key) != expected}
+            check(
+                "godot_quality_tier_marker",
+                len(quality_lines) == 1 and not quality_mismatches,
+                {"line_count": len(quality_lines), "mismatches": quality_mismatches, "line": quality_lines[0] if len(quality_lines) == 1 else quality_lines},
+            )
+
+            shot_lines = _lines_with_prefix(log_lines, "SCREENSHOT ")
+            logged_groups: dict[str, list[str]] = {"screenshots": [], "annotated": []}
+            for line in shot_lines:
+                tokens = parse_key_values(line)
+                group = tokens.get("group", "")
+                name = tokens.get("name", "")
+                if group in logged_groups and name:
+                    logged_groups[group].append(name)
+            group_ok = (
+                sorted(logged_groups["screenshots"]) == sorted(expected_clean)
+                and sorted(logged_groups["annotated"]) == sorted(expected_annotated)
+                and len(shot_lines) == len(expected_clean) + len(expected_annotated)
+            )
+            check("godot_screenshot_log_groups", group_ok, {"logged_groups": logged_groups, "expected_clean": sorted(expected_clean), "expected_annotated": sorted(expected_annotated), "screenshot_log_line_count": len(shot_lines)})
 
     failed = [c for c in checks if not c["passed"]]
     report = {
-        "schema_version": "m1b-asset-validator-v1",
+        "schema_version": "m1b-asset-validator-v2",
         "summary": {
             "passed": len(failed) == 0,
             "total_checks": len(checks),

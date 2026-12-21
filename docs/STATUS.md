@@ -1,6 +1,6 @@
 # 烽火纪元当前状态
 
-> 更新时间：2026-12-22（M1B-R P0 古埃及视觉重做收口；仅 art_pipeline 工具骨架与文档，未改产品代码/内容包）
+> 更新时间：2026-12-22（M1B-R2 P0 证据与校验收口，状态 IN_REVIEW；仅 art_pipeline 工具骨架与文档，未改产品代码/内容包）
 > 本文件是项目当前基线、产物、设备安装状态、验收事实和待办的**单一事实源**。其他文档只保留规范、命令或历史快照，不再复制当前包/设备状态。
 > 原始证据统一保留在本机 `~/.warfire/smoke/`，本文件只记录可核对的路径与结论，不复制长日志。历史归档见 [docs/archive/INDEX.md](archive/INDEX.md)。
 
@@ -17,7 +17,7 @@
 | 网络协议 | `protocol_version = 1`（[GAME_PROTOCOL.md](protocol/GAME_PROTOCOL.md)） |
 | 开发包标识 | Android/iOS 均为 `com.warfire.game`、`0.1.0 (1)`；正式 applicationId / Bundle ID 未配置 |
 | 当前架构决策 | [ADR-0014](adr/0014-disconnect-timeout-policy.md) 方案 C 继续有效（4V4 背景部分被 ADR-0016 替代，20 Tick/1800 为 P1 过渡）；M0 新增 [ADR-0015–0024](adr/INDEX.md)：Java 目标/过渡、3V3/600 人口/800 实体与 4V4 Legacy、食物/黄金双资源/农田停用/贸易马车 UNSET、古埃及 P1、2.5D Blender、平面新地图、离线编辑器/分包、功能/确定性/非竞技统计、文档治理 |
-| 2.5D Blender P0 技术验证 | 2026-12-21 M1A 环境检查 PASS（Blender 5.3.1 arm64 / Godot 4.8.stable.official.6b1d9928d；报告 `~/.warfire/smoke/m1-blender-env-20261221/ENVIRONMENT_REPORT.md`）+ M1B P0 技术原型提交 `0f3d8d3`；2026-12-22 M1B-R 视觉重做（随 `88c3cc4` 提交）：古埃及 Age I 村民改为体素融合连续皮肤 + 16 骨骼平滑权重与分层服饰/编篮/锄具（总高 1.805 世界单位≈141.5 px，局部 Mask 6.47%–10.10%），城镇中心重构收分围墙/角楼/门楼/退台主厅/条纹遮阳棚/院落道具（总高 2.49，门旗局部 Mask 1.32%，修复 Mask 渲染阴影污染）；新增 `tools/art_pipeline/` 文本骨架与 `p0_specs`，固定 Orthographic Yaw45° / Elev30° / 128×64 标定（最大误差 0.000283 px）与 Godot `TileMapLayer`↔`WarfireMapProjection` 零偏差；生成棕榈/灌木/岩石/浆果/金矿与地表样张；1280×720/960×540 真实 Godot 截图 7 张、Asset Validator 88/88 PASS、`tools/ci.sh` 快速门禁 PASS（未跑 `--full`）。**P0 仅技术/视觉原型完成，视觉/风格待项目负责人确认；未批量生产、未冻结最终风格、未删除旧矢量回退，未改内容包/产品代码。** 证据 `~/.warfire/smoke/m1-p0-egypt-art-20261221/EVIDENCE.md` |
+| 2.5D Blender P0 技术验证 | 2026-12-21 M1A 环境检查 PASS（Blender 5.3.1 arm64 / Godot 4.8.stable.official.6b1d9928d；报告 `~/.warfire/smoke/m1-blender-env-20261221/ENVIRONMENT_REPORT.md`）+ M1B P0 技术原型提交 `0f3d8d3`；2026-12-22 M1B-R 视觉重做（随 `88c3cc4` 提交）：古埃及 Age I 村民改为体素融合连续皮肤 + 16 骨骼平滑权重与分层服饰/编篮/锄具（总高 1.805 世界单位≈141.5 px），城镇中心重构收分围墙/角楼/门楼/退台主厅/条纹遮阳棚/院落道具（总高 2.49，修复 Mask 渲染阴影污染）；**2026-12-22 M1B-R2 收口（状态 IN_REVIEW）**：收紧 Mask 阈值村民 `0.03–0.10`（112 帧实测 6.26%–9.95%，最大 `idle/NW/f3` 471/4732=9.954%）、城镇中心 `0.002–0.05`（实测 1.32%）；D-002 关闭（Godot 分别加载 High/Low beauty+mask 图集、应用 `team_tint.gdshader` 与队色，`QUALITY_TIER_CHECK` 由实际加载/尺寸/`cell_px=256/128`/`display_scale=1.0/2.0`/`filter` 声明计算，`05` 下半区真实显示局部队色）；D-005 关闭（`TREE_SORT_KEY_POSITION_CHECK`/`BUILDING_SORT_KEY_POSITION_CHECK` 仅 sort-key 位置检查，不冒充像素级遮挡断言）；截图拆分为 6 张 clean（`screenshots/01,01b,02,03,04,05`）与 5 张 annotated（`annotated/02,03,04,05,06`）；Validator 改实质校验并新增 5 个负向夹具与 `main.gd` 禁止硬编码 `atlas_loaded=true` 守卫；参考图按仓库真实 5 文件披露（仅 `egypt_town_center_a1` 本轮人工查看，无村民参考图，生成脚本未引用/嵌入）；previews 增加 M1B vs M1B-R 对比（仅评审）与 21×21 地表拼接检查；新证据目录 `~/.warfire/smoke/m1b-r2-egypt-art-20261222/`（旧 `m1-p0-egypt-art-20261221` 目录只读保留，旧 M1B 二进制证据已被覆盖、无法恢复，仅剩 3 份 EVIDENCE 文本快照）。固定 Orthographic Yaw45° / Elev30° / 128×64 标定最大误差 0.000283 px、Godot `TileMapLayer`↔`WarfireMapProjection` 零偏差、8 方向切换 64/64、Eevee median 0.5995s / Cycles Metal median 2.0054s、Asset Validator 105/105 PASS（250 runtime files）、`test_art_pipeline.py` 通过、`tools/ci.sh` 快速门禁 PASS（未跑 `--full`）。**IN_REVIEW：P0 仅技术/视觉原型，视觉/风格仍待项目负责人确认；未批量生产、未冻结最终风格、未删除旧矢量回退，未改内容包/产品代码。** 证据 `~/.warfire/smoke/m1b-r2-egypt-art-20261222/EVIDENCE.md` |
 | 当前目标基线（TARGET） | A v1.5 / B v1.5 / C v1.2 + ADR-0015–0024；不把目标计划写成已实现；C6 核心按钮常驻未确认（UNSET） |
 
 ## 2. 主要本机归档包
@@ -59,7 +59,7 @@
 | 阶段/能力 | 当前结论 |
 |---|---|
 | P0/P1 单机与四时代 | Godot 完整客户端已覆盖 Boot 大厅、Battle、Replay、单机 AI 和四时代链路；`ai.normal` 为标准四时代主线，`ai.easy`/`ai.hard` 为已冻结的低压力/早期决战档位。P1 完整收官仍因真实手指、raw 双指、小屏“更多”等人工项未勾选 |
-| M1A/M1B 2.5D Blender P0 美术技术验证 | 本机环境检查与 P0 古埃及样张/坐标验证完成：`tools/art_pipeline/` 支撑标准相机/三点光、单资产/动作/方向/批量渲染、Atlas/Manifest、Validator 与隔离 Godot 4.8 原型；M1B-R 视觉重做后 1280×720 代表性场景 Eevee median 0.7663s / Cycles Metal median 3.4707s；Validator 88/88、`TileMapLayer`↔`WarfireMapProjection` 映射误差 0.0、8 方向切换 64/64。样张/截图均为 P0 PROVISIONAL，视觉与风格仍待项目负责人确认；未批量生产、未改正式内容包/Schema/协议，未配置 LFS。证据 `~/.warfire/smoke/m1-p0-egypt-art-20261221/EVIDENCE.md` |
+| M1A/M1B 2.5D Blender P0 美术技术验证 | 本机环境检查与 P0 古埃及样张/坐标验证完成：`tools/art_pipeline/` 支撑标准相机/三点光、单资产/动作/方向/批量渲染、Atlas/Manifest、Validator 与隔离 Godot 4.8 原型；M1B-R2 收紧 Mask 阈值（村民 0.03–0.10 实测 6.26%–9.95%，城镇中心 0.002–0.05 实测 1.32%）、关闭 D-002/D-005、拆分 6 张 clean + 5 张 annotated 真实截图、Validator 105/105（含 5 个负向夹具与真实加载/队色像素检查）、`test_art_pipeline.py` 通过；1280×720 代表性场景 Eevee median 0.5995s / Cycles Metal median 2.0054s；`TileMapLayer`↔`WarfireMapProjection` 映射误差 0.0、8 方向切换 64/64。样张/截图均为 P0 PROVISIONAL，证据状态 **IN_REVIEW**，视觉与风格仍待项目负责人确认；未批量生产、未改正式内容包/Schema/协议，未配置 LFS。证据 `~/.warfire/smoke/m1b-r2-egypt-art-20261222/EVIDENCE.md` |
 | P2/P3 联机大厅、控制面、房间、Battle 重连 | 游客会话、房间创建/加入/准备/开始、Join Ticket、Ready 门禁、视野快照、Battle 鲜票重连、`RESYNC_RESPONSE`、退出/销毁清理已实现；1 台 iPhone 11 + 桌面真实 LAN 1V1 自动注入通过；1 台 iPhone 11 + 7 个本机 Boot/Battle UI 驱动 4V4 LAN 通过（不是 8 台物理设备） |
 | P2-D 资料与战绩 | 控制面比赛详情/我的战绩接口、严格 DTO 校验、昵称会话同步、联机大厅“资料 / 战绩”面板已实现并通过真实后端桌面联调 |
 | 本地弱网代理 | `tools/udp_fault_proxy.py` + `tools/run_weak_network_smoke.sh` 已接入固定延迟/抖动/丢包/重复包回归；仅代表本机回环，不代表真机弱网 |
@@ -80,7 +80,8 @@
 ## 5. 已完成证据索引（本机路径）
 
 - M1A 本机 Blender/Godot/环境检查：`~/.warfire/smoke/m1-blender-env-20261221/ENVIRONMENT_REPORT.md`
-- M1B P0 古埃及美术/坐标技术原型、7 张 Godot 4.8 运行截图、Validator 88/88 与性能基准：`~/.warfire/smoke/m1-p0-egypt-art-20261221/EVIDENCE.md`
+- M1B-R2 P0 古埃及美术/坐标证据与校验收口（状态 IN_REVIEW；6 张 clean + 5 张 annotated 真实 Godot 4.8 截图、Validator 105/105、5 个负向夹具、参考图披露、M1B vs M1B-R 对比与地表拼接预览）：`~/.warfire/smoke/m1b-r2-egypt-art-20261222/EVIDENCE.md`
+- 旧 M1B 证据目录 `~/.warfire/smoke/m1-p0-egypt-art-20261221/` 只读保留：旧 M1B 二进制证据已被覆盖且无法恢复，仅剩 `EVIDENCE.md`、`EVIDENCE_20261221_initial.md`、`EVIDENCE_20261222_pre_final.md` 三份文本快照（历史记录，不作为当前证据）。
 - P1 iOS 0.2.1 Debug 自动 QA：`~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`
 - iOS Release 配置 QA 门禁自动验证：`~/.warfire/smoke/p1-ios-release-qa-20261215/EVIDENCE.md`
 - P2/P3 真实 LAN 1V1（iPhone 11 + 桌面）：`~/.warfire/smoke/p2p3-real-device-lan-20261216/phase1-1v1/EVIDENCE.md`
@@ -125,4 +126,4 @@
 - **ADR-0014 已批准（方案 C：保留至比赛结束）**：超窗只拒绝本人重连，席位/实体/队列保留至比赛结束；不启用 AI 托管、判负、席位释放或中途替补，已接受/已排队命令继续执行，未确认命令不重放；未修改权威规则代码，仅冻结决策并同步文档与回归断言。
 - **正式发布**：正式 Android applicationId / iOS Bundle ID、Distribution 签名、商店资料和正式发布包均未开始。
 - **UI/UX 深化边界**：真机新视觉排版、safe area、触控/双指缩放、后台音频恢复与真实扬声器/耳机/蓝牙听感未验收。第三批阶段 0 已修复真机音频池孤儿节点根因并在 Android 诊断包确认主总线/系统 `AudioTrack` 输出非零（`581a52db` 诊断 flag 已移除，诊断包不替代正式交付包），真机主观听感仍留最终阶段确认。阶段 2 音频为 28 个项目原创程序化 WAV、29 个稳定事件 ID（2 条 32 秒分层无缝循环、9 组确定性音高/增益变化、`warfire_audio_mix_v3` 峰值/RMS/seam 校准），真机主观听感、长循环接缝与后台恢复听感仍待最终阶段人工确认；第二批 16 秒/v2 保留为历史。阶段 3 已修复同级选中标签强制重叠与 Boot 旗帜多边形绘制错误，其 2048×1024/101 帧桌面加载 14.32/13.49 ms、地形预构建 102.14/120.08 ms 与 22 张截图保留为历史基线。本轮阶段 1 已将 `temperate_v1` 正式原创程序化矢量/轻写实卡通资产补齐至 **2048×2048/173 帧**：6 建筑三态、7 单位 36 个动画组（`idle`/`move`/`attack` 3 帧、`hit`/`death` 2 帧、农民 `gather` 3 帧）、两套主题 28 地形、9 资源（含耗尽/low）、9 装饰/自然与 15 VFX；Art Pipeline 3932、Battle Integration 243 等通过，1280×720/960×540 各 22 张桌面截图归档。第三批阶段 0、1、2、3 至此完整收口；低画质仍回退单帧/简化帧，`reduce_motion` 保持静态反馈，真机像素密度、动画观感、VFX 并发与性能仍待最终人工验收。阶段 1 完成后已于 2026-12-18 从当前代码重打 Debug QA：Android 阶段 1 APK 已安装 Xiaomi `e0ca50c3`，项目负责人反馈 Android 端测试未发现问题；iPhone 11 已安装含 iOS Playback 音频会话修复的 local-only Debug QA 并完成冷启动与引擎内部音频诊断；§2/§3 已记录当前安装与证据路径，自动日志和主总线捕获不替代项目负责人主观听感确认。
-- **M1B P0 2.5D 古埃及美术原型（2026-12-21 初版，2026-12-22 M1B-R 重做）**：技术验证完成（标定误差 <0.0003 px、Godot 映射 0.0、Validator 88/88、Eevee/Cycles 基准）；M1B-R 已将村民改为体素融合连续皮肤 + 16 骨骼平滑权重与分层服饰/工具，城镇中心重构收分围墙/角楼/门楼/退台主厅/条纹遮阳棚/院落道具并修复门旗 Mask 阴影污染。程序化低模仍是 P0 样张，城镇中心仅静态单态、Idle/Walk 仍为简化循环，风格/比例/队色区/过渡与最终帧率仍待项目负责人查看实际 Godot 截图后确认；未批量生产、未进入正式内容/玩法/资源规则，未替换 `temperate_v1`，未配置 Git LFS。
+- **M1B P0 2.5D 古埃及美术原型（2026-12-21 初版，2026-12-22 M1B-R 重做 / M1B-R2 收口）**：技术验证完成（标定误差 <0.0003 px、Godot 映射 0.0、Validator 105/105、Eevee median 0.5995s / Cycles Metal median 2.0054s）；M1B-R 已将村民改为体素融合连续皮肤 + 16 骨骼平滑权重与分层服饰/工具，城镇中心重构收分围墙/角楼/门楼/退台主厅/条纹遮阳棚/院落道具并修复门旗 Mask 阴影污染；M1B-R2 收紧 Mask 阈值（村民 0.03–0.10 实测 6.26%–9.95%，城镇中心 0.002–0.05 实测 1.32%）、关闭 D-002（真实 High/Low 图集加载、shader 队色与真实计算日志）与 D-005（仅 sort-key 位置检查，非像素遮挡断言）、拆分 clean/annotated 截图并补齐参考图披露与负向校验夹具。证据状态 **IN_REVIEW**：程序化低模仍是 P0 样张，城镇中心仅静态单态、Idle/Walk 仍为简化循环，风格/比例/队色区/过渡与最终帧率仍待项目负责人查看实际 clean/annotated Godot 截图与预览后确认；未批量生产、未进入正式内容/玩法/资源规则，未替换 `temperate_v1`，未配置 Git LFS。旧 M1B 证据目录仅剩 3 份 EVIDENCE 文本快照，旧二进制证据已被覆盖且无法恢复。

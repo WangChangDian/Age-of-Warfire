@@ -7,9 +7,9 @@
 - 中文名：古埃及 Age I 基础村民/工人（8 方向 Idle/Walk）
 - 类别：单位 / 可复用基础角色
 - 文明：古埃及（P1 首个垂直切片）；时代：Age I「尼罗聚落」
-- 版本：P0 draft 2026-12-21
+- 版本：P0 draft 2026-12-21（2026-12-22 M1B-R2 阈值/参考披露同步）
 - 对应章节：ADR-0018、ADR-0019、A v1.5 §9–14、B v1.5 古埃及 §01–04/§13、P00/P13/P15
-- 参考方式：按负责人决定，P0 不使用 AI 参考图或 AI 精灵帧；以文本 `asset_spec` + Blender 自产预览迭代。
+- 参考方式：以文本 `asset_spec` + Blender 自产预览迭代；仓库 `art_assets/480p/02_civilizations/egypt/` 下不存在 `egypt_villager` 参考图目录，生成脚本未读取/引用/嵌入任何参考图或 AI 精灵帧；输出全部为原创程序化几何/材质。其他古埃及 480p 参考图披露见 `tools/art_pipeline/README.md` §9.1 与本机新证据 `EVIDENCE.md`。
 
 ## 02 视觉设计
 - 历史/风格候选：古王国至新王国早期聚落的原创综合造型，采用暖赭肤色、亚麻白短裙与头巾、青金石蓝/赭红/金色宽领饰、棕榈木柄青铜锄。
@@ -22,7 +22,7 @@
 ## 03 建模要求
 - 可编辑 `.blend`：16 骨骼 `EgyptVillagerRig`（root/pelvis/spine/head/双臂/双手/双腿/双足）；躯干与四肢由重叠解剖体块经体素重网格融合为连续皮肤网格，并在骨骼上做平滑蒙皮权重；服饰、头巾、领饰、凉鞋、编篮与锄具为独立分层部件后并入主体网格，可替换局部服饰/工具。
 - 队伍色部件单独保留为独立网格对象，仅覆盖上述局部布料区域。
-- 参考目录（本机证据）：`~/.warfire/smoke/m1-p0-egypt-art-20261221/sources/egypt_villager.blend`。
+- 参考目录（本机证据）：`~/.warfire/smoke/m1b-r2-egypt-art-20261222/sources/egypt_villager.blend`（旧 `m1-p0-egypt-art-20261221` 目录只读保留，旧二进制证据已被覆盖，仅剩 3 份 EVIDENCE 文本快照）。
 - 模型朝向：静止基模面向本地 +Y；批量渲染时通过旋转模型得到 8 个世界方向，相机保持固定。
 - 地面接触点/脚底锚点：世界 `(0, 0, 0)`；在 256×256 画布上锚点为 **(128, 208)** px。
 - 逻辑占地/碰撞半径/选择半径：**UNSET**；P0 几何半径仅用于选择圈技术示例，不写入权威规则。
@@ -37,7 +37,8 @@
 ## 05 渲染要求
 - 相机：Orthographic；世界 Yaw 45°、Elevation 30°；基准 128×64 px 2:1 菱形网格；比例约 90.509668 px/世界单位。
 - 灯光/色彩：统一左上暖主光、右侧冷补光、柔和背光；AgX / Medium High Contrast；透明 RGBA PNG。
-- 单元画布：256×256；高画质图集 cell 256×256，低画质图集 cell 128×128（低画质以 2× nearest 显示验证最简 tier 机制）。
+- 单元画布：256×256；高画质图集 cell 256×256（display_scale=1.0，linear），低画质图集 cell 128×128（display_scale=2.0，nearest 显示验证最简 tier 机制）。
+- 局部队伍色 Mask 阈值：opaque bbox 覆盖比例 **0.03–0.10**（M1B-R2 收紧）；全部 112 帧实测 6.26%–9.95%（最大 `idle/NW/f3` 471/4732=9.954%，≤10.00%）。
 - 阴影：P0 预览使用独立运行时椭圆阴影；正式阴影策略 UNSET。
 
 ## 06 交付要求
@@ -50,6 +51,6 @@
 - 不写入正式内容包、Catalog Hash、`simulation_version` 或网络协议。
 
 ## 08 验收状态
-- 技术原型：已生成并进入 Asset Validator（以实际 `validator_report.json` 为准）。
+- 技术原型：已生成并进入 Asset Validator（以新证据目录实际 `validator_report.json` 为准；证据状态 **IN_REVIEW**）。
 - 视觉/负责人验收：**待项目负责人确认实际 Godot 画面**；不得标为正式美术验收通过。
 - 最终动画帧数/FPS、正式 ID、逻辑半径/占地：UNSET。

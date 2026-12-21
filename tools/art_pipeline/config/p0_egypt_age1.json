@@ -52,7 +52,7 @@
       "anchor_px": [128, 208],
       "directions": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
       "actions": {"idle": 6, "walk": 8},
-      "team_mask": {"required": true, "min_fraction_of_opaque_bbox": 0.005, "max_fraction_of_opaque_bbox": 0.30},
+      "team_mask": {"required": true, "min_fraction_of_opaque_bbox": 0.03, "max_fraction_of_opaque_bbox": 0.10},
       "no_crop_margin_px": 2
     },
     "town_center": {
@@ -64,7 +64,7 @@
         "raw/buildings/egypt/age_01/town_center/town_center_front_orthographic.png",
         "raw/buildings/egypt/age_01/town_center/town_center_plan.png"
       ],
-      "team_mask": {"required": true, "min_fraction_of_opaque_bbox": 0.002, "max_fraction_of_opaque_bbox": 0.15},
+      "team_mask": {"required": true, "min_fraction_of_opaque_bbox": 0.002, "max_fraction_of_opaque_bbox": 0.05},
       "no_crop_margin_px": 4
     },
     "palm_tree": {
@@ -93,6 +93,10 @@
   "atlas_builder": {
     "villager_cell_high_px": 256,
     "villager_cell_low_px": 128,
+    "villager_high_display_scale": 1.0,
+    "villager_low_display_scale": 2.0,
+    "villager_high_filter": "linear",
+    "villager_low_filter": "nearest",
     "direction_order": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
     "terrain_atlas_columns": 10
   },

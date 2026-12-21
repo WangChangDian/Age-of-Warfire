@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
-"""Read-only static self-test for the Warfire M1B P0 art pipeline repository files."""
+"""Static self-test and validator negative-fixture guards for the Warfire M1B P0 art pipeline."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import py_compile
+import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
 PIPE = Path(__file__).resolve().parent
@@ -16,6 +22,341 @@ PIPE = Path(__file__).resolve().parent
 def require(condition: bool, message: str, errors: list[str]) -> None:
     if not condition:
         errors.append(message)
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _write_rgba(path: Path, size: tuple[int, int], draw_fn) -> str:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img = Image.new("RGBA", size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    draw_fn(draw, img)
+    img.save(path, format="PNG", optimize=False)
+    return sha256_file(path)
+
+
+def _write_rgb(path: Path, size: tuple[int, int], draw_fn) -> str:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img = Image.new("RGB", size, (32, 42, 48))
+    draw = ImageDraw.Draw(img)
+    draw_fn(draw, img)
+    img.save(path, format="PNG", optimize=False)
+    return sha256_file(path)
+
+
+def build_validator_fixture(root: Path, config: dict) -> None:
+    """Create a compact complete valid render directory for validator positive/negative tests."""
+    directions = config["directions"]
+    v_exp = config["expected_assets"]["villager"]
+    t_exp = config["expected_assets"]["town_center"]
+    runtime_dir = root / "runtime"
+    runtime_dir.mkdir(parents=True, exist_ok=True)
+    (root / "manifest_draft.json").write_text(json.dumps({"schema_version": "fixture-draft"}, indent=2) + "\n", encoding="utf-8")
+
+    calibration = {
+        "pass": True,
+        "thresholds_px": {
+            "max_ground_error": 0.05,
+            "max_anchor_error": 0.05,
+            "max_footprint_error": 0.05,
+            "max_height_scale_error": 0.05,
+        },
+        "checks": {
+            "max_ground_projection_error_px": 0.0,
+            "anchor_projection_error_px": 0.0,
+            "max_footprint_corner_error_px": 0.0,
+            "height_scale_error_px": 0.0,
+        },
+    }
+    (root / "camera_calibration.json").write_text(json.dumps(calibration, indent=2) + "\n", encoding="utf-8")
+
+    # Villager: 112 beauty frames + one shared local mask; every frame differs by one pixel.
+    mask_rel = "units/egypt/age_01/villager/fixture_mask.png"
+    mask_sha = _write_rgba(root / "runtime" / mask_rel, (256, 256), lambda d, im: d.rectangle((120, 70, 123, 199), fill=(255, 255, 255, 255)))
+    runtime_frames: dict[str, dict[str, list[dict]]] = {}
+    for action, frame_count in v_exp["actions"].items():
+        runtime_frames[action] = {}
+        for direction in directions:
+            frames = []
+            for frame in range(frame_count):
+                rel = f"units/egypt/age_01/villager/{action}/{action}_{direction}_{frame:03d}.png"
+                color = (170, 110 + (frame * 7) % 50, 70, 255)
+                beauty_sha = _write_rgba(
+                    root / "runtime" / rel,
+                    (256, 256),
+                    lambda d, im, c=color, f=frame: (
+                        d.rectangle((100, 70, 155, 199), fill=c),
+                        d.rectangle((102 + f, 80, 103 + f, 81), fill=(20 + f, 40, 60, 255)),
+                    ),
+                )
+                frames.append(
+                    {
+                        "frame": frame,
+                        "texture": rel,
+                        "mask_texture": mask_rel,
+                        "texture_sha256": beauty_sha,
+                        "mask_texture_sha256": mask_sha,
+                    }
+                )
+            runtime_frames[action][direction] = frames
+
+    atlas_cfg = config["atlas_builder"]
+    high_cell = int(atlas_cfg["villager_cell_high_px"])
+    low_cell = int(atlas_cfg["villager_cell_low_px"])
+    atlases: dict[str, dict] = {}
+    for action, frame_count in v_exp["actions"].items():
+        columns, rows = frame_count, len(directions)
+        atlases[action] = {"columns": columns, "rows": rows}
+        for tier, cell, scale, filter_name in (
+            ("high", high_cell, float(atlas_cfg["villager_high_display_scale"]), atlas_cfg["villager_high_filter"]),
+            ("low", low_cell, float(atlas_cfg["villager_low_display_scale"]), atlas_cfg["villager_low_filter"]),
+        ):
+            size = (columns * cell, rows * cell)
+            beauty_rel = f"atlases/villager_{action}_{tier}.png"
+            mask_atlas_rel = f"atlases/villager_{action}_mask_{tier}.png"
+            beauty_sha = _write_rgba(root / "runtime" / beauty_rel, size, lambda d, im: d.rectangle((0, 0, 8, 8), fill=(200, 150, 90, 255)))
+            mask_atlas_sha = _write_rgba(root / "runtime" / mask_atlas_rel, size, lambda d, im: d.rectangle((0, 0, 4, 4), fill=(255, 255, 255, 255)))
+            atlases[action][tier] = {
+                "cell_px": cell,
+                "display_scale": scale,
+                "filter": filter_name,
+                "beauty": beauty_rel,
+                "mask": mask_atlas_rel,
+                "beauty_sha256": beauty_sha,
+                "mask_sha256": mask_atlas_sha,
+                "size_px": list(size),
+            }
+
+    # Town center: sprite/mask/control views.
+    town_base = "buildings/egypt/age_01/town_center"
+    town_sprite_rel = f"{town_base}/town_center_game.png"
+    town_mask_rel = f"{town_base}/town_center_mask.png"
+    town_sprite_sha = _write_rgba(root / "runtime" / town_sprite_rel, tuple(t_exp["canvas"]), lambda d, im: d.rectangle((100, 100, 411, 399), fill=(190, 150, 95, 255)))
+    town_mask_sha = _write_rgba(root / "runtime" / town_mask_rel, tuple(t_exp["canvas"]), lambda d, im: d.rectangle((250, 150, 257, 349), fill=(255, 255, 255, 255)))
+    control_views = {}
+    for view_name in ("front_orthographic", "plan"):
+        rel = f"{town_base}/town_center_{view_name}.png"
+        sha = _write_rgba(root / "runtime" / rel, (512, 512), lambda d, im: d.rectangle((150, 150, 360, 360), fill=(160, 120, 80, 255)))
+        control_views[view_name] = {"path": rel, "sha256": sha}
+
+    # Palm layers.
+    palm_layers = {}
+    for role, size in (("trunk", (384, 448)), ("canopy", (384, 448)), ("shadow", (384, 448)), ("full_preview", (384, 448))):
+        rel = f"environment/palm_tree/palm_tree_{role}.png"
+        if role == "shadow":
+            sha = _write_rgba(root / "runtime" / rel, size, lambda d, im: d.rectangle((100, 200, 280, 260), fill=(30, 25, 20, 128)))
+        elif role == "canopy":
+            sha = _write_rgba(root / "runtime" / rel, size, lambda d, im: d.rectangle((90, 60, 290, 260), fill=(80, 125, 60, 128)))
+        else:
+            sha = _write_rgba(root / "runtime" / rel, size, lambda d, im: d.rectangle((150, 80, 230, 360), fill=(120, 90, 55, 255)))
+        palm_layers[role] = {"path": rel, "sha256": sha}
+
+    # Environment / resource assets.
+    env_assets = {}
+    for asset_name in ("desert_shrub", "rock", "berry_bush", "gold_mine"):
+        sprite_rel = f"environment/{asset_name}/{asset_name}.png"
+        shadow_rel = f"environment/{asset_name}/{asset_name}_shadow.png"
+        sprite_sha = _write_rgba(root / "runtime" / sprite_rel, (256, 256), lambda d, im: d.rectangle((100, 100, 155, 180), fill=(120, 140, 80, 255)))
+        shadow_sha = _write_rgba(root / "runtime" / shadow_rel, (256, 256), lambda d, im: d.rectangle((90, 170, 165, 205), fill=(20, 18, 15, 128)))
+        env_assets[asset_name] = {
+            "draft_id": f"fixture.{asset_name}",
+            "canvas": [256, 256],
+            "anchor_px": [128, 192],
+            "sprite": {"path": sprite_rel, "sha256": sprite_sha},
+            "shadow": {"path": shadow_rel, "sha256": shadow_sha},
+        }
+
+    # Terrain tiles + strip atlas.
+    tile_order = config["expected_assets"]["terrain"]["tile_order"]
+    tiles = {}
+    tile_imgs = []
+    for key in tile_order:
+        rel = f"terrain/{key}.png"
+        path = root / "runtime" / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        img = Image.new("RGBA", (128, 64), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(img)
+        left_color = (220, 190, 130)
+        right_color = (65, 135, 65) if key == "sand_grass_transition" else ((45, 125, 165) if key == "sand_water_transition" else None)
+        for y in range(64):
+            for x in range(128):
+                if abs(x - 64) / 63.0 + abs(y - 32) / 31.0 <= 1.0:
+                    if right_color is not None:
+                        c = left_color if x < 64 else right_color
+                    else:
+                        base = (200, 175, 120) if key.startswith("sand") else ((95, 150, 75) if key.startswith("grass") else (70, 140, 180))
+                        delta = ((x * 7 + y * 13) % 17) - 8
+                        c = tuple(max(0, min(255, v + delta)) for v in base)
+                    draw.point((x, y), fill=(*c, 255))
+        img.save(path, format="PNG", optimize=False)
+        tiles[key] = {"path": rel, "sha256": sha256_file(path)}
+        tile_imgs.append(img)
+    atlas_path = runtime_dir / "atlases" / "terrain_atlas.png"
+    atlas_path.parent.mkdir(parents=True, exist_ok=True)
+    terrain_atlas = Image.new("RGBA", (128 * len(tile_imgs), 64), (0, 0, 0, 0))
+    for idx, img in enumerate(tile_imgs):
+        terrain_atlas.alpha_composite(img, (idx * 128, 0))
+    terrain_atlas.save(atlas_path, format="PNG", optimize=False)
+
+    runtime_manifest = {
+        "schema_version": "m1b-p0-runtime-manifest-v1",
+        "status": "P0_FIXTURE",
+        "not_content_package": True,
+        "directions": directions,
+        "team_colors": config.get("team_colors", {}),
+        "assets": {
+            "villager": {
+                "draft_id": "fixture.villager",
+                "canvas": v_exp["canvas"],
+                "anchor_px": v_exp["anchor_px"],
+                "directions": directions,
+                "runtime_frames": runtime_frames,
+                "atlases": atlases,
+            },
+            "town_center": {
+                "draft_id": "fixture.town_center",
+                "canvas": t_exp["canvas"],
+                "anchor_px": t_exp["anchor_px"],
+                "sprite": {"path": town_sprite_rel, "sha256": town_sprite_sha},
+                "mask": {"path": town_mask_rel, "sha256": town_mask_sha},
+                "control_views": control_views,
+            },
+            "palm_tree": {
+                "draft_id": "fixture.palm",
+                "canvas": [384, 448],
+                "anchor_px": [192, 392],
+                "layers": palm_layers,
+            },
+            **env_assets,
+        },
+        "terrain": {
+            "tile_order": tile_order,
+            "tiles": tiles,
+            "atlas": {"path": "atlases/terrain_atlas.png", "sha256": sha256_file(atlas_path)},
+        },
+        "raw_to_runtime": {},
+    }
+    (root / "runtime_manifest.json").write_text(json.dumps(runtime_manifest, indent=2) + "\n", encoding="utf-8")
+
+    # Godot evidence: clean screenshots/ + annotated/, log with computed markers.
+    clean = {
+        "01_standard_1280x720.png": (1280, 720),
+        "01b_standard_960x540.png": (960, 540),
+        "02_tree_occlusion_closeup_1280x720.png": (1280, 720),
+        "03_building_occlusion_closeup_1280x720.png": (1280, 720),
+        "04_directions_idle_walk_1280x720.png": (1280, 720),
+        "05_teamcolor_quality_tiers_1280x720.png": (1280, 720),
+    }
+    annotated = {
+        "02_tree_occlusion_annotated_1280x720.png": (1280, 720),
+        "03_building_occlusion_annotated_1280x720.png": (1280, 720),
+        "04_directions_idle_walk_annotated_1280x720.png": (1280, 720),
+        "05_teamcolor_quality_tiers_annotated_1280x720.png": (1280, 720),
+        "06_grid_calibration_annotated_1280x720.png": (1280, 720),
+    }
+    for folder, shots in (("screenshots", clean), ("annotated", annotated)):
+        for name, size in shots.items():
+            if name == "05_teamcolor_quality_tiers_1280x720.png":
+                _write_rgb(
+                    root / folder / name,
+                    size,
+                    lambda d, im: (
+                        d.rectangle((80, 100, 300, 300), fill=(210, 160, 80)),
+                        d.rectangle((180, 430, 300, 650), fill=(61, 115, 217)),
+                        d.rectangle((700, 430, 820, 650), fill=(214, 74, 68)),
+                    ),
+                )
+            else:
+                _write_rgb(root / folder / name, size, lambda d, im, n=name: d.rectangle((60, 60, 60 + (len(n) % 80) * 4, 60 + (len(n) % 80) * 4), fill=(180, 130, 70)))
+    log_lines = [
+        "ASSET_IMPORT_LOAD_CHECK ok=true checked=21 failures=0",
+        "DIRECTION_ANIMATION_SWITCH idle_changes=64 expected=64 walk_changes=64 expected=64 ok=true",
+        "GODOT_ISO_CALIBRATION tilemap_shape=ISOMETRIC layout=DIAMOND_DOWN tile_size=128x64 map_to_local_max_delta_px=0.000000000 roundtrip_max_cells=0.000000000000 used_cells=529 pass=true",
+        "TREE_SORT_KEY_POSITION_CHECK behind_y=40.00 tree_y=64.00 front_y=110.00 behind_before_tree=true front_after_tree=true note=sort_key_position_only_not_pixel_occlusion_assertion",
+        "BUILDING_SORT_KEY_POSITION_CHECK behind_y=-28.00 building_y=0.00 front_y=54.00 behind_before_building=true front_after_building=true note=sort_key_position_only_not_pixel_occlusion_assertion",
+        "QUALITY_TIER_CHECK high_atlas_loaded=true low_atlas_loaded=true high_mask_loaded=true low_mask_loaded=true high_cell=256 low_cell=128 high_display_scale=1.0 low_display_scale=2.0 high_filter=linear low_filter=nearest high_team=blue low_team=red pass=true",
+    ]
+    for name in clean:
+        log_lines.append(f"SCREENSHOT group=screenshots name={name} size=fixture path=fixture")
+    for name in annotated:
+        log_lines.append(f"SCREENSHOT group=annotated name={name} size=fixture path=fixture")
+    log_lines.append("GODOT_PROTOTYPE_OK clean_screenshots=6 annotated_screenshots=5 failures=0")
+    (root / "godot_prototype.log").write_text("\n".join(log_lines) + "\n", encoding="utf-8")
+
+
+def run_validator(fixture: Path, config_path: Path) -> tuple[int, dict, str]:
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(PIPE / "asset_validator" / "validate_assets.py"),
+            "--render-dir",
+            str(fixture),
+            "--config",
+            str(config_path),
+            "--require-godot-evidence",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    report_path = fixture / "validator_report.json"
+    report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else {}
+    return proc.returncode, report, proc.stdout + proc.stderr
+
+
+def run_negative_fixture_tests(config_path: Path, config: dict, errors: list[str]) -> None:
+    with tempfile.TemporaryDirectory(prefix="warfire-art-validator-neg-") as tmp:
+        base = Path(tmp) / "base"
+        build_validator_fixture(base, config)
+        rc, report, output = run_validator(base, config_path)
+        if rc != 0 or not report.get("summary", {}).get("passed"):
+            errors.append(f"validator fixture baseline should pass rc={rc} output={output[-800:]}")
+            return
+
+        def scenario(name: str, mutate, expected_failed_id: str) -> None:
+            case_dir = Path(tmp) / name
+            shutil.copytree(base, case_dir)
+            mutate(case_dir)
+            case_rc, case_report, case_output = run_validator(case_dir, config_path)
+            failed_ids = case_report.get("summary", {}).get("failed_ids", [])
+            if case_rc == 0 or expected_failed_id not in failed_ids:
+                errors.append(f"negative scenario {name} expected failure {expected_failed_id}, got rc={case_rc} failed_ids={failed_ids} output={case_output[-600:]}")
+
+        def remove_high_atlas(case: Path) -> None:
+            (case / "runtime" / "atlases" / "villager_idle_high.png").unlink()
+
+        def remove_low_atlas(case: Path) -> None:
+            (case / "runtime" / "atlases" / "villager_walk_low.png").unlink()
+
+        def wrong_high_cell(case: Path) -> None:
+            manifest_path = case / "runtime_manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["assets"]["villager"]["atlases"]["idle"]["high"]["cell_px"] = 128
+            manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+        def remove_high_mask(case: Path) -> None:
+            (case / "runtime" / "atlases" / "villager_idle_mask_high.png").unlink()
+
+        def forge_quality_marker(case: Path) -> None:
+            log_path = case / "godot_prototype.log"
+            lines = log_path.read_text(encoding="utf-8").splitlines()
+            lines = [
+                "QUALITY_TIER_CHECK high_atlas_loaded=true low_atlas_loaded=true high_cell=256 low_cell=128 low_display_scale=2.0"
+                if line.startswith("QUALITY_TIER_CHECK ") else line
+                for line in lines
+            ]
+            log_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        scenario("missing_high_atlas", remove_high_atlas, "villager_idle_high_beauty_atlas")
+        scenario("missing_low_atlas", remove_low_atlas, "villager_walk_low_beauty_atlas")
+        scenario("wrong_high_cell", wrong_high_cell, "villager_idle_high_tier_contract")
+        scenario("missing_high_mask", remove_high_mask, "villager_idle_high_mask_atlas")
+        scenario("forged_quality_marker", forge_quality_marker, "godot_quality_tier_marker")
 
 
 def main() -> int:
@@ -35,6 +376,14 @@ def main() -> int:
     require(config.get("animations", {}).get("idle", {}).get("frames") == 6, "idle frame count must be 6", errors)
     require(config.get("animations", {}).get("walk", {}).get("frames") == 8, "walk frame count must be 8", errors)
     require(set(config.get("expected_assets", {})) == {"villager", "town_center", "palm_tree", "desert_shrub", "rock", "berry_bush", "gold_mine", "terrain"}, "expected asset set mismatch", errors)
+    v_mask = config.get("expected_assets", {}).get("villager", {}).get("team_mask", {})
+    t_mask = config.get("expected_assets", {}).get("town_center", {}).get("team_mask", {})
+    require(v_mask.get("min_fraction_of_opaque_bbox") == 0.03 and v_mask.get("max_fraction_of_opaque_bbox") == 0.10, "villager team mask threshold must stay 0.03-0.10", errors)
+    require(t_mask.get("min_fraction_of_opaque_bbox") == 0.002 and t_mask.get("max_fraction_of_opaque_bbox") == 0.05, "town center team mask threshold must stay 0.002-0.05", errors)
+    atlas_cfg = config.get("atlas_builder", {})
+    require(atlas_cfg.get("villager_cell_high_px") == 256 and atlas_cfg.get("villager_cell_low_px") == 128, "atlas cell sizes must be 256/128", errors)
+    require(atlas_cfg.get("villager_high_display_scale") == 1.0 and atlas_cfg.get("villager_low_display_scale") == 2.0, "atlas display scales must be 1.0/2.0", errors)
+    require(atlas_cfg.get("villager_high_filter") == "linear" and atlas_cfg.get("villager_low_filter") == "nearest", "atlas filter declarations must be linear/nearest", errors)
 
     spec_names = ["villager", "town_center", "palm_tree", "desert_shrub", "rock", "berry_bush", "gold_mine", "terrain_samples"]
     for name in spec_names:
@@ -77,6 +426,20 @@ def main() -> int:
     if shell.is_file() and subprocess.run(["zsh", "-n", str(shell)], capture_output=True).returncode != 0:
         errors.append("run_godot_prototype.sh zsh syntax error")
 
+    # D-002 static guard: no hardcoded atlas_loaded=true literal in main.gd.
+    main_gd_path = PIPE / "godot_prototype" / "main.gd"
+    if main_gd_path.is_file():
+        main_gd = main_gd_path.read_text(encoding="utf-8")
+        require(re.search(r"(?:high|low)_atlas_loaded\s*=\s*true\b", main_gd) is None, "main.gd must not hardcode atlas_loaded=true", errors)
+        require("high_atlas_loaded=true" not in main_gd and "low_atlas_loaded=true" not in main_gd, "main.gd contains hardcoded atlas_loaded=true literal", errors)
+        require("TREE_SORT_KEY_POSITION_CHECK" in main_gd and "BUILDING_SORT_KEY_POSITION_CHECK" in main_gd, "main.gd missing sort-key position check markers", errors)
+        require("TREE_OCCLUSION_SORT" not in main_gd and "BUILDING_OCCLUSION_SORT" not in main_gd, "main.gd still uses legacy occlusion assertion marker names", errors)
+        require("ANNOTATED_SCREENSHOT_DIR" in main_gd and "CLEAN_SCREENSHOT_DIR" in main_gd, "main.gd must separate clean and annotated screenshot groups", errors)
+
+    # Validator negative fixtures (temporary directories; validator must reject each mutation).
+    if config and config_path.is_file():
+        run_negative_fixture_tests(config_path, config, errors)
+
     # Guard: no large binary sources/renders accidentally placed inside tracked tools directory.
     for path in PIPE.rglob("*"):
         if path.is_file() and path.suffix.lower() in {".blend", ".blend1", ".png", ".jpg", ".jpeg", ".mp4", ".wav"}:
@@ -87,7 +450,7 @@ def main() -> int:
             print(f"ART_PIPELINE_SELFTEST_ERROR {err}", file=sys.stderr)
         print(f"ART_PIPELINE_SELFTEST_FAILED errors={len(errors)}", file=sys.stderr)
         return 1
-    print("ART_PIPELINE_SELFTEST_OK checks=passed")
+    print("ART_PIPELINE_SELFTEST_OK checks=passed negative_fixtures=5")
     return 0
 
 

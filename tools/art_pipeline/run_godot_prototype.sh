@@ -1,7 +1,7 @@
 #!/bin/zsh
 set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
-RENDER_DIR="${1:-$HOME/.warfire/smoke/m1-p0-egypt-art-20261221}"
+RENDER_DIR="${1:-$HOME/.warfire/smoke/m1b-r2-egypt-art-20261222}"
 PROJECT_DIR="${2:-$RENDER_DIR/godot_prototype}"
 GODOT_BIN="${GODOT_BIN:-/Applications/Godot.app/Contents/MacOS/Godot}"
 TEMPLATE_DIR="$ROOT_DIR/tools/art_pipeline/godot_prototype"
