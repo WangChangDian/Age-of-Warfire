@@ -14,6 +14,14 @@
 
 ## 2. 近期摘要
 
+### 2026-12-21（M0 架构治理、文档基线收敛与 ADR 建立）
+
+- 按项目负责人 C1–C10 决策建立 `docs/adr/0015`–`0024` 与 [ADR 索引](adr/INDEX.md)，保留 ADR-0004/0005/0012/0014 历史并精确标注 SUPERSEDED/部分替代范围；目标架构与 P1 过渡分层（Java 21/Netty/WSS/Protobuf/30 Tick/15 Hz P1 后迁移；当前保留 Godot Headless/ENet/20 Tick）。
+- 建立 [决策登记](烽火纪元美术与架构/audit/DECISION_REGISTER.md)、[冲突矩阵](烽火纪元美术与架构/audit/CONFLICT_MATRIX.md)、[ID 命名规范](烽火纪元美术与架构/audit/ID_NAMING.md)、[UNSET/DEFERRED 台账](烽火纪元美术与架构/audit/UNSET_REGISTER.md) 与 [M0 变更报告](烽火纪元美术与架构/audit/M0_CHANGE_REPORT.md)。
+- 清理 A v1.5 / B v1.5 / C v1.2 的版本/断链/重复引用、P1 古埃及单文明、3V3/600/800 与 4V4 Legacy、双资源/农田/市场/贸易马车、2.5D Blender、平面地图、离线分包/热更新延后、ID 示例、C6 UNSET 与 Godot 4.8 引用；同步 P00–P15/生成器/合集及 Markdown/Word。
+- 旧蓝图与现行规范加状态/交叉引用（有效工程合同保留，冲突条款标 TRANSITIONAL/LEGACY/SUPERSEDED）；C6 未确认的常驻/折叠按钮仅登记 UNSET，不改旧 UI 规范、不生成生效 UI 改造任务。
+- 边界与验证：只改文档/ADR/索引/校验；不改游戏代码、内容包 0.2.1、Catalog Hash、simulation_version、网络协议、AIProfile、阈值、美术或构建产物；未运行 `tools/ci.sh --full`。最终执行链接检查、SHA256SUMS、字体检查、`git diff --check` 与快速门禁（日志路径与最终 hash 见 M0 报告；未执行项不写成通过）。
+
 ### 2026-12-16
 
 - **P1 三档平衡冻结**：`ai.normal` 作为标准四时代主线，`ai.easy`/`ai.hard` 为早期决战档位；不改内容包、AIProfile、阈值或既有产物。证据 `~/.warfire/smoke/p1-balance-freeze-20261216/EVIDENCE.md`。
@@ -114,11 +122,21 @@
 | ADR-0009 | 权威可见性与 TeamObservation | 已批准；距离视野、队伍共享与观察边界 |
 | ADR-0010 | 科技树定义 | 已批准；单根、时代节点、前置校验与内容驱动 |
 | ADR-0011 | iOS Engine-resident 宿主语义 | 已被 ADR-0013 取代（历史记录） |
-| ADR-0012 | 四时代经济预算 | 已批准；四时代经济/解锁预算与可测门禁 |
+| ADR-0012 | 四时代经济预算 | P1/0.2.1 过渡与 Legacy 数值批准；目标双资源/3V3/非竞技统计见 ADR-0016/0017/0023 |
 | ADR-0013 | Godot 完整客户端 App | 已批准；移除 uni-app x/UTS/HBuilderX/DCloud 宿主链 |
-| ADR-0014 | 断线宽限期后托管、判负与席位处理 | 已批准（2026-12-17，方案 C：保留至比赛结束）：超窗拒绝本人重连但保留席位/单位/建筑/主基地/资源/队列至结束，无 AI 托管、判负或席位释放；已接受/已排队命令继续，未确认命令不重放 |
+| ADR-0014 | 断线宽限期后托管、判负与席位处理 | 方案 C 继续有效；4V4 背景部分被 ADR-0016 替代，20 Tick/1800 由 ADR-0015 限定为 P1 过渡参数 |
+| ADR-0015 | Java 目标服务端与 P1 Godot Headless 过渡 | 已批准：TARGET Java 21/Netty/纯 Java Simulation Core/30 Tick/15 Hz/WSS/Protobuf；P1 临时保留 Godot Headless/ENet/20 Tick；P1 后迁移 |
+| ADR-0016 | 3V3 正式标准与 4V4 Legacy | 已批准：3V3（6 人）正式标准、600 人口总设计基线、800 实体仅压力档；旧 4V4/8 人保留 Legacy 回归 |
+| ADR-0017 | 食物/黄金双资源与规则集隔离 | 已批准：仅食物/黄金、农田永久停用、传统市场兑换 Legacy、主城贸易马车仅队友主城且参数 UNSET；0.2.1 冻结 Legacy |
+| ADR-0018 | 20 文明分波与古埃及 P1 | 已批准：P1 古埃及单文明单地图；P1 后四大核心文明、再分波 20 文明；civ.warfire 保留 Legacy |
+| ADR-0019 | 2.5D Blender 美术主线 | 已批准：正交 Yaw45/Elev30、128×64、128–160px、8 方向、局部队色 Mask、P0 门禁；旧矢量 Legacy/回退 |
+| ADR-0020 | 平面地图与新地图 Schema | 已批准：六档尺寸、无高低/悬崖/坡道、统一倍率/通行、双资源生态、隐蔽权威规则；旧地图 Legacy |
+| ADR-0021 | 离线地图编辑器与合法性 | 已批准：先离线编辑器、基础合法性不强制公平评分；上传/审核/推荐/UGC 服务 DEFERRED |
+| ADR-0022 | 离线资源分包与在线更新延后 | 已批准：离线包/Manifest/SHA-256/版本锁/回滚；在线下载/热更新/公网更新服务器 DEFERRED |
+| ADR-0023 | 功能/确定性/经济账本与非竞技统计 | 已批准：不建文明/3V3 阵容胜率/强度统计/胜率门禁；保留功能/DPS/账本/确定性/性能/安全测试 |
+| ADR-0024 | 文档权威、状态与冲突归档治理 | 已批准：AGENTS/ADR/A/B/C/P00–P15/Schema/STATUS/archive 权威关系与 TARGET/CURRENT/TRANSITIONAL/LEGACY/UNSET/DEFERRED/SUPERSEDED |
 
-完整 ADR 见 `docs/adr/`；历史记录不删除，只在索引标注取代关系。
+完整 ADR 见 [docs/adr/INDEX.md](adr/INDEX.md)；历史记录不删除，只在索引标注取代关系。
 
 ## 4. 阶段结果与当前风险
 

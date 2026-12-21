@@ -1,5 +1,8 @@
 # ADR-0009：权威可见性与 TeamObservation 边界
 
+> **目标地图补充（2026-12-21）：** P1 距离视野/TeamObservation 边界继续有效；TARGET 新版地图的森林/灌木隐蔽由 ADR-0020 补充（己方/队友所属色轮廓、敌方未发现不可见、灌木内禁远程、攻击暴露、权威判定、未授权不下发），具体发现/暴露/重叠等细则为 UNSET。
+
+
 - 状态：已批准（项目负责人于 2026-12-14 批准 P1-A0 方向）
 - 日期：2026-12-14
 - 关联版本：技术设计蓝图 v1.4；`docs/gameplay/GAMEPLAY_SPEC.md`；`docs/gameplay/VISIBILITY_SPEC.md`

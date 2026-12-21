@@ -1,7 +1,8 @@
 # 烽火纪元开发环境现状
 
-> 更新时间：2026-12-17
+> 更新时间：2026-12-21（M0 架构治理同步）
 > 适用阶段：Godot 4.8 完整客户端 App（ADR-0013）；当前开发调试标识 `com.warfire.game`，正式 Android applicationId / iOS Bundle ID 与发布签名未配置。
+> 架构边界（M0）：当前 P1 联机为 Godot Headless + Spring Boot 控制面 + ENet/UDP + 20 Tick/s（TRANSITIONAL）；TARGET 为 Java 21 + Netty + 纯 Java Simulation Core + 30 Tick/s/15 Hz 初始测试基线 + WSS/TLS/Protobuf（ADR-0015），尚未迁移。当前环境只记录本机真实工具链，不把目标依赖写成已安装。
 > 当前设备安装状态、包哈希、验收事实与未完成项以 [STATUS.md](STATUS.md) 为准；历史环境与旧宿主流水见 [ENVIRONMENT_HISTORY.md](archive/history/ENVIRONMENT_HISTORY.md)。
 
 ## 1. 当前开发环境与工具链

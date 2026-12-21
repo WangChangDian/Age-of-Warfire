@@ -1,11 +1,13 @@
 # MAP_DATA_SPEC：地图逻辑与表现数据规范
 
-**级别：MUST**  
+> **M0 状态（2026-12-21，TRANSITIONAL / LEGACY）：** 本文保留为现有 P1 两张旧地图与旧 Schema/验证器的工程合同（旧 48×48、64×64、旧资源/生成点/公平规则为 LEGACY）；不原地改造旧地图/旧 Schema。TARGET 新版地图基线为 [C v1.2](../烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md) 与 [ADR-0020](../adr/0020-planar-map-and-v2-map-baseline.md)/[ADR-0021](../adr/0021-offline-map-editor-and-validation.md)：平面、六档正方形尺寸、统一倍率/通行、双资源生态、新版 Schema/内容包；旧地图迁移需工具与报告。当前事实以 [STATUS.md](../STATUS.md) 为准，未定项见 [UNSET 台账](../烽火纪元美术与架构/audit/UNSET_REGISTER.md)。
+
+**级别：MUST**
 **关联规范：ART_DIRECTION、MAP_ART_GUIDELINES、CONTENT_PACK_SPEC、CONTENT_SCHEMA、CONTENT_VALIDATION。**
 
 ## 1. 设计目标
 
-地图是一个可版本化、可校验、可复现的内容资产。地图数据必须独立描述地形视觉、逻辑通行、阻挡、资源、出生区、建筑放置、装饰、环境和寻路成本。地图画面不能作为唯一真相来源。必须分离并计算三个哈希：`logical_map_hash` 覆盖影响比赛规则的数据；`presentation_hash` 覆盖纯视觉资源/表现配置；`map_root_hash` 覆盖整张地图包的所有正式内容文件。比赛 Header 锁定三个哈希，Headless Simulation 只读取逻辑数据。
+地图是一个可版本化、可校验、可复现的内容资产。地图数据必须独立描述地形视觉、逻辑通行、阻挡、资源、出生区、建筑放置、装饰、环境和寻路成本。地图画面不能作为唯一真相来源。必须分离并计算三个哈希：`logical_map_hash` 覆盖影响比赛规则的数据；`presentation_hash` 覆盖纯视觉资源/表现配置；`map_root_hash` 覆盖整张地图包的所有正式内容文件。比赛 Header 锁定三个哈希；P1 过渡由 Headless Simulation、TARGET 由 Java Simulation Core 只读取逻辑数据，二者共享逻辑/表现/根哈希契约（ADR-0020）。
 
 ## 2. 投影与坐标约定
 
@@ -73,7 +75,7 @@ cell_y = round((v - u) / 2)
 - `blockers`：阻挡格、边界和动态阻挡初始化信息。
 - `navigation_cost`：移动代价和特殊地形成本。
 - `building_zones`：允许/禁止建筑的区域规则。
-- `resource_nodes`：木材、食物、石材、金属等资源节点。
+- `resource_nodes`（旧 0.2.1 LEGACY 可为木材/食物/黄金等；TARGET 仅食物/黄金，木石仅美术材质，不设经济节点）：节点类型、储量与交互定义。
 - `player_spawns`：队伍和席位出生点。
 - `decorations`：树木、岩石、草簇和纯表现装饰。
 - `environment`：仅表现的环境 Profile。
@@ -172,7 +174,7 @@ cell_y = round((v - u) / 2)
     {"region_id": "decor.north_forest", "generator_id": "scatter.forest_cluster", "seed": 9123, "zone_ref": "zones/north_forest.bin"}
   ],
   "environment_profile_id": "environment.clear_day",
-  "balance_profile_id": "balance.4v4.standard"
+  "balance_profile_id": "balance.legacy_lan_4v4"
 }
 ```
 

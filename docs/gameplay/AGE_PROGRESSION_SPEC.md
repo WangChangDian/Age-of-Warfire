@@ -1,5 +1,8 @@
 # AGE_PROGRESSION_SPEC：四时代推进契约
 
+> **M0 状态（2026-12-21，P1 / LEGACY）：** 本文四时代研究契约与 `core.base 0.2.1` 数值作为 P1 过渡/Legacy 冻结保留，不原地改写（ADR-0012）。TARGET 新规则集/内容包独立版本，食物/黄金双资源、农田永久停用、3V3/600 总人口设计基线及新地图规则见 ADR-0016/0017/0018/0020/0022；旧木材成本与旧时代/科技数值不得自动换算或混入新版正式配置。
+
+
 **级别：MUST（原型基线）**
 **适用：标准发展战、单机 AI、后续权威网络与回放**
 **关联：`GAMEPLAY_SPEC.md`、`CONTENT_SCHEMA.md`、ADR-0010、`TechnologyTreeDefinition`**

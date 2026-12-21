@@ -1,11 +1,13 @@
 # NETWORK_AND_BACKEND：联机、控制面与后端验证
 
+> **M0 状态（2026-12-21，TRANSITIONAL / LEGACY）：** 本文当前联机路径为 P1 过渡：Godot Headless 权威 + Spring Boot 控制面 + ENet/UDP + 20 Tick/s、旧 1V1–4V4/8 人 Legacy 房间与 LAN/重连。TARGET 为 Java 21 + Netty + WSS/TLS + Protobuf、纯 Java Simulation Core、30 Tick/s/15 Hz 初始测试基线，见 [ADR-0015](../adr/0015-server-target-and-p1-transition.md)；P1 后单独迁移，未验证不删除旧系统。旧 4V4/多真机结果仅历史/回归，当前事实以 [STATUS.md](../STATUS.md) 为准。
+
 **级别：MUST**（联机/后端相关任务的现行规范入口）
 本文件合并原 `P2_CLIENT`、`P2_NETWORK`、`P3_4V4_NETWORK`、`BACKEND_SMOKE`、`GAME_SERVER_AGENT` 中仍然有效的规定，去除重复历史流水。当前安装状态、证据结论和未完成项以 [docs/STATUS.md](../STATUS.md) 为准；历史原文见 [docs/archive/INDEX.md](../archive/INDEX.md)。
 
 ## 1. 权威与安全不变量
 
-- 唯一权威模拟位于 Godot Headless。Spring Boot 只处理游客身份、资料、房间/席位、Join Ticket、比赛目录和回放元数据，不得计算资源、移动、伤害、视野或结果；客户端和 Java 不得复制战斗规则。
+- P1 过渡的唯一权威模拟位于 Godot Headless；Spring Boot 只处理游客身份、资料、房间/席位、Join Ticket、比赛目录和回放元数据，不得计算资源、移动、伤害、视野或结果。TARGET 改为纯 Java Simulation Core（Java 21/Netty），客户端与业务服务仍不得复制战斗规则（ADR-0015）。
 - 默认入口保持离线单人；“联机对战”由用户主动进入。未配置后端或后端不可达时 fail-closed，不崩溃、不自动联机，不阻塞单人和返回大厅。
 - 当前只实现开发游客登录，不是正式账号体系。访问 Token、Join Ticket、`WARFIRE_JOIN_TICKET_SECRET`、`~/.warfire/dev.env`、Authorization 和响应正文禁止写入仓库日志或证据。
 - 原始访问 Token 只在创建游客身份时返回一次；Redis 只保存 Token 的 SHA-256 键。Join Ticket 只返回当前认证玩家，不向他人泄露。
@@ -39,7 +41,7 @@ OpenAPI 当前契约为 `contracts/http-openapi.yaml`（OpenAPI 3.1.0 / API 0.6.
 ## 3. 房间、席位与开局交接
 
 - 启动大厅不发起网络请求；进入“联机对战”才懒加载 `WarfireBackendClient`。
-- 地图来自 `ContentRegistry`，席位按地图 `player_spawns` 与后端 `game_map.max_slots_per_team` 双重校验。十字路仅 1V1，大战前线支持 1V1–4V4；超限返回 `MAP_SLOTS_UNSUPPORTED`，UI 禁用不支持项。
+- P1/LEGACY 地图来自旧 `ContentRegistry`，席位按旧地图 `player_spawns` 与后端 `game_map.max_slots_per_team` 双重校验（十字路 1V1、大战前线旧 1V1–4V4）；超限返回 `MAP_SLOTS_UNSUPPORTED`。TARGET 采用 C v1.2 新地图/模式配置与 3V3 正式标准，旧 4V4 不再作为新版容量承诺（ADR-0016/0020）。
 - 房间页轮询在离开、返回单人、切后台和节点销毁时停止并取消请求。用户房间操作等待在途轮询完成后再发起，避免单请求 transport 产生 `NETWORK_REQUEST_BUSY` 误报。
 - 房主使用 `StartMatchResponse`，其他成员调用 `GET .../join-ticket`。双方都必须校验 room/match/map/port/协议/Catalog Hash，再写入 `user://network_session.json` 并切换 Battle；Battle `_ready()` 读取后立即消费，进入单人或返回大厅时再次清理。
 - 联机会话输入来源固定为环境变量、`user://network_session.json`、忽略入库的 `res://network_session.local.json`；票据和会话文件不得提交 Git。

@@ -1,5 +1,7 @@
 # CONTENT_VERSIONING：内容版本、兼容与比赛锁定
 
+> **M0 状态（2026-12-21，TARGET / LEGACY）：** 旧 `core.base 0.2.1` 冻结为 LEGACY，不原地改哈希；TARGET 新规则集（命名方案 `ruleset.core.v2`/`core.v2`，最终待规范定稿）与新内容包独立版本，禁止新旧经济/规则同局混用（ADR-0017/0022）。当前允许离线资源分包、版本锁定、SHA-256/结构/依赖/兼容校验与受控离线切换/回滚；在线下载/远程替换/热更新/任意 PCK 加载为 DEFERRED，须另行 ADR。当前事实见 [STATUS.md](../STATUS.md)，未定项见 [UNSET 台账](../烽火纪元美术与架构/audit/UNSET_REGISTER.md)。
+
 **级别：MUST**
 
 ## 1. 三种版本必须分开
@@ -7,6 +9,7 @@
 - `schema_version`：内容数据结构版本。结构改变、字段语义改变时升级；不等同于内容更新。
 - `content_version`：单个内容包的 SemVer。定义内容本身的增删改。
 - `game_build_id` / `simulation_version` / `protocol_version`：游戏构建、权威模拟和网络协议版本，互相独立。
+- `ruleset_version` / `map_schema_version` / 资源包版本 / 客户端版本必须区分；对局锁定规则集、内容包、地图、资源兼容版本（Manifest/指纹），重连沿用原版本，版本不匹配明确拒绝。
 
 ## 2. SemVer 规则
 
@@ -43,7 +46,7 @@
 
 `game_build_id`、`simulation_version`、`protocol_version`、`ruleset_version`、`content_catalog_hash`、`map_id`、`map_version`、`map_hash`、每个玩家 `civilization_id`/`pack_version`/`pack_hash`、`rng_seed`、`tick_rate`。
 
-比赛期间禁止热替换。服务器校验客户端内容兼容性；客户端不能自行宣布兼容。
+比赛期间禁止热替换。服务器校验客户端内容兼容性；客户端不能自行宣布兼容。校验失败不得标为可用，禁止直接覆盖使用中资源；哈希不等于来源可信。当前在线下载/热更新为 DEFERRED（ADR-0022）。
 
 ## 6. 回放兼容
 

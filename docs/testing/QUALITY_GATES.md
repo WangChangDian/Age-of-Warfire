@@ -1,5 +1,7 @@
 # QUALITY_GATES：内容与版本质量门禁
 
+> **M0 状态（2026-12-21，TARGET / LEGACY）：** 本文保留当前门禁结构与 P1/Legacy 自动测试要求。TARGET 正式标准为 3V3（6 人）、600 人口设计基线、800 实体压力档；旧 4V4/8 人测试仅作 LEGACY 回归，不作为新版正式玩法/容量/发布门禁。发布门禁覆盖功能正确性、Schema/资源/规则一致、确定性、经济账本、性能/稳定/安全/漏洞、美术与用户确认；**不设文明/3V3 阵容胜率、强度排行、兵种互补评分门禁**（ADR-0023）。未确认参数见 [UNSET 台账](../烽火纪元美术与架构/audit/UNSET_REGISTER.md)，当前事实见 [STATUS.md](../STATUS.md)。
+
 **级别：MUST**
 **任何正式发布候选均必须执行完整发布门禁。**
 
@@ -40,7 +42,8 @@
 
 - Gate 0–3 通过；
 - Android/iOS 逻辑 Content Catalog Hash 一致；
-- 4V4、观战、回放和重连兼容测试通过；
+- TARGET 3V3（6 人）/600 总人口/800 实体压力档的功能、确定性、经济账本、性能/安全测试通过；观战、回放与重连兼容通过；旧 4V4/8 人仅作 LEGACY 回归，不作为新版发布门禁；
+- 不设置也不发布文明/3V3 阵容胜率、强度排行或兵种互补评分门禁；
 - 性能预算通过；
 - 版本和内容快照锁定；
 - 工件哈希和签名验证通过；
@@ -91,7 +94,7 @@
 | 新文明 | 文明插件门禁、AI/模拟测试、对战、观战、回放和全文明注册回归 |
 | 新技能/Effect 参数 | 规则校验、确定性、效果单测、战斗模拟和性能预算 |
 | 新 Trigger/Condition/Effect | L3 审核、Registry/Schema、权限/确定性/性能测试、跨文明完整回归 |
-| Simulation/Protocol/Registry 改动 | 全部核心回归、4V4、观战、重连、回放、性能和版本兼容 |
+| Simulation/Protocol/Registry 改动 | 全部核心功能/确定性/经济账本回归、TARGET 3V3 口径、观战/重连/回放、性能与版本兼容；旧 4V4 仅 LEGACY 回归 |
 | Godot 版本升级 | 插件 smoke、导入、Android/iOS 原生集成、构建、运行、性能和回放回归 |
 
 ## 4. 影响分析规则
@@ -110,7 +113,7 @@ ERROR 不允许豁免。WARNING 如需在 Release 保留，必须提交负责人
 
 ```bash
 tools/ci.sh          # 按需快速汇总：内容、字体、Schema、核心 Godot 测试
-tools/ci.sh --full   # 高风险/发布候选全量：快速汇总 + AI + Maven + 弱网代理/重连/4V4/观战/Backend 全链路；不是日常任务默认动作
+tools/ci.sh --full   # 高风险/发布候选全量：快速汇总 + 功能/确定性/经济账本 + Maven + 弱网代理/重连/观战/Backend + 旧 4V4 Legacy 回归；不是日常任务默认动作
 ```
 
 快速门禁至少执行：
@@ -133,7 +136,7 @@ tools/ci.sh --full   # 高风险/发布候选全量：快速汇总 + AI + Maven 
 
 Lobby 测试至少覆盖：启动停留大厅、不自动进入 Battle、标题/副标题/版本、三档 AI 难度持久化、当前音频输出状态/总静音自证、滑杆预览与关闭保存、进入 Battle、Back/准备层/暂停层/结算层退出返回大厅、退出时关闭网络、停止音频、恢复 `paused=false` 和音频总线未静音，以及大厅退出 App 二次确认的取消/Back/`ui_cancel`/确认按钮与平台策略。
 
-Battle UI 网络/4V4 Smoke 必须显式加载 `res://scenes/game/Battle.tscn`，不得依赖主场景自动进入 Battle；主场景 `Boot.tscn` 保持大厅并禁止 auto-enter。
+Battle UI 网络与旧 4V4 Legacy Smoke 必须显式加载 `res://scenes/game/Battle.tscn`，不得依赖主场景自动进入 Battle；主场景 `Boot.tscn` 保持大厅并禁止 auto-enter。
 
 本地 UDP 弱网 Smoke 使用 `tools/udp_fault_proxy.py` + `tools/run_weak_network_smoke.sh`，固定延迟/抖动/丢包/重复包参数，验证鲜票认证/重连与单次命令 ACK；结果仅代表本机回环测试工具，不代表多真机弱网、带宽限速或拥塞控制验收。
 
@@ -141,7 +144,7 @@ Battle UI 网络/4V4 Smoke 必须显式加载 `res://scenes/game/Battle.tscn`，
 
 没有实际执行 `tools/ci.sh` 或 `tools/ci.sh --full` 的任务，不得声称通过该模式；低风险任务按 §2 执行针对性测试包即可。发布候选必须保留本地全量门禁日志、Git Commit、设备证据和未验证项。
 
-`tools/ci.sh` 是按需快速汇总入口，不是每个小任务的强制起点；`tools/ci.sh --full` 仅用于 §2 规定的高风险/发布候选场景，不作为日常开发默认动作。网络/本地弱网 Smoke、4V4、观战和 Backend Agent 用于防退化，不阻塞低风险小改动，也不作为“多真机联网/真机弱网已完成”的证据。
+`tools/ci.sh` 是按需快速汇总入口，不是每个小任务的强制起点；`tools/ci.sh --full` 仅用于 §2 规定的高风险/发布候选场景，不作为日常开发默认动作。网络/本地弱网 Smoke、旧 4V4 LEGACY 回归、观战和 Backend Agent 用于防退化，不阻塞低风险小改动，也不作为“多真机联网/真机弱网已完成”的证据。
 
 ### 6.1 远端 CI 状态
 

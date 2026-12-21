@@ -1,8 +1,9 @@
 # 构建与签名
 
-> 更新时间：2026-12-17
+> 更新时间：2026-12-21（M0 架构治理同步）
 > 当前客户端为 **Godot 4.8 完整客户端 App**（ADR-0013）；不再使用 uni-app x、UTS、HBuilderX、DCloud 云/离线打包或 Engine-resident 宿主。旧构建与云打包记录见 [BUILD_SIGNING_HISTORY.md](archive/legacy-hosts/BUILD_SIGNING_HISTORY.md)。
 > 当前阶段不进入正式发布：正式 Android applicationId / iOS Bundle ID、Distribution 签名和商店配置由项目负责人发布时另行指定；当前 `com.warfire.game` 仅为开发调试标识。当前设备安装状态与验收事实见 [STATUS.md](STATUS.md)。
+> M0 只同步文档/治理，不改构建脚本、导出预设或现有产物；目标架构/双资源/新地图/2.5D 美术不改变当前 Debug/Release QA 包的性质或历史 SHA 记录。
 
 ## 1. Android 独立 Debug/LAN APK
 

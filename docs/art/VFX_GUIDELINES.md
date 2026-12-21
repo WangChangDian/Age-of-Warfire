@@ -1,6 +1,9 @@
 # VFX_GUIDELINES：粒子、特效与环境动效规范
 
-**级别：MUST**  
+> **M0 状态（2026-12-21，TARGET / TRANSITIONAL）：** VFX 继续事件驱动、由权威/回放确认事件触发、受上限/镜头裁剪与 low/reduce_motion 降级约束，不新增每单位粒子节点或 Shader；不得实现玩法规则。2.5D Blender 资产与旧矢量回退边界见 [ADR-0019](../adr/0019-2p5d-blender-art-pipeline.md)，经济只保留食物/黄金与农田永久停用等规则见 ADR-0017。
+
+
+**级别：MUST**
 **目标：有冲击力但不遮挡战局；可降级但不改变玩法。**
 
 ## 1. 效果类型

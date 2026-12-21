@@ -1,12 +1,15 @@
 # ASSET_SPECIFICATION：游戏资产规格
 
-**级别：MUST**  
+> **M0 状态（2026-12-21，TARGET / LEGACY）：** TARGET 正式资产遵循 ADR-0019 的 2.5D Blender 预渲染、8 方向、脚底锚点、128×64 地砖与局部 Team Color Mask；AI 概念图/展示图不是运行时正式资产。旧程序化矢量 `temperate_v1` 为 LEGACY/Development Fallback。逻辑 ID 使用 [ID_NAMING](../烽火纪元美术与架构/audit/ID_NAMING.md) 的小写点分规范；文件名 `snake_case` 不等于逻辑 ID，旧 ID 不全局替换。
+
+
+**级别：MUST**
 **适用范围：地形 Tile、单位、建筑、植被、道具、图标、动画帧、音频和 VFX 贴图。**
 
 ## 1. 命名与 ID
 
 - 文件名使用小写 `snake_case`，不得使用空格、中文或无意义序号。
-- 内容 ID 使用稳定命名空间：`asset.forest.pine_tree_01`、`unit.china.archer`、`building.rome.barracks`。
+- 内容 ID 使用稳定命名空间：`asset.forest.pine_tree_01`、`unit.egypt.villager`、`building.egypt.town_center`、`unit.han.crossbowman`。
 - ID 不得由文件路径、翻译文案或数组序号推导；删除的 ID 不得重新赋给其他含义。
 - 多语言文本使用 `name_key`/`description_key`，不把展示文案写成逻辑 ID。
 

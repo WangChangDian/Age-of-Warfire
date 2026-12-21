@@ -1,6 +1,9 @@
 # ANIMATION_GUIDELINES：动画规范
 
-**级别：MUST**  
+> **M0 状态（2026-12-21，TARGET / LEGACY）：** TARGET 正式动画服务于 2.5D Blender 8 方向预渲染（N/NE/E/SE/S/SW/W/NW）与局部 Team Color Mask；P0 前不批量生产/冻结风格，旧矢量 `temperate_v1` 保留 LEGACY/Development Fallback。动画只是表现，固定 Tick/伤害/移动/回放均由权威 Simulation 决定（ADR-0019/0023）。
+
+
+**级别：MUST**
 **原则：动画是表现，不是权威模拟。**
 
 ## 1. 动画数据

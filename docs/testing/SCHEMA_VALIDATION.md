@@ -1,7 +1,10 @@
 # SCHEMA_VALIDATION：机器可执行 Schema 验收
 
-**级别：MUST**  
-**Schema Draft：2020-12**  
+> **M0 状态（2026-12-21，TRANSITIONAL / TARGET）：** 当前 `game/godot/schemas/v1/` 与旧 `core.base 0.2.1` 的 Schema 测试作为 P1/Legacy 合同保留，不原地修改旧包。TARGET 新规则集/新地图/新内容包须建立独立 Schema/版本与 ID 命名检查（见 [ID_NAMING](../烽火纪元美术与架构/audit/ID_NAMING.md)）；旧 `CIV_*`/`cNN_*` 仅迁移/审阅键，未知字段/引用/版本不匹配必须拒绝，禁止静默修复。
+
+
+**级别：MUST**
+**Schema Draft：2020-12**
 **Schema 根目录：`game/godot/schemas/v1/`**
 
 ## 1. 唯一合同

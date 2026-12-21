@@ -1,5 +1,8 @@
 # ADR-0013：Godot 完整客户端 App
 
+> **目标/过渡边界（2026-12-21）：** Godot 4.8 完整客户端 App 继续有效；最终服务端目标为 ADR-0015 的 Java 21/Netty/纯 Java Simulation Core，P1 临时保留 Godot Headless/ENet/20 Tick，不把 Engine-resident/旧宿主恢复为当前路径。
+
+
 - 状态：已批准（2026-12-15 项目负责人决定）
 - 日期：2026-12-15
 - 提出人：项目负责人与 Codex

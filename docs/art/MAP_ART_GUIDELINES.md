@@ -1,6 +1,9 @@
 # MAP_ART_GUIDELINES：地图美术与自然度规范
 
-**级别：MUST**  
+> **M0 状态（2026-12-21，TARGET / LEGACY）：** 目标地图以 [C v1.2](../烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md) 与 [ADR-0020](../adr/0020-planar-map-and-v2-map-baseline.md)/[ADR-0021](../adr/0021-offline-map-editor-and-validation.md) 为准：平面地图、无高低/悬崖/坡道逻辑、六档正方形尺寸、12 视觉主题可混搭、统一倍率/通行、双资源生态与森林/灌木隐蔽权威规则；旧地图美术/规范为 LEGACY，不强制公平评分/镜像/等资源拒绝，上传/审核/UGC 服务 DEFERRED。
+
+
+**级别：MUST**
 **新建或修改地图时必须与 `ART_DIRECTION.md`、`MAP_DATA_SPEC.md`、`CONTENT_PACK_SPEC.md` 一起读取。**
 
 ## 1. 目标
@@ -13,7 +16,7 @@
 
 1. **基础地表（Ground Base）**：草、土、沙、雪、岩地等大面积材质。
 2. **过渡地表（Ground Blend）**：草/土、沙/岩、水岸、雪/草等边缘过渡。
-3. **地貌与路径（Landform/Path）**：河床、浅滩、道路、悬崖、坡地和桥梁表现。
+3. **地貌与路径（Landform/Path）**：河床、浅滩、道路、桥面与平面地形过渡表现（不增加悬崖/坡道/高度逻辑）。
 4. **自然装饰（Natural Props）**：草簇、灌木、花朵、碎石、枯枝、苔藓、树木。
 5. **功能对象（Gameplay Props）**：矿点、树木资源、遗迹、可交互物件；必须有逻辑 ID。
 6. **环境氛围（Ambient）**：雾、风、光照、雨雪、远景粒子；按质量等级可降级。

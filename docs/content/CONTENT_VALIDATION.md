@@ -1,5 +1,7 @@
 # CONTENT_VALIDATION：内容校验器规范
 
+> **M0 状态（2026-12-21，TRANSITIONAL / TARGET）：** 现有 Validator/0.2.1 规则作为 P1 过渡/Legacy 合同保留；TARGET 新规则集/新内容包须同步 Schema、模板、Validator、Registry 与测试（ADR-0017/0022）。校验必须覆盖 ID 唯一/命名空间/引用、规则集与内容包版本兼容、离线包哈希/结构/依赖/失败不可加载；TARGET 保留食物/黄金经济账本与功能/确定性/性能/漏洞验证，不建设文明/3V3 阵容胜率或强度统计（ADR-0023）。
+
 **级别：MUST**
 
 ## 1. 校验器定位

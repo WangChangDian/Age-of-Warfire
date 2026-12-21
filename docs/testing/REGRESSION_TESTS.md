@@ -1,5 +1,7 @@
 # REGRESSION_TESTS：固定场景、确定性与跨版本回归
 
+> **M0 状态（2026-12-21，TRANSITIONAL / TARGET）：** 本文保留 P1/旧 0.2.1 的固定场景、确定性与兼容回归（20 Tick/s、旧地图/4V4 等标 LEGACY/TRANSITIONAL）。TARGET 使用 30 Tick/s 初始测试基线、3V3/600 总人口/800 实体压力档与 15 Hz 增量快照初始基线，须在 P1 后 Java 迁移专项验证；自动仿真仅作 Simulation Test Harness，不建设文明/3V3 阵容胜率或强度统计（ADR-0015/0016/0023）。新地图/新规则细则见 [UNSET 台账](../烽火纪元美术与架构/audit/UNSET_REGISTER.md)。
+
 **级别：MUST**
 本文件保留长期有效的测试与兼容性要求；当前安装/验收状态见 [STATUS.md](../STATUS.md)，任务默认测试范围与分级见 [QUALITY_GATES.md](QUALITY_GATES.md)。
 
@@ -10,7 +12,7 @@
 - `map.test_open_field`：无遮挡开放地形，用于移动/队形/寻路基线。
 - `map.test_forest_corridor`：森林、窄路、树木遮挡和阻挡边界。
 - `map.test_river_crossing`：河流、浅滩、桥梁、不可通行水域。
-- `map.test_resource_balance`：出生点、资源点和公平性比较。
+- `map.legacy_test_resource_balance`：旧地图出生点/资源点/公平性诊断夹具（LEGACY；TARGET 不强制公平评分/镜像/对称/等资源拒绝）。
 - `civ.test_dummy`：最小测试文明，证明新增文明无需改核心代码。
 - 固定单位/建筑/技能基准 Definition 和标准命令序列。
 
@@ -18,7 +20,7 @@
 
 ## 2. 模拟确定性
 
-同一 `simulation_version`、同一内容/规则哈希、同一 `rng_seed`、同一命令序列和相同权威边界下，应得到相同的关键状态哈希。权威基础固定为 20 Tick/s；权威位置使用 `1/1024 cell` 整数量化（`Q_PER_CELL = 1024`）。测试包含：
+同一 `simulation_version`、同一内容/规则哈希、同一 `rng_seed`、同一命令序列和相同权威边界下，应得到相同的关键状态哈希。P1 过渡/LEGACY 权威基础固定为 20 Tick/s（TARGET 30 Tick/s 为初始测试基线，最终压测另行批准）；权威位置使用 `1/1024 cell` 整数量化（`Q_PER_CELL = 1024`）。测试包含：
 
 - 相同输入重复执行多次；
 - 不同内容包加载顺序；

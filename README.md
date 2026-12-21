@@ -2,6 +2,9 @@
 
 移动端 2D 即时战略游戏。当前客户端是 **Godot 4.8 完整 App（Boot 大厅 + Battle + Replay）**（[ADR-0013](docs/adr/0013-godot-complete-client.md)），项目已接入 P1 单机/四时代、P2/P3 联机大厅/控制面/房间/Battle 重连、P2-D 资料战绩与本机局域网/弱网验证。
 
+> **M0 架构治理基线（2026-12-21）：** 目标架构/设计以 [ADR 索引](docs/adr/INDEX.md) 与 [目标设计文档索引](docs/烽火纪元美术与架构/00_项目文档索引.md) 为准：[A v1.5 总体架构](docs/烽火纪元美术与架构/01_游戏总体架构与核心系统设计方案_v1.5.md)、[B v1.5 20 文明](docs/烽火纪元美术与架构/02_20大文明阵营详细设计方案_v1.5.md)、[C v1.2 地图](docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md)、[冲突矩阵](docs/烽火纪元美术与架构/audit/CONFLICT_MATRIX.md)、[UNSET 台账](docs/烽火纪元美术与架构/audit/UNSET_REGISTER.md)。
+> **状态分层：** P1 当前实际实现仍为 Godot Headless 权威 + Spring Boot 控制面 + ENet/UDP + 20 Tick/s（TRANSITIONAL）；TARGET 为 Java 21 + Spring Boot + Netty + 纯 Java Simulation Core、30 Tick/s/15 Hz 初始测试基线、WSS/TLS/Protobuf、3V3（600 总人口设计基线、800 实体压力档）、食物/黄金双资源、古埃及 P1 与 2.5D Blender/平面新地图。目标不等于已实现；旧 4V4、旧三资源/市场/农田、旧地图与旧矢量保留 LEGACY/回归。
+
 > 2026-12-15 架构调整：已移除 `uni-app x`、UTS、HBuilderX、DCloud 云/离线打包与 Engine-resident 宿主链。旧宿主实现与构建记录仅保留在 Git 历史和 [docs/archive/INDEX.md](docs/archive/INDEX.md) 中，不再属于当前产品路径或构建要求。
 
 ## 当前状态
@@ -70,7 +73,9 @@ tools/ci.sh --full
 ## 必读文档
 
 - [AGENTS.md](AGENTS.md)：项目宪法、架构不变量、工作流程与功能批次协同原则
-- [Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md](Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md)：总体技术蓝图
+- [Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md](Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md)：P1 过渡/Legacy 工程合同（已被 M0 治理标注；目标由 A/B/C + ADR-0015–0024 定义）
+- [docs/adr/INDEX.md](docs/adr/INDEX.md)：已批准 ADR 与替代关系（0015–0024 覆盖服务器、人数、双资源、文明、2.5D、地图、编辑器、离线分包、测试治理）
+- [docs/烽火纪元美术与架构/00_项目文档索引.md](docs/烽火纪元美术与架构/00_项目文档索引.md)：A/B/C、P00–P15、audit、archive 与 Word/图片入口
 - [docs/INDEX.md](docs/INDEX.md)：按任务查找现行规范、状态、参考与历史归档
 - [docs/STATUS.md](docs/STATUS.md)：当前状态唯一事实源
 - [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md)：开发机、工具链与常用命令

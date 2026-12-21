@@ -10,6 +10,7 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+IMG_SRC_RE = re.compile(r"<img\b[^>]*\bsrc\s*=\s*[\"\']([^\"\']+)[\"\']", re.IGNORECASE)
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 INLINE_CODE_RE = re.compile(r"`[^`]*`")
 SKIP_PREFIXES = ("http://", "https://", "mailto:", "tel:", "codex://", "app://")
@@ -45,39 +46,45 @@ def main() -> int:
     files = iter_markdown_files()
     errors: list[str] = []
     checked_links = 0
+    checked_images = 0
+
+    def validate_target(path: Path, line_no: int, raw_target: str, kind: str) -> bool:
+        if raw_target.startswith("<") and raw_target.endswith(">"):
+            raw_target = raw_target[1:-1].strip()
+        if not raw_target or raw_target.startswith("#") or raw_target.startswith(SKIP_PREFIXES):
+            return False
+        target = unquote(raw_target.split("#", 1)[0].split("?", 1)[0]).strip()
+        if not target:
+            return False
+        if Path(target).is_absolute():
+            errors.append(f"{path.relative_to(ROOT)}:{line_no}: absolute {kind} not allowed: {raw_target}")
+            return True
+        resolved = (path.parent / target).resolve()
+        try:
+            resolved.relative_to(ROOT)
+        except ValueError:
+            errors.append(f"{path.relative_to(ROOT)}:{line_no}: {kind} escapes repository: {raw_target}")
+            return True
+        if not resolved.exists():
+            errors.append(f"{path.relative_to(ROOT)}:{line_no}: missing {kind}: {raw_target}")
+        return True
+
     for path in files:
         text = path.read_text(encoding="utf-8")
         for line_no, line in visible_lines(text):
             for match in LINK_RE.finditer(line):
-                raw_target = match.group(1).strip()
-                if raw_target.startswith("<") and raw_target.endswith(">"):
-                    raw_target = raw_target[1:-1].strip()
-                if not raw_target or raw_target.startswith("#"):
-                    continue
-                if raw_target.startswith(SKIP_PREFIXES):
-                    continue
-                target = unquote(raw_target.split("#", 1)[0].split("?", 1)[0]).strip()
-                if not target:
-                    continue
-                if Path(target).is_absolute():
-                    errors.append(f"{path.relative_to(ROOT)}:{line_no}: absolute link not allowed: {raw_target}")
-                    continue
-                checked_links += 1
-                resolved = (path.parent / target).resolve()
-                try:
-                    resolved.relative_to(ROOT)
-                except ValueError:
-                    errors.append(f"{path.relative_to(ROOT)}:{line_no}: link escapes repository: {raw_target}")
-                    continue
-                if not resolved.exists():
-                    errors.append(f"{path.relative_to(ROOT)}:{line_no}: missing target: {raw_target}")
+                if validate_target(path, line_no, match.group(1).strip(), "link"):
+                    checked_links += 1
+            for match in IMG_SRC_RE.finditer(line):
+                if validate_target(path, line_no, match.group(1).strip(), "image"):
+                    checked_images += 1
 
     if errors:
         for error in errors:
             print(f"DOC_LINK_ERROR {error}", file=sys.stderr)
-        print(f"DOC_LINKS_FAILED errors={len(errors)} files={len(files)} links={checked_links}", file=sys.stderr)
+        print(f"DOC_LINKS_FAILED errors={len(errors)} files={len(files)} links={checked_links} images={checked_images}", file=sys.stderr)
         return 1
-    print(f"DOC_LINKS_OK files={len(files)} links={checked_links}")
+    print(f"DOC_LINKS_OK files={len(files)} links={checked_links} images={checked_images}")
     return 0
 
 

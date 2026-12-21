@@ -1,6 +1,6 @@
 # 烽火纪元当前状态
 
-> 更新时间：2026-12-18
+> 更新时间：2026-12-21（M0 文档/ADR 治理；未改产品代码）
 > 本文件是项目当前基线、产物、设备安装状态、验收事实和待办的**单一事实源**。其他文档只保留规范、命令或历史快照，不再复制当前包/设备状态。
 > 原始证据统一保留在本机 `~/.warfire/smoke/`，本文件只记录可核对的路径与结论，不复制长日志。历史归档见 [docs/archive/INDEX.md](archive/INDEX.md)。
 
@@ -8,14 +8,16 @@
 
 | 项目 | 当前值 |
 |---|---|
-| 当前代码基线 | `0369aa87827779a92a21312ec803272aa37c8438`（2026-12-18；代码提交，已推送；在视觉/音频第三批阶段 0、1、2、3 与 ADR-0014 方案 C 完整收口基础上，修复 iOS 真机音频会话为 Playback 并补充安全诊断文件；其后紧随文档基线提交，当前 `main == origin/main`） |
-| 架构 | Godot 4.8 完整客户端 App（Boot 大厅 + Battle + Replay）；[ADR-0013](adr/0013-godot-complete-client.md) |
-| 内容包 | `core.base` 版本 `0.2.1` |
+| 当前代码基线 | `0369aa87827779a92a21312ec803272aa37c8438`（最新产品代码提交；2026-12-18，已推送；视觉/音频第三批与 iOS Playback 修复基线） |
+| 当前治理/文档基线 | 2026-12-21 M0 文档治理提交（只改文档/ADR/索引/校验，不改代码/内容包/测试行为；具体最终 hash 与文件清单见 [audit/M0_CHANGE_REPORT.md](烽火纪元美术与架构/audit/M0_CHANGE_REPORT.md)）；M0 前仓库 HEAD 为 `a31f0335a7b7ac48f5db4f5f87cab68e564f8d4e` |
+| 架构（分状态） | **CURRENT**：Godot 4.8 完整客户端 App（Boot 大厅 + Battle + Replay，ADR-0013）；P1 过渡联机为 Godot Headless + Spring Boot 控制面 + ENet/UDP + 20 Tick/s（TRANSITIONAL）。**TARGET（未实现）**：Java 21 + Spring Boot 业务 + Netty + 纯 Java Simulation Core（ECS/DOD、Single Writer）、30 Tick/s/15 Hz 初始测试基线、WSS/TLS/Protobuf、阿里云 ECS 单机起步（ADR-0015） |
+| 内容包 | `core.base` 版本 `0.2.1`（**LEGACY/冻结**，不改；旧三资源/旧地图/旧市场/农田仅兼容回归；TARGET 新规则集/新内容包独立版本，见 ADR-0017/0020） |
 | Catalog Hash | `sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913` |
 | `simulation_version` | `0.1.3` |
 | 网络协议 | `protocol_version = 1`（[GAME_PROTOCOL.md](protocol/GAME_PROTOCOL.md)） |
 | 开发包标识 | Android/iOS 均为 `com.warfire.game`、`0.1.0 (1)`；正式 applicationId / Bundle ID 未配置 |
-| 当前架构决策 | [ADR-0014](adr/0014-disconnect-timeout-policy.md) 已批准（2026-12-17，方案 C：保留至比赛结束）；无 AI 托管、判负或席位释放 |
+| 当前架构决策 | [ADR-0014](adr/0014-disconnect-timeout-policy.md) 方案 C 继续有效（4V4 背景部分被 ADR-0016 替代，20 Tick/1800 为 P1 过渡）；M0 新增 [ADR-0015–0024](adr/INDEX.md)：Java 目标/过渡、3V3/600 人口/800 实体与 4V4 Legacy、食物/黄金双资源/农田停用/贸易马车 UNSET、古埃及 P1、2.5D Blender、平面新地图、离线编辑器/分包、功能/确定性/非竞技统计、文档治理 |
+| 当前目标基线（TARGET） | A v1.5 / B v1.5 / C v1.2 + ADR-0015–0024；不把目标计划写成已实现；C6 核心按钮常驻未确认（UNSET） |
 
 ## 2. 主要本机归档包
 

@@ -1,5 +1,8 @@
 # VISIBILITY_SPEC：P1-A 权威可见性契约
 
+> **M0 状态（2026-12-21，TRANSITIONAL / TARGET）：** 本文保留 P1 当前距离视野与 TeamObservation 的已实现/回归契约（ADR-0009 继续有效）。TARGET 新版地图的森林/灌木隐蔽规则由 [ADR-0020](../adr/0020-planar-map-and-v2-map-baseline.md) 与 [C v1.2](../烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md) 补充：己方/队友所属色轮廓、敌方未发现不可见、灌木内禁远程、攻击暴露、权威模拟判定、不得向无权客户端下发可识别数据；森林内远程、发现/暴露/重叠等细则为 UNSET。旧 4V4/20 Tick 测试为 Legacy/过渡，目标 3V3/30 Tick 专项见 ADR-0015/0016。
+
+
 **级别：MUST**
 **版本：P1-A0 契约（2026-12-14）**
 **适用：单机本地权威；同一接口供后续 SnapshotFilter 复用。网络功能不在本轮扩展范围。**
@@ -63,7 +66,7 @@ P1-A MVP 的边界是：
 ### 6. CI 分层、地图尺寸只做合成回归
 
 - 每次提交/PR：`tools/ci.sh` 快速门禁 + A1 定向可见性测试。
-- 每个 Sprint 收口或发布候选：`tools/ci.sh --full`，包含 Maven、网络 Smoke、4V4、观战和 Backend Agent。
+- 每个 Sprint 收口或发布候选：`tools/ci.sh --full`，包含 Maven、网络 Smoke、旧 4V4 LEGACY 回归（不作为新版门禁）、观战和 Backend Agent；TARGET 3V3/600/800 专项在迁移后接入。
 - 网络 Smoke 只用于防退化，不阻塞单机小改动；不得把“多真机联网”作为当前里程碑。
 - 地图尺寸使用 synthetic `WarfireMapState` 覆盖 `16/24/32/48/64/96` 逻辑格，验证可见性网格、内存和每 Tick 更新；测试只构造临时 World/Player/Entity fixture，不修改 canonical 地图。
 - 文档只能写“这些合成尺寸通过单元/性能测试”，不能写“所有地图尺寸已游戏验收”。

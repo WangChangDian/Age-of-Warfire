@@ -1,6 +1,8 @@
 # CONTENT_SCHEMA：通用内容数据模型与 ID 规范
 
-**级别：MUST**  
+> **M0 状态（2026-12-21，TRANSITIONAL / TARGET）：** 现有 `game/godot/schemas/v1/` 与旧 `core.base 0.2.1` 为 P1 过渡/Legacy 合同，不原地改动旧内容包。TARGET 新规则集/新内容包使用独立 Schema/版本与 [ID_NAMING](../烽火纪元美术与架构/audit/ID_NAMING.md) 的小写点分逻辑 ID；旧 `CIV_*`/`cNN_*` 仅迁移/审阅键，禁止全局字符串替换旧 0.2.1。未知字段/未知枚举/缺失引用必须拒绝，不得静默忽略或自动修复；具体新 Schema 字段细节为 UNSET。
+
+**级别：MUST**
 **目标：编辑器、客户端、Headless 服务端、观战与回放消费同一套类型化定义。**
 
 ## 1. 通用原则
@@ -16,13 +18,13 @@
 
 | 类型 | ID 示例 |
 |---|---|
-| 文明 | `civ.china` |
+| 文明 | `civ.egypt` |
 | 地图 | `map.green_valley` |
 | 生物群系 | `biome.temperate_grassland` |
 | 地形 | `terrain.grass` |
-| 单位 | `unit.china.archer` |
+| 单位 | `unit.egypt.villager` |
 | 建筑 | `building.rome.barracks` |
-| 科技 | `tech.egypt.stone_working` |
+| 科技 | `tech.egypt.example` |
 | 科技树 | `technology_tree.core.warfire` |
 | 技能 | `ability.mongol.mounted_mobility` |
 | 效果 | `effect.common.attribute_multiply` |

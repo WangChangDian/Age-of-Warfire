@@ -1,6 +1,8 @@
 # GAME_PROTOCOL：Headless 游戏网络协议 v1
 
-**状态：P2 1V1、P3 4V4 与 P4 Headless 延迟观战基线已接入。生产多实例 Agent、4V4 多真机、观战 UI 和 Delta/迷雾仍待完成。**
+> **M0 状态（2026-12-21，TRANSITIONAL）：** 本文件描述当前 P1 `protocol_version=1` / ENet/UDP / WFP1-JSON 的过渡协议，不是最终目标协议；不修改协议版本、字段或现有运行系统。TARGET 目标栈与迁移见 [ADR-0015](../adr/0015-server-target-and-p1-transition.md)，当前事实见 [STATUS.md](../STATUS.md)。旧 4V4/8 人测试仅为 LEGACY 回归；断线方案 C 按 [ADR-0014](../adr/0014-disconnect-timeout-policy.md) 保留，20 Tick/1800 为 P1 过渡参数。
+
+**状态：P1 过渡（TRANSITIONAL）协议记录；当前 Headless/ENet/WFP1-JSON + 20 Tick/s 仍被现有 P1/Legacy 使用。TARGET 为 Java 21 + Netty + WSS/TLS + Protocol Buffers/紧凑高频编码 + 30 Tick/s/15 Hz 初始测试基线，尚未实现（ADR-0015）。**
 
 ## 1. 传输与帧格式
 
