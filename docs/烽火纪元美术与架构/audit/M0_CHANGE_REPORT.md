@@ -69,4 +69,4 @@
 - **ADR 结构补齐**：ADR-0015–0024 均新增“备选方案与取舍”“风险与影响”“回滚 / 未采用方案边界”三节，内容仅基于既有已批准决策与 TRANSITIONAL/LEGACY/UNSET/DEFERRED 边界，不改变状态、编号、替代范围或规则。
 - **Word 同步**：以 Markdown 为源重新生成 `docs/烽火纪元美术与架构/02_20大文明阵营详细设计方案_v1.5.docx`；新文件 **34,530,575 bytes**、SHA-256 `ea1aec566b81329d4653ad1dce9717f902612e31200eeed3fe0bd1e862decf40`（旧文件 34,530,567 bytes / `cf7b5951…`），验证为有效 docx（1,824 段落、152 表格、22 张本地引用图片，zip 检验通过）。
 - **验证结果**：`python3 tools/check_docs_links.py` → `DOC_LINKS_OK files=115 links=688 images=22`；`python3 tools/build_ui_font_subset.py --check` → `FONT CHECK PASSED: 622 chars, 156856 bytes`；`python3 tools/verify_sha256sums.py` → `SHA256SUMS_OK files=689 tracked-coverage=complete`；`git diff --check` 对全部非归档文档通过；归档快照因按 a31f033 精确恢复原文件末尾空行，提交前对单文件会报 `new blank line at EOF`（保留精确 98,033 bytes），提交后工作区干净时 `git diff --check` 通过。未运行 `tools/ci.sh --full`；本轮为文档-only，未运行 `tools/ci.sh` 快速门禁。
-- **提交记录**：主修补提交待提交后回填；紧随的 docs 收口提交回填最终校验/哈希，最终 `HEAD == origin/main` 与工作区干净状态在推送前复查。
+- **提交记录**：主修补提交 `d75ecd574d8afa5dadbc9938807e8d470d49a3b5`（`docs: 完成 M0 文档小修补与归档快照对齐`）；本报告与 `SHA256SUMS.txt` 的提交哈希回填位于紧随的 docs 收口提交，最终 `HEAD == origin/main` 与工作区干净状态在推送前复查。
