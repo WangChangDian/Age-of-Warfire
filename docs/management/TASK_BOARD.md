@@ -1,0 +1,39 @@
+# 任务看板（TASK_BOARD）
+
+> 更新时间：2026-12-22（GOV-001 + DEV-BASELINE 建立/更新中）
+> 状态规则见 [README.md](README.md)。执行者只能在自身交付上标 `IN_REVIEW`；`VERIFIED`/`REWORK` 由项目负责人或独立复核填写。
+> 当前产品代码基线仍为 `0369aa87827779a92a21312ec803272aa37c8438`（未在本批修改产品代码/内容包）。
+
+## 1. 历史与当前任务
+
+| 任务ID | 范围 | 状态 | 负责/分批提交 | 证据路径 | 复核结论/待办 |
+|---|---|---|---|---|---|
+| M1A | 本机 Blender / Godot / 渲染 / 资料生产环境只读检查 | VERIFIED（2026-12-21 检查 PASS） | 无独立仓库提交（本机证据） | `~/.warfire/smoke/m1-blender-env-20261221/ENVIRONMENT_REPORT.md` | 环境检查 PASS（Blender 5.3.1 arm64 / Godot 4.8.stable.official.6b1d9928d）；不代表 P0 视觉或真机验收 |
+| M1B | P0 古埃及美术/坐标技术原型：相机标定、8 方向 Idle/Walk、城镇中心、环境/资源/地表样张、隔离 Godot 原型与 Validator | REWORK（已被后续视觉重做与收口取代） | `0f3d8d3`（feat(art): 完成 M1B 古埃及 P0 美术与坐标技术原型） | 旧目录 `~/.warfire/smoke/m1-p0-egypt-art-20261221/` 只读保留；旧二进制证据已覆盖，仅剩 3 份 EVIDENCE 文本快照（D-010） | 首轮复核发现交付/校验缺口（D-001/D-002/D-003/D-005/D-006）→ M1B-R 与 M1B-R2；技术不构成最终美术验收 |
+| M1B-R | P0 视觉重做：村民体素融合连续皮肤+16 骨骼平滑权重+分层服饰/编篮/锄具、城镇中心收分围墙/角楼/门楼/退台主厅/遮阳棚/院落道具、修复门旗 Mask 阴影污染 | REWORK（视觉重做后仍未满足 P0 方向/文档要求，转 M1B-R3） | `88c3cc4`（增加部分模型参考图；同时纳入并行 480p 参考图工作流） | 同上只读目录的 `EVIDENCE_20261222_pre_final.md` 等文本快照 | 技术骨架保留；U-D1=A 视觉方向不批准；八方向映射错误（D-007）与模型未按文档/提示词构造（D-008）由 M1B-R3 修正 |
+| M1B-R2 | M1B-R 的 P0 证据与校验收口：收紧 Mask 阈值、关闭 D-002/D-005、clean/annotated 截图拆分、参考图披露、负向夹具、M1B vs M1B-R 对比与地表拼接检查 | REWORK（**技术收口已通过独立复核**；**U-D1=A：仅接受为技术样张，视觉方向不批准**） | `ac5579edd8cf5350f4b2f0d324e8fabb1a3cfa71` | `~/.warfire/smoke/m1b-r2-egypt-art-20261222/EVIDENCE.md`（SHA-256 `fbda2feec10c0bb8f5189dfe7528c544b732e9884a12538eff692bc97036c9a0`） | 技术项：Validator 105/105、6 clean + 5 annotated 真实截图、Eevee median 0.5995s / Cycles Metal median 2.0054s；项目负责人决定见 [DECISIONS.md](DECISIONS.md) U-D1=A；视觉返工由 M1B-R3 承担 |
+| M1B-R3-A | 修正八方向视角映射（grid/world/screen 单一真源、投影校验、旧表拒绝、指南针标注与 8 方向预览顺序） | PLANNED | 待分配（M1B-R3 批次首个提交） | 预留 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/` | 处理 D-007；需修复 `config/p0_egypt_age1.json` 与 `character_egypt.py` 重复方向常量、Manifest/Validator/README/p0_specs 同步 |
+| M1B-R3-B | 古埃及 Age I 村民/工人与城镇中心按 P00/P01/P03/P15、A/B/C、ART_DIRECTION 重建：造型/材质/蒙皮、Idle 8/Walk 10/Gather 8/Build 8 全 8 方向、P01/P03 全部交付视图、城镇中心去展示底座与 5×5 视觉 footprint（逻辑仍 UNSET） | PLANNED | 待分配 | 预留 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/` | 处理 D-008；保留既有阈值不放宽；建筑三态/升级/Attack-Hurt-Death 等列 BACKLOG |
+| M1B-R3-C | 地表/植被/资源按 P06–P11 与 C §15–22 重做：可无缝平铺正俯视基础纹理→2:1 等轴测瓦片、sand/grass/water 直边/外角/内角/T/十字与三地形交汇、棕榈变体、灌木/岩石/浆果/金矿重做 | PLANNED | 待分配 | 预留 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/` | 处理 D-008；完整 4–8 变体/道路/桥梁/沼泽列 BACKLOG |
+| M1B-R3-D | Godot 4.8 原型升级（clean/annotated 截图、07 指南针、三档缩放可读性）、新证据目录全量重建、Validator v3 实质校验+扩展负向夹具、`test_art_pipeline.py` 静态守卫、文档/状态/哈希收口 | PLANNED | 待分配（`fix(art): M1B-R3 修正八方向映射并按文档重做 P0 样张`） | 预留 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/` | 证据状态保持 IN_REVIEW；不得宣称 P0 视觉验收通过/冻结风格/批量生产 |
+| GOV-001 | 建立 `docs/management/` 任务板、缺陷台账、评审记录、决策记录；同步 `docs/ENVIRONMENT.md`、`docs/STATUS.md`、`docs/PROJECT_LOG.md` 与 `SHA256SUMS.txt` | IN_REVIEW | 本批次 `docs(management): 建立任务板、缺陷台账与评审记录`（提交 SHA 以 `git log` 为准） | `docs/management/*`、`docs/ENVIRONMENT.md`、`docs/STATUS.md`、`docs/PROJECT_LOG.md` | 待项目负责人/独立复核确认；修正 D-009、D-011；U-D2/D-004 已登记 DEFERRED |
+| DEV-BASELINE | 已连接真机现状核验（OPPO PFVM10 安装/启动已有测试包；iPhone 11 设备/安装状态确认；Xiaomi 未连接如实记录）；仅验证现状，不重新打包/签名/清数据 | IN_PROGRESS | 待分配（`docs(qa): 记录已连接真机基线状态`） | 计划 `~/.warfire/smoke/device-baseline-20261222/` | 待核验 D-012；只写自动安装/启动事实，不写成产品级 QA 通过；不重打包 |
+| BLD-CAP-01 | Blender 5.3.1 后台自动化 20 项能力矩阵（五类归类、命令/日志/退出码/证据、P0/P1 生产结论） | PLANNED（U-D4 已授权，本批不执行） | 待分配（后续 `feat(art): 完成 Blender 自动化能力与视觉闭环专项验证`） | 预留 `~/.warfire/smoke/m1-blender-capability-20261222/`、`tools/blender_capability/` | 不得凭记忆断言可行；需真实执行记录 |
+| BLD-CAP-02 | Blender MCP 候选评估（≥2 候选）+ 隔离 10 项验证（固定版本、`~/.warfire/env/`、仅 127.0.0.1、可卸载、不污染全局配置） | PLANNED（U-D4 已授权，本批不执行） | 待分配 | 预留 `~/.warfire/smoke/m1-blender-capability-20261222/` | 记录来源/许可/版本/哈希/监听/卸载证据；不兼容或不可信即 BLOCKED |
+| BLD-CAP-03 | AI 多模态读图视觉闭环（≥3–5 图、2 轮迭代）+ 本地开源 Image-to-3D 可行性（不上传素材、输出不作为正式资产） | PLANNED（U-D5 已授权，本批不执行） | 待分配 | 预留 `~/.warfire/smoke/m1-blender-capability-20261222/` | 输出仅本机 smoke；记录许可/体积/耗时/质量/限制；不作为 P0 正式资产 |
+
+## 2. BACKLOG（未进入当前批准范围）
+
+> 以下条目不在 GOV-001 / DEV-BASELINE / M1B-R3-A/B/C/D 当前范围承诺内；保留为后续独立批准任务，不得在报告中伪装为已完成。状态默认 `PLANNED` 或 `DEFERRED`。
+
+| 编号 | 内容 | 状态 | 说明 |
+|---|---|---|---|
+| BL-001 | 建筑三态（normal/damaged/constructing）、时代升级外观、建筑动画 | PLANNED | 城镇中心 P0 本轮仅静态单态 normal |
+| BL-002 | Attack / Hurt / Death 等正式动作全集与生产级动画清洗 | PLANNED | P0 仅验证 Idle/Walk（M1B-R3 计划增加 Gather/Build）；其余动作 UNSET |
+| BL-003 | 20 文明 / 四时代完整资产 | PLANNED | 当前仅古埃及 Age I P0 样张，未批量生产 |
+| BL-004 | 棕榈 4–8 全变体与全部地表候选组合、完整道路/桥梁/沼泽/水岸体系 | PLANNED | P06/P09/P10 后续扩展；不引入高低地/悬崖/坡道/通行倍率修改 |
+| BL-005 | 正式内容包 / Schema / 地图 / 产品工程接入 | PLANNED | 需对应 ADR/规范/任务另行批准；不得把 P0 样张直接写入内容包或产品 |
+| BL-006 | `art_assets/**` 参考图存储 / README / 元数据 / Git LFS 配置（D-004） | DEFERRED | 项目负责人 U-D2 暂缓；本批不动 `art_assets/**`、不配 LFS |
+| BL-007 | 真机产品级 QA / 性能验收 / 多设备矩阵 | PLANNED | DEV-BASELINE 仅已有包现状核验，不替代真机产品级验收 |
+| BL-008 | VFX 完整集、水波动画、正式低画质简化与最终帧率/FPS 冻结 | PLANNED | 当前为 P0 临时节奏与 PROVISIONAL 样张 |
+| BL-009 | 正式发布签名/商店配置/正式发布包 | PLANNED | 仍未开始；沿用现有开发调试标识 |

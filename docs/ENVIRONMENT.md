@@ -1,6 +1,6 @@
 # 烽火纪元开发环境现状
 
-> 更新时间：2026-12-21（M0 架构治理同步）
+> 更新时间：2026-12-22（GOV-001 补充 M1 2.5D 美术工具链、`uv`/隔离环境现状与真机连接事实；产品代码基线未变）
 > 适用阶段：Godot 4.8 完整客户端 App（ADR-0013）；当前开发调试标识 `com.warfire.game`，正式 Android applicationId / iOS Bundle ID 与发布签名未配置。
 > 架构边界（M0）：当前 P1 联机为 Godot Headless + Spring Boot 控制面 + ENet/UDP + 20 Tick/s（TRANSITIONAL）；TARGET 为 Java 21 + Netty + 纯 Java Simulation Core + 30 Tick/s/15 Hz 初始测试基线 + WSS/TLS/Protobuf（ADR-0015），尚未迁移。当前环境只记录本机真实工具链，不把目标依赖写成已安装。
 > 当前设备安装状态、包哈希、验收事实与未完成项以 [STATUS.md](STATUS.md) 为准；历史环境与旧宿主流水见 [ENVIRONMENT_HISTORY.md](archive/history/ENVIRONMENT_HISTORY.md)。
@@ -13,7 +13,7 @@
 |---|---|
 | 机型 | Apple M5，24 GB RAM |
 | 系统 | macOS 27.2.1（arm64，Build 26B131） |
-| 可用磁盘 | 约 254 GB（2026-12-17 检查） |
+| 可用磁盘 | 约 522 GiB（2026-12-22 检查；容量 926 GiB，`df -h /`） |
 | Git | 2.54.0；远程 `git@gitee.com:wcd2/age-of-warfire.git` |
 | Git LFS | 客户端 git-lfs 3.8.1 已安装；仓库未使用 LFS 管理大文件，`.gitattributes` 仅含文本/二进制规则 |
 
@@ -54,7 +54,7 @@ Android 构建使用 Godot `Android` 导出预设；当前开发包名为 `com.w
 
 | 项目 | 当前值 |
 |---|---|
-| Xcode | 27.2（Build 27B52） |
+| Xcode | 27.3（Build 27C47）；`xcrun devicectl --version` 699.4（2026-12-22 检查） |
 | iOS SDK | 27.2 |
 | CocoaPods | 1.17.0 |
 | 模拟器 | iOS 27.0 运行时可用 |
@@ -89,9 +89,28 @@ Android 构建使用 Godot `Android` 导出预设；当前开发包名为 `com.w
 - 远程 PostgreSQL/Redis/MySQL 端口当前暴露在公网地址，PostgreSQL/Redis 未强制 TLS，服务器 CentOS 7 已 EOL；正式环境前必须收敛来源 IP、启用 TLS 并评估迁移到受支持系统。
 - 所有密码、Token、签名私钥、keystore、p12 均不得提交 Git；`signing/` 与构建产物目录不纳入仓库。
 
+### 1.7 2.5D 美术工具链与隔离验证环境（2026-12-22 检查）
+
+| 项目 | 当前值 |
+|---|---|
+| Blender | `/Applications/Blender.app/Contents/MacOS/Blender`，**Blender 5.3.1**（arm64，build `6dba84d904e6`，build date 2026-12-08；不在全局 `PATH`） |
+| Blender Python | 3.13.13（Blender 内置；运行 `tools/art_pipeline/blender_batch_render/` 脚本） |
+| Godot | `/Applications/Godot.app/Contents/MacOS/Godot`，**4.8.stable.official.6b1d9928d**（与导出模板同版本；详见 §1.2） |
+| 系统 Python（图集/预览/Validator） | `/usr/bin/python3` **3.9.6**；Pillow **11.3.0**、NumPy **2.0.2**（2026-12-22 实测） |
+| 默认 `python3` | 3.13.16（Homebrew Python 3.13；工具脚本通用校验使用，图像校验使用 `/usr/bin/python3`） |
+| Node / npm | Node `v24.24.0`（`~/.nvm/versions/node/v24.15.0/bin`），npm `11.12.1`（2026-12-22 实测；另有 `/Applications/ChatGPT.app/.../node` 在 PATH 中） |
+| `uv` | **本机未安装**（2026-12-22 `command -v uv` 无结果）；如后续按 U-D5 使用，只允许隔离安装到仓外目录（如 `~/.warfire/env/`），不得全局安装或污染系统 Python；安装后在本文件按事实补记 |
+| 隔离验证目录 | 经 U-D4/U-D5 授权的 Blender MCP 与本地 Image-to-3D 工具/权重尚未安装（Phase C 尚未执行；当前 `~/.warfire/env/` 目录不存在）；实际安装版本/来源/许可/哈希/监听/卸载结果在 BLD-CAP-02/03 完成后如实补记，本文件不提前写“已安装/可用” |
+| M1A 环境检查证据 | `~/.warfire/smoke/m1-blender-env-20261221/ENVIRONMENT_REPORT.md`（2026-12-21 PASS；当时可用约 513 GiB） |
+| M1B-R2 美术证据 | `~/.warfire/smoke/m1b-r2-egypt-art-20261222/EVIDENCE.md`（技术样张，M1B-R2 技术收口独立复核通过；U-D1=A 视觉方向不批准；详见 [STATUS.md](STATUS.md)） |
+| 真机工具 | `adb` 1.0.41（`~/Library/Android/sdk/platform-tools/adb`）、`idevice_id`（`/opt/homebrew/bin/idevice_id`）、`xcrun devicectl` / `xcrun xctrace` 可用；2026-12-22 连接事实见 §2 与 [STATUS.md](STATUS.md) §3 |
+| 项目管理台账 | [docs/management/README.md](management/README.md)（GOV-001 建立；任务/缺陷/评审/决策） |
+
+注意：Blender、Godot、`/usr/bin/python3` 与默认 `python3` 已存在，不要为了美术脚本额外做全局安装；任何隔离工具只能位于仓外 `~/.warfire/env/` 或临时隔离目录，并保留卸载记录。
+
 ## 2. 当前设备与开发包入口
 
-- 最近登记测试设备为 Xiaomi `25019PNF3C`（adb `e0ca50c3`）、Xiaomi `22081281AC`（adb `581a52db`）、OPPO `PFVM10`（adb `ONUCBAGQTWQGGIJB`）与 iPhone 11；2026-12-17 15:14 本轮在线为 Xiaomi `e0ca50c3` 与 iPhone 11，OPPO 未连接；具体安装包、SHA-256、最终连接状态、运行状态和证据路径只记录在 [STATUS.md](STATUS.md) §3 与 `~/.warfire/smoke/ui-ux-batch2-20261217/device-install-20261217-151235/EVIDENCE.md`。
+- 2026-12-22 连接事实：当前连接 **OPPO PFVM10**（adb `ONUCBAGQTWQGGIJB`，Android 12 / API 31）与 **iPhone 11**（UDID `00008030-0009203A263B402E`，`iPhone12,1`，iOS 27.2.1）；Xiaomi `25019PNF3C`（adb `e0ca50c3`）本轮未连接（Xiaomi `22081281AC` / adb `581a52db` 亦未连接）。连接事实只说明设备在线；具体安装包、SHA-256、启动状态、证据路径与历史归档只记录在 [STATUS.md](STATUS.md) §3 与 `~/.warfire/smoke/device-baseline-20261222/`（DEV-BASELINE）。
 - 当前构建入口：Android `./tools/build_android_debug_apk.sh [OUT_DIR]`；iOS Debug `./tools/build_ios_debug_ipa.sh`；iOS Release 配置 QA `./tools/build_ios_release_qa_ipa.sh`；LAN 包通过 `WARFIRE_IOS_LOCAL_ONLY=0` 和显式输出目录生成。签名和恢复步骤见 [BUILD_SIGNING.md](BUILD_SIGNING.md)。
 
 ## 3. 当前验证状态
@@ -99,7 +118,7 @@ Android 构建使用 Godot `Android` 导出预设；当前开发包名为 `com.w
 - Godot 4.8 编辑器、导出模板和 Android/iOS 模板已确认同版本；Godot 完整客户端 Android/iOS 构建脚本可用并通过产物校验。
 - Schema、内容包、字体子集与核心 Godot 测试的存在性/执行方式见 [QUALITY_GATES.md](testing/QUALITY_GATES.md)；每个任务按“小而准”的针对性测试包验证，不默认每次运行全量门禁。
 - 当前工具链的限制是 iOS 模拟器链接不可用（须用真机 arm64）、正式发布签名/商店配置尚未建立，以及远程开发数据库的安全边界尚未生产化。
-- 工具链与设备不替代验收事实：当前设备安装、自动/人工证据、待完成项与降级项统一以 [STATUS.md](STATUS.md) 为准。
+- 工具链与设备不替代验收事实：当前设备安装、自动/人工证据、待完成项与降级项统一以 [STATUS.md](STATUS.md) 为准；任务/缺陷/复核/决策过程见 [docs/management/](management/README.md)。
 
 ## 4. 常用命令
 

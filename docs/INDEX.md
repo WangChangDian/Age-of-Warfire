@@ -71,7 +71,8 @@
 
 - [STATUS.md](STATUS.md)：当前基线、产物/设备状态、自动与人工证据、待办和降级项的唯一事实源。
 - [PROJECT_LOG.md](PROJECT_LOG.md)：近期任务摘要、关键决策与阶段结果；不重复维护当前包/设备状态。
-- [ENVIRONMENT.md](ENVIRONMENT.md)：当前开发机、Godot/Android/iOS 工具链、远程依赖与常用命令。
+- [ENVIRONMENT.md](ENVIRONMENT.md)：当前开发机、Godot/Android/iOS 工具链、2.5D Blender/Python 美术工具链、远程依赖与常用命令。
+- [management/README.md](management/README.md)：GOV-001 项目管理过程台账（任务看板、缺陷台账、独立复核记录、项目负责人决策登记）；过程台账不替代 STATUS 事实源。
 - [BUILD_SIGNING.md](BUILD_SIGNING.md)：当前 Godot Android/iOS Debug、Release 配置 QA、LAN 包构建/签名/安装恢复与归档包记录。
 - [QUALITY_GATES.md](testing/QUALITY_GATES.md)：任务默认测试范围、高风险门禁与发布规则。
 

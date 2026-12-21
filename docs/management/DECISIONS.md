@@ -1,0 +1,28 @@
+# 项目负责人决策登记（DECISIONS）
+
+> 更新时间：2026-12-22（GOV-001 建立）
+> 本文件只登记项目负责人明确给出的决定与事实口径；执行者不得更改、弱化或自行解释。决策编号 `U-D*` 为项目负责人决策序列。
+> 如后续出现新的负责人决策，按编号追加并注明日期、上下文与影响范围；历史决定不删除，如需替代以新编号显式标注“替代 U-Dx 的……部分”。
+
+## 1. 决策清单
+
+| 编号 | 日期 | 决策 | 内容与影响范围 | 状态/落地位置 |
+|---|---|---|---|---|
+| U-D1 | 2026-12-22 | **A**：M1B-R2 仅接受为“技术样张”，视觉方向不批准 | 必须纠正错误视角方向（D-007：N 当前朝向相机、整组方向反向 180°），并按 A/B/C、`docs/art/ART_DIRECTION.md`、P00–P15 重新构造 P0 模型与交付视图（D-008）；M1B-R2 技术收口结论（D-002/D-005 等）保持有效，不回滚 | [TASK_BOARD.md](TASK_BOARD.md) M1B-R3-A/B/C/D、[DEFECT_REGISTER.md](DEFECT_REGISTER.md) D-007/D-008、[REVIEW_LOG.md](REVIEW_LOG.md) U-D1=A 行；M1B-R3 尚未执行 |
+| U-D2 | 2026-12-22 | **暂缓（DEFERRED）**：`art_assets` 参考图存储 / README / 元数据 / LFS 暂不处理 | 登记为 DEFERRED（D-004）；不得修改 `art_assets/**`，不得配置 Git LFS；待负责人后续另立任务解除 | [TASK_BOARD.md](TASK_BOARD.md) BL-006、[DEFECT_REGISTER.md](DEFECT_REGISTER.md) D-004；本轮未触碰 `art_assets/**` |
+| U-D3 | 2026-12-22 | **建立** `docs/management/` 任务板、缺陷台账、评审记录、决策记录 | 作为 GOV-001（Phase A）完成；记录状态机与权威关系、U-D1=A 等决定；台账交付标 IN_REVIEW，验证关闭由负责人/独立复核填写 | `docs/management/README.md`、`TASK_BOARD.md`、`DEFECT_REGISTER.md`、`REVIEW_LOG.md`、`DECISIONS.md`（本批） |
+| U-D4 | 2026-12-22 | **同意**：允许评估并隔离安装经审查、固定版本的 Blender MCP 做 10 项验证 | 仅本机回环（127.0.0.1）、可卸载、不污染全局 Blender/Python 环境、不挂全局 PATH/自启；工具安装仅允许仓外隔离目录（如 `~/.warfire/env/`），记录版本/来源/授权/哈希/卸载方法；B 批次（BLD-CAP-02）授权，本批不执行 | [TASK_BOARD.md](TASK_BOARD.md) BLD-CAP-02 PLANNED；尚未安装任何 MCP 工具 |
+| U-D5 | 2026-12-22 | **同意**：允许使用 Agent 多模态读图做 AI 视觉检查，并允许本地开源 Image-to-3D 工具/模型做可行性验证 | 仅本地执行、不上传项目素材/渲染图/参考图/提示词；输出不作为正式资产/不提交二进制；记录项目/版本/license/权重许可/体积/耗时/限制；BLD-CAP-03 授权，本批不执行 | [TASK_BOARD.md](TASK_BOARD.md) BLD-CAP-03 PLANNED；尚未安装任何 Image-to-3D 工具/权重；未上传任何素材 |
+| 真机连接事实（DEV-BASELINE 口径） | 2026-12-22 | 当前连接 OPPO PFVM10（adb `ONUCBAGQTWQGGIJB`）与 iPhone 11（UDID `00008030-0009203A263B402E`）；Xiaomi `e0ca50c3` 本轮未连接 | 只做已有包现状核验（OPPO 检查/安装/启动现有 `uiux-third-batch1-20261218-005702/Warfire.apk`；iPhone 确认设备与现有 `uiux-third-batch1-local-20261218-012846/Warfire.ipa` 状态）；**不重新打包、不改签名、不清空用户数据**；不写成产品级 QA 通过 | 核验结果写入 [STATUS.md](../STATUS.md) §3、[TASK_BOARD.md](TASK_BOARD.md) DEV-BASELINE、[PROJECT_LOG.md](../PROJECT_LOG.md) 与 `~/.warfire/smoke/device-baseline-20261222/EVIDENCE.md` |
+
+## 2. 固定边界（非决策，来自任务总览，执行者不得违反）
+
+- 禁止修改：`game/**`、所有产品/权威代码、`core.base 0.2.1`、Catalog Hash、`simulation_version`、Schema、协议、正式地图/资源、AIProfile、`docs/adr/**`、`docs/烽火纪元美术与架构/**`、`docs/art/**`、`art_assets/**`、`temperate_v1`、`.gitignore`、`.gitattributes`。
+- 禁止提交任何二进制/`.blend`/PNG/Atlas/音频/模型权重；禁止全局安装软件或修改系统 Python/Blender 用户配置；禁止配置 Git LFS；禁止联网上传项目素材/渲染图/参考图/提示词；禁止运行 `tools/ci.sh --full`。
+- 执行者不得把自身交付标 `VERIFIED`/`CLOSED`，不得宣称 P0 视觉验收通过、冻结最终风格或批量生产。
+- 产品代码基线保持在 `0369aa87827779a92a21312ec803272aa37c8438`（本轮不改产品代码）；文档/治理基线以 `docs/STATUS.md` §1 与 `git log` 为准。
+
+## 3. 未决/待负责人裁决事项（登记，不自行选边）
+
+- 文档间冲突或 UNSET 解释（如 U14/U18 等）如在本批涉及，按 [UNSET 台账](../烽火纪元美术与架构/audit/UNSET_REGISTER.md) 与 AGENTS 冲突处理规则记录，不擅自裁决；本批未发现需新增 ADR 的冲突。
+- U-D1=A 的视觉验收标准分层（哪些方向/风格/视图算“通过”）由项目负责人在 M1B-R3 复核时给出，执行者不自定验收门槛。
