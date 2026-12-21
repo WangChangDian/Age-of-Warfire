@@ -1,0 +1,1965 @@
+{
+  "scope": "civilizations",
+  "groups": [
+    {
+      "civilization_id": "CIV_CELTIC",
+      "name_zh": "凯尔特-高卢",
+      "name_en": "Celtic / Gaulish Tribal League",
+      "civilization_slug": "celtic",
+      "source_lines": [
+        2197,
+        2349
+      ],
+      "counts": {
+        "units": 20,
+        "buildings": 26,
+        "other": 0,
+        "total": 46
+      }
+    },
+    {
+      "civilization_id": "CIV_AZTEC",
+      "name_zh": "墨西加/阿兹特克",
+      "name_en": "Mexica / Aztec Triple Alliance",
+      "civilization_slug": "aztec",
+      "source_lines": [
+        2350,
+        2503
+      ],
+      "counts": {
+        "units": 21,
+        "buildings": 22,
+        "other": 0,
+        "total": 43
+      }
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "celtic_villager_a1",
+      "name_zh": "村民",
+      "name_en": "Villager",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "基础资源采集、建造与维修（公共工人/村民角色）",
+      "visual_brief": "凯尔特-高卢平民村民，森林绿与土褐编织衣、皮革腰带、束发与短披肩，保留独立队伍色布带；体态朴实，便于小尺寸识别采集与建造。避免泛奇幻绿皮战士造型。",
+      "source_lines": [
+        2232
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_light_spearman_a1",
+      "name_zh": "轻矛兵",
+      "name_en": "Light Spearman",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "前期轻装枪矛兵，承担基础反骑兵与阵线职责",
+      "visual_brief": "前期凯尔特轻矛兵，轻便皮革护具、木杆长矛与小圆盾，深红布条和铜扣点色；轮廓修长、装备克制，强调快速轻步兵特征。",
+      "source_lines": [
+        2232
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_slinger_a1",
+      "name_zh": "投石兵",
+      "name_en": "Slinger",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "轻装远程散兵，以投石持续骚扰",
+      "visual_brief": "凯尔特投石兵，简洁编织短衣、斜挎石弹袋、手持投石索，轻便绑腿与少量铜饰；无重甲，突出远程索具轮廓和小尺寸手臂动作。",
+      "source_lines": [
+        2232
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_scout_runner_a1",
+      "name_zh": "侦察跑者",
+      "name_en": "Scout Runner",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "侦察、探路、开图与轻型骚扰",
+      "visual_brief": "凯尔特侦察跑者，轻短束衣、披风短带、便于奔跑的绑腿和随身短刃，长发后束；轮廓轻快紧凑，森林绿与石灰灰为主。",
+      "source_lines": [
+        2232
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_tribal_clubman_a1",
+      "name_zh": "部族棍棒兵",
+      "name_en": "Tribal Clubman",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "前期低成本轻步兵，用于近战与骚扰",
+      "visual_brief": "凯尔特部族棍棒兵，粗木棍、小圆盾、皮革胸带和编织披肩，盾面使用拉泰纳式几何纹；强化粗壮但非重甲的早期部族轮廓。",
+      "source_lines": [
+        2232
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_long_swordsman_a2",
+      "name_zh": "长剑兵",
+      "name_en": "Longswordsman",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "中期通用近战步兵，承担剑盾突击与正面推进",
+      "visual_brief": "凯尔特长剑兵，长剑、彩绘圆盾、皮革与少量锁子甲、金属项圈及长发；长剑与大圆盾形成清晰剪影，森林绿、深红与铜金配色。",
+      "source_lines": [
+        2233
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_javelineer_a2",
+      "name_zh": "标枪兵",
+      "name_en": "Javelineer",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "轻装远程散兵，用于反远程与快速骚扰",
+      "visual_brief": "凯尔特标枪兵，轻皮甲、数支背负标枪、小型圆盾与便于投掷的束带；采用森林绿短披肩和深红条纹，保持轻捷清晰轮廓。",
+      "source_lines": [
+        2233
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_light_cavalry_a2",
+      "name_zh": "轻骑兵",
+      "name_en": "Light Cavalry",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "轻装骑兵，用于侧翼、侦察、追击与骚扰",
+      "visual_brief": "凯尔特轻骑兵复合单位，分别明确轻型骑手、马匹、简洁皮鞍、缰绳与轻型长矛；骑手保留长发、项圈和森林绿织物，马具不过度重装，连接结构清楚可绑定。",
+      "source_lines": [
+        2233
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_chariot",
+      "name_zh": "凯尔特战车",
+      "name_en": "Celtic Chariot",
+      "id_origin": "section_13",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "开阔地快速突进的战车单位；遵循公共障碍与一格通行规则",
+      "visual_brief": "凯尔特战车复合单位，木制双轮战车车体、车轴、牵引马匹、缰绳与御手/战士组合；铜金轮箍、森林绿与深红布饰、彩绘盾面清晰，所有连接与转向结构可拆分建模。",
+      "source_lines": [
+        2233,
+        2251,
+        2267,
+        2332
+      ],
+      "status": "candidate",
+      "existing_id": "c11_u02",
+      "aliases": [
+        "战车"
+      ]
+    },
+    {
+      "asset_id": "celtic_shield_guard_a2",
+      "name_zh": "盾牌卫士",
+      "name_en": "Shield Guard",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "剑盾/重步兵，用于占点与阵线正面推进",
+      "visual_brief": "凯尔特盾牌卫士，厚重彩绘大圆盾、耐磨皮革与锁甲护具、短剑或长剑、铜项圈；盾面几何纹突出，体态稳健，深红披肩区别于普通轻步兵。",
+      "source_lines": [
+        2233
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_elite_gaul_warrior_a3",
+      "name_zh": "精锐高卢战士",
+      "name_en": "Elite Gaulish Warrior",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "精锐步兵突击，承担中后期正面突破",
+      "visual_brief": "精锐高卢战士，精良长剑、彩绘大圆盾、锁子甲、铜金项圈与深红披风，长发束起；使用拉泰纳式兽纹和几何盾纹，整体比长剑兵更厚重鲜明。",
+      "source_lines": [
+        2234
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_tribal_cavalry_a3",
+      "name_zh": "部族骑兵",
+      "name_en": "Tribal Cavalry",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "中期部落骑兵，承担侧翼机动、追击与突击",
+      "visual_brief": "凯尔特部族骑兵复合单位，分别设计披甲骑手、健壮马匹、部族纹样鞍垫、缰绳与骑兵长矛；骑手带铜项圈与森林绿披风，马具连接清楚且符合骑行姿态。",
+      "source_lines": [
+        2234
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_chariot_guard_a3",
+      "name_zh": "战车卫队",
+      "name_en": "Chariot Guard",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "精锐战车护卫与突击单位",
+      "visual_brief": "凯尔特战车卫队复合单位，装饰更精良的木制双轮战车、车轴、牵引马匹、重装御手与卫士；铜金包边、深红旗帜和彩绘圆盾强化卫队识别，车马与乘员结构可独立绑定。",
+      "source_lines": [
+        2234
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_druid_support_a3",
+      "name_zh": "德鲁伊支援",
+      "name_en": "Druid Support",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "支援单位，承担士气或辅助支援，不提供高伤害法术",
+      "visual_brief": "凯尔特德鲁伊支援，自然色长袍、编结腰带、橡叶/圣林纹饰、木质仪式杖与便携布囊，长发束起；避免奇幻尖帽和夸张魔法特效，以克制祭祀支持轮廓识别。",
+      "source_lines": [
+        2234
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_battering_ram_a3",
+      "name_zh": "冲车",
+      "name_en": "Battering Ram",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "攻城单位，用于攻破建筑与防线",
+      "visual_brief": "木制凯尔特冲车复合模型，原木撞槌、加固框架、遮蔽棚、轮轴与牵引/推进结构完整连接并可拆分；森林绿织物、铜金箍件与深红标记，不加入未定义攻城炮。",
+      "source_lines": [
+        2234
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_oath_warrior",
+      "name_zh": "高卢誓约勇士",
+      "name_en": "Gaulish Oath Warrior",
+      "id_origin": "section_13",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "精锐冲锋步兵，冲锋窗口内攻击提高；护甲一般",
+      "visual_brief": "高卢誓约勇士，精铸长剑、彩绘圆盾、铜金项圈、长发与深红披肩，森林绿战袍；护甲保持轻中量而非重装，强化冲锋姿态、盾面拉泰纳纹样和兽纹徽记。",
+      "source_lines": [
+        2235,
+        2250,
+        2266,
+        2332
+      ],
+      "status": "candidate",
+      "existing_id": "c11_u01",
+      "aliases": [
+        "誓约勇士"
+      ]
+    },
+    {
+      "asset_id": "celtic_elite_cavalry_a4",
+      "name_zh": "精锐骑兵",
+      "name_en": "Elite Cavalry",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "role_or_use": "精锐机动骑兵，承担侧翼突击、追击与突破",
+      "visual_brief": "凯尔特精锐骑兵复合单位，分别设计重装骑手、健壮战马、纹饰鞍具、缰绳、骑枪与彩绘小盾；铜金项圈、深红披风和森林绿鞍毯强化高阶轮廓，连接结构合理。",
+      "source_lines": [
+        2235
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_tribal_champion_a4",
+      "name_zh": "部族冠军",
+      "name_en": "Tribal Champion",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "高阶精锐近战核心，承担正面突破与鼓舞性辨识",
+      "visual_brief": "部族冠军，精良长剑、大圆盾、锁甲、醒目的铜金项圈和兽纹披风，长发与深红束带形成强领袖剪影；盾纹、佩饰和体格在四时代步兵中最高辨识。",
+      "source_lines": [
+        2235
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_druid_elder",
+      "name_zh": "德鲁伊长老",
+      "name_en": "Druid Elder",
+      "id_origin": "section_13",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "有限治疗、士气或解除减益的支援单位；不提供高伤害法术",
+      "visual_brief": "凯尔特德鲁伊长老，层叠自然色长袍、编结披肩、铜金别针、木质仪式杖与橡叶/圣林饰纹，年长体态和较长须发；克制写实，不添加夸张魔法特效或尖帽。",
+      "source_lines": [
+        2235,
+        2252,
+        2268,
+        2332
+      ],
+      "status": "candidate",
+      "existing_id": "c11_u03",
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_heavy_stone_projectile_engine_a4",
+      "name_zh": "重型投石器械",
+      "name_en": "Heavy Stone-Projectile Engine",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "role_or_use": "重型攻城单位，用于攻破建筑与防线",
+      "visual_brief": "凯尔特重型投石器械复合模型，粗壮木构架、支腿、绳索/扭力机构、石弹承托部与轮轴牵引结构清晰可拆；铜金箍件、森林绿和深红布饰，避免欧洲式火炮外观。",
+      "source_lines": [
+        2235
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_wood_stone_tribal_hall_a1",
+      "name_zh": "木石部族大厅",
+      "name_en": "Wood-and-Stone Tribal Hall",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "城镇中心/行政中心；基地核心与时代升级（公共功能）",
+      "visual_brief": "I时代木石部族大厅，低矮粗石基座与原木梁柱、深坡茅草屋顶、中央入口和木石围栏，森林绿旗帜、铜金结饰；结构基础、墙顶门窗清晰，不依赖地形高差。",
+      "source_lines": [
+        2272,
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_palisade_council_hall_a2",
+      "name_zh": "围栅议事厅",
+      "name_en": "Palisaded Council Hall",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "城镇中心/行政中心；基地核心与时代升级（公共功能）",
+      "visual_brief": "II时代围栅议事厅，在原木梁柱大厅外增设环形尖木围栅与门楼，石灰灰石基、铜金饰件、森林绿和深红议事旗；保留清晰生产入口与升级轮廓。",
+      "source_lines": [
+        2272,
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_raised_tribal_longhouse_cluster_a3",
+      "name_zh": "高台部族长屋群",
+      "name_en": "Raised Tribal Longhouse Cluster",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "城镇中心/行政中心；基地核心与时代升级（公共功能）",
+      "visual_brief": "III时代高台部族长屋群，架空木石台基、多栋错落长屋、围合庭院与主议事长屋，彩绘盾纹、铜金屋脊饰和深红飘带；以抬高的基座而非地形高差体现层级。",
+      "source_lines": [
+        2272,
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_large_hillfort_assembly_hall_a4",
+      "name_zh": "大型山堡与集会大厅",
+      "name_en": "Large Hillfort and Assembly Hall",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "城镇中心/行政中心；基地核心与时代升级（公共功能）",
+      "visual_brief": "IV时代大型山堡与集会大厅作为单一复合城镇中心模型，石木环形堡墙、强化门楼与宏伟木石集会大厅连成整体，森林绿和深红旗、铜金结饰与兽纹；结构可拆分但不拆为多资产。",
+      "source_lines": [
+        2272,
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_longhouse",
+      "name_zh": "长屋",
+      "name_en": "Longhouse",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑；增加人口上限（公共功能）",
+      "visual_brief": "早期凯尔特长屋，原木与夯土墙、茅草双坡顶、低门和屋脊烟口，少量石灰灰与铜饰；占地紧凑，便于与升级后的围院长屋群区分。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_courtyard_longhouse_cluster",
+      "name_zh": "围院长屋群",
+      "name_en": "Courtyard Longhouse Cluster",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑；增加人口上限（公共功能）",
+      "visual_brief": "升级版凯尔特长屋群，两至三栋长屋围绕低石木院墙形成内院，彩绘门楣、编织悬挂物、森林绿布条与铜金细部；轮廓比单栋长屋更完整。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_warrior_hut",
+      "name_zh": "战士棚屋",
+      "name_en": "Warrior Hut",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营；基础近战兵训练（公共功能）",
+      "visual_brief": "凯尔特基础战士棚屋，粗木骨架、石基与兽皮棚顶，门前陈列训练木盾和木架，铜金结饰及深红布带；生产入口宽明确，避免夸张城堡化。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_shield_wall_training_ground",
+      "name_zh": "盾墙训练场",
+      "name_en": "Shield-Wall Training Ground",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营；近战与队形训练（公共功能）",
+      "visual_brief": "凯尔特盾墙训练场，低石木围栏圈出露天夯土训练院，整排彩绘训练盾、木桩与小型兵器架，入口门柱挂森林绿和深红布；保持开放训练场轮廓。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_champion_warrior_hall",
+      "name_zh": "冠军战士大厅",
+      "name_en": "Champion Warrior Hall",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营；高阶战士训练（公共功能）",
+      "visual_brief": "高阶冠军战士大厅，厚重的石木长厅、彩绘盾牌门饰、铜金项圈浮雕、兽纹旗与深红披布，入口和屋脊明显强于战士棚屋；不添加人物或无关建筑。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_javelin_bow_spear_training_court",
+      "name_zh": "投矛、弓矛训练庭",
+      "name_en": "Javelin and Bow-Spear Training Court",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "靶场；投矛与弓矛远程训练（公共功能）",
+      "visual_brief": "凯尔特综合远程训练庭，开放式木栅场院、长条投掷靶、木弓与矛架、草靶和石堆，森林绿布棚与铜金包头；以不同靶位表达投矛和弓矛训练，整体作为一个训练庭模型。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_stable",
+      "name_zh": "马棚",
+      "name_en": "Stable",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑；基础骑兵/坐骑饲养训练（公共功能）",
+      "visual_brief": "凯尔特基础马棚，木梁石基、长向开敞马厩、草料架与水槽、皮革鞍具挂件，森林绿与深红布帘；屋顶朴素，出入口宽阔并明确朝向。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_tribal_horse_pasture",
+      "name_zh": "部族马场",
+      "name_en": "Tribal Horse Pasture",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑；骑兵训练（公共功能）",
+      "visual_brief": "凯尔特部族马场，木石小舍连接围栏跑道与训练障碍，彩绘部族纹木牌、铜金饰件和飘带；与普通马棚相比围场更大、训练设施更完整。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_chariot_cavalry_yard",
+      "name_zh": "战车骑兵院",
+      "name_en": "Chariot and Cavalry Yard",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑；战车与骑兵训练（公共功能）",
+      "visual_brief": "凯尔特战车骑兵院，木石院墙围绕宽门训练场，设置车辙训练道、圆桩、轮具架和鞍具棚，铜金轮箍纹、森林绿和深红旗；院门与通道满足车体转向。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_wooden_ram_shed",
+      "name_zh": "木制冲车棚",
+      "name_en": "Wooden Battering-Ram Shed",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城建筑；冲车制造与整备（公共功能）",
+      "visual_brief": "凯尔特木制冲车棚，长向高木棚、原木梁架、悬挂撞木与滚轮架，门外设粗木轨道和铜金箍件，少量深红布条；以工棚而非完整冲车作为建筑资产。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_wood_stone_engine_shed",
+      "name_zh": "木石器械棚",
+      "name_en": "Wood-and-Stone Engine Shed",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城建筑；重型攻城器械制造与整备（公共功能）",
+      "visual_brief": "凯尔特木石器械棚，石砌工作台、重型木梁、滑轮、绳索轮盘与堆叠石弹，深列木棚屋顶和铜金箍件；尺度厚重，区别于木制冲车棚。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_blacksmith_shed",
+      "name_zh": "铁匠棚",
+      "name_en": "Blacksmith Shed",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "军械工坊；武器与护甲制造（公共功能）",
+      "visual_brief": "凯尔特铁匠棚，石砌锻炉、风箱、铁砧、木炭堆与重型原木棚架，铜金钳具和深红炉边布；烟道与火光区域清晰，但资产仅表现静态结构。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_shield_sword_workshop",
+      "name_zh": "盾剑工坊",
+      "name_en": "Shield and Sword Workshop",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "军械工坊；盾剑制造与军械整备（公共功能）",
+      "visual_brief": "凯尔特盾剑工坊，石木工坊配彩绘盾胚架、长剑架、皮革与木料台、磨石和铜金饰件，森林绿屋檐与深红标识；盾纹和剑架明确高阶军械用途。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_sacred_grove_altar",
+      "name_zh": "圣林祭坛",
+      "name_en": "Sacred Grove Altar",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "王权时代",
+      "role_or_use": "特色支援建筑；提供区域士气/支援（候选）",
+      "visual_brief": "凯尔特圣林祭坛，以自然石块围合低矮祭台、古树根系、橡叶与编结纹饰、铜金供器，森林绿布带与深红结绳；保留开放圣林轮廓，不添加夸张魔法光效。",
+      "source_lines": [
+        2273,
+        2276,
+        2285
+      ],
+      "status": "candidate",
+      "existing_id": "c11_b01",
+      "aliases": [
+        "圣树祭坛"
+      ]
+    },
+    {
+      "asset_id": "celtic_druid_sacred_grove",
+      "name_zh": "德鲁伊圣林",
+      "name_en": "Druid Sacred Grove",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "支援建筑；德鲁伊支援训练与仪式（公共功能）",
+      "visual_brief": "凯尔特德鲁伊圣林，环状古树与低石围界围绕中央空地和木石仪式台，树皮编结、橡叶纹、铜金小饰与森林绿布幡；自然可信，避免奇幻高塔。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_tribal_market",
+      "name_zh": "部族集市",
+      "name_en": "Tribal Market",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "市场/经济建筑；资源调度与交易（公共功能）",
+      "visual_brief": "凯尔特部族集市，木柱茅棚与石板摊位围绕小型交易广场，木桶、陶罐、编织篮和铜金称具，森林绿及深红遮棚；形成开放热闹的静态轮廓，不添加人物。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_wooden_palisade",
+      "name_zh": "木栅",
+      "name_en": "Wooden Palisade",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防；基础通行控制与外围防护（公共功能）",
+      "visual_brief": "凯尔特基础木栅，削尖原木密排、横梁绑扎与低石压脚，节点以铜金箍件和森林绿布条标记；作为标准防御段保持清晰可拼接。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_mountain_timber_wall",
+      "name_zh": "山地木墙",
+      "name_en": "Mountain Timber Wall",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防；强化木石墙体与通行控制（公共功能）",
+      "visual_brief": "凯尔特山地木墙，粗石基上立加固原木墙、斜撑、窄门楣和简朴垛口，铜金铆接、石灰灰石面与深红布带；比基础木栅更厚重，仍以木构为主。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_mountain_tribal_bastion",
+      "name_zh": "山地部族堡垒",
+      "name_en": "Mountain Tribal Bastion",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "古典时代",
+      "role_or_use": "特色城防/堡垒；堡垒基础HP+5%，基础视野沿用配置（候选）",
+      "visual_brief": "凯尔特山地部族堡垒，石木山堡式环形墙体、厚石基、原木上层防御、强化门楼与居高视野构件，石灰灰、森林绿、铜金和深红标识；与普通山地木墙形成明显升级差异。",
+      "source_lines": [
+        2273,
+        2276,
+        2277,
+        2286
+      ],
+      "status": "candidate",
+      "existing_id": "c11_b02",
+      "aliases": [
+        "石木山堡"
+      ]
+    },
+    {
+      "asset_id": "celtic_stone_circle",
+      "name_zh": "石圈",
+      "name_en": "Stone Circle",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "文明地标；独特纪念与聚落辨识建筑",
+      "visual_brief": "凯尔特石圈地标，环列高矮不一的天然立石与横石、中央低石台和刻划结纹，铜金供器、森林绿与深红结带；强调古石风化和板块关系，不添加幻想传送门。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_summit_sacred_grove",
+      "name_zh": "山顶圣林",
+      "name_en": "Summit Sacred Grove",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "文明地标；独特圣林与聚落辨识建筑",
+      "visual_brief": "凯尔特山顶圣林地标，巨石围合的古树林、根系缠绕祭台、树干编结与悬挂布幡，铜金饰物和深红结绳；主体以高树木剪影呈现，不使用地形高低差作为模型结构。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "celtic_giant_hillfort",
+      "name_zh": "巨型山堡",
+      "name_en": "Giant Hillfort",
+      "id_origin": "derived",
+      "civilization_zh": "凯尔特-高卢",
+      "civilization_slug": "celtic",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "文明地标；大型独特山堡与聚落辨识建筑",
+      "visual_brief": "凯尔特巨型山堡地标，多重石木环形堡墙、宏大原木门楼、角楼式木石卫台与内部主屋轮廓，石灰灰石面、森林绿旗、铜金结饰和深红披布；显著大于普通城防资产。",
+      "source_lines": [
+        2273
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_villager_a1",
+      "name_zh": "村民",
+      "name_en": "Villager",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "基础资源采集、建造与维修（公共工人/村民角色）",
+      "visual_brief": "墨西加湖城平民村民，素色棉布短衣与斜披布、朱红束带、少量玉石色饰件，黑发盘束；轻便湖岸草鞋与朴素容器，独立队伍色袖带，与玛雅服饰明确区分。",
+      "source_lines": [
+        2386
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_slinger_a1",
+      "name_zh": "投石兵",
+      "name_en": "Slinger",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "轻装远程散兵，以投石持续骚扰",
+      "visual_brief": "墨西加投石兵，轻棉布战衣、腰侧石弹袋、手持投石索、简朴凉鞋与朱红头带；身形轻捷，强化索具轮廓，不使用夸张重甲或奇幻装饰。",
+      "source_lines": [
+        2386
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_short_club_warrior_a1",
+      "name_zh": "短棍兵",
+      "name_en": "Short Club Warrior",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "前期低成本轻步兵，用于近战与骚扰",
+      "visual_brief": "墨西加短棍兵，短木棍或镶黑曜石小头的短棒、小型圆盾、素棉护胸与朱红腰布，羽饰极简；轮廓短促结实，突出早期轻步兵身份。",
+      "source_lines": [
+        2386
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_light_spearman_a1",
+      "name_zh": "轻矛兵",
+      "name_en": "Light Spearman",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "前期轻装枪矛兵，承担基础反骑兵与阵线职责",
+      "visual_brief": "墨西加轻矛兵，轻棉甲、长木矛与小圆盾，玉石绿布带和朱红盾缘；头饰仅用少量短羽，轮廓修长、装备便于机动。",
+      "source_lines": [
+        2386
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_lakeshore_runner_a1",
+      "name_zh": "湖岸跑者",
+      "name_en": "Lakeshore Runner",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "侦察、探路、开图与轻型骚扰",
+      "visual_brief": "墨西加湖岸跑者，短棉战衣、轻便腰带、芦苇纹绑腿、小型圆盾或短刃，青蓝与朱红短羽标记；体态轻快、轮廓紧凑，呼应湖岸与堤道环境。",
+      "source_lines": [
+        2386
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_obsidian_swordsman_a2",
+      "name_zh": "黑曜石剑士",
+      "name_en": "Obsidian Swordsman",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "中期近战步兵，承担黑曜石剑盾突击",
+      "visual_brief": "墨西加黑曜石剑士，黑曜石刃木剑、彩绘圆盾、棉甲与朱红/玉石绿束带，头部短羽与简单护耳；黑曜石刃高对比，明确区别于普通短棍兵。",
+      "source_lines": [
+        2387
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_spearman_a2",
+      "name_zh": "长矛兵",
+      "name_en": "Spearman",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "反骑兵与守阵线的正规长矛步兵",
+      "visual_brief": "墨西加正规长矛兵，更长更精良的枪矛、加固圆盾、绗缝棉甲、朱红头带和玉石绿垂饰；体态稳健，长矛与盾牌形成标准阵线剪影。",
+      "source_lines": [
+        2387
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_atlatl_thrower",
+      "name_zh": "阿特拉特投矛手",
+      "name_en": "Atlatl Thrower",
+      "id_origin": "section_13",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "中距离穿刺投射兵，高爆发且射程低于弓兵",
+      "visual_brief": "墨西加阿特拉特投矛手，手持投矛器与长镖、背负多支备用矛、绗缝棉甲、圆盾或轻便护臂，朱红与青蓝羽饰点明身份；道具结构和投射姿态清晰。",
+      "source_lines": [
+        2387,
+        2406,
+        2422,
+        2485
+      ],
+      "status": "candidate",
+      "existing_id": "c12_u03",
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_shield_warrior_a2",
+      "name_zh": "盾牌兵",
+      "name_en": "Shield Warrior",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "近战盾防步兵，承担阵线防护与正面推进",
+      "visual_brief": "墨西加盾牌兵，醒目的大圆盾、棉甲、短黑曜石刃武器与少量玉饰，盾面采用朱红、玉石绿和青蓝几何纹；体态敦实，突出盾牌面积和防御轮廓。",
+      "source_lines": [
+        2387
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_eagle_warrior_apprentice_a2",
+      "name_zh": "鹰勇士学徒",
+      "name_en": "Eagle Warrior Apprentice",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "精锐鹰勇士的学徒阶段，承担突击与反远程训练",
+      "visual_brief": "鹰勇士学徒，简化鹰首皮盔与较短青蓝/朱红羽冠、基础棉甲、黑曜石短兵与小圆盾；训练阶段装备较朴素，必须与III时代完整鹰勇士有明显层级区别。",
+      "source_lines": [
+        2387
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_eagle_warrior",
+      "name_zh": "鹰勇士",
+      "name_en": "Eagle Warrior",
+      "id_origin": "section_13",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "精锐突击步兵，快速接近并克制远程；生命不高于重步兵",
+      "visual_brief": "墨西加鹰勇士，完整鹰首头盔、展开式青蓝与朱红羽冠、黑曜石刃武器、圆盾、棉甲与轻便护腿；轮廓敏捷锐利，羽毛层次清晰且不高于重步兵体量。",
+      "source_lines": [
+        2388,
+        2404,
+        2420,
+        2485
+      ],
+      "status": "candidate",
+      "existing_id": "c12_u01",
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_jaguar_warrior",
+      "name_zh": "豹勇士",
+      "name_en": "Jaguar Warrior",
+      "id_origin": "section_13",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "精锐近战/伏击步兵，对孤立轻装目标追击强",
+      "visual_brief": "墨西加豹勇士，豹首披覆与豹皮战衣、黑曜石刃武器、圆盾、棉甲及便于追击的轻护腿，朱红和玉石绿点缀；猫科肩背轮廓和伏击姿态鲜明。",
+      "source_lines": [
+        2388,
+        2405,
+        2421,
+        2485
+      ],
+      "status": "candidate",
+      "existing_id": "c12_u02",
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_elite_javelineer_a3",
+      "name_zh": "精锐投矛手",
+      "name_en": "Elite Javelineer",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "精锐中距离投矛兵，承担高爆发投射",
+      "visual_brief": "墨西加精锐投矛手，多支精制投矛、背负矛囊、较好的绗缝棉甲与圆盾，朱红布衣、玉石绿护腕及青蓝羽饰；从普通阿特拉特投射手中以精良护具和长矛结构区分。",
+      "source_lines": [
+        2388
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_priest_support_a3",
+      "name_zh": "祭司支援",
+      "name_en": "Priest Support",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "支援单位，承担士气或辅助支援，不提供高伤害法术",
+      "visual_brief": "墨西加祭司支援，棉布祭仪长袍、玉石绿与朱红镶边、青蓝羽饰、羽扇或仪式杖及玉石饰件，避免夸张魔法光效；克制的仪式轮廓用于移动端识别。",
+      "source_lines": [
+        2388
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_wood_stone_ram_team_a3",
+      "name_zh": "木石冲车队",
+      "name_en": "Wood-and-Stone Ram Team",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "攻城复合单位，用于攻破建筑与防线",
+      "visual_brief": "墨西加木石冲车队为单一复合资产，完整设计木石冲车、原木撞槌、石质撞头、框体、轮轴/推进结构与随队操作人员；黑曜石黑、朱红与玉石绿装饰，复合组件不拆为独立资产。",
+      "source_lines": [
+        2388
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_stone_projectile_team_a3",
+      "name_zh": "石弹投射组",
+      "name_en": "Stone Projectile Team",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "攻城复合单位，以石弹器械攻击建筑与防线",
+      "visual_brief": "墨西加石弹投射组为单一复合资产，木构投石架、绳索/支点、石弹承托部与随组操作人员空间关系合理；朱红绑带、玉石绿布饰、羽毛标记清晰，不设计欧洲式火炮或火器。",
+      "source_lines": [
+        2388
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_elite_eagle_warrior_a4",
+      "name_zh": "精锐鹰勇士",
+      "name_en": "Elite Eagle Warrior",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "高阶精锐鹰勇士，承担快速突击与反远程核心职责",
+      "visual_brief": "墨西加精锐鹰勇士，在完整鹰首盔与青蓝/朱红大羽冠基础上增加精良棉甲、黑曜石镶片护具、纹饰圆盾与高阶玉佩；相比标准鹰勇士更华丽厚重，但保持快速突击的紧凑轮廓。",
+      "source_lines": [
+        2389
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_elite_jaguar_warrior_a4",
+      "name_zh": "精锐豹勇士",
+      "name_en": "Elite Jaguar Warrior",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "高阶精锐豹勇士，承担近战伏击、追击与突破",
+      "visual_brief": "墨西加精锐豹勇士，完整豹首披覆、层叠豹皮战衣、精良棉甲、黑曜石刃与高阶圆盾，玉石绿和朱红饰带强化等级；与标准豹勇士相比护具和纹样更复杂、轮廓更显精锐。",
+      "source_lines": [
+        2389
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_obsidian_guard_a4",
+      "name_zh": "黑曜石护卫",
+      "name_en": "Obsidian Guard",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "高阶黑曜石重装护卫步兵，承担正面护卫与突破",
+      "visual_brief": "墨西加黑曜石护卫，宽大黑曜石刃武器、加固大圆盾、厚棉甲与外覆黑曜石镶片、朱红披布和玉石绿饰件；轮廓厚重沉着，与鹰/豹勇士的动物头饰路线明显区分。",
+      "source_lines": [
+        2389
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_high_priest_a4",
+      "name_zh": "祭司长",
+      "name_en": "High Priest",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "高阶支援单位，承担士气或辅助支援，不提供高伤害法术",
+      "visual_brief": "墨西加祭司长，层级更高的棉布祭仪长袍、宽展青蓝羽冠、朱红垂带、玉石绿大饰件、仪式杖与羽扇；姿态庄重，装饰高于祭司支援，但不加入夸张魔法特效。",
+      "source_lines": [
+        2389
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_heavy_stone_projectile_siege_corps_a4",
+      "name_zh": "重型石弹/攻城工队",
+      "name_en": "Heavy Stone-Projectile / Siege Engineer Corps",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "role_or_use": "高阶重型攻城复合工队，用于攻破建筑与防线",
+      "visual_brief": "墨西加重型石弹/攻城工队作为单一复合资产，完整设计重型木石投石机构、粗壮支架、绳索与承托结构、备料区及随队攻城工程人员；黑曜石黑、朱红、玉石绿和青蓝标识，结构可拆但资产不拆分。",
+      "source_lines": [
+        2389
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_lakeside_wood_stone_council_hall_a1",
+      "name_zh": "湖畔木石议事厅",
+      "name_en": "Lakeside Wood-and-Stone Council Hall",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "城镇中心/行政中心；基地核心与时代升级（公共功能）",
+      "visual_brief": "I时代湖畔木石议事厅，火山石低基座、木柱与芦苇/木片坡顶、临水栈台轮廓和中央议事入口，玉石绿与朱红饰带、少量青蓝羽标；结构清晰且不依赖外部水体底图。",
+      "source_lines": [
+        2426,
+        2427,
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_causeway_administrative_platform_a2",
+      "name_zh": "堤道行政平台",
+      "name_en": "Causeway Administrative Platform",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "城镇中心/行政中心；基地核心与时代升级（公共功能）",
+      "visual_brief": "II时代堤道行政平台，抬高的石砌平台、木石行政厅、通关门廊与连接堤道的直线台基，石灰灰泥、朱红边饰和玉石绿旗；用平台层级而非地形高低差表现升级。",
+      "source_lines": [
+        2426,
+        2427,
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_tenochtitlan_style_city_state_center_a3",
+      "name_zh": "特诺奇蒂特兰式城邦中心",
+      "name_en": "Tenochtitlan-Style City-State Center",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "城镇中心/行政中心；基地核心与时代升级（公共功能）",
+      "visual_brief": "III时代特诺奇蒂特兰式城邦中心，规整石砌台基、多翼行政殿、垛口与城邦广场、朱红和玉石绿壁画带、青蓝羽饰门楣；体现湖上都市秩序的对称轮廓。",
+      "source_lines": [
+        2426,
+        2427,
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_large_lake_city_twin_temple_center_a4",
+      "name_zh": "大型湖城双神庙中心",
+      "name_en": "Large Lake-City Twin-Temple Center",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "城镇中心/行政中心；基地核心与时代升级（公共功能）",
+      "visual_brief": "IV时代大型湖城双神庙中心，宽阔石砌湖城台基上整合双阶梯神殿、行政长厅、庭院和多层门廊，石灰灰泥、朱红壁画、玉石绿饰边框及青蓝羽旗；作为单一大型中心模型。",
+      "source_lines": [
+        2426,
+        2427,
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_stilt_house",
+      "name_zh": "高脚民居",
+      "name_en": "Stilt House",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑；增加人口上限（公共功能）",
+      "visual_brief": "早期墨西加高脚民居，木桩撑起的紧凑小屋、芦苇/木板墙与坡顶、窄木梯或栈桥入口，朱红绳结与素色灰泥；占地小，高脚结构是主要剪影。",
+      "source_lines": [
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_painted_courtyard_residence",
+      "name_zh": "彩绘庭院住宅",
+      "name_en": "Painted Courtyard Residence",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑；增加人口上限（公共功能）",
+      "visual_brief": "升级版彩绘庭院住宅，石灰灰泥平顶房围绕小内院，朱红、玉石绿和青蓝几何壁画、木门廊与陶罐区；封闭庭院和彩绘外立面区别于高脚民居。",
+      "source_lines": [
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_lake_dwelling_district",
+      "name_zh": "湖上住宅区",
+      "name_en": "Lake Dwelling District",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑；增加人口上限（公共功能）",
+      "visual_brief": "墨西加湖上住宅区，多个石灰灰泥小屋与木栈道、平台和芦棚组成紧凑居住组团，朱红与玉石绿彩绘、青蓝布幡；整体作为一个可放置住宅区资产，不拆成独立小屋。",
+      "source_lines": [
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_warrior_training_court",
+      "name_zh": "战士训练庭",
+      "name_en": "Warrior Training Court",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营；基础近战兵训练（公共功能）",
+      "visual_brief": "墨西加基础战士训练庭，石木围合的开敞夯土院、木桩、训练盾与黑曜石棍架，小型石砌入口和朱红布带；与高阶战士学院相比装饰简洁、露天特征明显。",
+      "source_lines": [
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_warrior_academy",
+      "name_zh": "战士学院",
+      "name_en": "Warrior Academy",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "王权时代",
+      "role_or_use": "特色兵营建筑；王权时代解锁鹰/豹勇士分支（候选）",
+      "visual_brief": "墨西加战士学院，厚重石砌主厅、鹰首与豹首成对门饰、训练庭院、青蓝朱红羽纹壁画与高阶兵器陈列，入口和屋顶层级高于普通战士训练庭；以建筑标志而非人物头像表现分支。",
+      "source_lines": [
+        2428,
+        2431,
+        2439
+      ],
+      "status": "candidate",
+      "existing_id": "c12_b01",
+      "aliases": [
+        "鹰/豹战士学院"
+      ]
+    },
+    {
+      "asset_id": "aztec_sling_atlatl_elite_javelin_range",
+      "name_zh": "投石、阿特拉特与精锐投矛场",
+      "name_en": "Sling, Atlatl, and Elite Javelin Range",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "靶场；投石、阿特拉特与精锐投矛远程训练（公共功能）",
+      "visual_brief": "墨西加综合远程训练场为单一模型，石木围栏内分区布置投石靶、阿特拉特投矛靶与长距精锐投矛靶，陶靶、草靶、木架、朱红计数带与青蓝羽标清晰可辨。",
+      "source_lines": [
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_lakeshore_runner_camp",
+      "name_zh": "湖岸跑者营",
+      "name_en": "Lakeshore Runner Camp",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑；湖岸跑者训练（公共功能）",
+      "visual_brief": "墨西加湖岸跑者训练营，轻盈的芦苇遮棚、木石低墙、奔跑栈道、障碍木桩与芦苇色训练标，朱红和青蓝布条；与重装兵营明显区分，突出快跑训练。",
+      "source_lines": [
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_causeway_patrol_camp",
+      "name_zh": "堤道巡逻营",
+      "name_en": "Causeway Patrol Camp",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑；堤道巡逻与快速响应训练（公共功能）",
+      "visual_brief": "墨西加堤道巡逻营，紧贴直线台基布局的石木值班屋、窄门、观察架、武器挂架和驻巡逻列位，玉石绿与朱红线带、青蓝信号羽幡；入口与通道清晰。",
+      "source_lines": [
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_wood_stone_siege_engine_shed",
+      "name_zh": "木石攻具棚",
+      "name_en": "Wood-and-Stone Siege Engine Shed",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城建筑；木石攻具制造与整备（公共功能）",
+      "visual_brief": "墨西加木石攻具棚，长向石基木棚、粗重梁柱、绳索架、备用撞木与黑曜石/石质构件台，朱红绑束和玉石绿标记；敞门宽通道便于大型攻具进出。",
+      "source_lines": [
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_stone_projectile_workshop",
+      "name_zh": "石弹工坊",
+      "name_en": "Stone Projectile Workshop",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城建筑；石弹与投射机构制造整备（公共功能）",
+      "visual_brief": "墨西加石弹工坊，石砌加工台、堆放石弹、木制投石支架、绳索盘与凿石工具，火山石灰、朱红布条和玉石绿饰边；无火炮、火药或欧洲式工坊构件。",
+      "source_lines": [
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_obsidian_jade_workshop",
+      "name_zh": "黑曜石/玉石工坊",
+      "name_en": "Obsidian and Jade Workshop",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "军械工坊；黑曜石与玉石兵器/饰件制造（公共功能）",
+      "visual_brief": "墨西加黑曜石/玉石工坊为单一复合工坊，石木工作棚内整合黑曜石打磨台、刃片架、玉石切割槽、水槽与工具墙，黑曜石黑、玉石绿和朱红标识鲜明。",
+      "source_lines": [
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_stepped_great_temple",
+      "name_zh": "阶梯大神庙",
+      "name_en": "Stepped Great Temple",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "支援建筑；阶梯神庙与祭仪支援（公共功能）",
+      "visual_brief": "墨西加通用阶梯大神庙，多层收分石台、双跑台阶、顶部神殿与祭坛入口，石灰灰泥墙面配朱红、玉石绿和青蓝羽纹饰带；与更突出的双神庙地标保持层级区别。",
+      "source_lines": [
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_ceremonial_plaza",
+      "name_zh": "祭仪广场",
+      "name_en": "Ceremonial Plaza",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "支援建筑；祭仪广场与支援活动（公共功能）",
+      "visual_brief": "墨西加祭仪广场，平整石铺方形广场、低祭台、四周小型石柱与火盆座、朱红彩绘边线和玉石绿饰带、青蓝羽幡；开放广场轮廓，不添加人物、烟雾或魔法特效。",
+      "source_lines": [
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_lakeshore_causeway_floating_market",
+      "name_zh": "湖岸/堤道水上市集",
+      "name_en": "Lakeshore and Causeway Floating Market",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "市场/经济建筑；水域/堤道贸易与资源调度（公共功能）",
+      "visual_brief": "墨西加湖岸/堤道水上市集为单一复合资产，木桩平台、平底舟摊、彩布遮棚、石阶与堤道接驳段连成交易组团，陶罐、织物与玉石绿/朱红货摊色点清晰；整体可放置。",
+      "source_lines": [
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_causeway_gatehouse",
+      "name_zh": "堤道门楼",
+      "name_en": "Causeway Gatehouse",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防；堤道通行控制与防守入口（公共功能）",
+      "visual_brief": "墨西加堤道门楼，厚石基双柱门道、横梁与垛口、两侧窄卫台，石灰灰泥、朱红边饰、玉石绿嵌纹和青蓝羽幡；门洞直线对齐，便于与堤道或城防拼接。",
+      "source_lines": [
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_lake_city_stone_wall",
+      "name_zh": "湖城石墙",
+      "name_en": "Lake City Stone Wall",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防；湖城外围墙体与通行控制（公共功能）",
+      "visual_brief": "墨西加湖城石墙，火山石砌厚墙、石灰灰泥压顶、规则垛口与木石加固节点，嵌朱红和玉石绿几何带；作为标准防御段保持清晰可拼接，不加入无关地形。",
+      "source_lines": [
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "aztec_great_temple_causeway_ceremonial_center",
+      "name_zh": "大神庙与堤道祭仪中心",
+      "name_en": "Great Temple and Causeway Ceremonial Center",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "古典时代",
+      "role_or_use": "特色地标/祭仪中心；提供区域士气与文化效果（候选）",
+      "visual_brief": "墨西加大神庙与堤道祭仪中心，作为高阶单一地标整合宏伟阶梯大神庙、连桥式石砌堤道祭台、双跑台阶与仪式院落，火山石、石灰灰泥、朱红壁画、玉石绿饰带及青蓝羽饰达到最高辨识度。",
+      "source_lines": [
+        2428,
+        2431,
+        2440
+      ],
+      "status": "candidate",
+      "existing_id": "c12_b02",
+      "aliases": [
+        "大神庙"
+      ]
+    },
+    {
+      "asset_id": "aztec_tenochtitlan_twin_temple",
+      "name_zh": "特诺奇蒂特兰双神庙",
+      "name_en": "Tenochtitlan Twin Temple",
+      "id_origin": "derived",
+      "civilization_zh": "墨西加/阿兹特克",
+      "civilization_slug": "aztec",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "文明地标；特诺奇蒂特兰式双神庙独特建筑",
+      "visual_brief": "特诺奇蒂特兰双神庙地标，巨大共用阶梯基座上并列两座神殿、对称双跑台阶、高耸羽饰门楣与祭台广场，石灰灰泥、火山石、朱红与玉石绿彩绘、青蓝羽冠标识；塔顶轮廓明确成对。",
+      "source_lines": [
+        2428
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    }
+  ],
+  "counts": {
+    "units": 41,
+    "buildings": 48,
+    "other": 0,
+    "total": 89
+  }
+}

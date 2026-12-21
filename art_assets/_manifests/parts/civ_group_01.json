@@ -1,0 +1,3115 @@
+{
+  "scope": "civilizations",
+  "groups": [
+    {
+      "group_id": "civ_group_01",
+      "name_zh": "第1组：古埃及、玛雅",
+      "civilization_slugs": [
+        "egypt",
+        "maya"
+      ],
+      "counts": {
+        "units": 47,
+        "buildings": 91,
+        "other": 0,
+        "total": 138
+      }
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "egypt_villager",
+      "name_zh": "村民",
+      "name_en": "Villager",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "尼罗聚落（I）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        534,
+        534
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_slinger",
+      "name_zh": "投石兵",
+      "name_en": "Slinger",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "尼罗聚落（I）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        534,
+        534
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_light_clubman",
+      "name_zh": "轻装棍棒兵",
+      "name_en": "Light Clubman",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "尼罗聚落（I）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        534,
+        534
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_scout",
+      "name_zh": "斥候",
+      "name_en": "Scout",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "尼罗聚落（I）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        534,
+        534
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_simple_spearman",
+      "name_zh": "简易矛兵",
+      "name_en": "Simple Spearman",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "尼罗聚落（I）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        534,
+        534
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_spearman",
+      "name_zh": "矛兵",
+      "name_en": "Spearman",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "法老王权（II）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        535,
+        535
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_sword_shield_infantry",
+      "name_zh": "剑盾兵",
+      "name_en": "Sword-and-Shield Infantry",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "法老王权（II）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        535,
+        535
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_archer",
+      "name_zh": "弓箭手",
+      "name_en": "Archer",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "法老王权（II）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        535,
+        535
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_medjay",
+      "name_zh": "Medjay 沙漠卫士",
+      "name_en": "Medjay Desert Guard",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "特色兵种；精锐轻步兵/侦察，沙漠视野与移动惩罚较低。",
+      "visual_brief": "",
+      "source_lines": [
+        585,
+        585
+      ],
+      "status": "proposed",
+      "existing_id": "egypt_medjay",
+      "aliases": [
+        "c01_u02"
+      ],
+      "id_origin": "existing"
+    },
+    {
+      "asset_id": "egypt_light_chariot",
+      "name_zh": "轻型战车",
+      "name_en": "Light Chariot",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "mounted",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "法老王权（II）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        535,
+        535
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_priest_apprentice",
+      "name_zh": "祭司学徒",
+      "name_en": "Priest Apprentice",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "法老王权（II）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        535,
+        535
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_composite_archer",
+      "name_zh": "复合弓手",
+      "name_en": "Composite Archer",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "新王国盛期（III）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        536,
+        536
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_heavy_shield_infantry",
+      "name_zh": "重盾步兵",
+      "name_en": "Heavy Shield Infantry",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "新王国盛期（III）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        536,
+        536
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_chariot_archer",
+      "name_zh": "埃及战车弓手",
+      "name_en": "Egyptian Chariot Archer",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "mounted",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "特色兵种；移动中可保持部分射击能力，沙地移速优势；转向半径大。",
+      "visual_brief": "双马战车剪影；战车轮轴、骑手与接地点独立锚定。",
+      "source_lines": [
+        584,
+        584
+      ],
+      "status": "proposed",
+      "existing_id": "egypt_chariot_archer",
+      "aliases": [
+        "战车弓手",
+        "c01_u01"
+      ],
+      "id_origin": "existing"
+    },
+    {
+      "asset_id": "egypt_royal_chariot",
+      "name_zh": "皇家战车",
+      "name_en": "Royal Chariot",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "mounted",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "multi",
+      "role_or_use": "新王国盛期（III）与太阳帝国（IV）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        536,
+        536
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_priest",
+      "name_zh": "祭司",
+      "name_en": "Priest",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "新王国盛期（III）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        536,
+        536
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_battering_ram",
+      "name_zh": "冲车",
+      "name_en": "Battering Ram",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "siege_vehicle",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "新王国盛期（III）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        536,
+        536
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_stone_projectile_launcher",
+      "name_zh": "石弹投射器",
+      "name_en": "Stone Projectile Launcher",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "siege_vehicle",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "新王国盛期（III）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        536,
+        536
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_elite_medjay",
+      "name_zh": "精锐 Medjay",
+      "name_en": "Elite Medjay",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "太阳帝国（IV）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        537,
+        537
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_elite_composite_archer",
+      "name_zh": "精锐复合弓手",
+      "name_en": "Elite Composite Archer",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "太阳帝国（IV）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        537,
+        537
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_sun_priest",
+      "name_zh": "太阳祭司",
+      "name_en": "Sun Priest",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "特色兵种/支援；治疗、短时提升视野或清除轻度减益，不提供高额伤害。",
+      "visual_brief": "",
+      "source_lines": [
+        586,
+        586
+      ],
+      "status": "proposed",
+      "existing_id": "egypt_sun_priest",
+      "aliases": [
+        "阿蒙祭司",
+        "c01_u03"
+      ],
+      "id_origin": "existing"
+    },
+    {
+      "asset_id": "egypt_heavy_siege_engine",
+      "name_zh": "重型攻城器械",
+      "name_en": "Heavy Siege Engine",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "siege_vehicle",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "role_or_use": "太阳帝国（IV）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        537,
+        537
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_royal_guard",
+      "name_zh": "皇家卫队",
+      "name_en": "Royal Guard",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "太阳帝国（IV）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        537,
+        537
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_town_center_a1",
+      "name_zh": "泥砖行政院",
+      "name_en": "Mud-Brick Administrative Compound",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "城镇中心（I级外观）",
+      "visual_brief": "泥砖行政院；泥砖院落、棕榈木梁、蓝布旗",
+      "source_lines": [
+        594,
+        594
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_town_center_a2",
+      "name_zh": "砂岩门廊中心",
+      "name_en": "Sandstone Portico Center",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "城镇中心（II级外观）",
+      "visual_brief": "砂岩门廊中心；砂岩门廊、低矮柱列、太阳纹",
+      "source_lines": [
+        594,
+        594
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_town_center_a3",
+      "name_zh": "多柱大厅",
+      "name_en": "Multi-Column Hall",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "城镇中心（III级外观）",
+      "visual_brief": "多柱大厅；彩绘浮雕、狮身守护像",
+      "source_lines": [
+        594,
+        594
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_town_center_a4",
+      "name_zh": "巨型太阳神庙式王权中心",
+      "name_en": "Giant Solar-Temple-Style Royal Center",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "城镇中心（IV级外观）",
+      "visual_brief": "巨型太阳神庙式王权中心；巨型神庙式行政中心、镀金圆盘、双塔门楼",
+      "source_lines": [
+        594,
+        594
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_house_a1",
+      "name_zh": "芦苇屋/泥砖平顶屋",
+      "name_en": "Reed House / Mud-Brick Flat-Roof House",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "民居（I级外观）",
+      "visual_brief": "芦苇屋/泥砖平顶屋；泥砖平顶、芦苇遮阳",
+      "source_lines": [
+        595,
+        595
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_house_a2",
+      "name_zh": "砂岩院落",
+      "name_en": "Sandstone Courtyard",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "民居（II级外观）",
+      "visual_brief": "砂岩院落；砂岩/泥砖混合、蓝色门饰",
+      "source_lines": [
+        595,
+        595
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_house_a3",
+      "name_zh": "彩绘内院民居",
+      "name_en": "Painted Inner-Courtyard Residence",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "民居（III级外观）",
+      "visual_brief": "彩绘内院民居；带内院、陶罐、遮阳棚",
+      "source_lines": [
+        595,
+        595
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_house_a4",
+      "name_zh": "大型院落住宅",
+      "name_en": "Large Courtyard Residence",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "民居（IV级外观）",
+      "visual_brief": "大型院落住宅；更大院落、装饰门框、彩绘窗格",
+      "source_lines": [
+        595,
+        595
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_barracks_a1",
+      "name_zh": "木桩营房",
+      "name_en": "Timber-Post Barracks",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "兵营（I级外观）",
+      "visual_brief": "木桩营房；木桩与泥砖营房",
+      "source_lines": [
+        596,
+        596
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_barracks_a2",
+      "name_zh": "砂岩军营",
+      "name_en": "Sandstone Barracks",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "兵营（II级外观）",
+      "visual_brief": "砂岩军营；砂岩营房、盾牌架",
+      "source_lines": [
+        596,
+        596
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_barracks_a3",
+      "name_zh": "柱廊皇家军营",
+      "name_en": "Colonnaded Royal Barracks",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "兵营（III级外观）",
+      "visual_brief": "柱廊皇家军营；柱廊军营、兵器壁龛",
+      "source_lines": [
+        596,
+        596
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [
+        "柱廊军营"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_barracks_a4",
+      "name_zh": "皇家卫队营",
+      "name_en": "Royal Guard Barracks",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "兵营（IV级外观）",
+      "visual_brief": "皇家卫队营；皇家卫队营房、金蓝饰带",
+      "source_lines": [
+        596,
+        596
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_archery_range_a1",
+      "name_zh": "土墙草靶场",
+      "name_en": "Earth-Wall Thatched-Target Range",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "靶场（I级外观）",
+      "visual_brief": "土墙草靶场；土墙训练场、草靶",
+      "source_lines": [
+        596,
+        596
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_archery_range_a2",
+      "name_zh": "复合弓场",
+      "name_en": "Composite-Bow Range",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "靶场（II级外观）",
+      "visual_brief": "复合弓场；砂岩靶场、复合弓架",
+      "source_lines": [
+        596,
+        596
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_archery_range_a3",
+      "name_zh": "有顶射场",
+      "name_en": "Covered Shooting Range",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "靶场（III级外观）",
+      "visual_brief": "有顶射场；有顶射场、纹饰石柱",
+      "source_lines": [
+        596,
+        596
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_archery_range_a4",
+      "name_zh": "弓兵学院",
+      "name_en": "Archer Academy",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "靶场（IV级外观）",
+      "visual_brief": "弓兵学院；皇家弓兵学院、太阳徽记",
+      "source_lines": [
+        596,
+        596
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [
+        "皇家弓兵学院"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_mobile_barracks_a1",
+      "name_zh": "驭者棚",
+      "name_en": "Charioteer Shed",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "机动兵营（I级外观）",
+      "visual_brief": "驭者棚；简易马厩/驭者棚",
+      "source_lines": [
+        597,
+        597
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_mobile_barracks_a2",
+      "name_zh": "战车棚",
+      "name_en": "Chariot Shed",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "机动兵营（II级外观）",
+      "visual_brief": "战车棚；战车棚、轮轴工位",
+      "source_lines": [
+        597,
+        597
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_mobile_barracks_a3",
+      "name_zh": "大型战车院",
+      "name_en": "Large Chariot Yard",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "机动兵营（III级外观）",
+      "visual_brief": "大型战车院；大型战车院、青铜装饰",
+      "source_lines": [
+        597,
+        597
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_mobile_barracks_a4",
+      "name_zh": "皇家战车院",
+      "name_en": "Royal Chariot Yard",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "机动兵营（IV级外观）",
+      "visual_brief": "皇家战车院；皇家战车院、旗帜与金饰",
+      "source_lines": [
+        597,
+        597
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_siege_workshop_a1",
+      "name_zh": "木制攻具棚",
+      "name_en": "Wooden Siege-Equipment Shed",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "攻城工坊（I级外观）",
+      "visual_brief": "木制攻具棚",
+      "source_lines": [
+        597,
+        597
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_siege_workshop_a2",
+      "name_zh": "石砌器械院",
+      "name_en": "Stone Siege-Equipment Yard",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "攻城工坊（II级外观）",
+      "visual_brief": "石砌器械院",
+      "source_lines": [
+        597,
+        597
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_siege_workshop_a3",
+      "name_zh": "投射器作坊",
+      "name_en": "Projectile-Engine Workshop",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "攻城工坊（III级外观）",
+      "visual_brief": "投射器作坊",
+      "source_lines": [
+        597,
+        597
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_siege_workshop_a4",
+      "name_zh": "攻城工程院",
+      "name_en": "Siege Engineering Works",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "攻城工坊（IV级外观）",
+      "visual_brief": "攻城工程院",
+      "source_lines": [
+        597,
+        597
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_armory_a1",
+      "name_zh": "铜器火炉",
+      "name_en": "Bronze Furnace",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "铁匠/军械（I级外观）",
+      "visual_brief": "铜器火炉；铜器火炉、木棚",
+      "source_lines": [
+        598,
+        598
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_armory_a2",
+      "name_zh": "青铜军械工坊",
+      "name_en": "Bronze Armory Workshop",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "铁匠/军械（II级外观）",
+      "visual_brief": "青铜军械工坊；青铜炉房、石质烟囱",
+      "source_lines": [
+        598,
+        598
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [
+        "青铜炉房"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_armory_a3",
+      "name_zh": "双炉军械工坊",
+      "name_en": "Twin-Furnace Armory Workshop",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "铁匠/军械（III级外观）",
+      "visual_brief": "双炉军械工坊",
+      "source_lines": [
+        598,
+        598
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_armory_a4",
+      "name_zh": "皇家军械库",
+      "name_en": "Royal Armory",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "铁匠/军械（IV级外观）",
+      "visual_brief": "皇家军械库；皇家军械库、金属门、装饰浮雕",
+      "source_lines": [
+        598,
+        598
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_temple_a1",
+      "name_zh": "小祭坛",
+      "name_en": "Small Altar",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "神庙（I级外观）",
+      "visual_brief": "小祭坛；小型祭坛",
+      "source_lines": [
+        598,
+        598
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [
+        "小型祭坛"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_temple_a2",
+      "name_zh": "小神庙",
+      "name_en": "Small Temple",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "神庙（II级外观）",
+      "visual_brief": "小神庙；砂岩小神庙",
+      "source_lines": [
+        598,
+        598
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [
+        "砂岩小神庙"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_temple_a3",
+      "name_zh": "双塔门神庙",
+      "name_en": "Twin-Pylon Temple",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "神庙（III级外观）",
+      "visual_brief": "双塔门神庙；双塔门神庙、柱厅",
+      "source_lines": [
+        598,
+        598
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_temple_a4",
+      "name_zh": "太阳神庙群",
+      "name_en": "Sun Temple Complex",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "神庙（IV级外观）",
+      "visual_brief": "太阳神庙群；大型太阳神庙、方尖碑群",
+      "source_lines": [
+        598,
+        598
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [
+        "大型太阳神庙"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_market_a1",
+      "name_zh": "河岸集市",
+      "name_en": "Riverbank Market",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "市场/经济（I级外观）",
+      "visual_brief": "河岸集市",
+      "source_lines": [
+        599,
+        599
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_market_a2",
+      "name_zh": "绿洲市场",
+      "name_en": "Oasis Market",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "市场/经济（II级外观）",
+      "visual_brief": "绿洲市场",
+      "source_lines": [
+        599,
+        599
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_market_a3",
+      "name_zh": "柱廊市场",
+      "name_en": "Colonnaded Market",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "市场/经济（III级外观）",
+      "visual_brief": "柱廊市场",
+      "source_lines": [
+        599,
+        599
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_market_a4",
+      "name_zh": "皇家贡品市场",
+      "name_en": "Royal Tribute Market",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "市场/经济（IV级外观）",
+      "visual_brief": "皇家贡品市场",
+      "source_lines": [
+        599,
+        599
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_watchtower_defense_a1",
+      "name_zh": "泥砖塔",
+      "name_en": "Mud-Brick Tower",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "wall_gate",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "瞭望塔/城防（I级外观）",
+      "visual_brief": "泥砖塔；泥砖台、木平台",
+      "source_lines": [
+        599,
+        599
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_watchtower_defense_a2",
+      "name_zh": "砂岩方塔",
+      "name_en": "Sandstone Square Tower",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "wall_gate",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "瞭望塔/城防（II级外观）",
+      "visual_brief": "砂岩方塔",
+      "source_lines": [
+        599,
+        599
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_watchtower_defense_a3",
+      "name_zh": "高塔石墙",
+      "name_en": "Tall Tower and Stone Wall",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "wall_gate",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "瞭望塔/城防（III级外观）",
+      "visual_brief": "高塔石墙；高塔、垛口、旗帜",
+      "source_lines": [
+        599,
+        599
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_watchtower_defense_a4",
+      "name_zh": "双层石塔",
+      "name_en": "Double-Tier Stone Tower",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "wall_gate",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "瞭望塔/城防（IV级外观）",
+      "visual_brief": "双层石塔；双层石塔、金蓝护墙",
+      "source_lines": [
+        599,
+        599
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_landmark_a1",
+      "name_zh": "太阳祭坛",
+      "name_en": "Solar Altar",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "landmark",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "文明地标（I级外观）",
+      "visual_brief": "太阳祭坛；小型太阳祭坛",
+      "source_lines": [
+        600,
+        600
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [
+        "小型太阳祭坛"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_landmark_a2",
+      "name_zh": "方尖碑基座",
+      "name_en": "Obelisk Base",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "landmark",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "文明地标（II级外观）",
+      "visual_brief": "方尖碑基座",
+      "source_lines": [
+        600,
+        600
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_landmark_a3",
+      "name_zh": "双方尖碑广场",
+      "name_en": "Twin-Obelisk Plaza",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "landmark",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "文明地标（III级外观）",
+      "visual_brief": "双方尖碑广场；双方尖碑/神庙广场",
+      "source_lines": [
+        600,
+        600
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [
+        "双方尖碑/神庙广场"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_landmark_a4",
+      "name_zh": "巨型太阳神殿",
+      "name_en": "Colossal Sun Temple",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "landmark",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "文明地标（IV级外观）",
+      "visual_brief": "巨型太阳神殿（文明地标）",
+      "source_lines": [
+        600,
+        600
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_obelisk_watchtower",
+      "name_zh": "方尖碑哨塔",
+      "name_en": "Obelisk Watchtower",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "wall_gate",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "特色建筑（王权时代）；高视野、低攻击/无攻击，用于控制沙漠视野点。候选参数：视野 13，无攻击或低攻击。",
+      "visual_brief": "高耸石碑、金色尖顶",
+      "source_lines": [
+        610,
+        610
+      ],
+      "status": "candidate",
+      "existing_id": "c01_b01",
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "egypt_sun_temple",
+      "name_zh": "太阳神庙",
+      "name_en": "Sun Temple",
+      "civilization_zh": "古埃及",
+      "civilization_slug": "egypt",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "特色建筑（古典时代）；祭司训练和区域支援科技。候选参数：祭司训练时间 -10%；友军建筑/单位视野 +1（范围限定）。",
+      "visual_brief": "砂岩柱廊、太阳圆盘、蓝金彩绘",
+      "source_lines": [
+        609,
+        609
+      ],
+      "status": "candidate",
+      "existing_id": "c01_b02",
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_villager",
+      "name_zh": "村民",
+      "name_en": "Villager",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "雨林聚落（I）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        738,
+        738
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_slinger",
+      "name_zh": "投石兵",
+      "name_en": "Slinger",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "雨林聚落（I）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        738,
+        738
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_clubman",
+      "name_zh": "棍棒兵",
+      "name_en": "Club Warrior",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "雨林聚落（I）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        738,
+        738
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_short_spearman",
+      "name_zh": "短矛兵",
+      "name_en": "Short Spearman",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "雨林聚落（I）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        738,
+        738
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_jungle_runner",
+      "name_zh": "丛林跑者",
+      "name_en": "Jungle Runner",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "雨林聚落（I）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        738,
+        738
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_sword_shield_infantry",
+      "name_zh": "玛雅剑盾兵",
+      "name_en": "Maya Sword-and-Shield Infantry",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "城邦王权（II）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        739,
+        739
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_spearman",
+      "name_zh": "矛兵",
+      "name_en": "Spearman",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "城邦王权（II）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        739,
+        739
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_atlatl_thrower",
+      "name_zh": "阿特拉特投矛手",
+      "name_en": "Atlatl Thrower",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "特色兵种；中距离穿刺，高初始爆发，对轻甲有效；弹药/射程受限。",
+      "visual_brief": "特色投矛器要有明确发射点和投射物事件帧。",
+      "source_lines": [
+        788,
+        788
+      ],
+      "status": "proposed",
+      "existing_id": "maya_atlatl_thrower",
+      "aliases": [
+        "c02_u01"
+      ],
+      "id_origin": "existing"
+    },
+    {
+      "asset_id": "maya_elite_slinger",
+      "name_zh": "精锐投石手",
+      "name_en": "Elite Slinger",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "城邦王权（II）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        739,
+        739
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_eagle_scout",
+      "name_zh": "鹰羽斥候",
+      "name_en": "Eagle-Feather Scout",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "特色兵种；高基础视野与侦察效率，战斗力低于正式精锐。",
+      "visual_brief": "",
+      "source_lines": [
+        790,
+        790
+      ],
+      "status": "proposed",
+      "existing_id": "maya_eagle_scout",
+      "aliases": [
+        "鹰勇士",
+        "羽冠斥候",
+        "c02_u03"
+      ],
+      "id_origin": "existing"
+    },
+    {
+      "asset_id": "maya_priest_apprentice",
+      "name_zh": "祭司学徒",
+      "name_en": "Priest Apprentice",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "城邦王权（II）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        739,
+        739
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_jaguar_elite",
+      "name_zh": "豹纹勇士",
+      "name_en": "Jaguar Elite Warrior",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "特色兵种；精锐近战，具备通用轻步机动与突击能力，正面抗线弱于重盾兵。",
+      "visual_brief": "",
+      "source_lines": [
+        789,
+        789
+      ],
+      "status": "proposed",
+      "existing_id": "maya_jaguar_elite",
+      "aliases": [
+        "豹纹精锐勇士",
+        "美洲豹勇士",
+        "c02_u02"
+      ],
+      "id_origin": "existing"
+    },
+    {
+      "asset_id": "maya_feathered_guard",
+      "name_zh": "羽饰护卫",
+      "name_en": "Feathered Guard",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "古典城邦盛期（III）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        740,
+        740
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_elite_atlatl",
+      "name_zh": "精锐阿特拉特",
+      "name_en": "Elite Atlatl Thrower",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "古典城邦盛期（III）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        740,
+        740
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_heavy_shield_warrior",
+      "name_zh": "重盾战士",
+      "name_en": "Heavy Shield Warrior",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "古典城邦盛期（III）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        740,
+        740
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_stone_projectile_launcher",
+      "name_zh": "石弹投射器",
+      "name_en": "Stone Projectile Launcher",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "siege_vehicle",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "古典城邦盛期（III）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        740,
+        740
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_priest",
+      "name_zh": "祭司",
+      "name_en": "Priest",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "古典城邦盛期（III）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        740,
+        740
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_engineer_artisan",
+      "name_zh": "工程工匠",
+      "name_en": "Engineering Artisan",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "古典城邦盛期（III）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        740,
+        740
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_city_state_elite_warrior",
+      "name_zh": "城邦精锐勇士",
+      "name_en": "City-State Elite Warrior",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "神庙联盟时代（IV）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        741,
+        741
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_jade_blade_guard",
+      "name_zh": "玉石刃卫队",
+      "name_en": "Jade-Blade Guard",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "神庙联盟时代（IV）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        741,
+        741
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_elite_spearman",
+      "name_zh": "精锐投矛手",
+      "name_en": "Elite Spearman",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "神庙联盟时代（IV）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        741,
+        741
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_astronomer_priest",
+      "name_zh": "天文祭司",
+      "name_en": "Astronomer Priest",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "神庙联盟时代（IV）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        741,
+        741
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_heavy_stone_projectile_engine",
+      "name_zh": "重型石弹器械",
+      "name_en": "Heavy Stone-Projectile Engine",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "siege_vehicle",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "role_or_use": "神庙联盟时代（IV）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        741,
+        741
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_ritual_support_unit",
+      "name_zh": "仪式支援单位",
+      "name_en": "Ritual Support Unit",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "神庙联盟时代（IV）解锁兵种",
+      "visual_brief": "",
+      "source_lines": [
+        741,
+        741
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_town_center_a1",
+      "name_zh": "茅草大厅/木桩平台",
+      "name_en": "Thatched Hall / Timber Platform",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "城镇中心（I级外观）",
+      "visual_brief": "茅草大厅、木桩平台",
+      "source_lines": [
+        809,
+        809
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_town_center_a2",
+      "name_zh": "石灰岩台基/彩绘门廊",
+      "name_en": "Limestone Platform / Painted Portico",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "城镇中心（II级外观）",
+      "visual_brief": "石灰岩台基、彩绘灰泥；彩绘门廊",
+      "source_lines": [
+        810,
+        810
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_town_center_a3",
+      "name_zh": "阶梯行政神庙/铭文石碑",
+      "name_en": "Stepped Administrative Temple / Inscribed Stele",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "城镇中心（III级外观）",
+      "visual_brief": "阶梯式行政神庙、铭文石板",
+      "source_lines": [
+        810,
+        810
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_town_center_a4",
+      "name_zh": "大型卫城中心/羽蛇纹饰",
+      "name_en": "Large Acropolis Center / Feathered-Serpent Ornament",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "城镇中心（IV级外观）",
+      "visual_brief": "大型卫城式中心、羽蛇/神兽雕刻",
+      "source_lines": [
+        811,
+        811
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_house_a1",
+      "name_zh": "高脚木屋/茅草顶",
+      "name_en": "High-Stilt Wooden House / Thatched Roof",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "民居（I级外观）",
+      "visual_brief": "高脚木屋、茅草顶",
+      "source_lines": [
+        811,
+        811
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_house_a2",
+      "name_zh": "石基木屋、棕榈屋顶",
+      "name_en": "Stone-Foundation Wooden House / Palm Roof",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "民居（II级外观）",
+      "visual_brief": "石基木屋、棕榈屋顶",
+      "source_lines": [
+        812,
+        812
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_house_a3",
+      "name_zh": "石砌屋墙、彩绘屋檐",
+      "name_en": "Stone Walls and Painted Eaves",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "民居（III级外观）",
+      "visual_brief": "石砌屋墙、彩绘屋檐",
+      "source_lines": [
+        812,
+        812
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_house_a4",
+      "name_zh": "大型庭院群、玉石与彩绘装饰",
+      "name_en": "Large Courtyard Complex with Jade and Painted Decoration",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "民居（IV级外观）",
+      "visual_brief": "大型庭院群、玉石与彩绘装饰",
+      "source_lines": [
+        812,
+        812
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_barracks_a1",
+      "name_zh": "木桩训练场",
+      "name_en": "Timber-Post Training Ground",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "兵营（I级外观）",
+      "visual_brief": "木桩训练场",
+      "source_lines": [
+        813,
+        813
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_barracks_a2",
+      "name_zh": "石台训练营、盾牌架",
+      "name_en": "Stone-Platform Training Camp / Shield Rack",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "兵营（II级外观）",
+      "visual_brief": "石台训练营、盾牌架",
+      "source_lines": [
+        813,
+        813
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_barracks_a3",
+      "name_zh": "雕刻石柱、战士壁龛",
+      "name_en": "Carved Stone Columns and Warrior Niches",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "兵营（III级外观）",
+      "visual_brief": "雕刻石柱、战士壁龛",
+      "source_lines": [
+        813,
+        813
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_barracks_a4",
+      "name_zh": "精锐勇士院、巨型战旗",
+      "name_en": "Elite Warrior Court / Giant War Banner",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "兵营（IV级外观）",
+      "visual_brief": "精锐勇士院、巨型战旗",
+      "source_lines": [
+        814,
+        814
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [
+        "雕刻石柱勇士院"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_projectile_range_a1",
+      "name_zh": "投石/投矛练习场",
+      "name_en": "Sling / Spear-Throwing Practice Range",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "靶场（I级外观）",
+      "visual_brief": "投石/投矛练习场",
+      "source_lines": [
+        814,
+        814
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [
+        "投石练习场"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_projectile_range_a2",
+      "name_zh": "石基靶场、木制标靶",
+      "name_en": "Stone-Foundation Range / Wooden Targets",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "靶场（II级外观）",
+      "visual_brief": "石基靶场、木制标靶",
+      "source_lines": [
+        814,
+        814
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_projectile_range_a3",
+      "name_zh": "阿特拉特训练庭院",
+      "name_en": "Atlatl Training Courtyard",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "靶场（III级外观）",
+      "visual_brief": "阿特拉特训练庭院",
+      "source_lines": [
+        815,
+        815
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_projectile_range_a4",
+      "name_zh": "精锐投矛学院、羽饰门饰",
+      "name_en": "Elite Spear Academy / Feather-Ornamented Gateway",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "靶场（IV级外观）",
+      "visual_brief": "精锐投矛学院、羽饰门饰",
+      "source_lines": [
+        815,
+        815
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_mobile_barracks_a1",
+      "name_zh": "轻装跑者营地",
+      "name_en": "Light Runner Camp",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "机动兵营（I级外观）",
+      "visual_brief": "轻装跑者营地",
+      "source_lines": [
+        816,
+        816
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [
+        "丛林跑者营地"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_mobile_barracks_a2",
+      "name_zh": "侦察训练平台",
+      "name_en": "Scout Training Platform",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "机动兵营（II级外观）",
+      "visual_brief": "侦察训练平台",
+      "source_lines": [
+        816,
+        816
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_mobile_barracks_a3",
+      "name_zh": "鹰勇士训练院",
+      "name_en": "Eagle Warrior Training Yard",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "机动兵营（III级外观）",
+      "visual_brief": "鹰勇士训练院",
+      "source_lines": [
+        816,
+        816
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [
+        "鹰羽斥候训练院"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_mobile_barracks_a4",
+      "name_zh": "高台精锐侦察营",
+      "name_en": "High-Platform Elite Scout Camp",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "机动兵营（IV级外观）",
+      "visual_brief": "高台精锐侦察营；以快速步兵替代传统骑兵核心",
+      "source_lines": [
+        817,
+        817
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_siege_workshop_a1",
+      "name_zh": "木制攻具棚",
+      "name_en": "Wooden Siege-Equipment Shed",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "攻城工坊（I级外观）",
+      "visual_brief": "木制攻具棚",
+      "source_lines": [
+        817,
+        817
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_siege_workshop_a2",
+      "name_zh": "石制器械院",
+      "name_en": "Stone Siege-Equipment Yard",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "攻城工坊（II级外观）",
+      "visual_brief": "石制器械院",
+      "source_lines": [
+        818,
+        818
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_siege_workshop_a3",
+      "name_zh": "大型石工/投石器作坊",
+      "name_en": "Large Masonry / Stone-Thrower Workshop",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "攻城工坊（III级外观）",
+      "visual_brief": "大型石工/投石器作坊",
+      "source_lines": [
+        818,
+        818
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [
+        "石工与石弹作坊"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_siege_workshop_a4",
+      "name_zh": "城防工程院、巨型投石设备",
+      "name_en": "Fortification Engineering Works / Giant Stone-Throwing Equipment",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "攻城工坊（IV级外观）",
+      "visual_brief": "城防工程院、巨型投石设备",
+      "source_lines": [
+        818,
+        818
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_academy_observatory_a1",
+      "name_zh": "简单观测平台",
+      "name_en": "Simple Observation Platform",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "学院/观象台（I级外观）",
+      "visual_brief": "简单观测平台",
+      "source_lines": [
+        819,
+        819
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_academy_observatory_a2",
+      "name_zh": "石柱天文台",
+      "name_en": "Stone-Pillar Observatory",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "学院/观象台（II级外观）",
+      "visual_brief": "石柱天文台",
+      "source_lines": [
+        819,
+        819
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_academy_observatory_a3",
+      "name_zh": "高塔观象台、历法石板",
+      "name_en": "Tall-Tower Observatory / Calendar Stone Tablets",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "学院/观象台（III级外观）",
+      "visual_brief": "高塔观象台、历法石板",
+      "source_lines": [
+        819,
+        819
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_academy_observatory_a4",
+      "name_zh": "多层天文建筑群、精细星象纹",
+      "name_en": "Multi-Tier Astronomical Complex / Fine Astronomical Patterns",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "学院/观象台（IV级外观）",
+      "visual_brief": "多层天文建筑群、精细星象纹",
+      "source_lines": [
+        820,
+        820
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_temple_a1",
+      "name_zh": "土台祭坛",
+      "name_en": "Earthen-Platform Altar",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "神庙（I级外观）",
+      "visual_brief": "土台祭坛",
+      "source_lines": [
+        820,
+        820
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_temple_a2",
+      "name_zh": "阶梯石庙",
+      "name_en": "Stepped Stone Temple",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "神庙（II级外观）",
+      "visual_brief": "阶梯石庙",
+      "source_lines": [
+        820,
+        820
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [
+        "阶梯神庙"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_temple_a3",
+      "name_zh": "高耸阶梯金字塔",
+      "name_en": "Tall Stepped Pyramid",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "神庙（III级外观）",
+      "visual_brief": "高耸阶梯金字塔",
+      "source_lines": [
+        821,
+        821
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_temple_a4",
+      "name_zh": "大型祭祀中心、球场/仪式广场组合",
+      "name_en": "Large Ceremonial Center / Ballcourt-Ritual Plaza Complex",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "神庙（IV级外观）",
+      "visual_brief": "大型祭祀中心、球场/仪式广场组合",
+      "source_lines": [
+        821,
+        821
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_defense_a1",
+      "name_zh": "木栅、土垒",
+      "name_en": "Wooden Palisade and Earthen Rampart",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "wall_gate",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "城防（I级外观）",
+      "visual_brief": "木栅、土垒",
+      "source_lines": [
+        822,
+        822
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_defense_a2",
+      "name_zh": "石墙、平台塔",
+      "name_en": "Stone Wall and Platform Tower",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "wall_gate",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "城防（II级外观）",
+      "visual_brief": "石墙、平台塔",
+      "source_lines": [
+        822,
+        822
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_defense_a3",
+      "name_zh": "阶梯城墙、石塔",
+      "name_en": "Stepped City Wall and Stone Tower",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "wall_gate",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "城防（III级外观）",
+      "visual_brief": "阶梯城墙、石塔",
+      "source_lines": [
+        822,
+        822
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_defense_a4",
+      "name_zh": "多层平台防御、密集石垒",
+      "name_en": "Multi-Tier Platform Defense and Dense Stone Ramparts",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "wall_gate",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "城防（IV级外观）",
+      "visual_brief": "多层平台防御、密集石垒",
+      "source_lines": [
+        822,
+        822
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_landmark_a1",
+      "name_zh": "小型石刻平台",
+      "name_en": "Small Stone-Carved Platform",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "landmark",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "文明地标（I级外观）",
+      "visual_brief": "小型石刻平台",
+      "source_lines": [
+        823,
+        823
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_landmark_a2",
+      "name_zh": "球场/祭仪广场",
+      "name_en": "Ballcourt / Ritual Plaza",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "landmark",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "文明地标（II级外观）",
+      "visual_brief": "长条石墙、玉石/朱红纹样；地标外观名称为“球场/祭祀台”",
+      "source_lines": [
+        806,
+        806
+      ],
+      "status": "candidate",
+      "existing_id": "c02_b02",
+      "aliases": [
+        "球场/祭祀台"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_landmark_a3",
+      "name_zh": "大型阶梯金字塔",
+      "name_en": "Large Stepped Pyramid",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "landmark",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "文明地标（III级外观）",
+      "visual_brief": "大型阶梯金字塔",
+      "source_lines": [
+        823,
+        823
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [
+        "阶梯金字塔"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_landmark_a4",
+      "name_zh": "天文/历法神庙群（文明地标）",
+      "name_en": "Astronomical/Calendar Temple Complex (Civilization Landmark)",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "landmark",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "文明地标（IV级外观）",
+      "visual_brief": "天文/历法神庙群（文明地标）",
+      "source_lines": [
+        824,
+        824
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [
+        "天文观象台群"
+      ],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_market_platform",
+      "name_zh": "集市平台",
+      "name_en": "Market Platform",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "",
+      "role_or_use": "经济建筑；文档明确命名为集市平台，未给出时代演进或进一步视觉细节。",
+      "visual_brief": "",
+      "source_lines": [
+        796,
+        796
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_grand_tribute_warehouse",
+      "name_zh": "大型贡品仓",
+      "name_en": "Grand Tribute Warehouse",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "",
+      "role_or_use": "经济建筑；文档明确命名为大型贡品仓，未给出时代演进或进一步视觉细节。",
+      "visual_brief": "",
+      "source_lines": [
+        796,
+        796
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_obsidian_workshop",
+      "name_zh": "黑曜石工坊",
+      "name_en": "Obsidian Workshop",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "",
+      "role_or_use": "科技建筑；文档明确命名为黑曜石工坊，未给出时代演进或进一步视觉细节。",
+      "visual_brief": "",
+      "source_lines": [
+        796,
+        796
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_calendar_court",
+      "name_zh": "历法院",
+      "name_en": "Calendar Court",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "",
+      "role_or_use": "科技建筑；文档明确命名为历法院，未给出时代演进或进一步视觉细节。",
+      "visual_brief": "",
+      "source_lines": [
+        796,
+        796
+      ],
+      "status": "proposed",
+      "existing_id": null,
+      "aliases": [],
+      "id_origin": "proposed"
+    },
+    {
+      "asset_id": "maya_astronomical_observatory",
+      "name_zh": "天文观象台",
+      "name_en": "Astronomical Observatory",
+      "civilization_zh": "玛雅",
+      "civilization_slug": "maya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "特色建筑（古典时代）；提升探索科技效率/局部观测。候选参数：地图探索科技研究时间 -15%；观测范围 +2。",
+      "visual_brief": "阶梯高台、星象刻纹、石柱",
+      "source_lines": [
+        805,
+        805
+      ],
+      "status": "candidate",
+      "existing_id": "c02_b01",
+      "aliases": [],
+      "id_origin": "proposed"
+    }
+  ],
+  "counts": {
+    "units": 47,
+    "buildings": 91,
+    "other": 0,
+    "total": 138
+  }
+}

@@ -1,0 +1,4004 @@
+{
+  "scope": "environment",
+  "schema_version": "1.0",
+  "status_policy": "C仅给类别与主题示例，未冻结完整物种/变体表；本目录所有具体物种、造型与变体均为PROPOSED候选。",
+  "themes": [
+    "草原河谷",
+    "沙漠绿洲",
+    "热带丛林",
+    "雪原冻土",
+    "沼泽湿地",
+    "火山岩地",
+    "地中海风貌",
+    "海岸群岛",
+    "山岩荒野",
+    "竹林水乡",
+    "温带秋林",
+    "高原风貌"
+  ],
+  "basis": [
+    {
+      "source": "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md",
+      "coverage": "第05–06章主题与地形属性、第08–14章水体/道路/植被/障碍/生态/遗迹、第22–23章生产配额与主题图鉴",
+      "usage": "逻辑通行、阻挡、资源合法类型、主题视觉示例与候选数量约束。"
+    },
+    {
+      "source": "docs/烽火纪元美术与架构/模型图生成_提示词/P00_全局美术母提示词.md",
+      "coverage": "第1–15行",
+      "usage": "统一2.5D历史幻想风格、正交投影、移动端辨识、逻辑与美术分离及禁止未采用系统。"
+    },
+    {
+      "source": "docs/烽火纪元美术与架构/模型图生成_提示词/P05–P11",
+      "coverage": "各提示词全文",
+      "usage": "各类别输出内容、候选变体、连接件、非3D纹理声明及资源枯竭状态。"
+    }
+  ],
+  "uncertainties": [
+    "C第05/23章仅展示十二主题视觉示例，没有冻结完整树种、竹种、花草、动物、鱼群、岩石与资源外观；目录内具体物种与变体全部为PROPOSED候选，待美术与策划确认。",
+    "C第10章密林默认通行方向待定；第12章独立灌木与废弃神庙具体占地未冻结；第13章动物繁殖周期、容量、攻击参数待定；第14章遗迹/石碑/废弃神庙需在编辑时明确装饰或静态障碍。",
+    "P11未定义储量、采集速度、收益与刷新周期；枯竭后的保留、空枝、尸体或消失表现亦未冻结，目录只登记合法有限与耗尽状态，不填造数值。",
+    "P10当前按候选拼接纹理套件和3D桥跨/桥头模块归档；最终采用2D拼接或3D模块、具体瓦片尺寸、桥长宽与锚点需后续资产规范确认。",
+    "本次未执行Blender建模、无缝拼接实测或Godot游戏内加载验证，仅完成JSON结构、引用范围、唯一性与计数校验。"
+  ],
+  "assets": [
+    {
+      "asset_id": "map_ecology_wild_rabbit",
+      "name_zh": "野兔",
+      "name_en": "Wild Rabbit",
+      "theme": [
+        "草原河谷",
+        "地中海风貌",
+        "温带秋林"
+      ],
+      "category": "野生猎物",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "野生猎物生态3D候选；提供待机、行走、奔跑、进食、逃跑与死亡参考，资源参数UNSET。",
+      "visual_brief": "灰褐色短毛、长耳与蹲跳轮廓清楚，草甸尺度下体块简洁，避免写实到失去小尺寸辨识度。",
+      "logical_behavior": "温顺动物/野生猎物可提供食物；单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "map_ecology_red_deer",
+      "name_zh": "马鹿",
+      "name_en": "Red Deer",
+      "theme": [
+        "草原河谷",
+        "地中海风貌",
+        "温带秋林"
+      ],
+      "category": "野生猎物",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "野生猎物生态3D候选；提供待机、行走、奔跑、进食、逃跑与死亡参考，资源参数UNSET。",
+      "visual_brief": "暖褐毛色、分叉鹿角、修长四肢，雌雄可作为同一物种候选变体，轮廓适合草地和疏林。",
+      "logical_behavior": "温顺动物/野生猎物可提供食物；单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_desert_oasis_desert_gazelle",
+      "name_zh": "沙漠瞪羚",
+      "name_en": "Desert Gazelle",
+      "theme": [
+        "沙漠绿洲"
+      ],
+      "category": "野生猎物",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "野生猎物生态3D候选；提供待机、行走、奔跑、进食、逃跑与死亡参考，资源参数UNSET。",
+      "visual_brief": "沙黄背毛、白色腹部、细长角与轻捷四肢，体表低对比以融入沙地但保留清晰剪影。",
+      "logical_behavior": "温顺动物/野生猎物可提供食物；单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_desert_oasis_dromedary",
+      "name_zh": "单峰骆驼",
+      "name_en": "Dromedary",
+      "theme": [
+        "沙漠绿洲"
+      ],
+      "category": "温顺动物",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "温顺动物生态3D候选；按实际行为提供待机、行走、进食等参考，资源与繁殖参数UNSET。",
+      "visual_brief": "沙色短毛、单驼峰、长颈长腿与宽掌，比例写实，不添加货鞍、商队旗帜或文明专属装饰。",
+      "logical_behavior": "温顺动物/野生猎物可提供食物；单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_tropical_jungle_malayan_tapir",
+      "name_zh": "马来貘",
+      "name_en": "Malayan Tapir",
+      "theme": [
+        "热带丛林"
+      ],
+      "category": "野生猎物",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "野生猎物生态3D候选；提供待机、行走、奔跑、进食、逃跑与死亡参考，资源参数UNSET。",
+      "visual_brief": "黑白分区体色、短鼻与粗壮躯干，保留湿润皮肤质感，避免与家畜或坐骑装备绑定。",
+      "logical_behavior": "温顺动物/野生猎物可提供食物；单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_snow_tundra_reindeer",
+      "name_zh": "驯鹿",
+      "name_en": "Reindeer",
+      "theme": [
+        "雪原冻土"
+      ],
+      "category": "野生猎物",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "野生猎物生态3D候选；提供待机、行走、奔跑、进食、逃跑与死亡参考，资源参数UNSET。",
+      "visual_brief": "厚季毛、分枝角、宽蹄与紧凑体态，毛色以灰褐和浅米色为主，积雪环境下轮廓清晰。",
+      "logical_behavior": "温顺动物/野生猎物可提供食物；单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_swamp_wetland_marsh_deer",
+      "name_zh": "沼泽鹿",
+      "name_en": "Marsh Deer",
+      "theme": [
+        "沼泽湿地"
+      ],
+      "category": "野生猎物",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "野生猎物生态3D候选；提供待机、行走、奔跑、进食、逃跑与死亡参考，资源参数UNSET。",
+      "visual_brief": "红褐粗毛、较长四肢与分叉角，适配浅水与芦苇边缘，不添加文明鞍具。",
+      "logical_behavior": "温顺动物/野生猎物可提供食物；单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "map_ecology_mountain_ibex",
+      "name_zh": "山地羱羊",
+      "name_en": "Mountain Ibex",
+      "theme": [
+        "山岩荒野",
+        "高原风貌"
+      ],
+      "category": "野生猎物",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "野生猎物生态3D候选；提供待机、行走、奔跑、进食、逃跑与死亡参考，资源参数UNSET。",
+      "visual_brief": "灰褐短毛、粗壮后躯、宽大弯角与稳健蹄形，强调岩地轮廓而非虚构攀崖动作。",
+      "logical_behavior": "温顺动物/野生猎物可提供食物；单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_bamboo_watertown_bamboo_pheasant",
+      "name_zh": "竹鸡",
+      "name_en": "Bamboo Pheasant",
+      "theme": [
+        "竹林水乡"
+      ],
+      "category": "野生猎物",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "野生猎物生态3D候选；提供待机、行走、奔跑、进食、逃跑与死亡参考，资源参数UNSET。",
+      "visual_brief": "紧凑雉科体形、短冠、赭褐羽与横斑侧羽，适合竹下低植被中的小尺寸识别。",
+      "logical_behavior": "温顺动物/野生猎物可提供食物；单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_plateau_wild_yak",
+      "name_zh": "高原牦牛",
+      "name_en": "Plateau Yak",
+      "theme": [
+        "高原风貌"
+      ],
+      "category": "温顺动物",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "温顺动物生态3D候选；按实际行为提供待机、行走、进食等参考，资源与繁殖参数UNSET。",
+      "visual_brief": "深褐长腹毛、粗壮肩峰、短角与厚蹄，强调耐寒体块，不添加驮具或文明标记。",
+      "logical_behavior": "温顺动物/野生猎物可提供食物；单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "map_ecology_mediterranean_wild_goat",
+      "name_zh": "地中海野山羊",
+      "name_en": "Mediterranean Wild Goat",
+      "theme": [
+        "地中海风貌",
+        "海岸群岛"
+      ],
+      "category": "野生猎物",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "野生猎物生态3D候选；提供待机、行走、奔跑、进食、逃跑与死亡参考，资源参数UNSET。",
+      "visual_brief": "灰褐短毛、后弯长角与轻健四肢，适合干燥灌丛和岩质海岸轮廓。",
+      "logical_behavior": "温顺动物/野生猎物可提供食物；单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "map_ecology_eurasian_grey_wolf",
+      "name_zh": "欧亚灰狼",
+      "name_en": "Eurasian Grey Wolf",
+      "theme": [
+        "草原河谷",
+        "温带秋林",
+        "山岩荒野"
+      ],
+      "category": "攻击性野兽",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "攻击性野兽生态3D候选；提供待机、行走、奔跑、攻击与死亡参考，攻击参数UNSET。",
+      "visual_brief": "灰褐厚毛、尖耳、长吻与蓬松尾，保持狼体比例与清楚低伏轮廓，不夸张巨兽化。",
+      "logical_behavior": "攻击性野兽为环境威胁；动物支持迁徙与繁殖，单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_snow_tundra_snow_wolf",
+      "name_zh": "雪原狼",
+      "name_en": "Snow Wolf",
+      "theme": [
+        "雪原冻土"
+      ],
+      "category": "攻击性野兽",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "攻击性野兽生态3D候选；提供待机、行走、奔跑、攻击与死亡参考，攻击参数UNSET。",
+      "visual_brief": "浅灰白冬季厚毛、深色鼻眼与紧凑狼形，雪地阴影下仍需保持清楚身体分区。",
+      "logical_behavior": "攻击性野兽为环境威胁；动物支持迁徙与繁殖，单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_tropical_jungle_jaguar",
+      "name_zh": "美洲豹",
+      "name_en": "Jaguar",
+      "theme": [
+        "热带丛林"
+      ],
+      "category": "攻击性野兽",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "攻击性野兽生态3D候选；提供待机、行走、奔跑、攻击与死亡参考，攻击参数UNSET。",
+      "visual_brief": "金黄底毛、玫瑰花斑、粗壮前躯与低伏长尾，斑纹可读且不引入奇幻体型。",
+      "logical_behavior": "攻击性野兽为环境威胁；动物支持迁徙与繁殖，单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_swamp_wetland_marsh_crocodile",
+      "name_zh": "沼泽鳄",
+      "name_en": "Marsh Crocodile",
+      "theme": [
+        "沼泽湿地"
+      ],
+      "category": "攻击性野兽",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "攻击性野兽生态3D候选；提供待机、行走、奔跑、攻击与死亡参考，攻击参数UNSET。",
+      "visual_brief": "低伏长吻、暗橄榄鳞甲、厚尾与短肢，轮廓适配浅水边缘且不规定游泳或伏击规则。",
+      "logical_behavior": "攻击性野兽为环境威胁；动物支持迁徙与繁殖，单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "map_ecology_wild_boar",
+      "name_zh": "野猪",
+      "name_en": "Wild Boar",
+      "theme": [
+        "温带秋林",
+        "竹林水乡",
+        "沼泽湿地",
+        "火山岩地",
+        "地中海风貌"
+      ],
+      "category": "攻击性野兽",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "攻击性野兽生态3D候选；提供待机、行走、奔跑、攻击与死亡参考，攻击参数UNSET。",
+      "visual_brief": "深褐粗鬃、拱鼻、短獠牙与紧凑肩背，保持真实野猪比例和泥污材质层次。",
+      "logical_behavior": "攻击性野兽为环境威胁；动物支持迁徙与繁殖，单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_desert_oasis_desert_monitor",
+      "name_zh": "沙漠巨蜥",
+      "name_en": "Desert Monitor Lizard",
+      "theme": [
+        "沙漠绿洲"
+      ],
+      "category": "攻击性野兽",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "攻击性野兽生态3D候选；提供待机、行走、奔跑、攻击与死亡参考，攻击参数UNSET。",
+      "visual_brief": "沙黄鳞片、细长尾、强壮爪与低伏躯干，保持现实巨蜥尺度表达，不放大为幻想巨兽。",
+      "logical_behavior": "攻击性野兽为环境威胁；动物支持迁徙与繁殖，单体储量有限，存活动物可繁殖，群落全灭不自动刷新；具体繁殖周期、容量及攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "map_ecology_freshwater_carp_school",
+      "name_zh": "淡水鲤鱼群",
+      "name_en": "Freshwater Carp School",
+      "theme": [
+        "草原河谷",
+        "竹林水乡",
+        "温带秋林"
+      ],
+      "category": "鱼群",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "鱼群生态3D候选；提供鱼体结构、群游与水面表现参考，不引入船只或渔船。",
+      "visual_brief": "金褐鳞背与浅腹、群游间距和方向变化清楚，提供鱼体结构与水面群游参考。",
+      "logical_behavior": "鱼群提供食物；湖泊可布置鱼群；农民从合法岸边捕鱼，不进入深水，不生产渔船；群落全灭不自动刷新。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_desert_oasis_oasis_carp_school",
+      "name_zh": "绿洲鲤鱼群",
+      "name_en": "Oasis Carp School",
+      "theme": [
+        "沙漠绿洲"
+      ],
+      "category": "鱼群",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "鱼群生态3D候选；提供鱼体结构、群游与水面表现参考，不引入船只或渔船。",
+      "visual_brief": "偏暖金色鳞片、较小群游半径与清晰水纹，适合绿洲浅蓝水面中的快速辨识。",
+      "logical_behavior": "鱼群提供食物；湖泊可布置鱼群；农民从合法岸边捕鱼，不进入深水，不生产渔船；群落全灭不自动刷新。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_tropical_jungle_tropical_fish_school",
+      "name_zh": "热带溪流鱼群",
+      "name_en": "Tropical Stream Fish School",
+      "theme": [
+        "热带丛林"
+      ],
+      "category": "鱼群",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "鱼群生态3D候选；提供鱼体结构、群游与水面表现参考，不引入船只或渔船。",
+      "visual_brief": "银蓝鳞片配暖色鳍缘，鱼体细长、群游灵活，避免高饱和霓虹色破坏历史幻想基调。",
+      "logical_behavior": "鱼群提供食物；湖泊可布置鱼群；农民从合法岸边捕鱼，不进入深水，不生产渔船；群落全灭不自动刷新。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_snow_tundra_arctic_char_school",
+      "name_zh": "北极红点鲑群",
+      "name_en": "Arctic Char School",
+      "theme": [
+        "雪原冻土"
+      ],
+      "category": "鱼群",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "鱼群生态3D候选；提供鱼体结构、群游与水面表现参考，不引入船只或渔船。",
+      "visual_brief": "灰蓝背、浅腹与淡红腹斑，冷水中群游轮廓清楚，水花与阴影保持克制。",
+      "logical_behavior": "鱼群提供食物；湖泊可布置鱼群；农民从合法岸边捕鱼，不进入深水，不生产渔船；群落全灭不自动刷新。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_swamp_wetland_catfish_school",
+      "name_zh": "沼泽鲶鱼群",
+      "name_en": "Swamp Catfish School",
+      "theme": [
+        "沼泽湿地"
+      ],
+      "category": "鱼群",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "鱼群生态3D候选；提供鱼体结构、群游与水面表现参考，不引入船只或渔船。",
+      "visual_brief": "宽扁头部、触须、暗褐黏滑皮肤与缓慢群游体态，适配浑浊浅水。",
+      "logical_behavior": "鱼群提供食物；湖泊可布置鱼群；农民从合法岸边捕鱼，不进入深水，不生产渔船；群落全灭不自动刷新。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "map_ecology_coldwater_trout_school",
+      "name_zh": "冷水鳟鱼群",
+      "name_en": "Coldwater Trout School",
+      "theme": [
+        "山岩荒野",
+        "高原风貌"
+      ],
+      "category": "鱼群",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "鱼群生态3D候选；提供鱼体结构、群游与水面表现参考，不引入船只或渔船。",
+      "visual_brief": "青灰背、浅腹与细小斑点的流线鱼体，群游方向统一但个体间距自然。",
+      "logical_behavior": "鱼群提供食物；湖泊可布置鱼群；农民从合法岸边捕鱼，不进入深水，不生产渔船；群落全灭不自动刷新。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "map_ecology_coastal_reef_fish_school",
+      "name_zh": "近岸礁鱼群",
+      "name_en": "Coastal Reef Fish School",
+      "theme": [
+        "海岸群岛",
+        "地中海风貌"
+      ],
+      "category": "鱼群",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "鱼群生态3D候选；提供鱼体结构、群游与水面表现参考，不引入船只或渔船。",
+      "visual_brief": "银灰与暖褐小型鱼体、灵活群游与浅海透明水色，不制作船只或海洋单位。",
+      "logical_behavior": "鱼群提供食物；湖泊可布置鱼群；农民从合法岸边捕鱼，不进入深水，不生产渔船；群落全灭不自动刷新。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "map_ecology_migratory_waterfowl_flock",
+      "name_zh": "迁徙水鸟群",
+      "name_en": "Migratory Waterfowl Flock",
+      "theme": [
+        "草原河谷",
+        "沼泽湿地",
+        "海岸群岛",
+        "竹林水乡"
+      ],
+      "category": "装饰动物（飞鸟）",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯视觉飞鸟生态3D候选；提供停落与群飞参考，不承担资源或碰撞规则。",
+      "visual_brief": "中型雁鸭剪影、灰白褐羽色与松散队形，水面停歇与空中群飞共享一致比例。",
+      "logical_behavior": "飞鸟蝴蝶纯视觉，无独立碰撞或资源属性；天气与画质不得造成信息优势。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_desert_oasis_sandgrouse_flock",
+      "name_zh": "沙鸡群",
+      "name_en": "Sandgrouse Flock",
+      "theme": [
+        "沙漠绿洲"
+      ],
+      "category": "装饰动物（飞鸟）",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯视觉飞鸟生态3D候选；提供停落与群飞参考，不承担资源或碰撞规则。",
+      "visual_brief": "沙褐保护色、短腿、尖翼与紧凑小群，绿洲边缘飞行剪影清晰且不喧宾夺主。",
+      "logical_behavior": "飞鸟蝴蝶纯视觉，无独立碰撞或资源属性；天气与画质不得造成信息优势。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_tropical_jungle_macaw_flock",
+      "name_zh": "金刚鹦鹉群",
+      "name_en": "Macaw Flock",
+      "theme": [
+        "热带丛林"
+      ],
+      "category": "装饰动物（飞鸟）",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯视觉飞鸟生态3D候选；提供停落与群飞参考，不承担资源或碰撞规则。",
+      "visual_brief": "长尾、强喙与红蓝或黄蓝羽色候选，颜色受控并服从统一光照，避免卡通化。",
+      "logical_behavior": "飞鸟蝴蝶纯视觉，无独立碰撞或资源属性；天气与画质不得造成信息优势。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_snow_tundra_ptarmigan_flock",
+      "name_zh": "雷鸟群",
+      "name_en": "Ptarmigan Flock",
+      "theme": [
+        "雪原冻土"
+      ],
+      "category": "装饰动物（飞鸟）",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯视觉飞鸟生态3D候选；提供停落与群飞参考，不承担资源或碰撞规则。",
+      "visual_brief": "冬季白灰羽、短圆翼与低飞体态，提供羽色轻微差异而不改变物种比例。",
+      "logical_behavior": "飞鸟蝴蝶纯视觉，无独立碰撞或资源属性；天气与画质不得造成信息优势。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "map_ecology_grey_heron_flock",
+      "name_zh": "苍鹭群",
+      "name_en": "Grey Heron Flock",
+      "theme": [
+        "沼泽湿地",
+        "竹林水乡",
+        "海岸群岛"
+      ],
+      "category": "装饰动物（飞鸟）",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯视觉飞鸟生态3D候选；提供停落与群飞参考，不承担资源或碰撞规则。",
+      "visual_brief": "长颈长腿、灰蓝羽与尖喙，站姿和展翼剪影清楚，不改写为资源动物。",
+      "logical_behavior": "飞鸟蝴蝶纯视觉，无独立碰撞或资源属性；天气与画质不得造成信息优势。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_volcanic_rockland_ash_swift_flock",
+      "name_zh": "火山灰雨燕群",
+      "name_en": "Ash Swift Flock",
+      "theme": [
+        "火山岩地"
+      ],
+      "category": "装饰动物（飞鸟）",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯视觉飞鸟生态3D候选；提供停落与群飞参考，不承担资源或碰撞规则。",
+      "visual_brief": "深灰黑小型雨燕、镰刀翼与快速群飞轮廓，颜色贴近火山灰但不与背景完全融合。",
+      "logical_behavior": "飞鸟蝴蝶纯视觉，无独立碰撞或资源属性；天气与画质不得造成信息优势。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "map_ecology_seabird_flock",
+      "name_zh": "海岸海鸟群",
+      "name_en": "Coastal Seabird Flock",
+      "theme": [
+        "海岸群岛",
+        "地中海风貌"
+      ],
+      "category": "装饰动物（飞鸟）",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯视觉飞鸟生态3D候选；提供停落与群飞参考，不承担资源或碰撞规则。",
+      "visual_brief": "白灰羽、深色翼尖与修长双翼，群飞和岩岸停落比例一致，不新增海战相关资产。",
+      "logical_behavior": "飞鸟蝴蝶纯视觉，无独立碰撞或资源属性；天气与画质不得造成信息优势。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "map_ecology_mountain_eagle",
+      "name_zh": "山地雕",
+      "name_en": "Mountain Eagle",
+      "theme": [
+        "山岩荒野",
+        "高原风貌",
+        "火山岩地"
+      ],
+      "category": "装饰动物（飞鸟）",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯视觉飞鸟生态3D候选；提供停落与群飞参考，不承担资源或碰撞规则。",
+      "visual_brief": "深褐飞羽、浅颈、宽翼与清楚翼指，盘旋剪影在移动端高对比可读。",
+      "logical_behavior": "飞鸟蝴蝶纯视觉，无独立碰撞或资源属性；天气与画质不得造成信息优势。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_temperate_autumn_forest_eurasian_jay_flock",
+      "name_zh": "松鸦群",
+      "name_en": "Eurasian Jay Flock",
+      "theme": [
+        "温带秋林"
+      ],
+      "category": "装饰动物（飞鸟）",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯视觉飞鸟生态3D候选；提供停落与群飞参考，不承担资源或碰撞规则。",
+      "visual_brief": "暖褐背羽、黑白翼斑与短圆翼，动作轮廓简洁，与秋林色相协调但保留对比。",
+      "logical_behavior": "飞鸟蝴蝶纯视觉，无独立碰撞或资源属性；天气与画质不得造成信息优势。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_desert_oasis_swallowtail_butterfly_swarm",
+      "name_zh": "绿洲凤蝶群",
+      "name_en": "Oasis Swallowtail Butterfly Swarm",
+      "theme": [
+        "沙漠绿洲"
+      ],
+      "category": "装饰动物（蝴蝶）",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯视觉蝴蝶生态环境3D候选；提供低空群飞与停落参考，不承担资源或碰撞规则。",
+      "visual_brief": "淡黄翅、黑色尾突与少量蓝橙眼斑，小群低飞，翼纹清晰但避免过度细密。",
+      "logical_behavior": "飞鸟蝴蝶纯视觉，无独立碰撞或资源属性；天气与画质不得造成信息优势。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_tropical_jungle_morpho_butterfly_swarm",
+      "name_zh": "热带闪蝶群",
+      "name_en": "Tropical Morpho Butterfly Swarm",
+      "theme": [
+        "热带丛林"
+      ],
+      "category": "装饰动物（蝴蝶）",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯视觉蝴蝶生态环境3D候选；提供低空群飞与停落参考，不承担资源或碰撞规则。",
+      "visual_brief": "亮蓝翼面配深色边缘，控制反光与饱和度，群飞个体大小一致且不发光。",
+      "logical_behavior": "飞鸟蝴蝶纯视觉，无独立碰撞或资源属性；天气与画质不得造成信息优势。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_bamboo_watertown_swallowtail_butterfly_swarm",
+      "name_zh": "水乡凤蝶群",
+      "name_en": "Water-town Swallowtail Butterfly Swarm",
+      "theme": [
+        "竹林水乡"
+      ],
+      "category": "装饰动物（蝴蝶）",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯视觉蝴蝶生态环境3D候选；提供低空群飞与停落参考，不承担资源或碰撞规则。",
+      "visual_brief": "淡黄绿翅、黑褐脉纹与短尾突，低饱和处理以便与竹影区分，不添加奇幻光效。",
+      "logical_behavior": "飞鸟蝴蝶纯视觉，无独立碰撞或资源属性；天气与画质不得造成信息优势。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_temperate_autumn_forest_monarch_butterfly_swarm",
+      "name_zh": "秋林斑蝶群",
+      "name_en": "Autumn Monarch Butterfly Swarm",
+      "theme": [
+        "温带秋林"
+      ],
+      "category": "装饰动物（蝴蝶）",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯视觉蝴蝶生态环境3D候选；提供低空群飞与停落参考，不承担资源或碰撞规则。",
+      "visual_brief": "橙褐翅、深色脉纹与白色点边，呼应秋叶但仍保持独立可辨的蝶形轮廓。",
+      "logical_behavior": "飞鸟蝴蝶纯视觉，无独立碰撞或资源属性；天气与画质不得造成信息优势。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "map_ecology_meadow_butterfly_swarm",
+      "name_zh": "草甸彩蝶群",
+      "name_en": "Meadow Butterfly Swarm",
+      "theme": [
+        "草原河谷",
+        "地中海风貌",
+        "高原风貌"
+      ],
+      "category": "装饰动物（蝴蝶）",
+      "prompt_ref": "P05",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯视觉蝴蝶生态环境3D候选；提供低空群飞与停落参考，不承担资源或碰撞规则。",
+      "visual_brief": "米黄、浅蓝与淡橙翅色候选，翅形统一，小群密度可调且不遮挡单位轮廓。",
+      "logical_behavior": "飞鸟蝴蝶纯视觉，无独立碰撞或资源属性；天气与画质不得造成信息优势。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P05_动物与鱼群.md:1-2"
+      ],
+      "kind": "model_prop"
+    },
+    {
+      "asset_id": "theme_grassland_valley_riverside_willow",
+      "name_zh": "河岸柳树",
+      "name_en": "Riverside Willow",
+      "theme": [
+        "草原河谷"
+      ],
+      "category": "普通树",
+      "prompt_ref": "P06",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立树干阻挡型普通树3D候选；输出4–8个冠形、弯曲、密度及细微色差外观候选，保持树种与比例一致；树干与树冠分层，便于遮挡与拆分。",
+      "visual_brief": "柔垂细枝、浅裂长叶、略偏湿润的灰褐树皮，冠幅疏密有层次，根颈清楚且不遮挡单位。",
+      "logical_behavior": "独立树干始终阻挡，不提供通行开关；森林区域通行由编辑器配置（密林默认方向待定UNSET）；树木不产木材、不可砍伐；独立树干候选占地1×1至3×3，具体值UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:76-78",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:86-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P06_树木与竹林.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立树干硬阻挡"
+    },
+    {
+      "asset_id": "theme_desert_oasis_date_palm",
+      "name_zh": "绿洲椰枣树",
+      "name_en": "Oasis Date Palm",
+      "theme": [
+        "沙漠绿洲"
+      ],
+      "category": "普通树",
+      "prompt_ref": "P06",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立树干阻挡型普通树3D候选；输出4–8个冠形、弯曲、密度及细微色差外观候选，保持树种与比例一致；树干与树冠分层，便于遮挡与拆分。",
+      "visual_brief": "单干羽状长叶、环状叶痕与下垂果穗，树冠轻盈，果穗不得暗示可额外采集资源。",
+      "logical_behavior": "独立树干始终阻挡，不提供通行开关；森林区域通行由编辑器配置（密林默认方向待定UNSET）；树木不产木材、不可砍伐；独立树干候选占地1×1至3×3，具体值UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:76-78",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:86-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P06_树木与竹林.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立树干硬阻挡"
+    },
+    {
+      "asset_id": "theme_tropical_jungle_kapok_buttress_tree",
+      "name_zh": "热带吉贝巨树",
+      "name_en": "Tropical Kapok Emergent Tree",
+      "theme": [
+        "热带丛林"
+      ],
+      "category": "巨树",
+      "prompt_ref": "P06",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立树干阻挡型巨树3D候选；输出4–8个冠形、弯曲、密度及细微色差外观候选，保持树种与比例一致；树干与树冠分层，便于遮挡与拆分。",
+      "visual_brief": "高直主干、板根、伞状层叠树冠与少量藤附轮廓，叶层浓密但树干与树冠清楚分离。",
+      "logical_behavior": "独立树干始终阻挡，不提供通行开关；森林区域通行由编辑器配置（密林默认方向待定UNSET）；树木不产木材、不可砍伐；独立树干候选占地1×1至3×3，具体值UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:76-78",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:86-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P06_树木与竹林.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立树干硬阻挡"
+    },
+    {
+      "asset_id": "theme_snow_tundra_snow_laden_spruce",
+      "name_zh": "积雪针叶云杉",
+      "name_en": "Snow-laden Spruce",
+      "theme": [
+        "雪原冻土"
+      ],
+      "category": "普通树",
+      "prompt_ref": "P06",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立树干阻挡型普通树3D候选；输出4–8个冠形、弯曲、密度及细微色差外观候选，保持树种与比例一致；树干与树冠分层，便于遮挡与拆分。",
+      "visual_brief": "塔形轮生枝、深绿针叶与分层积雪，雪块重量自然且不遮盖树干主轮廓。",
+      "logical_behavior": "独立树干始终阻挡，不提供通行开关；森林区域通行由编辑器配置（密林默认方向待定UNSET）；树木不产木材、不可砍伐；独立树干候选占地1×1至3×3，具体值UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:76-78",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:86-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P06_树木与竹林.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立树干硬阻挡"
+    },
+    {
+      "asset_id": "theme_swamp_wetland_bald_cypress",
+      "name_zh": "沼泽落羽杉",
+      "name_en": "Bald Cypress",
+      "theme": [
+        "沼泽湿地"
+      ],
+      "category": "普通树",
+      "prompt_ref": "P06",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立树干阻挡型普通树3D候选；输出4–8个冠形、弯曲、密度及细微色差外观候选，保持树种与比例一致；树干与树冠分层，便于遮挡与拆分。",
+      "visual_brief": "膨大根颈、呼吸根、稀疏羽叶与苔藓挂垂，结构潮湿但保持清楚独立树干边界。",
+      "logical_behavior": "独立树干始终阻挡，不提供通行开关；森林区域通行由编辑器配置（密林默认方向待定UNSET）；树木不产木材、不可砍伐；独立树干候选占地1×1至3×3，具体值UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:76-78",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:86-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P06_树木与竹林.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立树干硬阻挡"
+    },
+    {
+      "asset_id": "theme_volcanic_rockland_charred_dead_tree",
+      "name_zh": "火山焦枯立木",
+      "name_en": "Charred Dead Tree",
+      "theme": [
+        "火山岩地"
+      ],
+      "category": "枯树",
+      "prompt_ref": "P06",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立树干阻挡型枯树3D候选；输出4–8个冠形、弯曲、密度及细微色差外观候选，保持树种与比例一致；树干与树冠分层，便于遮挡与拆分。",
+      "visual_brief": "炭黑开裂树干、残枝与少量灰烬覆层，无叶片，根干边界清楚，不暗示可砍伐或烧毁。",
+      "logical_behavior": "独立树干始终阻挡，不提供通行开关；森林区域通行由编辑器配置（密林默认方向待定UNSET）；树木不产木材、不可砍伐；独立树干候选占地1×1至3×3，具体值UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:76-78",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:86-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P06_树木与竹林.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立树干硬阻挡"
+    },
+    {
+      "asset_id": "theme_mediterranean_olive_tree",
+      "name_zh": "地中海橄榄树",
+      "name_en": "Mediterranean Olive Tree",
+      "theme": [
+        "地中海风貌"
+      ],
+      "category": "普通树",
+      "prompt_ref": "P06",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立树干阻挡型普通树3D候选；输出4–8个冠形、弯曲、密度及细微色差外观候选，保持树种与比例一致；树干与树冠分层，便于遮挡与拆分。",
+      "visual_brief": "扭曲灰干、银绿窄叶与开阔低冠，果实只作轻微色彩细节，不赋予额外资源属性。",
+      "logical_behavior": "独立树干始终阻挡，不提供通行开关；森林区域通行由编辑器配置（密林默认方向待定UNSET）；树木不产木材、不可砍伐；独立树干候选占地1×1至3×3，具体值UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:76-78",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:86-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P06_树木与竹林.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立树干硬阻挡"
+    },
+    {
+      "asset_id": "theme_mediterranean_cypress",
+      "name_zh": "地中海柏树",
+      "name_en": "Mediterranean Cypress",
+      "theme": [
+        "地中海风貌"
+      ],
+      "category": "普通树",
+      "prompt_ref": "P06",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立树干阻挡型普通树3D候选；输出4–8个冠形、弯曲、密度及细微色差外观候选，保持树种与比例一致；树干与树冠分层，便于遮挡与拆分。",
+      "visual_brief": "狭长尖塔状深绿树冠、直立短干与细鳞叶，轮廓在移动端高度可辨。",
+      "logical_behavior": "独立树干始终阻挡，不提供通行开关；森林区域通行由编辑器配置（密林默认方向待定UNSET）；树木不产木材、不可砍伐；独立树干候选占地1×1至3×3，具体值UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:76-78",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:86-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P06_树木与竹林.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立树干硬阻挡"
+    },
+    {
+      "asset_id": "theme_coastal_archipelago_coconut_palm",
+      "name_zh": "海岸椰子树",
+      "name_en": "Coastal Coconut Palm",
+      "theme": [
+        "海岸群岛"
+      ],
+      "category": "普通树",
+      "prompt_ref": "P06",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立树干阻挡型普通树3D候选；输出4–8个冠形、弯曲、密度及细微色差外观候选，保持树种与比例一致；树干与树冠分层，便于遮挡与拆分。",
+      "visual_brief": "微弯单干、环状叶痕、羽状叶冠与沿海风向倾斜候选，树干基础边界独立明确。",
+      "logical_behavior": "独立树干始终阻挡，不提供通行开关；森林区域通行由编辑器配置（密林默认方向待定UNSET）；树木不产木材、不可砍伐；独立树干候选占地1×1至3×3，具体值UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:76-78",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:86-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P06_树木与竹林.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立树干硬阻挡"
+    },
+    {
+      "asset_id": "theme_mountain_wilderness_mountain_pine",
+      "name_zh": "山地松树",
+      "name_en": "Mountain Pine",
+      "theme": [
+        "山岩荒野"
+      ],
+      "category": "普通树",
+      "prompt_ref": "P06",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立树干阻挡型普通树3D候选；输出4–8个冠形、弯曲、密度及细微色差外观候选，保持树种与比例一致；树干与树冠分层，便于遮挡与拆分。",
+      "visual_brief": "层状针叶枝盘、深褐裂皮与略不对称伞冠，适合岩质背景上的高对比剪影。",
+      "logical_behavior": "独立树干始终阻挡，不提供通行开关；森林区域通行由编辑器配置（密林默认方向待定UNSET）；树木不产木材、不可砍伐；独立树干候选占地1×1至3×3，具体值UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:76-78",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:86-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P06_树木与竹林.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立树干硬阻挡"
+    },
+    {
+      "asset_id": "theme_bamboo_watertown_bamboo_clump",
+      "name_zh": "水乡竹林",
+      "name_en": "Water-town Bamboo Clump",
+      "theme": [
+        "竹林水乡"
+      ],
+      "category": "竹林",
+      "prompt_ref": "P06",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立树干阻挡型竹林3D候选；输出4–8个冠形、弯曲、密度及细微色差外观候选，保持树种与比例一致；树干与树冠分层，便于遮挡与拆分。",
+      "visual_brief": "成簇细竹竿可见竹节、窄叶层与疏密层次，单竿边界清楚以便独立树干阻挡表达。",
+      "logical_behavior": "独立树干始终阻挡，不提供通行开关；森林区域通行由编辑器配置（密林默认方向待定UNSET）；树木不产木材、不可砍伐；独立树干候选占地1×1至3×3，具体值UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:76-78",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:86-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P06_树木与竹林.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立树干硬阻挡"
+    },
+    {
+      "asset_id": "theme_temperate_autumn_forest_autumn_maple",
+      "name_zh": "秋色枫树",
+      "name_en": "Autumn Maple",
+      "theme": [
+        "温带秋林"
+      ],
+      "category": "普通树",
+      "prompt_ref": "P06",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立树干阻挡型普通树3D候选；输出4–8个冠形、弯曲、密度及细微色差外观候选，保持树种与比例一致；树干与树冠分层，便于遮挡与拆分。",
+      "visual_brief": "掌状裂叶、橙红至金黄冠层、灰褐分枝，叶色变化限制在同树种自然范围内。",
+      "logical_behavior": "独立树干始终阻挡，不提供通行开关；森林区域通行由编辑器配置（密林默认方向待定UNSET）；树木不产木材、不可砍伐；独立树干候选占地1×1至3×3，具体值UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:76-78",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:86-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P06_树木与竹林.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立树干硬阻挡"
+    },
+    {
+      "asset_id": "theme_plateau_low_juniper",
+      "name_zh": "高原矮桧",
+      "name_en": "Plateau Low Juniper",
+      "theme": [
+        "高原风貌"
+      ],
+      "category": "小树",
+      "prompt_ref": "P06",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立树干阻挡型小树3D候选；输出4–8个冠形、弯曲、密度及细微色差外观候选，保持树种与比例一致；树干与树冠分层，便于遮挡与拆分。",
+      "visual_brief": "低矮扭曲木质枝干、鳞叶团簇与风塑不对称树冠，适应开阔高地的清晰贴地轮廓。",
+      "logical_behavior": "独立树干始终阻挡，不提供通行开关；森林区域通行由编辑器配置（密林默认方向待定UNSET）；树木不产木材、不可砍伐；独立树干候选占地1×1至3×3，具体值UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:76-78",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:86-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P06_树木与竹林.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立树干硬阻挡"
+    },
+    {
+      "asset_id": "theme_grassland_valley_riverbank_willow_shrub",
+      "name_zh": "河岸柳灌木",
+      "name_en": "Riverbank Willow Shrub",
+      "theme": [
+        "草原河谷"
+      ],
+      "category": "独立灌木",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立阻挡型灌木3D候选；输出低矮/中等/高大及疏密外观变体，独立于灌木丛区域通行开关。",
+      "visual_brief": "灰绿细叶、柔韧枝丛与低中高密度变体，根基自然贴地。",
+      "logical_behavior": "独立灌木始终阻挡，不提供区域通行开关；灌木丛区域可由地图逻辑配置允许/禁止通行，允许通行时可隐蔽；独立灌木具体占地UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:180-191",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立灌木硬阻挡"
+    },
+    {
+      "asset_id": "theme_desert_oasis_tamarisk_shrub",
+      "name_zh": "绿洲柽柳灌木",
+      "name_en": "Oasis Tamarisk Shrub",
+      "theme": [
+        "沙漠绿洲"
+      ],
+      "category": "独立灌木",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立阻挡型灌木3D候选；输出低矮/中等/高大及疏密外观变体，独立于灌木丛区域通行开关。",
+      "visual_brief": "细羽状灰绿叶、红褐枝干与耐旱疏密变化，剪影紧凑。",
+      "logical_behavior": "独立灌木始终阻挡，不提供区域通行开关；灌木丛区域可由地图逻辑配置允许/禁止通行，允许通行时可隐蔽；独立灌木具体占地UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:180-191",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立灌木硬阻挡"
+    },
+    {
+      "asset_id": "theme_tropical_jungle_broadleaf_understory_shrub",
+      "name_zh": "热带阔叶灌木",
+      "name_en": "Tropical Broadleaf Understory Shrub",
+      "theme": [
+        "热带丛林"
+      ],
+      "category": "独立灌木",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立阻挡型灌木3D候选；输出低矮/中等/高大及疏密外观变体，独立于灌木丛区域通行开关。",
+      "visual_brief": "宽椭圆湿绿叶、层叠枝片与高低冠层候选，避免规则方块边界。",
+      "logical_behavior": "独立灌木始终阻挡，不提供区域通行开关；灌木丛区域可由地图逻辑配置允许/禁止通行，允许通行时可隐蔽；独立灌木具体占地UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:180-191",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立灌木硬阻挡"
+    },
+    {
+      "asset_id": "theme_snow_tundra_snowberry_dwarf_shrub",
+      "name_zh": "雪原矮灌木",
+      "name_en": "Snowberry Dwarf Shrub",
+      "theme": [
+        "雪原冻土"
+      ],
+      "category": "独立灌木",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立阻挡型灌木3D候选；输出低矮/中等/高大及疏密外观变体，独立于灌木丛区域通行开关。",
+      "visual_brief": "低矮覆雪枝丛、暗褐细干与少量浅色浆果，雪层与枝干分层。",
+      "logical_behavior": "独立灌木始终阻挡，不提供区域通行开关；灌木丛区域可由地图逻辑配置允许/禁止通行，允许通行时可隐蔽；独立灌木具体占地UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:180-191",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立灌木硬阻挡"
+    },
+    {
+      "asset_id": "theme_swamp_wetland_marsh_willow_shrub",
+      "name_zh": "沼泽湿柳灌木",
+      "name_en": "Marsh Willow Shrub",
+      "theme": [
+        "沼泽湿地"
+      ],
+      "category": "独立灌木",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立阻挡型灌木3D候选；输出低矮/中等/高大及疏密外观变体，独立于灌木丛区域通行开关。",
+      "visual_brief": "湿亮窄叶、低垂枝丛与根部泥水附着，保持开放枝叶轮廓。",
+      "logical_behavior": "独立灌木始终阻挡，不提供区域通行开关；灌木丛区域可由地图逻辑配置允许/禁止通行，允许通行时可隐蔽；独立灌木具体占地UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:180-191",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立灌木硬阻挡"
+    },
+    {
+      "asset_id": "theme_volcanic_rockland_scorched_sumac_shrub",
+      "name_zh": "火山焦叶灌木",
+      "name_en": "Scorched Sumac Shrub",
+      "theme": [
+        "火山岩地"
+      ],
+      "category": "独立灌木",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立阻挡型灌木3D候选；输出低矮/中等/高大及疏密外观变体，独立于灌木丛区域通行开关。",
+      "visual_brief": "暗褐弯枝、稀疏焦边叶与灰烬附着，非资源外观。",
+      "logical_behavior": "独立灌木始终阻挡，不提供区域通行开关；灌木丛区域可由地图逻辑配置允许/禁止通行，允许通行时可隐蔽；独立灌木具体占地UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:180-191",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立灌木硬阻挡"
+    },
+    {
+      "asset_id": "theme_mediterranean_maquis_shrub",
+      "name_zh": "地中海硬叶灌木",
+      "name_en": "Mediterranean Maquis Shrub",
+      "theme": [
+        "地中海风貌"
+      ],
+      "category": "独立灌木",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立阻挡型灌木3D候选；输出低矮/中等/高大及疏密外观变体，独立于灌木丛区域通行开关。",
+      "visual_brief": "小型硬质银绿叶、深褐枝与紧凑圆丛，允许疏密和冠幅变体。",
+      "logical_behavior": "独立灌木始终阻挡，不提供区域通行开关；灌木丛区域可由地图逻辑配置允许/禁止通行，允许通行时可隐蔽；独立灌木具体占地UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:180-191",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立灌木硬阻挡"
+    },
+    {
+      "asset_id": "theme_coastal_archipelago_sea_grape_shrub",
+      "name_zh": "海岸海葡萄灌木",
+      "name_en": "Coastal Sea Grape Shrub",
+      "theme": [
+        "海岸群岛"
+      ],
+      "category": "独立灌木",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立阻挡型灌木3D候选；输出低矮/中等/高大及疏密外观变体，独立于灌木丛区域通行开关。",
+      "visual_brief": "厚圆绿叶、偏红木质枝与抗风低冠，颜色适配沙海岸线。",
+      "logical_behavior": "独立灌木始终阻挡，不提供区域通行开关；灌木丛区域可由地图逻辑配置允许/禁止通行，允许通行时可隐蔽；独立灌木具体占地UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:180-191",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立灌木硬阻挡"
+    },
+    {
+      "asset_id": "theme_mountain_wilderness_mountain_juniper_shrub",
+      "name_zh": "山岩刺柏灌木",
+      "name_en": "Mountain Juniper Shrub",
+      "theme": [
+        "山岩荒野"
+      ],
+      "category": "独立灌木",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立阻挡型灌木3D候选；输出低矮/中等/高大及疏密外观变体，独立于灌木丛区域通行开关。",
+      "visual_brief": "低伏鳞叶、扭曲短枝与石生贴地轮廓，保持坚硬耐风形态。",
+      "logical_behavior": "独立灌木始终阻挡，不提供区域通行开关；灌木丛区域可由地图逻辑配置允许/禁止通行，允许通行时可隐蔽；独立灌木具体占地UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:180-191",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立灌木硬阻挡"
+    },
+    {
+      "asset_id": "theme_bamboo_watertown_bamboo_understory_shrub",
+      "name_zh": "水乡竹下灌木",
+      "name_en": "Water-town Bamboo Understory Shrub",
+      "theme": [
+        "竹林水乡"
+      ],
+      "category": "独立灌木",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立阻挡型灌木3D候选；输出低矮/中等/高大及疏密外观变体，独立于灌木丛区域通行开关。",
+      "visual_brief": "细密披针叶、柔韧细枝与中低高度丛形，避免特种竹竿混淆竹林资产。",
+      "logical_behavior": "独立灌木始终阻挡，不提供区域通行开关；灌木丛区域可由地图逻辑配置允许/禁止通行，允许通行时可隐蔽；独立灌木具体占地UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:180-191",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立灌木硬阻挡"
+    },
+    {
+      "asset_id": "theme_temperate_autumn_forest_red_berry_shrub",
+      "name_zh": "秋林红果灌木",
+      "name_en": "Autumn Berry Shrub",
+      "theme": [
+        "温带秋林"
+      ],
+      "category": "独立灌木",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立阻挡型灌木3D候选；输出低矮/中等/高大及疏密外观变体，独立于灌木丛区域通行开关。",
+      "visual_brief": "绿褐小叶、细枝与少量红果，果实不作食物资源节点或采集高光。",
+      "logical_behavior": "独立灌木始终阻挡，不提供区域通行开关；灌木丛区域可由地图逻辑配置允许/禁止通行，允许通行时可隐蔽；独立灌木具体占地UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:180-191",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立灌木硬阻挡"
+    },
+    {
+      "asset_id": "theme_plateau_dwarf_rhododendron_shrub",
+      "name_zh": "高原矮杜鹃灌木",
+      "name_en": "Plateau Dwarf Rhododendron Shrub",
+      "theme": [
+        "高原风貌"
+      ],
+      "category": "独立灌木",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "独立阻挡型灌木3D候选；输出低矮/中等/高大及疏密外观变体，独立于灌木丛区域通行开关。",
+      "visual_brief": "低矮革质深绿叶、扭曲枝与克制花簇，贴地抗风且不涉及资源。",
+      "logical_behavior": "独立灌木始终阻挡，不提供区域通行开关；灌木丛区域可由地图逻辑配置允许/禁止通行，允许通行时可隐蔽；独立灌木具体占地UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:180-191",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "独立灌木硬阻挡"
+    },
+    {
+      "asset_id": "theme_grassland_valley_wildflower_cluster",
+      "name_zh": "草原野花簇",
+      "name_en": "Grassland Wildflower Cluster",
+      "theme": [
+        "草原河谷"
+      ],
+      "category": "花草",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯装饰区域型花草3D候选；0格实例化散布，提供低矮/中等/高大与密度外观变体，无独立碰撞。",
+      "visual_brief": "白黄紫低饱和野花与细草叶混合，花簇尺度小、边界自然散开。",
+      "logical_behavior": "本候选按纯装饰区域登记：无碰撞、无减速、不产生独立属性；区域通行及隐蔽由地图逻辑配置；渲染遮挡不等于逻辑视线遮挡。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "纯装饰零格区域"
+    },
+    {
+      "asset_id": "theme_desert_oasis_desert_marigold_patch",
+      "name_zh": "绿洲沙漠金盏花片",
+      "name_en": "Oasis Desert Marigold Patch",
+      "theme": [
+        "沙漠绿洲"
+      ],
+      "category": "花草",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯装饰区域型花草3D候选；0格实例化散布，提供低矮/中等/高大与密度外观变体，无独立碰撞。",
+      "visual_brief": "耐旱矮叶与少量金黄小花，稀疏片状分布，不形成农田纹理。",
+      "logical_behavior": "本候选按纯装饰区域登记：无碰撞、无减速、不产生独立属性；区域通行及隐蔽由地图逻辑配置；渲染遮挡不等于逻辑视线遮挡。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "纯装饰零格区域"
+    },
+    {
+      "asset_id": "theme_tropical_jungle_tropical_fern_patch",
+      "name_zh": "热带蕨类片",
+      "name_en": "Tropical Fern Patch",
+      "theme": [
+        "热带丛林"
+      ],
+      "category": "蕨类",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯装饰区域型蕨类3D候选；0格实例化散布，提供低矮/中等/高大与密度外观变体，无独立碰撞。",
+      "visual_brief": "羽状长叶、湿润深绿叶层与高低错落，边缘不规则且不显方形裁切。",
+      "logical_behavior": "本候选按纯装饰区域登记：无碰撞、无减速、不产生独立属性；区域通行及隐蔽由地图逻辑配置；渲染遮挡不等于逻辑视线遮挡。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "纯装饰零格区域"
+    },
+    {
+      "asset_id": "theme_tropical_jungle_hanging_liana_vine",
+      "name_zh": "热带垂藤",
+      "name_en": "Tropical Hanging Liana",
+      "theme": [
+        "热带丛林"
+      ],
+      "category": "藤蔓",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯装饰区域型藤蔓3D候选；0格实例化散布，提供低矮/中等/高大与密度外观变体，无独立碰撞。",
+      "visual_brief": "木质细藤、层叠小叶与自然垂弧候选，仅作零格装饰而非障碍树干。",
+      "logical_behavior": "本候选按纯装饰区域登记：无碰撞、无减速、不产生独立属性；区域通行及隐蔽由地图逻辑配置；渲染遮挡不等于逻辑视线遮挡。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "纯装饰零格区域"
+    },
+    {
+      "asset_id": "theme_snow_tundra_frost_sedge_tuft",
+      "name_zh": "雪原霜草簇",
+      "name_en": "Frost Sedge Tuft",
+      "theme": [
+        "雪原冻土"
+      ],
+      "category": "花草",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯装饰区域型花草3D候选；0格实例化散布，提供低矮/中等/高大与密度外观变体，无独立碰撞。",
+      "visual_brief": "枯黄细叶、低矮丛形与轻霜覆层，无积雪高度或专用地形属性。",
+      "logical_behavior": "本候选按纯装饰区域登记：无碰撞、无减速、不产生独立属性；区域通行及隐蔽由地图逻辑配置；渲染遮挡不等于逻辑视线遮挡。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "纯装饰零格区域"
+    },
+    {
+      "asset_id": "theme_swamp_wetland_common_reed_patch",
+      "name_zh": "沼泽芦苇片",
+      "name_en": "Swamp Common Reed Patch",
+      "theme": [
+        "沼泽湿地"
+      ],
+      "category": "芦苇",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯装饰区域型芦苇3D候选；0格实例化散布，提供低矮/中等/高大与密度外观变体，无独立碰撞。",
+      "visual_brief": "细长叶、淡褐穗与疏密高低变体，作为纯装饰水域边缘不冒充阻挡灌木。",
+      "logical_behavior": "本候选按纯装饰区域登记：无碰撞、无减速、不产生独立属性；区域通行及隐蔽由地图逻辑配置；渲染遮挡不等于逻辑视线遮挡。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "纯装饰零格区域"
+    },
+    {
+      "asset_id": "theme_volcanic_rockland_ash_fern_patch",
+      "name_zh": "火山灰蕨片",
+      "name_en": "Ash Fern Patch",
+      "theme": [
+        "火山岩地"
+      ],
+      "category": "蕨类",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯装饰区域型蕨类3D候选；0格实例化散布，提供低矮/中等/高大与密度外观变体，无独立碰撞。",
+      "visual_brief": "灰绿叶、短羽叶与焦褐边缘，低矮稀疏，不暗示采集或农业。",
+      "logical_behavior": "本候选按纯装饰区域登记：无碰撞、无减速、不产生独立属性；区域通行及隐蔽由地图逻辑配置；渲染遮挡不等于逻辑视线遮挡。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "纯装饰零格区域"
+    },
+    {
+      "asset_id": "theme_mediterranean_wild_lavender_patch",
+      "name_zh": "地中海野薰衣草片",
+      "name_en": "Mediterranean Wild Lavender Patch",
+      "theme": [
+        "地中海风貌"
+      ],
+      "category": "花草",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯装饰区域型花草3D候选；0格实例化散布，提供低矮/中等/高大与密度外观变体，无独立碰撞。",
+      "visual_brief": "灰绿叶丛、细长紫穗与低饱和配色，片状散布且不形成栽培田垄。",
+      "logical_behavior": "本候选按纯装饰区域登记：无碰撞、无减速、不产生独立属性；区域通行及隐蔽由地图逻辑配置；渲染遮挡不等于逻辑视线遮挡。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "纯装饰零格区域"
+    },
+    {
+      "asset_id": "theme_mediterranean_ruin_ivy_vine",
+      "name_zh": "地中海常春藤",
+      "name_en": "Mediterranean Ruin Ivy",
+      "theme": [
+        "地中海风貌"
+      ],
+      "category": "藤蔓",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯装饰区域型藤蔓3D候选；0格实例化散布，提供低矮/中等/高大与密度外观变体，无独立碰撞。",
+      "visual_brief": "掌状深绿叶、木质细茎与自然攀附轮廓，作为纯装饰层可贴遗迹表面实例化。",
+      "logical_behavior": "本候选按纯装饰区域登记：无碰撞、无减速、不产生独立属性；区域通行及隐蔽由地图逻辑配置；渲染遮挡不等于逻辑视线遮挡。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "纯装饰零格区域"
+    },
+    {
+      "asset_id": "theme_coastal_archipelago_beach_grass_tuft",
+      "name_zh": "海岸滨草簇",
+      "name_en": "Coastal Beach Grass Tuft",
+      "theme": [
+        "海岸群岛"
+      ],
+      "category": "花草",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯装饰区域型花草3D候选；0格实例化散布，提供低矮/中等/高大与密度外观变体，无独立碰撞。",
+      "visual_brief": "灰绿细硬叶、抗风弯向与沙生低丛，叶束松散且无棋盘边界。",
+      "logical_behavior": "本候选按纯装饰区域登记：无碰撞、无减速、不产生独立属性；区域通行及隐蔽由地图逻辑配置；渲染遮挡不等于逻辑视线遮挡。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "纯装饰零格区域"
+    },
+    {
+      "asset_id": "theme_mountain_wilderness_alpine_flower_cushion",
+      "name_zh": "山地高山花垫",
+      "name_en": "Mountain Alpine Flower Cushion",
+      "theme": [
+        "山岩荒野"
+      ],
+      "category": "花草",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯装饰区域型花草3D候选；0格实例化散布，提供低矮/中等/高大与密度外观变体，无独立碰撞。",
+      "visual_brief": "低矮垫状叶、少量白紫小花与耐风形态，贴近岩地但不改变逻辑通行。",
+      "logical_behavior": "本候选按纯装饰区域登记：无碰撞、无减速、不产生独立属性；区域通行及隐蔽由地图逻辑配置；渲染遮挡不等于逻辑视线遮挡。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "纯装饰零格区域"
+    },
+    {
+      "asset_id": "theme_bamboo_watertown_streamside_reed_patch",
+      "name_zh": "水乡溪边芦苇片",
+      "name_en": "Water-town Streamside Reed Patch",
+      "theme": [
+        "竹林水乡"
+      ],
+      "category": "芦苇",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯装饰区域型芦苇3D候选；0格实例化散布，提供低矮/中等/高大与密度外观变体，无独立碰撞。",
+      "visual_brief": "柔细绿叶、浅色穗与溪岸疏密变化，纯装饰摆放且不与浅滩通行绑定。",
+      "logical_behavior": "本候选按纯装饰区域登记：无碰撞、无减速、不产生独立属性；区域通行及隐蔽由地图逻辑配置；渲染遮挡不等于逻辑视线遮挡。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "纯装饰零格区域"
+    },
+    {
+      "asset_id": "theme_bamboo_watertown_streamside_fern_patch",
+      "name_zh": "水乡溪边蕨片",
+      "name_en": "Water-town Streamside Fern Patch",
+      "theme": [
+        "竹林水乡"
+      ],
+      "category": "蕨类",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯装饰区域型蕨类3D候选；0格实例化散布，提供低矮/中等/高大与密度外观变体，无独立碰撞。",
+      "visual_brief": "湿润翠绿羽叶、低矮丛生与不规则边缘，适配石缝和岸边零格装饰。",
+      "logical_behavior": "本候选按纯装饰区域登记：无碰撞、无减速、不产生独立属性；区域通行及隐蔽由地图逻辑配置；渲染遮挡不等于逻辑视线遮挡。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "纯装饰零格区域"
+    },
+    {
+      "asset_id": "theme_temperate_autumn_forest_autumn_fern_patch",
+      "name_zh": "秋林落叶蕨片",
+      "name_en": "Autumn Forest Fern Patch",
+      "theme": [
+        "温带秋林"
+      ],
+      "category": "蕨类",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯装饰区域型蕨类3D候选；0格实例化散布，提供低矮/中等/高大与密度外观变体，无独立碰撞。",
+      "visual_brief": "金褐与暗绿叶混合、稀疏羽叶和局部落叶，贴地层级克制。",
+      "logical_behavior": "本候选按纯装饰区域登记：无碰撞、无减速、不产生独立属性；区域通行及隐蔽由地图逻辑配置；渲染遮挡不等于逻辑视线遮挡。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "纯装饰零格区域"
+    },
+    {
+      "asset_id": "theme_plateau_alpine_sedge_tuft",
+      "name_zh": "高原莎草簇",
+      "name_en": "Plateau Alpine Sedge Tuft",
+      "theme": [
+        "高原风貌"
+      ],
+      "category": "花草",
+      "prompt_ref": "P07",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯装饰区域型花草3D候选；0格实例化散布，提供低矮/中等/高大与密度外观变体，无独立碰撞。",
+      "visual_brief": "黄绿细长叶、低矮密丛与风塑偏向，适合开阔草甸零格散布。",
+      "logical_behavior": "本候选按纯装饰区域登记：无碰撞、无减速、不产生独立属性；区域通行及隐蔽由地图逻辑配置；渲染遮挡不等于逻辑视线遮挡。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:94-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P07_花草与灌木.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "纯装饰零格区域"
+    },
+    {
+      "asset_id": "theme_grassland_valley_mossy_river_boulder",
+      "name_zh": "河岸苔石",
+      "name_en": "Mossy River Boulder",
+      "theme": [
+        "草原河谷"
+      ],
+      "category": "中岩",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "中岩静态阻挡候选；底部统一接触平面，输出正交三视图、俯视与材质细节，不新增交互。",
+      "visual_brief": "圆钝河蚀灰岩、局部苔藓与湿痕，底缘稳固，阻挡轮廓在草地上可辨。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地2×2。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "2×2"
+    },
+    {
+      "asset_id": "theme_desert_oasis_sandstone_small_rock",
+      "name_zh": "沙漠小型砂岩",
+      "name_en": "Desert Small Sandstone Rock",
+      "theme": [
+        "沙漠绿洲"
+      ],
+      "category": "小岩",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "小岩静态阻挡候选；底部统一接触平面，输出正交三视图、俯视与材质细节，不新增交互。",
+      "visual_brief": "暖黄风蚀砂岩、层理与圆角裂纹，小体量但边缘清晰。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地1×1。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "1×1"
+    },
+    {
+      "asset_id": "theme_desert_oasis_windcut_sandstone_medium_rock",
+      "name_zh": "风蚀中型砂岩",
+      "name_en": "Wind-cut Medium Sandstone Rock",
+      "theme": [
+        "沙漠绿洲"
+      ],
+      "category": "中岩",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "中岩静态阻挡候选；底部统一接触平面，输出正交三视图、俯视与材质细节，不新增交互。",
+      "visual_brief": "长年风蚀凹陷、水平层理与沙尘积面，外轮廓厚实可信。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地2×2。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "2×2"
+    },
+    {
+      "asset_id": "theme_tropical_jungle_mossy_large_boulder",
+      "name_zh": "丛林苔藓大岩",
+      "name_en": "Jungle Mossy Large Boulder",
+      "theme": [
+        "热带丛林"
+      ],
+      "category": "大岩",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "大岩静态阻挡候选；底部统一接触平面，输出正交三视图、俯视与材质细节，不新增交互。",
+      "visual_brief": "暗灰岩体、湿苔与少量攀附叶层，叶层不遮住阻挡边界。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地3×3。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "3×3"
+    },
+    {
+      "asset_id": "theme_snow_tundra_glacial_erratic_giant_rock",
+      "name_zh": "雪原冰川漂砾",
+      "name_en": "Glacial Erratic Giant Rock",
+      "theme": [
+        "雪原冻土"
+      ],
+      "category": "巨岩",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "巨岩静态阻挡候选；底部统一接触平面，输出正交三视图、俯视与材质细节，不新增交互。",
+      "visual_brief": "棱角花岗岩巨块、分层积雪与冰霜痕，体量厚重但基底落地清楚。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地4×4。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "4×4"
+    },
+    {
+      "asset_id": "theme_swamp_wetland_dark_mudstone_medium_rock",
+      "name_zh": "沼泽泥岩",
+      "name_en": "Swamp Mudstone Medium Rock",
+      "theme": [
+        "沼泽湿地"
+      ],
+      "category": "中岩",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "中岩静态阻挡候选；底部统一接触平面，输出正交三视图、俯视与材质细节，不新增交互。",
+      "visual_brief": "深灰泥岩、湿润藻斑与泥线，柔软环境中的硬质边界必须清晰。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地2×2。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "2×2"
+    },
+    {
+      "asset_id": "theme_volcanic_rockland_basalt_small_rock",
+      "name_zh": "火山玄武小岩",
+      "name_en": "Volcanic Basalt Small Rock",
+      "theme": [
+        "火山岩地"
+      ],
+      "category": "小岩",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "小岩静态阻挡候选；底部统一接触平面，输出正交三视图、俯视与材质细节，不新增交互。",
+      "visual_brief": "黑褐多孔玄武岩、锐窄棱脊与少量灰烬，小尺寸下仍保留硬质剪影。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地1×1。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "1×1"
+    },
+    {
+      "asset_id": "theme_volcanic_rockland_basalt_large_outcrop",
+      "name_zh": "火山玄武大岩体",
+      "name_en": "Volcanic Basalt Large Outcrop",
+      "theme": [
+        "火山岩地"
+      ],
+      "category": "大岩",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "大岩静态阻挡候选；底部统一接触平面，输出正交三视图、俯视与材质细节，不新增交互。",
+      "visual_brief": "不规则柱状节理、暗色孔洞与灰烬积层，轮廓厚重且无高台地形暗示。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地3×3。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "3×3"
+    },
+    {
+      "asset_id": "theme_mediterranean_limestone_medium_outcrop",
+      "name_zh": "地中海石灰岩中岩",
+      "name_en": "Mediterranean Limestone Medium Outcrop",
+      "theme": [
+        "地中海风貌"
+      ],
+      "category": "中岩",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "中岩静态阻挡候选；底部统一接触平面，输出正交三视图、俯视与材质细节，不新增交互。",
+      "visual_brief": "浅米灰石灰岩、溶蚀沟槽与干草色风化面，在硬叶植被背景中高对比。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地2×2。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "2×2"
+    },
+    {
+      "asset_id": "theme_coastal_archipelago_sea_reef_giant_rock",
+      "name_zh": "海岸礁岩巨岩",
+      "name_en": "Coastal Sea Reef Giant Rock",
+      "theme": [
+        "海岸群岛"
+      ],
+      "category": "巨岩",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "巨岩静态阻挡候选；底部统一接触平面，输出正交三视图、俯视与材质细节，不新增交互。",
+      "visual_brief": "灰褐海蚀礁岩、潮线盐渍与局部藤壶细节，尺幅巨大但保持平面基底。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地4×4。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "4×4"
+    },
+    {
+      "asset_id": "theme_mountain_wilderness_granite_large_outcrop",
+      "name_zh": "山地花岗岩大岩体",
+      "name_en": "Mountain Granite Large Outcrop",
+      "theme": [
+        "山岩荒野"
+      ],
+      "category": "大岩",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "大岩静态阻挡候选；底部统一接触平面，输出正交三视图、俯视与材质细节，不新增交互。",
+      "visual_brief": "冷灰节理花岗岩、锐利裂面与稀疏地衣，轮廓抗风且不形成悬崖。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地3×3。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "3×3"
+    },
+    {
+      "asset_id": "theme_bamboo_watertown_waterworn_small_rock",
+      "name_zh": "水乡水磨小石",
+      "name_en": "Water-worn Small Stone",
+      "theme": [
+        "竹林水乡"
+      ],
+      "category": "小岩",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "小岩静态阻挡候选；底部统一接触平面，输出正交三视图、俯视与材质细节，不新增交互。",
+      "visual_brief": "圆润青灰溪石、浅苔与湿亮上缘，低矮却不与草花装饰混淆。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地1×1。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "1×1"
+    },
+    {
+      "asset_id": "theme_temperate_autumn_forest_mossy_medium_boulder",
+      "name_zh": "秋林苔藓中岩",
+      "name_en": "Autumn Forest Mossy Medium Boulder",
+      "theme": [
+        "温带秋林"
+      ],
+      "category": "中岩",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "中岩静态阻挡候选；底部统一接触平面，输出正交三视图、俯视与材质细节，不新增交互。",
+      "visual_brief": "灰褐圆棱岩体、暗绿苔与少量落叶，落叶不遮住阻挡边缘。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地2×2。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "2×2"
+    },
+    {
+      "asset_id": "theme_plateau_bare_granite_giant_outcrop",
+      "name_zh": "高原裸花岗巨岩",
+      "name_en": "Plateau Bare Granite Giant Outcrop",
+      "theme": [
+        "高原风貌"
+      ],
+      "category": "巨岩",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "巨岩静态阻挡候选；底部统一接触平面，输出正交三视图、俯视与材质细节，不新增交互。",
+      "visual_brief": "浅灰风化花岗巨岩、粗裂面与地衣斑，低草背景中轮廓完整清楚。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地4×4。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "4×4"
+    },
+    {
+      "asset_id": "theme_temperate_autumn_forest_fallen_maple_log",
+      "name_zh": "秋林倒枫木",
+      "name_en": "Fallen Autumn Maple Log",
+      "theme": [
+        "温带秋林"
+      ],
+      "category": "倒木",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "倒木静态障碍候选；底部接地，输出正交三视图与俯视，不新增采集、攻击、摧毁或清除。",
+      "visual_brief": "横卧灰褐树干、清楚断口年轮、少量枝桩与落叶层，不表现可采集木材。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地2×1。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "2×1"
+    },
+    {
+      "asset_id": "theme_tropical_jungle_fallen_kapok_log",
+      "name_zh": "丛林倒吉贝木",
+      "name_en": "Fallen Tropical Kapok Log",
+      "theme": [
+        "热带丛林"
+      ],
+      "category": "倒木",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "倒木静态障碍候选；底部接地，输出正交三视图与俯视，不新增采集、攻击、摧毁或清除。",
+      "visual_brief": "粗长热带倒木、湿苔、木耳与局部板根残留，硬边界沿树干长轴清楚。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地3×1。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "3×1"
+    },
+    {
+      "asset_id": "theme_swamp_wetland_rotten_cypress_log",
+      "name_zh": "沼泽腐落羽杉木",
+      "name_en": "Rotten Bald Cypress Log",
+      "theme": [
+        "沼泽湿地"
+      ],
+      "category": "倒木",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "倒木静态障碍候选；底部接地，输出正交三视图与俯视，不新增采集、攻击、摧毁或清除。",
+      "visual_brief": "湿黑腐朽木、苔泥覆层与中空裂口，保持阻挡躯干完整可读，不暗示工业木材。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地3×1。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "3×1"
+    },
+    {
+      "asset_id": "theme_desert_oasis_sandstone_pillar",
+      "name_zh": "沙漠风蚀砂岩柱",
+      "name_en": "Desert Wind-eroded Sandstone Pillar",
+      "theme": [
+        "沙漠绿洲"
+      ],
+      "category": "石柱",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "石柱静态阻挡候选；平面基底统一，输出正交三视图、俯视与材质细节，不自定移动或清除交互。",
+      "visual_brief": "孤立砂岩柱、水平层理与风蚀细腰，顶部残损但不形成悬崖或坡道。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地2×1。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "2×1"
+    },
+    {
+      "asset_id": "theme_mountain_wilderness_granite_pillar",
+      "name_zh": "山地花岗岩柱",
+      "name_en": "Mountain Granite Pillar",
+      "theme": [
+        "山岩荒野"
+      ],
+      "category": "石柱",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "石柱静态阻挡候选；平面基底统一，输出正交三视图、俯视与材质细节，不自定移动或清除交互。",
+      "visual_brief": "竖向节理花岗岩柱、破碎顶面与少量地衣，窄通道旁仍保持明确外缘。",
+      "logical_behavior": "自然障碍物硬阻挡，行动单位自动绕行；不可攻击、采集、摧毁、移动或清除；候选占地1×1。视觉尺寸不构成地形高度，具体碰撞以确认后的占地配置为准。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "1×1"
+    },
+    {
+      "asset_id": "theme_tropical_jungle_overgrown_ancient_ruin",
+      "name_zh": "丛林蔓生古遗迹",
+      "name_en": "Overgrown Ancient Jungle Ruin",
+      "theme": [
+        "热带丛林"
+      ],
+      "category": "遗迹",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "古代遗迹静态障碍候选；编辑时明确为障碍，不提供奖励，输出正交三视图与俯视。",
+      "visual_brief": "坍塌石墙、残阶与树根苔藓覆盖，不新增可开采石材、宝箱或奖励标记。",
+      "logical_behavior": "古代遗迹可为装饰或静态障碍，编辑时明确分类；本候选定为静态障碍，候选占地3×3；不提供遗迹奖励，不引入额外资源。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:102-104",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "3×3"
+    },
+    {
+      "asset_id": "theme_mediterranean_ruined_colonnade",
+      "name_zh": "地中海残柱廊遗迹",
+      "name_en": "Mediterranean Ruined Colonnade",
+      "theme": [
+        "地中海风貌"
+      ],
+      "category": "遗迹",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "古代遗迹静态障碍候选；编辑时明确为障碍，不提供奖励，输出正交三视图与俯视。",
+      "visual_brief": "断裂柱列、残墙基与风化浅石，遗址边界清楚但无文明专属纹章或外部考古标识。",
+      "logical_behavior": "古代遗迹可为装饰或静态障碍，编辑时明确分类；本候选定为静态障碍，候选占地4×4；不提供遗迹奖励，不引入额外资源。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:102-104",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "4×4"
+    },
+    {
+      "asset_id": "theme_grassland_valley_weathered_waystone_stele",
+      "name_zh": "草原风化古碑",
+      "name_en": "Weathered Grassland Waystone Stele",
+      "theme": [
+        "草原河谷"
+      ],
+      "category": "石碑",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "纯装饰型石碑3D候选；0格放置，输出正交三视图与材质细节，不自定交互。",
+      "visual_brief": "低矮风化灰石碑、圆钝边角与苔线，碑面仅保留抽象磨蚀纹样，不写具体文明文字。",
+      "logical_behavior": "本候选按纯装饰登记：0格、无碰撞、无减速、不产生独立属性；古代石碑亦可在编辑时设为静态障碍，不提供遗迹奖励，不引入额外资源。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:102-104",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "blocking_mode": "纯装饰零格"
+    },
+    {
+      "asset_id": "theme_plateau_static_waystone_stele",
+      "name_zh": "高原静态路碑",
+      "name_en": "Plateau Static Waystone Stele",
+      "theme": [
+        "高原风貌"
+      ],
+      "category": "石碑",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "静态障碍型石碑3D候选；编辑时明确分类，输出正交三视图与材质细节，不新增交互。",
+      "visual_brief": "粗砺浅灰石碑、风蚀浅刻与地衣，厚重轮廓在所有高地海拔视觉中保持一致。",
+      "logical_behavior": "古代石碑可为装饰或静态障碍，编辑时明确分类；本候选定为静态障碍，不提供遗迹奖励，不引入额外资源；具体占地UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-96",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:102-104",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "UNSET"
+    },
+    {
+      "asset_id": "theme_plateau_abandoned_stone_temple",
+      "name_zh": "高原废弃石神庙",
+      "name_en": "Abandoned Plateau Stone Temple",
+      "theme": [
+        "高原风貌"
+      ],
+      "category": "废弃神庙",
+      "prompt_ref": "P08",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "废弃神庙静态障碍候选；编辑时明确分类，输出正交三视图、俯视与材质细节，不提供奖励或额外资源。",
+      "visual_brief": "残破石砌殿堂、塌落梁石与风蚀台基，整体低平接地，不引入高地、悬崖、坡道或可用入口。",
+      "logical_behavior": "古代遗迹、石碑、废弃神庙可为装饰或静态障碍，编辑时明确分类；本候选定为静态障碍；不提供遗迹奖励，不引入额外资源；具体占地UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:84-104",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P08_自然障碍与遗迹.md:1-2"
+      ],
+      "kind": "model_prop",
+      "candidate_occupancy": "UNSET"
+    },
+    {
+      "asset_id": "map_surface_lush_grass_base",
+      "name_zh": "丰茂草地基础地表",
+      "name_en": "Lush Grass Base Surface",
+      "theme": [
+        "草原河谷",
+        "温带秋林"
+      ],
+      "category": "基础地表",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝基础地表纹理参考；规划8–12个低对比视觉变体、大面积铺设预览及拼接验证，不冒充3D模型。",
+      "visual_brief": "自然黄绿层次、细碎草叶颗粒与低对比色斑，正俯视连续无缝，无明显棋盘格或菱形分割。",
+      "logical_behavior": "仅作地表纹理参考，不另设移动成本或权威碰撞；对应逻辑地形为草地（100%，可通行），其唯一倍率和通行由C第06章定义。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:106-118",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:136-152",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_surface_dark_forest_soil_base",
+      "name_zh": "阔叶林腐殖土基础地表",
+      "name_en": "Dark Forest Soil Base Surface",
+      "theme": [
+        "热带丛林",
+        "竹林水乡"
+      ],
+      "category": "基础地表",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝基础地表纹理参考；规划8–12个低对比视觉变体、大面积铺设预览及拼接验证，不冒充3D模型。",
+      "visual_brief": "深褐湿土、细碎腐叶与疏松颗粒，纹理连续且不画入树木、竹竿或资源节点。",
+      "logical_behavior": "仅作地表纹理参考，不另设移动成本或权威碰撞；对应逻辑地形为普通土地（100%，可通行），其唯一倍率和通行由C第06章定义。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:106-118",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:136-152",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_surface_mud_base",
+      "name_zh": "湿泥基础地表",
+      "name_en": "Wet Mud Base Surface",
+      "theme": [
+        "草原河谷",
+        "热带丛林",
+        "沼泽湿地"
+      ],
+      "category": "基础地表",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝基础地表纹理参考；规划8–12个低对比视觉变体、大面积铺设预览及拼接验证，不冒充3D模型。",
+      "visual_brief": "湿润褐泥、浅水反光与不规则泥纹，边界自然连续，避免高对比重复纹样。",
+      "logical_behavior": "仅作地表纹理参考，不另设移动成本或权威碰撞；对应逻辑地形为泥地（90%，可通行），其唯一倍率和通行由C第06章定义。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:106-118",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:136-152",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_surface_desert_sand_base",
+      "name_zh": "沙漠细沙基础地表",
+      "name_en": "Desert Sand Base Surface",
+      "theme": [
+        "沙漠绿洲"
+      ],
+      "category": "基础地表",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝基础地表纹理参考；规划8–12个低对比视觉变体、大面积铺设预览及拼接验证，不冒充3D模型。",
+      "visual_brief": "暖金沙粒、低对比风纹与色温细微变化，强调大面铺设连续性而非规则波纹。",
+      "logical_behavior": "仅作地表纹理参考，不另设移动成本或权威碰撞；对应逻辑地形为沙地（90%，可通行），其唯一倍率和通行由C第06章定义。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:106-118",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:136-152",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_surface_beach_sand_base",
+      "name_zh": "海岸浅色沙地基础地表",
+      "name_en": "Coastal Beach Sand Base Surface",
+      "theme": [
+        "海岸群岛"
+      ],
+      "category": "基础地表",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝基础地表纹理参考；规划8–12个低对比视觉变体、大面积铺设预览及拼接验证，不冒充3D模型。",
+      "visual_brief": "浅米白沙、贝壳细屑色泽变化与柔缓湿干过渡，不含水线、浪花或资源物。",
+      "logical_behavior": "仅作地表纹理参考，不另设移动成本或权威碰撞；对应逻辑地形为沙地（90%，可通行），其唯一倍率和通行由C第06章定义。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:106-118",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:136-152",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_surface_snow_base",
+      "name_zh": "积雪基础地表",
+      "name_en": "Packed Snow Base Surface",
+      "theme": [
+        "雪原冻土"
+      ],
+      "category": "基础地表",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝基础地表纹理参考；规划8–12个低对比视觉变体、大面积铺设预览及拼接验证，不冒充3D模型。",
+      "visual_brief": "冷白积雪、淡蓝阴影颗粒与轻微风蚀层次，白度受控以避免过曝和纯色重复。",
+      "logical_behavior": "仅作地表纹理参考，不另设移动成本或权威碰撞；对应逻辑地形为雪地（90%，可通行），其唯一倍率和通行由C第06章定义。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:106-118",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:136-152",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_surface_ice_base",
+      "name_zh": "可通行冰面基础地表",
+      "name_en": "Traversable Ice Base Surface",
+      "theme": [
+        "雪原冻土"
+      ],
+      "category": "基础地表",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝基础地表纹理参考；规划8–12个低对比视觉变体、大面积铺设预览及拼接验证，不冒充3D模型。",
+      "visual_brief": "浅蓝冰层、细裂与霜化颗粒，裂纹仅作表面视觉，不表达滑行、碎裂或地形高度。",
+      "logical_behavior": "仅作地表纹理参考，不另设移动成本或权威碰撞；对应逻辑地形为冰面（100%，可通行），其唯一倍率和通行由C第06章定义。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:106-118",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:136-152",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_surface_swamp_peat_base",
+      "name_zh": "沼泽泥炭基础地表",
+      "name_en": "Swamp Peat Base Surface",
+      "theme": [
+        "沼泽湿地"
+      ],
+      "category": "基础地表",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝基础地表纹理参考；规划8–12个低对比视觉变体、大面积铺设预览及拼接验证，不冒充3D模型。",
+      "visual_brief": "深褐泥炭、暗绿藻斑与少量湿亮泽面，连续铺设不画入芦苇或腐木。",
+      "logical_behavior": "仅作地表纹理参考，不另设移动成本或权威碰撞；对应逻辑地形为沼泽（90%，可通行），其唯一倍率和通行由C第06章定义。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:106-118",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:136-152",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_surface_volcanic_ash_base",
+      "name_zh": "火山灰岩基础地表",
+      "name_en": "Volcanic Ash and Rock Base Surface",
+      "theme": [
+        "火山岩地"
+      ],
+      "category": "基础地表",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝基础地表纹理参考；规划8–12个低对比视觉变体、大面积铺设预览及拼接验证，不冒充3D模型。",
+      "visual_brief": "黑灰火山灰与细碎熔岩颗粒，绑定岩地视觉变体而不新增逻辑地形，不表现活跃熔岩伤害。",
+      "logical_behavior": "仅作地表纹理参考，不另设移动成本或权威碰撞；对应逻辑地形为岩地（100%，可通行），其唯一倍率和通行由C第06章定义。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:106-118",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:136-152",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_surface_scree_rock_base",
+      "name_zh": "碎石岩地基础地表",
+      "name_en": "Scree Rock Base Surface",
+      "theme": [
+        "山岩荒野",
+        "高原风貌"
+      ],
+      "category": "基础地表",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝基础地表纹理参考；规划8–12个低对比视觉变体、大面积铺设预览及拼接验证，不冒充3D模型。",
+      "visual_brief": "冷灰碎石、裸岩尘与低对比裂隙，颗粒边界自然，不画入阻挡用独立巨石。",
+      "logical_behavior": "仅作地表纹理参考，不另设移动成本或权威碰撞；对应逻辑地形为岩地（100%，可通行），其唯一倍率和通行由C第06章定义。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:106-118",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:136-152",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_surface_dry_scrub_soil_base",
+      "name_zh": "地中海干燥灌丛土基础地表",
+      "name_en": "Mediterranean Dry Scrub Soil Base Surface",
+      "theme": [
+        "地中海风貌"
+      ],
+      "category": "基础地表",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝基础地表纹理参考；规划8–12个低对比视觉变体、大面积铺设预览及拼接验证，不冒充3D模型。",
+      "visual_brief": "浅赭干土、细砂砾与稀疏枯草色斑，保持开放连续，不把橄榄树或灌丛烘入底图。",
+      "logical_behavior": "仅作地表纹理参考，不另设移动成本或权威碰撞；对应逻辑地形为普通土地（100%，可通行），其唯一倍率和通行由C第06章定义。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:106-118",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:136-152",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_surface_alpine_meadow_base",
+      "name_zh": "高原高山草甸基础地表",
+      "name_en": "Plateau Alpine Meadow Base Surface",
+      "theme": [
+        "高原风貌"
+      ],
+      "category": "基础地表",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝基础地表纹理参考；规划8–12个低对比视觉变体、大面积铺设预览及拼接验证，不冒充3D模型。",
+      "visual_brief": "黄绿短草、少量裸土斑与冷凉色颗粒，连续自然且不使用明显菱形接缝。",
+      "logical_behavior": "仅作地表纹理参考，不另设移动成本或权威碰撞；对应逻辑地形为草地（100%，可通行），其唯一倍率和通行由C第06章定义。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:106-118",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:136-152",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_transition_grass_sand_set",
+      "name_zh": "草地—沙地过渡参考集",
+      "name_en": "Grass-to-Sand Transition Set",
+      "theme": [
+        "common"
+      ],
+      "category": "地表过渡",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝地表过渡参考集：含直线、外角、内角、T形、十字、三地形交汇及八邻域连接；不冒充3D模型。",
+      "visual_brief": "草地与沙地：草丛根系、沙粒侵入与自然不规则边缘，过渡带低对比且无硬直线。",
+      "logical_behavior": "仅处理相邻逻辑地形的视觉衔接；不改变每格唯一有效倍率、通行或导航，过渡边缘不代表碰撞。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-118",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_transition_grass_mud_set",
+      "name_zh": "草地—泥地过渡参考集",
+      "name_en": "Grass-to-Mud Transition Set",
+      "theme": [
+        "common"
+      ],
+      "category": "地表过渡",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝地表过渡参考集：含直线、外角、内角、T形、十字、三地形交汇及八邻域连接；不冒充3D模型。",
+      "visual_brief": "草地与泥地：草根渐稀、湿泥渗出与碎草色过渡，边界自然曲折。",
+      "logical_behavior": "仅处理相邻逻辑地形的视觉衔接；不改变每格唯一有效倍率、通行或导航，过渡边缘不代表碰撞。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-118",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_transition_grass_snow_set",
+      "name_zh": "草地—雪地过渡参考集",
+      "name_en": "Grass-to-Snow Transition Set",
+      "theme": [
+        "common"
+      ],
+      "category": "地表过渡",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝地表过渡参考集：含直线、外角、内角、T形、十字、三地形交汇及八邻域连接；不冒充3D模型。",
+      "visual_brief": "草地与雪地：霜草、薄雪侵入与融冻颗粒混合，不表现地形高度差。",
+      "logical_behavior": "仅处理相邻逻辑地形的视觉衔接；不改变每格唯一有效倍率、通行或导航，过渡边缘不代表碰撞。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-118",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_transition_grass_rock_set",
+      "name_zh": "草地—岩地过渡参考集",
+      "name_en": "Grass-to-Rock Transition Set",
+      "theme": [
+        "common"
+      ],
+      "category": "地表过渡",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝地表过渡参考集：含直线、外角、内角、T形、十字、三地形交汇及八邻域连接；不冒充3D模型。",
+      "visual_brief": "草地与岩地：稀疏草垫、裸岩尘与细碎石过渡，避免把阻挡岩石画入地表。",
+      "logical_behavior": "仅处理相邻逻辑地形的视觉衔接；不改变每格唯一有效倍率、通行或导航，过渡边缘不代表碰撞。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-118",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_transition_sand_rock_set",
+      "name_zh": "沙地—岩地过渡参考集",
+      "name_en": "Sand-to-Rock Transition Set",
+      "theme": [
+        "common"
+      ],
+      "category": "地表过渡",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝地表过渡参考集：含直线、外角、内角、T形、十字、三地形交汇及八邻域连接；不冒充3D模型。",
+      "visual_brief": "沙地与岩地：积沙、碎裂岩面与风蚀颗粒混合，保持平面拼接连续。",
+      "logical_behavior": "仅处理相邻逻辑地形的视觉衔接；不改变每格唯一有效倍率、通行或导航，过渡边缘不代表碰撞。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-118",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_transition_snow_ice_set",
+      "name_zh": "雪地—冰面过渡参考集",
+      "name_en": "Snow-to-Ice Transition Set",
+      "theme": [
+        "common"
+      ],
+      "category": "地表过渡",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝地表过渡参考集：含直线、外角、内角、T形、十字、三地形交汇及八邻域连接；不冒充3D模型。",
+      "visual_brief": "雪地与冰面：压雪覆冰、霜缘与浅蓝透色过渡，无冰裂伤害或滑行规则暗示。",
+      "logical_behavior": "仅处理相邻逻辑地形的视觉衔接；不改变每格唯一有效倍率、通行或导航，过渡边缘不代表碰撞。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-118",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_transition_mud_swamp_set",
+      "name_zh": "泥地—沼泽过渡参考集",
+      "name_en": "Mud-to-Swamp Transition Set",
+      "theme": [
+        "common"
+      ],
+      "category": "地表过渡",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝地表过渡参考集：含直线、外角、内角、T形、十字、三地形交汇及八邻域连接；不冒充3D模型。",
+      "visual_brief": "泥地与沼泽：湿泥、藻斑与泥炭颗粒逐步混合，不画入芦苇或腐木。",
+      "logical_behavior": "仅处理相邻逻辑地形的视觉衔接；不改变每格唯一有效倍率、通行或导航，过渡边缘不代表碰撞。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-118",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_transition_volcanic_ash_rock_set",
+      "name_zh": "火山灰—岩地过渡参考集",
+      "name_en": "Volcanic Ash-to-Rock Transition Set",
+      "theme": [
+        "common"
+      ],
+      "category": "地表过渡",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "无缝地表过渡参考集：含直线、外角、内角、T形、十字、三地形交汇及八邻域连接；不冒充3D模型。",
+      "visual_brief": "火山灰视觉与岩地：黑灰细灰、粗粒熔岩与岩尘过渡，仅作岩地视觉变体间衔接。",
+      "logical_behavior": "仅处理相邻逻辑地形的视觉衔接；不改变每格唯一有效倍率、通行或导航，过渡边缘不代表碰撞。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-118",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "theme_grassland_valley_wildflower_clover_decal",
+      "name_zh": "草原野花三叶草贴花",
+      "name_en": "Grassland Wildflower Clover Decal",
+      "theme": [
+        "草原河谷"
+      ],
+      "category": "地表贴花",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "透明底地表贴花参考；仅视觉且保存后稳定复现，不冒充3D模型或独立阻挡物。",
+      "visual_brief": "白黄紫细小花点与三叶草斑，透明底、边缘疏落且尺度低矮。",
+      "logical_behavior": "纯装饰地表贴花：0格、无碰撞、无减速、不产生独立属性；仅影响视觉且保存后稳定复现。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:124-130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "theme_desert_oasis_wind_ripple_pebble_decal",
+      "name_zh": "沙漠风纹砾石贴花",
+      "name_en": "Desert Wind Ripple Pebble Decal",
+      "theme": [
+        "沙漠绿洲"
+      ],
+      "category": "地表贴花",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "透明底地表贴花参考；仅视觉且保存后稳定复现，不冒充3D模型或独立阻挡物。",
+      "visual_brief": "低对比风纹、少数暖色小砾石与浅色沙斑，透明底不形成立体堆高。",
+      "logical_behavior": "纯装饰地表贴花：0格、无碰撞、无减速、不产生独立属性；仅影响视觉且保存后稳定复现。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:124-130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "theme_tropical_jungle_leaf_litter_decal",
+      "name_zh": "热带落叶贴花",
+      "name_en": "Tropical Leaf Litter Decal",
+      "theme": [
+        "热带丛林"
+      ],
+      "category": "地表贴花",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "透明底地表贴花参考；仅视觉且保存后稳定复现，不冒充3D模型或独立阻挡物。",
+      "visual_brief": "宽叶落叶、细枝与暗褐腐叶斑，颜色克制且不遮挡单位轮廓。",
+      "logical_behavior": "纯装饰地表贴花：0格、无碰撞、无减速、不产生独立属性；仅影响视觉且保存后稳定复现。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:124-130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "theme_snow_tundra_frost_drift_decal",
+      "name_zh": "雪原霜斑贴花",
+      "name_en": "Snow Tundra Frost Drift Decal",
+      "theme": [
+        "雪原冻土"
+      ],
+      "category": "地表贴花",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "透明底地表贴花参考；仅视觉且保存后稳定复现，不冒充3D模型或独立阻挡物。",
+      "visual_brief": "薄霜纹、浅蓝雪粒与轻雪斑，透明底不表达地形高度或减速。",
+      "logical_behavior": "纯装饰地表贴花：0格、无碰撞、无减速、不产生独立属性；仅影响视觉且保存后稳定复现。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:124-130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "theme_swamp_wetland_algae_moss_patch_decal",
+      "name_zh": "沼泽藻苔斑贴花",
+      "name_en": "Swamp Algae Moss Patch Decal",
+      "theme": [
+        "沼泽湿地"
+      ],
+      "category": "地表贴花",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "透明底地表贴花参考；仅视觉且保存后稳定复现，不冒充3D模型或独立阻挡物。",
+      "visual_brief": "暗绿藻膜、褐苔与湿泥斑，低对比且可平铺散布。",
+      "logical_behavior": "纯装饰地表贴花：0格、无碰撞、无减速、不产生独立属性；仅影响视觉且保存后稳定复现。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:124-130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "theme_volcanic_rockland_cracked_ash_scoria_decal",
+      "name_zh": "火山裂灰岩渣贴花",
+      "name_en": "Volcanic Cracked Ash Scoria Decal",
+      "theme": [
+        "火山岩地"
+      ],
+      "category": "地表贴花",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "透明底地表贴花参考；仅视觉且保存后稳定复现，不冒充3D模型或独立阻挡物。",
+      "visual_brief": "细灰裂纹、黑褐岩渣与少量浅灰粉尘，不表现熔岩伤害。",
+      "logical_behavior": "纯装饰地表贴花：0格、无碰撞、无减速、不产生独立属性；仅影响视觉且保存后稳定复现。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:124-130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "theme_mediterranean_dry_leaf_pebble_decal",
+      "name_zh": "地中海干叶砾石贴花",
+      "name_en": "Mediterranean Dry Leaf Pebble Decal",
+      "theme": [
+        "地中海风貌"
+      ],
+      "category": "地表贴花",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "透明底地表贴花参考；仅视觉且保存后稳定复现，不冒充3D模型或独立阻挡物。",
+      "visual_brief": "暗金干叶、浅灰砾石与干草碎屑，透明底且无农田垄线。",
+      "logical_behavior": "纯装饰地表贴花：0格、无碰撞、无减速、不产生独立属性；仅影响视觉且保存后稳定复现。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:124-130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "theme_coastal_archipelago_shell_seaweed_decal",
+      "name_zh": "海岸贝壳海藻贴花",
+      "name_en": "Coastal Shell Seaweed Decal",
+      "theme": [
+        "海岸群岛"
+      ],
+      "category": "地表贴花",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "透明底地表贴花参考；仅视觉且保存后稳定复现，不冒充3D模型或独立阻挡物。",
+      "visual_brief": "浅色小贝壳、褐绿海藻碎与湿沙斑，稀疏自然且不含资源图标。",
+      "logical_behavior": "纯装饰地表贴花：0格、无碰撞、无减速、不产生独立属性；仅影响视觉且保存后稳定复现。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:124-130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "theme_mountain_wilderness_scree_pebble_decal",
+      "name_zh": "山地碎石贴花",
+      "name_en": "Mountain Scree Pebble Decal",
+      "theme": [
+        "山岩荒野"
+      ],
+      "category": "地表贴花",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "透明底地表贴花参考；仅视觉且保存后稳定复现，不冒充3D模型或独立阻挡物。",
+      "visual_brief": "冷灰小碎砾、细砂与短尘线，不作独立阻挡巨石或资源节点。",
+      "logical_behavior": "纯装饰地表贴花：0格、无碰撞、无减速、不产生独立属性；仅影响视觉且保存后稳定复现。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:124-130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "theme_bamboo_watertown_bamboo_leaf_decal",
+      "name_zh": "水乡竹叶贴花",
+      "name_en": "Water-town Bamboo Leaf Decal",
+      "theme": [
+        "竹林水乡"
+      ],
+      "category": "地表贴花",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "透明底地表贴花参考；仅视觉且保存后稳定复现，不冒充3D模型或独立阻挡物。",
+      "visual_brief": "狭长竹叶、少量细枝与湿土斑，疏密自然且无规则重复。",
+      "logical_behavior": "纯装饰地表贴花：0格、无碰撞、无减速、不产生独立属性；仅影响视觉且保存后稳定复现。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:124-130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "theme_temperate_autumn_forest_fallen_leaves_decal",
+      "name_zh": "温带秋林落叶贴花",
+      "name_en": "Temperate Autumn Fallen Leaves Decal",
+      "theme": [
+        "温带秋林"
+      ],
+      "category": "地表贴花",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "透明底地表贴花参考；仅视觉且保存后稳定复现，不冒充3D模型或独立阻挡物。",
+      "visual_brief": "橙红金黄落叶、细枝与腐叶混合，贴地层级克制并可低对比平铺。",
+      "logical_behavior": "纯装饰地表贴花：0格、无碰撞、无减速、不产生独立属性；仅影响视觉且保存后稳定复现。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:124-130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "theme_plateau_alpine_tiny_flower_gravel_decal",
+      "name_zh": "高原小花砾石贴花",
+      "name_en": "Plateau Alpine Flower Gravel Decal",
+      "theme": [
+        "高原风貌"
+      ],
+      "category": "地表贴花",
+      "prompt_ref": "P09",
+      "model_class": "地表纹理参考",
+      "is_standalone_3d": false,
+      "role_or_use": "透明底地表贴花参考；仅视觉且保存后稳定复现，不冒充3D模型或独立阻挡物。",
+      "visual_brief": "低矮白紫小花点、浅砂砾与短草碎，稀疏贴地且不显人工花田。",
+      "logical_behavior": "纯装饰地表贴花：0格、无碰撞、无减速、不产生独立属性；仅影响视觉且保存后稳定复现。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:80-82",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:124-130",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P09_地表瓦片.md:1-3"
+      ],
+      "kind": "texture_reference"
+    },
+    {
+      "asset_id": "map_road_grass_dirt_connector_set",
+      "name_zh": "草地土路连接套件",
+      "name_en": "Grassland Dirt Road Connector Set",
+      "theme": [
+        "草原河谷",
+        "地中海风貌",
+        "温带秋林",
+        "高原风貌"
+      ],
+      "category": "道路连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "道路连接型纹理套件：直线、弯道、内/外角、T形、十字、端点及桥头衔接；不引入坡道或高度。",
+      "visual_brief": "浅褐压实土、自然车辙与不规则草缘，保持低对比且不画入树木或建筑。",
+      "logical_behavior": "道路为100%可通行并覆盖原地表倍率；障碍阻挡优先；对局中不得修建道路；纹理本身不定义通行。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:72-74",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_road_desert_sandstone_connector_set",
+      "name_zh": "沙漠砂岩路连接套件",
+      "name_en": "Desert Sandstone Road Connector Set",
+      "theme": [
+        "沙漠绿洲"
+      ],
+      "category": "道路连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "道路连接型纹理套件：直线、弯道、内/外角、T形、十字、端点及桥头衔接；不引入坡道或高度。",
+      "visual_brief": "暖沙色石板与压沙缝，边缘被流沙自然侵入，不形成高起台阶或坡道。",
+      "logical_behavior": "道路为100%可通行并覆盖原地表倍率；障碍阻挡优先；对局中不得修建道路；纹理本身不定义通行。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:72-74",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_road_mud_trail_connector_set",
+      "name_zh": "湿地泥径连接套件",
+      "name_en": "Wetland Mud Trail Connector Set",
+      "theme": [
+        "热带丛林",
+        "沼泽湿地",
+        "竹林水乡"
+      ],
+      "category": "道路连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "道路连接型纹理套件：直线、弯道、内/外角、T形、十字、端点及桥头衔接；不引入坡道或高度。",
+      "visual_brief": "深褐踩实泥径、湿亮边缘与少量落叶，避免木栈道等未批准系统暗示。",
+      "logical_behavior": "道路为100%可通行并覆盖原地表倍率；障碍阻挡优先；对局中不得修建道路；纹理本身不定义通行。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:72-74",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_road_snow_packed_connector_set",
+      "name_zh": "雪原压实雪径连接套件",
+      "name_en": "Snow-packed Trail Connector Set",
+      "theme": [
+        "雪原冻土"
+      ],
+      "category": "道路连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "道路连接型纹理套件：直线、弯道、内/外角、T形、十字、端点及桥头衔接；不引入坡道或高度。",
+      "visual_brief": "压实灰白雪面、浅辙印与霜边，无冰滑或高地效果。",
+      "logical_behavior": "道路为100%可通行并覆盖原地表倍率；障碍阻挡优先；对局中不得修建道路；纹理本身不定义通行。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:72-74",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_road_mountain_stone_connector_set",
+      "name_zh": "山地石径连接套件",
+      "name_en": "Mountain Stone Trail Connector Set",
+      "theme": [
+        "山岩荒野",
+        "火山岩地",
+        "高原风貌"
+      ],
+      "category": "道路连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "道路连接型纹理套件：直线、弯道、内/外角、T形、十字、端点及桥头衔接；不引入坡道或高度。",
+      "visual_brief": "低平碎石铺面、错缝石片与岩尘边缘，保持平面通行而非台阶或坡道。",
+      "logical_behavior": "道路为100%可通行并覆盖原地表倍率；障碍阻挡优先；对局中不得修建道路；纹理本身不定义通行。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:72-74",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_shore_freshwater_grass_mud_tile_set",
+      "name_zh": "淡水草地泥岸连接套件",
+      "name_en": "Freshwater Grass-Mud Shore Connector Set",
+      "theme": [
+        "草原河谷",
+        "沼泽湿地",
+        "竹林水乡",
+        "温带秋林"
+      ],
+      "category": "水岸连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "水岸连接型纹理套件：直线、弯道、内外角、T形、十字、端点与浅深水过渡；不含悬崖或坡道。",
+      "visual_brief": "草根、泥滩与浅水自然交错，岸线凹凸柔和，不含栈桥、芦苇 Resource 或船只。",
+      "logical_behavior": "水岸与水面纹理仅视觉；浅水90%可通行、深水禁行；每格由逻辑地形定义唯一倍率与通行，水岸动画纯视觉，不插值决定规则。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:68-70",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_shore_desert_sand_tile_set",
+      "name_zh": "沙漠沙岸连接套件",
+      "name_en": "Desert Sand Shore Connector Set",
+      "theme": [
+        "沙漠绿洲"
+      ],
+      "category": "水岸连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "水岸连接型纹理套件：直线、弯道、内外角、T形、十字、端点与浅深水过渡；不含悬崖或坡道。",
+      "visual_brief": "干沙到湿沙色阶、浅水边自然弯折，边缘简洁，不画入棕榈或资源物。",
+      "logical_behavior": "水岸与水面纹理仅视觉；浅水90%可通行、深水禁行；每格由逻辑地形定义唯一倍率与通行，水岸动画纯视觉，不插值决定规则。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:68-70",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_shore_tropical_mud_tile_set",
+      "name_zh": "热带泥岸连接套件",
+      "name_en": "Tropical Mud Shore Connector Set",
+      "theme": [
+        "热带丛林"
+      ],
+      "category": "水岸连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "水岸连接型纹理套件：直线、弯道、内外角、T形、十字、端点与浅深水过渡；不含悬崖或坡道。",
+      "visual_brief": "深褐湿泥、根蚀凹岸与暗绿藻边，过渡自然且不把树根画成阻挡。",
+      "logical_behavior": "水岸与水面纹理仅视觉；浅水90%可通行、深水禁行；每格由逻辑地形定义唯一倍率与通行，水岸动画纯视觉，不插值决定规则。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:68-70",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_shore_snow_ice_tile_set",
+      "name_zh": "雪原冰雪岸连接套件",
+      "name_en": "Snow-Ice Shore Connector Set",
+      "theme": [
+        "雪原冻土"
+      ],
+      "category": "水岸连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "水岸连接型纹理套件：直线、弯道、内外角、T形、十字、端点与浅深水过渡；不含悬崖或坡道。",
+      "visual_brief": "压雪、薄冰边缘与冷蓝浅水自然衔接，不暗示冰裂伤害或滑行。",
+      "logical_behavior": "水岸与水面纹理仅视觉；浅水90%可通行、深水禁行；每格由逻辑地形定义唯一倍率与通行，水岸动画纯视觉，不插值决定规则。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:68-70",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_shore_volcanic_ash_tile_set",
+      "name_zh": "火山灰岩岸连接套件",
+      "name_en": "Volcanic Ash Shore Connector Set",
+      "theme": [
+        "火山岩地"
+      ],
+      "category": "水岸连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "水岸连接型纹理套件：直线、弯道、内外角、T形、十字、端点与浅深水过渡；不含悬崖或坡道。",
+      "visual_brief": "黑灰灰岸、粗粒玄武砾与暗水边，不表现熔岩流或灼烧伤害。",
+      "logical_behavior": "水岸与水面纹理仅视觉；浅水90%可通行、深水禁行；每格由逻辑地形定义唯一倍率与通行，水岸动画纯视觉，不插值决定规则。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:68-70",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_shore_mediterranean_rock_tile_set",
+      "name_zh": "地中海岩岸连接套件",
+      "name_en": "Mediterranean Rocky Shore Connector Set",
+      "theme": [
+        "地中海风貌"
+      ],
+      "category": "水岸连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "水岸连接型纹理套件：直线、弯道、内外角、T形、十字、端点与浅深水过渡；不含悬崖或坡道。",
+      "visual_brief": "浅灰岩面、干草边与清浅水色，岸线自然破碎但不添加港口。",
+      "logical_behavior": "水岸与水面纹理仅视觉；浅水90%可通行、深水禁行；每格由逻辑地形定义唯一倍率与通行，水岸动画纯视觉，不插值决定规则。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:68-70",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_shore_coastal_sand_rock_tile_set",
+      "name_zh": "海岸沙滩岩岸连接套件",
+      "name_en": "Coastal Sand-Rock Shore Connector Set",
+      "theme": [
+        "海岸群岛"
+      ],
+      "category": "水岸连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "水岸连接型纹理套件：直线、弯道、内外角、T形、十字、端点与浅深水过渡；不含悬崖或坡道。",
+      "visual_brief": "浅白沙、海蚀岩与浅蓝水线并存，含沙滩和岩岸两种可拼接边缘，不引入船只。",
+      "logical_behavior": "水岸与水面纹理仅视觉；浅水90%可通行、深水禁行；每格由逻辑地形定义唯一倍率与通行，水岸动画纯视觉，不插值决定规则。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:68-70",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_shore_mountain_rock_tile_set",
+      "name_zh": "山地溪岸连接套件",
+      "name_en": "Mountain Stream Bank Connector Set",
+      "theme": [
+        "山岩荒野",
+        "高原风貌"
+      ],
+      "category": "水岸连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "水岸连接型纹理套件：直线、弯道、内外角、T形、十字、端点与浅深水过渡；不含悬崖或坡道。",
+      "visual_brief": "冷灰碎石岸、浅水泡沫与岩尘过渡，保持平面而非沟谷或悬崖。",
+      "logical_behavior": "水岸与水面纹理仅视觉；浅水90%可通行、深水禁行；每格由逻辑地形定义唯一倍率与通行，水岸动画纯视觉，不插值决定规则。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:68-70",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_water_shallow_surface_tile_set",
+      "name_zh": "浅水水面拼接套件",
+      "name_en": "Shallow Water Surface Tile Set",
+      "theme": [
+        "common"
+      ],
+      "category": "浅水水面",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "浅水无缝水面纹理与八邻域无重复变体，含浅色波纹及边缘衔接，不引入船只。",
+      "visual_brief": "透明浅水、柔和折射颗粒与低对比流纹，移动端可辨浅水但不过度高光。",
+      "logical_behavior": "浅水为90%可通行；深水禁行；纹理本身不定义倍率或碰撞，浅水格逻辑由地图数据配置。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:68-70",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-118",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_water_deep_surface_tile_set",
+      "name_zh": "深水水面拼接套件",
+      "name_en": "Deep Water Surface Tile Set",
+      "theme": [
+        "common"
+      ],
+      "category": "深水水面",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "深水无缝水面纹理与自然变体，颜色和波纹层级明显深于浅水，不引入船只或海战。",
+      "visual_brief": "深蓝绿水体、较深色值、宽缓波纹与克制高光，与浅水形成稳定明度差。",
+      "logical_behavior": "深水禁行，不适用通行地形倍率；纹理本身不定义碰撞，海战与船只后置。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:68-70",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-118",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_water_shallow_deep_transition_set",
+      "name_zh": "浅深水过渡连接套件",
+      "name_en": "Shallow-to-Deep Water Transition Set",
+      "theme": [
+        "common"
+      ],
+      "category": "浅深水过渡",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "浅深水过渡连接集：直线、内外角、T形、十字与八邻域边缘，保证水色与波纹连续。",
+      "visual_brief": "由浅青到深蓝绿的自然水深色阶、柔和水纹衔接，不画成规整等高线。",
+      "logical_behavior": "浅水90%可通行、深水禁行；过渡纹理仅视觉，最终通行按逐格逻辑地形判定。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:68-70",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-118",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:120-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_water_shallow_ford_connector_set",
+      "name_zh": "浅滩涉水连接套件",
+      "name_en": "Shallow Ford Connector Set",
+      "theme": [
+        "common"
+      ],
+      "category": "浅滩连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "浅滩连接集：入水端点、直线、弯道、内外角、T形、十字及与道路/岸线接口。",
+      "visual_brief": "透明浅水、可见河床砾石与低对比缓流，陆地路口自然收束；不暗示桥梁或高地。",
+      "logical_behavior": "浅滩为90%可通行；道路与桥面100%并覆盖原地表倍率；纹理不决定通行。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:68-74",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_water_river_channel_connector_set",
+      "name_zh": "河流河道连接套件",
+      "name_en": "River Channel Connector Set",
+      "theme": [
+        "common"
+      ],
+      "category": "河流连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "河道连接集：直线、弯道、分合流、T形、十字、端点、浅深水槽与岸线接口；适用八邻域。",
+      "visual_brief": "自然弯曲水槽、连续流向与凹凸河岸，浅深水区域通过明度/波纹区分，不加入船只。",
+      "logical_behavior": "河道逐格配置浅水或深水：浅水90%可通行、深水禁行；水岸动画纯视觉；农民仅从合法岸边捕鱼。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:68-70",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_water_lake_basin_connector_set",
+      "name_zh": "湖泊湖盆连接套件",
+      "name_en": "Lake Basin Connector Set",
+      "theme": [
+        "common"
+      ],
+      "category": "湖泊连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": false,
+      "role_or_use": "湖盆连接集：湖心、浅水边、内外角、T形、十字、岸线端点及浅深水过渡，支持自然非规则湖形。",
+      "visual_brief": "开阔平静水面、自然凹凸湖岸与浅深水色阶，允许布置鱼群视觉但不画入鱼或船只。",
+      "logical_behavior": "湖泊可布置鱼群，鱼群提供食物；农民从合法岸边捕鱼，不进入深水，不生产渔船；浅水90%可通行，深水禁行。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:68-70",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "tile_texture_set"
+    },
+    {
+      "asset_id": "map_bridge_timber_plank_span_module",
+      "name_zh": "木梁桥跨模块",
+      "name_en": "Timber Plank Bridge Span Module",
+      "theme": [
+        "草原河谷",
+        "热带丛林",
+        "沼泽湿地",
+        "雪原冻土",
+        "竹林水乡",
+        "温带秋林"
+      ],
+      "category": "桥梁连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": true,
+      "role_or_use": "木梁桥跨3D拼接模块；输出正交三视图、俯视、桥面支撑结构、材质细节与两端连接接口。",
+      "visual_brief": "平直木板桥面、侧梁与桥下桩支承，木料风化自然，不设置坡道或高低变化。",
+      "logical_behavior": "桥面为100%可通行的合法跨水平面通道并覆盖原地表倍率；桥外深水仍禁行；对局中不得修建桥梁；桥长、宽、占位与锚点规格UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:64-74",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "3d_span_module"
+    },
+    {
+      "asset_id": "map_bridge_timber_bridgehead_connector",
+      "name_zh": "木梁桥桥头连接件",
+      "name_en": "Timber Bridgehead Connector",
+      "theme": [
+        "草原河谷",
+        "热带丛林",
+        "沼泽湿地",
+        "雪原冻土",
+        "竹林水乡",
+        "温带秋林"
+      ],
+      "category": "桥梁连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": true,
+      "role_or_use": "木梁桥两端桥头连接模块；与道路、岸线和木桥跨平面对齐，提供明确拼接接口。",
+      "visual_brief": "石块/夯土压实的平桥头、护边木与接缝细节，桥面保持同一平面，不形成台阶或坡道。",
+      "logical_behavior": "桥面为100%可通行的合法跨水平面通道并覆盖原地表倍率；桥外深水仍禁行；对局中不得修建桥梁；桥长、宽、占位与锚点规格UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:64-74",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "3d_connector_module"
+    },
+    {
+      "asset_id": "map_bridge_stone_flatdeck_span_module",
+      "name_zh": "石桥平桥面跨模块",
+      "name_en": "Stone Flat-deck Bridge Span Module",
+      "theme": [
+        "沙漠绿洲",
+        "地中海风貌",
+        "海岸群岛",
+        "火山岩地",
+        "山岩荒野",
+        "竹林水乡",
+        "高原风貌"
+      ],
+      "category": "桥梁连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": true,
+      "role_or_use": "石桥平桥面3D拼接模块；输出正交三视图、俯视、桥墩支撑、石材细节与两端连接接口。",
+      "visual_brief": "平直石板桥面、低栏缘与桥下石墩，可有视觉拱孔但桥面不得隆起成坡道或高地。",
+      "logical_behavior": "桥面为100%可通行的合法跨水平面通道并覆盖原地表倍率；桥外深水仍禁行；对局中不得修建桥梁；桥长、宽、占位与锚点规格UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:64-74",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "3d_span_module"
+    },
+    {
+      "asset_id": "map_bridge_stone_bridgehead_connector",
+      "name_zh": "石桥桥头连接件",
+      "name_en": "Stone Bridgehead Connector",
+      "theme": [
+        "沙漠绿洲",
+        "地中海风貌",
+        "海岸群岛",
+        "火山岩地",
+        "山岩荒野",
+        "竹林水乡",
+        "高原风貌"
+      ],
+      "category": "桥梁连接件",
+      "prompt_ref": "P10",
+      "model_class": "拼接模块",
+      "is_standalone_3d": true,
+      "role_or_use": "石桥两端桥头连接模块；与道路、岸线和石桥跨平面对齐，保证连接轮廓清楚。",
+      "visual_brief": "块石桥台、低矮护缘与自然风化接缝，接头平直且无阶梯、坡道或高差。",
+      "logical_behavior": "桥面为100%可通行的合法跨水平面通道并覆盖原地表倍率；桥外深水仍禁行；对局中不得修建桥梁；桥长、宽、占位与锚点规格UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:37-50",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:54-62",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:64-74",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:108-122",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P10_水体道路桥梁.md:1-2"
+      ],
+      "kind": "modular_component",
+      "component_kind": "3d_connector_module"
+    },
+    {
+      "asset_id": "map_resource_berry_bush_ready",
+      "name_zh": "可采集浆果丛（就绪状态）",
+      "name_en": "Harvestable Berry Bush (Ready)",
+      "theme": [
+        "common"
+      ],
+      "category": "食物资源节点",
+      "prompt_ref": "P11",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "食物资源就绪状态3D节点；与普通装饰灌木明确区分，移动端小尺寸可快速辨识，不添加农田或木石银币。",
+      "visual_brief": "中等高度绿灌木上分布成簇成熟浆果，果实有稳定轮廓与受控高光；整体区别于P07纯装饰灌木且不画入单位。",
+      "logical_behavior": "浆果属于有限食物资源，允许耗尽；具体储量、采集速度、收益与刷新周期UNSET；不引入农田机制。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:156-158",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P11_资源物件.md:1-2"
+      ],
+      "kind": "resource_state",
+      "resource_type": "food",
+      "resource_state": "ready"
+    },
+    {
+      "asset_id": "map_resource_berry_bush_depleted",
+      "name_zh": "浆果丛（合法枯竭状态）",
+      "name_en": "Berry Bush (Depleted State)",
+      "theme": [
+        "common"
+      ],
+      "category": "食物资源节点",
+      "prompt_ref": "P11",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "食物资源合法枯竭状态3D候选；显示已耗尽外观，不新增其他资源或刷新逻辑。",
+      "visual_brief": "保留浆果灌木基础枝形但无成熟果实，枝叶略疏、色值降低；仍能与普通装饰灌木区分，不凭空生成木石或农田。",
+      "logical_behavior": "允许资源耗尽；不设置自动刷新；枯竭后的保留/消失具体表现UNSET；具体储量、采集速度与收益UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:156-158",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P11_资源物件.md:1-2"
+      ],
+      "kind": "resource_state",
+      "resource_type": "food",
+      "resource_state": "depleted"
+    },
+    {
+      "asset_id": "map_resource_fish_shoal_ready_state",
+      "name_zh": "鱼群食物节点（就绪状态）",
+      "name_en": "Fish Shoal Food Node (Ready State)",
+      "theme": [
+        "common"
+      ],
+      "category": "食物资源节点",
+      "prompt_ref": "P11",
+      "model_class": "生态状态",
+      "is_standalone_3d": false,
+      "role_or_use": "资源就绪状态定义而非新网格：复用P05适地鱼群外观，不重复制作第二套物种模型。",
+      "visual_brief": "就绪状态表现为较密鱼影、活跃水面波纹与清晰近岸可达关系；不添加船只、渔网建筑或港口。",
+      "logical_behavior": "鱼群提供食物，允许耗尽；农民从合法岸边捕鱼，不进入深水，不生产渔船；群落全灭不自动刷新。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:68-70",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:156-158",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P11_资源物件.md:1-2"
+      ],
+      "kind": "resource_state",
+      "resource_type": "food",
+      "resource_state": "ready"
+    },
+    {
+      "asset_id": "map_resource_fish_shoal_depleted_state",
+      "name_zh": "鱼群食物节点（枯竭状态）",
+      "name_en": "Fish Shoal Food Node (Depleted State)",
+      "theme": [
+        "common"
+      ],
+      "category": "食物资源节点",
+      "prompt_ref": "P11",
+      "model_class": "生态状态",
+      "is_standalone_3d": false,
+      "role_or_use": "资源枯竭状态定义而非新网格：复用P05鱼群资产并降低或移除鱼群表现，不新增船只。",
+      "visual_brief": "水面无鱼影或仅保留平静浅纹，不生成新物种、船只或资源道具；枯竭信息保持低干扰。",
+      "logical_behavior": "允许食物资源耗尽；群落全灭不自动刷新；不动态投放；具体水面残留表现UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:68-70",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:156-158",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P11_资源物件.md:1-2"
+      ],
+      "kind": "resource_state",
+      "resource_type": "food",
+      "resource_state": "depleted"
+    },
+    {
+      "asset_id": "map_resource_single_game_ready_state",
+      "name_zh": "单只动物食物节点（就绪状态）",
+      "name_en": "Single Game Animal Food Node (Ready State)",
+      "theme": [
+        "common"
+      ],
+      "category": "食物资源节点",
+      "prompt_ref": "P11",
+      "model_class": "生态状态",
+      "is_standalone_3d": false,
+      "role_or_use": "单只动物资源就绪状态定义而非新物种网格：外观引用P05适地温顺动物或野生猎物，不自定数值。",
+      "visual_brief": "不添加资源光圈、图标或文明装饰；由对应P05动物模型承担可读轮廓与行为表现。",
+      "logical_behavior": "温顺动物、野生猎物可提供食物，单体储量有限；动物支持迁徙和繁殖，存活动物可繁殖，群落全灭不自动刷新；储量、繁殖与攻击参数UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:156-158",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P11_资源物件.md:1-2"
+      ],
+      "kind": "resource_state",
+      "resource_type": "food",
+      "resource_state": "ready"
+    },
+    {
+      "asset_id": "map_resource_single_game_depleted_state",
+      "name_zh": "单只动物食物节点（枯竭状态）",
+      "name_en": "Single Game Animal Food Node (Depleted State)",
+      "theme": [
+        "common"
+      ],
+      "category": "食物资源节点",
+      "prompt_ref": "P11",
+      "model_class": "生态状态",
+      "is_standalone_3d": false,
+      "role_or_use": "单只动物资源枯竭状态定义：不自动刷新、不新增战利品资源道具；尸体或消失表现UNSET。",
+      "visual_brief": "仅登记枯竭逻辑状态，不凭空新增木石、肉类道具或可采集残骸模型；视觉移除方式留待后续确认。",
+      "logical_behavior": "单体储量耗尽且群落全灭不自动刷新；不动态投放；采集后尸体/消失表现UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:98-100",
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:156-158",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P11_资源物件.md:1-2"
+      ],
+      "kind": "resource_state",
+      "resource_type": "food",
+      "resource_state": "depleted"
+    },
+    {
+      "asset_id": "map_resource_gold_outcrop_ready",
+      "name_zh": "金矿露头（就绪状态）",
+      "name_en": "Gold Outcrop (Ready State)",
+      "theme": [
+        "common"
+      ],
+      "category": "黄金资源节点",
+      "prompt_ref": "P11",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "黄金资源就绪状态3D节点；移动端小尺寸快速辨认，与普通岩石明确区分，不自定储量或采集收益。",
+      "visual_brief": "灰褐岩体裂隙中暴露受控金色矿脉与少量矿砂，金色集中而非满身发光；轮廓明显区别于P08普通岩石。",
+      "logical_behavior": "金矿为有限资源，允许耗尽；不设金矿刷新或动态投放黄金；具体储量、采集速度与收益UNSET；不新增石材资源。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:156-158",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P11_资源物件.md:1-2"
+      ],
+      "kind": "resource_state",
+      "resource_type": "gold",
+      "resource_state": "ready"
+    },
+    {
+      "asset_id": "map_resource_gold_outcrop_depleted",
+      "name_zh": "金矿露头（合法枯竭状态）",
+      "name_en": "Gold Outcrop (Depleted State)",
+      "theme": [
+        "common"
+      ],
+      "category": "黄金资源节点",
+      "prompt_ref": "P11",
+      "model_class": "独立模型",
+      "is_standalone_3d": true,
+      "role_or_use": "黄金资源合法枯竭状态3D候选；显示矿脉耗尽后的残留岩体，不刷新黄金或新增其他资源。",
+      "visual_brief": "保留岩体轮廓但金色矿脉暗淡或采空，转为灰白石英与碎屑色；不再有金色高光，仍区别于完整金矿。",
+      "logical_behavior": "金矿允许耗尽；不设金矿刷新或动态投放黄金；枯竭后是否保留岩体/消失及具体占位UNSET。",
+      "status": "proposed",
+      "source_lines": [
+        "docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md:156-158",
+        "docs/烽火纪元美术与架构/模型图生成_提示词/P11_资源物件.md:1-2"
+      ],
+      "kind": "resource_state",
+      "resource_type": "gold",
+      "resource_state": "depleted"
+    }
+  ],
+  "counts_by_prompt": {
+    "P05": 38,
+    "P06": 13,
+    "P07": 27,
+    "P08": 24,
+    "P09": 32,
+    "P10": 23,
+    "P11": 8
+  },
+  "counts_by_kind": {
+    "model_prop": 102,
+    "modular_component": 23,
+    "texture_reference": 32,
+    "resource_state": 8
+  },
+  "total": 165
+}

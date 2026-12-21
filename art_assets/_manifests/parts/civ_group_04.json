@@ -1,0 +1,2134 @@
+{
+  "scope": "civilizations",
+  "groups": [
+    "carthage",
+    "han"
+  ],
+  "assets": [
+    {
+      "asset_id": "carthage_port_worker",
+      "name_zh": "港口工人",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "基础经济/工程单位；I 布匿港镇解锁，承担采集、建造与维修职责",
+      "visual_brief": "布匿港口城镇劳动者；主色海蓝、紫红、象牙白、古金，材料石灰岩、灰泥、紫染、青铜、象牙，保留紫布色块与独立队伍色区域",
+      "source_lines": [
+        "1608",
+        "1628"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_slinger",
+      "name_zh": "投石兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "轻装远程散兵；I 布匿港镇解锁",
+      "visual_brief": "布匿轻装投石步兵，投石与手臂动作轮廓清晰；海蓝、紫红、象牙白、古金及紫染布料语汇",
+      "source_lines": [
+        "1608",
+        "1628"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_light_infantry",
+      "name_zh": "轻步兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "前期轻装近战步兵；I 布匿港镇解锁",
+      "visual_brief": "布匿雇佣军体系中的轻装步兵，小尺寸近战剪影明确；紫布、圆盾、短剑与海蓝/象牙白配色线索",
+      "source_lines": [
+        "1608",
+        "1628"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_scout",
+      "name_zh": "斥候",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "步行侦察单位；I 布匿港镇解锁",
+      "visual_brief": "布匿步行斥候，轻装高机动轮廓与紫色布料识别清晰，保持人形 A-Pose 和队伍色区域",
+      "source_lines": [
+        "1608",
+        "1628"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_mercenary_short_spearman",
+      "name_zh": "雇佣短矛兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "雇佣短矛步兵；I 布匿港镇解锁",
+      "visual_brief": "布匿雇佣短矛兵，短矛与圆盾式地中海雇佣兵剪影清晰；采用海蓝、紫红、象牙白、古金配色",
+      "source_lines": [
+        "1608",
+        "1628"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_libyan_spearman",
+      "name_zh": "利比亚矛兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "北非矛兵步兵；II 商贸城邦解锁",
+      "visual_brief": "利比亚矛兵，长矛近战轮廓与布匿紫布识别明确；材料与配色遵循石灰岩、灰泥、紫染、青铜、象牙和古金色系",
+      "source_lines": [
+        "1608",
+        "1629"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_iberian_swordsman",
+      "name_zh": "伊比利亚剑士",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "伊比利亚剑术步兵；II 商贸城邦解锁",
+      "visual_brief": "伊比利亚剑士，短剑与圆盾剪影突出，融合布匿海蓝、紫红、象牙白、古金及紫染布料语汇",
+      "source_lines": [
+        "1608",
+        "1629"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_balearic_slinger",
+      "name_zh": "巴利阿里投石手",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "专业投石远程步兵；II 商贸城邦解锁",
+      "visual_brief": "巴利阿里投石手，投石索操作与轻装远程轮廓清晰；采用布匿商贸文明紫布、古金和象牙白配色",
+      "source_lines": [
+        "1608",
+        "1629"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_numidian_cavalry",
+      "name_zh": "努米底亚轻骑兵",
+      "name_en": null,
+      "id_origin": "section_13_existing_id",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "特色骑乘单位；高移速、高视野、追击残兵，不适合与重骑正面决斗，受枪矛兵与防御塔克制",
+      "visual_brief": "复合骑乘单位（不拆分）；努米底亚轻骑手与坐骑整体参考，鞍具、缰绳与乘骑关系按 P02 明确，紫布与青铜/象牙材质语汇统一",
+      "source_lines": [
+        "1608",
+        "1629",
+        "1647",
+        "1663",
+        "1727"
+      ],
+      "status": "candidate",
+      "existing_id": "carthage_numidian_cavalry",
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_archer",
+      "name_zh": "弓箭手",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "基础远程弓箭兵；II 商贸城邦解锁",
+      "visual_brief": "布匿弓箭手，弓与箭袋轮廓清晰，采用海蓝、紫红、象牙白、古金及紫染布料配色",
+      "source_lines": [
+        "1608",
+        "1629"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_sacred_band",
+      "name_zh": "神圣军团",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "神圣军团训练院培养的特色步兵；III 迦太基霸权解锁",
+      "visual_brief": "布匿神圣军团步兵，强化紫布、圆盾、短剑式文明剪影与小尺寸识别，采用海蓝、紫红、象牙白、古金配色",
+      "source_lines": [
+        "1608",
+        "1630",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_war_elephant",
+      "name_zh": "迦太基战象",
+      "name_en": null,
+      "id_origin": "section_13_existing_id",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "特色重型冲击与范围扰乱单位；人口/成本高、转向慢，受长枪阵、分散远程和地形瓶颈克制",
+      "visual_brief": "复合战象单位（不拆分，战象表名称作为别名）；战象、鞍具/乘员结构与冲击姿态整体参考，突出象牙、青铜、紫布和布匿装饰语汇，视觉体积不改变通行规则",
+      "source_lines": [
+        "1608",
+        "1630",
+        "1646",
+        "1662",
+        "1727"
+      ],
+      "status": "candidate",
+      "existing_id": "carthage_war_elephant",
+      "aliases": [
+        "战象"
+      ]
+    },
+    {
+      "asset_id": "carthage_elite_numidian_cavalry",
+      "name_zh": "精锐努米底亚骑兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "精锐北非轻骑兵；III 迦太基霸权解锁",
+      "visual_brief": "复合骑乘单位（不拆分）；精锐努米底亚骑手与坐骑整体设计，保持与努米底亚轻骑兵的兵种识别连续性并明确鞍具、缰绳和乘骑关系",
+      "source_lines": [
+        "1608",
+        "1630"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_javelineer",
+      "name_zh": "投矛兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "投矛远程散兵；III 迦太基霸权解锁",
+      "visual_brief": "布匿投矛兵，投矛与投掷姿态清晰，保留紫布、古金、象牙白和海蓝配色及队伍色区域",
+      "source_lines": [
+        "1608",
+        "1630"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_battering_ram",
+      "name_zh": "冲车",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "攻城机械行动单位；III 迦太基霸权解锁，用于冲击建筑与防线",
+      "visual_brief": "复合攻城机械单位（不拆分）；轮轴、支架、绳索、牵引与撞击机构按 P04 完整连接，结合布匿木船、青铜与紫染商贸文明语汇",
+      "source_lines": [
+        "1608",
+        "1630"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_mercenary_cavalry",
+      "name_zh": "雇佣骑兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "雇佣骑乘单位；III 迦太基霸权解锁",
+      "visual_brief": "复合雇佣骑兵单位（不拆分）；骑手、坐骑、鞍具与缰绳整体参考，体现布匿雇佣军混编与紫布/青铜配色",
+      "source_lines": [
+        "1608",
+        "1630"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_elite_war_elephant",
+      "name_zh": "精锐战象",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "role_or_use": "精锐战象升级单位；IV 西地中海帝国解锁",
+      "visual_brief": "复合精锐战象单位（不拆分）；战象、乘员与鞍具结构整体设计，强调象牙、青铜、古金、紫红与海蓝的帝国精锐层级",
+      "source_lines": [
+        "1608",
+        "1631"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_iberian_guard",
+      "name_zh": "伊比利亚护卫",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "伊比利亚护卫步兵；IV 西地中海帝国解锁",
+      "visual_brief": "伊比利亚护卫步兵，强化近卫步兵识别与短剑/圆盾文明剪影，采用布匿象牙白、古金、紫红与海蓝配色",
+      "source_lines": [
+        "1608",
+        "1631"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_numidian_horse_archer",
+      "name_zh": "努米底亚骑射手",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "role_or_use": "骑射单位；IV 西地中海帝国解锁",
+      "visual_brief": "复合骑射单位（不拆分）；骑手、坐骑、弓与鞍具整体参考，明确骑乘姿态、缰绳连接和布匿紫布/青铜细节",
+      "source_lines": [
+        "1608",
+        "1631"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_elite_mercenary",
+      "name_zh": "精锐雇佣军",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "精锐雇佣步兵；IV 西地中海帝国解锁",
+      "visual_brief": "布匿精锐雇佣军步兵，突出多来源雇佣兵混编层级、紫布和古金装饰，采用海蓝、紫红、象牙白配色",
+      "source_lines": [
+        "1608",
+        "1631"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_heavy_siege_team",
+      "name_zh": "重型攻城队",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "role_or_use": "重型攻城机械行动队；IV 西地中海帝国解锁",
+      "visual_brief": "复合重型攻城单位（不拆分）；车轮、车轴、支架、绳索、牵引与活动机构按 P04 成组设计，采用布匿木船/青铜/紫染文明材质语汇",
+      "source_lines": [
+        "1608",
+        "1631"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_mercenary_captain",
+      "name_zh": "雇佣军队长",
+      "name_en": null,
+      "id_origin": "section_13_existing_id",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": null,
+      "role_or_use": "特色支援/指挥单位；按黄金招募特定兵种并提供有限混编协同，不直接全面增加属性",
+      "visual_brief": "布匿雇佣军队长人形参考，强化指挥与混掌雇兵的身份识别，采用海蓝、紫红、象牙白、古金及紫布；不新增文档外装备或能力",
+      "source_lines": [
+        "1608",
+        "1648",
+        "1664",
+        "1727"
+      ],
+      "status": "candidate",
+      "existing_id": "carthage_mercenary_captain",
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_administrative_center_a1",
+      "name_zh": "海岸石屋议事厅",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "行政中心/城镇中心升级链 I 阶",
+      "visual_brief": "海岸石灰岩与灰泥石屋议事厅，入口和接地点清晰；海蓝、紫红、象牙白、古金配色，底部统一地平面",
+      "source_lines": [
+        "1608",
+        "1668"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_administrative_center_a2",
+      "name_zh": "港湾行政厅",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "行政中心/城镇中心升级链 II 阶",
+      "visual_brief": "港湾行政厅，体现石木结构与港湾商贸身份；采用石灰岩、灰泥、紫染、古金和布匿船港装饰线索",
+      "source_lines": [
+        "1608",
+        "1668"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_administrative_center_a3",
+      "name_zh": "商贸宫殿",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "行政中心/城镇中心升级链 III 阶",
+      "visual_brief": "商贸宫殿，强化紫染贸易与迦太基霸权层级，主色海蓝、紫红、象牙白、古金，材料以石灰岩、灰泥、青铜为主",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_administrative_center_a4",
+      "name_zh": "迦太基港城行政中心",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "行政中心/城镇中心升级链 IV 阶",
+      "visual_brief": "迦太基港城行政中心，最完整的港城行政与商贸宫殿层级；突出港池与船坞文明剪影、紫布、青铜和古金装饰",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_residence_a1",
+      "name_zh": "港口木石屋",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑；由港口木石屋升级为商人宅院的第一外观（具体时代未注明）",
+      "visual_brief": "港口木石民居，木构件与石灰岩/灰泥结构清晰，海蓝、象牙白和古金配色；不添加文档外附属建筑",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_residence_a2",
+      "name_zh": "商人宅院",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑；由港口木石屋升级为商人宅院的第二外观（具体时代未注明）",
+      "visual_brief": "迦太基商人宅院，强化紫染商贸宅邸层级，石灰岩、灰泥、紫布与古金细节明确，保持可重建基础结构",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_barracks_a1",
+      "name_zh": "雇佣军营棚",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营升级链第一外观；雇佣军招募与训练（具体时代未注明）",
+      "visual_brief": "布匿雇佣军营棚，木构营棚与简易围护结构明确，采用海蓝、象牙白、古金及紫布识别；出入口与可重建结构清晰",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_barracks_a2",
+      "name_zh": "神圣军团训练院",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营升级链第二外观；神圣军团训练（具体时代未注明）",
+      "visual_brief": "布匿神圣军团训练院，较营棚更完整的石木训练院落，突出圆盾、短剑、紫布与古金文明符号但避免无关底座",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_missile_range",
+      "name_zh": "靶场",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "靶场/投射训练建筑；包含投石、弓矛和雇佣远射训练",
+      "visual_brief": "布匿远程训练靶场，按文档同时承载投石、弓矛与雇佣远射训练；石灰岩、灰泥、木构件和紫染/古金配色，训练出入口明确",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_stable",
+      "name_zh": "马厩",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑；马厩（具体时代未注明）",
+      "visual_brief": "布匿马厩，木构与石灰岩/灰泥结构清晰，设置可识别马匹出入口但不在参考图中添加无关人物；采用海蓝、象牙白、古金配色",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_numidian_horse_pasture",
+      "name_zh": "努米底亚马场",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑；努米底亚马场（具体时代未注明）",
+      "visual_brief": "努米底亚马场，体现北非轻骑培养与开阔马场布局，围栏、木石设施和出入口清晰；采用布匿商贸文明配色与材质",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_war_elephant_training_ground",
+      "name_zh": "战象训练场",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "古典时代",
+      "role_or_use": "特色机动建筑；古典时代解锁战象与驯象科技",
+      "visual_brief": "布匿战象训练场，强化战象通道、围栏与训练设施识别，结合象牙、青铜、紫布、石灰岩和古金；保持统一地平面与明确出入口",
+      "source_lines": [
+        "1608",
+        "1669",
+        "1672",
+        "1681"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_port_siege_shed",
+      "name_zh": "港口攻具棚",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城建筑；港口攻具棚（具体时代未注明）",
+      "visual_brief": "布匿港口攻具棚，体现船材、木构、绳索与攻城器械棚架，青铜连接件和石灰岩基座清晰；不添加无关船体或背景",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_war_elephant_battering_ram_workshop",
+      "name_zh": "战象/冲车工坊",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城建筑；战象与冲车工坊（具体时代未注明）",
+      "visual_brief": "布匿战象/冲车工坊，同时提供战象装具与冲车木构/青铜加工识别；结构、材料与大型出入口清晰，不拆分文档中的工坊名称",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_bronze_ship_material_workshop",
+      "name_zh": "青铜和船材工坊",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "军械建筑；青铜与船材工坊（具体时代未注明）",
+      "visual_brief": "布匿青铜和船材工坊，结合石灰岩基座、木料堆场、青铜冶炼/锻造识别与船材加工空间，采用海蓝、紫红、古金配色",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_tanit_sea_god_sanctuary",
+      "name_zh": "塔尼特/海神祭祀院",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "支援建筑；塔尼特与海神祭祀院（具体时代未注明）",
+      "visual_brief": "布匿塔尼特/海神祭祀院，结合石灰岩、灰泥、紫染、象牙白与古金祭祀建筑语汇，宗教符号与出入口清晰，不添加人物或特效",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_purple_dye_trade_market",
+      "name_zh": "紫染贸易市场",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "市场建筑；紫染贸易（具体时代未注明）",
+      "visual_brief": "布匿紫染贸易市场，突出紫染布棚、交易摊位、石灰岩/灰泥结构和古金商贸装饰，海蓝与紫红主色清晰",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_port_wooden_palisade",
+      "name_zh": "港口木栅",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防；港口木栅（具体时代未注明）",
+      "visual_brief": "布匿港口木栅，木桩、横梁、连接节点与连续墙段结构清晰，适配统一 1×1 墙段表现且不改变逻辑规则",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_stone_harbor_wall",
+      "name_zh": "石港墙",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防；石港墙（具体时代未注明）",
+      "visual_brief": "布匿石港墙，石灰岩墙段、压顶与港口防潮基座识别明晰，青铜/古金少量装饰，连续墙段可拼接",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_twin_tower_harbor_gate",
+      "name_zh": "双塔港门",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防；双塔港门（具体时代未注明）",
+      "visual_brief": "布匿双塔港门，两座塔体与中央门道、石墙连接和通行口清晰，体现石灰岩、灰泥、青铜与海蓝/紫红港城识别",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_punic_double_harbor_naval_port_landmark",
+      "name_zh": "布匿双港与军港",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "文明地标；布匿双港与军港",
+      "visual_brief": "布匿双港与军港地标，表现港池、船坞与军港体系的大型商贸海港轮廓；石灰岩、木船、青铜、象牙、海蓝和紫红为主，不含无关人物",
+      "source_lines": [
+        "1608",
+        "1669"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "carthage_punic_circular_military_harbor",
+      "name_zh": "布匿圆形军港",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "迦太基/布匿",
+      "civilization_slug": "carthage",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "古典时代",
+      "role_or_use": "特色建筑；古典时代提供贸易效率与建筑基础视野",
+      "visual_brief": "布匿圆形军港，以圆形军港池、船坞与港口工事为建筑识别，材料石灰岩、灰泥、木船、青铜和古金；功能视图与服务端视野授权一致，不增加文档外效果",
+      "source_lines": [
+        "1608",
+        "1669",
+        "1672",
+        "1680"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_xiangbing",
+      "name_zh": "乡兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "地方乡兵步兵；I 乡里聚落解锁",
+      "visual_brief": "汉朝乡兵，反映乡里聚落早期步兵身份；主色朱红、玄黑、土黄、青铜绿，材料夯土、木构、漆器、青铜、铁、丝织物",
+      "source_lines": [
+        "1760",
+        "1780"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_short_spearman",
+      "name_zh": "短矛兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "短矛步兵；I 乡里聚落解锁",
+      "visual_brief": "汉朝短矛兵，短矛与小尺寸步兵轮廓清晰；采用朱红、玄黑、土黄、青铜绿色系及队伍色区域",
+      "source_lines": [
+        "1760",
+        "1780"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_bowman",
+      "name_zh": "弓手",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "弓术远程兵；I 乡里聚落解锁",
+      "visual_brief": "汉朝弓手，角弓与拉弓姿态轮廓清晰，区别于弩兵；采用朱红、玄黑、土黄、青铜绿和丝织物配色",
+      "source_lines": [
+        "1760",
+        "1780"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_slinger",
+      "name_zh": "投石兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "投石远程散兵；I 乡里聚落解锁",
+      "visual_brief": "汉朝投石兵，投石索与轻装步兵轮廓明确；朱红、玄黑、土黄、青铜绿配色及独立队伍色区域",
+      "source_lines": [
+        "1760",
+        "1780"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_scout",
+      "name_zh": "斥候",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "步行侦察单位；I 乡里聚落解锁",
+      "visual_brief": "汉朝斥候，轻装步行侦察轮廓与朱红/玄黑识别清晰，丝织物与漆器色块可用于区分层级",
+      "source_lines": [
+        "1760",
+        "1780"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_tuntianmin",
+      "name_zh": "屯田民",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "屯田经济/工程单位；I 乡里聚落解锁",
+      "visual_brief": "汉朝屯田民，强化农业生产者身份与乡里聚落劳动轮廓，采用土黄、玄黑、朱红和木构/丝织物材质语汇",
+      "source_lines": [
+        "1760",
+        "1780"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_crossbowman",
+      "name_zh": "汉弩兵",
+      "name_en": null,
+      "id_origin": "section_13_existing_id",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "特色弩兵；中距离持续火力强、列阵效率高，转向与装填较慢，受轻骑突袭、侧翼接近和遮挡地形克制",
+      "visual_brief": "汉朝弩兵，突出札甲、弩机与装填操作结构；主色朱红、玄黑、土黄、青铜绿，满足瞄准、拉弦、发射、装填动作参考",
+      "source_lines": [
+        "1760",
+        "1781",
+        "1798",
+        "1814",
+        "1878"
+      ],
+      "status": "candidate",
+      "existing_id": "han_crossbowman",
+      "aliases": []
+    },
+    {
+      "asset_id": "han_halberdier",
+      "name_zh": "汉长戟兵",
+      "name_en": null,
+      "id_origin": "section_13_existing_id",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "特色长戟步兵；反骑兵与阵列控制，移动速度低于普通步兵，受弓兵与攻城范围伤害克制",
+      "visual_brief": "汉朝长戟兵，突出札甲与长戟兵器轮廓，强化反骑阵列控制姿态；朱红、玄黑、土黄、青铜绿与铁材质",
+      "source_lines": [
+        "1760",
+        "1781",
+        "1799",
+        "1815",
+        "1878"
+      ],
+      "status": "candidate",
+      "existing_id": "han_halberdier",
+      "aliases": [
+        "长戟兵"
+      ]
+    },
+    {
+      "asset_id": "han_light_cavalry",
+      "name_zh": "轻骑兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "轻装骑乘单位；II 郡国军制解锁",
+      "visual_brief": "复合骑乘单位（不拆分）；汉代轻骑兵、坐骑、鞍具与缰绳整体设计，采用玄黑、朱红、土黄和铁/丝织物语汇",
+      "source_lines": [
+        "1760",
+        "1781"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_shield_infantry",
+      "name_zh": "盾牌步兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "盾牌步兵；II 郡国军制解锁",
+      "visual_brief": "汉朝盾牌步兵，盾牌面积与步兵防线剪影清晰，融合札甲、朱红、玄黑、土黄、青铜绿与铁材质",
+      "source_lines": [
+        "1760",
+        "1781"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_engineering_laborer",
+      "name_zh": "工程民夫",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "工程/劳务单位；II 郡国军制解锁",
+      "visual_brief": "汉朝工程民夫，轻便劳作与搬运人形轮廓清晰，采用土黄、玄黑、木构、铁与丝织物配色，不新增文档外专用器械",
+      "source_lines": [
+        "1760",
+        "1781"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_elite_crossbowman",
+      "name_zh": "精锐弩兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "精锐弩步兵；III 大一统军团解锁",
+      "visual_brief": "汉朝精锐弩兵，较基础弩兵强化札甲层级与军械标准化细节，弩机、朱红、玄黑、青铜绿和铁结构清晰",
+      "source_lines": [
+        "1760",
+        "1782"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_heavy_infantry",
+      "name_zh": "重装步兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "重装步兵；III 大一统军团解锁",
+      "visual_brief": "汉朝重装步兵，强化札甲、铁质护具与正面推进剪影；配色朱红、玄黑、土黄、青铜绿，保持小尺寸可读性",
+      "source_lines": [
+        "1760",
+        "1782"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_frontier_cavalry",
+      "name_zh": "边骑",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "边郡骑兵；III 大一统军团解锁",
+      "visual_brief": "复合边骑单位（不拆分）；汉代边郡骑手、坐骑、鞍具和缰绳整体设计，采用玄黑、朱红、土黄、铁与丝织物文明语汇",
+      "source_lines": [
+        "1760",
+        "1782"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_chariot_cavalry",
+      "name_zh": "车骑",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "复合车骑单位；III 大一统军团解锁",
+      "visual_brief": "复合车骑单位（不拆分）；车体、车轮、车轴、牵引与乘员关系按 P02 整体设计，采用汉朝朱红、玄黑、青铜绿和木构图纹",
+      "source_lines": [
+        "1760",
+        "1782"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_siege_crossbow_and_engineer",
+      "name_zh": "攻城弩与工兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "复合攻城弩与工兵单位；III 大一统军团解锁",
+      "visual_brief": "复合攻城机械与工兵单位（不拆分）；弩机、支架、车轮、牵引与操作位按 P04 整体设计，采用汉朝木构、铁、青铜绿、朱红和玄黑色",
+      "source_lines": [
+        "1760",
+        "1782"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_yulin_jinjun",
+      "name_zh": "羽林/禁军",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "禁卫步兵；IV 帝国边塞解锁",
+      "visual_brief": "汉朝羽林/禁军，强化禁卫身份、札甲和礼仪甲胄层级，采用朱红、玄黑、土黄、青铜绿、铁与丝织物；不拆分组合名称",
+      "source_lines": [
+        "1760",
+        "1783"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_elite_halberdier",
+      "name_zh": "精锐长戟兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "精锐长戟步兵；IV 帝国边塞解锁",
+      "visual_brief": "汉朝精锐长戟兵，强化札甲层级与长戟刃部轮廓，保持反骑阵列识别；采用朱红、玄黑、青铜绿、铁及土黄配色",
+      "source_lines": [
+        "1760",
+        "1783"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_heavy_cavalry",
+      "name_zh": "重骑兵",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "role_or_use": "重装骑乘单位；IV 帝国边塞解锁",
+      "visual_brief": "复合重骑兵单位（不拆分）；重装骑手、坐骑与鞍具整体参考，强调人骑护具体量但不改变一格通行规则，采用汉朝朱红、玄黑、铁和青铜绿",
+      "source_lines": [
+        "1760",
+        "1783"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_heavy_bed_crossbow_crew",
+      "name_zh": "重型床弩机组",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "role_or_use": "重型床弩机械与操作机组；IV 帝国边塞解锁",
+      "visual_brief": "复合重型床弩机组（不拆分）；床弩弩臂、机架、绞盘、轮轴与操作位按 P04 整体设计，采用木构、铁、青铜绿、朱红和玄黑色",
+      "source_lines": [
+        "1760",
+        "1783"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_imperial_engineering_corps",
+      "name_zh": "帝国工程队",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "帝国工程/修建支援单位；IV 帝国边塞解锁",
+      "visual_brief": "汉朝帝国工程队，强化标准化军械与城防工程人员识别，采用札甲/丝织物、木构、铁、朱红、玄黑和青铜绿色",
+      "source_lines": [
+        "1760",
+        "1783"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_engineer",
+      "name_zh": "汉工程队",
+      "name_en": null,
+      "id_origin": "section_13_existing_id",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": null,
+      "role_or_use": "特色工程支援单位；加速烽燧、城门、床弩等建设维修，自身不适合前线接战，受高速近战与骑兵切后克制",
+      "visual_brief": "汉朝工程队人形参考，突出建造、维修、搬运动作与工具挂接位置，采用札甲/丝织物、木构、铁、朱红、玄黑和青铜绿色；不新增文档外能力",
+      "source_lines": [
+        "1760",
+        "1800",
+        "1816",
+        "1878"
+      ],
+      "status": "candidate",
+      "existing_id": "han_engineer",
+      "aliases": []
+    },
+    {
+      "asset_id": "han_administrative_center_a1",
+      "name_zh": "夯土官署与木栅",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "行政中心/城镇中心升级链 I 阶",
+      "visual_brief": "汉朝夯土官署与木栅，夯土墙、木栅、官署入口与接地点清晰；主色朱红、玄黑、土黄、青铜绿，材料夯土、木构、瓦与漆器",
+      "source_lines": [
+        "1760",
+        "1820"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_administrative_center_a2",
+      "name_zh": "郡县石木厅堂",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "行政中心/城镇中心升级链 II 阶",
+      "visual_brief": "郡县石木厅堂，体现夯土/石材与木构结合、重檐瓦顶轮廓和郡县行政层级，采用朱红、玄黑、土黄和青铜绿",
+      "source_lines": [
+        "1760",
+        "1820"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_administrative_center_a3",
+      "name_zh": "宫城式行政中心",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "行政中心/城镇中心升级链 III 阶",
+      "visual_brief": "宫城式行政中心，强化重檐瓦顶、宫门与城垣围合，采用汉朝朱红、玄黑、土黄、青铜绿及漆器、丝织物装饰语汇",
+      "source_lines": [
+        "1760",
+        "1820"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_administrative_center_a4",
+      "name_zh": "帝国宫阙",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "行政中心/城镇中心升级链 IV 阶",
+      "visual_brief": "汉朝帝国宫阙，最高行政建筑形态，突出重檐瓦顶、宫阙层台、朱红漆木与青铜绿装饰，结构可拆分重建",
+      "source_lines": [
+        "1760",
+        "1820"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_residence_a1",
+      "name_zh": "木骨泥墙",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑；由木骨泥墙升级为瓦顶院落与里坊的第一外观（具体时代未注明）",
+      "visual_brief": "汉朝早期木骨泥墙民居，木骨框架与泥墙结构清晰，采用土黄、玄黑、木构与茅/泥材质，保持统一地平面",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_residence_a2",
+      "name_zh": "瓦顶院落与里坊",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑；由木骨泥墙升级为瓦顶院落与里坊的第二外观（具体时代未注明）",
+      "visual_brief": "汉朝瓦顶院落与里坊式民居，院落、瓦顶、里坊围合与出入口清晰，采用朱红、玄黑、土黄、瓦和木构材质",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_barracks_a1",
+      "name_zh": "乡兵营棚",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营升级链第一外观；乡兵营棚（具体时代未注明）",
+      "visual_brief": "汉朝乡兵营棚，木构棚舍与夯土围护清晰，采用土黄、玄黑、木构与瓦材质，训练出入口明确",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_barracks_a2",
+      "name_zh": "中央军营",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营升级链第二外观；中央军营（具体时代未注明）",
+      "visual_brief": "汉朝中央军营，规整营房、瓦顶、围墙与校场入口清晰，体现军械标准化与朱红/玄黑/青铜绿识别",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_barracks_a3",
+      "name_zh": "禁军大营",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营升级链第三外观；禁军大营（具体时代未注明）",
+      "visual_brief": "汉朝禁军大营，最高级禁军营地形态，重檐瓦顶、门阙、夯土城垣与朱红漆木装饰明确，不添加无关人物",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_archery_range",
+      "name_zh": "弓场",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "靶场/远程训练建筑；弓场（具体时代未注明）",
+      "visual_brief": "汉朝弓场，箭靶、射位、木构棚架与安全边界结构清晰，采用土黄、朱红、玄黑、木构和瓦材质",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_crossbow_mechanism_training_ground",
+      "name_zh": "弩机训练场",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "靶场/远程训练建筑；弩机训练场（具体时代未注明）",
+      "visual_brief": "汉朝弩机训练场，弩位、靶区、木构校场与武库出入口清晰，体现军械标准化与青铜绿/朱红/玄黑配色",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_military_crossbow_range",
+      "name_zh": "军弩射场",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "靶场/远程训练建筑；军弩射场（具体时代未注明）",
+      "visual_brief": "汉朝军弩射场，面向军阵弩兵的长射界、射位、靶区与瓦顶管理建筑识别明确，采用玄黑、朱红、土黄、木构和夯土",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_post_station_shed",
+      "name_zh": "驿棚",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑；驿棚（具体时代未注明）",
+      "visual_brief": "汉朝驿棚，木构棚舍、夯土基座、停留与出入空间清晰，采用土黄、玄黑、木构和瓦材质，不添加未定义人物",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_frontier_commandery_horse_pasture",
+      "name_zh": "边郡马场",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑；边郡马场（具体时代未注明）",
+      "visual_brief": "汉朝边郡马场，围栏、马厩、夯土望楼与边塞出入口清晰，采用玄黑、土黄、朱红、木构、瓦和铁材质",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_imperial_cavalry_post_station",
+      "name_zh": "帝国骑兵驿站",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑；帝国骑兵驿站（具体时代未注明）",
+      "visual_brief": "汉朝帝国骑兵驿站，结合驿馆、马厩、夯土院墙与瓦顶门楼，主色朱红、玄黑、土黄、青铜绿，骑兵出入通道明确",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_nuche_workshop",
+      "name_zh": "弩车作坊",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城工坊；弩车作坊（具体时代未注明）",
+      "visual_brief": "汉朝弩车作坊，木构工棚、弩车装配位、车轮与机架加工空间清晰，采用木构、铁、青铜绿、朱红和玄黑色",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_chuangnu_chongche_workshop",
+      "name_zh": "床弩/冲车工坊",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城工坊；床弩与冲车工坊（具体时代未注明）",
+      "visual_brief": "汉朝床弩/冲车工坊，大型木构装配棚、轮轴与绳索工位、宽大出入口清晰，采用木构、铁、青铜绿、朱红和玄黑色；不拆分工坊名称",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_bronze_iron_workshop",
+      "name_zh": "铜铁作坊",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "军械建筑；铜铁作坊（具体时代未注明）",
+      "visual_brief": "汉朝铜铁作坊，炉口、锻造区、青铜绿与铁材质、木构棚架和夯土基座清晰，不表现纯特效或无关人物",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_standardized_armory_bureau",
+      "name_zh": "标准化军械署",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "军械建筑；标准化军械署（具体时代未注明）",
+      "visual_brief": "汉朝标准化军械署，规整官署、库房、带瓦顶的军械仓储与检验入口清晰，采用朱红漆木、玄黑、土黄、青铜绿和铁材质",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_ritual_ancestral_temple",
+      "name_zh": "礼制祠庙",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "支援建筑；礼制祠庙（具体时代未注明）",
+      "visual_brief": "汉朝礼制祠庙，重檐瓦顶、轴线台阶、朱红漆柱与礼制院落清晰，采用朱红、玄黑、土黄、青铜绿；不添加人物与特效",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_taixue_mingtang",
+      "name_zh": "太学/明堂",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "支援建筑；太学与明堂（具体时代未注明）",
+      "visual_brief": "汉朝太学/明堂，重檐瓦顶、明堂礼制空间与学宫院落组合清晰，采用朱红、玄黑、土黄、青铜绿和木构；不拆分组合名称",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_fangshi_market",
+      "name_zh": "坊市",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "经济建筑；坊市（具体时代未注明）",
+      "visual_brief": "汉朝坊市，市门、街巷、摊棚与瓦顶/木构店铺分区清晰，采用朱红、玄黑、土黄和漆器商贸装饰，不添加无关人物",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_granary",
+      "name_zh": "仓廪",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "经济建筑；仓廪（具体时代未注明）",
+      "visual_brief": "汉朝仓廪，夯土台基、木构仓房、瓦顶、通风与装卸出入口清晰，采用土黄、玄黑、木构和瓦材质",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_rammed_earth_stockade_wall",
+      "name_zh": "夯土寨墙",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防；夯土寨墙（具体时代未注明）",
+      "visual_brief": "汉朝夯土寨墙，夯土层、木桩、墙顶与连续墙段可拼接结构清晰，采用土黄、玄黑、木构材质并适配统一墙段表现",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_frontier_fortress_wall",
+      "name_zh": "边塞城墙",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防；边塞城墙（具体时代未注明）",
+      "visual_brief": "汉朝边塞城墙，夯土与砖石包砌层级、垛口、墙段连接及边塞风化识别清晰，采用土黄、玄黑、朱红和青铜绿小面积装饰",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_pass_beacon_tower",
+      "name_zh": "关隘烽燧",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防；关隘烽燧（具体时代未注明）",
+      "visual_brief": "汉朝关隘烽燧，关隘门道、夯土台体、烽燧高台与城防连接清晰，采用夯土、木构、瓦、玄黑、土黄和朱红；不添加纯特效",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_great_wall_frontier_beacon_network",
+      "name_zh": "长城边塞烽燧体系",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "文明地标；长城边塞烽燧体系",
+      "visual_brief": "汉朝长城边塞烽燧体系地标，表现连续夯土/砖石边墙、关隘、烽燧高台与传令节点的组合轮廓；主色土黄、玄黑、朱红、青铜绿，底部统一地平面",
+      "source_lines": [
+        "1760",
+        "1821"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_beacon_tower",
+      "name_zh": "烽火台",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "王权时代",
+      "role_or_use": "特色建筑；王权时代提供局部边境预警",
+      "visual_brief": "汉朝烽火台，夯土高台、木构/瓦顶望楼、燃火台位与登台结构清晰，采用土黄、玄黑、朱红和青铜绿；表现建筑本体而非纯特效，视野受服务端授权",
+      "source_lines": [
+        "1760",
+        "1821",
+        "1824",
+        "1832"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "han_chuangnu_workshop",
+      "name_zh": "床弩工坊",
+      "name_en": null,
+      "id_origin": "generated_civ_slug",
+      "civilization_zh": "汉朝",
+      "civilization_slug": "han",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "古典时代",
+      "role_or_use": "特色建筑；古典时代解锁高穿透防御器械",
+      "visual_brief": "汉朝床弩工坊，防御性床弩装配位、木构工棚、夯土基座、轮轴与宽大出入口清晰，采用木构、铁、青铜绿、朱红和玄黑色",
+      "source_lines": [
+        "1760",
+        "1821",
+        "1824",
+        "1833"
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    }
+  ],
+  "counts": {
+    "units": 44,
+    "buildings": 51,
+    "other": 0,
+    "total": 95
+  }
+}

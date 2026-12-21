@@ -1,0 +1,2374 @@
+{
+  "scope": "civilizations",
+  "groups": [
+    {
+      "group_id": "civ_group_07",
+      "group_number": 7,
+      "civilizations": [
+        {
+          "faction_id": "CIV_BABYLON",
+          "civilization_zh": "新巴比伦",
+          "civilization_slug": "babylon",
+          "chapter": "§13",
+          "source_lines": [
+            2504,
+            2655
+          ]
+        },
+        {
+          "faction_id": "CIV_HITTITE",
+          "civilization_zh": "赫梯",
+          "civilization_slug": "hittite",
+          "chapter": "§14",
+          "source_lines": [
+            2657,
+            2805
+          ]
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "babylon_city_militia_a1",
+      "name_zh": "城邑民兵",
+      "name_en": "City Militia",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代单位；I时代基础人形单位",
+      "visual_brief": "§04在I时代“幼发拉底城邑”明确解锁城邑民兵。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2539
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_slinger_a1",
+      "name_zh": "投石兵",
+      "name_en": "Slinger",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代单位；I时代远程人形单位",
+      "visual_brief": "§04在I时代明确解锁投石兵；不另建单投射物资产。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2539
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_short_spearman_a1",
+      "name_zh": "短矛兵",
+      "name_en": "Short Spearman",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代单位；I时代近战人形单位",
+      "visual_brief": "§04在I时代明确解锁短矛兵。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2539
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_scout_a1",
+      "name_zh": "斥候",
+      "name_en": "Scout",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代单位；I时代侦察人形单位",
+      "visual_brief": "§04在I时代明确解锁斥候。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2539
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_archer_a1",
+      "name_zh": "弓手",
+      "name_en": "Archer",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代单位；I时代远程人形单位",
+      "visual_brief": "§04在I时代明确解锁弓手；输出角色参考，不独立建模单支箭。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2539
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_babylonian_archer_a2",
+      "name_zh": "巴比伦弓兵",
+      "name_en": "Babylonian Archer",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代单位；II时代远程人形单位",
+      "visual_brief": "§04在II时代“巴比伦王权”明确解锁巴比伦弓兵，与§05/§06的特殊名称“巴比伦皇家弓兵”保持为不同候选条目。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2540
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_long_spear_infantry_a2",
+      "name_zh": "长矛盾兵",
+      "name_en": "Long-Spear Infantry",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代单位；II时代反骑乘近战人形单位",
+      "visual_brief": "§04在II时代明确解锁长矛盾兵。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2540
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_chariot_a2",
+      "name_zh": "战车",
+      "name_en": "Chariot",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "II时代单位；II时代战车单位",
+      "visual_brief": "§04在II时代明确解锁战车；作为复合载具单位整体建模，不拆分乘员。 按P02设计复合行动单位，完整组合概念图与正交三视图不拆分骑手和战车；车体、车轮、车轴、连接与牵引关系须明确。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2540
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_gate_guard_a2",
+      "name_zh": "城门卫队",
+      "name_en": "Gate Guard",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代单位；II时代守门人形单位",
+      "visual_brief": "§04在II时代明确解锁城门卫队；与§05/§06的“蓝釉城门卫队”名称不同，不擅自合并。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2540
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_engineer_a2",
+      "name_zh": "工兵",
+      "name_en": "Engineer",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代单位；II时代工程人形单位",
+      "visual_brief": "§04在II时代明确解锁工兵。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2540
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_royal_archer_a3",
+      "name_zh": "皇家弓兵",
+      "name_en": "Royal Archer",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代单位；III时代远程人形单位",
+      "visual_brief": "§04在III时代“新巴比伦复兴”明确解锁皇家弓兵；与§13的babylon_royal_archer特殊候选单位以时代后缀区分。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2541
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_heavy_shield_infantry_a3",
+      "name_zh": "重盾步兵",
+      "name_en": "Heavy Shield Infantry",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代单位；III时代重装近战人形单位",
+      "visual_brief": "§04在III时代明确解锁重盾步兵。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2541
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_chariot_guard_a3",
+      "name_zh": "战车卫队",
+      "name_en": "Chariot Guard",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "III时代单位；III时代战车单位",
+      "visual_brief": "§04在III时代明确解锁战车卫队；作为复合载具单位整体建模。 按P02设计复合行动单位，完整组合概念图与正交三视图不拆分骑手和战车；车体、车轮、车轴、连接与牵引关系须明确。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2541
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_siege_engineer_a3",
+      "name_zh": "攻城工兵",
+      "name_en": "Siege Engineer",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代单位；III时代工程人形单位",
+      "visual_brief": "§04在III时代明确解锁攻城工兵；该条是人形角色，使用P01，不拆分工程工具为独立资产。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2541
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_projectile_engine_a3",
+      "name_zh": "投射器械",
+      "name_en": "Projectile Engine",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "III时代单位；III时代攻城机械单位",
+      "visual_brief": "§04在III时代明确解锁投射器械；采用P04表达机械结构，不另建单投射物。 按P04设计机械行动单位，完整概念图、三视图与组件拆分不拆为独立投射物；车轮、车轴、支架、绳索、投射机构及活动组件关系须明确。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2541
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_blue_glazed_palace_guard_a4",
+      "name_zh": "蓝釉宫廷卫队",
+      "name_en": "Blue-Glazed Palace Guard",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代单位；IV时代宫廷人形单位",
+      "visual_brief": "§04在IV时代“蓝釉帝国”明确解锁蓝釉宫廷卫队。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2542
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_elite_archer_a4",
+      "name_zh": "精锐弓兵",
+      "name_en": "Elite Archer",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代单位；IV时代远程人形单位",
+      "visual_brief": "§04在IV时代明确解锁精锐弓兵。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2542
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_royal_chariot_a4",
+      "name_zh": "皇家战车",
+      "name_en": "Royal Chariot",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代单位；IV时代战车单位",
+      "visual_brief": "§04在IV时代明确解锁皇家战车；作为复合载具单位整体建模。 按P02设计复合行动单位，完整组合概念图与正交三视图不拆分骑手和战车；车体、车轮、车轴、连接与牵引关系须明确。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2542
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_heavy_siege_team_a4",
+      "name_zh": "重型攻城队",
+      "name_en": "Heavy Siege Team",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代单位；IV时代重型攻城机械/乘员复合单位",
+      "visual_brief": "§04在IV时代明确解锁重型攻城队；按复合攻城资产不拆分，整体以机械结构为主体输出。 按P04设计机械行动单位，完整概念图、三视图与组件拆分不拆为独立投射物；车轮、车轴、支架、绳索、投射机构及活动组件关系须明确。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2542
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_astronomer_priest_a4",
+      "name_zh": "观星祭司",
+      "name_en": "Star-Observing Priest",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代单位；IV时代支援人形单位",
+      "visual_brief": "§04在IV时代明确解锁观星祭司；与§05/§06的“星象祭司”名称不同，不擅自合并。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2542
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_royal_archer",
+      "name_zh": "巴比伦皇家弓兵",
+      "name_en": "Babylonian Royal Archer",
+      "id_origin": "section_13",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": null,
+      "role_or_use": "未标注时代单位；特色远程人形单位",
+      "visual_brief": "§05/§06明确其守城与高地射击优秀，离开防御区域后不具备超远程机动，受骑兵绕后与攻城器械反制；§13给出图集ID。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2557,
+        2573,
+        2639
+      ],
+      "status": "candidate",
+      "existing_id": "c13_u01",
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_gate_guard",
+      "name_zh": "蓝釉城门卫队",
+      "name_en": "Blue-Glazed Gate Guard",
+      "id_origin": "section_13",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": null,
+      "role_or_use": "未标注时代单位；特色守门人形单位",
+      "visual_brief": "§05/§06明确其在自家城墙或门楼附近提高防守、追击能力低，受范围攻城与绕路反制；§13给出图集ID。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2558,
+        2574,
+        2639
+      ],
+      "status": "candidate",
+      "existing_id": "c13_u02",
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_astronomer_priest",
+      "name_zh": "星象祭司",
+      "name_en": "Astronomer Priest",
+      "id_origin": "section_13",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": null,
+      "role_or_use": "未标注时代单位；特色视野/科技支援人形单位",
+      "visual_brief": "§05/§06明确其提升局部视野或科技进度，但不能揭示全图或敌方永久隐藏信息，受轻骑突击反制；§13给出图集ID。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2559,
+        2575,
+        2639
+      ],
+      "status": "candidate",
+      "existing_id": "c13_u03",
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_mud_brick_administrative_hall_a1",
+      "name_zh": "泥砖行政院",
+      "name_en": "Mud-Brick Administrative Hall",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "I时代外观；城镇中心/行政中心",
+      "visual_brief": "§07箭头序列明确四时代行政中心外观，本条为I时代“泥砖行政院”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2579
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_royal_city_stone_base_hall_a2",
+      "name_zh": "王城石基厅",
+      "name_en": "Royal City Stone-Base Hall",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "II时代外观；城镇中心/行政中心",
+      "visual_brief": "§07箭头序列明确四时代行政中心外观，本条为II时代“王城石基厅”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2579
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_blue_glazed_palace_center_a3",
+      "name_zh": "蓝釉宫殿中心",
+      "name_en": "Blue-Glazed Palace Center",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "III时代外观；城镇中心/行政中心",
+      "visual_brief": "§07箭头序列明确四时代行政中心外观，本条为III时代“蓝釉宫殿中心”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2579
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_grand_blue_glazed_imperial_palace_a4",
+      "name_zh": "大型蓝釉帝国宫阙",
+      "name_en": "Grand Blue-Glazed Imperial Palace",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代外观；城镇中心/行政中心",
+      "visual_brief": "§07箭头序列明确四时代行政中心外观，本条为IV时代“大型蓝釉帝国宫阙”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2579,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_mud_brick_flat_roof_house",
+      "name_zh": "泥砖平顶屋",
+      "name_en": "Mud-Brick Flat-Roof House",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；民居/人口建筑",
+      "visual_brief": "§07明确“民居由泥砖平顶屋升级为釉砖门框宅邸”，本条为泥砖平顶屋外观。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_glazed_brick_doorframe_mansion",
+      "name_zh": "釉砖门框宅邸",
+      "name_en": "Glazed-Brick Doorframe Mansion",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；民居/人口建筑升级外观",
+      "visual_brief": "§07明确“民居由泥砖平顶屋升级为釉砖门框宅邸”，本条为釉砖门框宅邸升级外观。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_gate_guard_barracks",
+      "name_zh": "城门卫营",
+      "name_en": "Gate Guard Barracks",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；兵营/步兵训练建筑",
+      "visual_brief": "§07明确兵营外观之一为“城门卫营”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_royal_city_garrison_barracks",
+      "name_zh": "王城驻军营",
+      "name_en": "Royal City Garrison Barracks",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；兵营/步兵训练建筑",
+      "visual_brief": "§07明确兵营外观之一为“王城驻军营”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_palace_barracks",
+      "name_zh": "宫廷军营",
+      "name_en": "Palace Barracks",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；兵营/步兵训练建筑",
+      "visual_brief": "§07明确兵营外观之一为“宫廷军营”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_mud_wall_archery_range",
+      "name_zh": "泥墙弓场",
+      "name_en": "Mud-Wall Archery Range",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；靶场/投射训练建筑",
+      "visual_brief": "§07明确靶场外观之一为“泥墙弓场”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_royal_city_archery_range",
+      "name_zh": "王城弓兵场",
+      "name_en": "Royal City Archery Range",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；靶场/投射训练建筑",
+      "visual_brief": "§07明确靶场外观之一为“王城弓兵场”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_royal_archery_range",
+      "name_zh": "皇家射场",
+      "name_en": "Royal Archery Range",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；靶场/投射训练建筑",
+      "visual_brief": "§07明确靶场外观之一为“皇家射场”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_chariot_shed",
+      "name_zh": "战车棚",
+      "name_en": "Chariot Shed",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；机动建筑/战车生产建筑",
+      "visual_brief": "§07明确机动建筑之一为“战车棚”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_royal_chariot_yard",
+      "name_zh": "皇家战车院",
+      "name_en": "Royal Chariot Yard",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；机动建筑/战车生产建筑",
+      "visual_brief": "§07明确机动建筑之一为“皇家战车院”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_wood_frame_siege_workshop",
+      "name_zh": "木架攻具棚",
+      "name_en": "Wood-Frame Siege Workshop",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；攻城工坊/攻城单位生产建筑",
+      "visual_brief": "§07明确攻城建筑之一为“木架攻具棚”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_stone_projectile_workshop",
+      "name_zh": "石弹器械院",
+      "name_en": "Stone Projectile Workshop",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；攻城工坊/攻城单位生产建筑",
+      "visual_brief": "§07明确攻城建筑之一为“石弹器械院”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_clay_tablet_scribe_hall",
+      "name_zh": "泥板书吏院",
+      "name_en": "Clay-Tablet Scribe Hall",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；研究/军械建筑",
+      "visual_brief": "§07明确研究/军械建筑之一为“泥板书吏院”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_metal_craft_workshop",
+      "name_zh": "金属工艺房",
+      "name_en": "Metal-Craft Workshop",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；研究/军械建筑",
+      "visual_brief": "§07明确研究/军械建筑之一为“金属工艺房”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_astronomy_and_armory_academy",
+      "name_zh": "天文与军械学院",
+      "name_en": "Astronomy and Armory Academy",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；研究/军械建筑",
+      "visual_brief": "§07明确研究/军械建筑之一为“天文与军械学院”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_stepped_temple",
+      "name_zh": "阶梯神庙",
+      "name_en": "Stepped Temple",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；支援建筑/神庙",
+      "visual_brief": "§07明确支援建筑之一为“阶梯神庙”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_marduk_temple",
+      "name_zh": "马尔杜克神庙",
+      "name_en": "Marduk Temple",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；支援建筑/神庙",
+      "visual_brief": "§07明确支援建筑之一为“马尔杜克神庙”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_processional_avenue_market",
+      "name_zh": "仪式大道市集",
+      "name_en": "Processional Avenue Market",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；经济建筑/市场",
+      "visual_brief": "§07明确经济建筑之一为“仪式大道市集”；§01/§02将仪式大道列为文明视觉要素。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2511,
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_royal_city_tribute_market",
+      "name_zh": "王城贡品市场",
+      "name_en": "Royal City Tribute Market",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；经济建筑/市场",
+      "visual_brief": "§07明确经济建筑之一为“王城贡品市场”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_mud_brick_wall",
+      "name_zh": "泥砖墙",
+      "name_en": "Mud-Brick Wall",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；城防/城墙",
+      "visual_brief": "§07明确城防之一为“泥砖墙”，按P03输出独立城墙模型。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_double_layer_city_wall",
+      "name_zh": "双层城墙",
+      "name_en": "Double-Layer City Wall",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；城防/城墙",
+      "visual_brief": "§07明确城防之一为“双层城墙”，按P03输出独立城墙模型。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_blue_glazed_city_gate",
+      "name_zh": "蓝釉城门",
+      "name_en": "Blue-Glazed City Gate",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；城防/城门",
+      "visual_brief": "§07明确城防项含“蓝釉城门”，作为普通城防城门候选；与地标级“伊什塔尔门”分列。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_tower",
+      "name_zh": "塔楼",
+      "name_en": "Tower",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；城防/防御塔楼",
+      "visual_brief": "§07城防原文为“泥砖墙、双层城墙、蓝釉城门与塔楼”；本条仅收“塔楼”，其是否带蓝釉专属造型未明确，须候选确认。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2519,
+        2580
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_ishtar_gate",
+      "name_zh": "伊什塔尔门",
+      "name_en": "Ishtar Gate",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "era_note": "§08标注“古典时代”，未直接映射为I–IV编号",
+      "role_or_use": "时代未明确；文明地标/城门地标",
+      "visual_brief": "§07地标与§08候选c13_b01均明确“伊什塔尔门”，为强力城门地标；§01/§02/§15强调蓝釉门与狮纹核心识别。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2511,
+        2519,
+        2580,
+        2583,
+        2591,
+        2651
+      ],
+      "status": "candidate",
+      "existing_id": "c13_b01",
+      "aliases": []
+    },
+    {
+      "asset_id": "babylon_ziggurat_observatory",
+      "name_zh": "齐古拉特天文台",
+      "name_en": "Ziggurat Observatory",
+      "id_origin": "generated",
+      "civilization_zh": "新巴比伦",
+      "civilization_slug": "babylon",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "era_note": "§08标注“古典时代”，未直接映射为I–IV编号",
+      "role_or_use": "时代未明确；文明地标/天文与侦察科技强化建筑",
+      "visual_brief": "§07列地标“大型齐古拉特”，§08列c13_b02“齐古拉特天文台”；按同一齐古拉特观测模型合并别名。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。新巴比伦文明配色参考宝石蓝、釉金、赭黄、砖红，材料参考蓝釉砖、泥砖、沥青、彩绘陶和石材。",
+      "source_lines": [
+        2511,
+        2519,
+        2580,
+        2583,
+        2592
+      ],
+      "status": "candidate",
+      "existing_id": "c13_b02",
+      "aliases": [
+        "大型齐古拉特"
+      ]
+    },
+    {
+      "asset_id": "hittite_villager_a1",
+      "name_zh": "村民",
+      "name_en": "Villager",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代单位；I时代基础人形单位",
+      "visual_brief": "§04在I时代“安纳托利亚聚落”明确解锁村民。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2690
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_light_spearman_a1",
+      "name_zh": "轻矛兵",
+      "name_en": "Light Spearman",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代单位；I时代近战人形单位",
+      "visual_brief": "§04在I时代明确解锁轻矛兵。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2690
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_slinger_a1",
+      "name_zh": "投石兵",
+      "name_en": "Slinger",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代单位；I时代远程人形单位",
+      "visual_brief": "§04在I时代明确解锁投石兵；不另建单投射物资产。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2690
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_scout_a1",
+      "name_zh": "斥候",
+      "name_en": "Scout",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代单位；I时代侦察人形单位",
+      "visual_brief": "§04在I时代明确解锁斥候。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2690
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_early_archer_a1",
+      "name_zh": "早期弓手",
+      "name_en": "Early Archer",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代单位；I时代远程人形单位",
+      "visual_brief": "§04在I时代明确解锁早期弓手。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2690
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_spearman_a2",
+      "name_zh": "赫梯矛兵",
+      "name_en": "Hittite Spearman",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代单位；II时代近战人形单位",
+      "visual_brief": "§04在II时代“哈图沙王国”明确解锁赫梯矛兵。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2691
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_archer_a2",
+      "name_zh": "弓箭手",
+      "name_en": "Archer",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代单位；II时代远程人形单位",
+      "visual_brief": "§04在II时代明确解锁弓箭手。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2691
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_chariot_a2",
+      "name_zh": "战车",
+      "name_en": "Chariot",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "II时代单位；II时代战车单位",
+      "visual_brief": "§04在II时代明确解锁战车；作为复合载具单位整体建模。 按P02设计复合行动单位，完整组合概念图与正交三视图不拆分骑手和战车；车体、车轮、车轴、连接与牵引关系须明确。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2691
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_shield_infantry_a2",
+      "name_zh": "盾牌步兵",
+      "name_en": "Shield Infantry",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代单位；II时代持盾近战人形单位",
+      "visual_brief": "§04在II时代明确解锁盾牌步兵。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2691
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_engineer_a2",
+      "name_zh": "工兵",
+      "name_en": "Engineer",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代单位；II时代工程人形单位",
+      "visual_brief": "§04在II时代明确解锁工兵。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2691
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_heavy_chariot_a3",
+      "name_zh": "重型战车",
+      "name_en": "Heavy Chariot",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "III时代单位；III时代战车单位",
+      "visual_brief": "§04在III时代“赫梯帝国”明确解锁重型战车；作为复合载具单位整体建模。 按P02设计复合行动单位，完整组合概念图与正交三视图不拆分骑手和战车；车体、车轮、车轴、连接与牵引关系须明确。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2692
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_royal_infantry_a3",
+      "name_zh": "皇家步兵",
+      "name_en": "Royal Infantry",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代单位；III时代近战人形单位",
+      "visual_brief": "§04在III时代明确解锁皇家步兵。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2692
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_elite_archer_a3",
+      "name_zh": "精锐弓兵",
+      "name_en": "Elite Archer",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代单位；III时代远程人形单位",
+      "visual_brief": "§04在III时代明确解锁精锐弓兵。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2692
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_heavy_shield_guard_a3",
+      "name_zh": "重盾护卫",
+      "name_en": "Heavy Shield Guard",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代单位；III时代重装护卫人形单位",
+      "visual_brief": "§04在III时代明确解锁重盾护卫。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2692
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_battering_ram_a3",
+      "name_zh": "冲车",
+      "name_en": "Battering Ram",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "III时代单位；III时代攻城机械单位",
+      "visual_brief": "§04在III时代以“冲车与攻城塔”列出两个明确单位；本条为冲车，使用P04。 按P04设计机械行动单位，完整概念图、三视图与组件拆分不拆为独立投射物；车轮、车轴、支架、绳索、投射机构及活动组件关系须明确。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2692
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_siege_tower_a3",
+      "name_zh": "攻城塔",
+      "name_en": "Siege Tower",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "III时代单位；III时代攻城机械单位",
+      "visual_brief": "§04在III时代以“冲车与攻城塔”列出两个明确单位；本条为攻城塔，使用P04。 按P04设计机械行动单位，完整概念图、三视图与组件拆分不拆为独立投射物；车轮、车轴、支架、绳索、投射机构及活动组件关系须明确。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2692
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_royal_chariot_a4",
+      "name_zh": "皇家战车",
+      "name_en": "Royal Chariot",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代单位；IV时代战车单位",
+      "visual_brief": "§04在IV时代“狮门帝国”明确解锁皇家战车；作为复合载具单位整体建模。 按P02设计复合行动单位，完整组合概念图与正交三视图不拆分骑手和战车；车体、车轮、车轴、连接与牵引关系须明确。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2693
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_lion_gate_guard_a4",
+      "name_zh": "狮门卫队",
+      "name_en": "Lion Gate Guard",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代单位；IV时代守门人形单位",
+      "visual_brief": "§04在IV时代明确解锁狮门卫队。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2693
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_elite_heavy_infantry_a4",
+      "name_zh": "精锐重步兵",
+      "name_en": "Elite Heavy Infantry",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代单位；IV时代重装近战人形单位",
+      "visual_brief": "§04在IV时代明确解锁精锐重步兵。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2693
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_heavy_siege_engineer_team_a4",
+      "name_zh": "重型攻城工队",
+      "name_en": "Heavy Siege Engineer Team",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代单位；IV时代重型攻城工程人形队伍",
+      "visual_brief": "§04在IV时代明确解锁重型攻城工队；该条是工程人形队伍，使用P01候选角色参考，不拆分工具或单投射物。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2693
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_royal_archer_a4",
+      "name_zh": "王室弓兵",
+      "name_en": "Royal Archer",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代单位；IV时代远程人形单位",
+      "visual_brief": "§04在IV时代明确解锁王室弓兵。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2693
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_war_chariot",
+      "name_zh": "赫梯战车",
+      "name_en": "Hittite War Chariot",
+      "id_origin": "section_13",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": null,
+      "role_or_use": "未标注时代单位；特色重冲击战车单位",
+      "visual_brief": "§05/§06明确其具备高冲击与机动输出、转向半径大，受枪矛阵与障碍地形克制；§13给出战车图集ID。 按P02设计复合行动单位，完整组合概念图与正交三视图不拆分骑手和战车；车体、车轮、车轴、连接与牵引关系须明确。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2708,
+        2724,
+        2788
+      ],
+      "status": "candidate",
+      "existing_id": "c14_u01",
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_heavy_infantry",
+      "name_zh": "安纳托利亚重步兵",
+      "name_en": "Anatolian Heavy Infantry",
+      "id_origin": "section_13",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": null,
+      "role_or_use": "未标注时代单位；特色重装人形单位",
+      "visual_brief": "§05/§06明确其具备稳定护甲与盾牌、移速较慢，受远程集火与侧翼骑兵反制；§13给出重步兵图集ID。 按P01设计人形角色，输出完整概念图、正交四视图、材质配色与独立装备参考，保持合理人体比例和小尺寸角色轮廓。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2709,
+        2725,
+        2788
+      ],
+      "status": "candidate",
+      "existing_id": "c14_u02",
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_chariot_captain",
+      "name_zh": "王室驭者/战车队长",
+      "name_en": "Chariot Captain",
+      "id_origin": "section_13",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": null,
+      "role_or_use": "未标注时代单位；特色战车指挥单位",
+      "visual_brief": "§05/§06明确王室驭者/战车队长提升附近战车集结与转向秩序、输出较低，受快速刺杀与远程点杀反制；按§13 的 chariot_captain 标识语义作为复合战车指挥资产，不拆分骑手。 按P02设计复合行动单位，完整组合概念图与正交三视图不拆分骑手和战车；车体、车轮、车轴、连接与牵引关系须明确。 文档未明确该资产的专属服饰、护甲或装备细目时须保留候选待确认，不补造设定。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2710,
+        2726,
+        2788
+      ],
+      "status": "candidate",
+      "existing_id": "c14_u03",
+      "aliases": [
+        "王室驭者",
+        "战车队长"
+      ]
+    },
+    {
+      "asset_id": "hittite_wood_stone_highland_council_hall_a1",
+      "name_zh": "木石高原议事厅",
+      "name_en": "Wood-and-Stone Highland Council Hall",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "I时代外观；城镇中心/行政中心",
+      "visual_brief": "§07箭头序列明确四时代行政中心外观，本条为I时代“木石高原议事厅”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2730
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_stone_palace_a2",
+      "name_zh": "石砌王宫",
+      "name_en": "Stone Palace",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "II时代外观；城镇中心/行政中心",
+      "visual_brief": "§07箭头序列明确四时代行政中心外观，本条为II时代“石砌王宫”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2730
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_hattusa_citadel_center_a3",
+      "name_zh": "哈图沙王城中心",
+      "name_en": "Hattusa Citadel Center",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "III时代外观；城镇中心/行政中心",
+      "visual_brief": "§07箭头序列明确四时代行政中心外观，本条为III时代“哈图沙王城中心”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2730
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_megalithic_gate_imperial_citadel_a4",
+      "name_zh": "巨石门楼与帝国宫城",
+      "name_en": "Megalithic Gate and Imperial Citadel",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代外观；城镇中心/行政中心",
+      "visual_brief": "§07箭头序列明确四时代行政中心外观，本条为IV时代“巨石门楼与帝国宫城”；按一个阶段复合表述列项，不擅自拆成两个资产。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2730,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_adobe_stone_base_house",
+      "name_zh": "土坯石基屋",
+      "name_en": "Adobe House on Stone Base",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；民居/人口建筑",
+      "visual_brief": "§07明确民居外观之一为“土坯石基屋”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_stone_timber_courtyard",
+      "name_zh": "石木庭院",
+      "name_en": "Stone-and-Timber Courtyard",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；民居/人口建筑",
+      "visual_brief": "§07明确民居外观之一为“石木庭院”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_citadel_courtyard",
+      "name_zh": "王城院落",
+      "name_en": "Citadel Courtyard",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；民居/人口建筑",
+      "visual_brief": "§07明确民居外观之一为“王城院落”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_warrior_barracks",
+      "name_zh": "战士营",
+      "name_en": "Warrior Barracks",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；兵营/步兵训练建筑",
+      "visual_brief": "§07明确兵营外观之一为“战士营”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_royal_infantry_barracks",
+      "name_zh": "皇家步兵营",
+      "name_en": "Royal Infantry Barracks",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；兵营/步兵训练建筑",
+      "visual_brief": "§07明确兵营外观之一为“皇家步兵营”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_bow_spear_range",
+      "name_zh": "弓矛场",
+      "name_en": "Bow-and-Spear Range",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；靶场/投射训练建筑",
+      "visual_brief": "§07明确靶场外观之一为“弓矛场”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_royal_archery_range",
+      "name_zh": "皇家射场",
+      "name_en": "Royal Archery Range",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；靶场/投射训练建筑",
+      "visual_brief": "§07明确靶场外观之一为“皇家射场”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_chariot_shed",
+      "name_zh": "战车棚",
+      "name_en": "Chariot Shed",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；机动建筑/战车生产建筑",
+      "visual_brief": "§07明确机动建筑之一为“战车棚”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_chariot_yard",
+      "name_zh": "战车院",
+      "name_en": "Chariot Yard",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；机动建筑/战车生产建筑",
+      "visual_brief": "§07明确机动建筑之一为“战车院”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_royal_chariot_workshop",
+      "name_zh": "王室战车工坊",
+      "name_en": "Royal Chariot Workshop",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "era_note": "§08标注“古典时代”，未直接映射为I–IV编号",
+      "role_or_use": "时代未明确；机动建筑/战车生产与维修建筑",
+      "visual_brief": "§07列“王室战车营”，§08列c14_b02“王室战车工坊”并说明提高战车生产/维修效率；按王室战车机动建筑同模型合并别名。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731,
+        2734,
+        2743,
+        2800
+      ],
+      "status": "candidate",
+      "existing_id": "c14_b02",
+      "aliases": [
+        "王室战车营"
+      ]
+    },
+    {
+      "asset_id": "hittite_wooden_ram_shed",
+      "name_zh": "木制冲车棚",
+      "name_en": "Wooden Ram Shed",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；攻城工坊/冲车生产建筑",
+      "visual_brief": "§07明确攻城工坊之一为“木制冲车棚”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_siege_tower_workshop",
+      "name_zh": "攻城塔工坊",
+      "name_en": "Siege Tower Workshop",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；攻城工坊/攻城塔生产建筑",
+      "visual_brief": "§07明确攻城工坊之一为“攻城塔工坊”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_imperial_engineering_academy",
+      "name_zh": "帝国工程院",
+      "name_en": "Imperial Engineering Academy",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；攻城工坊/工程建筑",
+      "visual_brief": "§07明确攻城工坊之一为“帝国工程院”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_copper_ware_armory",
+      "name_zh": "铜器",
+      "name_en": "Copperware Armory Candidate",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；军械建筑",
+      "visual_brief": "§07原文仅列“军械建筑为铜器、青铜与皇家铸造院”；本条保留原词“铜器”，对应建筑全称与外观未明确，须候选确认。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_bronze_armory",
+      "name_zh": "青铜",
+      "name_en": "Bronze Armory Candidate",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；军械建筑",
+      "visual_brief": "§07原文仅列“军械建筑为铜器、青铜与皇家铸造院”；本条保留原词“青铜”，对应建筑全称与外观未明确，须候选确认。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_royal_foundry",
+      "name_zh": "皇家铸造院",
+      "name_en": "Royal Foundry",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；军械建筑/铸造建筑",
+      "visual_brief": "§07明确军械建筑之一为“皇家铸造院”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_storm_god_altar_temple",
+      "name_zh": "风暴神祭坛/神庙",
+      "name_en": "Storm God Altar/Temple",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；支援建筑/祭坛或神庙",
+      "visual_brief": "§07原文以“风暴神祭坛/神庙”列支援建筑；按同一风暴神支援建筑条目收列，不擅自判定为两套外观。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": [
+        "风暴神祭坛",
+        "风暴神庙"
+      ]
+    },
+    {
+      "asset_id": "hittite_highland_market",
+      "name_zh": "高原集市",
+      "name_en": "Highland Market",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；经济建筑/市场",
+      "visual_brief": "§07明确市场之一为“高原集市”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_imperial_trade_market",
+      "name_zh": "帝国商贸场",
+      "name_en": "Imperial Trade Market",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；经济建筑/市场",
+      "visual_brief": "§07明确市场之一为“帝国商贸场”。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_earthen_wall",
+      "name_zh": "土墙",
+      "name_en": "Earthen Wall",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；城防/城墙",
+      "visual_brief": "§07明确城防之一为“土墙”，按P03输出独立城墙模型。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_stone_wall",
+      "name_zh": "石墙",
+      "name_en": "Stone Wall",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；城防/城墙",
+      "visual_brief": "§07明确城防之一为“石墙”，按P03输出独立城墙模型。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_lion_gate",
+      "name_zh": "狮门",
+      "name_en": "Lion Gate",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "era_note": "§08标注“王权时代”，未直接映射为I–IV编号",
+      "role_or_use": "时代未明确；特色城防/文明地标/城门",
+      "visual_brief": "§07城防与地标、§08候选c14_b01均指向狮门；§07另写“哈图沙狮门”，按同一地标模型合并别名。§01/§02/§15强调狮门与战车浮雕的文化辨识度。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2664,
+        2672,
+        2731,
+        2734,
+        2742,
+        2800
+      ],
+      "status": "candidate",
+      "existing_id": "c14_b01",
+      "aliases": [
+        "哈图沙狮门"
+      ]
+    },
+    {
+      "asset_id": "hittite_megalithic_lion_gate_defense_line",
+      "name_zh": "巨石狮门防线",
+      "name_en": "Megalithic Lion Gate Defense Line",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；城防/防线",
+      "visual_brief": "§07明确城防之一为“巨石狮门防线”；与单独“狮门”及“斯芬克斯门”分列。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2664,
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "hittite_sphinx_gate",
+      "name_zh": "斯芬克斯门",
+      "name_en": "Sphinx Gate",
+      "id_origin": "generated",
+      "civilization_zh": "赫梯",
+      "civilization_slug": "hittite",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "时代未明确；文明地标/石门",
+      "visual_brief": "§07地标项明确“哈图沙狮门/斯芬克斯门”，其中哈图沙狮门并入狮门别名，本条为斯芬克斯门独立模型。 按P03设计RTS建筑，明确基础、墙体、屋顶、门窗、立柱、台阶和装饰结构，底部统一地平线，输出正交视图与结构拆分；仅按文档要求，不添加无关底座、人物、建筑或背景。 原文未给出的占地、层数、升级关系及专属细部须保留候选待确认，不补造。赫梯文明配色参考石灰灰、铜绿、赭红、深棕，材料参考玄武岩、石灰岩、青铜、木、皮革和陶器。",
+      "source_lines": [
+        2664,
+        2672,
+        2731
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    }
+  ],
+  "counts": {
+    "units": 47,
+    "buildings": 57,
+    "other": 0,
+    "total": 104
+  }
+}

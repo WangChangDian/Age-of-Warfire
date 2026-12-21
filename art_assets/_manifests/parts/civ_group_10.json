@@ -1,0 +1,2239 @@
+{
+  "scope": "civilizations",
+  "groups": [
+    {
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "faction_id": "CIV_NORSE",
+      "chapter": "19",
+      "source_lines": [
+        3411,
+        3563
+      ],
+      "stage": "后续扩展",
+      "publish_status": "PROPOSED"
+    },
+    {
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "faction_id": "CIV_YAMATO",
+      "chapter": "20",
+      "source_lines": [
+        3565,
+        3714
+      ],
+      "stage": "后续扩展",
+      "publish_status": "PROPOSED"
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "norse_farmer_a1",
+      "name_zh": "农民",
+      "name_en": "Norse Farmer",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代经济/采集与建造的基础村民。",
+      "visual_brief": "羊毛与皮革劳动服、结实体型、木质农具；铁灰、木棕、海蓝点缀，不使用带角头盔。",
+      "source_lines": [
+        3447
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_light_spearman_a1",
+      "name_zh": "轻矛兵",
+      "name_en": "Light Spearman",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代低成本轻步兵与前期骚扰。",
+      "visual_brief": "轻矛、圆盾、简易皮甲与羊毛衣；小尺寸轮廓突出矛与圆盾，铁灰/木棕，不使用带角头盔。",
+      "source_lines": [
+        3447
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_archer_a1",
+      "name_zh": "弓手",
+      "name_en": "Archer",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代基础远程单位。",
+      "visual_brief": "猎弓、箭袋、轻皮护具与备用小圆盾；松木、羊毛与皮革材质，不使用带角头盔。",
+      "source_lines": [
+        3447
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_scout_a1",
+      "name_zh": "斥候",
+      "name_en": "Scout",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代探路与侦察的步行斥候。",
+      "visual_brief": "便于奔跑的羊毛衣、短斧或短矛、小圆盾；海蓝布带与木棕皮具，轻装轮廓清晰。",
+      "source_lines": [
+        3447
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_axe_thrower_a1",
+      "name_zh": "投斧手",
+      "name_en": "Axe Thrower",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代远程/散兵投斧单位。",
+      "visual_brief": "手持投斧、腰挂备用斧与圆盾，轻皮甲和羊毛衣；铁灰斧刃、橡木柄，不使用带角头盔。",
+      "source_lines": [
+        3447
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_bondi_spearman_a2",
+      "name_zh": "Bondi 矛兵",
+      "name_en": "Bondi Spearman",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代Bondi自由民矛兵。",
+      "visual_brief": "Bondi自由民战士，长矛、圆盾、皮甲与羊毛衣；木棕、海蓝与铁灰，不使用带角头盔。",
+      "source_lines": [
+        3448
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_housecarl",
+      "name_zh": "Housecarl 近卫",
+      "name_en": "Housecarl Guard",
+      "id_origin": "section_13",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代稳定重步兵，盾牌与近战能力好、成本较高；盾墙核心。",
+      "visual_brief": "圆盾、重斧或近战武器、铁片甲与皮革层，体量略高于轻步兵；铁灰、海蓝、木棕，圆盾保留队伍色区，不使用带角头盔。",
+      "source_lines": [
+        3448,
+        3465,
+        3481,
+        3547
+      ],
+      "status": "candidate",
+      "existing_id": "c19_u01",
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_axe_thrower_a2",
+      "name_zh": "投斧兵",
+      "name_en": "Axe Thrower",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代投斧远程/散兵。",
+      "visual_brief": "较I时代投斧手配置更完整的皮护具与备用投斧携行，配圆盾、羊毛衣；突出投斧轮廓。",
+      "source_lines": [
+        3448
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_archer_a2",
+      "name_zh": "弓箭手",
+      "name_en": "Bow Archer",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代弓箭远程单位。",
+      "visual_brief": "长猎弓、箭袋、皮护臂与轻甲，备用小圆盾；松木弓、羊毛与皮革，不使用带角头盔。",
+      "source_lines": [
+        3448
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_light_raider_a2",
+      "name_zh": "轻装突袭者",
+      "name_en": "Light Raider",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代快速步兵突袭与骚扰。",
+      "visual_brief": "便于跑动的轻装诺斯突袭者，短斧、小圆盾、羊毛披布；海蓝、木棕、铁灰，不使用带角头盔。",
+      "source_lines": [
+        3448
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_hirdman_heavy_infantry_a3",
+      "name_zh": "Hirdman 重步兵",
+      "name_en": "Hirdman Heavy Infantry",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代Hirdman重步兵，承担正面盾阵。",
+      "visual_brief": "厚重圆盾、重斧或矛与铁片甲，铁灰为主、海蓝布与木棕皮革；体积厚重但不使用带角头盔。",
+      "source_lines": [
+        3449
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_berserker",
+      "name_zh": "狂战士",
+      "name_en": "Berserker",
+      "id_origin": "section_13",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代幻想化精英狂战士；短时积极进攻、控制弱，需疲劳/冷却或低护甲约束。",
+      "visual_brief": "幻想化精英狂战士，以爆发姿态、轻装和斧类武器表现，不使用带角头盔；羊毛、皮革与铁件，海蓝/木棕/铁灰，不添加魔法特效。",
+      "source_lines": [
+        3449,
+        3466,
+        3482,
+        3547
+      ],
+      "status": "candidate",
+      "existing_id": "c19_u02",
+      "aliases": [
+        "狂战士（游戏化精英）",
+        "狂战士（幻想化精英）"
+      ]
+    },
+    {
+      "asset_id": "norse_spear_guard_a3",
+      "name_zh": "长矛护卫",
+      "name_en": "Spear Guard",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代长矛护卫，阵线与护卫职责。",
+      "visual_brief": "长矛、圆盾、铁皮护具与羊毛披风，强调长矛直线轮廓；铁灰与海蓝主色。",
+      "source_lines": [
+        3449
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_longship_raider",
+      "name_zh": "长船登陆队",
+      "name_en": "Longship Landing Team",
+      "id_origin": "section_13",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代标准轻步兵，可使用公共运输与登陆规则；§13含行舟、靠岸、登陆、攻击水域模式。",
+      "visual_brief": "标准轻装登陆步兵，圆盾、斧或矛、皮甲与抗水披布；同一复合资产涵盖长船登陆水域动作概念，不拆出独立船体，不使用带角头盔。",
+      "source_lines": [
+        3449,
+        3467,
+        3483,
+        3547
+      ],
+      "status": "candidate",
+      "existing_id": "c19_u03",
+      "aliases": [
+        "海岸登陆队"
+      ]
+    },
+    {
+      "asset_id": "norse_battering_ram_a3",
+      "name_zh": "冲车",
+      "name_en": "Battering Ram",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "III时代机械攻城单位：冲车。",
+      "visual_brief": "橡木/松木框架、车轮车轴、绳索与撞木组成的诺斯冲车；铁件和皮革加固，木棕/铁灰，机械活动件可动且整体为一资产、不拆件。",
+      "source_lines": [
+        3449
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_elite_hirdman_a4",
+      "name_zh": "精锐 Hirdman",
+      "name_en": "Elite Hirdman",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代精锐Hirdman重步兵。",
+      "visual_brief": "升级版Hirdman重步兵，精工圆盾、重斧或矛与更完整铁片甲，铁灰、海蓝与琥珀金识别；不使用带角头盔。",
+      "source_lines": [
+        3450
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_royal_guard_a4",
+      "name_zh": "王室护卫",
+      "name_en": "Royal Guard",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代王室精锐护卫重步兵。",
+      "visual_brief": "王室护卫，圆盾、斧或矛、铁甲与琥珀金徽记，海蓝披风；保持诺斯轮廓，不使用带角头盔。",
+      "source_lines": [
+        3450
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_elite_axe_thrower_archer_a4",
+      "name_zh": "精锐投斧/弓手",
+      "name_en": "Elite Axe Thrower / Archer",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代精锐远程候选；文档以“投斧/弓手”并列，按一个候选条目登记，不擅自拆出未列名单位。",
+      "visual_brief": "精锐远程诺斯兵，使用投斧或猎弓，配备用圆盾与铁片/皮甲；铁灰、海蓝、木棕，圆盾保留队伍色区，不使用带角头盔。",
+      "source_lines": [
+        3450
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_sea_assault_team_a4",
+      "name_zh": "海上突击队",
+      "name_en": "Sea Assault Team",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代海上/海岸精锐突击步兵。",
+      "visual_brief": "精锐海上突击步兵，圆盾、斧或矛、防风格羊毛披布与铁甲，琥珀金/海蓝识别；不使用带角头盔，不添加未定义船只机制。",
+      "source_lines": [
+        3450
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_siege_engineering_team_a4",
+      "name_zh": "工程攻城队",
+      "name_en": "Siege Engineering Team",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代人形攻城工兵班组。",
+      "visual_brief": "诺斯攻城工兵人形代表，牛皮/羊毛工装、木工工具、绳索、铁件与轻防护；保持人形工程队概念，不补造未定义大型器械。",
+      "source_lines": [
+        3450
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_wooden_longhouse_a1",
+      "name_zh": "木制长屋",
+      "name_en": "Wooden Longhouse",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "I时代城镇中心/行政中心外观。",
+      "visual_brief": "I时代木制长屋式中心，橡木/松木长屋、木板或茅草顶、铁件加固与雕木门楣，低矮入口；木棕、海蓝、铁灰。",
+      "source_lines": [
+        3487
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_tribal_assembly_hall_a2",
+      "name_zh": "部族议事厅",
+      "name_en": "Tribal Assembly Hall",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "II时代城镇中心/行政中心外观。",
+      "visual_brief": "II时代部族议事厅，扩大长屋主厅与集会空间，雕木柱、羊毛帘与盾饰，可承接长屋升级。",
+      "source_lines": [
+        3487
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_great_royal_longhouse_a3",
+      "name_zh": "大型王庭长屋",
+      "name_en": "Great Royal Longhouse",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "III时代城镇中心/行政中心外观。",
+      "visual_brief": "III时代大型王庭长屋，成组木屋与更大主厅、雕木龙纹/兽首、琥珀金饰，保持诺斯木构气质。",
+      "source_lines": [
+        3487
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_royal_hall_a4",
+      "name_zh": "诺斯王权大厅",
+      "name_en": "Royal Hall",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代城镇中心/行政中心外观。",
+      "visual_brief": "IV时代诺斯王权大厅，恢弘木构王厅、雕刻木柱与龙首/盾饰，铁灰、海蓝、木棕与琥珀金。",
+      "source_lines": [
+        3488
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_farm_wooden_cabin",
+      "name_zh": "农庄木屋",
+      "name_en": "Farm Wooden Cabin",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑。",
+      "visual_brief": "农庄木屋，低矮木构、草顶、石基与围栏，质朴农具和储量空间；橡木、松木、羊毛。",
+      "source_lines": [
+        3488
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_longhouse_residence",
+      "name_zh": "长屋",
+      "name_en": "Longhouse Dwelling",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑。",
+      "visual_brief": "民居长屋，共享长厅、火塘/通风与木草屋面，圆盾和羊毛生活细节不喧宾夺主。",
+      "source_lines": [
+        3488
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_harbor_town_dwelling",
+      "name_zh": "港湾城镇住宅",
+      "name_en": "Harbor Town Dwelling",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑。",
+      "visual_brief": "港湾城镇住宅，临岸木构、栈木基座、绳索与皮革防潮细节，海蓝/木棕主色。",
+      "source_lines": [
+        3488
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_warrior_barracks_hut",
+      "name_zh": "战士营棚",
+      "name_en": "Warrior Barracks Shed",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营建筑。",
+      "visual_brief": "战士营棚，简易木棚、盾架与武器架，橡木、皮革、羊毛材质。",
+      "source_lines": [
+        3488
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_shield_wall_training_ground",
+      "name_zh": "盾墙训练场",
+      "name_en": "Shield Wall Training Ground",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营/盾墙列阵训练设施。",
+      "visual_brief": "盾墙训练场，木栅围合、圆盾木桩与列阵标线，表现实体训练设施而非技能特效。",
+      "source_lines": [
+        3488
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_hirdman_barracks",
+      "name_zh": "Hirdman 军营",
+      "name_en": "Hirdman Barracks",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营/重步兵训练与驻营建筑。",
+      "visual_brief": "Hirdman军营，较正式长屋营房、盾牌与斧架、训练场入口，铁灰、木棕与海蓝。",
+      "source_lines": [
+        3488
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_hunting_bow_range",
+      "name_zh": "猎弓场",
+      "name_en": "Hunting Bow Range",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "靶场/投射训练场。",
+      "visual_brief": "猎弓场，林木掩映的木靶、草垛箭靶与射道，简朴木构。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_axe_bow_training_ground",
+      "name_zh": "投斧/弓训练场",
+      "name_en": "Axe and Bow Training Ground",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "靶场/投斧与弓箭训练场，整体一建筑资产。",
+      "visual_brief": "投斧/弓复合训练场，木靶、投斧架、箭靶与射道组合，不拆分训练设施。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_stable",
+      "name_zh": "马棚",
+      "name_en": "Stable",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑；文档注明后期/盟友使用。",
+      "visual_brief": "马棚，松木棚架、马栏、草料与缰绳，适配后期或盟友使用，不采用外来宫殿风格。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": [
+        "马棚（后期/盟友）"
+      ]
+    },
+    {
+      "asset_id": "norse_coastal_muster_ground",
+      "name_zh": "海岸集结场",
+      "name_en": "Coastal Muster Ground",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑/海岸兵力集结场。",
+      "visual_brief": "海岸集结场，木栈台、系船桩、盾牌令架与集合空地，龙首木雕和海蓝点缀。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_woodworker_shed",
+      "name_zh": "木工棚",
+      "name_en": "Woodworker Shed",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城工坊/木工建筑。",
+      "visual_brief": "木工棚，锯木架、原木堆、工具架与开放棚屋，橡木/松木材质。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_battering_ram_workshop",
+      "name_zh": "冲车工坊",
+      "name_en": "Battering Ram Workshop",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城工坊/冲车制造建筑。",
+      "visual_brief": "冲车工坊，木工台、车轮与撞木构件、绳索、铁箍，能辨认冲车生产用途。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_blacksmith_shed",
+      "name_zh": "铁匠棚",
+      "name_en": "Blacksmith Shed",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "军械工坊/铁匠建筑。",
+      "visual_brief": "铁匠棚，石炉、铁砧、风箱与铁料；铁灰为主、克制暖色炉火，不添加特效。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_shipyard",
+      "name_zh": "造船院",
+      "name_en": "Shipyard",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "军械工坊/造船建筑。",
+      "visual_brief": "造船院，船台、木肋骨架、龙骨、铆钉与绳索，突出长船木构而不新增独立舰船资产。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_ancestor_altar",
+      "name_zh": "祖灵祭坛",
+      "name_en": "Ancestor Altar",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "支援建筑/祖灵祭祀。",
+      "visual_brief": "祖灵祭坛，木石小祭坛、雕刻骨/木、羊毛供品与火盆，克制仪式细节。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_runestone_ritual_ground",
+      "name_zh": "符文石祭祀场",
+      "name_en": "Runestone Ritual Ground",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "支援建筑/符文石祭祀场。",
+      "visual_brief": "符文石祭祀场，立石/石板刻纹、木围栏与祭台；仅实体雕刻，不添加魔法符文特效。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_farm_market",
+      "name_zh": "农庄集市",
+      "name_en": "Farm Market",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "经济/交易与仓储建筑。",
+      "visual_brief": "农庄集市，木摊棚、谷物/羊毛/皮革货垛与围栏，质朴农庄尺度。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_coastal_trading_post",
+      "name_zh": "海岸交易营",
+      "name_en": "Coastal Trading Post",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "经济/海岸交易建筑。",
+      "visual_brief": "海岸交易营，木栈、仓棚、系船桩与海蓝帆布，货垛和绳索清晰。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_north_sea_trade_market",
+      "name_zh": "北海贸易集市",
+      "name_en": "North Sea Trade Market",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "经济/贸易建筑。",
+      "visual_brief": "北海贸易集市，较大木构集市、帆布棚、货栈与海蓝/琥珀金商旗，保持木质海岸风貌。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_wooden_palisade",
+      "name_zh": "木栅",
+      "name_en": "Wooden Palisade",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防/可拼接木栅段。",
+      "visual_brief": "木栅，尖锐原木排栅、绑绳与横梁，可分段拼接并与城防体系衔接。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_shield_wall_fortification",
+      "name_zh": "盾墙",
+      "name_en": "Shield Wall Fortification",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防设施（§07明确列于城防）；不使用科技或被动图标表达。",
+      "visual_brief": "城防盾墙，叠置圆盾/盾面、木梁与支撑，厚重防御轮廓；仅实体设施，不表现科技特效。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_bay_fort",
+      "name_zh": "海湾堡",
+      "name_en": "Bay Fort",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防/海湾堡垒。",
+      "visual_brief": "海湾堡，木石小堡、望台、垛口与临水木桩，海蓝、木棕、铁灰配色。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_longship_dock",
+      "name_zh": "长船码头",
+      "name_en": "Longship Dock",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "王权时代特色建筑与地标；解锁长船和海岸运输（候选）。",
+      "visual_brief": "长船码头，木栈桥、船台、系船桩、龙骨支架与龙首旗杆，长船与海岸运输识别明确。",
+      "source_lines": [
+        3489,
+        3491,
+        3500
+      ],
+      "status": "candidate",
+      "existing_id": "c19_b01",
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_royal_longship_hall",
+      "name_zh": "王室长船厅",
+      "name_en": "Royal Longship Hall",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "文明地标/王室长船厅。",
+      "visual_brief": "王室长船厅，大型木构船厅与王权雕像、龙首梁、盾列及海蓝/琥珀金标识，突出长船王权。",
+      "source_lines": [
+        3489
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "norse_thing_assembly_hall",
+      "name_zh": "Thing 议事大厅",
+      "name_en": "Thing Assembly Hall",
+      "id_origin": "derived",
+      "civilization_zh": "诺斯/维京",
+      "civilization_slug": "norse",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "古典时代特色建筑；集结/命令效率（候选）。",
+      "visual_brief": "Thing议事大厅，开敞木构集会空间、议事位、雕刻柱与盾饰，表现集结与议事用途。",
+      "source_lines": [
+        3491,
+        3492,
+        3501
+      ],
+      "status": "candidate",
+      "existing_id": "c19_b02",
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_villager_a1",
+      "name_zh": "村民",
+      "name_en": "Villager",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代经济/采集与建造基础村民。",
+      "visual_brief": "麻布衣、木/陶农具与简素防护，土陶赭、漆黑和青铜金点缀；不采用后世武士装备。",
+      "source_lines": [
+        3600
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_archer_a1",
+      "name_zh": "弓手",
+      "name_en": "Archer",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代基础远程弓手。",
+      "visual_brief": "弥生末至古坟早期木弓、箭袋、麻布与皮护具，简素发式；不使用后世武士甲或成熟太刀。",
+      "source_lines": [
+        3600
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_short_spearman_a1",
+      "name_zh": "短矛兵",
+      "name_en": "Short Spearman",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代近战短矛兵。",
+      "visual_brief": "短矛、木盾、麻布/皮护具，土陶赭与木色为主；早期直刀或短剑辅助但不做后世武士造型。",
+      "source_lines": [
+        3600
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_slinger_a1",
+      "name_zh": "投石兵",
+      "name_en": "Slinger",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代远程投石单位。",
+      "visual_brief": "投石索、腰间石子袋、轻麻布衣与小木盾；仅表现人形与携行器具，不生成单独投石投射物资产。",
+      "source_lines": [
+        3600
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_forest_scout_a1",
+      "name_zh": "森林斥候",
+      "name_en": "Forest Scout",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代森林探路与侦察步行单位。",
+      "visual_brief": "轻便麻布/皮衣、短矛或轻弓、便于林地行动的简化轮廓；土陶赭、木棕、漆黑点缀。",
+      "source_lines": [
+        3600
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_infantry_a2",
+      "name_zh": "大和步兵",
+      "name_en": "Yamato Infantry",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代基础近战步兵。",
+      "visual_brief": "短矛或早期直刀、木盾、简素片甲/皮甲与麻布衣，漆黑与朱红点缀；不使用后世武士甲。",
+      "source_lines": [
+        3601
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_yumi_archer",
+      "name_zh": "大和弓兵",
+      "name_en": "Yamato Bow Archer",
+      "id_origin": "section_13",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代通用弓兵，射击效率较高、贴身后脆弱；§05/§06特色单位，映射§04“弓兵”。",
+      "visual_brief": "木弓、箭袋、挂甲片/麻布皮甲与早期直刀副武器；漆黑、朱红、土陶赭、青铜金，不使用后世武士甲或成熟太刀。",
+      "source_lines": [
+        3601,
+        3619,
+        3635,
+        3698
+      ],
+      "status": "candidate",
+      "existing_id": "c20_u02",
+      "aliases": [
+        "弓兵"
+      ]
+    },
+    {
+      "asset_id": "yamato_spearman_a2",
+      "name_zh": "长矛兵",
+      "name_en": "Spearman",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代长矛阵线兵。",
+      "visual_brief": "长矛、木盾、简素片甲与麻布衣，强调长矛直线轮廓；漆黑/朱红/土陶赭，不使用后世武士甲。",
+      "source_lines": [
+        3601
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_early_mounted_guard",
+      "name_zh": "早期骑乘武人",
+      "name_en": "Early Mounted Warrior",
+      "id_origin": "section_13",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "II时代后段解锁的早期轻/中骑兵，侦察与侧翼；§05/§06特色单位，映射§04“轻装马队（时代后段）”。",
+      "visual_brief": "骑手、马匹、鞍具与缰绳整体复合建模不拆分；骑手着麻布、皮甲与简素挂甲片，配木弓或短矛，马具保持3–7世纪早期形制，不采用战国装备。",
+      "source_lines": [
+        3601,
+        3620,
+        3636,
+        3698
+      ],
+      "status": "candidate",
+      "existing_id": "c20_u03",
+      "aliases": [
+        "轻装马队（时代后段）",
+        "轻装马队"
+      ]
+    },
+    {
+      "asset_id": "yamato_artisan_a2",
+      "name_zh": "工匠",
+      "name_en": "Artisan",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代经济/建造工匠。",
+      "visual_brief": "麻布/短皮围裙、木工与漆作工具、简素束发；木材、土陶赭、漆黑点缀，不采用后世装束。",
+      "source_lines": [
+        3601
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_keiko_guard",
+      "name_zh": "挂甲武人",
+      "name_en": "Keiko Guard",
+      "id_origin": "section_13",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代精锐步兵，片状铁甲/挂甲配弓矢或近战武器；不使用后世武士甲。",
+      "visual_brief": "片状铁甲/挂甲、早期直刀或短剑、木弓与箭、麻布和漆甲片；漆黑、朱红、土陶赭、青铜金，明确排除后世武士甲。",
+      "source_lines": [
+        3602,
+        3618,
+        3634,
+        3698
+      ],
+      "status": "candidate",
+      "existing_id": "c20_u01",
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_elite_archer_a3",
+      "name_zh": "精锐弓兵",
+      "name_en": "Elite Archer",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代精锐远程弓兵。",
+      "visual_brief": "更强化的木弓、箭袋、挂甲片与麻布皮甲，配早期直刀；漆黑、朱红、青铜金识别，不使用后世武士甲。",
+      "source_lines": [
+        3602
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_mounted_warrior_a3",
+      "name_zh": "骑乘武人",
+      "name_en": "Mounted Warrior",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "III时代侧翼与侦察骑兵。",
+      "visual_brief": "骑手、马匹、鞍具、缰绳与护具整体复合建模不拆分；骑手着麻布/皮甲与挂甲片，马具保持早期形制，不采用战国装备。",
+      "source_lines": [
+        3602
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_shield_infantry_a3",
+      "name_zh": "盾牌步兵",
+      "name_en": "Shield Infantry",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代盾牌近战步兵。",
+      "visual_brief": "木盾、短矛或早期直刀、片状挂甲与麻布衣，盾面留队伍色区；漆黑、朱红、土陶赭，不使用后世武士甲。",
+      "source_lines": [
+        3602
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_siege_artisan_a3",
+      "name_zh": "攻城工匠",
+      "name_en": "Siege Artisan",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代人形攻城工匠。",
+      "visual_brief": "人形攻城工匠代表，麻布/皮革工装、木工工具、绳索与简素木构件；不补造未明确的大型独立器械。",
+      "source_lines": [
+        3602
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_royal_guard_a4",
+      "name_zh": "王室卫队",
+      "name_en": "Royal Guard",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代王室精锐卫队。",
+      "visual_brief": "挂甲片与漆甲细节、早期直刀/短剑、木弓/箭，漆黑朱红与青铜金装饰；保持古坟/飞鸟早期形制，不使用后世武士甲。",
+      "source_lines": [
+        3603
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_elite_keiko_cavalry_a4",
+      "name_zh": "精锐挂甲骑兵",
+      "name_en": "Elite Keiko Cavalry",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代精锐挂甲骑兵。",
+      "visual_brief": "骑手、马匹、鞍具、缰绳与护具整体复合建模不拆分；骑手着挂甲片与榴红/漆黑漆甲细节，马具为早期形制，不采用战国马铠。",
+      "source_lines": [
+        3603
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_court_archer_a4",
+      "name_zh": "宫廷弓兵",
+      "name_en": "Court Archer",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代宫廷精锐弓兵。",
+      "visual_brief": "精工木弓、箭袋、挂甲片与宫廷漆甲细节，漆黑、朱红、青铜金；不使用后世武士甲或成熟太刀。",
+      "source_lines": [
+        3603
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_engineering_team_a4",
+      "name_zh": "工程队",
+      "name_en": "Engineering Team",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代人形工程队。",
+      "visual_brief": "人形工程队代表，麻布/皮革工装、木工工具、绳索、木石构配件与简素护具；不拆分或补造未定义机械。",
+      "source_lines": [
+        3603
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_large_wood_stone_siege_group_a4",
+      "name_zh": "大型木石攻城组",
+      "name_en": "Large Wood-Stone Siege Group",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代大型木石复合攻城单位。",
+      "visual_brief": "大型木质攻城构架与石质配重/投射组件组成的机械行动单位，含车轮、车轴、支架、绳索与活动件；整体一套资产、组件可动不拆件，不添加独立投射物模型。",
+      "source_lines": [
+        3603
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_raised_wood_hall_a1",
+      "name_zh": "高床木构厅",
+      "name_en": "Raised Wooden Hall",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "I时代城镇中心/行政中心外观。",
+      "visual_brief": "I时代高床木构厅，架空木柱、茅草或木板顶、低矮入口与栏缘；漆黑、朱红、土陶赭与木材。",
+      "source_lines": [
+        3640
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_wood_stone_royal_hall_a2",
+      "name_zh": "大和木石王厅",
+      "name_en": "Yamato Wood-Stone Royal Hall",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "II时代城镇中心/行政中心外观。",
+      "visual_brief": "II时代大和木石王厅，木构主厅结合石基/石垣台基，青铜金饰，保持3–7世纪早期形制。",
+      "source_lines": [
+        3640
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_court_wood_center_a3",
+      "name_zh": "宫廷式木构中心",
+      "name_en": "Court-Style Wooden Center",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "III时代城镇中心/行政中心外观。",
+      "visual_brief": "III时代宫廷式木构中心，规则柱网、回廊、朱红柱、木构大屋顶与青铜金饰。",
+      "source_lines": [
+        3640
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_great_palace_vermilion_gate_a4",
+      "name_zh": "大型宫城与朱红门楼",
+      "name_en": "Great Palace and Vermilion Gatehouse",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代城镇中心/行政中心复合外观。",
+      "visual_brief": "IV时代大型宫城与朱红门楼复合体，宫城院墙、朱红门楼、漆黑木柱与青铜金饰；整体一座阶段资产，不拆宫城/门楼。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_pit_raised_dwelling_a1",
+      "name_zh": "竖穴/高床住居",
+      "name_en": "Pit / Raised-Floor Dwelling",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "I时代民居/人口建筑起始形态；文档以“竖穴/高床住居”并列。",
+      "visual_brief": "I时代土穴半地下与架空木屋两种早期低矮居住参考，茅草、木、土陶赭与麻布；按一个候选条目登记。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_raised_storehouse_a2",
+      "name_zh": "高床仓",
+      "name_en": "Raised Storehouse",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "II时代民居/人口建筑升级形态。",
+      "visual_brief": "II时代高床仓，架空木仓、防潮木柱、茅草顶与高台梯，储粮轮廓简洁。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_courtyard_wood_residence_a3",
+      "name_zh": "庭院木构住宅",
+      "name_en": "Courtyard Wooden Residence",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "III时代民居/人口建筑升级形态。",
+      "visual_brief": "III时代庭院木构住宅，围合院落、木构屋舍、低墙与朱红/漆黑梁柱，保持早期大和住居。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_court_residential_quarter_a4",
+      "name_zh": "宫廷居住区",
+      "name_en": "Court Residential Quarter",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代民居/人口建筑升级形态。",
+      "visual_brief": "IV时代宫廷居住区，成组木构院落、回廊、朱红门柱与青铜金饰，保持古坟/飞鸟早期木构而非城郭。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_tribal_warrior_shed",
+      "name_zh": "部族战士棚",
+      "name_en": "Tribal Warrior Shed",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营建筑。",
+      "visual_brief": "部族战士棚，简易木茅棚、木盾/短矛架与围栏，土陶赭与木材。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_garrison",
+      "name_zh": "大和驻军营",
+      "name_en": "Yamato Garrison",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营/驻军建筑。",
+      "visual_brief": "大和驻军营，木石台基营房、集体寝居、兵器架与训练空地，漆黑朱红点缀。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_keiko_training_yard",
+      "name_zh": "挂甲训练院",
+      "name_en": "Keiko Training Ground",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营/挂甲兵训练院。",
+      "visual_brief": "挂甲训练院，木构训练棚、挂甲演武场、木靶与兵器架，朱红标识；不使用后世城郭元素。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_hunting_bow_range",
+      "name_zh": "狩猎弓场",
+      "name_en": "Hunting Bow Range",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "靶场/投射训练场。",
+      "visual_brief": "狩猎弓场，林缘射道、草垛与木架标靶，简朴木构，土陶赭与木色。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_wooden_target_range",
+      "name_zh": "木靶弓场",
+      "name_en": "Wooden Target Range",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "靶场/弓箭训练场。",
+      "visual_brief": "木靶弓场，木靶、草束、箭挡与射道棚，靶位清晰。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_court_archer_training_ground",
+      "name_zh": "宫廷弓兵训练院",
+      "name_en": "Court Archer Training Ground",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "靶场/宫廷弓兵训练院。",
+      "visual_brief": "宫廷弓兵训练院，规整木构射廊、朱红柱、木靶与兵器架；宫廷式木构但非后世城郭。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_early_stable",
+      "name_zh": "早期马棚",
+      "name_en": "Early Stable",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑/早期马棚。",
+      "visual_brief": "早期马棚，原木棚架、马栏、草料与简素缰具，符合3–7世纪形制。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_post_station",
+      "name_zh": "驿站",
+      "name_en": "Post Station",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑/驿站。",
+      "visual_brief": "驿站，木构馆舍、马栏、货棚与入口小广场，低层高床/木构风。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_royal_riding_training_ground",
+      "name_zh": "王室骑乘训练场",
+      "name_en": "Royal Riding Training Ground",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑/王室骑乘训练场。",
+      "visual_brief": "王室骑乘训练场，木构观礼廊、骑术场地、马栏与朱红标识；不使用战国马防具或城郭造型。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_woodworker_shed",
+      "name_zh": "木工棚",
+      "name_en": "Woodworker Shed",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城建筑/木工坊。",
+      "visual_brief": "木工棚，原木、锯架、工具台与开放棚屋，土陶赭与木色。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_simple_siege_works",
+      "name_zh": "简易攻具",
+      "name_en": "Simple Siege Works",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城建筑项；文档列于攻城建筑，不另造投射物资产。",
+      "visual_brief": "简易攻具工棚，基础木构施工台、木槽、绳索与工具架；表现构筑设施而非单独投射物。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_large_wood_stone_engineering_yard",
+      "name_zh": "大型木石工程院",
+      "name_en": "Large Wood-Stone Engineering Yard",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城建筑/大型木石工程院。",
+      "visual_brief": "大型木石工程院，木构工坊、石料/木梁加工区、吊架、脚手架与图纸卷，规模明显大于木工棚。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_iron_lacquer_armor_workshop",
+      "name_zh": "铁器与漆甲工坊",
+      "name_en": "Iron and Lacquer-Armor Workshop",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "军械工坊/铁器与漆甲制造。",
+      "visual_brief": "铁器与漆甲工坊，铁炉、铁砧、漆桶、甲片挂架与木工作台，漆黑、朱红、青铜金，不添加特效。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_nature_ritual_ground",
+      "name_zh": "自然祭祀场",
+      "name_en": "Nature Ritual Ground",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "支援建筑/自然祭祀。",
+      "visual_brief": "自然祭祀场，木柱/巨石圣域、简朴绳木与供台，克制仪式细节，不添加魔法特效。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_early_shrine",
+      "name_zh": "神社雏形",
+      "name_en": "Early Shrine",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "支援建筑/早期神社雏形。",
+      "visual_brief": "神社雏形，高床木构小社、朱红柱梁、茅草或木屋顶、参道与祭器，保持古坟/飞鸟早期形制。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_asuka_temple_shrine_composite_landmark",
+      "name_zh": "飞鸟式寺院/神社复合地标",
+      "name_en": "Asuka Temple-Shrine Composite Landmark",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "支援建筑/飞鸟式寺院与神社复合地标，整体一资产。",
+      "visual_brief": "飞鸟式寺院/神社复合地标，木构堂塔与高床小社复合布局，朱红/漆黑木、石基与青铜金；不拆复合地标。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_village_exchange_ground",
+      "name_zh": "村落交换场",
+      "name_en": "Village Exchange Ground",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "经济/村落交换建筑。",
+      "visual_brief": "村落交换场，木摊、草席、陶器、谷物与麻布货垛，简朴围合，土陶赭与木色。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_warehouse_market",
+      "name_zh": "仓储市场",
+      "name_en": "Warehouse Market",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "经济/仓储与市场建筑。",
+      "visual_brief": "仓储市场，高床木仓、市场棚、货台与围栏，储运和交易识别明确。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_wooden_palisade",
+      "name_zh": "木栅",
+      "name_en": "Wooden Palisade",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防/可拼接木栅段。",
+      "visual_brief": "木栅，原木排栅、绑绳、横梁与门柱，可分段拼接。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_earthen_rampart",
+      "name_zh": "土垒",
+      "name_en": "Earthen Rampart",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防/夯土垒。",
+      "visual_brief": "土垒，夯土堤、木桩护坡与顶部栅栏，土陶赭与木材。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_wood_stone_fortress",
+      "name_zh": "木石寨城",
+      "name_en": "Wood-Stone Fortress",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防/木石寨城。",
+      "visual_brief": "木石寨城，石基寨墙、木构望台/门楼与栅栏，保持早期木石寨城而非后世战国城郭。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_palace_defense_line",
+      "name_zh": "宫城防线",
+      "name_en": "Palace Defense Line",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防/宫城连续防线。",
+      "visual_brief": "宫城防线，木石围垣、朱红门、角部望台与连续栅段，能作为独立防御设施与宫城衔接。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_kofun_royal_tomb",
+      "name_zh": "古坟王陵",
+      "name_en": "Kofun Royal Tomb",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "王权/古典时代特色建筑与文明地标；王权威望/人口或视野小幅加成（候选）。",
+      "visual_brief": "古坟王陵，前圆后方钥匙孔形封土陵、环壕/石列、埴轮列与祭台，土陶赭与植被覆盖；不添加后世神社或城郭。",
+      "source_lines": [
+        3641,
+        3644,
+        3652
+      ],
+      "status": "candidate",
+      "existing_id": "c20_b01",
+      "aliases": [
+        "古坟"
+      ]
+    },
+    {
+      "asset_id": "yamato_haniwa_group",
+      "name_zh": "埴轮群",
+      "name_en": "Haniwa Group",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "文明地标/埴轮群。",
+      "visual_brief": "埴轮群，成列陶俑与圆筒埴轮列阵，土陶赭原始陶色，作为陵墓礼仪地标而非祭仪建筑。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_palace_landmark",
+      "name_zh": "大和宫城",
+      "name_en": "Yamato Palace",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "文明地标/大和宫城。",
+      "visual_brief": "大和宫城，古坟/飞鸟早期大型高床木构宫室群、朱红门柱、宫墙与石木台基，青铜金饰；不使用江户城或战国天守。",
+      "source_lines": [
+        3641
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "yamato_haniwa_ritual_hall",
+      "name_zh": "埴轮祭仪院",
+      "name_en": "Haniwa Ritual Hall",
+      "id_origin": "derived",
+      "civilization_zh": "古日本·大和/古坟",
+      "civilization_slug": "yamato",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "古典时代特色支援建筑；文化/守备支援科技（候选）。",
+      "visual_brief": "埴轮祭仪院，高床木构祭仪厅、埴轮列阵/陶俑祭坛、朱红柱梁与土陶赭陶器，保持早期木构与仪式感。",
+      "source_lines": [
+        3644,
+        3653
+      ],
+      "status": "candidate",
+      "existing_id": "c20_b02",
+      "aliases": []
+    }
+  ],
+  "counts": {
+    "units": 40,
+    "buildings": 63,
+    "other": 0,
+    "total": 103
+  }
+}

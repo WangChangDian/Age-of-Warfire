@@ -1,0 +1,2998 @@
+{
+  "scope": "civilizations",
+  "groups": [
+    {
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "counts": {
+        "units": 25,
+        "buildings": 42,
+        "other": 0,
+        "total": 67
+      }
+    },
+    {
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "counts": {
+        "units": 24,
+        "buildings": 43,
+        "other": 0,
+        "total": 67
+      }
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "greek_villager",
+      "name_zh": "村民",
+      "name_en": "Villager",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "工人/村民",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_light_militia",
+      "name_zh": "轻装民兵",
+      "name_en": "Light Militia",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "轻步兵",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_slinger",
+      "name_zh": "投石兵",
+      "name_en": "Slinger",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "弓兵/远程兵",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_short_spearman",
+      "name_zh": "短矛兵",
+      "name_en": "Short Spearman",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "枪矛兵",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_scout",
+      "name_zh": "斥候",
+      "name_en": "Scout",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "侦察单位",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_heavy_infantry",
+      "name_zh": "重装步兵",
+      "name_en": "Heavy Infantry",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "剑盾/重步兵",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_peltast_javelin",
+      "name_zh": "标枪兵",
+      "name_en": "Peltast Javelin",
+      "id_origin": "source",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "短射程高机动，对轻装与骑乘目标有战术优势",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        988
+      ],
+      "status": "listed_unlock; candidate",
+      "existing_id": "greek_peltast_javelin",
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_archer",
+      "name_zh": "弓箭手",
+      "name_en": "Archer",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "弓兵/远程兵",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_light_cavalry",
+      "name_zh": "轻骑兵",
+      "name_en": "Light Cavalry",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "机动兵",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_shield_guard",
+      "name_zh": "盾牌护卫",
+      "name_en": "Shield Guard",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_engineer",
+      "name_zh": "工兵",
+      "name_en": "Engineer",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "支援单位：工兵",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_elite_phalanx_soldier",
+      "name_zh": "精锐方阵兵",
+      "name_en": "Elite Phalanx Soldier",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_heavy_javelineer",
+      "name_zh": "重装标枪兵",
+      "name_en": "Heavy Javelineer",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_mercenary_cavalry",
+      "name_zh": "雇佣骑兵",
+      "name_en": "Mercenary Cavalry",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_torsion_ballista",
+      "name_zh": "扭力弩炮",
+      "name_en": "Torsion Ballista",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "攻城单位",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_battering_ram",
+      "name_zh": "冲车",
+      "name_en": "Battering Ram",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "攻城单位",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_medic_support",
+      "name_zh": "医者支援",
+      "name_en": "Medic Support",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "支援单位",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_city_royal_guard",
+      "name_zh": "城邦/皇家卫队",
+      "name_en": "City-State/Royal Guard",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": [
+        "城邦卫队",
+        "皇家卫队"
+      ]
+    },
+    {
+      "asset_id": "greek_elite_phalanx",
+      "name_zh": "精锐方阵",
+      "name_en": "Elite Phalanx",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_elite_cavalry",
+      "name_zh": "精锐骑兵",
+      "name_en": "Elite Cavalry",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "role_or_use": "",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_heavy_ballista",
+      "name_zh": "重型弩炮",
+      "name_en": "Heavy Ballista",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "role_or_use": "攻城单位",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_catapult",
+      "name_zh": "投石机",
+      "name_en": "Catapult",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "role_or_use": "攻城单位",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_tactical_support_unit",
+      "name_zh": "战术支援单位",
+      "name_en": "Tactical Support Unit",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "",
+      "visual_brief": "",
+      "source_lines": [
+        930,
+        939
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_hoplite_phalanx",
+      "name_zh": "重装方阵兵",
+      "name_en": "Hoplite Phalanx",
+      "id_origin": "source",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": null,
+      "role_or_use": "成阵时正面防御提高；侧翼/背后防御下降，移动与转向降低",
+      "visual_brief": "方阵盾牌朝向、长矛长度和转向动画需统一",
+      "source_lines": [
+        956,
+        988
+      ],
+      "status": "candidate",
+      "existing_id": "greek_hoplite_phalanx",
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_companion_cavalry",
+      "name_zh": "伙伴/城邦雇佣骑兵",
+      "name_en": "Companion/City-State Mercenary Cavalry",
+      "id_origin": "source",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": null,
+      "role_or_use": "冲锋窗口短，突入后伤害高；脱离后需重新组织",
+      "visual_brief": "",
+      "source_lines": [
+        956,
+        988
+      ],
+      "status": "candidate",
+      "existing_id": "greek_companion_cavalry",
+      "aliases": [
+        "伙伴骑兵",
+        "城邦雇佣骑兵"
+      ]
+    },
+    {
+      "asset_id": "greek_town_center_a1",
+      "name_zh": "城镇中心 I",
+      "name_en": "Town Center I",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "城镇中心/行政中心：村民生产、时代升级、基地核心",
+      "visual_brief": "木梁石基议事厅",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_town_center_a2",
+      "name_zh": "城镇中心 II",
+      "name_en": "Town Center II",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "城镇中心/行政中心：村民生产、时代升级、基地核心",
+      "visual_brief": "石砌城邦厅、初级柱廊",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_town_center_a3",
+      "name_zh": "城镇中心 III",
+      "name_en": "Town Center III",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "城镇中心/行政中心：村民生产、时代升级、基地核心",
+      "visual_brief": "大理石广场、柱式大厅",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_town_center_a4",
+      "name_zh": "城镇中心 IV",
+      "name_en": "Town Center IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "城镇中心/行政中心：村民生产、时代升级、基地核心",
+      "visual_brief": "卫城行政中心、宏大阶梯",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_house_a1",
+      "name_zh": "房屋 I",
+      "name_en": "House I",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "民居/人口建筑：增加人口上限",
+      "visual_brief": "木石民居、陶瓦",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_house_a2",
+      "name_zh": "房屋 II",
+      "name_en": "House II",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "民居/人口建筑：增加人口上限",
+      "visual_brief": "白灰墙、红陶瓦",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_house_a3",
+      "name_zh": "房屋 III",
+      "name_en": "House III",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "民居/人口建筑：增加人口上限",
+      "visual_brief": "带柱廊庭院、蓝白门饰",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_house_a4",
+      "name_zh": "房屋 IV",
+      "name_en": "House IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "民居/人口建筑：增加人口上限",
+      "visual_brief": "多庭院联排、雕像装饰",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_barracks_a1",
+      "name_zh": "兵营 I",
+      "name_en": "Barracks I",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "兵营：近战/枪矛/盾兵训练",
+      "visual_brief": "木质盾墙训练场",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_barracks_a2",
+      "name_zh": "兵营 II",
+      "name_en": "Barracks II",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "兵营：近战/枪矛/盾兵训练",
+      "visual_brief": "石柱军营",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_barracks_a3",
+      "name_zh": "兵营 III",
+      "name_en": "Barracks III",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "兵营：近战/枪矛/盾兵训练",
+      "visual_brief": "方阵兵营、青铜兵器架",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_barracks_a4",
+      "name_zh": "兵营 IV",
+      "name_en": "Barracks IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "兵营：近战/枪矛/盾兵训练",
+      "visual_brief": "精锐卫队营、石雕门廊",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_archery_range_a1",
+      "name_zh": "靶场 I",
+      "name_en": "Archery Range I",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "靶场/投射训练场：弓/弩/投矛/投石训练",
+      "visual_brief": "木靶场",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_archery_range_a2",
+      "name_zh": "靶场 II",
+      "name_en": "Archery Range II",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "靶场/投射训练场：弓/弩/投矛/投石训练",
+      "visual_brief": "石柱射场",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_archery_range_a3",
+      "name_zh": "靶场 III",
+      "name_en": "Archery Range III",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "靶场/投射训练场：弓/弩/投矛/投石训练",
+      "visual_brief": "竞技式射场、投枪庭院",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_archery_range_a4",
+      "name_zh": "靶场 IV",
+      "name_en": "Archery Range IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "靶场/投射训练场：弓/弩/投矛/投石训练",
+      "visual_brief": "精锐射手学院",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_stable_a1",
+      "name_zh": "马厩 I",
+      "name_en": "Stable I",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "机动建筑：骑兵训练",
+      "visual_brief": "木马棚",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_stable_a2",
+      "name_zh": "马厩 II",
+      "name_en": "Stable II",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "机动建筑：骑兵训练",
+      "visual_brief": "石基马厩",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_stable_a3",
+      "name_zh": "马厩 III",
+      "name_en": "Stable III",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "机动建筑：骑兵训练",
+      "visual_brief": "柱廊马厩、训练场",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_stable_a4",
+      "name_zh": "马厩 IV",
+      "name_en": "Stable IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "机动建筑：骑兵训练",
+      "visual_brief": "伙伴骑兵军营",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_siege_workshop_a1",
+      "name_zh": "攻城工坊 I",
+      "name_en": "Siege Workshop I",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "攻城工坊：攻城与工程单位",
+      "visual_brief": "木制器械棚",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_siege_workshop_a2",
+      "name_zh": "攻城工坊 II",
+      "name_en": "Siege Workshop II",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "攻城工坊：攻城与工程单位",
+      "visual_brief": "石砌工坊",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_siege_workshop_a3",
+      "name_zh": "攻城工坊 III",
+      "name_en": "Siege Workshop III",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "攻城工坊：攻城与工程单位",
+      "visual_brief": "扭力弩炮工坊",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_siege_workshop_a4",
+      "name_zh": "攻城工坊 IV",
+      "name_en": "Siege Workshop IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "攻城工坊：攻城与工程单位",
+      "visual_brief": "大型工程院、器械展示廊",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_blacksmith_a1",
+      "name_zh": "铁匠铺 I",
+      "name_en": "Blacksmith I",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "铁匠/军械工坊：武器、护甲与军械",
+      "visual_brief": "铜匠棚",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_blacksmith_a2",
+      "name_zh": "铁匠铺 II",
+      "name_en": "Blacksmith II",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "铁匠/军械工坊：武器、护甲与军械",
+      "visual_brief": "青铜工坊",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_blacksmith_a3",
+      "name_zh": "铁匠铺 III",
+      "name_en": "Blacksmith III",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "铁匠/军械工坊：武器、护甲与军械",
+      "visual_brief": "石造军械铺",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_blacksmith_a4",
+      "name_zh": "铁匠铺 IV",
+      "name_en": "Blacksmith IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "铁匠/军械工坊：武器、护甲与军械",
+      "visual_brief": "规模化军械库",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_academy_temple_a1",
+      "name_zh": "学院/神庙 I",
+      "name_en": "Academy/Temple I",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "学院/神庙：高阶科技与支援中心",
+      "visual_brief": "小型祭坛/学舍",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_academy_temple_a2",
+      "name_zh": "学院/神庙 II",
+      "name_en": "Academy/Temple II",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "学院/神庙：高阶科技与支援中心",
+      "visual_brief": "石柱神庙",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_academy_temple_a3",
+      "name_zh": "学院/神庙 III",
+      "name_en": "Academy/Temple III",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "学院/神庙：高阶科技与支援中心；城邦学院：阵型与学术研究（学院科技费用 -10%；每次只能研究 1 项，原 A 候选值）",
+      "visual_brief": "大理石学院、雕像；城邦学院外观重点：大理石柱廊、雕像、壁画",
+      "source_lines": [
+        990,
+        1030
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": [
+        "城邦学院"
+      ]
+    },
+    {
+      "asset_id": "greek_academy_temple_a4",
+      "name_zh": "学院/神庙 IV",
+      "name_en": "Academy/Temple IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "学院/神庙：高阶科技与支援中心",
+      "visual_brief": "卫城学院、巨型柱廊",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": [
+        "卫城神庙"
+      ]
+    },
+    {
+      "asset_id": "greek_city_defense_a1",
+      "name_zh": "城防 I",
+      "name_en": "City Defense I",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "城防：视野、防守与通行控制",
+      "visual_brief": "土垒木栅",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_city_defense_a2",
+      "name_zh": "城防 II",
+      "name_en": "City Defense II",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "城防：视野、防守与通行控制",
+      "visual_brief": "石墙/方塔",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_city_defense_a3",
+      "name_zh": "城防 III",
+      "name_en": "City Defense III",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "城防：视野、防守与通行控制",
+      "visual_brief": "城邦石墙、门楼",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_city_defense_a4",
+      "name_zh": "城防 IV",
+      "name_en": "City Defense IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "城防：视野、防守与通行控制",
+      "visual_brief": "卫城防线、双层城门",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_landmark_a1",
+      "name_zh": "地标 I",
+      "name_en": "Landmark I",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "文明地标",
+      "visual_brief": "小型议事广场",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_landmark_a2",
+      "name_zh": "地标 II",
+      "name_en": "Landmark II",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "文明地标",
+      "visual_brief": "初级神庙",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_landmark_a3",
+      "name_zh": "地标 III",
+      "name_en": "Landmark III",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "文明地标",
+      "visual_brief": "卫城/神庙群",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_landmark_a4",
+      "name_zh": "地标 IV",
+      "name_en": "Landmark IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "文明地标",
+      "visual_brief": "巨型卫城地标",
+      "source_lines": [
+        990,
+        1019
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "greek_agora_plaza",
+      "name_zh": "阿哥拉广场",
+      "name_en": "Agora Plaza",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "经济建筑/市场：交易便利（市场交易手续费降低或交易效率 +10%，原 A 候选值）",
+      "visual_brief": "广场、摊位、柱廊、喷泉",
+      "source_lines": [
+        990,
+        1030
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": [
+        "阿哥拉市场"
+      ]
+    },
+    {
+      "asset_id": "greek_theater",
+      "name_zh": "剧场",
+      "name_en": "Theater",
+      "id_origin": "proposed",
+      "civilization_zh": "古希腊",
+      "civilization_slug": "greek",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "文明地标",
+      "visual_brief": "剧场",
+      "source_lines": [
+        945,
+        1019
+      ],
+      "status": "listed_landmark",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_villager",
+      "name_zh": "村民",
+      "name_en": "Villager",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "工人/村民",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_light_militia",
+      "name_zh": "轻装民兵",
+      "name_en": "Light Militia",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "轻步兵",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_slinger",
+      "name_zh": "投石兵",
+      "name_en": "Slinger",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "弓兵/远程兵",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_scout_rider",
+      "name_zh": "侦察骑手",
+      "name_en": "Scout Rider",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "I",
+      "role_or_use": "侦察单位",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_short_spearman",
+      "name_zh": "短矛兵",
+      "name_en": "Short Spearman",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "枪矛兵",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_early_legionary",
+      "name_zh": "早期军团兵",
+      "name_en": "Early Legionary",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_javelin_thrower",
+      "name_zh": "投枪兵",
+      "name_en": "Javelin Thrower",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_auxiliary_archer",
+      "name_zh": "弓手辅助兵",
+      "name_en": "Auxiliary Archer",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "弓兵/远程兵",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_cavalry",
+      "name_zh": "骑兵",
+      "name_en": "Cavalry",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "机动兵",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_shield_guard",
+      "name_zh": "盾牌护卫",
+      "name_en": "Shield Guard",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_engineer",
+      "name_zh": "工兵",
+      "name_en": "Engineer",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "支援单位：工兵",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_heavy_legionary",
+      "name_zh": "重装军团兵",
+      "name_en": "Heavy Legionary",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_triarii_spearman",
+      "name_zh": "三线枪兵",
+      "name_en": "Triarii Spearman",
+      "id_origin": "source",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "反骑兵与防线控制；阵列展开较慢",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1183
+      ],
+      "status": "listed_unlock; candidate",
+      "existing_id": "rome_triarii_spearman",
+      "aliases": [
+        "持矛兵"
+      ]
+    },
+    {
+      "asset_id": "rome_scorpio",
+      "name_zh": "蝎弩",
+      "name_en": "Scorpio",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "攻城单位",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_battering_ram",
+      "name_zh": "冲车",
+      "name_en": "Battering Ram",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "攻城单位",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_catapult",
+      "name_zh": "投石机",
+      "name_en": "Catapult",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "攻城单位",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_medic_standard_bearer",
+      "name_zh": "军医/旗手",
+      "name_en": "Medic/Standard-Bearer",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "支援单位",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": [
+        "军医",
+        "旗手"
+      ]
+    },
+    {
+      "asset_id": "rome_praetorian_legion",
+      "name_zh": "禁卫军团",
+      "name_en": "Praetorian Legion",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_elite_triarii",
+      "name_zh": "精锐三线兵",
+      "name_en": "Elite Triarii",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_heavy_scorpio",
+      "name_zh": "重型蝎弩",
+      "name_en": "Heavy Scorpio",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "role_or_use": "攻城单位",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_imperial_siege_engine",
+      "name_zh": "帝国攻城器械",
+      "name_en": "Imperial Siege Engine",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "role_or_use": "攻城单位",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_legion_engineer_corps",
+      "name_zh": "军团工程队",
+      "name_en": "Legion Engineer Corps",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "工程/建造、维修支持",
+      "visual_brief": "",
+      "source_lines": [
+        1125,
+        1134
+      ],
+      "status": "listed_unlock",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_legionary",
+      "name_zh": "军团步兵",
+      "name_en": "Legionary",
+      "id_origin": "source",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": null,
+      "role_or_use": "盾牌、短剑、投枪；可切换盾墙姿态，盾墙减速并提高正面防御",
+      "visual_brief": "军团盾牌、投枪与短剑分层表现",
+      "source_lines": [
+        1151,
+        1183
+      ],
+      "status": "candidate",
+      "existing_id": "rome_legionary",
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_scorpio_crew",
+      "name_zh": "蝎弩机组",
+      "name_en": "Scorpio Crew",
+      "id_origin": "source",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": null,
+      "role_or_use": "直线穿透、低射速；部署和转向成本高",
+      "visual_brief": "",
+      "source_lines": [
+        1151,
+        1183
+      ],
+      "status": "candidate",
+      "existing_id": "rome_scorpio_crew",
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_town_center_a1",
+      "name_zh": "城镇中心 I",
+      "name_en": "Town Center I",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "城镇中心/行政中心：村民生产、时代升级、基地核心",
+      "visual_brief": "木栅军营、土垒指挥所",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_town_center_a2",
+      "name_zh": "城镇中心 II",
+      "name_en": "Town Center II",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "城镇中心/行政中心：村民生产、时代升级、基地核心",
+      "visual_brief": "石砌营堡、瓦顶大厅",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_town_center_a3",
+      "name_zh": "城镇中心 III",
+      "name_en": "Town Center III",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "城镇中心/行政中心：村民生产、时代升级、基地核心",
+      "visual_brief": "论坛式中心、拱廊",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_town_center_a4",
+      "name_zh": "城镇中心 IV",
+      "name_en": "Town Center IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "城镇中心/行政中心：村民生产、时代升级、基地核心",
+      "visual_brief": "帝国论坛、宏大拱门和广场",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_house_a1",
+      "name_zh": "房屋 I",
+      "name_en": "House I",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "民居/人口建筑：增加人口上限",
+      "visual_brief": "木屋/帐篷",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_house_a2",
+      "name_zh": "房屋 II",
+      "name_en": "House II",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "民居/人口建筑：增加人口上限",
+      "visual_brief": "瓦顶石屋",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_house_a3",
+      "name_zh": "房屋 III",
+      "name_en": "House III",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "民居/人口建筑：增加人口上限",
+      "visual_brief": "多层公寓/庭院住宅",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_house_a4",
+      "name_zh": "房屋 IV",
+      "name_en": "House IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "民居/人口建筑：增加人口上限",
+      "visual_brief": "石砌多层街区、拱廊",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_barracks_a1",
+      "name_zh": "兵营 I",
+      "name_en": "Barracks I",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "兵营：近战/枪矛/盾兵训练",
+      "visual_brief": "军团帐篷营地",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_barracks_a2",
+      "name_zh": "兵营 II",
+      "name_en": "Barracks II",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "兵营：近战/枪矛/盾兵训练",
+      "visual_brief": "石砌营房",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_barracks_a3",
+      "name_zh": "兵营 III",
+      "name_en": "Barracks III",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "兵营：近战/枪矛/盾兵训练",
+      "visual_brief": "标准化军团营、旗帜架",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_barracks_a4",
+      "name_zh": "兵营 IV",
+      "name_en": "Barracks IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "兵营：近战/枪矛/盾兵训练",
+      "visual_brief": "大型军团基地、荣誉雕像",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_archery_range_a1",
+      "name_zh": "靶场 I",
+      "name_en": "Archery Range I",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "靶场/投射训练场：弓/弩/投矛/投石训练",
+      "visual_brief": "简易投射场",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_archery_range_a2",
+      "name_zh": "靶场 II",
+      "name_en": "Archery Range II",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "靶场/投射训练场：弓/弩/投矛/投石训练",
+      "visual_brief": "石基射场",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_archery_range_a3",
+      "name_zh": "靶场 III",
+      "name_en": "Archery Range III",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "靶场/投射训练场：弓/弩/投矛/投石训练",
+      "visual_brief": "弩炮/弓兵训练场",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_archery_range_a4",
+      "name_zh": "靶场 IV",
+      "name_en": "Archery Range IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "靶场/投射训练场：弓/弩/投矛/投石训练",
+      "visual_brief": "精锐远射军械场",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_stable_a1",
+      "name_zh": "马厩 I",
+      "name_en": "Stable I",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "机动建筑：骑兵训练",
+      "visual_brief": "木马棚",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_stable_a2",
+      "name_zh": "马厩 II",
+      "name_en": "Stable II",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "机动建筑：骑兵训练",
+      "visual_brief": "石马厩",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_stable_a3",
+      "name_zh": "马厩 III",
+      "name_en": "Stable III",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "机动建筑：骑兵训练",
+      "visual_brief": "军团骑兵营",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_stable_a4",
+      "name_zh": "马厩 IV",
+      "name_en": "Stable IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "机动建筑：骑兵训练",
+      "visual_brief": "精锐骑兵军营",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_siege_workshop_a1",
+      "name_zh": "攻城工坊 I",
+      "name_en": "Siege Workshop I",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "攻城工坊：攻城与工程单位",
+      "visual_brief": "木制工程棚",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_siege_workshop_a2",
+      "name_zh": "攻城工坊 II",
+      "name_en": "Siege Workshop II",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "攻城工坊：攻城与工程单位",
+      "visual_brief": "石砌工程房",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_siege_workshop_a3",
+      "name_zh": "攻城工坊 III",
+      "name_en": "Siege Workshop III",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "攻城工坊：攻城与工程单位",
+      "visual_brief": "蝎弩/冲车工坊",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_siege_workshop_a4",
+      "name_zh": "攻城工坊 IV",
+      "name_en": "Siege Workshop IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "攻城工坊：攻城与工程单位",
+      "visual_brief": "大型攻城工程院",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_blacksmith_a1",
+      "name_zh": "铁匠铺 I",
+      "name_en": "Blacksmith I",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "铁匠/军械工坊：武器、护甲与军械",
+      "visual_brief": "军械修理棚",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_blacksmith_a2",
+      "name_zh": "铁匠铺 II",
+      "name_en": "Blacksmith II",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "铁匠/军械工坊：武器、护甲与军械",
+      "visual_brief": "石砌锻造房",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_blacksmith_a3",
+      "name_zh": "铁匠铺 III",
+      "name_en": "Blacksmith III",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "铁匠/军械工坊：武器、护甲与军械",
+      "visual_brief": "标准军械工坊",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_blacksmith_a4",
+      "name_zh": "铁匠铺 IV",
+      "name_en": "Blacksmith IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "铁匠/军械工坊：武器、护甲与军械",
+      "visual_brief": "帝国军械库",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_academy_temple_a1",
+      "name_zh": "学院/神庙 I",
+      "name_en": "Academy/Temple I",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "学院/神庙：高阶科技与支援中心",
+      "visual_brief": "祭坛/学舍",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_academy_temple_a2",
+      "name_zh": "学院/神庙 II",
+      "name_en": "Academy/Temple II",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "学院/神庙：高阶科技与支援中心",
+      "visual_brief": "小型石庙",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_academy_temple_a3",
+      "name_zh": "学院/神庙 III",
+      "name_en": "Academy/Temple III",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "学院/神庙：高阶科技与支援中心",
+      "visual_brief": "论坛学院、拱廊",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_academy_temple_a4",
+      "name_zh": "学院/神庙 IV",
+      "name_en": "Academy/Temple IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "学院/神庙：高阶科技与支援中心",
+      "visual_brief": "帝国学院/神庙群",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_city_defense_a1",
+      "name_zh": "城防 I",
+      "name_en": "City Defense I",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "城防：视野、防守与通行控制",
+      "visual_brief": "木栅土墙",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_city_defense_a2",
+      "name_zh": "城防 II",
+      "name_en": "City Defense II",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "城防：视野、防守与通行控制",
+      "visual_brief": "石墙方塔",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_city_defense_a3",
+      "name_zh": "城防 III",
+      "name_en": "City Defense III",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "城防：视野、防守与通行控制",
+      "visual_brief": "拱门城墙、道路工事",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_city_defense_a4",
+      "name_zh": "城防 IV",
+      "name_en": "City Defense IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "城防：视野、防守与通行控制",
+      "visual_brief": "厚重城墙、层级城门、堡垒",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_landmark_a1",
+      "name_zh": "地标 I",
+      "name_en": "Landmark I",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "文明地标",
+      "visual_brief": "军旗广场",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_landmark_a2",
+      "name_zh": "地标 II",
+      "name_en": "Landmark II",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "文明地标",
+      "visual_brief": "早期论坛",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_landmark_a3",
+      "name_zh": "地标 III",
+      "name_en": "Landmark III",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "文明地标",
+      "visual_brief": "大型论坛/浴场",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_landmark_a4",
+      "name_zh": "地标 IV",
+      "name_en": "Landmark IV",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "文明地标",
+      "visual_brief": "帝国凯旋门/竞技场式地标",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_evolution",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_forum_market",
+      "name_zh": "论坛市场",
+      "name_en": "Forum Market",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "经济建筑/市场",
+      "visual_brief": "",
+      "source_lines": [
+        1185,
+        1212
+      ],
+      "status": "listed_building",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_legion_fortress",
+      "name_zh": "军团要塞",
+      "name_en": "Legion Fortress",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "驻军容量 +5；军团单位驻守时防御 +5%",
+      "visual_brief": "拱门、石墙、军团旗帜",
+      "source_lines": [
+        1185,
+        1223
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "rome_aqueduct",
+      "name_zh": "高架水道",
+      "name_en": "Aqueduct",
+      "id_origin": "proposed",
+      "civilization_zh": "古罗马",
+      "civilization_slug": "rome",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "历史美术保留；旧农田效果停用，替代待确认",
+      "visual_brief": "石拱水道、渠道、蓄水池",
+      "source_lines": [
+        1185,
+        1223
+      ],
+      "status": "candidate_legacy_art",
+      "existing_id": null,
+      "aliases": []
+    }
+  ],
+  "counts": {
+    "units": 49,
+    "buildings": 85,
+    "other": 0,
+    "total": 134
+  }
+}

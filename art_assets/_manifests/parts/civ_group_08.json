@@ -1,0 +1,2379 @@
+{
+  "scope": "civilizations",
+  "groups": [
+    {
+      "group_id": "civ_group_08",
+      "group_name": "腓尼基、印加",
+      "civilizations": [
+        {
+          "civilization_zh": "腓尼基",
+          "civilization_slug": "phoenician",
+          "faction_id": "CIV_PHOENICIAN",
+          "source_section": "15",
+          "source_lines": [
+            2806,
+            2952
+          ]
+        },
+        {
+          "civilization_zh": "印加",
+          "civilization_slug": "inca",
+          "faction_id": "CIV_INCA",
+          "source_section": "16",
+          "source_lines": [
+            2954,
+            3105
+          ]
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "phoenician_port_worker",
+      "name_zh": "港口工人",
+      "name_en": "Port Worker",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "I"
+      ],
+      "role_or_use": "平民单位；港口劳动与基础采集、建造、维修职责",
+      "visual_brief": "I 时代港口工人，定位港口平民劳动者；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2839
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_slinger",
+      "name_zh": "投石兵",
+      "name_en": "Slinger",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "I"
+      ],
+      "role_or_use": "远程步兵；基础投射单位",
+      "visual_brief": "I 时代投石兵，手持投射武器的远程步兵；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2839
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_light_spearman",
+      "name_zh": "轻矛兵",
+      "name_en": "Light Spearman",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "I"
+      ],
+      "role_or_use": "轻步兵；前期低成本近战与牵制",
+      "visual_brief": "I 时代轻矛兵，轻装长矛近战兵；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2839
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_coastal_scout",
+      "name_zh": "海岸斥候",
+      "name_en": "Coastal Scout",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "I"
+      ],
+      "role_or_use": "侦察单位；海岸与商路侦察",
+      "visual_brief": "I 时代海岸斥候，面向海岸环境的步行侦察兵；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2839
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_caravan_guard",
+      "name_zh": "商队护卫",
+      "name_en": "Caravan Guard",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "I",
+        "II"
+      ],
+      "role_or_use": "商队护卫；I、II 时代同名单位去重合并",
+      "visual_brief": "商队护卫，定位商队护送与贸易路径防卫；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2839,
+        2840
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_marine_spearman",
+      "name_zh": "海军陆战矛兵",
+      "name_en": "Marine Spearman",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "II"
+      ],
+      "role_or_use": "枪矛步兵；海港城邦时代两栖/海上步兵语义",
+      "visual_brief": "II 时代海军陆战矛兵；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2840
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_stone_thrower",
+      "name_zh": "投石手",
+      "name_en": "Stone Thrower",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "II"
+      ],
+      "role_or_use": "远程步兵；投石投射",
+      "visual_brief": "II 时代投石手，投掷石弹的远程步兵；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2840
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_mercenary_archer",
+      "name_zh": "雇佣弓兵",
+      "name_en": "Mercenary Archer",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "II"
+      ],
+      "role_or_use": "远程步兵；雇佣弓手",
+      "visual_brief": "II 时代雇佣弓兵；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2840
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_light_mounted_scout",
+      "name_zh": "轻骑斥候",
+      "name_en": "Light Mounted Scout",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": [
+        "II"
+      ],
+      "role_or_use": "机动侦察；骑乘斥候复合单位",
+      "visual_brief": "II 时代轻骑斥候，骑手与坐骑作为完整复合单位，不拆分；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2840
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_elite_harbor_guard",
+      "name_zh": "精锐海港卫队",
+      "name_en": "Elite Harbor Guard",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "III"
+      ],
+      "role_or_use": "精锐近战/守备步兵；海港卫队",
+      "visual_brief": "III 时代精锐海港卫队；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2841
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_mercenary_swordsman",
+      "name_zh": "雇佣剑士",
+      "name_en": "Mercenary Swordsman",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "III"
+      ],
+      "role_or_use": "近战步兵；雇佣剑士",
+      "visual_brief": "III 时代雇佣剑士；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2841
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_light_cavalry",
+      "name_zh": "轻骑兵",
+      "name_en": "Light Cavalry",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": [
+        "III"
+      ],
+      "role_or_use": "机动兵；骑乘突击与追击复合单位",
+      "visual_brief": "III 时代轻骑兵，骑手与坐骑作为完整复合单位，不拆分；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2841
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_archer",
+      "name_zh": "弓兵",
+      "name_en": "Archer",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "III"
+      ],
+      "role_or_use": "远程步兵；弓箭手",
+      "visual_brief": "III 时代弓兵；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2841
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_siege_artisan",
+      "name_zh": "攻城工匠",
+      "name_en": "Siege Artisan",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "III"
+      ],
+      "role_or_use": "攻城工程人形单位；具体器械机制未定义",
+      "visual_brief": "III 时代攻城工匠，定位人形攻城工程人员；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2841
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_crew",
+      "name_zh": "船员",
+      "name_en": "Crew Member",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "III"
+      ],
+      "role_or_use": "水域模式可选人员；船员",
+      "visual_brief": "III 时代水域模式可加入的船员；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2841
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_royal_harbor_guard",
+      "name_zh": "皇家商港卫队",
+      "name_en": "Royal Harbor Guard",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "IV"
+      ],
+      "role_or_use": "精锐近战/守备步兵；皇家商港卫队",
+      "visual_brief": "IV 时代皇家商港卫队；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2842
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_elite_mercenary",
+      "name_zh": "精锐雇佣兵",
+      "name_en": "Elite Mercenary",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "IV"
+      ],
+      "role_or_use": "精锐雇佣步兵",
+      "visual_brief": "IV 时代精锐雇佣兵；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2842
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_fleet_marine",
+      "name_zh": "舰队陆战队",
+      "name_en": "Fleet Marine",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "IV"
+      ],
+      "role_or_use": "舰队陆战步兵",
+      "visual_brief": "IV 时代舰队陆战队；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2842
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_trade_guard",
+      "name_zh": "贸易护卫",
+      "name_en": "Trade Guard",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "IV"
+      ],
+      "role_or_use": "贸易路线护卫步兵",
+      "visual_brief": "IV 时代贸易护卫；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2842
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_elite_artisan",
+      "name_zh": "精锐工匠",
+      "name_en": "Elite Artisan",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "IV"
+      ],
+      "role_or_use": "精锐工程/手工人员；具体工种未定义",
+      "visual_brief": "IV 时代精锐工匠；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2842
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_harbor_guard",
+      "name_zh": "腓尼基海港卫队",
+      "name_en": "Phoenician Harbor Guard",
+      "id_origin": "section_13_asset_id",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": null,
+      "role_or_use": "特色步兵；港口/水域建筑附近获得小幅防御优势，内陆为普通步兵",
+      "visual_brief": "特色海港卫队，动作参考 Idle/Walk/Attack/Guard；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2857,
+        2873,
+        2936
+      ],
+      "status": "candidate",
+      "existing_id": "c15_u01",
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_trade_escort",
+      "name_zh": "远洋商队护卫",
+      "name_en": "Oceanic Trade Escort",
+      "id_origin": "section_13_asset_id",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": null,
+      "role_or_use": "特色护卫；保护商队并提高贸易路径安全，战斗输出较低",
+      "visual_brief": "特色远洋商队护卫，动作参考 Walk/Run/Guard/Signal；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2858,
+        2874,
+        2936
+      ],
+      "status": "candidate",
+      "existing_id": "c15_u02",
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_purple_standard_bearer",
+      "name_zh": "紫染旗手",
+      "name_en": "Purple-Dye Standard Bearer",
+      "id_origin": "section_13_asset_id",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": null,
+      "role_or_use": "支援步兵；提升附近贸易或友军士气，效果不可无限叠加",
+      "visual_brief": "特色紫染旗手，动作参考 Idle/Walk/Command/Buff；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2859,
+        2875,
+        2936
+      ],
+      "status": "candidate",
+      "existing_id": "c15_u03",
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_cedar_harbor_hall_a1",
+      "name_zh": "雪松木港厅",
+      "name_en": "Cedar-Wood Harbor Hall",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": [
+        "I"
+      ],
+      "role_or_use": "城镇中心/行政中心；I 时代外观",
+      "visual_brief": "雪松木港厅形态的早期港口行政核心；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2879,
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_stone_harbor_office_a2",
+      "name_zh": "石砌港务厅",
+      "name_en": "Stone Harbor Office",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": [
+        "II"
+      ],
+      "role_or_use": "城镇中心/行政中心；II 时代外观",
+      "visual_brief": "石砌港务厅形态的港口行政核心；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2879,
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_colonnaded_maritime_trade_hall_a3",
+      "name_zh": "柱廊海贸行政院",
+      "name_en": "Colonnaded Maritime Trade Administration Hall",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": [
+        "III"
+      ],
+      "role_or_use": "城镇中心/行政中心；III 时代外观",
+      "visual_brief": "带柱廊的远洋海贸行政院形态；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2879,
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_grand_port_royal_harbor_center_a4",
+      "name_zh": "大型商港与王室港务中心",
+      "name_en": "Grand Commercial Port and Royal Harbor Authority Center",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": [
+        "IV"
+      ],
+      "role_or_use": "城镇中心/行政中心；IV 时代外观",
+      "visual_brief": "大型商港与王室港务中心组合的晚期港口行政核心；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2879,
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_wood_stone_harbor_house",
+      "name_zh": "木石港屋",
+      "name_en": "Wood-and-Stone Harbor House",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑",
+      "visual_brief": "木石港屋形态的港口民居；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_stone_base_merchant_residence",
+      "name_zh": "石基商人宅",
+      "name_en": "Stone-Base Merchant Residence",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑",
+      "visual_brief": "石基商人宅邸形态的商贸民居；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_courtyard_merchant_mansion",
+      "name_zh": "庭院商人宅邸",
+      "name_en": "Courtyard Merchant Mansion",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑",
+      "visual_brief": "带庭院的商人宅邸形态；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_harbor_guard_barracks",
+      "name_zh": "港口护卫营",
+      "name_en": "Harbor Guard Barracks",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营；近战/枪矛/盾兵训练",
+      "visual_brief": "港口护卫营形态的兵营；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_marine_barracks",
+      "name_zh": "海军陆战营",
+      "name_en": "Marine Barracks",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营；近战/枪矛/盾兵训练",
+      "visual_brief": "海军陆战队语义的兵营；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_coastal_slinging_range",
+      "name_zh": "海岸投石场",
+      "name_en": "Coastal Slinging Ground",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "靶场/投射训练场",
+      "visual_brief": "海岸投石训练场形态的靶场；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_harbor_long_range_ground",
+      "name_zh": "港口远射场",
+      "name_en": "Harbor Long-Range Firing Ground",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "靶场/投射训练场",
+      "visual_brief": "港口远射训练场形态的靶场；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_coastal_escort_barracks",
+      "name_zh": "海岸护卫营",
+      "name_en": "Coastal Escort Barracks",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑；海岸护卫相关训练/驻地",
+      "visual_brief": "海岸护卫营形态的机动建筑；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_harbor_patrol_station",
+      "name_zh": "港道巡逻营",
+      "name_en": "Harbor Patrol Station",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑；港道巡逻相关营地",
+      "visual_brief": "港道巡逻营形态的机动建筑；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_woodworking_shed",
+      "name_zh": "木工棚",
+      "name_en": "Woodworking Shed",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城工坊",
+      "visual_brief": "木工棚形态的攻城工坊；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_port_siege_equipment_works",
+      "name_zh": "港口器械",
+      "name_en": "Port Siege Equipment Works",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城工坊",
+      "visual_brief": "原文所列“港口器械”形态的攻城工坊；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_grand_harbor_engineering_hall",
+      "name_zh": "大型港务工程院",
+      "name_en": "Grand Harbor Engineering Hall",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城工坊",
+      "visual_brief": "大型港务工程院形态的攻城工坊；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_glass_bronze_dye_craft_hall",
+      "name_zh": "玻璃/青铜/紫染工艺院",
+      "name_en": "Glass, Bronze, and Purple-Dye Craft Hall",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "军械工坊；玻璃、青铜与紫染工艺",
+      "visual_brief": "原文合列的玻璃/青铜/紫染工艺院，不擅自拆分为三座建筑；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_sea_god_altar",
+      "name_zh": "海神祭坛",
+      "name_en": "Sea God Altar",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "支援建筑；海神祭坛",
+      "visual_brief": "海神祭坛形态的港口支援建筑；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_harbor_temple",
+      "name_zh": "港庙",
+      "name_en": "Harbor Temple",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "支援建筑；港庙",
+      "visual_brief": "港庙形态的港口支援建筑；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_dockside_stall_market",
+      "name_zh": "码头摊市",
+      "name_en": "Dockside Stall Market",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "经济/市场建筑；码头摊市",
+      "visual_brief": "码头摊市形态的港口贸易建筑；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_purple_dye_market",
+      "name_zh": "紫染市场",
+      "name_en": "Purple-Dye Market",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "经济/市场建筑；紫染市场",
+      "visual_brief": "紫染市场形态的贸易建筑；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_oceanic_trade_warehouse",
+      "name_zh": "远洋货仓",
+      "name_en": "Oceanic Trade Warehouse",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "经济/仓储建筑；远洋货仓",
+      "visual_brief": "远洋货仓形态的港口仓储建筑；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_harbor_wooden_palisade",
+      "name_zh": "港口木栅",
+      "name_en": "Harbor Wooden Palisade",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防；港口木栅",
+      "visual_brief": "港口木栅形态的基础城防；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_stone_breakwater_wall",
+      "name_zh": "石砌防波墙",
+      "name_en": "Stone Breakwater Wall",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防；石砌防波墙",
+      "visual_brief": "石砌防波墙形态的港口城防；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_harbor_gate",
+      "name_zh": "港门",
+      "name_en": "Harbor Gate",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防；港门",
+      "visual_brief": "港门形态的通行控制城防；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_artificial_harbor",
+      "name_zh": "人工港",
+      "name_en": "Artificial Harbor",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "地标；人工港",
+      "visual_brief": "人工港形态的腓尼基港口地标；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_twin_harbors",
+      "name_zh": "双港",
+      "name_en": "Twin Harbors",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "地标；双港",
+      "visual_brief": "双港形态的腓尼基港口地标；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2880
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_purple_dye_workshop",
+      "name_zh": "紫染工坊",
+      "name_en": "Purple-Dye Workshop",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "特色经济建筑；王权时代，贸易加成（候选效果待复核）",
+      "visual_brief": "紫染工坊特色建筑，贸易候选效果待复核；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2882,
+        2890
+      ],
+      "status": "candidate",
+      "existing_id": "c15_b01",
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_commercial_port",
+      "name_zh": "腓尼基商港",
+      "name_en": "Phoenician Commercial Port",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "特色建筑；古典时代，贸易功能与建筑基础视野，船只后置",
+      "visual_brief": "腓尼基商港特色建筑，历史美术保留，船只与海战后置且贸易不由港口执行；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        2882,
+        2891
+      ],
+      "status": "candidate",
+      "existing_id": "c15_b02",
+      "aliases": []
+    },
+    {
+      "asset_id": "phoenician_trade_wagon",
+      "name_zh": "主城马车",
+      "name_en": "Capital Trade Wagon",
+      "id_origin": "generated_from_section_03",
+      "civilization_zh": "腓尼基",
+      "civilization_slug": "phoenician",
+      "category": "other",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": null,
+      "role_or_use": "贸易运输机制实体；贸易仅由主城马车执行",
+      "visual_brief": "原文仅明确贸易由主城马车执行，未定义车体、牵引方式或装载结构；遵循腓尼基海港商贸美术口径：地中海蓝、紫红、石灰白、古金，材料语汇为雪松木、石灰岩、紫染、玻璃、象牙、青铜，强调港口、商贸与地中海海岸识别。 不补造未定义结构。",
+      "source_lines": [
+        2825
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": [
+        "贸易马车"
+      ]
+    },
+    {
+      "asset_id": "inca_villager",
+      "name_zh": "村民",
+      "name_en": "Villager",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "I"
+      ],
+      "role_or_use": "平民单位；基础采集、建造、维修",
+      "visual_brief": "I 时代村民，安第斯聚落平民劳动者；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2988
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_slinger",
+      "name_zh": "投石兵",
+      "name_en": "Slinger",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "I"
+      ],
+      "role_or_use": "远程步兵；基础投石单位",
+      "visual_brief": "I 时代投石兵；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2988
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_short_spearman",
+      "name_zh": "短矛兵",
+      "name_en": "Short Spearman",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "I"
+      ],
+      "role_or_use": "近战/枪矛步兵；短矛兵",
+      "visual_brief": "I 时代短矛兵；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2988
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_mountain_runner",
+      "name_zh": "山地跑者",
+      "name_en": "Mountain Runner",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "I"
+      ],
+      "role_or_use": "快速步兵；山地奔跑与侦察",
+      "visual_brief": "I 时代山地跑者；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2988
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_engineering_laborer",
+      "name_zh": "工程民夫",
+      "name_en": "Engineering Laborer",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "I"
+      ],
+      "role_or_use": "工程人形单位；民夫",
+      "visual_brief": "I 时代工程民夫；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2988
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_sling_warrior",
+      "name_zh": "投石索战士",
+      "name_en": "Sling Warrior",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "II"
+      ],
+      "role_or_use": "远程步兵；投石索战士",
+      "visual_brief": "II 时代投石索战士；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2989
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_macana_warrior",
+      "name_zh": "macana 棍刃兵",
+      "name_en": "Macana Club-Blade Warrior",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "II"
+      ],
+      "role_or_use": "近战步兵；macana 棍刃兵",
+      "visual_brief": "II 时代 macana 棍刃兵；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2989
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_spearman",
+      "name_zh": "矛兵",
+      "name_en": "Spearman",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "II"
+      ],
+      "role_or_use": "枪矛步兵；矛兵",
+      "visual_brief": "II 时代矛兵；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2989
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_veteran_runner",
+      "name_zh": "精锐跑者",
+      "name_en": "Veteran Runner",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "II"
+      ],
+      "role_or_use": "快速步兵；精锐传令/奔跑人员",
+      "visual_brief": "II 时代精锐跑者；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2989
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_mountain_scout",
+      "name_zh": "山地侦察者",
+      "name_en": "Mountain Scout",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "II"
+      ],
+      "role_or_use": "侦察单位；山地侦察",
+      "visual_brief": "II 时代山地侦察者；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2989
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_imperial_guard",
+      "name_zh": "帝国卫队",
+      "name_en": "Imperial Guard",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "III"
+      ],
+      "role_or_use": "精锐近战/守备步兵",
+      "visual_brief": "III 时代帝国卫队；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2990
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_slinger_elite",
+      "name_zh": "精锐投石手",
+      "name_en": "Elite Slinger",
+      "id_origin": "section_13_asset_id",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "III",
+        "IV"
+      ],
+      "role_or_use": "特色远程步兵；高性价比远程输出，对重甲效果一般",
+      "visual_brief": "III/IV 时代精锐投石手，动作参考 Draw/Release/Reload；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2990,
+        2991,
+        3006,
+        3022,
+        3088
+      ],
+      "status": "candidate",
+      "existing_id": "c16_u01",
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_long_spearman",
+      "name_zh": "长矛兵",
+      "name_en": "Long Spearman",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "III"
+      ],
+      "role_or_use": "枪矛步兵；长矛兵",
+      "visual_brief": "III 时代长矛兵；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2990
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_engineering_team",
+      "name_zh": "工程工队",
+      "name_en": "Engineering Team",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "III"
+      ],
+      "role_or_use": "工程人形单位；工队",
+      "visual_brief": "III 时代工程工队；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2990
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_stone_projectile_crew",
+      "name_zh": "石弹投射组",
+      "name_en": "Stone-Projectile Crew",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": [
+        "III"
+      ],
+      "role_or_use": "攻城投射复合单位；机械与操作组不拆分",
+      "visual_brief": "III 时代石弹投射组，作为攻城复合单位整体设计；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2990
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_sun_guard",
+      "name_zh": "太阳卫队",
+      "name_en": "Sun Guard",
+      "id_origin": "section_13_asset_id",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "IV"
+      ],
+      "role_or_use": "特色精锐步兵；高地防御与阵地稳定强，移速一般、追击弱",
+      "visual_brief": "IV 时代太阳卫队，动作参考 Guard/Attack/Formation；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2991,
+        3007,
+        3023,
+        3088
+      ],
+      "status": "candidate",
+      "existing_id": "c16_u02",
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_mountain_champion",
+      "name_zh": "山地冠军",
+      "name_en": "Mountain Champion",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "IV"
+      ],
+      "role_or_use": "精锐近战步兵；山地冠军",
+      "visual_brief": "IV 时代山地冠军；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2991
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_road_engineering_team",
+      "name_zh": "道路工程队",
+      "name_en": "Road Engineering Team",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": [
+        "IV"
+      ],
+      "role_or_use": "工程人形单位；道路工程队",
+      "visual_brief": "IV 时代道路工程队；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2991
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_heavy_masonry_siege_crew",
+      "name_zh": "重型石工攻城组",
+      "name_en": "Heavy Masonry Siege Crew",
+      "id_origin": "generated_from_section_04",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": [
+        "IV"
+      ],
+      "role_or_use": "重型攻城复合单位；石工攻城机械与操作组不拆分",
+      "visual_brief": "IV 时代重型石工攻城组，作为重型攻城复合单位整体设计；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        2991
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_chasqui_runner",
+      "name_zh": "Chasqui 山地跑者",
+      "name_en": "Chasqui Mountain Runner",
+      "id_origin": "section_13_asset_id",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": null,
+      "role_or_use": "特色快速侦察/传令单位；基础机动性高，不能替代骑兵冲锋",
+      "visual_brief": "特色 Chasqui 山地跑者，动作参考 Run/Signal/Carry；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 文档未定义的具体装备与服饰不作补造。",
+      "source_lines": [
+        3008,
+        3024,
+        3088
+      ],
+      "status": "candidate",
+      "existing_id": "c16_u03",
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_earth_stone_ayllu_hall_a1",
+      "name_zh": "土石 ayllu 会堂",
+      "name_en": "Earth-and-Stone Ayllu Hall",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": [
+        "I"
+      ],
+      "role_or_use": "城镇中心/行政中心；I 时代外观",
+      "visual_brief": "土石 ayllu 会堂形态的早期聚落行政核心；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3028,
+        3029
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_fine_masonry_royal_court_a2",
+      "name_zh": "精细石砌王庭",
+      "name_en": "Fine-Masonry Royal Court",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": [
+        "II"
+      ],
+      "role_or_use": "城镇中心/行政中心；II 时代外观",
+      "visual_brief": "精细石砌王庭形态的王权行政核心；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3028,
+        3029
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_cusco_style_administrative_platform_a3",
+      "name_zh": "库斯科式行政平台",
+      "name_en": "Cusco-Style Administrative Platform",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": [
+        "III"
+      ],
+      "role_or_use": "城镇中心/行政中心；III 时代外观",
+      "visual_brief": "库斯科式行政平台形态的扩张期行政核心；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3028,
+        3029
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_imperial_sun_plaza_a4",
+      "name_zh": "帝国太阳广场",
+      "name_en": "Imperial Sun Plaza",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": [
+        "IV"
+      ],
+      "role_or_use": "城镇中心/行政中心；IV 时代外观",
+      "visual_brief": "帝国太阳广场形态的晚期帝国行政核心；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3028,
+        3029
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_stone_base_thatched_hut",
+      "name_zh": "石基茅屋",
+      "name_en": "Stone-Base Thatched Hut",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑",
+      "visual_brief": "石基茅屋形态的基础高原民居；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3029
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_terrace_village_residence",
+      "name_zh": "梯田村落住宅",
+      "name_en": "Terrace Village Residence",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑",
+      "visual_brief": "梯田村落住宅形态的安第斯民居；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3029
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_courtyard_residence",
+      "name_zh": "庭院住宅",
+      "name_en": "Courtyard Residence",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑",
+      "visual_brief": "庭院住宅形态的印加民居；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3029
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_large_highland_administrative_residence_group",
+      "name_zh": "大型高原行政住宅群",
+      "name_en": "Large Highland Administrative Residential Complex",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "民居/人口建筑",
+      "visual_brief": "大型高原行政住宅群形态的高阶民居；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3029
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_mountain_warrior_shed",
+      "name_zh": "山地战士棚",
+      "name_en": "Mountain Warrior Shed",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营；山地战士训练/驻地",
+      "visual_brief": "山地战士棚形态的早期兵营；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3029
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_stone_platform_barracks",
+      "name_zh": "石台兵营",
+      "name_en": "Stone-Platform Barracks",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营；石台兵营",
+      "visual_brief": "石台兵营形态的兵营；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3029
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_imperial_guard_court",
+      "name_zh": "帝国卫队院",
+      "name_en": "Imperial Guard Court",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "兵营；帝国卫队院",
+      "visual_brief": "帝国卫队院形态的高阶兵营；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3029
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_sling_practice_ground",
+      "name_zh": "投石索练习场",
+      "name_en": "Sling Practice Ground",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "靶场/投射训练场",
+      "visual_brief": "投石索练习场形态的投射训练场；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3029
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_highland_sling_court",
+      "name_zh": "高地投石庭",
+      "name_en": "Highland Sling Court",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "靶场/投射训练场",
+      "visual_brief": "高地投石庭形态的投射训练场；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3029
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_elite_sling_training_platform",
+      "name_zh": "精锐投石训练台",
+      "name_en": "Elite Sling Training Platform",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "靶场/投射训练场",
+      "visual_brief": "精锐投石训练台形态的高阶投射训练场；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3029
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_runner_post",
+      "name_zh": "跑者驿站",
+      "name_en": "Runner Relay Post",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑；跑者驿站",
+      "visual_brief": "跑者驿站形态的机动单位建筑；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3029
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_mountain_road_relay_station",
+      "name_zh": "山道驿站",
+      "name_en": "Mountain Road Relay Station",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑；山道驿站",
+      "visual_brief": "山道驿站形态的山地机动建筑；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3029,
+        3030
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_chasqui_relay_network",
+      "name_zh": "Chasqui 驿站网",
+      "name_en": "Chasqui Relay Network",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "机动建筑；Chasqui 驿站网",
+      "visual_brief": "Chasqui 驿站网形态的传令网络化建筑；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3029,
+        3030
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_masonry_shed",
+      "name_zh": "石工棚",
+      "name_en": "Masonry Shed",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城工坊；石工棚",
+      "visual_brief": "石工棚形态的攻城工坊；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3030
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_rolling_log_stone_projectile_workshop",
+      "name_zh": "滚木/石弹工程场",
+      "name_en": "Rolling-Log and Stone-Projectile Engineering Yard",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城工坊；滚木与石弹工程",
+      "visual_brief": "原文合列的滚木/石弹工程场；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3030
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_grand_masonry_hall",
+      "name_zh": "大型石工院",
+      "name_en": "Grand Masonry Hall",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "攻城工坊；大型石工院",
+      "visual_brief": "大型石工院形态的高阶攻城工坊；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3030
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_quipu_record_office",
+      "name_zh": "结绳记录官署",
+      "name_en": "Quipu Record Office",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "研究建筑；结绳记录官署",
+      "visual_brief": "结绳记录官署形态的印加研究建筑；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3030
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_metal_and_textile_workshop",
+      "name_zh": "金属与织物工坊",
+      "name_en": "Metal and Textile Workshop",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "军械工坊；金属与织物工艺",
+      "visual_brief": "原文合列的金属与织物工坊；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3030
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_sun_altar",
+      "name_zh": "太阳祭坛",
+      "name_en": "Sun Altar",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "支援建筑；太阳祭坛",
+      "visual_brief": "太阳祭坛形态的印加支援建筑；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3031
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_sun_temple",
+      "name_zh": "太阳神庙",
+      "name_en": "Sun Temple / Intihuatana",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "支援建筑/地标；古典时代，有限视野、农业或士气科技（候选）",
+      "visual_brief": "太阳神庙/Intihuatana 地标，同一模型合并支援与地标条目；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3031,
+        3034,
+        3035,
+        3044
+      ],
+      "status": "candidate",
+      "existing_id": "c16_b02",
+      "aliases": [
+        "太阳神庙/Intihuatana",
+        "Intihuatana",
+        "太阳神庙/Intihuatana 地标"
+      ]
+    },
+    {
+      "asset_id": "inca_highland_market",
+      "name_zh": "高原集市",
+      "name_en": "Highland Market",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "经济/市场建筑；高原集市",
+      "visual_brief": "高原集市形态的印加经济建筑；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3031
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_imperial_storehouse",
+      "name_zh": "帝国仓储",
+      "name_en": "Imperial Storehouse",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "经济/仓储建筑；帝国仓储",
+      "visual_brief": "帝国仓储形态的国家储存建筑；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3031
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_exchange_plaza",
+      "name_zh": "交换广场",
+      "name_en": "Exchange Plaza",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "经济/交换建筑；交换广场",
+      "visual_brief": "交换广场形态的物资流通建筑；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3031
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_terrace_retaining_wall",
+      "name_zh": "梯田挡墙",
+      "name_en": "Terrace Retaining Wall",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防；梯田挡墙",
+      "visual_brief": "梯田挡墙形态的石工城防；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3031
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_mountain_pass_fortress",
+      "name_zh": "山口堡垒",
+      "name_en": "Mountain Pass Fortress",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防；山口堡垒",
+      "visual_brief": "山口堡垒形态的山地城防；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3031
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_highland_defense_line",
+      "name_zh": "高地防线",
+      "name_en": "Highland Defense Line",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "城防；高地防线",
+      "visual_brief": "高地防线形态的印加防御设施；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3031
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_ancient_highland_city",
+      "name_zh": "古城/高地城",
+      "name_en": "Ancient Highland City",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "地标；古城/高地城",
+      "visual_brief": "原文合列的古城/高地城地标；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3031
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "inca_qollqa_national_storehouse",
+      "name_zh": "Qollqa 国家仓储",
+      "name_en": "Qollqa National Storehouse",
+      "id_origin": "generated_from_section_07",
+      "civilization_zh": "印加",
+      "civilization_slug": "inca",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": null,
+      "role_or_use": "特色建筑；王权时代，资源储存/补给缓冲（候选）",
+      "visual_brief": "Qollqa 国家仓储特色建筑，作为国家补给缓冲设施；遵循印加山地工程与精细石工美术口径：体现安第斯山地、梯田风貌、国家仓储、结绳记录与高质量纺织；不引入欧亚式马匹骑兵或铁制长剑。 仅按原文定义建筑功能与外观名称，未定义结构细节不作补造。",
+      "source_lines": [
+        3033,
+        3034,
+        3043
+      ],
+      "status": "candidate",
+      "existing_id": "c16_b01",
+      "aliases": []
+    }
+  ],
+  "counts": {
+    "units": 43,
+    "buildings": 61,
+    "other": 1,
+    "total": 105
+  }
+}

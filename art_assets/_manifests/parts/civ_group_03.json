@@ -1,0 +1,2404 @@
+{
+  "scope": "civilizations",
+  "groups": [
+    {
+      "group_id": "civ_group_03",
+      "civilizations_zh": [
+        "阿契美尼德波斯",
+        "新亚述"
+      ],
+      "civilization_slugs": [
+        "persia",
+        "assyria"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "persia_villager_a1",
+      "name_zh": "村民",
+      "name_en": "Villager",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代基础人形单位；承担采集、建造与维修。",
+      "visual_brief": "P01人形单兵参考图；村民，基础采集/建造/维修人形，服饰和器具仅表达文档已定义的长袍文明轮廓。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1324
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_slinger_a1",
+      "name_zh": "投石兵",
+      "name_en": "Slinger",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代远程散兵型人形单位；专属机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；投石兵，以名称明确的投石远程剪影为识别重点，不新增未定义护甲或附属装备。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1324
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_light_spearman_a1",
+      "name_zh": "轻装矛兵",
+      "name_en": "Light Spearman",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代轻装矛兵近战人形单位；专属机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；轻装矛兵，轻装长矛人形剪影，圆盾/长矛元素仅按源文文明规范表达且不堆叠未定义重甲。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1324
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_mountain_scout_a1",
+      "name_zh": "山地斥候",
+      "name_en": "Mountain Scout",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代侦察人形单位，用于探路与开图；专属机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；山地斥候，轻便侦察兵剪影，便于在游戏缩放下识别探路职责，不补造未定义坐骑或装备。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1324
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_light_archer_a1",
+      "name_zh": "轻弓手",
+      "name_en": "Light Archer",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代轻弓远程人形单位；专属机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；轻弓手，轻装弓兵轮廓，弓与服装结构与躯干四肢分离清晰，不擅自改为复合弓专属造型。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1324
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_spear_shield_infantry_a2",
+      "name_zh": "长矛盾兵",
+      "name_en": "Spear-and-Shield Infantry",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代长矛与盾牌步兵；定位为稳固阵线的近战人形单位，专属机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；长矛盾兵，长矛与盾牌为第一识别特征，保持站阵防御轮廓且不添加源文未定义的披甲细节。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1325
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_composite_archer_a2",
+      "name_zh": "复合弓手",
+      "name_en": "Composite Archer",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代复合弓远程人形单位；与§05特色单位“波斯复合弓手”的关系未在原文定义，按本名独立保留为候选。",
+      "visual_brief": "P01人形单兵参考图；复合弓手，普通复合弓远程兵剪影，头饰、躯干、四肢与复合弓结构清晰；不自动套用特色单位强度或未定义装饰。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1325
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_light_cavalry_a2",
+      "name_zh": "轻骑兵",
+      "name_en": "Light Cavalry",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "II时代轻装骑兵，承担机动、侦察与侧翼职责；专属机制与数值UNSET。",
+      "visual_brief": "P02单一复合骑兵单位，不拆分为多个资产；轻骑兵，轻装骑乘机动剪影，骑手与坐骑比例符合统一通行规则。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。在同一资产参考中清晰表达骑手、坐骑、鞍具、缰绳、武器和连接关系，保持合理骑乘空间关系；源文未定义的甲胄与装饰不补造。",
+      "source_lines": [
+        1325
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_royal_guard_prototype_a2",
+      "name_zh": "皇家卫队雏形",
+      "name_en": "Royal Guard Prototype",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代皇家卫队雏形人形单位；独立机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；皇家卫队雏形，以早期卫队轮廓表达“雏形”阶段，避免提前套用后世高阶重甲或萨珊造型。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1325
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_chariot_a2",
+      "name_zh": "战车（仅特定剧本/选项）",
+      "name_en": "Chariot (Scenario/Option Only)",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "II时代机动/突击战车；原文明确仅在特定剧本或选项中出现。",
+      "visual_brief": "P02单一复合战车单位，不拆分为多个资产；战车（仅特定剧本/选项），仅特定剧本/选项启用的复合战车，车辆与乘员整体作为一件单位资产。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。在同一资产参考中清晰表达乘员、牵引坐骑、车体、车轮、车轴、武器及连接结构，车轮与牵引关系合理；源文未定义的甲胄、车饰和装备不补造。",
+      "source_lines": [
+        1325
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_immortal_guard",
+      "name_zh": "不死军卫队",
+      "name_en": "Immortal Guard",
+      "id_origin": "section_13_existing_id+section_04_unlock+section_05_06_special_unit",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代精锐多用途步兵；可在盾兵/弓兵支援间切换表现，但不得同时拥有顶级护甲与顶级远程伤害；反制为高机动侧翼与攻城溅射；专属字段UNSET。",
+      "visual_brief": "P01人形单兵参考图；不死军卫队，体现精锐多用途步兵的稳固轮廓，并保留可区分近战支援/远程支援表现的装备参考空间；不把顶级重甲与顶级远程装备同时堆叠，不采用萨珊重甲形象。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1326,
+        1342,
+        1358,
+        1423
+      ],
+      "status": "existing",
+      "existing_id": "persia_immortal_guard",
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_horse_archer_a3",
+      "name_zh": "骑射手",
+      "name_en": "Horse Archer",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "III时代骑射机动骑兵；定位为骑乘远程单位，专属机制与数值UNSET。",
+      "visual_brief": "P02单一复合骑兵单位，不拆分为多个资产；骑射手，骑手在坐骑上完成射击姿态，复合弓与鞍具关系清晰且整体保持单一复合单位。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。在同一资产参考中清晰表达骑手、坐骑、鞍具、缰绳、武器和连接关系，保持合理骑乘空间关系；源文未定义的甲胄与装饰不补造。",
+      "source_lines": [
+        1326
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_elite_composite_archer_a3",
+      "name_zh": "精锐复合弓手",
+      "name_en": "Elite Composite Archer",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代精锐复合弓远程兵；与“波斯复合弓手”的对应关系未在原文明确，按本名保留为候选。",
+      "visual_brief": "P01人形单兵参考图；精锐复合弓手，与二级复合弓手形成精锐层级区分，复合弓是最强识别点；不凭空引入特色单位机制或未定义甲胄。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1326
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_royal_cavalry_a3",
+      "name_zh": "皇家骑兵",
+      "name_en": "Royal Cavalry",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "III时代皇家机动骑兵；承担侧翼骑兵职责，专属机制与数值UNSET。",
+      "visual_brief": "P02单一复合骑兵单位，不拆分为多个资产；皇家骑兵，体现皇家骑兵层级但维持阿契美尼德形象，禁止直接套用萨珊重甲骑兵。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。在同一资产参考中清晰表达骑手、坐骑、鞍具、缰绳、武器和连接关系，保持合理骑乘空间关系；源文未定义的甲胄与装饰不补造。",
+      "source_lines": [
+        1326
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_siege_engineer_a3",
+      "name_zh": "攻城工兵",
+      "name_en": "Siege Engineer",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代攻城工兵人形单位；归属人形个体，不拆出未命名器械或投射物。",
+      "visual_brief": "P01人形单兵参考图；攻城工兵，工兵人形个体，服装与携行装备只表达名称明确的工程兵身份，不新增源文未定义的车辆或独立器械。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1326
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_elite_immortal_a4",
+      "name_zh": "精锐不死军",
+      "name_en": "Elite Immortal",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代精锐不死军人形单位；精确兵种机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；精锐不死军，与三级不死军卫队形成高阶精锐区分，保持阿契美尼德轮廓并避免萨珊重甲混淆。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1327
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_royal_horse_archer_a4",
+      "name_zh": "皇家骑射手",
+      "name_en": "Royal Horse Archer",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代皇家骑射机动骑兵；精确兵种机制与数值UNSET。",
+      "visual_brief": "P02单一复合骑兵单位，不拆分为多个资产；皇家骑射手，在三级骑射手基础上升级为皇家层级，骑射姿态与复合弓关系明确。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。在同一资产参考中清晰表达骑手、坐骑、鞍具、缰绳、武器和连接关系，保持合理骑乘空间关系；源文未定义的甲胄与装饰不补造。",
+      "source_lines": [
+        1327
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_heavy_royal_cavalry_a4",
+      "name_zh": "重装皇家骑兵",
+      "name_en": "Heavy Royal Cavalry",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代重装皇家骑兵；精确兵种机制与数值UNSET。",
+      "visual_brief": "P02单一复合骑兵单位，不拆分为多个资产；重装皇家骑兵，体现皇家重骑兵层级，但重装元素不得直接照搬萨珊重甲骑兵形制。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。在同一资产参考中清晰表达骑手、坐骑、鞍具、缰绳、武器和连接关系，保持合理骑乘空间关系；源文未定义的甲胄与装饰不补造。",
+      "source_lines": [
+        1327
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_imperial_engineer_a4",
+      "name_zh": "帝国工兵",
+      "name_en": "Imperial Engineer",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代帝国工兵人形单位；归属人形个体，精确机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；帝国工兵，与三级攻城工兵区分帝国阶段身份，不擅自添加未命名装备或独立攻城机械。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1327
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_elite_siege_team_a4",
+      "name_zh": "精锐攻城队",
+      "name_en": "Elite Siege Team",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代精锐攻城队，按人形复合队伍保留为单个单位资产；未拆分队员，精确机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；精锐攻城队，按人形攻城队伍参考组织成员剪影，不把队伍拆成多个资产，也不新增未命名的机械或投射物。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1327
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_composite_archer",
+      "name_zh": "波斯复合弓手",
+      "name_en": "Persian Composite Archer",
+      "id_origin": "section_13_existing_id+section_05_06_special_unit",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "unspecified",
+      "role_or_use": "特色远程步兵；中远距离稳定输出，对轻装有效，面对重盾/建筑效率下降；反制为重盾步兵、快速骑兵；专属数值UNSET，原文未将其绑定到单一四时代条目。",
+      "visual_brief": "P01人形单兵参考图；波斯复合弓手，特色复合弓远程兵，以复合弓和波斯文明轮廓形成清晰小尺寸识别；不自动叠加精锐或盾兵支援机制，不采用萨珊造型。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1343,
+        1359,
+        1423
+      ],
+      "status": "existing",
+      "existing_id": "persia_composite_archer",
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_heavy_cavalry",
+      "name_zh": "波斯重骑兵",
+      "name_en": "Persian Heavy Cavalry",
+      "id_origin": "section_13_existing_id+section_05_06_special_unit",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "unspecified",
+      "role_or_use": "特色重骑兵；冲锋与侧翼攻击强，受长枪阵与狭窄地形限制；反制为长枪兵、城防塔、障碍；专属数值UNSET，原文未将其绑定到单一四时代条目。",
+      "visual_brief": "P02单一复合骑兵单位，不拆分为多个资产；波斯重骑兵，特色重骑兵复合单位，以冲锋轮廓与骑手/坐骑连接关系为识别重点；不得把后世萨珊重甲骑兵直接挪作本形象。遵循阿契美尼德波斯皇家蓝、金、赭红、象牙白配色及石灰岩柱廊、釉砖、金银器、彩绘木材、羊毛织物等文明材质；角色轮廓只采用与兵种相符的高冠、长袍、复合弓、圆盾、长矛元素，禁止把萨珊重甲骑兵直接当作基础阿契美尼德形象。在同一资产参考中清晰表达骑手、坐骑、鞍具、缰绳、武器和连接关系，保持合理骑乘空间关系；源文未定义的甲胄与装饰不补造。",
+      "source_lines": [
+        1344,
+        1360,
+        1423
+      ],
+      "status": "existing",
+      "existing_id": "persia_heavy_cavalry",
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_mudbrick_highland_hall_a1",
+      "name_zh": "泥砖高原厅",
+      "name_en": "Mudbrick Highland Hall",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "行政/城镇中心建筑链第一形态。",
+      "visual_brief": "P03 RTS建筑模型参考；泥砖高原厅，I时代泥砖高原厅，作为行政中心升级链起点。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1364,
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_stone_base_provincial_hall_a2",
+      "name_zh": "石基行省厅",
+      "name_en": "Stone-Base Provincial Hall",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "行政/城镇中心建筑链第二形态。",
+      "visual_brief": "P03 RTS建筑模型参考；石基行省厅，II时代石基行省厅，承接泥砖高原厅升级。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1364,
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_colonnaded_royal_palace_a3",
+      "name_zh": "柱廊王宫",
+      "name_en": "Colonnaded Royal Palace",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "行政/城镇中心建筑链第三形态。",
+      "visual_brief": "P03 RTS建筑模型参考；柱廊王宫，III时代柱廊王宫，强化柱廊与王宫层级。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1364,
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_apadana_style_imperial_hall_a4",
+      "name_zh": "阿帕达纳式帝国大殿",
+      "name_en": "Apadana-Style Imperial Hall",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "行政/城镇中心建筑链第四形态；与§08地标“阿帕达纳大殿”分属不同角色与条目。",
+      "visual_brief": "P03 RTS建筑模型参考；阿帕达纳式帝国大殿，IV时代阿帕达纳式帝国大殿，作为行政中心最终升级外观；不自动合并§08地标资产。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1364,
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_mudbrick_courtyard_house_a1",
+      "name_zh": "泥砖庭院屋",
+      "name_en": "Mudbrick Courtyard House",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "民居升级链第一明确形态。",
+      "visual_brief": "P03 RTS建筑模型参考；泥砖庭院屋，I时代泥砖庭院屋，突出庭院式民居体量。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_stone_base_courtyard_compound_a2",
+      "name_zh": "石基院落",
+      "name_en": "Stone-Base Courtyard Compound",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "民居升级链第二明确形态；原文未逐时代说明后续延续方式。",
+      "visual_brief": "P03 RTS建筑模型参考；石基院落，由泥砖庭院屋升级的石基院落，体量与庭院关系清晰。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_multi_courtyard_palatial_residence_a4",
+      "name_zh": "多庭院宫廷住宅",
+      "name_en": "Multi-Courtyard Palatial Residence",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "民居升级链第三明确形态；高阶住宅候选模型。",
+      "visual_brief": "P03 RTS建筑模型参考；多庭院宫廷住宅，高阶宫廷住宅，以多个庭院与更大院落层级形成最终升级轮廓。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_tribal_barracks_shed_a1",
+      "name_zh": "部族营棚",
+      "name_en": "Tribal Barracks Shed",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "兵营升级链第一形态。",
+      "visual_brief": "P03 RTS建筑模型参考；部族营棚，部族阶段营棚，作为兵营升级起点。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_provincial_garrison_barracks_a2",
+      "name_zh": "行省驻军营",
+      "name_en": "Provincial Garrison Barracks",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "兵营升级链第二形态。",
+      "visual_brief": "P03 RTS建筑模型参考；行省驻军营，行省阶段驻军营，承接部族营棚升级。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_imperial_guard_barracks_a4",
+      "name_zh": "帝国卫队营",
+      "name_en": "Imperial Guard Barracks",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "兵营升级链第三明确形态；帝国卫队系兵营候选模型。",
+      "visual_brief": "P03 RTS建筑模型参考；帝国卫队营，帝国阶段卫队营，作为兵营高阶升级外观。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_wooden_frame_archery_range_a1",
+      "name_zh": "木架射场",
+      "name_en": "Wooden-Frame Archery Range",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "靶场升级链第一形态。",
+      "visual_brief": "P03 RTS建筑模型参考；木架射场，木架射场作为早期弓兵训练建筑。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_composite_bow_training_court_a2",
+      "name_zh": "复合弓训练庭",
+      "name_en": "Composite Bow Training Court",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "靶场升级链第二形态。",
+      "visual_brief": "P03 RTS建筑模型参考；复合弓训练庭，复合弓训练庭，作为射场升级形态。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_royal_archery_court_a4",
+      "name_zh": "皇家射箭院",
+      "name_en": "Royal Archery Court",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "靶场升级链第三明确形态；皇家射箭院候选模型。",
+      "visual_brief": "P03 RTS建筑模型参考；皇家射箭院，高阶皇家射箭院，作为靶场升级最终轮廓。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_stable_a1",
+      "name_zh": "马棚",
+      "name_en": "Stable",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "机动建筑/骑兵设施链第一形态。",
+      "visual_brief": "P03 RTS建筑模型参考；马棚，基础马棚，作为机动建筑升级起点。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_provincial_stable_a2",
+      "name_zh": "行省马厩",
+      "name_en": "Provincial Stable",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "机动建筑/骑兵设施链第二形态。",
+      "visual_brief": "P03 RTS建筑模型参考；行省马厩，行省阶段马厩，作为马棚升级形态。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_royal_cavalry_court_a3",
+      "name_zh": "皇家骑兵院",
+      "name_en": "Royal Cavalry Court",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "机动建筑/骑兵设施链第三形态。",
+      "visual_brief": "P03 RTS建筑模型参考；皇家骑兵院，皇家骑兵院，作为骑兵设施高阶升级形态。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_royal_road_station_a4",
+      "name_zh": "皇家大道驿站",
+      "name_en": "Royal Road Station",
+      "id_origin": "section_07_08_merged_alias+section_08_candidate_c05_b02",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "特色机动建筑，王权时代；骑兵训练耗时−5%且不依赖道路。与§07“驿站复合营”合并为同一模型候选。",
+      "visual_brief": "P03 RTS建筑模型参考；皇家大道驿站，王权时代特色驿站/机动建筑，表现骑兵训练与驿站使用场景；原文未定义道路依赖或道路附属模型。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。该条合并§07“驿站复合营”为别名，不重复建模。",
+      "source_lines": [
+        1365,
+        1368,
+        1369,
+        1378
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": [
+        "驿站复合营"
+      ]
+    },
+    {
+      "asset_id": "persia_wooden_siege_shed_a1",
+      "name_zh": "木制攻具棚",
+      "name_en": "Wooden Siege Equipment Shed",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "攻城建筑链第一形态。",
+      "visual_brief": "P03 RTS建筑模型参考；木制攻具棚，早期木制攻城器具棚，按建筑而非独立器械处理。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_imperial_engineering_workshop_a3",
+      "name_zh": "帝国工程作坊",
+      "name_en": "Imperial Engineering Workshop",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "攻城建筑链第二形态。",
+      "visual_brief": "P03 RTS建筑模型参考；帝国工程作坊，帝国工程作坊，作为攻城建筑中阶升级外观。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_royal_siege_yard_a4",
+      "name_zh": "皇家攻城院",
+      "name_en": "Royal Siege Yard",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "攻城建筑链第三明确形态。",
+      "visual_brief": "P03 RTS建筑模型参考；皇家攻城院，皇家攻城院，作为攻城建筑高阶升级外观。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_bronze_workshop_a1",
+      "name_zh": "铜器工坊",
+      "name_en": "Bronze Workshop",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "研究/军械建筑链第一形态。",
+      "visual_brief": "P03 RTS建筑模型参考；铜器工坊，早期铜器工坊，作为研究军械升级起点。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_goldsmith_craft_house_a2",
+      "name_zh": "金银工艺房",
+      "name_en": "Gold-and-Silver Craft House",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "研究/军械建筑链第二形态。",
+      "visual_brief": "P03 RTS建筑模型参考；金银工艺房，金银工艺房，作为铜器工坊后的工艺升级外观。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_royal_armory_a4",
+      "name_zh": "皇家军械院",
+      "name_en": "Royal Armory",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "研究/军械建筑链第三明确形态。",
+      "visual_brief": "P03 RTS建筑模型参考；皇家军械院，皇家军械院，作为研究军械高阶升级外观。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_fire_altar_a1",
+      "name_zh": "火祭坛",
+      "name_en": "Fire Altar",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "支援建筑第一明确形态。",
+      "visual_brief": "P03 RTS建筑模型参考；火祭坛，早期火祭坛，作为支援建筑链起点。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_multiethnic_ritual_court_a4",
+      "name_zh": "多民族祭祀院",
+      "name_en": "Multiethnic Ritual Court",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "支援建筑第二明确形态；多民族帝国阶段候选模型。",
+      "visual_brief": "P03 RTS建筑模型参考；多民族祭祀院，多民族祭祀院，作为高阶支援建筑外观；不添加源文未定义的献祭道具或人物。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_highland_market_a1",
+      "name_zh": "高原集市",
+      "name_en": "Highland Market",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "经济建筑链第一形态。",
+      "visual_brief": "P03 RTS建筑模型参考；高原集市，早期高原集市，作为经济建筑升级起点。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_provincial_relay_station_a2",
+      "name_zh": "行省驿站",
+      "name_en": "Provincial Relay Station",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "经济建筑链第二形态；与“皇家大道驿站/驿站复合营”分属经济与机动条目。",
+      "visual_brief": "P03 RTS建筑模型参考；行省驿站，行省经济/贸易驿站，不自动并入皇家大道驿站模型。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_all_nations_tribute_market_a4",
+      "name_zh": "万国贡品市场",
+      "name_en": "Market of All Nations’ Tribute",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "经济建筑链第三明确形态；高阶贡品/市场候选模型。",
+      "visual_brief": "P03 RTS建筑模型参考；万国贡品市场，万国贡品市场，作为经济建筑高阶升级外观，不另造未定义资源机制或货物资产。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_earthen_rampart_a1",
+      "name_zh": "土垒",
+      "name_en": "Earthen Rampart",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "城防升级链第一形态。",
+      "visual_brief": "P03 RTS建筑模型参考；土垒，早期土垒防御结构，作为城防升级起点。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_stone_wall_square_tower_a2",
+      "name_zh": "石墙方塔",
+      "name_en": "Stone Wall and Square Tower",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "城防升级链第二形态，按单一城防建筑模型处理。",
+      "visual_brief": "P03 RTS建筑模型参考；石墙方塔，石墙与方塔组合防御形态，作为城防中阶升级外观。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_imperial_gatehouse_a4",
+      "name_zh": "帝国门楼",
+      "name_en": "Imperial Gatehouse",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "城防升级链第三明确形态。",
+      "visual_brief": "P03 RTS建筑模型参考；帝国门楼，帝国阶段门楼，作为城防高阶升级外观。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_persepolis_palace_complex_a3",
+      "name_zh": "波斯波利斯宫殿群",
+      "name_en": "Persepolis Palace Complex",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "帝国地标建筑候选；原文未给出独立功能或精确时代，按阿契美尼德帝国阶段候选归档。",
+      "visual_brief": "P03 RTS建筑模型参考；波斯波利斯宫殿群，阿契美尼德帝国地标宫殿群，体现波斯波利斯、石灰岩柱廊与宫廷视觉。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1296,
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_apadana_hall_a3",
+      "name_zh": "阿帕达纳大殿",
+      "name_en": "Apadana Hall",
+      "id_origin": "section_07_landmark+section_08_candidate_c05_b01",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "地标/特色建筑；帝国时代，提供贸易/外交类有限增益。功能收益不另拆资产，其他数值与占地UNSET。",
+      "visual_brief": "P03 RTS建筑模型参考；阿帕达纳大殿，帝国时代大型特色地标，融入阿帕达纳浮雕、动物柱头与柱廊，底部统一地平面。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。仅生成建筑本体模型，贸易/外交增益作为机制属性不另建图标或特效资产。",
+      "source_lines": [
+        1365,
+        1367,
+        1368,
+        1377
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "persia_gate_of_all_nations_a4",
+      "name_zh": "万国门",
+      "name_en": "Gate of All Nations",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "阿契美尼德波斯",
+      "civilization_slug": "persia",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "帝国地标建筑候选；原文未给出独立功能与精确时代，按“万国”与万国王权阶段候选归档。",
+      "visual_brief": "P03 RTS建筑模型参考；万国门，万国门地标，采用波斯波利斯式石材、柱廊与皇家蓝金视觉，不添加未定义人物或雕像。遵循石灰岩柱廊、釉砖、金银器、彩绘木材与羊毛织物等文明材质及皇家蓝、金、赭红、象牙白主色，按适用项表现动物柱头、柱廊与帝国大道视觉关联。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1365
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_villager_a1",
+      "name_zh": "村民",
+      "name_en": "Villager",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代基础人形单位；承担采集、建造与维修。",
+      "visual_brief": "P01人形单兵参考图；村民，基础采集/建造/维修人形，服装只表达源文已定义的文明轮廓。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1477
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_slinger_a1",
+      "name_zh": "投石兵",
+      "name_en": "Slinger",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代远程散兵型人形单位；专属机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；投石兵，以投石远程动作和轻装轮廓为识别点，不添加源文未定义的附属装备。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1477
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_light_spearman_a1",
+      "name_zh": "轻装矛兵",
+      "name_en": "Light Spearman",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代轻装矛兵近战人形单位；专属机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；轻装矛兵，轻装长矛剪影，卷发/胡须、锥形头盔与装备只按适用项表达。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1477
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_scout_a1",
+      "name_zh": "斥候",
+      "name_en": "Scout",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "I时代侦察人形单位，用于探路与开图；专属机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；斥候，轻便侦察兵轮廓，便于小尺寸识别，不补造坐骑或未定义器具。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1477
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_archer_a2",
+      "name_zh": "亚述弓箭手",
+      "name_en": "Assyrian Archer",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代亚述弓箭手人形远程兵；专属机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；亚述弓箭手，以亚述文明弓箭与轻装轮廓为重点，头饰、躯干、四肢、弓结构清晰，不擅自叠加盾牌墙。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1478
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_shield_spearman_a2",
+      "name_zh": "盾牌矛兵",
+      "name_en": "Shield Spearman",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代盾牌与矛近战人形单位；专属机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；盾牌矛兵，以矛与盾牌的组合剪影为首要识别，不自动套用后续盾牌护卫减伤机制。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1478
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_chariot_a2",
+      "name_zh": "战车",
+      "name_en": "Chariot",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "II时代基础战车机动/突击单位；专属机制与数值UNSET。",
+      "visual_brief": "P02单一复合战车单位，不拆分为多个资产；战车，基础亚述战车复合单位，乘员、牵引坐骑与车体不拆分为独立资产。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。在同一资产参考中清晰表达乘员、牵引坐骑、车体、车轮、车轴、武器及连接结构，车轮与牵引关系合理；源文未定义的甲胄、车饰和装备不补造。",
+      "source_lines": [
+        1478
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_light_cavalry_a2",
+      "name_zh": "轻骑兵",
+      "name_en": "Light Cavalry",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "II时代轻装骑兵，承担机动、侦察与侧翼职责；专属机制与数值UNSET。",
+      "visual_brief": "P02单一复合骑兵单位，不拆分为多个资产；轻骑兵，轻装骑乘机动轮廓，保持复合单位整体及合理鞍具/缰绳关系。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。在同一资产参考中清晰表达骑手、坐骑、鞍具、缰绳、武器和连接关系，保持合理骑乘空间关系；源文未定义的甲胄与装饰不补造。",
+      "source_lines": [
+        1478
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_engineer_a2",
+      "name_zh": "工兵",
+      "name_en": "Engineer",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "II时代工兵人形单位；精确机制与数值UNSET，不自动套用亚述攻城工兵特色机制。",
+      "visual_brief": "P01人形单兵参考图；工兵，人形工兵，只以名称明确的工兵身份组织参考，不拆出未定义器械或投射物。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1478
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_heavy_archer_a3",
+      "name_zh": "重装弓兵",
+      "name_en": "Heavy Archer",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代重装弓兵人形远程兵；与§05“亚述盾牌弓兵”的对应关系未定义，按本名保留为候选。",
+      "visual_brief": "P01人形单兵参考图；重装弓兵，以重装弓兵层级与弓为识别重点，但不得仅凭近义名称自动加入盾牌减伤特色装备。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1479
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_royal_chariot_a3",
+      "name_zh": "皇家战车",
+      "name_en": "Royal Chariot",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "III时代皇家战车机动/突击单位；与§05/§13“亚述皇家战车”的关系未明确，按本名保留为独立候选。",
+      "visual_brief": "P02单一复合战车单位，不拆分为多个资产；皇家战车，III时代皇家战车复合单位，基础车体、乘员与牵引结构整体输出；不擅自等同于特色资产assyria_royal_chariot。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。在同一资产参考中清晰表达乘员、牵引坐骑、车体、车轮、车轴、武器及连接结构，车轮与牵引关系合理；源文未定义的甲胄、车饰和装备不补造。",
+      "source_lines": [
+        1479
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_siege_engineer_a3",
+      "name_zh": "攻城工兵",
+      "name_en": "Siege Engineer",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代攻城工兵人形单位；与§05/§13“亚述攻城工兵”的名称对应关系未按同名规则合并，保留为候选。",
+      "visual_brief": "P01人形单兵参考图；攻城工兵，人形攻城工兵，归属P01；不为其另建独立冲车、攻城塔或投射物资产。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1479
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_shield_guard_a3",
+      "name_zh": "盾牌护卫",
+      "name_en": "Shield Guard",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "III时代盾牌护卫人形单位；精确兵种机制与数值UNSET，与盾牌矛兵、重装弓兵按不同名称分别保留。",
+      "visual_brief": "P01人形单兵参考图；盾牌护卫，以护卫队列与大盾/盾牌墙轮廓为识别重点，不擅自赋予未定义的弓兵远程减伤机制。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1479
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_battering_ram_a3",
+      "name_zh": "冲车",
+      "name_en": "Battering Ram",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "III时代攻城机械单位；机械行动单位整体归为unit，不拆分车体、牵引、撞击机构或投射物。",
+      "visual_brief": "P04机械行动单位；冲车，III时代冲车，以撞击与移动结构清晰、可拆卸连接为参考重点。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。作为单一复合器械资产输出完整组合、正交/俯视、机械组件拆分与材质参考，轮轴、支架、绳索、投射机构或牵引结构仅表达与本机相符的组件；不把独立投射物拆作资产，源文未定义的机械细节不补造。木质攻城架、青铜连接与牵引关系仅按P04和名称表达，不添加未定义传动细节。",
+      "source_lines": [
+        1479
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_siege_tower_a3",
+      "name_zh": "攻城塔",
+      "name_en": "Siege Tower",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "III时代机动攻城塔单位；整体归为unit，不与§07建筑清单中的同名“攻城塔”建筑形态合并。",
+      "visual_brief": "P04机械行动单位；攻城塔，III时代可移动攻城塔单位，以塔体、移动轮轴及可拆结构为参考重点。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。作为单一复合器械资产输出完整组合、正交/俯视、机械组件拆分与材质参考，轮轴、支架、绳索、投射机构或牵引结构仅表达与本机相符的组件；不把独立投射物拆作资产，源文未定义的机械细节不补造。本行为P04机动单位；不并入P03建筑条目。",
+      "source_lines": [
+        1479
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_royal_guard_a4",
+      "name_zh": "皇家卫队",
+      "name_en": "Royal Guard",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代皇家卫队人形单位；精确机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；皇家卫队，高阶皇家卫队轮廓，卷发/胡须、锥形头盔等只按适用项体现，不无故堆叠重甲。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1480
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_elite_archer_a4",
+      "name_zh": "精锐弓兵",
+      "name_en": "Elite Archer",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代精锐弓兵人形远程单位；精确机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；精锐弓兵，与三级重装弓兵形成精锐层级区分，弓结构清晰且不自动套用亚述盾牌弓兵的大盾机制。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1480
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_heavy_chariot_a4",
+      "name_zh": "重型战车",
+      "name_en": "Heavy Chariot",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代重型战车机动/突击单位；精确机制与数值UNSET。",
+      "visual_brief": "P02单一复合战车单位，不拆分为多个资产；重型战车，重型战车复合单位，与二级战车、三级皇家战车形成层级区分。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。在同一资产参考中清晰表达乘员、牵引坐骑、车体、车轮、车轴、武器及连接结构，车轮与牵引关系合理；源文未定义的甲胄、车饰和装备不补造。",
+      "source_lines": [
+        1480
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_siege_engineering_corps_a4",
+      "name_zh": "攻城工程队",
+      "name_en": "Siege Engineering Corps",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代攻城工程队，按人形复合队伍保留为单个单位资产；未拆分队员，精确机制与数值UNSET。",
+      "visual_brief": "P01人形单兵参考图；攻城工程队，按人形攻城工程队伍组织参考，不拆分成多个资产，也不新增未命名机械或投射物。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1480
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_siege_ramp_a4",
+      "name_zh": "攻城坡道",
+      "name_en": "Siege Ramp",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代机动攻城坡道；整体为机械行动单位，原文验收明确需独立部署、移动和攻击动画，不得仅以普通冲车换贴图。",
+      "visual_brief": "P04机械行动单位；攻城坡道，IV时代独立部署/移动/攻击的攻城坡道复合器械，不以普通冲车替换。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。作为单一复合器械资产输出完整组合、正交/俯视、机械组件拆分与材质参考，轮轴、支架、绳索、投射机构或牵引结构仅表达与本机相符的组件；不把独立投射物拆作资产，源文未定义的机械细节不补造。按§15保留独立部署、移动与攻击动作参考，坡道与移动/部署组件不拆成多个资产。",
+      "source_lines": [
+        1480,
+        1587
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_stone_throwing_engine_a4",
+      "name_zh": "投石器械",
+      "name_en": "Stone-Throwing Siege Engine",
+      "id_origin": "section_04_unlock_table_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "role_or_use": "IV时代远程攻城机械；整体归为unit，不另建单独投射物资产，机械结构细节未定义。",
+      "visual_brief": "P04机械行动单位；投石器械，IV时代投石机械行动单位，表现投掷机构、支架、轮轴和连接关系。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。作为单一复合器械资产输出完整组合、正交/俯视、机械组件拆分与材质参考，轮轴、支架、绳索、投射机构或牵引结构仅表达与本机相符的组件；不把独立投射物拆作资产，源文未定义的机械细节不补造。不凭空指定未定义的配重、扭力或绳索动力方案，也不单独生成石弹资产。",
+      "source_lines": [
+        1480
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_shielded_archer",
+      "name_zh": "亚述盾牌弓兵",
+      "name_en": "Assyrian Shielded Archer",
+      "id_origin": "section_13_existing_id+section_05_06_special_unit",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "unspecified",
+      "role_or_use": "特色远程步兵；大盾掩护下作战，正面减伤但转向慢；反制为骑兵绕后、投石范围伤害；专属数值UNSET，原文未将其绑定到单一四时代条目。",
+      "visual_brief": "P01人形单兵参考图；亚述盾牌弓兵，大盾掩护下的弓兵特色剪影，弓与可独立参考的大盾结构清晰；体现转向较慢的厚重轮廓但不添加源文未定义甲胄。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1495,
+        1511,
+        1575
+      ],
+      "status": "existing",
+      "existing_id": "assyria_shielded_archer",
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_siege_engineer",
+      "name_zh": "亚述攻城工兵",
+      "name_en": "Assyrian Siege Engineer",
+      "id_origin": "section_13_existing_id+section_05_06_special_unit",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "unspecified",
+      "role_or_use": "特色攻城工兵；加速建造、修理攻城设备，自身战斗弱；反制为轻骑兵、远程骚扰；专属数值UNSET，原文未将其绑定到单一四时代条目。",
+      "visual_brief": "P01人形单兵参考图；亚述攻城工兵，特色人形攻城工兵，强调工程作业职责的轮廓识别；不因名称而自动拆出未定义攻城机械资产。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。按A-Pose输出同一角色的完整概念、正交视图、装备与材质、队伍色区域及游戏视角参考；源文未定义的专属服装、护甲和器具细节不补造。",
+      "source_lines": [
+        1496,
+        1512,
+        1575
+      ],
+      "status": "existing",
+      "existing_id": "assyria_siege_engineer",
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_royal_chariot",
+      "name_zh": "亚述皇家战车",
+      "name_en": "Assyrian Royal Chariot",
+      "id_origin": "section_13_existing_id+section_05_06_special_unit",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "unspecified",
+      "role_or_use": "特色皇家战车；短时高冲击、追击强，转弯与密林性能差；反制为枪矛阵与障碍；专属数值UNSET，原文未将其绑定到单一四时代条目。",
+      "visual_brief": "P02单一复合战车单位，不拆分为多个资产；亚述皇家战车，特色复合皇家战车单位，乘员、牵引坐骑、车体与车轮不拆成多个资产；保留弯转/追求冲击的识别轮廓但车辆尺寸不改变统一通行规则。遵循新亚述石灰灰、赭红、深蓝、金褐配色及石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质；角色轮廓只采用与兵种相符的卷发/胡须、锥形头盔、盾牌墙元素。在同一资产参考中清晰表达乘员、牵引坐骑、车体、车轮、车轴、武器及连接结构，车轮与牵引关系合理；源文未定义的甲胄、车饰和装备不补造。",
+      "source_lines": [
+        1497,
+        1513,
+        1575
+      ],
+      "status": "existing",
+      "existing_id": "assyria_royal_chariot",
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_mudbrick_admin_hall_a1",
+      "name_zh": "土坯行政厅",
+      "name_en": "Mudbrick Administrative Hall",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "行政/城镇中心建筑链第一形态。",
+      "visual_brief": "P03 RTS建筑模型参考；土坯行政厅，I时代土坯行政厅，作为行政中心升级起点。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1517,
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_stone_palace_a2",
+      "name_zh": "石砌王宫",
+      "name_en": "Stone-Built Palace",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "行政/城镇中心建筑链第二形态。",
+      "visual_brief": "P03 RTS建筑模型参考；石砌王宫，II时代石砌王宫，承接土坯行政厅升级。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1517,
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_large_relief_palace_a3",
+      "name_zh": "大型浮雕宫殿",
+      "name_en": "Large Relief Palace",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "行政/城镇中心建筑链第三形态。",
+      "visual_brief": "P03 RTS建筑模型参考；大型浮雕宫殿，III时代大型浮雕宫殿，强化宫殿浮雕和高墙识别。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1517,
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_imperial_palace_a4",
+      "name_zh": "帝国王宫",
+      "name_en": "Imperial Palace",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "行政/城镇中心建筑链第四形态。",
+      "visual_brief": "P03 RTS建筑模型参考；帝国王宫，IV时代帝国王宫，作为行政中心最终升级外观。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1517,
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_mudbrick_house_a1",
+      "name_zh": "土坯屋",
+      "name_en": "Mudbrick House",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "民居升级链第一明确形态。",
+      "visual_brief": "P03 RTS建筑模型参考；土坯屋，早期土坯民居，作为住宅升级起点。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_stone_base_courtyard_a2",
+      "name_zh": "石基庭院",
+      "name_en": "Stone-Base Courtyard",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "民居升级链第二明确形态；原文未逐时代说明后续延续方式。",
+      "visual_brief": "P03 RTS建筑模型参考；石基庭院，石基庭院住宅，体量和院落层级高于土坯屋。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_large_palatial_residence_a4",
+      "name_zh": "大型宫廷住宅",
+      "name_en": "Large Palatial Residence",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "民居升级链第三明确形态；高阶住宅候选模型。",
+      "visual_brief": "P03 RTS建筑模型参考；大型宫廷住宅，高阶大型宫廷住宅，作为民居最终升级轮廓。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_royal_city_barracks_shed_a1",
+      "name_zh": "王城营棚",
+      "name_en": "Royal City Barracks Shed",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "兵营升级链第一形态。",
+      "visual_brief": "P03 RTS建筑模型参考；王城营棚，王城阶段营棚，作为兵营升级起点。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_stone_garrison_barracks_a2",
+      "name_zh": "石砌驻军营",
+      "name_en": "Stone Garrison Barracks",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "兵营升级链第二形态。",
+      "visual_brief": "P03 RTS建筑模型参考；石砌驻军营，石砌驻军营，承接营棚升级。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_royal_guard_barracks_a4",
+      "name_zh": "皇家卫队营",
+      "name_en": "Royal Guard Barracks",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "兵营升级链第三明确形态。",
+      "visual_brief": "P03 RTS建筑模型参考；皇家卫队营，皇家卫队营，作为兵营高阶升级外观。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_simple_archery_range_a1",
+      "name_zh": "简易弓场",
+      "name_en": "Simple Archery Range",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "靶场升级链第一形态。",
+      "visual_brief": "P03 RTS建筑模型参考；简易弓场，简易弓场，作为射术训练建筑起点。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_wooden_shield_archery_range_a2",
+      "name_zh": "木盾弓场",
+      "name_en": "Wooden-Shield Archery Range",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "靶场升级链第二形态。",
+      "visual_brief": "P03 RTS建筑模型参考；木盾弓场，带木盾训练特征的中阶弓场。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_relief_portico_archery_range_a4",
+      "name_zh": "浮雕门廊射场",
+      "name_en": "Relief-Portico Archery Range",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "靶场升级链第三明确形态。",
+      "visual_brief": "P03 RTS建筑模型参考；浮雕门廊射场，浮雕门廊射场，以门廊与宫殿浮雕作为高阶识别。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_chariot_repair_shed_a1",
+      "name_zh": "战车修理棚",
+      "name_en": "Chariot Repair Shed",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "机动建筑/战车设施链第一形态。",
+      "visual_brief": "P03 RTS建筑模型参考；战车修理棚，早期战车修理棚，作为战车机动设施升级起点。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_chariot_yard_a2",
+      "name_zh": "战车院",
+      "name_en": "Chariot Yard",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "机动建筑/战车设施链第二形态。",
+      "visual_brief": "P03 RTS建筑模型参考；战车院，中阶战车院，承接修理棚升级。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_imperial_chariot_barracks_a4",
+      "name_zh": "帝国战车营",
+      "name_en": "Imperial Chariot Barracks",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "机动建筑/战车设施链第三明确形态。",
+      "visual_brief": "P03 RTS建筑模型参考；帝国战车营，帝国战车营，作为战车设施高阶升级外观。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_siege_ladder_a1",
+      "name_zh": "攻城梯",
+      "name_en": "Siege Ladder",
+      "id_origin": "section_07_siege_building_list_candidate",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "§07攻城建筑体系列出的第一建筑外观形态；原文将攻城梯列入“建筑种类与外观”，因此按P03建筑候选盘点，不当作四时代兵种表中的机动器械。",
+      "visual_brief": "P03 RTS建筑模型参考；攻城梯，按§07攻城建筑清单建立建筑参考候选，仅采用原文名称，不添加未定义人物或独立武器。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。若后续规范将其改判为P04机械单位，需另行变更分类；当前严格依§07建筑清单处理。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_siege_tower_a2",
+      "name_zh": "攻城塔",
+      "name_en": "Siege Tower",
+      "id_origin": "section_07_siege_building_list_candidate",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "§07攻城建筑体系列出的第二建筑外观形态；与§04兵种“攻城塔”不合并，因角色分别为建筑与机动单位。",
+      "visual_brief": "P03 RTS建筑模型参考；攻城塔，按§07攻城建筑清单建立建筑参考候选，承接攻城梯建筑形态；不与P04机动攻城塔单位混用模型。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。本行为P03建筑候选，与assyria_siege_tower_a3单位资产分离。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_siege_ramp_workshop_a4",
+      "name_zh": "攻城坡道工坊",
+      "name_en": "Siege Ramp Workshop",
+      "id_origin": "section_07_08_merged_alias+section_08_candidate_c06_b02",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "特色攻城建筑，古典时代；解锁坡道/攻城塔部署。与§07“坡道工坊”合并为同一模型候选。",
+      "visual_brief": "P03 RTS建筑模型参考；坡道工坊，攻城建筑体系中第三形态与特色建筑，按房屋/工坊建筑处理，不自动生成P04机动坡道单位。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。该条合并§07“坡道工坊”为别名，不重复建模。",
+      "source_lines": [
+        1518,
+        1520,
+        1521,
+        1530
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": [
+        "坡道工坊"
+      ]
+    },
+    {
+      "asset_id": "assyria_bronze_workshop_a1",
+      "name_zh": "铜器工坊",
+      "name_en": "Bronze Workshop",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "军械建筑链第一形态。",
+      "visual_brief": "P03 RTS建筑模型参考；铜器工坊，早期铜器工坊，作为军械建筑升级起点。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_royal_armory_house_a2",
+      "name_zh": "王室军械房",
+      "name_en": "Royal Armory House",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "军械建筑链第二形态。",
+      "visual_brief": "P03 RTS建筑模型参考；王室军械房，王室军械房，承接铜器工坊升级。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_imperial_engineering_and_armory_a4",
+      "name_zh": "帝国工程与军械院",
+      "name_en": "Imperial Engineering and Armory",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "军械建筑链第三明确形态。",
+      "visual_brief": "P03 RTS建筑模型参考；帝国工程与军械院，帝国工程与军械院，作为军械建筑高阶升级外观。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_ashur_ishtar_altar_a1",
+      "name_zh": "阿淑尔/伊什塔尔祭坛",
+      "name_en": "Altar of Ashur/Ishtar",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "支援建筑第一明确形态；原文以斜线并列阿淑尔/伊什塔尔祭坛，按同一候选模型保留，并以名称变体记录两位神名。",
+      "visual_brief": "P03 RTS建筑模型参考；阿淑尔/伊什塔尔祭坛，单一候选祭坛模型，不擅自新增源文未定义的神像或祭祀道具。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。若后续明确两位神的祭坛为两套不同模型，应将别名拆为独立资产。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": [
+        "阿淑尔祭坛",
+        "伊什塔尔祭坛"
+      ]
+    },
+    {
+      "asset_id": "assyria_temple_a4",
+      "name_zh": "神庙",
+      "name_en": "Temple",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "支援建筑第二明确形态；原文未注明所奉神祇与细分形制，按候选高阶神庙模型保留。",
+      "visual_brief": "P03 RTS建筑模型参考；神庙，高阶支援神庙建筑，采用浅色石材、釉砖与适用浮雕要素；不指定未定义神祇或专属装饰。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_gate_market_a1",
+      "name_zh": "城门集市",
+      "name_en": "Gate Market",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "市场/经济建筑第一形态。",
+      "visual_brief": "P03 RTS建筑模型参考；城门集市，依附城门区域的早期集市建筑模型，作为市场升级起点。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_imperial_trade_quarter_a4",
+      "name_zh": "帝国贸易区",
+      "name_en": "Imperial Trade Quarter",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "市场/经济建筑第二形态；原文未给中间时代外观，不补造。",
+      "visual_brief": "P03 RTS建筑模型参考；帝国贸易区，帝国阶段高阶贸易区，作为市场最终升级轮廓。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_earthen_wall_a1",
+      "name_zh": "土墙",
+      "name_en": "Earthen Wall",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "城防升级链第一形态。",
+      "visual_brief": "P03 RTS建筑模型参考；土墙，早期土墙防御结构，作为城防升级起点。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_stone_wall_a2",
+      "name_zh": "石墙",
+      "name_en": "Stone Wall",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "城防升级链第二形态。",
+      "visual_brief": "P03 RTS建筑模型参考；石墙，石墙防御结构，承接土墙升级。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_lamassu_guard_gatehouse_a3",
+      "name_zh": "拉玛苏守护门楼",
+      "name_en": "Lamassu Guardian Gatehouse",
+      "id_origin": "section_07_08_merged_alias+section_08_candidate_c06_b01",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "王权时代特色门楼，提供门楼视野/附近防御；§15明确拉玛苏应作为大型静态门楼/地标。与§07“翼牛守门”合并为同一模型候选。",
+      "visual_brief": "P03 RTS建筑模型参考；拉玛苏守护门楼，大型静态门楼/地标，呈现翼牛拉玛苏与守护门楼体量，输出P03多视图和结构拆分，不生成可移动兵种动画。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。该条合并§07“翼牛守门”为别名，不重复建模。",
+      "source_lines": [
+        1518,
+        1520,
+        1521,
+        1529,
+        1587
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": [
+        "翼牛守门"
+      ]
+    },
+    {
+      "asset_id": "assyria_multitier_gatehouse_a4",
+      "name_zh": "多层城门",
+      "name_en": "Multi-Tier Gatehouse",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "城防升级链第四形态。",
+      "visual_brief": "P03 RTS建筑模型参考；多层城门，多层城门，作为城防高阶门楼轮廓；与特色拉玛苏守护门楼保持条目区分。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。",
+      "source_lines": [
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "assyria_nimrud_nineveh_royal_palace_complex_a4",
+      "name_zh": "尼姆鲁德/尼尼微皇家宫殿群",
+      "name_en": "Nimrud/Nineveh Royal Palace Complex",
+      "id_origin": "section_07_building_system_derived",
+      "civilization_zh": "新亚述",
+      "civilization_slug": "assyria",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "帝国皇家宫殿群地标；原文以尼姆鲁德/尼尼微并列，按同一候选模型保留，别名记录两地名。",
+      "visual_brief": "P03 RTS建筑模型参考；尼姆鲁德/尼尼微皇家宫殿群，大型皇家宫殿群地标，体现尼姆鲁德、尼尼微宫殿浮雕、翼牛与高墙视觉；不添加未定义人物、背景或第二套建筑。遵循石膏浮雕、浅色石材、木质攻城架、青铜、釉砖等文明材质及石灰灰、赭红、深蓝、金褐主色，按适用项表现翼牛、宫殿浮雕和高墙。底部置于统一地平面，结构按名称可拆分，输出概念、正交/俯视、材质、队伍色区域及45°游戏预览；不添加无关底座、人物或未定义附属建筑。若后续明确尼姆鲁德与尼尼微为两套不同模型，应拆分为独立资产。",
+      "source_lines": [
+        1448,
+        1518
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": [
+        "尼姆鲁德皇家宫殿群",
+        "尼尼微皇家宫殿群"
+      ]
+    }
+  ],
+  "counts": {
+    "units": 46,
+    "buildings": 65,
+    "other": 0,
+    "total": 111
+  }
+}

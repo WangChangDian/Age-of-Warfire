@@ -1,0 +1,2259 @@
+{
+  "scope": "civilizations",
+  "groups": [
+    {
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "chapter": "17",
+      "source_lines": [
+        3106,
+        3258
+      ],
+      "counts": {
+        "units": 19,
+        "buildings": 32,
+        "other": 0,
+        "total": 51
+      }
+    },
+    {
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "chapter": "18",
+      "source_lines": [
+        3259,
+        3410
+      ],
+      "counts": {
+        "units": 21,
+        "buildings": 32,
+        "other": 0,
+        "total": 53
+      }
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "macedon_villager",
+      "name_zh": "村民",
+      "name_en": "Villager",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a1",
+      "role_or_use": "I 上马其顿聚落解锁；基础村民/经济与建造单位。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。轻便劳作服装与工具轮廓，非战斗比例，不添加额外军用装备。",
+      "source_lines": [
+        3142
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_slinger",
+      "name_zh": "投石兵",
+      "name_en": "Slinger",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a1",
+      "role_or_use": "I 上马其顿聚落解锁；轻装投石远程兵。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。轻装投石兵体态，投石索与随身弹药包轮廓清晰，不增补额外武器。",
+      "source_lines": [
+        3142
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_light_peltast",
+      "name_zh": "轻装 peltast",
+      "name_en": "Light Peltast",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a1",
+      "role_or_use": "I 上马其顿聚落解锁；轻装散兵。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。轻装 peltast 散兵比例、轻盾与短投枪轮廓，低负担服装和清晰头部剪影。",
+      "source_lines": [
+        3142
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_short_spearman",
+      "name_zh": "短矛兵",
+      "name_en": "Short Spearman",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a1",
+      "role_or_use": "I 上马其顿聚落解锁；短矛步兵。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。短矛、轻便盾防与基础护甲轮廓，保持前期低成本步兵剪影。",
+      "source_lines": [
+        3142
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_scout",
+      "name_zh": "斥候",
+      "name_en": "Scout",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a1",
+      "role_or_use": "I 上马其顿聚落解锁；步行侦察/探路单位。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。轻装快速侦察体态、简化护甲与小型侦察装备，轮廓利于移动识别。",
+      "source_lines": [
+        3142
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_sarissa_phalanx",
+      "name_zh": "萨里沙方阵兵",
+      "name_en": "Sarissa Phalanx",
+      "id_origin": "§13 美术资产与动画清单（asset_id）；§04/§06 候选单位ID（existing_id）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a2",
+      "role_or_use": "II 腓力王权改革解锁；§05/§06 特色方阵，正面长矛压制优秀，侧翼、背后与障碍地形为弱点；§13 动画为 Formation/Attack/Brace/Turn。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。超长萨里沙长矛、太阳星盾、王冠头盔与密集方阵姿态；青铜/亚麻甲、王室紫布，按 P01 保留武器、盾牌及可替换装备独立参考。",
+      "source_lines": [
+        3143,
+        3160,
+        3176,
+        3241
+      ],
+      "status": "candidate",
+      "existing_id": "c17_u01",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_hypaspist",
+      "name_zh": "Hypaspist 盾牌护卫",
+      "name_en": "Hypaspist Shield Guard",
+      "id_origin": "§13 美术资产与动画清单（asset_id）；§05/§06 候选单位ID（existing_id）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a2",
+      "role_or_use": "II 以“盾牌护卫”解锁，III 以“Hypaspist 护卫”再列；§05/§06 规范名 Hypaspist 盾牌护卫，负责保护方阵侧翼并夺取关键地形；§13 动画为 Guard/Walk/Attack/Shield。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。强识别度重盾、护侧翼站姿、青铜/亚麻甲与王室紫披布；按同一模型合并 II/III 别名。",
+      "source_lines": [
+        3143,
+        3144,
+        3162,
+        3178,
+        3241
+      ],
+      "status": "candidate",
+      "existing_id": "c17_u03",
+      "aliases": [
+        "盾牌护卫",
+        "Hypaspist 护卫"
+      ]
+    },
+    {
+      "asset_id": "macedon_javelin_thrower",
+      "name_zh": "标枪兵",
+      "name_en": "Javelin Thrower",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a2",
+      "role_or_use": "II 腓力王权改革解锁；轻装标枪投射兵。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。标枪束/背带与轻装散兵体态，投掷姿态清晰，不把标枪拆成独立投射物资产。",
+      "source_lines": [
+        3143
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_companion_cavalry",
+      "name_zh": "伙伴骑兵",
+      "name_en": "Companion Cavalry",
+      "id_origin": "§13 美术资产与动画清单（asset_id）；§05/§06 候选单位ID（existing_id）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P02_骑兵战象战车.md"
+      ],
+      "era": "a2",
+      "role_or_use": "II 解锁并在 III 同名再列（去重）；§05/§06 特色骑兵，楔形冲击强、适合击穿被固定敌方单位，成本高且需冲锋距离；§13 动画为 Run/Charge/Attack/Turn。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。骑手与具甲坐骑作为单一复合行动单位；楔形骑兵冲击剪影、长骑枪、青铜甲与王室紫披帛，鞍具、缰绳及人骑连接清晰，不拆骑手和坐骑。",
+      "source_lines": [
+        3143,
+        3144,
+        3161,
+        3177,
+        3241
+      ],
+      "status": "candidate",
+      "existing_id": "c17_u02",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_archer",
+      "name_zh": "弓兵",
+      "name_en": "Archer",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a2",
+      "role_or_use": "II 腓力王权改革解锁；弓兵远程单位。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。轻甲弓兵与长弓轮廓，箭袋作为角色装备参考，不新增单独箭矢投射物资产。",
+      "source_lines": [
+        3143
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_elite_phalanx",
+      "name_zh": "精锐方阵",
+      "name_en": "Elite Phalanx",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a3",
+      "role_or_use": "III 亚历山大远征解锁；精锐长矛方阵兵。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。更精整的萨里沙方阵装备层级、太阳星盾与王冠头盔，强化密集长矛剪影。",
+      "source_lines": [
+        3144
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_light_cavalry_scout",
+      "name_zh": "轻骑斥候",
+      "name_en": "Light Cavalry Scout",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P02_骑兵战象战车.md"
+      ],
+      "era": "a3",
+      "role_or_use": "III 亚历山大远征解锁；快速骑乘侦察单位。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。轻装骑手与轻鞍坐骑复合资产，远行侦察装备、低负重轮廓，缰绳与鞍具连接清晰，不拆人马。",
+      "source_lines": [
+        3144
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_siege_tower",
+      "name_zh": "攻城塔",
+      "name_en": "Siege Tower",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P04_攻城器械与贸易马车.md"
+      ],
+      "era": "a3",
+      "role_or_use": "III 亚历山大远征解锁“攻城塔与投射器械”中的攻城塔。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。木制塔体、轮轴、支架、攀附/防护结构与王室紫装饰作为单一机械行动单位，结构可拆分但本体不拆为多资产。",
+      "source_lines": [
+        3144
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_projectile_engine",
+      "name_zh": "投射器械",
+      "name_en": "Projectile Engine",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P04_攻城器械与贸易马车.md"
+      ],
+      "era": "a3",
+      "role_or_use": "III 亚历山大远征解锁“攻城塔与投射器械”中的投射器械。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。木制与青铜投射机构、轮轴、支架和绳索连接合理；保留为单一复合器械，不拆出单独投射物。",
+      "source_lines": [
+        3144
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_royal_hypaspist",
+      "name_zh": "皇家 Hypaspist",
+      "name_en": "Royal Hypaspist",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a4",
+      "role_or_use": "IV 王国帝国继承解锁；王室级 Hypaspist 盾牌护卫升级型。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。比标准 Hypaspist 更完整的王室紫披布、青铜装饰与强识别重盾，保持护卫侧翼轮廓，不另造未定义部件。",
+      "source_lines": [
+        3145
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_elite_companion_cavalry",
+      "name_zh": "精锐伙伴骑兵",
+      "name_en": "Elite Companion Cavalry",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P02_骑兵战象战车.md"
+      ],
+      "era": "a4",
+      "role_or_use": "IV 王国帝国继承解锁；精锐伙伴骑兵。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。精锐骑手与重装坐骑单一复合资产，强化楔形冲击、王室紫/青铜装饰、长骑枪与鞍具连接，不拆人马。",
+      "source_lines": [
+        3145
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_royal_phalanx",
+      "name_zh": "皇家方阵",
+      "name_en": "Royal Phalanx",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a4",
+      "role_or_use": "IV 王国帝国继承解锁；皇家萨里沙方阵单位。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。萨里沙长矛、太阳星盾、王冠头盔与最高等级王室紫/青铜装饰，保持多单位阵线识别。",
+      "source_lines": [
+        3145
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_heavy_siege_engine",
+      "name_zh": "重型攻城器械",
+      "name_en": "Heavy Siege Engine",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P04_攻城器械与贸易马车.md"
+      ],
+      "era": "a4",
+      "role_or_use": "IV 王国帝国继承解锁；重型攻城器械。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。重型木制/青铜攻城机构、粗壮轮轴与支架、绳索和连接件可靠，作为单一复合器械，不补造文档未指定型号或投射物。",
+      "source_lines": [
+        3145
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_expedition_engineer",
+      "name_zh": "远征工兵",
+      "name_en": "Expedition Engineer",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a4",
+      "role_or_use": "IV 王国帝国继承解锁；远征工程/工兵单位。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；皮甲/亚麻甲、青铜、石材、木料与王室紫布；保留队伍颜色分区。远征工程兵体态、便于携行的工具包与工兵装备，人形单兵，不新增独立器械资产。",
+      "source_lines": [
+        3145
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_mountain_king_hall",
+      "name_zh": "山地王寨厅",
+      "name_en": "Mountain King's Hall",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "a1",
+      "role_or_use": "I 时代城镇中心/行政中心四阶段链首项。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。山地木石王寨厅堂，厚实墙体、简朴屋顶与清晰正门，体现早期山地据点。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_philip_palace",
+      "name_zh": "腓力王宫",
+      "name_en": "Philip Palace",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "a2",
+      "role_or_use": "II 时代城镇中心/行政中心四阶段链第二项。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。王寨厅升级后的规整王宫体量，石砌墙、柱廊与阶梯式主入口体现腓力王权。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_royal_administrative_palace",
+      "name_zh": "王室行政宫殿",
+      "name_en": "Royal Administrative Palace",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "a3",
+      "role_or_use": "III 时代城镇中心/行政中心四阶段链第三项。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。王室行政宫殿，中轴入口、台阶、柱廊和等级化体量明确，保持单一建筑资产。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_imperial_court_triumphal_plaza",
+      "name_zh": "帝国王庭与凯旋广场",
+      "name_en": "Imperial Court and Triumphal Plaza",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "a4",
+      "role_or_use": "IV 时代城镇中心/行政中心四阶段链终项。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。帝国王庭与凯旋广场作为一个复合行政中心模型整体设计，王庭主体、广场铺装与纪念性入口关系清晰，不拆分。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_timber_stone_dwelling",
+      "name_zh": "木石民居",
+      "name_en": "Timber-and-Stone Dwelling",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 民居/人口建筑外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。木石混合民居，基础屋面、门窗与墙体结构清晰，保持小体量住宅轮廓。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_stone_base_courtyard",
+      "name_zh": "石基庭院",
+      "name_en": "Stone-Base Courtyard Residence",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 民居/人口建筑外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。石砌基座与围合庭院形成清晰层次，入口朝向明确，屋顶与院墙可结构拆分。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_royal_capital_residence",
+      "name_zh": "王城宅邸",
+      "name_en": "Royal Capital Residence",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 民居/人口建筑外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。更完整的王都宅邸体量、屋顶、门廊和院墙，使用王室紫/青铜点题但不新增附属建筑。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_mountain_infantry_barracks",
+      "name_zh": "山地步兵营",
+      "name_en": "Mountain Infantry Barracks",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 兵营外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。适应山地环境的木石步兵营房，训练入口、兵员进出空间和简朴防御构件清晰。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_phalanx_training_barracks",
+      "name_zh": "方阵训练营",
+      "name_en": "Phalanx Training Barracks",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 兵营外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。面向萨里沙方阵训练的营房与入口空间，长矛架/队列空间仅作建筑功能剪影，不增造独立单位。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_royal_phalanx_barracks",
+      "name_zh": "皇家方阵军营",
+      "name_en": "Royal Phalanx Barracks",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 兵营外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。等级更高的皇家方阵军营，柱廊、王室紫旗饰与厚重石木体量突出皇家属性。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_sling_archery_range",
+      "name_zh": "投石/弓场",
+      "name_en": "Sling/Archery Range",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 靶场建筑之一，服务投石与弓兵训练。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。投石与弓箭训练共用的单一靶场设施，靶位、射界与入口清晰，不拆成两座建筑。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_javelin_training_ground",
+      "name_zh": "标枪训练场",
+      "name_en": "Javelin Training Ground",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 靶场建筑之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。标枪训练场以开敞训练区、靶位/投掷界线和配套围护为主，屋顶结构轻量且入口明确。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_expedition_skirmisher_yard",
+      "name_zh": "远征散兵院",
+      "name_en": "Expedition Skirmisher Yard",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 靶场建筑之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。远征散兵训练院，轻装兵出入、整备与训练空间布局清晰，王室紫细节只作队伍色与文明点题。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_stable",
+      "name_zh": "马棚",
+      "name_en": "Stable",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 机动建筑外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。基础马棚，马厩开间、草料/器具空间与训练出入口清晰，保持单层低矮建筑轮廓。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_companion_cavalry_drill_ground",
+      "name_zh": "伙伴骑兵校场",
+      "name_en": "Companion Cavalry Drill Ground",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 机动建筑外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。供伙伴骑兵训练的校场设施，马匹通道、演练空地边界与附属棚舍关系清楚，不新增独立骑兵模型。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_royal_horse_farm",
+      "name_zh": "皇家马场",
+      "name_en": "Royal Horse Farm",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 机动建筑外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。规模与装饰等级更高的皇家马场，长向厩舍、围场与王室紫标识突出皇家育马属性。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_wooden_siege_workshop_shed",
+      "name_zh": "木制攻具棚",
+      "name_en": "Wooden Siege Workshop Shed",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 攻城建筑外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。木制开放/半开放攻具工棚，大跨度梁架、装配空间与运输出口清晰，可拆分木构层次。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_royal_siege_workshop",
+      "name_zh": "王室攻城工坊",
+      "name_en": "Royal Siege Workshop",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 攻城建筑外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。更规整的王室攻城工坊，石基/木梁、装配大厅与王室紫标识兼具，不附送未定义器械。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_large_expedition_engineering_works",
+      "name_zh": "大型远征工程院",
+      "name_en": "Large Expedition Engineering Works",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 攻城建筑外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。大型远征工程院，宽跨度工棚、构件堆场式轮廓和装配入口形成完整建筑体量，不添加无关营地。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_royal_armory",
+      "name_zh": "王室军械房",
+      "name_en": "Royal Armory",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 军械建筑外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。王室军械房，厚重墙体、金属加固门窗与武器架功能轮廓清晰，体现青铜/紫金装饰。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_imperial_ordnance_works",
+      "name_zh": "帝国军械院",
+      "name_en": "Imperial Ordnance Works",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 军械建筑外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。帝国级军械院，石木主体、锻造/装配空间与高等级入口构件突出，体量比王室军械房更完整。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_royal_ritual_hall",
+      "name_zh": "王室祭祀堂",
+      "name_en": "Royal Ritual Hall",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 支援建筑外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。王室祭祀堂，庄严门廊、祭仪空间与屋顶冠饰形成清晰剪影，保持单一建筑模型。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_hero_cult_temple",
+      "name_zh": "英雄崇拜神庙",
+      "name_en": "Hero Cult Temple",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 支援建筑外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。英雄崇拜神庙，柱廊、山花/屋顶轮廓与献祭入口清晰，使用石材质感与紫金点题。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_royal_capital_market",
+      "name_zh": "王都市场",
+      "name_en": "Royal Capital Market",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 经济建筑外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。王都市场以主市场建筑、遮棚与交易入口为核心，规模与装饰等级高于远征市场。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_expedition_supply_market",
+      "name_zh": "远征补给市场",
+      "name_en": "Expedition Supply Market",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 经济建筑外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。远征补给市场，紧凑仓棚、装卸入口与补给摊位轮廓清晰，不补造贸易马车等未列资产。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_stone_square_tower",
+      "name_zh": "石砌方塔",
+      "name_en": "Stone Square Tower",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 防御建筑之一（城防）。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。方形石塔，厚重墙基、窄窗、顶部守备平台与明确入口，结构与队伍色标识可拆分。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_imperial_bastion",
+      "name_zh": "帝国堡垒",
+      "name_en": "Imperial Bastion",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 防御建筑之一（城防）。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。帝国级堡垒，厚石墙体、守备平台与强化大门突出，作为单一防御建筑，不擅自增加石墙/城门模型。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_royal_tomb_platform",
+      "name_zh": "王室墓台",
+      "name_en": "Royal Tomb Platform",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 文明地标外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。王室墓台，石砌高台、台阶与纪念性封顶轮廓清晰，保持单一地标模型。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_philip_tomb",
+      "name_zh": "腓力王陵",
+      "name_en": "Tomb of Philip",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 文明地标外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。石砌王陵主体、墓门、封土/石构冠部与纪念性通道形成清晰地标剪影，不补造周围建筑。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_expedition_memorial_gate",
+      "name_zh": "远征纪念门",
+      "name_en": "Expedition Memorial Gate",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 文明地标外观之一。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。远征纪念门，石砌纪念门体、青铜/王室紫铭饰与穿越式门洞结构清晰，为单一地标资产。",
+      "source_lines": [
+        3183
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_royal_phalanx_training_college",
+      "name_zh": "皇家方阵训练院",
+      "name_en": "Royal Phalanx Training College",
+      "id_origin": "§07 完整建筑体系（特色建筑）；§08 候选建筑ID（existing_id）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "a2",
+      "role_or_use": "王权时代（对应 II 腓力王权改革阶段）特色建筑；解锁萨里沙阵列；§08 候选ID c17_b01。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。皇家方阵训练院的训练场、长矛架式建筑功能轮廓与王室紫/青铜装饰清晰，入口与结构可拆分。",
+      "source_lines": [
+        3186,
+        3194
+      ],
+      "status": "candidate",
+      "existing_id": "c17_b01",
+      "aliases": []
+    },
+    {
+      "asset_id": "macedon_companion_cavalry_horse_farm",
+      "name_zh": "伙伴骑兵马场",
+      "name_en": "Companion Cavalry Horse Farm",
+      "id_origin": "§07 完整建筑体系（特色建筑）；§08 候选建筑ID（existing_id）",
+      "civilization_zh": "马其顿王国",
+      "civilization_slug": "macedon",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 特色建筑，标注“古典时代”；提高骑兵训练和冲锋管理；§08 候选ID c17_b02，文档未唯一映射到 I–IV 时代。",
+      "visual_brief": "王室紫、青铜、深蓝、象牙白；石材、木料、青铜与王室紫布；底部置于统一地平面，保留队伍颜色区，不引入地形高差。伙伴骑兵专属马场/校练设施，长向马厩、围场、入口与王室紫青铜标识清晰，与普通马棚和皇家马场保持外观区分。",
+      "source_lines": [
+        3186,
+        3195
+      ],
+      "status": "candidate",
+      "existing_id": "c17_b02",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_villager",
+      "name_zh": "村民",
+      "name_en": "Villager",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a1",
+      "role_or_use": "I 东罗马边镇解锁；基础村民/经济与建造单位。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。边镇平民劳作服装与工具轮廓，非战斗比例，布料配色融入深紫/绛红但不添加军用装备。",
+      "source_lines": [
+        3295
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_light_spearman",
+      "name_zh": "轻矛兵",
+      "name_en": "Light Spearman",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a1",
+      "role_or_use": "I 东罗马边镇解锁；轻装长矛守势步兵。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。轻矛、轻盾与基础护甲轮廓，低负重边防步兵体态，不增补额外武器。",
+      "source_lines": [
+        3295
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_archer",
+      "name_zh": "弓手",
+      "name_en": "Archer",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a1",
+      "role_or_use": "I 东罗马边镇解锁；基础弓箭远程兵。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。边镇弓手与长弓/箭袋轮廓，轻甲、金紫边饰，箭支作为角色装备而非独立投射物资产。",
+      "source_lines": [
+        3295
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_scout",
+      "name_zh": "斥候",
+      "name_en": "Scout",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a1",
+      "role_or_use": "I 东罗马边镇解锁；侦察/探路单位。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。轻装步行斥候，随身侦察装备与低负重轮廓明确，适合快速移动识别。",
+      "source_lines": [
+        3295
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_slinger",
+      "name_zh": "投石兵",
+      "name_en": "Slinger",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a1",
+      "role_or_use": "I 东罗马边镇解锁；轻装投石远程兵。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。投石索、随身弹药包与轻装边镇散兵体态，轮廓简洁，不增造额外投射物资产。",
+      "source_lines": [
+        3295
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_shield_infantry",
+      "name_zh": "盾牌步兵",
+      "name_en": "Shield Infantry",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a2",
+      "role_or_use": "II 帝国重组解锁；盾牌步兵。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。大盾与单手近战装备轮廓，链甲/砖红紫边服饰层级明显，强化正面盾墙识别。",
+      "source_lines": [
+        3296
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_bow_archer",
+      "name_zh": "弓箭手",
+      "name_en": "Bow Archer",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a2",
+      "role_or_use": "II 帝国重组解锁；常规弓箭单位。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。较时代 I 弓手更整备的护具与箭袋/弓形轮廓，保留金紫边饰，不新增独立箭矢资产。",
+      "source_lines": [
+        3296
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_light_cavalry",
+      "name_zh": "轻骑兵",
+      "name_en": "Light Cavalry",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P02_骑兵战象战车.md"
+      ],
+      "era": "a2",
+      "role_or_use": "II 帝国重组解锁；轻装骑乘单位。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。轻装骑手与轻鞍坐骑作为单一复合资产，缰绳、鞍具和人骑连接清晰，配色使用深紫/绛红布饰，不拆人马。",
+      "source_lines": [
+        3296
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_spearman",
+      "name_zh": "长矛兵",
+      "name_en": "Spearman",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a2",
+      "role_or_use": "II 帝国重组解锁；常规长矛步兵。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。标准长矛、盾牌与链甲/织物护具轮廓，站姿和长矛剪影比轻矛兵更稳固。",
+      "source_lines": [
+        3296
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_engineer",
+      "name_zh": "工兵",
+      "name_en": "Engineer",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a2",
+      "role_or_use": "II 帝国重组解锁；工程/工兵单位。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。工兵服具、工具包与工程作业轮廓，人形单兵，不新增未定义工程器械。",
+      "source_lines": [
+        3296
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_heavy_cavalry",
+      "name_zh": "重骑兵",
+      "name_en": "Heavy Cavalry",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P02_骑兵战象战车.md"
+      ],
+      "era": "a3",
+      "role_or_use": "III 拜占庭中兴解锁；重装骑乘单位。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。披甲骑手与具甲坐骑单一复合资产，长骑枪、链甲和金紫绛红垂饰形成厚重冲击剪影，不拆人马。",
+      "source_lines": [
+        3297
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_chainmail_infantry",
+      "name_zh": "链甲步兵",
+      "name_en": "Chainmail Infantry",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a3",
+      "role_or_use": "III 拜占庭中兴解锁；重装链甲步兵。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。覆盖躯干与肩臂的链甲、盾牌和近战装备轮廓，深紫/绛红布饰与金属层次清晰。",
+      "source_lines": [
+        3297
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_horse_archer",
+      "name_zh": "弓骑/马弓手",
+      "name_en": "Horse Archer",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P02_骑兵战象战车.md"
+      ],
+      "era": "a3",
+      "role_or_use": "III 拜占庭中兴解锁；弓骑/马弓手为同一骑乘单位名称别名。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。轻/中型弓骑手与坐骑作为单一复合资产，骑射姿态、弓、箭袋、鞍具与缰绳连接清晰，不拆人马或箭矢。",
+      "source_lines": [
+        3297
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": [
+        "弓骑",
+        "马弓手"
+      ]
+    },
+    {
+      "asset_id": "byzantine_elite_archer",
+      "name_zh": "精锐弓兵",
+      "name_en": "Elite Archer",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a3",
+      "role_or_use": "III 拜占庭中兴解锁；精锐远程弓兵。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。精锐护具、装饰更强的长弓与箭袋、稳定射姿，保持远程单位较轻的整体体积。",
+      "source_lines": [
+        3297
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_siege_artisan",
+      "name_zh": "攻城工匠",
+      "name_en": "Siege Artisan",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a3",
+      "role_or_use": "III 拜占庭中兴解锁；攻城工程工匠单位。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。攻城工匠人形模型，携带工具/测量装备轮廓，不新增独立攻城器械或投射物资产。",
+      "source_lines": [
+        3297
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_varangian_guard",
+      "name_zh": "瓦兰吉卫队",
+      "name_en": "Varangian Guard",
+      "id_origin": "§13 美术资产与动画清单（asset_id）；§04/§06 候选单位ID（existing_id）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a4",
+      "role_or_use": "IV 君士坦丁堡辉煌解锁；§05/§06 精锐重步兵，近战耐久与反冲击高，移速慢、训练成本高；§13 动画 Walk/Attack/Guard/Hurt。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。精锐重步兵轮廓、重盾与重型近战装备、强化肩甲和深紫/金饰；保持耐战卫队剪影，不增补未定义魔法能力。",
+      "source_lines": [
+        3298,
+        3313,
+        3329,
+        3393
+      ],
+      "status": "candidate",
+      "existing_id": "c18_u01",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_elite_cataphract",
+      "name_zh": "精锐甲骑",
+      "name_en": "Elite Cataphract",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P02_骑兵战象战车.md"
+      ],
+      "era": "a4",
+      "role_or_use": "IV 君士坦丁堡辉煌解锁；精锐甲骑单位。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。精锐重甲骑手与具甲坐骑单一复合资产，强化长枪、链甲、金紫绛红马具与鞍具连接，不拆人马。",
+      "source_lines": [
+        3298
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_heavy_archer",
+      "name_zh": "重弓兵",
+      "name_en": "Heavy Archer",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P01_人物与步兵.md"
+      ],
+      "era": "a4",
+      "role_or_use": "IV 君士坦丁堡辉煌解锁；重装弓兵。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。重型弓兵护具、弓与重箭袋轮廓，保持射箭动作空间与清晰远近战识别，不新增单独箭矢资产。",
+      "source_lines": [
+        3298
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_fire_siphon_crew",
+      "name_zh": "希腊火器械组",
+      "name_en": "Greek Fire Siphon Crew",
+      "id_origin": "§13 美术资产与动画清单（asset_id）；§04/§05/§06 候选单位ID（existing_id）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P04_攻城器械与贸易马车.md"
+      ],
+      "era": "a4",
+      "role_or_use": "IV 君士坦丁堡辉煌解锁“希腊火器械组（后期）”；§05/§06 后期短程火焰/燃烧投射单位，适合狭窄通道，范围、弹药和冷却严格限制；§13 动画 Deploy/Aim/Fire/Reload。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。操作人员与希腊火喷管/机械装置作为单一复合行动单位；管体、支架、连接件与操作工位清晰，复合不拆，不额外制作火焰特效或单独投射物资产。",
+      "source_lines": [
+        3298,
+        3315,
+        3331,
+        3393
+      ],
+      "status": "candidate",
+      "existing_id": "c18_u03",
+      "aliases": [
+        "希腊火器械组（后期）"
+      ]
+    },
+    {
+      "asset_id": "byzantine_large_siege_team",
+      "name_zh": "大型攻城队",
+      "name_en": "Large Siege Team",
+      "id_origin": "§04 四大时代演进（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P04_攻城器械与贸易马车.md"
+      ],
+      "era": "a4",
+      "role_or_use": "IV 君士坦丁堡辉煌解锁；大型攻城队。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。大型攻城队人员与攻城装备作为单一复合参考整体设计，连接、支架与运输/操作关系合理，不拆随军人员或组件，不补造未定义器械型号。",
+      "source_lines": [
+        3298
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_cataphract",
+      "name_zh": "拜占庭甲骑兵",
+      "name_en": "Byzantine Cataphract",
+      "id_origin": "§13 美术资产与动画清单（asset_id）；§05/§06 候选单位ID（existing_id）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "unit",
+      "prompt_refs": [
+        "P02_骑兵战象战车.md"
+      ],
+      "era": "",
+      "role_or_use": "§05/§06 特色重骑兵，防御和冲击均衡，成本高并受枪矛与地形限制；§13 动画 Run/Charge/Attack/Turn；文档未将其明确绑定 I–IV 时代。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、丝织物、链甲与彩绘木板；保留队伍颜色分区。拜占庭具甲骑手与具甲坐骑单一复合资产，长枪、链甲、金紫绛红/海蓝垂饰，鞍具与缰绳连接明确，不拆人马。",
+      "source_lines": [
+        3314,
+        3330,
+        3393
+      ],
+      "status": "candidate",
+      "existing_id": "c18_u02",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_border_town_admin_hall",
+      "name_zh": "边镇行政厅",
+      "name_en": "Border Town Administrative Hall",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "a1",
+      "role_or_use": "I 东罗马边镇城镇中心/行政中心四阶段链首项。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。边镇石砌行政厅，紧凑体量、清晰正门与低层院落式轮廓，体现东罗马边防行政。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_arcaded_stone_hall",
+      "name_zh": "拱廊石砌厅",
+      "name_en": "Arcaded Stone Hall",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "a2",
+      "role_or_use": "II 帝国重组城镇中心/行政中心四阶段链第二项。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。石砌拱廊厅堂，连续拱券、主入口和更规整屋顶体量，区别于边镇行政厅。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_court_center",
+      "name_zh": "拜占庭宫廷中心",
+      "name_en": "Byzantine Court Center",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "a3",
+      "role_or_use": "III 拜占庭中兴城镇中心/行政中心四阶段链第三项。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。拜占庭宫廷中心，对称门廊、拱券、金紫装饰与中央穹顶/高屋顶轮廓形成宫廷权力中轴。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_constantinople_style_palace_plaza",
+      "name_zh": "君士坦丁堡式宫殿与广场",
+      "name_en": "Constantinople-Style Palace and Plaza",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "a4",
+      "role_or_use": "IV 君士坦丁堡辉煌城镇中心/行政中心四阶段链终项。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。宫殿主体与广场作为单一复合行政中心资产，拱廊、穹顶、金箔马赛克与礼仪入口围合明确，不拆分。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_brick_timber_dwelling",
+      "name_zh": "砖木民居",
+      "name_en": "Brick-and-Timber Dwelling",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 民居/人口建筑外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。砖木民居，低矮屋顶、门窗和砖木墙体结构清晰，保持紧凑住宅轮廓。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_courtyard_dwelling",
+      "name_zh": "庭院",
+      "name_en": "Courtyard",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 民居升级链中的庭院住宅模型（原文名“庭院”）。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。围合式住宅庭院，院墙、入口和砖石/木质立面层次明确，不增造额外建筑。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_arcaded_residence",
+      "name_zh": "拱廊住宅",
+      "name_en": "Arcaded Residence",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 民居/人口建筑外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。带连续拱廊的住宅，拱券、屋檐和院落/入口层次清晰，体现拜占庭砖石住宅特征。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_border_barracks",
+      "name_zh": "边军营",
+      "name_en": "Border Barracks",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 兵营外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。边镇兵营，石木墙体、兵员入口与紧凑营房布局清晰，不添加非文档城防构件。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_stone_garrison_barracks",
+      "name_zh": "石砌驻军营",
+      "name_en": "Stone Garrison Barracks",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 兵营外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。厚重石砌驻军营，强化墙基、拱形入口与规整营房体量，视觉等级高于边军营。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_imperial_barracks",
+      "name_zh": "帝国军营",
+      "name_en": "Imperial Barracks",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 兵营外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。帝国级军营，宏大拱廊、金紫装饰与成组营房体量形成更高等级军事建筑剪影。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_border_archery_range",
+      "name_zh": "边镇弓场",
+      "name_en": "Border Archery Range",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 靶场建筑之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。边镇弓场，射位、靶向开敞面与简朴棚屋/围墙清晰，保持低等级训练建筑轮廓。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_stone_wall_archery_range",
+      "name_zh": "石墙弓兵场",
+      "name_en": "Stone-Wall Archery Range",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 靶场建筑之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。带石墙防护的弓兵训练场，垛口/石墙与射位关系明确，不把它误作独立城防资产。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_royal_horse_archer_training_college",
+      "name_zh": "皇家弓骑训练院",
+      "name_en": "Royal Horse Archer Training College",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 靶场建筑之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。面向弓骑训练的王室学院式建筑，长向训练棚、马匹通道与金紫装饰清晰，体量等级最高。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_stable",
+      "name_zh": "马棚",
+      "name_en": "Stable",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 机动建筑外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。基础马棚，厩舍开间、草料/鞍具空间与出入口清晰，低矮长向屋顶形式。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_imperial_stable",
+      "name_zh": "帝国马厩",
+      "name_en": "Imperial Stable",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 机动建筑外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。规整的帝国马厩，连续拱券、砖石墙、金紫饰带与多开间厩舍形成更高等级轮廓。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_cataphract_yard",
+      "name_zh": "甲骑兵院",
+      "name_en": "Cataphract Yard",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 机动建筑外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。甲骑兵专属院落，马厩、整备廊与训练场地围合清晰，金紫装饰强调重骑属性，不新增单位模型。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_wooden_siege_shed",
+      "name_zh": "木制攻具棚",
+      "name_en": "Wooden Siege Shed",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 攻城建筑外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。木制攻具工棚，粗梁架、装配空间和运输出口清晰，屋架可拆解，保持单层开放棚轮廓。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_trebuchet_siege_tower_workshop",
+      "name_zh": "投石机/攻城塔工坊",
+      "name_en": "Trebuchet/Siege Tower Workshop",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 攻城建筑外观之一，服务投石机与攻城塔制造。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。投石机与攻城塔共用的大型工坊，单一宽跨度木石工场、装配门与吊装梁架清晰，不拆为两座建筑。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_imperial_large_engineering_works",
+      "name_zh": "帝国大型工程院",
+      "name_en": "Imperial Large Engineering Works",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 攻城建筑外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。帝国大型工程院，宽大拱券装配厅、构件出入口与金紫等级标识明确，作为最高等级工程建筑。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_armory_repair_shed",
+      "name_zh": "军械修理棚",
+      "name_en": "Armory Repair Shed",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 军械建筑外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。基础军械修理棚，木石支架、工具/器械装配空间与金属加固门清晰，体量轻量。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_chainmail_workshop",
+      "name_zh": "链甲工坊",
+      "name_en": "Chainmail Workshop",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 军械建筑外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。链甲制作工坊，砖石/木构工坊、链甲作业工位与入口轮廓清晰，金属质感与绛红布饰点题。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_royal_ordnance_works",
+      "name_zh": "皇家军械院",
+      "name_en": "Royal Ordnance Works",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 军械建筑外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。王室级军械院，多进式石砌体量、拱门、金属构件与金紫徽饰清晰，为军械建筑最高等级。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_small_church",
+      "name_zh": "小教堂",
+      "name_en": "Small Church",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 支援建筑外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。边镇小教堂，小型穹顶或拱顶、十字轴线入口与砖石/马赛克点题，体量紧凑。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_domed_church",
+      "name_zh": "穹顶教堂",
+      "name_en": "Domed Church",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 支援建筑外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。成熟拜占庭穹顶教堂，中央穹顶、鼓座、半穹顶层次、拱窗与金底马赛克装饰清晰。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_monastery",
+      "name_zh": "修道院",
+      "name_en": "Monastery",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 支援建筑外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。修道院以教堂主体、围合回廊/院墙与附属生活体量组成单一建筑资产，金紫/砖石质感统一。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_town_market",
+      "name_zh": "城镇集市",
+      "name_en": "Town Market",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 市场/贸易建筑外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。城镇集市，主市场厅棚、交易摊棚与出入口清晰，规模紧凑，不新增未定义贸易单位。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_imperial_trade_market",
+      "name_zh": "帝国贸易市场",
+      "name_en": "Imperial Trade Market",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 市场/贸易建筑外观之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。帝国贸易市场，拱廊式交易厅、成组遮棚、金紫等级装饰与宽入口形成更高等级商贸建筑。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_stone_wall",
+      "name_zh": "石墙",
+      "name_en": "Stone Wall",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 城防建筑之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。可重复拼接的石砌城墙段，统一墙高、垛口、墙基与连接端面明确，保留队伍色标识。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_tower",
+      "name_zh": "塔楼",
+      "name_en": "Tower",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 城防建筑之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。拜占庭城防塔楼，石砌塔身、窄窗、守备平台与顶部垛口清晰，与石墙/多层城墙连接面协调。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_multi_tier_wall",
+      "name_zh": "多层城墙",
+      "name_en": "Multi-Tier Wall",
+      "id_origin": "§07 完整建筑体系（无显式ID，按 civ_slug+英文构造）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "",
+      "role_or_use": "§07 城防建筑之一。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。多层纵深城墙体系，作为单一复合城防模型表现前后墙层、连接面与统一地平面，不补造独立城门。",
+      "source_lines": [
+        3336
+      ],
+      "status": "proposed",
+      "existing_id": "",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_hagia_sophia_style_great_dome",
+      "name_zh": "圣索菲亚式大穹顶",
+      "name_en": "Hagia Sophia-Style Great Dome",
+      "id_origin": "§07 完整建筑体系（地标）/§08 候选建筑ID（existing_id）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "a4",
+      "role_or_use": "§07 文明地标；§08 帝国时代（IV 君士坦丁堡辉煌阶段）特色建筑，提供有限支援科技/区域士气；§07/§08 同名合并，§08 候选ID c18_b01。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。大型中央穹顶、鼓座、半穹顶层次与厚重砖石基座，金底圣像/马赛克、金箔与皇室紫绛红装饰；作为单一地标建筑，不补造周边广场或附属建筑。",
+      "source_lines": [
+        3336,
+        3339,
+        3347
+      ],
+      "status": "candidate",
+      "existing_id": "c18_b01",
+      "aliases": []
+    },
+    {
+      "asset_id": "byzantine_fire_weapon_workshop",
+      "name_zh": "火攻器械工坊",
+      "name_en": "Fire Weapon Workshop",
+      "id_origin": "§07 完整建筑体系（特色建筑）；§08 候选建筑ID（existing_id）",
+      "civilization_zh": "拜占庭/东罗马",
+      "civilization_slug": "byzantine",
+      "category": "building",
+      "prompt_refs": [
+        "P03_建筑城墙城门.md"
+      ],
+      "era": "a4",
+      "role_or_use": "§07 特色建筑；§08 帝国时代（IV 君士坦丁堡辉煌阶段）特色建筑，解锁特殊防御/攻城火器；§08 候选ID c18_b02。",
+      "visual_brief": "金、深紫、绛红、海蓝；砖石、马赛克、金箔、彩绘木板与丝织垂饰；底部置于统一地平面，保留队伍颜色区，不引入地形高差。砖石与木梁工坊、器械装配入口和金属/管路作业空间轮廓清晰，金紫标识点题；不新增未定义防御塔、希腊火特效或独立器械资产。",
+      "source_lines": [
+        3339,
+        3348
+      ],
+      "status": "candidate",
+      "existing_id": "c18_b02",
+      "aliases": []
+    }
+  ],
+  "counts": {
+    "units": 40,
+    "buildings": 64,
+    "other": 0,
+    "total": 104
+  }
+}

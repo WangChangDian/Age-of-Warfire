@@ -1,0 +1,2591 @@
+{
+  "scope": "civilizations",
+  "groups": [
+    {
+      "group_id": "civ_group_05",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "source_lines": [
+        1896,
+        2046
+      ]
+    },
+    {
+      "group_id": "civ_group_05",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "source_lines": [
+        2048,
+        2196
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "maurya_villager_a1",
+      "name_zh": "村民",
+      "name_en": "Maurya Villager",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "基础经济、采集、建造与维修",
+      "visual_brief": "P01人形角色；村民，基础经济、采集、建造与维修。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        129,
+        1911,
+        1931
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_slinger_a1",
+      "name_zh": "投石兵",
+      "name_en": "Maurya Slinger",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "轻装散兵与反远程骚扰",
+      "visual_brief": "P01人形角色；投石兵，轻装散兵与反远程骚扰。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        135,
+        1911,
+        1931
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_short_spearman_a1",
+      "name_zh": "短矛兵",
+      "name_en": "Maurya Short Spearman",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "前期轻步兵近战与骚扰",
+      "visual_brief": "P01人形角色；短矛兵，前期轻步兵近战与骚扰。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        131,
+        132,
+        1911,
+        1931
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_bowman_a1",
+      "name_zh": "弓兵",
+      "name_en": "Maurya Bowman",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "持续远程火力",
+      "visual_brief": "P01人形角色；弓兵，持续远程火力。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        134,
+        1911,
+        1931
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_woodland_scout_a1",
+      "name_zh": "林地斥候",
+      "name_en": "Maurya Woodland Scout",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "步行侦察、探路与发现资源",
+      "visual_brief": "P01人形角色；林地斥候，步行侦察、探路与发现资源。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        130,
+        1911,
+        1931
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_long_spearman_a2",
+      "name_zh": "长矛步兵",
+      "name_en": "Maurya Long Spearman",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "反骑乘与阵线防守",
+      "visual_brief": "P01人形角色；长矛步兵，反骑乘与阵线防守。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        132,
+        1911,
+        1932
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_archer_a2",
+      "name_zh": "弓箭手",
+      "name_en": "Maurya Archer",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "持续远程火力",
+      "visual_brief": "P01人形角色；弓箭手，持续远程火力。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        134,
+        1911,
+        1932
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_war_elephant_a2",
+      "name_zh": "战象",
+      "name_en": "Maurya War Elephant",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "重型冲击与突破",
+      "visual_brief": "P02复合行动单位；骑手、战象、鞍具与连接结构整体建档、不拆成独立资产；战象用于重型冲击与突破。骑手、坐骑/象体或车体、鞍具/连接结构须空间关系合理；原文未逐项定义护甲与装饰，沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青与所列材质，不补造未定义装备。",
+      "source_lines": [
+        136,
+        1911,
+        1932,
+        2042
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_chariot_a2",
+      "name_zh": "战车",
+      "name_en": "Maurya Chariot",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "机动侧翼、追击与突击",
+      "visual_brief": "P02复合行动单位；驭手、乘客、战车、车轮与牵引结构整体建档、不拆成独立资产；战车用于机动侧翼、追击与突击。骑手、坐骑/象体或车体、鞍具/连接结构须空间关系合理；原文未逐项定义护甲与装饰，沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青与所列材质，不补造未定义装备。",
+      "source_lines": [
+        136,
+        1911,
+        1932
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_javelineer_a2",
+      "name_zh": "投枪兵",
+      "name_en": "Maurya Javelineer",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "轻装散兵与反远程骚扰",
+      "visual_brief": "P01人形角色；投枪兵，轻装散兵与反远程骚扰。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        135,
+        1911,
+        1932
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_artisan_a2",
+      "name_zh": "工匠",
+      "name_en": "Maurya Artisan",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "工匠单位；原文未给出专属战斗或经济机制",
+      "visual_brief": "P01人形角色；工匠，工匠单位；原文未给出专属战斗或经济机制。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        1911,
+        1932
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_elephant_guard",
+      "name_zh": "象兵卫队",
+      "name_en": "Maurya Elephant Guard",
+      "id_origin": "section_13",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "重装战象支援，提升附近友军阵线稳定",
+      "visual_brief": "P02复合行动单位；战象卫队、骑手、象体与象具整体建档、不拆成独立资产；象兵卫队用于重装战象支援，提升附近友军阵线稳定。骑手、坐骑/象体或车体、鞍具/连接结构须空间关系合理；原文未逐项定义护甲与装饰，沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青与所列材质，不补造未定义装备。",
+      "source_lines": [
+        136,
+        138,
+        1911,
+        1933,
+        1950,
+        1966,
+        2030,
+        2042
+      ],
+      "status": "confirmed",
+      "existing_id": "c09_u02",
+      "aliases": [
+        "c09_u02"
+      ]
+    },
+    {
+      "asset_id": "maurya_elite_archer",
+      "name_zh": "精锐弓兵",
+      "name_en": "Maurya Elite Archer",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III、IV",
+      "role_or_use": "精锐远程齐射",
+      "visual_brief": "P01人形角色；精锐弓兵，精锐远程齐射。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        134,
+        1911,
+        1933,
+        1934
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_heavy_shield_infantry_a3",
+      "name_zh": "重盾步兵",
+      "name_en": "Maurya Heavy Shield Infantry",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "重装近战、占点与正面推进",
+      "visual_brief": "P01人形角色；重盾步兵，重装近战、占点与正面推进。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        133,
+        1911,
+        1933
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_chariot_squadron_a3",
+      "name_zh": "战车队",
+      "name_en": "Maurya Chariot Squadron",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "战车队机动突击",
+      "visual_brief": "P02复合行动单位；车队、驭手与战车连接结构整体建档、不拆成独立资产；战车队用于战车队机动突击。骑手、坐骑/象体或车体、鞍具/连接结构须空间关系合理；原文未逐项定义护甲与装饰，沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青与所列材质，不补造未定义装备。",
+      "source_lines": [
+        136,
+        1911,
+        1933
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_siege_engineer_a3",
+      "name_zh": "攻城工兵",
+      "name_en": "Maurya Siege Engineer",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "攻破建筑与防线的工程支援",
+      "visual_brief": "P01人形角色；攻城工兵，攻破建筑与防线的工程支援。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        137,
+        1911,
+        1933
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_medic_priest_support_a3",
+      "name_zh": "医者/祭司支援",
+      "name_en": "Maurya Medic/Priest Support",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "治疗、士气与支援",
+      "visual_brief": "P01人形角色；医者/祭司支援，治疗、士气与支援。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        138,
+        1911,
+        1933
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": [
+        "医者支援",
+        "祭司支援"
+      ]
+    },
+    {
+      "asset_id": "maurya_royal_war_elephant_a4",
+      "name_zh": "皇家战象",
+      "name_en": "Maurya Royal War Elephant",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "role_or_use": "皇家重型战象突破",
+      "visual_brief": "P02复合行动单位；皇家骑手、战象、鞍具与连接结构整体建档、不拆成独立资产；皇家战象用于皇家重型战象突破。骑手、坐骑/象体或车体、鞍具/连接结构须空间关系合理；原文未逐项定义护甲与装饰，沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青与所列材质，不补造未定义装备。",
+      "source_lines": [
+        136,
+        1911,
+        1934,
+        2042
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_imperial_guard_a4",
+      "name_zh": "帝国禁卫",
+      "name_en": "Maurya Imperial Guard",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "重装近战、占点与正面推进",
+      "visual_brief": "P01人形角色；帝国禁卫，重装近战、占点与正面推进。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        133,
+        1911,
+        1934
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_heavy_chariot_a4",
+      "name_zh": "重型战车",
+      "name_en": "Maurya Heavy Chariot",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "role_or_use": "重型战车机动突击",
+      "visual_brief": "P02复合行动单位；重型战车、驭手、车轮与连接结构整体建档、不拆成独立资产；重型战车用于重型战车机动突击。骑手、坐骑/象体或车体、鞍具/连接结构须空间关系合理；原文未逐项定义护甲与装饰，沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青与所列材质，不补造未定义装备。",
+      "source_lines": [
+        136,
+        1911,
+        1934
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_heavy_stone_engine_a4",
+      "name_zh": "重型石弹器械",
+      "name_en": "Maurya Heavy Stone-Projectile Siege Engine",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "role_or_use": "重型攻城器械，用于攻破建筑与防线",
+      "visual_brief": "P04复合行动单位；重型石弹机械、活动组件与支架结构整体建档、不拆成独立资产；重型石弹器械用于重型攻城器械，用于攻破建筑与防线。骑手、坐骑/象体或车体、鞍具/连接结构须空间关系合理；原文未逐项定义护甲与装饰，沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青与所列材质，不补造未定义装备。",
+      "source_lines": [
+        137,
+        1911,
+        1934
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_support_unit_a4",
+      "name_zh": "支援单位",
+      "name_en": "Maurya Support Unit",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "第四时代支援单位；原文未给出具体单位名与专属机制",
+      "visual_brief": "P01人形角色；支援单位，第四时代支援单位；原文未给出具体单位名与专属机制。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        138,
+        1911,
+        1934
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_war_elephant",
+      "name_zh": "孔雀战象",
+      "name_en": "Maurya War Elephant",
+      "id_origin": "section_13",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "未注明",
+      "role_or_use": "重型冲击、打散轻步兵；成本高、转向慢",
+      "visual_brief": "P02复合行动单位；骑手、战象、鞍具、绳具与护具连接结构整体建档、不拆成独立资产；孔雀战象用于重型冲击、打散轻步兵；成本高、转向慢。骑手、坐骑/象体或车体、鞍具/连接结构须空间关系合理；原文未逐项定义护甲与装饰，沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青与所列材质，不补造未定义装备。",
+      "source_lines": [
+        136,
+        1911,
+        1949,
+        1965,
+        2030,
+        2042
+      ],
+      "status": "confirmed",
+      "existing_id": "c09_u01",
+      "aliases": [
+        "c09_u01"
+      ]
+    },
+    {
+      "asset_id": "maurya_imperial_archer",
+      "name_zh": "帝国弓兵",
+      "name_en": "Maurya Imperial Archer",
+      "id_origin": "section_13",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "未注明",
+      "role_or_use": "射程与齐射纪律较好的远程弓兵，贴身脆弱",
+      "visual_brief": "P01人形角色；帝国弓兵，射程与齐射纪律较好的远程弓兵，贴身脆弱。原文未逐项定义该单位的专属服饰、护甲与装备细节；仅沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、棉织物、彩绘石雕材质特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        134,
+        1911,
+        1951,
+        1967,
+        2030
+      ],
+      "status": "confirmed",
+      "existing_id": "c09_u03",
+      "aliases": [
+        "c09_u03"
+      ]
+    },
+    {
+      "asset_id": "maurya_wood_stone_council_hall_a1",
+      "name_zh": "木石议事厅",
+      "name_en": "Timber-and-Stone Council Hall",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "城镇中心/行政中心（第一时代外观）",
+      "visual_brief": "P03建筑；木石议事厅，用途为城镇中心/行政中心（第一时代外观）；四阶段建筑链第I变体，表现为木石议事厅。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        144,
+        1911,
+        1971
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_pillared_royal_court_a2",
+      "name_zh": "石柱王庭",
+      "name_en": "Pillared Royal Court",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "城镇中心/行政中心（第二时代外观）",
+      "visual_brief": "P03建筑；石柱王庭，用途为城镇中心/行政中心（第二时代外观）；四阶段建筑链第II变体，表现为石柱王庭。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        144,
+        1911,
+        1971
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_great_palace_colonnade_a3",
+      "name_zh": "大型宫殿与石廊",
+      "name_en": "Grand Palace and Stone Colonnade",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "城镇中心/行政中心（第三时代外观）",
+      "visual_brief": "P03建筑；大型宫殿与石廊，用途为城镇中心/行政中心（第三时代外观）；四阶段建筑链第III变体，表现为大型宫殿与石廊。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        144,
+        1911,
+        1971
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_imperial_capital_high_palace_a4",
+      "name_zh": "帝国都城与高台王宫",
+      "name_en": "Imperial Capital and High-Platform Palace",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "城镇中心/行政中心（第四时代外观）",
+      "visual_brief": "P03建筑；帝国都城与高台王宫，用途为城镇中心/行政中心（第四时代外观）；四阶段建筑链第IV变体，表现为帝国都城与高台王宫。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        144,
+        1911,
+        1971,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_mud_house",
+      "name_zh": "木泥屋",
+      "name_en": "Timber-and-Mud House",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "民居/人口建筑（未升级外观）",
+      "visual_brief": "P03建筑；木泥屋，用途为民居/人口建筑（未升级外观）；原文仅说明民居由木泥屋升级为柱廊庭院，未标注该外观对应时代。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        145,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_colonnaded_courtyard",
+      "name_zh": "柱廊庭院",
+      "name_en": "Colonnaded Courtyard",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "民居/人口建筑（升级外观）",
+      "visual_brief": "P03建筑；柱廊庭院，用途为民居/人口建筑（升级外观）；原文仅说明民居由木泥屋升级为柱廊庭院，未标注该外观对应时代。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        145,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_tribal_barracks_hut",
+      "name_zh": "部族营棚",
+      "name_en": "Tribal Barracks Hut",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "兵营（早期外观）",
+      "visual_brief": "P03建筑；部族营棚，用途为兵营（早期外观）；原文将部族营棚列为兵营发展起点，未标注具体时代。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        146,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_imperial_barracks",
+      "name_zh": "帝国军营",
+      "name_en": "Imperial Barracks",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "兵营（发展外观）",
+      "visual_brief": "P03建筑；帝国军营，用途为兵营（发展外观）；原文将帝国军营列为兵营发展外观，未标注具体时代。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        146,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_elephant_barracks",
+      "name_zh": "象兵大营",
+      "name_en": "Elephant Corps Main Camp",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "兵营（象兵发展外观）",
+      "visual_brief": "P03建筑；象兵大营，用途为兵营（象兵发展外观）；原文将象兵大营列为兵营发展外观，未标注具体时代。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        146,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_simple_archery_range",
+      "name_zh": "简易弓场",
+      "name_en": "Simple Archery Range",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "靶场/投射训练场（简易外观）",
+      "visual_brief": "P03建筑；简易弓场，用途为靶场/投射训练场（简易外观）；原文将简易弓场列为靶场起点，未标注具体时代。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        147,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_imperial_archer_training_hall",
+      "name_zh": "帝国弓兵训练院",
+      "name_en": "Imperial Archer Training Academy",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "靶场/投射训练场（帝国升级外观）",
+      "visual_brief": "P03建筑；帝国弓兵训练院，用途为靶场/投射训练场（帝国升级外观）；原文将帝国弓兵训练院列为靶场升级外观，未标注具体时代。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        147,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_elephant_shed",
+      "name_zh": "象棚",
+      "name_en": "Elephant Shed",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "机动建筑/战象训练建筑",
+      "visual_brief": "P03建筑；象棚，用途为机动建筑/战象训练建筑；原文明确列为机动建筑之一，具体时代未注明。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        148,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_chariot_elephant_training_ground",
+      "name_zh": "战车/象兵训练场",
+      "name_en": "Chariot/Elephant Corps Training Ground",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "机动建筑/战车与象兵训练场",
+      "visual_brief": "P03建筑；战车/象兵训练场，用途为机动建筑/战车与象兵训练场；原文将战车/象兵训练场合写为一项机动建筑，按同模型单资产建档不拆分。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        148,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": [
+        "战车训练场",
+        "象兵训练场"
+      ]
+    },
+    {
+      "asset_id": "maurya_royal_elephant_corps_court",
+      "name_zh": "皇家象兵院",
+      "name_en": "Royal Elephant Corps Court",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "机动建筑/皇家象兵训练院",
+      "visual_brief": "P03建筑；皇家象兵院，用途为机动建筑/皇家象兵训练院；原文明确列为机动建筑之一，具体时代未注明。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        148,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_stone_engineer_workshop",
+      "name_zh": "石弹器械场",
+      "name_en": "Stone-Projectile Engine Yard",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "攻城工坊（石弹器械外观）",
+      "visual_brief": "P03建筑；石弹器械场，用途为攻城工坊（石弹器械外观）；原文明确列为攻城工坊建筑外观之一，具体时代未注明。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        149,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_siege_tower",
+      "name_zh": "攻城塔",
+      "name_en": "Siege Tower",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "攻城工坊（攻城塔外观）",
+      "visual_brief": "P03建筑；攻城塔，用途为攻城工坊（攻城塔外观）；原文在“攻城工坊”建筑外观列表中明确列出攻城塔，按建筑条目建档，具体时代未注明。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        149,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_imperial_projection_engine_workshop",
+      "name_zh": "帝国投射器械院",
+      "name_en": "Imperial Projectile Engine Academy",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "攻城工坊（帝国投射器械外观）",
+      "visual_brief": "P03建筑；帝国投射器械院，用途为攻城工坊（帝国投射器械外观）；原文明确列为攻城工坊建筑外观之一，具体时代未注明。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        149,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_metal_chariot_workshop",
+      "name_zh": "金属/战车作坊",
+      "name_en": "Metal/Chariot Workshop",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "军械建筑/金属与战车作坊",
+      "visual_brief": "P03建筑；金属/战车作坊，用途为军械建筑/金属与战车作坊；原文将金属/战车作坊合写为一项军械建筑，按同模型单资产建档不拆分。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        150,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": [
+        "金属作坊",
+        "战车作坊"
+      ]
+    },
+    {
+      "asset_id": "maurya_altar",
+      "name_zh": "祭坛",
+      "name_en": "Altar",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "支援建筑/祭坛",
+      "visual_brief": "P03建筑；祭坛，用途为支援建筑/祭坛；原文仅列“祭坛”为支援建筑，未给更具体形制。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        152,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_temple",
+      "name_zh": "寺院",
+      "name_en": "Temple",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "支援建筑/寺院",
+      "visual_brief": "P03建筑；寺院，用途为支援建筑/寺院；原文仅列“寺院”为支援建筑，未给更具体形制。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        152,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_medical_house",
+      "name_zh": "医护院",
+      "name_en": "Medical House",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "支援建筑/治疗与医护",
+      "visual_brief": "P03建筑；医护院，用途为支援建筑/治疗与医护；原文仅列“医护院”为支援建筑，未给更具体形制。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        138,
+        152,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_storage_market",
+      "name_zh": "仓储/集市",
+      "name_en": "Storage/Market",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "经济建筑/仓储与集市",
+      "visual_brief": "P03建筑；仓储/集市，用途为经济建筑/仓储与集市；原文将仓储/集市合写为一项经济建筑，按同模型单资产建档不拆分。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        153,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": [
+        "仓储",
+        "集市"
+      ]
+    },
+    {
+      "asset_id": "maurya_royal_road_trade_center",
+      "name_zh": "皇家大道贸易中心",
+      "name_en": "Royal Road Trade Center",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "经济建筑/皇家大道贸易中心",
+      "visual_brief": "P03建筑；皇家大道贸易中心，用途为经济建筑/皇家大道贸易中心；原文明确列为经济建筑外观，具体时代未注明。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        153,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_earth_wall",
+      "name_zh": "土墙",
+      "name_en": "Earth Wall",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "城防墙体",
+      "visual_brief": "P03建筑；土墙，用途为城防墙体；原文明确列为城防墙体外观，具体时代未注明。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        156,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_stone_wall",
+      "name_zh": "石墙",
+      "name_en": "Stone Wall",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "城防墙体",
+      "visual_brief": "P03建筑；石墙，用途为城防墙体；原文明确列为城防墙体外观，具体时代未注明。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        156,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_imperial_gate_tower",
+      "name_zh": "帝国城门塔",
+      "name_en": "Imperial Gate Tower",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "城防城门与塔楼",
+      "visual_brief": "P03建筑；帝国城门塔，用途为城防城门与塔楼；原文明确列为城防外观，具体时代未注明。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        156,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_ashoka_pillar_group",
+      "name_zh": "阿育王柱群",
+      "name_en": "Ashoka Pillar Group",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "文明地标/石柱群",
+      "visual_brief": "P03建筑；阿育王柱群，用途为文明地标/石柱群；原文仅列“阿育王柱群”为地标，未说明其与特色建筑“阿育王石柱”是否为同一模型；为避免猜测不合并。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        157,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_sanchi_stupa",
+      "name_zh": "桑奇式佛塔",
+      "name_en": "Sanchi-Style Stupa",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "文明地标/佛塔",
+      "visual_brief": "P03建筑；桑奇式佛塔，用途为文明地标/佛塔；原文明确列为文明地标，具体时代未注明。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        157,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_sun_altar_platform",
+      "name_zh": "太阳祭祀平台",
+      "name_en": "Sun Ritual Platform",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "文明地标/祭祀平台",
+      "visual_brief": "P03建筑；太阳祭祀平台，用途为文明地标/祭祀平台；原文明确列为文明地标，具体时代未注明。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        157,
+        1911,
+        1972
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "maurya_ashoka_pillar",
+      "name_zh": "阿育王石柱",
+      "name_en": "Ashoka Pillar",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "王权时代",
+      "role_or_use": "特色地标/建筑，提供有限视野与声望机制",
+      "visual_brief": "P03建筑；阿育王石柱，用途为特色地标/建筑，提供有限视野与声望机制；原文明确为阿育王石柱特色建筑，并有王权时代与有限视野/声望机制说明。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        157,
+        1911,
+        1975,
+        1983
+      ],
+      "status": "confirmed",
+      "existing_id": "c09_b01",
+      "aliases": [
+        "c09_b01"
+      ]
+    },
+    {
+      "asset_id": "maurya_war_elephant_training_academy",
+      "name_zh": "战象训练院",
+      "name_en": "War Elephant Training Academy",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "孔雀王朝",
+      "civilization_slug": "maurya",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "古典时代",
+      "role_or_use": "特色建筑，解锁战象与驯养科技",
+      "visual_brief": "P03建筑；战象训练院，用途为特色建筑，解锁战象与驯养科技；原文明确为战象训练院特色建筑，并说明解锁战象与驯养科技。 沿用孔雀王朝砂岩金、深红、孔雀绿、蓝青主色及抛光砂岩、砖、木、象牙、彩绘石雕材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        148,
+        1911,
+        1975,
+        1984
+      ],
+      "status": "confirmed",
+      "existing_id": "c09_b02",
+      "aliases": [
+        "c09_b02"
+      ]
+    },
+    {
+      "asset_id": "scythian_nomadic_villager_a1",
+      "name_zh": "游牧村民",
+      "name_en": "Nomadic Villager",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "基础经济、采集、建造与维修",
+      "visual_brief": "P01人形角色；游牧村民，基础经济、采集、建造与维修。原文未逐项定义该单位的专属服饰、护甲与装备细节；沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰等文明特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        129,
+        2063,
+        2081
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_light_archer_a1",
+      "name_zh": "轻弓手",
+      "name_en": "Light Archer",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "持续远程火力",
+      "visual_brief": "P01人形角色；轻弓手，持续远程火力。原文未逐项定义该单位的专属服饰、护甲与装备细节；沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰等文明特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        134,
+        2063,
+        2081
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_javelineer_a1",
+      "name_zh": "投矛手",
+      "name_en": "Javelin Thrower",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "轻装散兵与反远程骚扰",
+      "visual_brief": "P01人形角色；投矛手，轻装散兵与反远程骚扰。原文未逐项定义该单位的专属服饰、护甲与装备细节；沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰等文明特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        135,
+        2063,
+        2081
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_steppe_scout_a1",
+      "name_zh": "草原斥候",
+      "name_en": "Steppe Scout",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "侦察与探路",
+      "visual_brief": "P01人形角色；草原斥候，侦察与探路。原文未逐项定义该单位的专属服饰、护甲与装备细节；沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰等文明特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        130,
+        2063,
+        2081
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_light_spearman_a1",
+      "name_zh": "轻装矛兵",
+      "name_en": "Light Spearman",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "I",
+      "role_or_use": "前期轻步兵近战与骚扰",
+      "visual_brief": "P01人形角色；轻装矛兵，前期轻步兵近战与骚扰。原文未逐项定义该单位的专属服饰、护甲与装备细节；沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰等文明特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        131,
+        132,
+        2063,
+        2081
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_light_horse_archer_a2",
+      "name_zh": "轻骑射手",
+      "name_en": "Light Horse Archer",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "骑射骚扰与游击",
+      "visual_brief": "P02复合行动单位；骑手、坐骑、马具与复合弓整体建档、不拆成独立资产；轻骑射手用于骑射骚扰与游击。骑手与坐骑或机械活动组件须连接合理且锚点稳定；原文未逐项定义护甲、装饰和具体机械结构，仅使用斯基泰-萨迦赭金、深棕、天蓝、铜绿与皮革、毡毯、木、青铜、黄金动物纹饰等已定义文明特征，不补造未定义武器或机构。",
+      "source_lines": [
+        136,
+        2063,
+        2082,
+        2191
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_javelin_rider_a2",
+      "name_zh": "标枪骑手",
+      "name_en": "Javelin Rider",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "机动投掷与反远程骚扰",
+      "visual_brief": "P02复合行动单位；骑手、坐骑、马具与标枪整体建档、不拆成独立资产；标枪骑手用于机动投掷与反远程骚扰。骑手与坐骑或机械活动组件须连接合理且锚点稳定；原文未逐项定义护甲、装饰和具体机械结构，仅使用斯基泰-萨迦赭金、深棕、天蓝、铜绿与皮革、毡毯、木、青铜、黄金动物纹饰等已定义文明特征，不补造未定义武器或机构。",
+      "source_lines": [
+        135,
+        136,
+        2063,
+        2082,
+        2191
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_light_lancer_a2",
+      "name_zh": "轻枪骑兵",
+      "name_en": "Light Lancer",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "侧翼、追击与突击",
+      "visual_brief": "P02复合行动单位；骑手、坐骑、马具与长枪整体建档、不拆成独立资产；轻枪骑兵用于侧翼、追击与突击。骑手与坐骑或机械活动组件须连接合理且锚点稳定；原文未逐项定义护甲、装饰和具体机械结构，仅使用斯基泰-萨迦赭金、深棕、天蓝、铜绿与皮革、毡毯、木、青铜、黄金动物纹饰等已定义文明特征，不补造未定义武器或机构。",
+      "source_lines": [
+        136,
+        2063,
+        2082,
+        2191
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_shield_infantry_a2",
+      "name_zh": "盾牌步兵",
+      "name_en": "Shield Infantry",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "II",
+      "role_or_use": "通用近战与阵线防守",
+      "visual_brief": "P01人形角色；盾牌步兵，通用近战与阵线防守。原文未逐项定义该单位的专属服饰、护甲与装备细节；沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰等文明特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        133,
+        2063,
+        2082
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_horse_scout_a2",
+      "name_zh": "马队斥候",
+      "name_en": "Mounted Scout",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "II",
+      "role_or_use": "机动侦察、探路与追击",
+      "visual_brief": "P02复合行动单位；斥候骑手、坐骑与马具整体建档、不拆成独立资产；马队斥候用于机动侦察、探路与追击。骑手与坐骑或机械活动组件须连接合理且锚点稳定；原文未逐项定义护甲、装饰和具体机械结构，仅使用斯基泰-萨迦赭金、深棕、天蓝、铜绿与皮革、毡毯、木、青铜、黄金动物纹饰等已定义文明特征，不补造未定义武器或机构。",
+      "source_lines": [
+        130,
+        136,
+        2063,
+        2082,
+        2191
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_elite_horse_archer_a3",
+      "name_zh": "精锐骑射手",
+      "name_en": "Elite Horse Archer",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "精锐骑射骚扰与追击",
+      "visual_brief": "P02复合行动单位；骑手、坐骑、马具与复合弓整体建档、不拆成独立资产；精锐骑射手用于精锐骑射骚扰与追击。骑手与坐骑或机械活动组件须连接合理且锚点稳定；原文未逐项定义护甲、装饰和具体机械结构，仅使用斯基泰-萨迦赭金、深棕、天蓝、铜绿与皮革、毡毯、木、青铜、黄金动物纹饰等已定义文明特征，不补造未定义武器或机构。",
+      "source_lines": [
+        136,
+        2063,
+        2083,
+        2191
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_heavy_lancer_a3",
+      "name_zh": "重枪骑兵",
+      "name_en": "Heavy Lancer",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "侧翼冲锋与追击",
+      "visual_brief": "P02复合行动单位；骑手、坐骑、马具与长枪整体建档、不拆成独立资产；重枪骑兵用于侧翼冲锋与追击。骑手与坐骑或机械活动组件须连接合理且锚点稳定；原文未逐项定义护甲、装饰和具体机械结构，仅使用斯基泰-萨迦赭金、深棕、天蓝、铜绿与皮革、毡毯、木、青铜、黄金动物纹饰等已定义文明特征，不补造未定义武器或机构。",
+      "source_lines": [
+        136,
+        2063,
+        2083,
+        2191
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_guard_cavalry_a3",
+      "name_zh": "近卫骑兵",
+      "name_en": "Guard Cavalry",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "III",
+      "role_or_use": "精锐机动护卫与突击",
+      "visual_brief": "P02复合行动单位；近卫骑手、坐骑与马具整体建档、不拆成独立资产；近卫骑兵用于精锐机动护卫与突击。骑手与坐骑或机械活动组件须连接合理且锚点稳定；原文未逐项定义护甲、装饰和具体机械结构，仅使用斯基泰-萨迦赭金、深棕、天蓝、铜绿与皮革、毡毯、木、青铜、黄金动物纹饰等已定义文明特征，不补造未定义武器或机构。",
+      "source_lines": [
+        136,
+        2063,
+        2083,
+        2191
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_steppe_archer_infantry_a3",
+      "name_zh": "草原弓步兵",
+      "name_en": "Steppe Foot Archer",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "III",
+      "role_or_use": "步行持续远程火力",
+      "visual_brief": "P01人形角色；草原弓步兵，步行持续远程火力。原文未逐项定义该单位的专属服饰、护甲与装备细节；沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰等文明特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        134,
+        2063,
+        2083
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_light_captured_siege_engine_a3",
+      "name_zh": "轻型缴获器械",
+      "name_en": "Light Captured Siege Equipment",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "III",
+      "role_or_use": "轻型攻城器械，用于攻破建筑与防线",
+      "visual_brief": "P04复合行动单位；轻型缴获机械整体、活动组件与支架结构整体建档、不拆成独立资产；轻型缴获器械用于轻型攻城器械，用于攻破建筑与防线。骑手与坐骑或机械活动组件须连接合理且锚点稳定；原文未逐项定义护甲、装饰和具体机械结构，仅使用斯基泰-萨迦赭金、深棕、天蓝、铜绿与皮革、毡毯、木、青铜、黄金动物纹饰等已定义文明特征，不补造未定义武器或机构。",
+      "source_lines": [
+        137,
+        2063,
+        2083
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_royal_horse_archer_band_a4",
+      "name_zh": "皇家骑射队",
+      "name_en": "Royal Horse Archer Squadron",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "role_or_use": "皇家骑射主力与机动骚扰",
+      "visual_brief": "P02复合行动单位；骑射队、骑手、坐骑、马具与复合弓整体建档、不拆成独立资产；皇家骑射队用于皇家骑射主力与机动骚扰。骑手与坐骑或机械活动组件须连接合理且锚点稳定；原文未逐项定义护甲、装饰和具体机械结构，仅使用斯基泰-萨迦赭金、深棕、天蓝、铜绿与皮革、毡毯、木、青铜、黄金动物纹饰等已定义文明特征，不补造未定义武器或机构。",
+      "source_lines": [
+        136,
+        2063,
+        2084,
+        2191
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_elite_lancer_a4",
+      "name_zh": "精锐枪骑兵",
+      "name_en": "Elite Lancer",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "IV",
+      "role_or_use": "精锐侧翼冲锋与追击",
+      "visual_brief": "P02复合行动单位；骑手、坐骑、马具与长枪整体建档、不拆成独立资产；精锐枪骑兵用于精锐侧翼冲锋与追击。骑手与坐骑或机械活动组件须连接合理且锚点稳定；原文未逐项定义护甲、装饰和具体机械结构，仅使用斯基泰-萨迦赭金、深棕、天蓝、铜绿与皮革、毡毯、木、青铜、黄金动物纹饰等已定义文明特征，不补造未定义武器或机构。",
+      "source_lines": [
+        136,
+        2063,
+        2084,
+        2191
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_steppe_guard_a4",
+      "name_zh": "草原近卫",
+      "name_en": "Steppe Guard",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "精锐近卫；原文未明确是否骑乘",
+      "visual_brief": "P01人形角色；草原近卫，精锐近卫；原文未明确是否骑乘。原文未逐项定义该单位的专属服饰、护甲与装备细节；沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰等文明特征，不补造未定义装备或魔法能力。 原文未说明坐骑，按P01人形候选建档，待确认后再决定是否改用P02。",
+      "source_lines": [
+        138,
+        2063,
+        2084
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_mobile_siege_team_a4",
+      "name_zh": "机动攻城队",
+      "name_en": "Mobile Siege Team",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P04"
+      ],
+      "era": "IV",
+      "role_or_use": "机动攻城单位，用于攻破建筑与防线",
+      "visual_brief": "P04复合行动单位；机动攻城复合单位、活动组件与牵引/支架结构整体建档、不拆成独立资产；机动攻城队用于机动攻城单位，用于攻破建筑与防线。骑手与坐骑或机械活动组件须连接合理且锚点稳定；原文未逐项定义护甲、装饰和具体机械结构，仅使用斯基泰-萨迦赭金、深棕、天蓝、铜绿与皮革、毡毯、木、青铜、黄金动物纹饰等已定义文明特征，不补造未定义武器或机构。",
+      "source_lines": [
+        137,
+        2063,
+        2084
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_mercenary_infantry_a4",
+      "name_zh": "雇佣步兵",
+      "name_en": "Mercenary Infantry",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "IV",
+      "role_or_use": "雇佣近战步兵",
+      "visual_brief": "P01人形角色；雇佣步兵，雇佣近战步兵。原文未逐项定义该单位的专属服饰、护甲与装备细节；沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰等文明特征，不补造未定义装备或魔法能力。",
+      "source_lines": [
+        131,
+        2063,
+        2084
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_horse_archer",
+      "name_zh": "草原复合弓骑手",
+      "name_en": "Steppe Composite Horse Archer",
+      "id_origin": "section_13",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "未注明",
+      "role_or_use": "高速远程骚扰，移动射击效率高但移动中精度下降",
+      "visual_brief": "P02复合行动单位；骑手、坐骑、马具、缰绳与复合弓整体建档、不拆成独立资产；草原复合弓骑手用于高速远程骚扰，移动射击效率高但移动中精度下降。骑手与坐骑或机械活动组件须连接合理且锚点稳定；原文未逐项定义护甲、装饰和具体机械结构，仅使用斯基泰-萨迦赭金、深棕、天蓝、铜绿与皮革、毡毯、木、青铜、黄金动物纹饰等已定义文明特征，不补造未定义武器或机构。",
+      "source_lines": [
+        136,
+        2063,
+        2099,
+        2115,
+        2179,
+        2191
+      ],
+      "status": "confirmed",
+      "existing_id": "c10_u01",
+      "aliases": [
+        "c10_u01"
+      ]
+    },
+    {
+      "asset_id": "scythian_lancer",
+      "name_zh": "萨迦重枪骑兵",
+      "name_en": "Saka Heavy Lancer",
+      "id_origin": "section_13",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P02"
+      ],
+      "era": "未注明",
+      "role_or_use": "侧翼冲锋与追击，需要距离加速",
+      "visual_brief": "P02复合行动单位；骑手、坐骑、马具、缰绳与长枪整体建档、不拆成独立资产；萨迦重枪骑兵用于侧翼冲锋与追击，需要距离加速。骑手与坐骑或机械活动组件须连接合理且锚点稳定；原文未逐项定义护甲、装饰和具体机械结构，仅使用斯基泰-萨迦赭金、深棕、天蓝、铜绿与皮革、毡毯、木、青铜、黄金动物纹饰等已定义文明特征，不补造未定义武器或机构。",
+      "source_lines": [
+        136,
+        2063,
+        2100,
+        2116,
+        2179,
+        2191
+      ],
+      "status": "confirmed",
+      "existing_id": "c10_u02",
+      "aliases": [
+        "c10_u02"
+      ]
+    },
+    {
+      "asset_id": "scythian_scout",
+      "name_zh": "游牧斥候",
+      "name_en": "Nomadic Scout",
+      "id_origin": "section_13",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "unit",
+      "prompt_refs": [
+        "P01"
+      ],
+      "era": "未注明",
+      "role_or_use": "高视野、移动快，可标记资源/敌军活动；战斗力低",
+      "visual_brief": "P01人形角色；游牧斥候，高视野、移动快，可标记资源/敌军活动；战斗力低。原文未逐项定义该单位的专属服饰、护甲与装备细节；沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰等文明特征，不补造未定义装备或魔法能力。 原文未明确是否骑乘，按P01人形候选建档，待确认后再决定是否改用P02。",
+      "source_lines": [
+        130,
+        2063,
+        2101,
+        2117,
+        2179
+      ],
+      "status": "candidate",
+      "existing_id": "c10_u03",
+      "aliases": [
+        "c10_u03"
+      ]
+    },
+    {
+      "asset_id": "scythian_mobile_grand_tent_camp_a1",
+      "name_zh": "移动大帐营地",
+      "name_en": "Mobile Grand Tent Camp",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "I",
+      "role_or_use": "城镇中心/行政中心（第一时代外观）",
+      "visual_brief": "P03建筑；移动大帐营地，用途为城镇中心/行政中心（第一时代外观）；四阶段建筑链第I变体，表现为移动大帐营地。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        144,
+        2063,
+        2121
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_tribal_council_tent_a2",
+      "name_zh": "部族议事大帐",
+      "name_en": "Tribal Council Grand Tent",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "II",
+      "role_or_use": "城镇中心/行政中心（第二时代外观）",
+      "visual_brief": "P03建筑；部族议事大帐，用途为城镇中心/行政中心（第二时代外观）；四阶段建筑链第II变体，表现为部族议事大帐。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        144,
+        2063,
+        2121
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_khan_court_timber_stone_platform_a3",
+      "name_zh": "汗庭与木石台基",
+      "name_en": "Khan's Court and Timber-Stone Platform",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "III",
+      "role_or_use": "城镇中心/行政中心（第三时代外观）",
+      "visual_brief": "P03建筑；汗庭与木石台基，用途为城镇中心/行政中心（第三时代外观）；四阶段建筑链第III变体，表现为汗庭与木石台基。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        144,
+        2063,
+        2121
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_great_steppe_royal_court_a4",
+      "name_zh": "大型草原王庭",
+      "name_en": "Great Steppe Royal Court",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "IV",
+      "role_or_use": "城镇中心/行政中心（第四时代外观）",
+      "visual_brief": "P03建筑；大型草原王庭，用途为城镇中心/行政中心（第四时代外观）；四阶段建筑链第IV变体，表现为大型草原王庭。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        144,
+        2063,
+        2121,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_felt_tent",
+      "name_zh": "毛毡帐篷",
+      "name_en": "Felt Tent",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "民居/人口建筑（未升级外观）",
+      "visual_brief": "P03建筑；毛毡帐篷，用途为民居/人口建筑（未升级外观）；原文仅说明民居由毛毡帐篷升级为帐城，未标注该外观对应时代。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        145,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_tent_city",
+      "name_zh": "帐城",
+      "name_en": "Tent City",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "民居/人口建筑（升级外观）",
+      "visual_brief": "P03建筑；帐城，用途为民居/人口建筑（升级外观）；原文仅说明民居由毛毡帐篷升级为帐城，未标注该外观对应时代。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        145,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_tribal_warrior_camp",
+      "name_zh": "部族战士营",
+      "name_en": "Tribal Warrior Camp",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "兵营/近战训练建筑",
+      "visual_brief": "P03建筑；部族战士营，用途为兵营/近战训练建筑；原文明确列为兵营外观之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        146,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_horse_archer_training_camp",
+      "name_zh": "弓骑训练营",
+      "name_en": "Horse Archer Training Camp",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "兵营/弓骑训练建筑",
+      "visual_brief": "P03建筑；弓骑训练营，用途为兵营/弓骑训练建筑；原文明确列为兵营外观之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        146,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_royal_guard_camp",
+      "name_zh": "王庭近卫营",
+      "name_en": "Royal Court Guard Camp",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "兵营/王庭近卫训练建筑",
+      "visual_brief": "P03建筑；王庭近卫营，用途为兵营/王庭近卫训练建筑；原文明确列为兵营外观之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        146,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_mounted_archery_training_ground",
+      "name_zh": "马背射术训练场",
+      "name_en": "Mounted Archery Training Ground",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "靶场/骑射训练建筑",
+      "visual_brief": "P03建筑；马背射术训练场，用途为靶场/骑射训练建筑；原文明确列为靶场外观之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        147,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_composite_bow_training_camp",
+      "name_zh": "复合弓训练营",
+      "name_en": "Composite Bow Training Camp",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "靶场/复合弓训练建筑",
+      "visual_brief": "P03建筑；复合弓训练营，用途为靶场/复合弓训练建筑；原文明确列为靶场外观之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        147,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_horse_herd_camp",
+      "name_zh": "马群营地",
+      "name_en": "Horse Herd Camp",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "机动建筑/马群营地",
+      "visual_brief": "P03建筑；马群营地，用途为机动建筑/马群营地；原文明确列为机动建筑外观之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        148,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_forage_depot",
+      "name_zh": "草料场",
+      "name_en": "Forage Depot",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "机动建筑/草料场",
+      "visual_brief": "P03建筑；草料场，用途为机动建筑/草料场；原文明确列为机动建筑外观之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        148,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_remount_relay_station",
+      "name_zh": "换乘驿站",
+      "name_en": "Remount Relay Station",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "机动建筑/换乘驿站",
+      "visual_brief": "P03建筑；换乘驿站，用途为机动建筑/换乘驿站；原文明确列为机动建筑外观之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        148,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_light_captured_equipment_workshop",
+      "name_zh": "轻型/缴获器械工坊",
+      "name_en": "Light/Captured-Equipment Workshop",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "攻城工坊，限轻型/缴获器械",
+      "visual_brief": "P03建筑；轻型/缴获器械工坊，用途为攻城工坊，限轻型/缴获器械；原文仅称“攻城工坊限制为轻型/缴获器械”，未定义独立建筑名与专门外观；此处按候选条目建档，不补造形制。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        149,
+        2063,
+        2122
+      ],
+      "status": "candidate",
+      "existing_id": null,
+      "aliases": [
+        "攻城工坊",
+        "轻型器械工坊",
+        "缴获器械工坊"
+      ]
+    },
+    {
+      "asset_id": "scythian_composite_bow_workshop",
+      "name_zh": "复合弓作坊",
+      "name_en": "Composite Bow Workshop",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "军械建筑/复合弓作坊",
+      "visual_brief": "P03建筑；复合弓作坊，用途为军械建筑/复合弓作坊；原文明确列为军械建筑外观之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        150,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_horse_harness_workshop",
+      "name_zh": "马具作坊",
+      "name_en": "Horse Harness Workshop",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "军械建筑/马具作坊",
+      "visual_brief": "P03建筑；马具作坊，用途为军械建筑/马具作坊；原文明确列为军械建筑外观之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        150,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_ancestor_spirit_altar",
+      "name_zh": "祖灵祭坛",
+      "name_en": "Ancestor Spirit Altar",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "支援建筑/祖灵祭坛",
+      "visual_brief": "P03建筑；祖灵祭坛，用途为支援建筑/祖灵祭坛；原文明确列为支援建筑之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        152,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_shaman_tent",
+      "name_zh": "萨满帐",
+      "name_en": "Shaman Tent",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "支援建筑/萨满帐",
+      "visual_brief": "P03建筑；萨满帐，用途为支援建筑/萨满帐；原文明确列为支援建筑之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        152,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_nomadic_exchange_camp",
+      "name_zh": "游牧交换营",
+      "name_en": "Nomadic Exchange Camp",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "经济建筑/游牧交换营",
+      "visual_brief": "P03建筑；游牧交换营，用途为经济建筑/游牧交换营；原文明确列为经济建筑之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        153,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_horse_market",
+      "name_zh": "马市",
+      "name_en": "Horse Market",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "经济建筑/马市",
+      "visual_brief": "P03建筑；马市，用途为经济建筑/马市；原文明确列为经济建筑之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        153,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_steppe_trade_camp",
+      "name_zh": "草原贸易营",
+      "name_en": "Steppe Trade Camp",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "经济建筑/草原贸易营",
+      "visual_brief": "P03建筑；草原贸易营，用途为经济建筑/草原贸易营；原文明确列为经济建筑之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        153,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_wagon_fort",
+      "name_zh": "车阵",
+      "name_en": "Wagon Fort",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "防御建筑/车阵",
+      "visual_brief": "P03建筑；车阵，用途为防御建筑/车阵；原文明确列为防御建筑之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        156,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_mobile_camp_fort",
+      "name_zh": "移动营垒",
+      "name_en": "Mobile Camp Fort",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "防御建筑/移动营垒",
+      "visual_brief": "P03建筑；移动营垒，用途为防御建筑/移动营垒；原文明确列为防御建筑之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        156,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_earth_rampart",
+      "name_zh": "土垒",
+      "name_en": "Earth Rampart",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "防御建筑/土垒",
+      "visual_brief": "P03建筑；土垒，用途为防御建筑/土垒；原文明确列为防御建筑之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        156,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_anti_cavalry_barricade",
+      "name_zh": "拒马",
+      "name_en": "Anti-Cavalry Barricade",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "防御设施/拒马",
+      "visual_brief": "P03建筑；拒马，用途为防御设施/拒马；原文明确列为防御建筑之一，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        156,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_kurgan",
+      "name_zh": "库尔干",
+      "name_en": "Kurgan",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "文明地标/库尔干",
+      "visual_brief": "P03建筑；库尔干，用途为文明地标/库尔干；原文仅列“库尔干”为地标，未说明其与特色建筑“王族库尔干”是否为同一模型；为避免猜测不合并。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        157,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_gold_ornament_altar",
+      "name_zh": "金饰祭坛",
+      "name_en": "Gold-Ornament Altar",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "未注明",
+      "role_or_use": "文明地标/金饰祭坛",
+      "visual_brief": "P03建筑；金饰祭坛，用途为文明地标/金饰祭坛；原文明确列为文明地标，具体时代未注明。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        157,
+        2063,
+        2122
+      ],
+      "status": "confirmed",
+      "existing_id": null,
+      "aliases": []
+    },
+    {
+      "asset_id": "scythian_mobile_grand_tent",
+      "name_zh": "移动大帐",
+      "name_en": "Mobile Grand Tent",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "聚落时代",
+      "role_or_use": "特色可部署建筑，可作移动经济/集结建筑，移动时停止生产",
+      "visual_brief": "P03建筑；移动大帐，用途为特色可部署建筑，可作移动经济/集结建筑，移动时停止生产；原文明确为聚落时代特色建筑，具备可部署移动经济/集结功能；未说明其与“移动大帐营地”是否同一模型，故不擅自合并。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        144,
+        2063,
+        2125,
+        2133
+      ],
+      "status": "confirmed",
+      "existing_id": "c10_b01",
+      "aliases": [
+        "c10_b01"
+      ]
+    },
+    {
+      "asset_id": "scythian_royal_kurgan",
+      "name_zh": "王族库尔干",
+      "name_en": "Royal Kurgan",
+      "id_origin": "derived_civ_slug",
+      "civilization_zh": "斯基泰-萨迦",
+      "civilization_slug": "scythian",
+      "category": "building",
+      "prompt_refs": [
+        "P03"
+      ],
+      "era": "帝国时代",
+      "role_or_use": "特色一次性地标，提供声望与侦察增益",
+      "visual_brief": "P03建筑；王族库尔干，用途为特色一次性地标，提供声望与侦察增益；原文明确为帝国时代王族库尔干一次性地标；未说明其与通用“库尔干”是否同一模型，故不擅自合并。 沿用斯基泰-萨迦草原赭金、深棕、天蓝、铜绿主色及皮革、毡毯、木、青铜、黄金动物纹饰、毛毡帐篷材质线索；原文未定义的构件、底座或装饰不补造。",
+      "source_lines": [
+        157,
+        2063,
+        2125,
+        2134
+      ],
+      "status": "confirmed",
+      "existing_id": "c10_b02",
+      "aliases": [
+        "c10_b02"
+      ]
+    }
+  ],
+  "counts": {
+    "units": 47,
+    "buildings": 61,
+    "other": 0,
+    "total": 108
+  }
+}
