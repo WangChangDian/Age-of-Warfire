@@ -9,7 +9,7 @@
 | 项目 | 当前值 |
 |---|---|
 | 当前代码基线 | `0369aa87827779a92a21312ec803272aa37c8438`（最新产品代码提交；2026-12-18，已推送；视觉/音频第三批与 iOS Playback 修复基线） |
-| 当前治理/文档基线 | 2026-12-21 M0 文档治理提交（只改文档/ADR/索引/校验，不改代码/内容包/测试行为；具体最终 hash 与文件清单见 [audit/M0_CHANGE_REPORT.md](烽火纪元美术与架构/audit/M0_CHANGE_REPORT.md)）；M0 前仓库 HEAD 为 `a31f0335a7b7ac48f5db4f5f87cab68e564f8d4e` |
+| 当前治理/文档基线 | M0 主治理提交 `855091e46ea16e1b3b6d5fa00fa9f8e640f75f2d`（2026-12-21；只改文档/ADR/索引/校验，不改代码/内容包/测试行为）；文件清单与校验见 [audit/M0_CHANGE_REPORT.md](烽火纪元美术与架构/audit/M0_CHANGE_REPORT.md)；M0 前仓库 HEAD 为 `a31f0335a7b7ac48f5db4f5f87cab68e564f8d4e` |
 | 架构（分状态） | **CURRENT**：Godot 4.8 完整客户端 App（Boot 大厅 + Battle + Replay，ADR-0013）；P1 过渡联机为 Godot Headless + Spring Boot 控制面 + ENet/UDP + 20 Tick/s（TRANSITIONAL）。**TARGET（未实现）**：Java 21 + Spring Boot 业务 + Netty + 纯 Java Simulation Core（ECS/DOD、Single Writer）、30 Tick/s/15 Hz 初始测试基线、WSS/TLS/Protobuf、阿里云 ECS 单机起步（ADR-0015） |
 | 内容包 | `core.base` 版本 `0.2.1`（**LEGACY/冻结**，不改；旧三资源/旧地图/旧市场/农田仅兼容回归；TARGET 新规则集/新内容包独立版本，见 ADR-0017/0020） |
 | Catalog Hash | `sha256:c516d5d1b548e675be80c33cc5963cfcce64c7e97879b591fef22865c9bd1913` |

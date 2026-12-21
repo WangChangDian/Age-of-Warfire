@@ -20,7 +20,7 @@
 - 建立 [决策登记](烽火纪元美术与架构/audit/DECISION_REGISTER.md)、[冲突矩阵](烽火纪元美术与架构/audit/CONFLICT_MATRIX.md)、[ID 命名规范](烽火纪元美术与架构/audit/ID_NAMING.md)、[UNSET/DEFERRED 台账](烽火纪元美术与架构/audit/UNSET_REGISTER.md) 与 [M0 变更报告](烽火纪元美术与架构/audit/M0_CHANGE_REPORT.md)。
 - 清理 A v1.5 / B v1.5 / C v1.2 的版本/断链/重复引用、P1 古埃及单文明、3V3/600/800 与 4V4 Legacy、双资源/农田/市场/贸易马车、2.5D Blender、平面地图、离线分包/热更新延后、ID 示例、C6 UNSET 与 Godot 4.8 引用；同步 P00–P15/生成器/合集及 Markdown/Word。
 - 旧蓝图与现行规范加状态/交叉引用（有效工程合同保留，冲突条款标 TRANSITIONAL/LEGACY/SUPERSEDED）；C6 未确认的常驻/折叠按钮仅登记 UNSET，不改旧 UI 规范、不生成生效 UI 改造任务。
-- 边界与验证：只改文档/ADR/索引/校验；不改游戏代码、内容包 0.2.1、Catalog Hash、simulation_version、网络协议、AIProfile、阈值、美术或构建产物；未运行 `tools/ci.sh --full`。最终执行链接检查、SHA256SUMS、字体检查、`git diff --check` 与快速门禁（日志路径与最终 hash 见 M0 报告；未执行项不写成通过）。
+- 边界与验证：只改文档/ADR/索引/校验；不改游戏代码、内容包 0.2.1、Catalog Hash、simulation_version、网络协议、AIProfile、阈值、美术或构建产物；未运行 `tools/ci.sh --full`。最终执行链接检查、SHA256SUMS、字体检查、`git diff --check` 与快速门禁（日志路径与文件清单见 M0 报告）；主治理提交 `855091e46ea16e1b3b6d5fa00fa9f8e640f75f2d`（未执行项不写成通过）。
 
 ### 2026-12-16
 
