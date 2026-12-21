@@ -14,6 +14,15 @@
 
 ## 2. 近期摘要
 
+### 2026-12-21（M1A 环境检查 + M1B P0 古埃及美术与坐标技术验证）
+
+- **M1A 本机生产环境检查（只读）**：确认 macOS 27.2.1 / Apple M5 10 核 / 24 GiB / Metal 4 / 可用约 513 GiB；Blender 5.3.1 arm64（`/Applications/Blender.app/Contents/MacOS/Blender`，不在 PATH）后台执行与 Blender Python 3.13.13 正常；Godot 4.8.stable.official.6b1d9928d 可执行 `--headless --import`，临时验证 `TileMapLayer`/`TileSet` 与 PNG 导入；系统 Python 3.9.6 带 Pillow 11.3.0，Git LFS 3.8.1 可用但仓库未配置 LFS；仓库无既有 `.blend`/`tools/art_pipeline`。环境报告：`~/.warfire/smoke/m1-blender-env-20261221/ENVIRONMENT_REPORT.md`（SHA-256 `668b3a841b11a55ca99c97b2b95e027a77fc3d86b93a42e0b4d227c3aa801de5`）。本轮不安装软件、不建模正式古埃及资产、不运行 `--full`、不提交 Git。
+- **M1B 可复用 P0 美术骨架**：新增 `tools/art_pipeline/` 文本脚本/配置/任务书（`blender_batch_render/`、`atlas_builder/`、`asset_validator/`、隔离 `godot_prototype/`、`run_godot_prototype.sh`、`test_art_pipeline.py`），支持标定、单资产/单动作/单方向/批量重渲染、统一相机/三点光、透明 RGBA、Alpha RGB 外扩、图集高低档、Manifest 与机器校验。原始 `.blend`、253 张原始 PNG、runtime 259 PNG、Atlas 与 7 张 Godot 运行截图均保存在 `~/.warfire/smoke/m1-p0-egypt-art-20261221/`，不提交普通 Git；当前未配置 Git LFS（后续建议外部版本化对象存储或经批准后再配置 LFS）。
+- **相机/尺度/坐标标定 PASS**：固定 Orthographic、世界 Yaw 45°、Elevation 30°、128×64 2:1 菱形网格、90.509668 px/世界单位；1280×720 下标定最大地面投影误差 0.000283 px、脚底锚点误差 0.000257 px、2×2 footprint 角点误差 0.000254 px、1 世界单位高度误差 0.000040 px（阈值 0.05 px）。Godot `TileMapLayer` 与产品 `WarfireMapProjection` 映射最大误差 0.000000000 px、cell 往返误差 0.0、529 tiles。
+- **P0 样张与 8 方向**：生成古埃及 Age I 原创低模村民（16 骨骼、8 方向 × Idle 6 帧 / Walk 8 帧，共 112 Beauty + 112 局部队色 Mask 帧，256×256 RGBA，锚点 (128,208)，局部 Mask 约 15.6%–21.5% opaque 像素）、城镇中心静态样张（512×512，锚点 (256,376)，game/mask/front ortho/plan，3×3 仅视觉占位），以及棕榈树分层（trunk/canopy/shadow/full，同锚点）、沙漠灌木、岩石、浆果丛、金矿与 10 张 128×64 地表样张/地形图集。全部为 P0 PROVISIONAL，逻辑占地/资源/刷新/地形倍率仍 UNSET，不写入正式内容包或 Schema。
+- **稳定基准与真实 Godot 运行**：1280×720、32 samples 代表性场景 Eevee 5 次 median 0.5471s（mean 0.5497s）/ Cycles Metal Apple M5 GPU 3 次 median 2.535s（mean 3.0944s，warm-up 5.3332s 已排除）；默认建议迭代优先 Eevee，Cycles 按需高质量成图。Godot 4.8 隔离原型 `--headless --import` 成功、21 个关键资源加载通过、8 方向 x Idle/Walk 全帧切换 64/64，摄像机/遮挡/队色/画质档位真实运行截图 7 张（1280×720 标准/近景与 960×540 标准）已归档并目检修正排版；均为程序化自动截图，不是真机/真实手指人工验收。
+- **验证与边界**：`asset_validator --require-godot-evidence` **PASS 88/88（250 runtime files）**，覆盖帧/方向完整、RGBA/Alpha、无裁切、局部队色 Mask、棕榈树冠透明边缘（2056 semi-transparent px，mean luma 0.30919，极端黑白比 0.0）、过渡对比、哈希/引用与 7 张 Godot 截图/日志标记；`tools/art_pipeline/test_art_pipeline.py` 通过；最终 `tools/ci.sh` 快速门禁 PASS（日志 `~/.warfire/smoke/m1-p0-egypt-art-20261221/logs/ci_quick.log`，未跑 `--full`）。未修改产品代码/内容包 0.2.1/Catalog Hash/`simulation_version`/协议/Schema/AIProfile/正式地图或资源，未删除 `temperate_v1` 回退，未运行 `tools/ci.sh --full`。P0 技术原型完成但视觉/风格仍**待项目负责人确认实际 Godot 画面**，未批量生产。证据：`~/.warfire/smoke/m1-p0-egypt-art-20261221/EVIDENCE.md`（SHA-256 `2290cace8d4b568ae8350585f92e60afe036df8080f644d249b49ac936d34330`）。
+
 ### 2026-12-21（M0 架构治理、文档基线收敛与 ADR 建立）
 
 - 按项目负责人 C1–C10 决策建立 `docs/adr/0015`–`0024` 与 [ADR 索引](adr/INDEX.md)，保留 ADR-0004/0005/0012/0014 历史并精确标注 SUPERSEDED/部分替代范围；目标架构与 P1 过渡分层（Java 21/Netty/WSS/Protobuf/30 Tick/15 Hz P1 后迁移；当前保留 Godot Headless/ENet/20 Tick）。

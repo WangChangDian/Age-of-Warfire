@@ -1,0 +1,784 @@
+#!/usr/bin/env python3
+"""Blender 5.3.1 batch renderer for Warfire M1B P0 Egyptian prototype validation.
+
+Run with:
+  /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup \
+    --python tools/art_pipeline/blender_batch_render/render_p0.py -- --mode all --output <dir>
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import statistics
+import sys
+import time
+from pathlib import Path
+
+import bpy
+from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from assets_egypt import (  # noqa: E402
+    TERRAIN_TILES,
+    create_berry_bush,
+    create_desert_shrub,
+    create_gold_mine,
+    create_palm_tree,
+    create_rock_cluster,
+    create_terrain_tile,
+    create_town_center,
+    restore_materials,
+    set_mask_materials,
+)
+from camera_rig import (  # noqa: E402
+    PX_PER_WORLD_UNIT,
+    TILE_HEIGHT_PX,
+    TILE_WIDTH_PX,
+    configure_render_scene,
+    create_control_orthographic_camera,
+    create_standard_camera,
+    create_standard_lighting,
+    remove_all_objects,
+    srgb_to_linear,
+)
+from character_egypt import (  # noqa: E402
+    ANIMATION_FRAME_COUNTS,
+    DIRECTION_VECTORS,
+    create_villager,
+    set_villager_action_frame,
+    set_villager_direction,
+)
+from mesh_helpers import create_box, create_cone, create_plane  # noqa: E402
+
+DEFAULT_CONFIG = SCRIPT_DIR.parent / "config" / "p0_egypt_age1.json"
+DEFAULT_OUTPUT = Path.home() / ".warfire" / "smoke" / "m1-p0-egypt-art-20261221"
+ORIGIN = (640.0, 360.0)
+DIRECTIONS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def ensure_parent(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+
+def write_manifest_entry(out_dir: Path, file_path: Path, **extra) -> dict:
+    rel = file_path.resolve().relative_to(out_dir.resolve()).as_posix()
+    data = {"path": rel, "sha256": sha256_file(file_path), "bytes": file_path.stat().st_size}
+    data.update(extra)
+    return data
+
+
+def render_to(scene: bpy.types.Scene, path: Path) -> float:
+    ensure_parent(path)
+    scene.render.filepath = str(path)
+    start = time.perf_counter()
+    bpy.ops.render.render(write_still=True)
+    elapsed = time.perf_counter() - start
+    if not path.is_file() or path.stat().st_size == 0:
+        raise RuntimeError(f"render failed to create non-empty file: {path}")
+    return elapsed
+
+
+def save_source(out_dir: Path, name: str) -> Path:
+    path = out_dir / "sources" / name
+    ensure_parent(path)
+    bpy.ops.wm.save_as_mainfile(filepath=str(path), check_existing=False)
+    return path
+
+
+def setup_scene(width: int, height: int, anchor_x: float, anchor_y: float, samples: int = 32, transparent: bool = True) -> tuple[bpy.types.Scene, bpy.types.Object]:
+    remove_all_objects()
+    scene = bpy.context.scene
+    configure_render_scene(scene, width, height, "BLENDER_EEVEE", samples=samples, transparent=transparent)
+    camera = create_standard_camera(scene, width, height, anchor_x, anchor_y)
+    create_standard_lighting(scene, camera)
+    return scene, camera
+
+
+def _load_config(path: Path) -> dict:
+    if not path.is_file():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _parse_args() -> argparse.Namespace:
+    argv = sys.argv
+    argv = argv[argv.index("--") + 1 :] if "--" in argv else []
+    parser = argparse.ArgumentParser(description="Warfire P0 Egyptian Blender prototype renderer")
+    parser.add_argument("--mode", choices=["all", "calibrate", "assets", "benchmark"], default="all")
+    parser.add_argument("--asset", default="all", help="all | villager | town_center | palm_tree | desert_shrub | rock | berry_bush | gold_mine | terrain")
+    parser.add_argument("--action", choices=["all", "idle", "walk"], default="all")
+    parser.add_argument("--direction", choices=["all", *DIRECTIONS], default="all")
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument("--samples", type=int, default=24)
+    return parser.parse_args(argv)
+
+
+def run_calibration(out_dir: Path, samples: int) -> dict:
+    print("[P0] calibration: setting up scene")
+    scene, camera = setup_scene(1280, 720, ORIGIN[0], ORIGIN[1], samples=samples, transparent=False)
+
+    checker_a = bpy.data.materials.new("Calib_BaseA")
+    checker_a.diffuse_color = (*srgb_to_linear((0.25, 0.31, 0.35)), 1.0)
+    checker_a.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*srgb_to_linear((0.25, 0.31, 0.35)), 1.0)
+    checker_a.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.88
+    checker_b = bpy.data.materials.new("Calib_BaseB")
+    checker_b.diffuse_color = (*srgb_to_linear((0.29, 0.36, 0.40)), 1.0)
+    checker_b.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*srgb_to_linear((0.29, 0.36, 0.40)), 1.0)
+    checker_b.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.88
+    line_mat = bpy.data.materials.new("Calib_GridLine")
+    line_mat.diffuse_color = (*srgb_to_linear((0.08, 0.11, 0.13)), 1.0)
+    line_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*srgb_to_linear((0.08, 0.11, 0.13)), 1.0)
+    line_mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.7
+
+    # Cell centers map to world (j, i, 0); one world unit cell projects to a 128x64 diamond.
+    for i in range(-6, 7):
+        for j in range(-6, 7):
+            mat = checker_a if (i + j) % 2 == 0 else checker_b
+            create_plane(f"CalibCell_{i}_{j}", (float(j), float(i), 0.0), 1.0, mat)
+
+    # Grid lines lie on world-axis-aligned cell boundaries at half-integer coordinates.
+    for k in range(-6, 6):
+        boundary = k + 0.5
+        create_box(f"CalibLine_X_{k}", (0.0, boundary, 0.022), (13.0, 0.030, 0.018), line_mat, bevel=0.0)
+        create_box(f"CalibLine_Y_{k}", (boundary, 0.0, 0.022), (0.030, 13.0, 0.018), line_mat, bevel=0.0)
+
+    # Origin marker (magenta ring) and anchor cross at grid (0, 0).
+    magenta = bpy.data.materials.new("Calib_OriginMagenta")
+    magenta.diffuse_color = (*srgb_to_linear((1.0, 0.15, 0.55)), 1.0)
+    magenta.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*srgb_to_linear((1.0, 0.15, 0.55)), 1.0)
+    magenta.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (*srgb_to_linear((1.0, 0.15, 0.55)), 1.0)
+    magenta.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.35
+    create_cone("CalibOriginDisc", (0.0, 0.0, 0.045), 0.085, 0.085, 0.04, magenta, vertices=20, smooth=True)
+    create_box("CalibOriginCrossX", (0.0, 0.0, 0.06), (0.55, 0.025, 0.025), magenta, bevel=0.0)
+    create_box("CalibOriginCrossY", (0.0, 0.0, 0.06), (0.025, 0.55, 0.025), magenta, bevel=0.0)
+
+    # 1 world-unit tall cyan reference column at grid (i=2, j=0) => world (0,2).
+    cyan = bpy.data.materials.new("Calib_UnitCyan")
+    cyan.diffuse_color = (*srgb_to_linear((0.12, 0.72, 0.95)), 1.0)
+    cyan.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*srgb_to_linear((0.12, 0.72, 0.95)), 1.0)
+    cyan.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.55
+    create_box("CalibUnitOneHigh", (0.0, 2.0, 0.55), (0.42, 0.42, 1.0), cyan, bevel=0.035)
+    create_box("CalibUnitCap", (0.0, 2.0, 1.08), (0.52, 0.52, 0.08), cyan, bevel=0.02)
+
+    # 2x2-cell footprint reference centered at grid (i=-2, j=-2) => world (-2,-2).
+    orange = bpy.data.materials.new("Calib_FootprintOrange")
+    orange.diffuse_color = (*srgb_to_linear((0.95, 0.48, 0.14)), 1.0)
+    orange.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*srgb_to_linear((0.95, 0.48, 0.14)), 1.0)
+    orange.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.68
+    create_box("CalibFootprintSlab", (-2.0, -2.0, 0.11), (2.0, 2.0, 0.18), orange, bevel=0.025)
+    create_box("CalibFootprintTower", (-2.0, -2.0, 0.60), (0.38, 0.38, 0.80), orange, bevel=0.03)
+    for corner_idx, (di, dj) in enumerate([(-1, -1), (-1, 1), (1, 1), (1, -1)]):
+        fx = -2.0 + dj
+        fy = -2.0 + di
+        create_cone(f"CalibFootprintCorner_{corner_idx}", (fx, fy, 0.26), 0.06, 0.06, 0.12, magenta, vertices=12, smooth=True)
+
+    # Blue marker at grid (i=-3, j=2) and yellow marker at (i=2, j=-3) for visual direction cues.
+    yellow = bpy.data.materials.new("Calib_Yellow")
+    yellow.diffuse_color = (*srgb_to_linear((1.0, 0.82, 0.15)), 1.0)
+    yellow.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*srgb_to_linear((1.0, 0.82, 0.15)), 1.0)
+    create_cone("CalibMarkerYellow", (2.0, 2.0, 0.11), 0.14, 0.04, 0.22, yellow, vertices=14, smooth=True)
+    create_cone("CalibMarkerMagentaB", (-3.0, 2.0, 0.11), 0.13, 0.13, 0.08, magenta, vertices=16, smooth=True)
+
+    bpy.context.view_layer.update()
+    camera_calibration = {
+        "schema_version": "m1b-camera-calibration-v1",
+        "blender_version": bpy.app.version_string,
+        "resolution": [1280, 720],
+        "origin_px": list(ORIGIN),
+        "camera": {
+            "projection": "ORTHOGRAPHIC",
+            "azimuth_yaw_deg": 45.0,
+            "elevation_deg": 30.0,
+            "sensor_fit": camera.data.sensor_fit,
+            "ortho_scale": camera.data.ortho_scale,
+            "px_per_world_unit": PX_PER_WORLD_UNIT,
+            "tile_width_px": TILE_WIDTH_PX,
+            "tile_height_px": TILE_HEIGHT_PX,
+            "world_mapping": "blender_x = grid_j; blender_y = grid_i",
+            "projection_formula": "screen_x = origin_x + (i-j)*64; screen_y = origin_y + (i+j)*32",
+            "vertical_px_per_world_unit": math.cos(math.radians(30.0)) * PX_PER_WORLD_UNIT,
+        },
+        "checks": {},
+        "thresholds_px": {"max_ground_error": 0.05, "max_anchor_error": 0.05, "max_footprint_error": 0.05, "max_height_scale_error": 0.05},
+        "pass": False,
+    }
+
+    def project(i: float, j: float, z: float = 0.0) -> tuple[float, float]:
+        ndc = world_to_camera_view(scene, camera, Vector((j, i, z)))
+        return (ndc.x * 1280.0, (1.0 - ndc.y) * 720.0)
+
+    def expected(i: float, j: float) -> tuple[float, float]:
+        return (ORIGIN[0] + (i - j) * 64.0, ORIGIN[1] + (i + j) * 32.0)
+
+    ground_errors: list[float] = []
+    for i in range(-5, 6):
+        for j in range(-5, 6):
+            px, py = project(float(i), float(j))
+            ex, ey = expected(float(i), float(j))
+            ground_errors.append(max(abs(px - ex), abs(py - ey)))
+    anchor_error = max(abs(project(0, 0)[0] - ORIGIN[0]), abs(project(0, 0)[1] - ORIGIN[1]))
+    footprint_center = (-2.0, -2.0)
+    footprint_errors: list[float] = []
+    for di, dj in [(-1, -1), (-1, 1), (1, 1), (1, -1)]:
+        i = footprint_center[0] + di
+        j = footprint_center[1] + dj
+        p = project(i, j)
+        e = expected(i, j)
+        footprint_errors.append(max(abs(p[0] - e[0]), abs(p[1] - e[1])))
+    ground_origin = project(0.0, 0.0, 0.0)
+    ground_height = project(0.0, 0.0, 1.0)
+    vertical_delta = (ground_height[0] - ground_origin[0], ground_height[1] - ground_origin[1])
+    expected_vertical = (0.0, -math.cos(math.radians(30.0)) * PX_PER_WORLD_UNIT)
+    height_scale_error = max(abs(vertical_delta[0] - expected_vertical[0]), abs(vertical_delta[1] - expected_vertical[1]))
+    max_ground = max(ground_errors)
+    max_footprint = max(footprint_errors)
+    passed = (
+        max_ground <= 0.05
+        and anchor_error <= 0.05
+        and max_footprint <= 0.05
+        and height_scale_error <= 0.05
+    )
+    camera_calibration["checks"] = {
+        "sample_grid_range": [-5, 5],
+        "max_ground_projection_error_px": round(max_ground, 6),
+        "anchor_projection_error_px": round(anchor_error, 6),
+        "max_footprint_corner_error_px": round(max_footprint, 6),
+        "vertical_unit_projection_delta_px": [round(vertical_delta[0], 6), round(vertical_delta[1], 6)],
+        "expected_vertical_unit_projection_delta_px": [round(expected_vertical[0], 6), round(expected_vertical[1], 6)],
+        "height_scale_error_px": round(height_scale_error, 6),
+        "footprint_center_grid": list(footprint_center),
+        "footprint_size_cells": [2, 2],
+        "orthographic_camera": camera.data.type == "ORTHO",
+    }
+    camera_calibration["pass"] = bool(passed)
+    ensure_parent(out_dir / "camera_calibration.json")
+    (out_dir / "camera_calibration.json").write_text(json.dumps(camera_calibration, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    save_source(out_dir, "calibration_scene.blend")
+    elapsed = render_to(scene, out_dir / "raw" / "calibration" / "calibration_scene.png")
+    camera_calibration["render_seconds"] = round(elapsed, 4)
+    camera_calibration["render_path"] = "raw/calibration/calibration_scene.png"
+    camera_calibration["render_sha256"] = sha256_file(out_dir / "raw" / "calibration" / "calibration_scene.png")
+    (out_dir / "camera_calibration.json").write_text(json.dumps(camera_calibration, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"[P0] calibration pass={passed} max_ground_error_px={max_ground:.6f} anchor_error_px={anchor_error:.6f}")
+    if not passed:
+        raise RuntimeError("camera calibration failed")
+    return camera_calibration
+
+
+def run_villager(out_dir: Path, scenes: list[str], actions_filter: str, direction_filter: str, samples: int) -> dict:
+    print("[P0] villager: build and render 8 directions Idle/Walk")
+    scene, camera = setup_scene(256, 256, 128, 208, samples=16, transparent=True)
+    villager = create_villager()
+    save_source(out_dir, "egypt_villager.blend")
+    actions = ["idle", "walk"] if actions_filter == "all" else [actions_filter]
+    directions = DIRECTIONS if direction_filter == "all" else [direction_filter]
+    frame_records: dict[str, dict[str, list[dict]]] = {action: {direction: [] for direction in directions} for action in actions}
+    render_count = 0
+    start_time = time.perf_counter()
+
+    for action in actions:
+        action_dir = out_dir / "raw" / "units" / "egypt" / "age_01" / "villager" / action
+        mask_dir = action_dir / "mask"
+        for direction in directions:
+            set_villager_direction(villager["rig"], direction)
+            for frame in range(ANIMATION_FRAME_COUNTS[action]):
+                set_villager_action_frame(villager["rig"], villager["actions"], action, frame)
+                beauty_path = action_dir / f"{action}_{direction}_{frame:03d}.png"
+                mask_path = mask_dir / f"mask_{action}_{direction}_{frame:03d}.png"
+                render_to(scene, beauty_path)
+                original_mats = set_mask_materials(villager["team"])
+                villager["body"].hide_render = True
+                render_to(scene, mask_path)
+                villager["body"].hide_render = False
+                restore_materials(villager["team"], original_mats)
+                frame_records[action][direction].append(
+                    {
+                        "frame": frame,
+                        "image": write_manifest_entry(out_dir, beauty_path),
+                        "mask": write_manifest_entry(out_dir, mask_path),
+                    }
+                )
+                render_count += 2
+        if direction_filter == "all" or len(directions) >= 4:
+            print(f"[P0] villager {action}: {len(directions)} directions x {ANIMATION_FRAME_COUNTS[action]} frames complete ({render_count} images total)")
+
+    asset = {
+        "draft_id": "p0.egypt.age1.villager",
+        "category": "unit",
+        "status": "PROVISIONAL_P0_PROTOTYPE_NOT_CONTENT_PACK",
+        "content_package": None,
+        "canvas": [256, 256],
+        "anchor_px": [128, 208],
+        "reference_height_px_range": [128, 160],
+        "model_height_world": villager["height_world"],
+        "reference_height_px": round(villager["height_world"] * math.cos(math.radians(30.0)) * PX_PER_WORLD_UNIT, 2),
+        "rig": "EgyptVillagerRig (16 bones, rigid low-poly skin groups)",
+        "directions": directions,
+        "animations": {
+            action: {
+                "frame_count": ANIMATION_FRAME_COUNTS[action],
+                "loop": True,
+                "frame_duration_ms": 166.667 if action == "idle" else 100.0,
+                "provisional_timing": True,
+                "directions": frame_records[action],
+            }
+            for action in actions
+        },
+        "team_mask": {
+            "enabled": True,
+            "scope": "local_only",
+            "description": "Headband, belt and sash only; skin, linen, tool, bronze and eyes remain untinted.",
+        },
+        "source_blend": "sources/egypt_villager.blend",
+        "source_blend_sha256": sha256_file(out_dir / "sources" / "egypt_villager.blend"),
+    }
+    print(f"[P0] villager done images={render_count} elapsed_s={time.perf_counter()-start_time:.2f}")
+    return asset
+
+
+def run_town_center(out_dir: Path, samples: int) -> dict:
+    print("[P0] town_center: build and render")
+    scene, camera = setup_scene(512, 512, 256, 376, samples=24, transparent=True)
+    town = create_town_center()
+    save_source(out_dir, "egypt_town_center.blend")
+    base = out_dir / "raw" / "buildings" / "egypt" / "age_01" / "town_center"
+    game_path = base / "town_center_game.png"
+    mask_path = base / "town_center_mask.png"
+    render_to(scene, game_path)
+    original_mats = set_mask_materials(town["team"])
+    town["body"].hide_render = True
+    render_to(scene, mask_path)
+    town["body"].hide_render = False
+    restore_materials(town["team"], original_mats)
+
+    # Control front elevation: orthographic yaw over +Y facade.
+    for obj in list(bpy.data.objects):
+        if obj.type == "CAMERA" and obj is not camera:
+            bpy.data.objects.remove(obj, do_unlink=True)
+    front_cam = create_control_orthographic_camera(
+        scene,
+        512,
+        512,
+        "front",
+        center=Vector((0.0, 0.0, 1.25)),
+        ortho_scale=4.25,
+        name="P0_TownCenterFrontCamera",
+    )
+    front_path = base / "town_center_front_orthographic.png"
+    render_to(scene, front_path)
+    bpy.data.objects.remove(front_cam, do_unlink=True)
+
+    plan_cam = create_control_orthographic_camera(
+        scene,
+        512,
+        512,
+        "plan",
+        center=Vector((0.0, 0.0, 0.0)),
+        ortho_scale=4.15,
+        name="P0_TownCenterPlanCamera",
+    )
+    plan_path = base / "town_center_plan.png"
+    render_to(scene, plan_path)
+    bpy.data.objects.remove(plan_cam, do_unlink=True)
+
+    return {
+        "draft_id": "p0.egypt.age1.town_center",
+        "category": "building",
+        "status": "PROVISIONAL_P0_PROTOTYPE_NOT_CONTENT_PACK",
+        "content_package": None,
+        "canvas": [512, 512],
+        "anchor_px": [256, 376],
+        "model_height_world": town["height_world"],
+        "logical_footprint": "UNSET",
+        "placeholder_visual_extent_cells": [3, 3],
+        "footprint_status": "PROVISIONAL_TECHNICAL_REFERENCE_ONLY_NOT_LOGIC_DATA",
+        "occlusion": {
+            "sort_anchor": "ground_contact_center",
+            "layer_model": "single game-view sprite for P0 occlusion test; build-level splitting remains required before production",
+        },
+        "team_mask": {
+            "enabled": True,
+            "scope": "local_only",
+            "description": "Two porch hanging banners and split-tail pennants only; architecture, linen awning, wood and metals keep their own colors.",
+        },
+        "sprite": write_manifest_entry(out_dir, game_path),
+        "mask": write_manifest_entry(out_dir, mask_path),
+        "control_views": {
+            "front_orthographic": write_manifest_entry(out_dir, front_path),
+            "plan": write_manifest_entry(out_dir, plan_path),
+        },
+        "source_blend": "sources/egypt_town_center.blend",
+        "source_blend_sha256": sha256_file(out_dir / "sources" / "egypt_town_center.blend"),
+    }
+
+
+def run_palm(out_dir: Path, samples: int) -> dict:
+    print("[P0] palm_tree: build and render layers")
+    scene, camera = setup_scene(384, 448, 192, 392, samples=20, transparent=True)
+    palm = create_palm_tree()
+    save_source(out_dir, "egypt_palm_tree.blend")
+    base = out_dir / "raw" / "environment" / "palm_tree"
+    full_path = base / "palm_tree_full_preview.png"
+    trunk_path = base / "palm_tree_trunk.png"
+    canopy_path = base / "palm_tree_canopy.png"
+    shadow_path = base / "palm_tree_shadow.png"
+
+    palm["shadow"].hide_render = True
+    render_to(scene, full_path)
+    palm["canopy"].hide_render = True
+    render_to(scene, trunk_path)
+    palm["trunk"].hide_render = True
+    palm["canopy"].hide_render = False
+    render_to(scene, canopy_path)
+    palm["trunk"].hide_render = True
+    palm["canopy"].hide_render = True
+    palm["shadow"].hide_render = False
+    render_to(scene, shadow_path)
+
+    return {
+        "draft_id": "p0.environment.nile_palm",
+        "category": "tree",
+        "status": "PROVISIONAL_P0_PROTOTYPE_NOT_CONTENT_PACK",
+        "content_package": None,
+        "canvas": [384, 448],
+        "anchor_px": [192, 392],
+        "model_height_world": palm["height_world"],
+        "layers": {
+            "trunk": write_manifest_entry(out_dir, trunk_path),
+            "canopy": write_manifest_entry(out_dir, canopy_path),
+            "shadow": write_manifest_entry(out_dir, shadow_path),
+            "full_preview": write_manifest_entry(out_dir, full_path),
+        },
+        "occlusion": {
+            "layer_strategy": "trunk_and_canopy_share_same_anchor_and_sort_y; shadow is separate below-object decal; crown is a separate overlay layer",
+            "sort_anchor": "ground_contact_center",
+            "unit_behind_rule": "unit_sort_y < tree_sort_y => tree trunk+canopy draws after unit",
+            "unit_in_front_rule": "unit_sort_y > tree_sort_y => unit draws after tree trunk+canopy",
+            "logic_footprint": "UNSET",
+        },
+        "source_blend": "sources/egypt_palm_tree.blend",
+        "source_blend_sha256": sha256_file(out_dir / "sources" / "egypt_palm_tree.blend"),
+    }
+
+
+def run_environment_asset(out_dir: Path, asset_name: str, samples: int = 20) -> dict:
+    builders = {
+        "desert_shrub": create_desert_shrub,
+        "rock": create_rock_cluster,
+        "berry_bush": create_berry_bush,
+        "gold_mine": create_gold_mine,
+    }
+    categories = {"desert_shrub": "vegetation", "rock": "natural_obstacle", "berry_bush": "resource_visual", "gold_mine": "resource_visual"}
+    res_visual = {"berry_bush": "food", "gold_mine": "gold"}
+    print(f"[P0] {asset_name}: build and render")
+    scene, camera = setup_scene(256, 256, 128, 192, samples=samples, transparent=True)
+    asset = builders[asset_name]()
+    save_source(out_dir, f"egypt_{asset_name}.blend")
+    base = out_dir / "raw" / "environment" / asset_name
+    beauty_path = base / f"{asset_name}.png"
+    shadow_path = base / f"{asset_name}_shadow.png"
+    asset["shadow"].hide_render = True
+    render_to(scene, beauty_path)
+    asset["body"].hide_render = True
+    asset["shadow"].hide_render = False
+    render_to(scene, shadow_path)
+    entry = {
+        "draft_id": f"p0.environment.{asset_name}",
+        "category": categories[asset_name],
+        "status": "PROVISIONAL_P0_PROTOTYPE_NOT_CONTENT_PACK",
+        "content_package": None,
+        "canvas": [256, 256],
+        "anchor_px": [128, 192],
+        "model_height_world": asset["height_world"],
+        "sprite": write_manifest_entry(out_dir, beauty_path),
+        "shadow": write_manifest_entry(out_dir, shadow_path),
+        "logic_footprint": "UNSET",
+        "source_blend": f"sources/egypt_{asset_name}.blend",
+        "source_blend_sha256": sha256_file(out_dir / "sources" / f"egypt_{asset_name}.blend"),
+    }
+    if asset_name in res_visual:
+        entry["resource_visual_only"] = res_visual[asset_name]
+        entry["gameplay_values"] = "UNSET_NOT_MODIFIED"
+    return entry
+
+
+def run_terrain(out_dir: Path, samples: int = 32) -> dict:
+    print("[P0] terrain: render 128x64 diamond tiles")
+    scene, camera = setup_scene(128, 64, 64, 32, samples=samples, transparent=True)
+    base = out_dir / "raw" / "terrain"
+    tiles: dict[str, dict] = {}
+    # Keep one plane at a time to ensure clean transparent film output.
+    for tile_key, kind, variant in TERRAIN_TILES:
+        for obj in list(bpy.data.objects):
+            if obj.name.startswith("TerrainTile_"):
+                bpy.data.objects.remove(obj, do_unlink=True)
+        create_terrain_tile(tile_key)
+        path = base / f"{tile_key}.png"
+        render_to(scene, path)
+        tiles[tile_key] = {
+            "kind": kind,
+            "variant": variant,
+            "canvas": [128, 64],
+            "anchor_px": [64, 32],
+            **write_manifest_entry(out_dir, path),
+        }
+    # Editable source: one sample tile scene (the material function regenerates all variants).
+    for obj in list(bpy.data.objects):
+        if obj.name.startswith("TerrainTile_"):
+            bpy.data.objects.remove(obj, do_unlink=True)
+    create_terrain_tile("sand_00")
+    save_source(out_dir, "egypt_terrain_tiles.blend")
+    return {
+        "draft_id": "p0.terrain.egypt_age1_samples",
+        "category": "terrain_tiles",
+        "status": "PROVISIONAL_P0_PROTOTYPE_NOT_CONTENT_PACK",
+        "content_package": None,
+        "canvas": [128, 64],
+        "anchor_px": [64, 32],
+        "tile_order": [key for key, _, _ in TERRAIN_TILES],
+        "tiles": tiles,
+        "logic_terrain_mapping": "UNSET_NOT_MODIFIED",
+        "source_blend": "sources/egypt_terrain_tiles.blend",
+        "source_blend_sha256": sha256_file(out_dir / "sources" / "egypt_terrain_tiles.blend"),
+    }
+
+
+def _translations_from_manifest() -> dict[str, dict]:
+    return {}
+
+
+def run_benchmark(out_dir: Path, samples: int) -> dict:
+    print("[P0] benchmark: build representative 1280x720 scene")
+    scene, camera = setup_scene(1280, 720, ORIGIN[0], ORIGIN[1], samples=samples, transparent=False)
+
+    # Neutral ground so the benchmark is a representative lit 3D scene rather than an empty viewport.
+    ground_mat = bpy.data.materials.new("Benchmark_SandGround")
+    ground_mat.diffuse_color = (*srgb_to_linear((0.62, 0.50, 0.32)), 1.0)
+    bsdf = ground_mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (*srgb_to_linear((0.62, 0.50, 0.32)), 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.92
+    create_plane("BenchmarkGround", (0.0, 0.0, -0.03), 13.0, ground_mat)
+
+    town = create_town_center()
+    town["body"].location.x += -0.9
+    town["body"].location.y += -0.4
+    town["team"].location.x += -0.9
+    town["team"].location.y += -0.4
+
+    palm = create_palm_tree()
+    for obj in (palm["trunk"], palm["canopy"], palm["shadow"]):
+        obj.location.x += 2.2
+        obj.location.y += -0.9
+
+    rock = create_rock_cluster()
+    for obj in (rock["body"], rock["shadow"]):
+        obj.location.x += 1.2
+        obj.location.y += 1.7
+
+    berries = create_berry_bush()
+    for obj in (berries["body"], berries["shadow"]):
+        obj.location.x += -2.3
+        obj.location.y += 1.5
+
+    gold = create_gold_mine()
+    for obj in (gold["body"], gold["shadow"]):
+        obj.location.x += 2.35
+        obj.location.y += 1.4
+
+    villager = create_villager()
+    villager["rig"].location = (0.4, 1.15, 0.0)
+    set_villager_direction(villager["rig"], "NE")
+    set_villager_action_frame(villager["rig"], villager["actions"], "walk", 2)
+
+    bpy.context.view_layer.update()
+    save_source(out_dir, "p0_representative_benchmark_scene.blend")
+
+    results: dict[str, object] = {
+        "schema_version": "m1b-render-benchmark-v1",
+        "scene": {
+            "description": "1280x720 representative lit P0 scene: town center, palm tree, rock, berry bush, gold mine, rigged villager, ground plane, standard 3-light rig.",
+            "resolution": [1280, 720],
+            "world_px_per_unit": PX_PER_WORLD_UNIT,
+        },
+        "engines": {},
+    }
+
+    # Eevee stable timing: one warm-up excluded, then measured samples.
+    configure_render_scene(scene, 1280, 720, "BLENDER_EEVEE", samples=32, transparent=False)
+    eevee_warm = time.perf_counter()
+    bpy.ops.render.render(write_still=False)
+    warmup_seconds = time.perf_counter() - eevee_warm
+    eevee_times: list[float] = []
+    for _ in range(5):
+        t0 = time.perf_counter()
+        bpy.ops.render.render(write_still=False)
+        eevee_times.append(time.perf_counter() - t0)
+    final_path = out_dir / "raw" / "benchmark" / "benchmark_eevee.png"
+    ensure_parent(final_path)
+    scene.render.filepath = str(final_path)
+    bpy.ops.render.render(write_still=True)
+    results["engines"]["eevee"] = {
+        "engine_identifier": "BLENDER_EEVEE",
+        "device": "Apple M5 GPU default Eevee",
+        "resolution": [1280, 720],
+        "samples": 32,
+        "warmup_seconds_excluded": round(warmup_seconds, 4),
+        "measured_samples": len(eevee_times),
+        "timings_seconds": [round(v, 4) for v in eevee_times],
+        "mean_seconds": round(statistics.mean(eevee_times), 4),
+        "median_seconds": round(statistics.median(eevee_times), 4),
+        "min_seconds": round(min(eevee_times), 4),
+        "max_seconds": round(max(eevee_times), 4),
+        "output": write_manifest_entry(out_dir, final_path),
+    }
+
+    # Cycles Metal GPU: one warm-up excludes Metal/kernel initialization; 3 measured samples.
+    try:
+        scene.render.engine = "CYCLES"
+        scene.cycles.device = "GPU"
+        scene.cycles.samples = 32
+        scene.cycles.use_denoising = True
+        scene.cycles.max_bounces = 4
+        scene.cycles.diffuse_bounces = 2
+        scene.cycles.glossy_bounces = 2
+        scene.cycles.transparent_max_bounces = 8
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        prefs.compute_device_type = "METAL"
+        prefs.get_devices()
+        metal_devices = []
+        for device in prefs.devices:
+            device.use = device.type == "METAL"
+            if device.type == "METAL":
+                metal_devices.append(device.name)
+        if not metal_devices:
+            raise RuntimeError("no enabled METAL Cycles device found")
+        cycles_warm = time.perf_counter()
+        bpy.ops.render.render(write_still=False)
+        cycles_warmup_seconds = time.perf_counter() - cycles_warm
+        cycles_times: list[float] = []
+        for _ in range(3):
+            t0 = time.perf_counter()
+            bpy.ops.render.render(write_still=False)
+            cycles_times.append(time.perf_counter() - t0)
+        cycles_final = out_dir / "raw" / "benchmark" / "benchmark_cycles_metal.png"
+        ensure_parent(cycles_final)
+        scene.render.filepath = str(cycles_final)
+        bpy.ops.render.render(write_still=True)
+        results["engines"]["cycles_metal"] = {
+            "engine_identifier": "CYCLES",
+            "device": metal_devices[0],
+            "device_type": "METAL",
+            "devices": metal_devices,
+            "resolution": [1280, 720],
+            "samples": 32,
+            "denoising": True,
+            "warmup_seconds_excluded": round(cycles_warmup_seconds, 4),
+            "measured_samples": len(cycles_times),
+            "timings_seconds": [round(v, 4) for v in cycles_times],
+            "mean_seconds": round(statistics.mean(cycles_times), 4),
+            "median_seconds": round(statistics.median(cycles_times), 4),
+            "min_seconds": round(min(cycles_times), 4),
+            "max_seconds": round(max(cycles_times), 4),
+            "output": write_manifest_entry(out_dir, cycles_final),
+        }
+    except Exception as exc:  # recorded honestly instead of faking success
+        results["engines"]["cycles_metal"] = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+        print(f"[P0] WARNING Cycles benchmark failed: {exc}")
+    results["recommendation"] = (
+        "Use BLENDER_EEVEE as the default for P0 iteration and batch frame rendering; "
+        "use CYCLES Metal selectively for hero/quality reference renders after timeline layout is locked."
+    )
+    ensure_parent(out_dir / "benchmark.json")
+    (out_dir / "benchmark.json").write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"[P0] benchmark eevee median={results['engines']['eevee']['median_seconds']}s")
+    if results["engines"].get("cycles_metal", {}).get("ok", True):
+        print(f"[P0] benchmark cycles_metal median={results['engines']['cycles_metal']['median_seconds']}s")
+    return results
+
+
+def run_assets(out_dir: Path, asset_filter: str, action_filter: str, direction_filter: str, samples: int) -> dict:
+    manifest_path = out_dir / "manifest_draft.json"
+    if asset_filter == "all" or not manifest_path.is_file():
+        manifest = {
+            "schema_version": "m1b-p0-prototype-manifest-v1",
+            "status": "P0_TECHNICAL_PROTOTYPE_PROVISIONAL_PENDING_PROJECT_LEAD_VISUAL_APPROVAL",
+            "not_content_package": True,
+            "licensing": "Project-original procedural Blender/Blender-Python geometry and shaders; no external meshes, photos, AI images, or third-party textures.",
+            "blender_version": bpy.app.version_string,
+            "camera": {
+                "projection": "ORTHOGRAPHIC",
+                "azimuth_yaw_deg": 45.0,
+                "elevation_deg": 30.0,
+                "tile_width_px": 128,
+                "tile_height_px": 64,
+                "px_per_world_unit": PX_PER_WORLD_UNIT,
+                "world_mapping": "blender_x = grid_j; blender_y = grid_i",
+                "lighting": "warm key image upper-left, cool fill right, soft cool rim, AgX Medium High Contrast",
+                "color_management": {"view_transform": "AgX", "look": "AgX - Medium High Contrast", "exposure": 0.0, "gamma": 1.0},
+                "shadow": "separate radial shadow sprites in P0 prototype; shadows are not embedded in beauty renders",
+            },
+            "directions": DIRECTIONS,
+            "direction_vectors": {k: list(v) for k, v in DIRECTION_VECTORS.items()},
+            "assets": {},
+        }
+    else:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    targets = (
+        ["villager", "town_center", "palm_tree", "desert_shrub", "rock", "berry_bush", "gold_mine", "terrain"]
+        if asset_filter == "all"
+        else [asset_filter]
+    )
+    for asset in targets:
+        if asset == "villager":
+            manifest["assets"]["villager"] = run_villager(out_dir, targets, action_filter, direction_filter, samples)
+        elif asset == "town_center":
+            manifest["assets"]["town_center"] = run_town_center(out_dir, samples)
+        elif asset == "palm_tree":
+            manifest["assets"]["palm_tree"] = run_palm(out_dir, samples)
+        elif asset in ("desert_shrub", "rock", "berry_bush", "gold_mine"):
+            manifest["assets"][asset] = run_environment_asset(out_dir, asset, samples)
+        elif asset == "terrain":
+            manifest["assets"]["terrain"] = run_terrain(out_dir, samples)
+        else:
+            raise ValueError(f"unknown asset {asset}")
+
+    ensure_parent(manifest_path)
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return manifest
+
+
+def main() -> None:
+    args = _parse_args()
+    out_dir = args.output.resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    config = _load_config(args.config)
+    print(f"[P0] output={out_dir}")
+    print(f"[P0] config={args.config} config_schema={config.get('schema_version')} blender={bpy.app.version_string}")
+    if args.mode in ("all", "calibrate"):
+        run_calibration(out_dir, args.samples)
+    if args.mode in ("all", "assets"):
+        run_assets(out_dir, args.asset, args.action, args.direction, args.samples)
+    if args.mode in ("all", "benchmark"):
+        run_benchmark(out_dir, args.samples)
+
+
+if __name__ == "__main__":
+    main()
