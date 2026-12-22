@@ -40,3 +40,8 @@
 - BLD-CAP-03（U-D5 已授权的 AI 多模态读图与本地 Image-to-3D 可行性）**未在本批执行**，状态仍 `PLANNED`；本批未安装任何 Image-to-3D 工具/权重、未上传素材。
 - MCP 仅验证 `rust-blender-mcp 0.6.0`，且已卸载；候选 A 未安装/未实测兼容性；未来若复用需按固定版本/许可/哈希/隔离步骤重新安装并重跑 10 项。
 - 本批不修改产品代码、内容包、Schema/协议/地图、A/B/C、P00–P15、ADR、UNSET、`art_assets/**`、`temperate_v1`；不提交二进制/依赖/插件/权重；不跑 `--full`；状态 **IN_REVIEW**。
+
+## 5. BLD-CAP-03：AI 视觉闭环与本地 Image-to-3D 结论（IN_REVIEW）
+
+- **AI 视觉反馈闭环**（[VISUAL_LOOP.md](VISUAL_LOOP.md)；证据 `~/.warfire/smoke/m1-blender-capability-20261222/visual_loop/`）：当前 Agent 真实多模态读图 5 张已提交 M1B-R3 渲染/预览（只读，未改 R3 证据）→ 按检查表输出缺陷 → 在 `tools/blender_capability/scripts/visual_loop_sandbox.py` 独立 CAP 沙盒中完成两轮修改（比例/宽领/金饰/材质噪声凹凸/三点光/队色/构图/棕榈叶形/软接触阴影）→ Blender 重渲染 → before/after 对比（`before_after_comparison.png`）。AI 视觉仅作**评审辅助**，**不替代项目负责人视觉验收**；沙盒不是正式资产，未写入 `art_pipeline`/`art_assets`/运行时；遗留遮挡、简化体块与 dither 阴影需后续人工复核。
+- **本地开源 Image-to-3D**（[IMAGE_TO_3D_FEASIBILITY.md](IMAGE_TO_3D_FEASIBILITY.md)；证据 `~/.warfire/smoke/m1-blender-capability-20261222/image_to_3d/`）：评估 2 候选（TripoSR MIT；Shap-E MIT 仅元数据评估未安装），隔离安装实测 TripoSR（commit `107cefdc…`，仓库无 tag/release）：权重 1.6GiB SHA 校验通过，Apple M5 MPS + torchmcubes CPU 补丁后推理 1.208s / 总 6.089s，输出 14,002 顶点 / 27,880 三角面（无 UV、非水密、9 分量、顶点色、任意尺度），OBJ/GLB 可导入 Blender 5.3.1 并减面/自动权重测试；预览为粗糙块面，**仅供技术可行性/候选研究，不满足 P0 生产标准，不作正式资产**；验证后隔离 env/权重/依赖已清理（`~/.warfire/env` 不存在），未上传素材、未提交二进制/权重。**结论：Image-to-3D 仅候选可行性，不替代 P0 原创程序化管线/授权审查。**

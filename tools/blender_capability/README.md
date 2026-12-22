@@ -1,7 +1,7 @@
 # tools/blender_capability（BLD-CAP-01 / BLD-CAP-02）
 
 > 状态：**IN_REVIEW**；仅文本脚本、清单与结论，不包含任何二进制、依赖、插件或权重；不接入产品/内容包/Godot，不修改 ADR/A/B/C/UNSET/`art_assets/**`/`temperate_v1`。
-> 本目录记录 Blender 5.3.1 实际自动化能力矩阵（20 项，全部实际执行）与 Blender MCP 候选评估/隔离 10 项验证（U-D4 已授权）。
+> 本目录记录 Blender 5.3.1 实际自动化能力矩阵（20 项，全部实际执行）、Blender MCP 候选评估/隔离 10 项验证（U-D4 已授权），以及 BLD-CAP-03 的 AI 多模态视觉闭环与本地 Image-to-3D 可行性（U-D5 已授权）。
 
 ## 1. 目录内容
 
@@ -15,6 +15,11 @@
 | `scripts/capability_ui_probe.py` | GUI 模式探针（第 8 项 GUI 雕刻笔刷、第 20 项脚本注入/事件模拟，定时器自动退出） |
 | `scripts/run_capability_matrix.py` | 编排 19 个 headless 探针 + 2 个 GUI 探针，写 `logs/` 与 `capability_matrix.json` |
 | `scripts/mcp_validation.py` | 隔离启动 `rust-blender-mcp 0.6.0` 并执行 10 项验证（可选 `--uninstall` 完整清理） |
+| `VISUAL_LOOP.md` | BLD-CAP-03 AI 视觉反馈闭环：5 张 R3 只读图真实多模态审计 + CAP 沙盒 before/round1/after 两轮迭代与证据 |
+| `IMAGE_TO_3D_FEASIBILITY.md` | BLD-CAP-03 本地开源 Image-to-3D 评估（TripoSR 实测 / Shap-E 元数据）+ 安装/权重校验/兼容补丁/Blender 导入/清理记录 |
+| `scripts/visual_loop_sandbox.py` | CAP 独立程序化古埃及守卫/神龛/棕榈沙盒场景（`before/round1/after` profile；不触及 R3 证据/资产） |
+| `scripts/triposr_local_run.py` | TripoSR 本地隔离推理脚本（MPS/CPU，导出 OBJ/GLB/指标；不上传） |
+| `scripts/triposr_blender_import_check.py` | Blender 5.3.1 导入 TripoSR OBJ/GLB、减面/自动权重测试与预览渲染 |
 
 证据目录：`~/.warfire/smoke/m1-blender-capability-20261222/`
 - `logs/01..20_*.log`、`logs/matrix_orchestrator.log`
@@ -22,6 +27,8 @@
 - `capability_matrix.json`
 - `mcp/evidence/`（`validation_results.json`、`validation.log`、`install_manifest.json`、`cleanup.json`、`mcp_render_96.png`、`mcp_render_returned_preview.jpg`、`mcp_protocol.jsonl`、`github/*.json`）
 - `mcp/logs/01..10_*.log`
+- `visual_loop/`（`renders/`、`before_after_comparison.png`、`input_images.json`、`render_stats.json`、`modifications.json`、round1/2 文档、`logs/`）
+- `image_to_3d/`（`inputs/`、`outputs/run_ref_town_center_mps_128/` OBJ/GLB/预览/指标、`logs/`、`install_manifest.json`、`cleanup.json`、`tools/` 兼容 patch/源码参考）
 - `home/`（隔离 `BLENDER_USER_CONFIG`/`BLENDER_USER_SCRIPTS`/`BLENDER_USER_EXTENSIONS`）
 
 ## 2. 环境要求与边界
@@ -72,4 +79,4 @@ EVID="$HOME/.warfire/smoke/m1-blender-capability-20261222"
 - 能力矩阵：**20 项**；`HEADLESS_FULL=14`、`HEADLESS_PARTIAL=4`（9/11/13/18）、`UI_CONTEXT_REQUIRED=2`（8/20）、`EXTRA_PLUGIN_OR_TOOL_REQUIRED=0`、`UNVERIFIABLE=0`。
 - 失败/部分日志保留：`logs/08_sculpt_headless.log`、`logs/11_animation.log`、`logs/18_asset_library_export.log`、`logs/20_gui_inject_no_eventsim.log`；未伪造成功。
 - MCP：`MCP VALIDATION 10/10 passed (uninstall=True)`；实际监听 `Blender ... TCP 127.0.0.1:19876 (LISTEN)`；guarded exec 拦截文件/子进程；卸载后 `~/.warfire/env` 不存在、无 `bmcp_bridge`/`rust-blender-mcp` 进程、无 19876 监听；全局 Blender 配置未改。
-- 状态保持 **IN_REVIEW**；不宣称 P0 视觉验收通过、不冻结风格、不批量生产；未运行 `tools/ci.sh --full`；BLD-CAP-03 未执行。
+- BLD-CAP-03（[VISUAL_LOOP.md](VISUAL_LOOP.md)、[IMAGE_TO_3D_FEASIBILITY.md](IMAGE_TO_3D_FEASIBILITY.md)）：AI 视觉闭环完成两轮 CAP 沙盒迭代（真实多模态读图，仅评审辅助，不替代负责人验收）；TripoSR 隔离实测 MPS 6.089s/14,002 顶点/27,880 三角面（无 UV/非水密/9 分量/粗糙），OBJ/GLB 可导入 Blender 5.3.1，**仅技术可行性、不满足 P0 生产要求**；Shap-E 仅元数据评估；验证后隔离 env/权重/依赖已清理（`~/.warfire/env` 当前不存在）。状态 **IN_REVIEW**；不宣称 P0 视觉验收通过、不冻结风格、不批量生产；未运行 `tools/ci.sh --full`。

@@ -1,6 +1,6 @@
 # 烽火纪元当前状态
 
-> 更新时间：2026-12-22（BLD-CAP-01/02 完成并 IN_REVIEW：Blender 20 项能力矩阵 + MCP 隔离 10 项验证后卸载；M1B-R3 完整批次 IN_REVIEW；P0 视觉仍待项目负责人确认；未冻结/未批量/未改产品代码/内容包）
+> 更新时间：2026-12-22（BLD-CAP-03 完成并 IN_REVIEW：AI 视觉闭环 CAP 沙盒 2 轮 + TripoSR 本地 Image-to-3D 可行性（验证后卸载）；BLD-CAP-01/02 IN_REVIEW；M1B-R3 完整批次 IN_REVIEW；P0 视觉仍待项目负责人确认；未冻结/未批量/未改产品代码/内容包）
 > 本文件是项目当前基线、产物、设备安装状态、验收事实和待办的**单一事实源**。其他文档只保留规范、命令或历史快照，不再复制当前包/设备状态。
 > 原始证据统一保留在本机 `~/.warfire/smoke/`，本文件只记录可核对的路径与结论，不复制长日志。历史归档见 [docs/archive/INDEX.md](archive/INDEX.md)。
 
@@ -85,6 +85,7 @@
 - M1A 本机 Blender/Godot/环境检查：`~/.warfire/smoke/m1-blender-env-20261221/ENVIRONMENT_REPORT.md`
 - M1B-R3 最终收口（状态 IN_REVIEW；古埃及 AoW/Age I 村民/城镇中心/地表/自然与资源重做 + 方向修正；6 clean + 6 annotated 真实 Godot 4.8 截图含 07 指南针；Validator v3 289/289、699 runtime files；`test_art_pipeline.py` 17 负向夹具；`tools/ci.sh` 快速门禁通过；Eevee 0.7282s / Cycles Metal 2.3258s）：`~/.warfire/smoke/m1b-r3-egypt-art-20261222/EVIDENCE.md`
 - BLD-CAP-01/02（状态 IN_REVIEW；Blender 5.3.1 20 项能力矩阵与 MCP 隔离 10 项验证后卸载；证据 `~/.warfire/smoke/m1-blender-capability-20261222/`、`tools/blender_capability/MATRIX.md`、`MCP_REVIEW.md`、`BLENDER_PIPELINE_RECOMMENDATION.md`）
+- BLD-CAP-03（状态 IN_REVIEW；AI 多模态视觉闭环 2 轮 CAP 沙盒 + TripoSR 本地 Image-to-3D 技术可行/生产不适用/已清理；证据 `~/.warfire/smoke/m1-blender-capability-20261222/visual_loop/`、`image_to_3d/`、`tools/blender_capability/VISUAL_LOOP.md`、`IMAGE_TO_3D_FEASIBILITY.md`）
 - M1B-R2 历史证据目录 `~/.warfire/smoke/m1b-r2-egypt-art-20261222/EVIDENCE.md`（M1B-R2 技术收口；U-D1=A 视觉不批准，已被 M1B-R3 取代）
 - 旧 M1B 证据目录 `~/.warfire/smoke/m1-p0-egypt-art-20261221/` 只读保留：旧 M1B 二进制证据已被覆盖且无法恢复，仅剩 `EVIDENCE.md`、`EVIDENCE_20261221_initial.md`、`EVIDENCE_20261222_pre_final.md` 三份文本快照（历史记录，不作为当前证据）。
 - P1 iOS 0.2.1 Debug 自动 QA：`~/.warfire/smoke/p1-ios-021-recheck-20261215/EVIDENCE.md`

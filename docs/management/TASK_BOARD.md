@@ -1,6 +1,6 @@
 # 任务看板（TASK_BOARD）
 
-> 更新时间：2026-12-22（BLD-CAP-01/02 完成并 IN_REVIEW；M1B-R3-A/B/C/D 整体 IN_REVIEW；P0 视觉待项目负责人确认）
+> 更新时间：2026-12-22（BLD-CAP-03 完成并 IN_REVIEW；BLD-CAP-01/02 IN_REVIEW；M1B-R3-A/B/C/D 整体 IN_REVIEW；P0 视觉待项目负责人确认）
 > 状态规则见 [README.md](README.md)。执行者只能在自身交付上标 `IN_REVIEW`；`VERIFIED`/`REWORK` 由项目负责人或独立复核填写。
 > 当前产品代码基线仍为 `0369aa87827779a92a21312ec803272aa37c8438`（未在本批修改产品代码/内容包）。
 
@@ -20,7 +20,7 @@
 | DEV-BASELINE | 已连接真机现状核验（OPPO PFVM10 安装/启动已有测试包；iPhone 11 设备/安装状态确认；Xiaomi 未连接如实记录）；仅验证现状，不重新打包/签名/清数据 | IN_REVIEW | `docs(qa): 记录已连接真机基线状态`（提交 SHA 见 `git log` 最新文档提交） | `~/.warfire/smoke/device-baseline-20261222/EVIDENCE.md`（SHA-256 `62a9c57d241e6698fa21261bd585918c2ce1b510c31a3a4b96d406c04230881f`） | **已核验（待复核，D-012）**：OPPO 安装前为 `uiux-next` 包（base.apk `e8236308…`），`adb install -r` 既有 `uiux-third-batch1-20261218-005702/Warfire.apk` 成功、设备内 base.apk 哈希一致 `24695bc6…0fd8`、COLD 启动 2.516s 成功并显示 Boot 大厅 v0.1.0，logcat 无 FATAL；iPhone 11 `devicectl install`/`process launch` 既有 IPA 成功（PID 11245，截图显示 Boot 大厅 v0.1.0）；Xiaomi `e0ca50c3` 未连接；仅自动安装/启动事实，不是产品级 QA；待复核方确认状态 |
 | BLD-CAP-01 | Blender 5.3.1 后台自动化 20 项能力矩阵（实际执行；五类归类、命令/日志/退出码/证据、P0/P1 生产结论） | IN_REVIEW | 待推送 `feat(art): 完成 Blender 能力矩阵与 MCP 隔离验证`（提交 SHA 见 `git log`） | `~/.warfire/smoke/m1-blender-capability-20261222/`（`capability_matrix.json`、`logs/01..20_*.log`、`matrix/`）、`tools/blender_capability/MATRIX.md`、`capability_matrix.json`、`BLENDER_PIPELINE_RECOMMENDATION.md` | 实际执行：`HEADLESS_FULL=14`、`HEADLESS_PARTIAL=4`（9/11/13/18）、`UI_CONTEXT_REQUIRED=2`（8/20）、`EXTRA_PLUGIN_OR_TOOL_REQUIRED=0`、`UNVERIFIABLE=0`；失败/部分日志保留未伪造；主批处理继续 CLI+bpy；待独立复核 |
 | BLD-CAP-02 | Blender MCP 候选评估（≥2 候选）+ 隔离 10 项验证（固定版本、`~/.warfire/env/`、仅 127.0.0.1、可卸载、不污染全局配置） | IN_REVIEW | 待推送 `feat(art): 完成 Blender 能力矩阵与 MCP 隔离验证`（提交 SHA 见 `git log`） | `~/.warfire/smoke/m1-blender-capability-20261222/mcp/`（`evidence/validation_results.json`、`install_manifest.json`、`cleanup.json`、`logs/01..10_*.log`）、`tools/blender_capability/MCP_REVIEW.md` | 评估 `ahujasid/mcp-for-blender` 2.7.0（未安装）与 `EL4CTEO/rust-blender-mcp` 0.6.0（Apache-2.0，隔离安装并实测 **10/10 PASS**：启动握手、127.0.0.1:19876 回环 lsof、场景/对象、创建/修改/受控 Python、96×96 EEVEE 渲染取回、非法请求容错、断连重连、guarded 权限边界与无泄密、清理卸载）；验证后已完整卸载（env/HOME/bridge 缓存删除、`~/.warfire/env` 不存在、无残留进程/端口/全局配置变更）；无 BLOCKED；待独立复核 |
-| BLD-CAP-03 | AI 多模态读图视觉闭环（≥3–5 图、2 轮迭代）+ 本地开源 Image-to-3D 可行性（不上传素材、输出不作为正式资产） | PLANNED（U-D5 已授权，本批不执行） | 待分配 | 预留 `~/.warfire/smoke/m1-blender-capability-20261222/` | 输出仅本机 smoke；记录许可/体积/耗时/质量/限制；不作为 P0 正式资产 |
+| BLD-CAP-03 | AI 多模态读图视觉闭环（5 张只读 R3 图、2 轮 CAP 沙盒迭代、before/after）+ 本地开源 Image-to-3D 可行性（TripoSR 隔离实测 + Shap-E 元数据评估；不上传素材、输出不作为正式资产） | IN_REVIEW | 待推送 `feat(art): 完成 AI 视觉闭环与 Image-to-3D 可行性验证`（提交 SHA 见 `git log`） | `~/.warfire/smoke/m1-blender-capability-20261222/visual_loop/` 与 `image_to_3d/`；`tools/blender_capability/VISUAL_LOOP.md`、`IMAGE_TO_3D_FEASIBILITY.md`、`BLENDER_PIPELINE_RECOMMENDATION.md` | 视觉闭环：真实多模态读 5 图（只读 R3 证据），CAP 沙盒 before/round1/after + 对比；仅评审辅助不替代负责人验收。Image-to-3D：TripoSR commit `107cefdc…` MIT，权重 1.6GiB SHA 校验一致，隔离 venv 2.7G；MPS + torchmcubes CPU 补丁后总 6.089s/14,002 顶点/27,880 三角面（无 UV/非水密/9 分量/粗糙），OBJ/GLB 导入 Blender 5.3.1、减面/自动权重测试；仅技术可行性不满足 P0 生产；Shap-E 仅评估；验证后 env/权重已清理（`~/.warfire/env` 不存在），未上传素材、未提交二进制/权重 |
 
 ## 2. BACKLOG（未进入当前批准范围）
 
