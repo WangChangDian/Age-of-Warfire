@@ -1,45 +1,43 @@
-# P0 美术资产生产任务书：128×64 埃及地形样张
+# P0 美术资产生产任务书：古埃及 Age I 地表样张与连接瓦片
 
-> 状态：**P0 PROVISIONAL**；仅地表视觉/拼接样张，不构成正式逻辑地形、倍率、阻挡或地图内容。
+> 状态：**P0 PROVISIONAL 技术/视觉原型任务书（IN_REVIEW）**；不属于正式内容包，不代表最终美术规格、风格冻结或已批准批量生产。
+> 对应轮次：M1B-R3-C（按 P06–P11 / C v1.2 / MAP_ART_GUIDELINES / ART_DIRECTION 重做）；合规对照见 [PROMPT_COMPLIANCE_M1B-R3.md](../PROMPT_COMPLIANCE_M1B-R3.md)。
 
 ## 01 基础信息
-- 资产 ID（草稿）：`p0.terrain.egypt_age1_samples`
-- 名称：沙地、草地、浅水及沙地—草地/沙地—水岸过渡样本
-- 类别：地表 Tile 样张；环境：古埃及沙漠—尼罗河绿洲
-- 版本：P0 draft 2026-12-21
-- 对应：ADR-0020、C v1.2 §06/§15–§18/§20、A v1.5 §10/§11/§14、P00/P09/P10/P13/P15。
+- 资产 ID（草稿，非注册 ID）：`p0.terrain.egypt_age1_samples`
+- 中文名：古埃及 Age I 地表基础材质与自动连接瓦片样张（sand / grass / shallow water）
+- 类别：terrain_tiles；文明：古埃及（通用自然地表，P0 样张）；时代：Age I
+- 版本：P0 draft 2026-12-21（2026-12-22 M1B-R3-C 重做：无缝正俯视母版→2:1 等轴测瓦片 + 45 张连接瓦片 + 三地形交汇 + Godot 自动连接映射）
+- 对应章节：C v1.2 §05/§15–18/§22、P09/P10/P14/P15、A v1.5 §10–14、MAP_ART_GUIDELINES、ART_DIRECTION、ASSET_SPECIFICATION、B 古埃及 §02。
+- 参考方式：以文本规范 + 古埃及图鉴配色参考（见 PROMPT_COMPLIANCE_M1B-R3.md §1）迭代；无专属地表参考图；生成脚本不读取/嵌入任何参考图；全部输出为项目原创程序化几何/材质/像素场。
 
 ## 02 视觉设计
-- 视觉候选与配色：
-  - 沙地：暖米黄/金砂/浅褐程序化颗粒（3 个噪声偏移变体 `sand_00..02`）。
-  - 草地：橄榄绿/草黄绿/干草色斑驳（3 个变体 `grass_00..02`）。
-  - 浅水：青绿/浅绿松石水色与细波纹（2 个变体 `shallow_water_00..01`）。
-  - 沙地—草地过渡：一侧草绿自然羽化到另一侧暖沙，边界带噪声不规则起伏。
-  - 沙地—水岸过渡：暖沙 → 深湿岸/橄榄湿带 → 青绿水色的多段柔和过渡。
-- 风格：与建筑/角色相同的手绘轻写实卡通程序化材质与统一色彩管理；无外部贴图/照片。
-- 过渡方向约定（P0 拼接）：`sand_grass_transition` 中低 j 侧为草、高 j 侧为沙；`sand_water_transition` 中低 j 侧为沙、高 j 侧为水，用于 TileMapLayer 连续带状拼接验证。
+- 先制作正俯视 **512×512 无缝基础纹理（母版）**：`sand`（暖沙色差/颗粒/低频起伏）、`grass`（橄榄草丛/干草斑块/草叶条纹）、`shallow_water`（青绿波纹/高光/低频水深变化）；采用整数频率周期正弦场 + 颗粒/斑点叠加，四边环绕无缝（seam 差 ≈ 相邻内部像素差）。
+- 2:1 菱形转换：统一工具 `terrain_builder/build_terrain_tiles.py` 将母版按 4×4 宏单元采样生成 **128×64** 等轴测 RGBA 瓦片（每个基础地形 16 个宏变体，降低重复/棋盘感）；透明方形角、顶点完整覆盖（alpha 1.03 轻微重叠避免缝隙）、RGB 连续外扩避免暗边。
+- 连接瓦片（程序化连续遮罩、非硬边描线）：`grass_sand`、`sand_water`、`grass_water` 三对有序地形各生成 mask 01–15 共 45 张；单侧叠加：边界处 100% 叠加高优先级地形并匹配邻居纯色瓦片，向中心连续波浪衰减（edge_width 0.24，distortion 在边缘为 0），覆盖 **直边 straight_edge（1 bit）、外角 outer_corner（2 相邻 bits）、内角/鞍形 inner_corner（2 对边 bits）、T 形 t_junction（3 bits）、十字 cross（4 bits）**；另生成三地形交汇样张瓦片 `triple_junction_sand_grass_water`（sand/grass/water 三扇区连续混合）。
+- 保留两张某旧左-右过渡样张 `sand_grass_transition`、`sand_water_transition`（连续遮罩，兼容既有对比度校验）；旧 10 格清单扩展为 **96 格**（48 基础变体 + 2 旧过渡 + 45 连接 + 1 三地形交汇），地形图集仍为单行水平条带 **128×64/格，总尺寸 12288×64**（保持 128×64 基准与横向 strip 结构、扩展列/清单）。
+- 配色：沙 `#C8AA70/#D2B67A/#DCC48B` 系；草 `#73824B/#839053/#949D5D` 系 + 干草；浅水 `#477D7F/#559393/#67A5A2` 系；整体低到中饱和、移动端俯视可读、无强烈高频噪点导致闪烁。
 
 ## 03 建模要求
-- 每个基础样本是一块 1×1 世界单位的水平正方形平面，在 Orthographic 45°/30° 标准相机下投影为 2:1 菱形；不建高低地几何。
-- 逻辑地形类型/倍率/阻挡/通行/隐蔽/资源生态：**UNSET**；沙地 90% 等任何规则不烘焙进纹理，不修改正式地图/内容包。
-- 资产组织：10 张 128×64 RGBA PNG 样张 + 横向 `terrain_atlas.png`（10×128×64）供 Godot `TileSetAtlasSource` 原型读取。
+- 生成入口：`tools/art_pipeline/terrain_builder/build_terrain_tiles.py --render-dir <OUT> --config <config>`（由 `render_p0.py --mode assets --asset terrain` 调用）；输出 `raw/terrain_topdown/{sand,grass,shallow_water}.png`、`raw/terrain/<96 tiles>.png`；`render_p0.py` 另保存可编辑占位源 `sources/egypt_terrain_tiles.blend` 并在 Manifest 记录 3 张母版与 96 张瓦片哈希/尺寸/连接对/形状映射。
+- Godot 原型 `main.gd`：`_terrain_type(i,j)` 定义水带/水塘/沙带/草地（草地 < 沙 < 水 优先级，一侧叠加），`_terrain_tile_name(i,j)` 按 4 邻边 bitmask（bit0=(i-1,j)、bit1=(i,j-1)、bit2=(i+1,j)、bit3=(i,j+1)）选择基础变体或连接瓦片；`_build_tilemap` 用 TileSetAtlasSource 96 格逐格 set_cell，并输出 `TERRAIN_AUTOTILE_CHECK` 统计（三种连接边全部使用、529 cells、ok=true）。
+- 无地形高低/悬崖/坡道/通行倍率修改；逻辑地形映射保持 UNSET；道路/桥梁/沼泽/完整水岸/全部主题组合与更多宏变体列 BACKLOG。
 
 ## 04 动画要求
-- P0 静态地表样张；水波动画、道路、桥梁、八邻域自动铺砖完整连接组合不在本轮批量范围，后续按 C v1.2 规格补充。
+- 地表为静态瓦片；本轮不实现水波动画/流动水体/动态岸线（BACKLOG）。三地形交汇为静态样张瓦片 + `previews/terrain_triple_junction_sample.png` 评审图。
 
 ## 05 渲染要求
-- 标准 Orthographic Yaw 45° / Elevation 30°，`tile_width=128`、`tile_height=64`，约 90.509668 px/世界单位；AgX / Medium High Contrast；透明菱形外部。
-- 输出：`sand_00/01/02`、`grass_00/01/02`、`shallow_water_00/01`、`sand_grass_transition`、`sand_water_transition`、`terrain_atlas.png`、样张与拼接预览图。
+- 3 张 512×512 母版 PNG（RGB）；96 张 128×64 RGBA 菱形瓦片；单行 `atlases/terrain_atlas.png` 12288×64；预览 `previews/terrain_topdown_masters.png`（母版 + 2×2 无缝平铺、三列）、`previews/terrain_tile_samples.png`（全部 96 格）、`previews/terrain_mosaic_check.png`（21×21 与 Godot 同映射拼接，无明显格线/棋盘/菱形边框）、`previews/terrain_triple_junction_sample.png`（三地形交汇）。
+- Godot 标准视角 1280×720 与 960×540 截图使用新连接映射；TileMapLayer↔WarfireMapProjection 标定误差保持 0 / 529 tiles。
 
 ## 06 交付要求
-- `.blend`（样张材质源）、10 张原始/运行时 PNG、Atlas 草案、Manifest/哈希、`terrain_tile_samples.png` 与 Godot TileMapLayer 运行拼接截图。
-- Validator 检查 128×64、RGBA、透明角、中心不透明、纹理差异、过渡左右对比度、Atlas 尺寸/哈希，以及 Godot TileMapLayer 与 `WarfireMapProjection` 的零偏差映射。
+- 3 张母版、96 张瓦片、地形图集、Manifest（tile_order/base_tiles/legacy_transition_tiles/connection_pairs/connection_shapes/triple_junction_tile/topdown_masters/tiles 哈希）、预览图、Validator 检查：母版 512×512 + 边缘无缝指标、瓦片透明角/中心不透明/纹理方差、连接覆盖 3 对×15 mask 与 5 类形状、连接瓦片边缘语义（masked edge 更接近 overlay 母版均值，unmasked edge/中心更接近 center 母版均值）、三地形交汇瓦片、旧过渡对比度、图集条带尺寸 12288×64 与哈希、Godot `TERRAIN_AUTOTILE_CHECK` 标记。
+- 负向夹具：缺连接瓦片（`terrain_connection_coverage`）必须失败；既有 105+/158/169 等检查不减少、不放宽。
 
 ## 07 约束
-- 不改缩放/小地图/网络/内容包 0.2.1/Catalog Hash/`simulation_version`；不建立新地图 Schema 或正式资源。
-- 不出现农田、木材/石材经济、第三资源、地形高低/悬崖、船只/海战等停用系统。
-- 未获负责人实际 Godot 画面确认前不冻结最终美术风格、不批量生产全部时代/生态。
+- 不改 `game/**`、内容包、Schema/协议、地图逻辑数据、阻挡、视野、资源点、通行倍率或正式内容包；不引入高低差/悬崖/坡道/海域/船只；不修改 `art_assets/**`、A/B/C、P00–P15、ADR/UNSET、`temperate_v1`；不提交二进制/不配置 LFS。
 
 ## 08 验收状态
-- 技术原型：10 张 128×64 样张、地形成交 Atlas、预览与 Godot TileMapLayer 拼接/映射零偏差检查已完成（以实际报告/截图为准）。
-- 视觉/负责人验收：**待项目负责人确认实际 Godot 画面**；逻辑地形/倍率/自动铺砖完整集未冻结、未批量生产。
+- 技术原型：M1B-R3-C 已生成并纳入 Asset Validator v3（以工作目录 `validator_report.json` 为准）；状态 **IN_REVIEW**。
+- 视觉/负责人验收：待项目负责人确认实际 Godot 画面与预览；未批量生产、未冻结风格。
+- 未完成/BACKLOG：道路/桥梁/沼泽/完整水岸/全部主题组合、水波动画、更多宏变体与重复抑制策略、逻辑地形映射（UNSET）。

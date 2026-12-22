@@ -133,8 +133,9 @@ func _verify_imported_assets() -> void:
 	var terrain_atlas_path: String = str(manifest["terrain"]["atlas"]["path"])
 	var terrain_tex := _load_texture(terrain_atlas_path)
 	checked += 1
-	if terrain_tex != null and terrain_tex.get_size() != Vector2(1280, 64):
-		_fail("terrain_atlas_size:%s" % str(terrain_tex.get_size()))
+	var terrain_columns := int(manifest["terrain"]["tile_order"].size())
+	if terrain_tex != null and terrain_tex.get_size() != Vector2(128 * terrain_columns, 64):
+		_fail("terrain_atlas_size:%s expected_width=%d" % [str(terrain_tex.get_size()), 128 * terrain_columns])
 	for asset_name in ["town_center", "palm_tree", "desert_shrub", "rock", "berry_bush", "gold_mine"]:
 		var asset: Dictionary = manifest["assets"][asset_name]
 		if asset.has("sprite"):
@@ -255,19 +256,44 @@ func _add_selection_ring(shadows_parent: Node2D, pos: Vector2, radius_cells: flo
 	shadows_parent.add_child(line)
 	return line
 
+func _terrain_type(i: int, j: int) -> int:
+	# 0 = grass, 1 = sand, 2 = water. Priority for one-sided blending: grass < sand < water.
+	var w := float(i) + 0.55 * float(j)
+	var di := float(i) - 4.0
+	var dj := float(j) - 2.0
+	if di * di + dj * dj <= 6.25:
+		return 2
+	if w < -6.5:
+		return 2
+	if w < -1.5:
+		return 1
+	return 0
+
 func _terrain_tile_name(i: int, j: int) -> String:
-	if j <= -4:
-		var idx := ((i * 5 + j * 3) % 3 + 3) % 3
-		return ["grass_00", "grass_01", "grass_02"][idx]
-	if j == -3:
-		return "sand_grass_transition"
-	if j <= 1:
-		var idx := ((i * 2 + j) % 3 + 3) % 3
-		return ["sand_00", "sand_01", "sand_02"][idx]
-	if j == 2:
-		return "sand_water_transition"
-	var idx := ((i * 3 + j) % 2 + 2) % 2
-	return ["shallow_water_00", "shallow_water_01"][idx]
+	var center := _terrain_type(i, j)
+	var variant := posmod(i, 4) * 4 + posmod(j, 4)
+	if center == 2:
+		return "shallow_water_%02d" % variant
+	var offsets := [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1)]
+	var water_mask := 0
+	var sand_mask := 0
+	for bit in range(4):
+		var ntype := _terrain_type(i + offsets[bit].x, j + offsets[bit].y)
+		if ntype == 2:
+			water_mask |= (1 << bit)
+		elif ntype == 1:
+			sand_mask |= (1 << bit)
+	if center == 1:
+		if water_mask > 0:
+			return "sand_water_conn_%02d" % water_mask
+		return "sand_%02d" % variant
+	if water_mask > 0 and sand_mask > 0:
+		_fail("terrain_mixed_lower_cell:%d,%d" % [i, j])
+	if water_mask > 0:
+		return "grass_water_conn_%02d" % water_mask
+	if sand_mask > 0:
+		return "grass_sand_conn_%02d" % sand_mask
+	return "grass_%02d" % variant
 
 func _build_tilemap(world_root: Node2D) -> TileMapLayer:
 	var terrain: Dictionary = manifest["terrain"]
@@ -291,6 +317,7 @@ func _build_tilemap(world_root: Node2D) -> TileMapLayer:
 	layer.z_index = -10
 	layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	world_root.add_child(layer)
+	var counts := {"base": 0, "grass_sand": 0, "sand_water": 0, "grass_water": 0}
 	for i in range(-11, 12):
 		for j in range(-11, 12):
 			var tile_name := _terrain_tile_name(i, j)
@@ -299,6 +326,19 @@ func _build_tilemap(world_root: Node2D) -> TileMapLayer:
 				_fail("terrain_atlas_tile_missing:" + tile_name)
 				continue
 			layer.set_cell(Vector2i(i, j), 0, Vector2i(idx, 0))
+			if tile_name.begins_with("grass_sand_conn_"):
+				counts["grass_sand"] += 1
+			elif tile_name.begins_with("sand_water_conn_"):
+				counts["sand_water"] += 1
+			elif tile_name.begins_with("grass_water_conn_"):
+				counts["grass_water"] += 1
+			else:
+				counts["base"] += 1
+	var used_count := layer.get_used_cells().size()
+	var autotile_ok := int(counts["base"]) > 0 and int(counts["grass_sand"]) > 0 and int(counts["sand_water"]) > 0 and int(counts["grass_water"]) > 0 and used_count == 529
+	if not autotile_ok:
+		_fail("terrain_autotile_mapping")
+	_log_line("TERRAIN_AUTOTILE_CHECK base_cells=%d grass_sand_edges=%d sand_water_edges=%d grass_water_edges=%d used_cells=%d ok=%s" % [counts["base"], counts["grass_sand"], counts["sand_water"], counts["grass_water"], used_count, str(autotile_ok)])
 	return layer
 
 func _make_world_layers(world_root: Node2D) -> Dictionary:

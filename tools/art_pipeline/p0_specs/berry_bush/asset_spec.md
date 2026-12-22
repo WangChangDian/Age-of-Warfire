@@ -1,37 +1,35 @@
-# P0 美术资产生产任务书：浆果丛（食物资源视觉样张）
+# P0 美术资产生产任务书：古埃及浆果丛（食物资源视觉）
 
-> 状态：**P0 PROVISIONAL**；仅验证资源视觉辨识，不定义储量、刷新或采集规则。
+> 状态：**P0 PROVISIONAL 技术/视觉原型任务书（IN_REVIEW）**；不属于正式内容包，不代表最终美术规格、风格冻结或已批准批量生产。
+> 对应轮次：M1B-R3-C（按 P06–P11 / C v1.2 / MAP_ART_GUIDELINES / ART_DIRECTION 重做）；合规对照见 [PROMPT_COMPLIANCE_M1B-R3.md](../PROMPT_COMPLIANCE_M1B-R3.md)。
 
 ## 01 基础信息
-- 资产 ID（草稿）：`p0.resource.food.berry_bush`
-- 中文名：浆果丛；类别：食物资源视觉样张
-- 环境/资源：古埃及尼罗河绿洲；版本：P0 draft 2026-12-21
-- 对应：ADR-0017/0020、C v1.2 §06/§13/§20/§24、P00/P11/P13/P15。
+- 资产 ID（草稿，非注册 ID）：`p0.environment.berry_bush`
+- 中文名：浆果丛（食物资源视觉样张）
+- 类别：resource_visual（food）；文明：古埃及；时代：Age I
+- 版本：P0 draft 2026-12-21（2026-12-22 M1B-R3-C 重做）
+- 对应章节：P11/P14/P15、C v1.2 §05/§21、MAP_ART_GUIDELINES、ART_DIRECTION、ASSET_SPECIFICATION、B 古埃及 §02/04。参考方式：规范 + 古埃及图鉴配色参考；无专属参考图；脚本不读取/嵌入参考图；全部原创程序化。
 
 ## 02 视觉设计
-- 视觉候选：多团簇深绿/中绿/浅绿低模灌木，表面分布高饱和红、橙红、紫红浆果（约 38 组主果 + 配对果），在移动端小尺寸下与普通灌木/岩石一眼区分。
-- 比例：约 0.98 世界单位高；统一标准相机缩放。
-- 组件：叶团簇、浆果、独立地面柔和阴影。
-- 原创声明：全部几何与材质程序化原创，无外部贴图/模型。
+- 26 片放射排列扁平叶簇（深/中/浅三绿）+ 4 个绿色核心体形成饱满体积；56 颗红/橙/紫红浆果（半径 0.062，部分成对）分布于外层前/上部，小尺寸即可读作可采集食物；浆果粗糙度 0.42–0.46 高光区别于哑光叶片。
+- 不出现木材/石材/金矿符号；与装饰性沙漠灌木明确区分（红色果实 + 更圆润叶丛）。
 
 ## 03 建模要求
-- 源 `.blend`：`~/.warfire/smoke/m1-p0-egypt-art-20261221/sources/egypt_berry_bush.blend`。
-- 画布/锚点：256×256，地面接触锚点 **(128, 192)** px。
-- 逻辑储量、采集点、刷新、占地/遮挡、资源 ID 注册、内容包数值：全部 **UNSET**，P0 不修改 `core.base 0.2.1` 或新地图规则。
+- 保持画布 **256×256**、锚点 **(128,192)**、无裁切（≥4 px）；高度约 0.98 世界单位；逻辑储量/采集值/碰撞 UNSET（仅 `resource_visual_only="food"`，不写玩法数值）。
+- 可编辑源 `sources/egypt_berry_bush.blend`；Manifest 记录 sprite/shadow/views（front/side/top/material_detail 384×384）/palette/gameplay_values=UNSET_NOT_MODIFIED。
 
 ## 04 动画要求
-- P0 静态 normal 视觉样张；耗尽态、采集反馈、再生/枯竭帧不在本轮范围，规则保持 UNSET。
+- 本轮静态单态；采集消耗/再生状态/晃动动画未实现（BACKLOG）。
 
 ## 05 渲染要求
-- 统一 Orthographic Yaw 45° / Elevation 30°、2:1、统一暖主光/冷补光/柔背光、AgX Medium High Contrast、透明 RGBA；Beauty 与 Shadow 分离。
+- 标准相机 256×256 透明 RGBA + 独立软阴影；正/侧/顶/材质板 384×384 透明 RGBA；不裁切。
+- 预览：`previews/environment_views_sheet.png`、`asset_contact_sheet.png`。
 
 ## 06 交付要求
-- `.blend`、`berry_bush.png`、`berry_bush_shadow.png`、Manifest 与哈希；Validator 检查尺寸、Alpha、非空、无裁切、分离阴影、哈希/引用。
+- sprite/shadow/views/manifest；Validator 检查 canvas/anchor、RGBA/透明/非空、无裁切、阴影独立柔和、4 项视图文件与哈希；缺视图负向夹具必须失败。
 
 ## 07 约束
-- 只为食物资源候选视觉，不写死或新增资源规则；不得出现农田、木材/石材第三资源或自动刷新默认值。
-- 未获负责人实际 Godot 画面确认前不批量生产。
+- 不修改 `game/**`、内容包、Schema/协议、地图/正式资源、`art_assets/**`、A/B/C、P00–P15、ADR/UNSET、`temperate_v1`；不提交二进制/不配 LFS；不引入木材/石材资源符号。
 
 ## 08 验收状态
-- 技术原型：已作为食物资源视觉样张生成 Beauty/Shadow 并进入 Asset Validator（以实际报告为准）。
-- 视觉/负责人验收：**待项目负责人确认实际 Godot 画面**；资源规则/储量/刷新 UNSET，未批量生产。
+- 技术原型：M1B-R3-C 已生成并纳入 Asset Validator v3；状态 **IN_REVIEW**；视觉待负责人确认；耗尽/采集动画、正式资源数值 BACKLOG/UNSET。

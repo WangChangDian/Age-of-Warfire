@@ -165,7 +165,7 @@ def make_contact_sheet(runtime_dir: Path, out_path: Path) -> None:
     place("environment/rock/rock.png", (1295, 505), "Rock", 0.72)
     place("environment/berry_bush/berry_bush.png", (18, 825), "Berry bush - food visual", 0.78)
     place("environment/gold_mine/gold_mine.png", (230, 825), "Gold mine - gold visual", 0.78)
-    terrain_order = ["sand_00", "sand_01", "grass_00", "grass_02", "shallow_water_00", "sand_grass_transition", "sand_water_transition"]
+    terrain_order = ["sand_00", "sand_04", "grass_00", "grass_05", "shallow_water_00", "sand_grass_transition", "sand_water_transition", "grass_sand_conn_07", "sand_water_conn_15", "grass_water_conn_01"]
     x = 455
     for idx, key in enumerate(terrain_order):
         p = runtime_dir / "terrain" / f"{key}.png"
@@ -183,7 +183,7 @@ def make_contact_sheet(runtime_dir: Path, out_path: Path) -> None:
 def make_terrain_preview_sheet(runtime_dir: Path, out_path: Path, order: list[str]) -> None:
     tile_w, tile_h = 128, 64
     scale = 2
-    cols = 5
+    cols = 8
     rows = math.ceil(len(order) / cols)
     margin = 12
     sheet = Image.new("RGB", (cols * (tile_w * scale + margin) + margin, rows * (tile_h * scale + 38) + margin), (36, 42, 45))
@@ -199,27 +199,58 @@ def make_terrain_preview_sheet(runtime_dir: Path, out_path: Path, order: list[st
     sheet.save(out_path, format="PNG")
 
 
+def _terrain_type(i: int, j: int) -> str:
+    """Mirror of Godot prototype _terrain_type: water pond + diagonal sand band + grass."""
+    w = float(i) + 0.55 * float(j)
+    if w < -6.5:
+        return "water"
+    di = float(i) - 4.0
+    dj = float(j) - 2.0
+    if di * di + dj * dj <= 6.25:
+        return "water"
+    if w < -1.5:
+        return "sand"
+    return "grass"
+
+
 def _terrain_tile_name(i: int, j: int) -> str:
-    # Same band mapping as godot_prototype/main.gd for a review-only large-range stitch check.
-    if j <= -4:
-        idx = ((i * 5 + j * 3) % 3 + 3) % 3
-        return ["grass_00", "grass_01", "grass_02"][idx]
-    if j == -3:
-        return "sand_grass_transition"
-    if j <= 1:
-        idx = ((i * 2 + j) % 3 + 3) % 3
-        return ["sand_00", "sand_01", "sand_02"][idx]
-    if j == 2:
-        return "sand_water_transition"
-    idx = ((i * 3 + j) % 2 + 2) % 2
-    return ["shallow_water_00", "shallow_water_01"][idx]
+    center = _terrain_type(i, j)
+    if center == "water":
+        variant = (((i % 4) + 4) % 4) * 4 + (((j % 4) + 4) % 4)
+        return f"shallow_water_{variant:02d}"
+    neighbor_offsets = [(-1, 0), (0, -1), (1, 0), (0, 1)]
+    neighbor_types = [_terrain_type(i + di, j + dj) for di, dj in neighbor_offsets]
+    if center == "sand":
+        mask = 0
+        for bit, ntype in enumerate(neighbor_types):
+            if ntype == "water" and bit in (0, 1, 2, 3):
+                # priority order: grass < sand < water; sand only blends toward water
+                mask |= 1 << bit
+        if mask:
+            return f"sand_water_conn_{mask:02d}"
+        variant = (((i % 4) + 4) % 4) * 4 + (((j % 4) + 4) % 4)
+        return f"sand_{variant:02d}"
+    # grass: blends toward water (higher) or sand (higher); generator field prevents both at once.
+    water_mask = 0
+    sand_mask = 0
+    for bit, ntype in enumerate(neighbor_types):
+        if ntype == "water":
+            water_mask |= 1 << bit
+        elif ntype == "sand":
+            sand_mask |= 1 << bit
+    if water_mask:
+        return f"grass_water_conn_{water_mask:02d}"
+    if sand_mask:
+        return f"grass_sand_conn_{sand_mask:02d}"
+    variant = (((i % 4) + 4) % 4) * 4 + (((j % 4) + 4) % 4)
+    return f"grass_{variant:02d}"
 
 
 def make_terrain_mosaic_check(runtime_dir: Path, out_path: Path) -> None:
-    """Large-range stitched terrain inspection image (review-only, not a runtime asset)."""
+    """Large-range stitched terrain inspection image using the same connection mapping as Godot."""
     tile_cache: dict[str, Image.Image] = {}
     radius = 10
-    positions: list[tuple[int, int, int, int, str]] = []
+    positions: list[tuple[int, int, int, str]] = []
     min_x = min_y = 10**9
     max_x = max_y = -10**9
     for i in range(-radius, radius + 1):
@@ -235,24 +266,178 @@ def make_terrain_mosaic_check(runtime_dir: Path, out_path: Path) -> None:
             min_y = min(min_y, y)
             max_x = max(max_x, x + 128)
             max_y = max(max_y, y + 64)
-            positions.append((i + j, i, j, 0, key))
+            positions.append((i + j, i, j, key))
     margin = 32
-    header_h = 48
+    header_h = 58
     width = max_x - min_x + margin * 2
     height = max_y - min_y + margin * 2 + header_h
     sheet = Image.new("RGB", (width, height), (31, 38, 41))
     draw = ImageDraw.Draw(sheet)
     font = load_font(17)
     small = load_font(12)
-    draw.text((margin, 12), "REVIEW PREVIEW ONLY - terrain large-range stitch check (not runtime asset) | 21x21 cells | bands: grass / transition / sand / transition / water", fill=(246, 224, 168), font=font)
+    draw.text((margin, 10), "REVIEW PREVIEW ONLY - terrain large-range stitch check (not runtime asset) | 21x21 cells | seamless topdown masters -> 2:1 tiles -> one-sided connection blending", fill=(246, 224, 168), font=font)
+    draw.text((margin, 34), "Regions: diagonal water band + pond (water), sand band, grass field. Tiles selected by the same rule as Godot main.gd _terrain_tile_name().", fill=(196, 204, 194), font=small)
     offset_x = margin - min_x
     offset_y = header_h + margin - min_y
-    for _, i, j, _, key in sorted(positions, key=lambda item: (item[0], item[1], item[2])):
+    for _, i, j, key in sorted(positions, key=lambda item: (item[0], item[1], item[2])):
         tile = tile_cache[key]
         x = offset_x + (i - j) * 64 - 64
         y = offset_y + (i + j) * 32 - 32
         sheet.paste(tile, (x, y), tile)
-    draw.text((margin, height - 20), "Generated by tools/art_pipeline/atlas_builder/build_atlases.py from runtime/terrain samples; not referenced by runtime_manifest.json.", fill=(190, 196, 184), font=small)
+    draw.text((margin, height - 20), "Generated by tools/art_pipeline/atlas_builder/build_atlases.py from runtime/terrain tiles; not referenced by runtime_manifest.json.", fill=(190, 196, 184), font=small)
+    ensure_parent(out_path)
+    sheet.save(out_path, format="PNG")
+
+
+def make_terrain_topdown_masters_sheet(runtime_dir: Path, runtime_manifest: dict, out_path: Path) -> None:
+    terrain = runtime_manifest["terrain"]
+    masters = terrain.get("topdown_masters", {})
+    width, height = 1440, 1020
+    sheet = Image.new("RGB", (width, height), (36, 43, 47))
+    draw = ImageDraw.Draw(sheet)
+    font_title = load_font(21)
+    font_h = load_font(16)
+    font_s = load_font(12)
+    draw.text((22, 12), "TERRAIN TOPDOWN MASTERS | seamless 512x512 procedural sources -> 2:1 isometric 128x64 tiles", fill=(246, 224, 168), font=font_title)
+    draw.text((22, 42), "Each master is periodic (integer-frequency fields) so opposite edges wrap continuously; 4x4-cell macro samples provide 16 base variants per terrain.", fill=(196, 204, 194), font=font_s)
+    cols_x = [24, 492, 960]
+    for idx, (key, title) in enumerate((("sand", "SAND master (512x512)"), ("grass", "GRASS master (512x512)"), ("shallow_water", "SHALLOW WATER master (512x512)"))):
+        x = cols_x[idx]
+        draw.text((x, 68), title, fill=(243, 224, 180), font=font_h)
+        entry = masters.get(key, {})
+        rel = entry.get("path")
+        src = runtime_dir / rel if rel else None
+        if src and src.is_file():
+            master = Image.open(src).convert("RGB")
+            thumb = master.resize((420, 420), Image.Resampling.LANCZOS)
+            sheet.paste(thumb, (x, 96))
+            draw.rectangle((x, 96, x + 419, 96 + 419), outline=(96, 110, 112))
+            # 2x2 tiled preview demonstrating wrap continuity
+            draw.text((x, 528), "2x2 tiled wrap preview:", fill=(206, 214, 202), font=font_s)
+            tile2 = master.resize((210, 210), Image.Resampling.LANCZOS)
+            for ty in range(2):
+                for tx in range(2):
+                    sheet.paste(tile2, (x + tx * 210, 548 + ty * 210))
+            draw.rectangle((x, 548, x + 419, 548 + 419), outline=(96, 110, 112))
+        else:
+            draw.text((x + 10, 110), f"MISSING: {rel}", fill=(255, 120, 110), font=font_h)
+    draw.text((24, height - 18), "Review sheet only (not referenced by runtime_manifest.json). Runtime masters live under runtime/terrain_topdown/.", fill=(168, 178, 170), font=font_s)
+    ensure_parent(out_path)
+    sheet.save(out_path, format="PNG")
+
+
+def make_terrain_triple_junction_sample(runtime_dir: Path, runtime_manifest: dict, out_path: Path) -> None:
+    terrain = runtime_manifest["terrain"]
+    triple_key = terrain.get("triple_junction_tile", "triple_junction_sand_grass_water")
+    triple_rel = terrain.get("tiles", {}).get(triple_key, {}).get("path")
+    width, height = 900, 520
+    sheet = Image.new("RGB", (width, height), (36, 43, 47))
+    draw = ImageDraw.Draw(sheet)
+    font_title = load_font(21)
+    font_h = load_font(16)
+    font_s = load_font(12)
+    draw.text((22, 12), "THREE-TERRAIN JUNCTION SAMPLE | sand + grass + shallow water continuous blend", fill=(246, 224, 168), font=font_title)
+    draw.text((22, 42), "Review sample: dedicated 128x64 triple-junction tile generated from the same seamless topdown masters with continuous sector masks (no hard outline).", fill=(196, 204, 194), font=font_s)
+    if triple_rel and (runtime_dir / triple_rel).is_file():
+        tile = Image.open(runtime_dir / triple_rel).convert("RGBA")
+        big = tile.resize((512, 256), Image.Resampling.LANCZOS)
+        sheet.paste(big, (30, 100), big)
+        draw.text((30, 78), "triple_junction_sand_grass_water (128x64 shown at 4x)", fill=(243, 224, 180), font=font_h)
+        # 3x3 junction context: surround the triple tile with base terrain samples in three directions.
+        base_names = ["sand_00", "grass_00", "shallow_water_00"]
+        for idx, key in enumerate(base_names):
+            entry = terrain.get("tiles", {}).get(key, {})
+            rel = entry.get("path")
+            if not rel or not (runtime_dir / rel).is_file():
+                continue
+            t = Image.open(runtime_dir / rel).convert("RGBA").resize((128, 64), Image.Resampling.LANCZOS)
+            x = 590 + (idx - 1) * 90
+            y = 120 + idx * 80
+            sheet.paste(t, (x, y), t)
+            draw.text((x - 20, y + 70), key, fill=(210, 218, 206), font=font_s)
+        draw.text((590, 90), "Base terrain masters for context:", fill=(243, 224, 180), font=font_h)
+        # legend
+        draw.line([(30, 390), (30, 410)], fill=(200, 180, 120), width=6)
+        draw.text((46, 392), "sand sector", fill=(220, 220, 206), font=font_s)
+        draw.line([(170, 390), (170, 410)], fill=(104, 140, 76), width=6)
+        draw.text((186, 392), "grass sector", fill=(220, 220, 206), font=font_s)
+        draw.line([(320, 390), (320, 410)], fill=(84, 150, 150), width=6)
+        draw.text((336, 392), "shallow water sector", fill=(220, 220, 206), font=font_s)
+    else:
+        draw.text((30, 110), f"MISSING: {triple_rel}", fill=(255, 120, 110), font=font_h)
+    draw.text((24, height - 20), "Review sheet only; runtime tile is included in terrain_atlas strip and tile_order.", fill=(168, 178, 170), font=font_s)
+    ensure_parent(out_path)
+    sheet.save(out_path, format="PNG")
+
+
+def make_environment_views_sheet(runtime_dir: Path, runtime_manifest: dict, out_path: Path) -> None:
+    assets = runtime_manifest["assets"]
+    asset_order = ["palm_tree", "desert_shrub", "rock", "berry_bush", "gold_mine"]
+    titles = {
+        "palm_tree": "NILE DATE PALM (2 variants) | trunk/canopy/shadow same anchor (192,392)",
+        "desert_shrub": "DESERT SHRUB | natural stems + shaped leaves",
+        "rock": "ROCK CLUSTER | weathered sandstone (natural obstacle)",
+        "berry_bush": "BERRY BUSH | food visual (red/orange berries)",
+        "gold_mine": "GOLD MINE | dark rock + quartz + gold nuggets/veins",
+    }
+    view_keys = ["front_orthographic", "side_orthographic", "top_plan", "material_detail"]
+    row_h = 320
+    width = 1780
+    height = 90 + row_h * len(asset_order) + 30
+    sheet = Image.new("RGB", (width, height), (36, 43, 47))
+    draw = ImageDraw.Draw(sheet)
+    font_title = load_font(23)
+    font_h = load_font(16)
+    font_s = load_font(12)
+    draw.text((24, 14), "ENVIRONMENT / RESOURCE VIEWS | P06/P07/P08/P11 | M1B-R3-C | front / side / top + material detail", fill=(246, 224, 168), font=font_title)
+    draw.text((24, 46), "Same original procedural models/materials as runtime sprites; 384x384 orthographic views; shadows separate; no external photos or textures embedded.", fill=(196, 204, 194), font=font_s)
+    for row_idx, asset_name in enumerate(asset_order):
+        y0 = 84 + row_idx * row_h
+        asset = assets.get(asset_name, {})
+        draw.rectangle((24, y0, width - 24, y0 + row_h - 14), fill=(43, 52, 56), outline=(82, 96, 98))
+        draw.text((38, y0 + 8), titles.get(asset_name, asset_name), fill=(243, 224, 180), font=font_h)
+        # left: hero sprite or variant previews
+        if asset_name == "palm_tree":
+            variants = asset.get("variants", {})
+            for vi, (vk, box_x) in enumerate((("variant_a", 42), ("variant_b", 190))):
+                entry = variants.get(vk, {})
+                rel = entry.get("path")
+                if rel and (runtime_dir / rel).is_file():
+                    im = Image.open(runtime_dir / rel).convert("RGBA")
+                    im.thumbnail((142, 210), Image.Resampling.LANCZOS)
+                    sheet.paste(im, (box_x, y0 + 44), im)
+                    draw.text((box_x + 6, y0 + 258), vk, fill=(206, 214, 202), font=font_s)
+        else:
+            entry = asset.get("sprite", {})
+            rel = entry.get("path")
+            if rel and (runtime_dir / rel).is_file():
+                im = Image.open(runtime_dir / rel).convert("RGBA")
+                im.thumbnail((190, 210), Image.Resampling.LANCZOS)
+                px = 86 + (190 - im.width) // 2
+                sheet.paste(im, (px, y0 + 42), im)
+                draw.text((86, y0 + 258), "runtime sprite", fill=(206, 214, 202), font=font_s)
+        # right: four views
+        views = asset.get("views", {})
+        for col, key in enumerate(view_keys):
+            x0 = 350 + col * 352
+            y0v = y0 + 38
+            draw.rectangle((x0, y0v, x0 + 340, y0v + 244), fill=(36, 43, 47), outline=(84, 96, 98))
+            draw.text((x0 + 6, y0v + 4), key, fill=(230, 230, 214), font=font_s)
+            entry = views.get(key, {})
+            rel = entry.get("path")
+            if rel and (runtime_dir / rel).is_file():
+                im = Image.open(runtime_dir / rel).convert("RGBA")
+                im.thumbnail((330, 214), Image.Resampling.LANCZOS)
+                px = x0 + (340 - im.width) // 2
+                py = y0v + 24 + (214 - im.height) // 2
+                sheet.paste(im, (px, py), im)
+            if key == "material_detail":
+                order = entry.get("material_order", [])
+                if order:
+                    draw.text((x0 + 6, y0v + 248), " / ".join(order[:5]), fill=(190, 200, 188), font=load_font(10))
+                    if len(order) > 5:
+                        draw.text((x0 + 6, y0v + 262), " / ".join(order[5:]), fill=(190, 200, 188), font=load_font(10))
+    draw.text((24, height - 22), "Review sheet only; runtime references live under runtime/environment/. 4-8 full palm variants, roads/bridges/swamp are BACKLOG.", fill=(168, 178, 170), font=font_s)
     ensure_parent(out_path)
     sheet.save(out_path, format="PNG")
 
@@ -961,7 +1146,11 @@ def main() -> int:
                 "draft_id": draft["assets"]["palm_tree"]["draft_id"],
                 "canvas": draft["assets"]["palm_tree"]["canvas"],
                 "anchor_px": draft["assets"]["palm_tree"]["anchor_px"],
+                "front_axis": draft["assets"]["palm_tree"].get("front_axis", "local_+Y"),
+                "model_height_world": draft["assets"]["palm_tree"].get("model_height_world"),
                 "layers": draft["assets"]["palm_tree"]["layers"],
+                "variants": draft["assets"]["palm_tree"].get("variants", {}),
+                "views": draft["assets"]["palm_tree"].get("views", {}),
                 "occlusion": draft["assets"]["palm_tree"]["occlusion"],
             },
         },
@@ -969,6 +1158,12 @@ def main() -> int:
             "canvas": [128, 64],
             "anchor_px": [64, 32],
             "tile_order": terrain_order,
+            "base_tiles": draft["assets"]["terrain"].get("base_tiles", {}),
+            "legacy_transition_tiles": draft["assets"]["terrain"].get("legacy_transition_tiles", []),
+            "connection_pairs": draft["assets"]["terrain"].get("connection_pairs", {}),
+            "connection_shapes": draft["assets"]["terrain"].get("connection_shapes", {}),
+            "triple_junction_tile": draft["assets"]["terrain"].get("triple_junction_tile"),
+            "topdown_masters": draft["assets"]["terrain"].get("topdown_masters", {}),
             "tiles": draft["assets"]["terrain"]["tiles"],
             "atlas": {
                 "path": "atlases/terrain_atlas.png",
@@ -995,8 +1190,11 @@ def main() -> int:
             "category": draft_asset.get("category"),
             "canvas": draft_asset["canvas"],
             "anchor_px": draft_asset["anchor_px"],
+            "front_axis": draft_asset.get("front_axis", "local_+Y"),
+            "model_height_world": draft_asset.get("model_height_world"),
             "sprite": draft_asset["sprite"],
             "shadow": draft_asset["shadow"],
+            "views": draft_asset.get("views", {}),
             "logic_footprint": draft_asset.get("logic_footprint", "UNSET"),
             "resource_visual_only": draft_asset.get("resource_visual_only"),
         }
@@ -1045,6 +1243,9 @@ def main() -> int:
     make_town_views_sheet(runtime_dir, render_dir, runtime_manifest, render_dir / "previews" / "town_center_views_sheet.png")
     shutil.copy2(town_breakdown_path, render_dir / "previews" / "town_center_breakdown.png")
     make_town_materials_preview(runtime_dir, runtime_manifest, render_dir / "previews" / "town_center_materials.png")
+    make_environment_views_sheet(runtime_dir, runtime_manifest, render_dir / "previews" / "environment_views_sheet.png")
+    make_terrain_topdown_masters_sheet(runtime_dir, runtime_manifest, render_dir / "previews" / "terrain_topdown_masters.png")
+    make_terrain_triple_junction_sample(runtime_dir, runtime_manifest, render_dir / "previews" / "terrain_triple_junction_sample.png")
 
     runtime_manifest_path = render_dir / "runtime_manifest.json"
     runtime_manifest_path.write_text(json.dumps(runtime_manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

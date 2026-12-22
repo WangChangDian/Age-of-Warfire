@@ -251,7 +251,29 @@
         "full_preview"
       ],
       "same_anchor_for_trunk_and_canopy": true,
-      "crown_edge_check": true
+      "crown_edge_check": true,
+      "views": {
+        "front_orthographic": [
+          384,
+          384
+        ],
+        "side_orthographic": [
+          384,
+          384
+        ],
+        "top_plan": [
+          384,
+          384
+        ],
+        "material_detail": [
+          384,
+          384
+        ]
+      },
+      "variants_required": [
+        "variant_a",
+        "variant_b"
+      ]
     },
     "desert_shrub": {
       "canvas": [
@@ -262,7 +284,25 @@
         128,
         192
       ],
-      "no_crop_margin_px": 4
+      "no_crop_margin_px": 4,
+      "views": {
+        "front_orthographic": [
+          384,
+          384
+        ],
+        "side_orthographic": [
+          384,
+          384
+        ],
+        "top_plan": [
+          384,
+          384
+        ],
+        "material_detail": [
+          384,
+          384
+        ]
+      }
     },
     "rock": {
       "canvas": [
@@ -273,7 +313,25 @@
         128,
         192
       ],
-      "no_crop_margin_px": 4
+      "no_crop_margin_px": 4,
+      "views": {
+        "front_orthographic": [
+          384,
+          384
+        ],
+        "side_orthographic": [
+          384,
+          384
+        ],
+        "top_plan": [
+          384,
+          384
+        ],
+        "material_detail": [
+          384,
+          384
+        ]
+      }
     },
     "berry_bush": {
       "canvas": [
@@ -284,7 +342,25 @@
         128,
         192
       ],
-      "no_crop_margin_px": 4
+      "no_crop_margin_px": 4,
+      "views": {
+        "front_orthographic": [
+          384,
+          384
+        ],
+        "side_orthographic": [
+          384,
+          384
+        ],
+        "top_plan": [
+          384,
+          384
+        ],
+        "material_detail": [
+          384,
+          384
+        ]
+      }
     },
     "gold_mine": {
       "canvas": [
@@ -295,7 +371,25 @@
         128,
         192
       ],
-      "no_crop_margin_px": 4
+      "no_crop_margin_px": 4,
+      "views": {
+        "front_orthographic": [
+          384,
+          384
+        ],
+        "side_orthographic": [
+          384,
+          384
+        ],
+        "top_plan": [
+          384,
+          384
+        ],
+        "material_detail": [
+          384,
+          384
+        ]
+      }
     },
     "terrain": {
       "canvas": [
@@ -310,15 +404,280 @@
         "sand_00",
         "sand_01",
         "sand_02",
+        "sand_03",
+        "sand_04",
+        "sand_05",
+        "sand_06",
+        "sand_07",
+        "sand_08",
+        "sand_09",
+        "sand_10",
+        "sand_11",
+        "sand_12",
+        "sand_13",
+        "sand_14",
+        "sand_15",
         "grass_00",
         "grass_01",
         "grass_02",
+        "grass_03",
+        "grass_04",
+        "grass_05",
+        "grass_06",
+        "grass_07",
+        "grass_08",
+        "grass_09",
+        "grass_10",
+        "grass_11",
+        "grass_12",
+        "grass_13",
+        "grass_14",
+        "grass_15",
         "shallow_water_00",
         "shallow_water_01",
+        "shallow_water_02",
+        "shallow_water_03",
+        "shallow_water_04",
+        "shallow_water_05",
+        "shallow_water_06",
+        "shallow_water_07",
+        "shallow_water_08",
+        "shallow_water_09",
+        "shallow_water_10",
+        "shallow_water_11",
+        "shallow_water_12",
+        "shallow_water_13",
+        "shallow_water_14",
+        "shallow_water_15",
+        "sand_grass_transition",
+        "sand_water_transition",
+        "grass_sand_conn_01",
+        "grass_sand_conn_02",
+        "grass_sand_conn_03",
+        "grass_sand_conn_04",
+        "grass_sand_conn_05",
+        "grass_sand_conn_06",
+        "grass_sand_conn_07",
+        "grass_sand_conn_08",
+        "grass_sand_conn_09",
+        "grass_sand_conn_10",
+        "grass_sand_conn_11",
+        "grass_sand_conn_12",
+        "grass_sand_conn_13",
+        "grass_sand_conn_14",
+        "grass_sand_conn_15",
+        "sand_water_conn_01",
+        "sand_water_conn_02",
+        "sand_water_conn_03",
+        "sand_water_conn_04",
+        "sand_water_conn_05",
+        "sand_water_conn_06",
+        "sand_water_conn_07",
+        "sand_water_conn_08",
+        "sand_water_conn_09",
+        "sand_water_conn_10",
+        "sand_water_conn_11",
+        "sand_water_conn_12",
+        "sand_water_conn_13",
+        "sand_water_conn_14",
+        "sand_water_conn_15",
+        "grass_water_conn_01",
+        "grass_water_conn_02",
+        "grass_water_conn_03",
+        "grass_water_conn_04",
+        "grass_water_conn_05",
+        "grass_water_conn_06",
+        "grass_water_conn_07",
+        "grass_water_conn_08",
+        "grass_water_conn_09",
+        "grass_water_conn_10",
+        "grass_water_conn_11",
+        "grass_water_conn_12",
+        "grass_water_conn_13",
+        "grass_water_conn_14",
+        "grass_water_conn_15",
+        "triple_junction_sand_grass_water"
+      ],
+      "base_tiles": {
+        "sand": [
+          "sand_00",
+          "sand_01",
+          "sand_02",
+          "sand_03",
+          "sand_04",
+          "sand_05",
+          "sand_06",
+          "sand_07",
+          "sand_08",
+          "sand_09",
+          "sand_10",
+          "sand_11",
+          "sand_12",
+          "sand_13",
+          "sand_14",
+          "sand_15"
+        ],
+        "grass": [
+          "grass_00",
+          "grass_01",
+          "grass_02",
+          "grass_03",
+          "grass_04",
+          "grass_05",
+          "grass_06",
+          "grass_07",
+          "grass_08",
+          "grass_09",
+          "grass_10",
+          "grass_11",
+          "grass_12",
+          "grass_13",
+          "grass_14",
+          "grass_15"
+        ],
+        "shallow_water": [
+          "shallow_water_00",
+          "shallow_water_01",
+          "shallow_water_02",
+          "shallow_water_03",
+          "shallow_water_04",
+          "shallow_water_05",
+          "shallow_water_06",
+          "shallow_water_07",
+          "shallow_water_08",
+          "shallow_water_09",
+          "shallow_water_10",
+          "shallow_water_11",
+          "shallow_water_12",
+          "shallow_water_13",
+          "shallow_water_14",
+          "shallow_water_15"
+        ]
+      },
+      "legacy_transition_tiles": [
         "sand_grass_transition",
         "sand_water_transition"
       ],
-      "require_transparent_corners": true
+      "connection_pairs": {
+        "grass_sand": {
+          "center": "grass",
+          "overlay": "sand",
+          "tiles": [
+            "grass_sand_conn_01",
+            "grass_sand_conn_02",
+            "grass_sand_conn_03",
+            "grass_sand_conn_04",
+            "grass_sand_conn_05",
+            "grass_sand_conn_06",
+            "grass_sand_conn_07",
+            "grass_sand_conn_08",
+            "grass_sand_conn_09",
+            "grass_sand_conn_10",
+            "grass_sand_conn_11",
+            "grass_sand_conn_12",
+            "grass_sand_conn_13",
+            "grass_sand_conn_14",
+            "grass_sand_conn_15"
+          ]
+        },
+        "sand_water": {
+          "center": "sand",
+          "overlay": "water",
+          "tiles": [
+            "sand_water_conn_01",
+            "sand_water_conn_02",
+            "sand_water_conn_03",
+            "sand_water_conn_04",
+            "sand_water_conn_05",
+            "sand_water_conn_06",
+            "sand_water_conn_07",
+            "sand_water_conn_08",
+            "sand_water_conn_09",
+            "sand_water_conn_10",
+            "sand_water_conn_11",
+            "sand_water_conn_12",
+            "sand_water_conn_13",
+            "sand_water_conn_14",
+            "sand_water_conn_15"
+          ]
+        },
+        "grass_water": {
+          "center": "grass",
+          "overlay": "water",
+          "tiles": [
+            "grass_water_conn_01",
+            "grass_water_conn_02",
+            "grass_water_conn_03",
+            "grass_water_conn_04",
+            "grass_water_conn_05",
+            "grass_water_conn_06",
+            "grass_water_conn_07",
+            "grass_water_conn_08",
+            "grass_water_conn_09",
+            "grass_water_conn_10",
+            "grass_water_conn_11",
+            "grass_water_conn_12",
+            "grass_water_conn_13",
+            "grass_water_conn_14",
+            "grass_water_conn_15"
+          ]
+        }
+      },
+      "connection_shapes": {
+        "straight_edge": {
+          "masks": [
+            1,
+            2,
+            4,
+            8
+          ],
+          "description": "one edge toward overlay terrain"
+        },
+        "outer_corner": {
+          "masks": [
+            3,
+            6,
+            12,
+            9
+          ],
+          "description": "two adjacent edges"
+        },
+        "inner_corner": {
+          "masks": [
+            5,
+            10
+          ],
+          "description": "two opposite edges (saddle / inner corner)"
+        },
+        "t_junction": {
+          "masks": [
+            7,
+            11,
+            13,
+            14
+          ],
+          "description": "three edges"
+        },
+        "cross": {
+          "masks": [
+            15
+          ],
+          "description": "all four edges"
+        }
+      },
+      "triple_junction_tile": "triple_junction_sand_grass_water",
+      "topdown_master_size": [
+        512,
+        512
+      ],
+      "topdown_masters": {
+        "sand": "raw/terrain_topdown/sand.png",
+        "grass": "raw/terrain_topdown/grass.png",
+        "shallow_water": "raw/terrain_topdown/shallow_water.png"
+      },
+      "require_transparent_corners": true,
+      "base_variant_grid": 4,
+      "macro_cells": 4
     }
   },
   "atlas_builder": {
@@ -338,7 +697,7 @@
       "W",
       "NW"
     ],
-    "terrain_atlas_columns": 10
+    "terrain_atlas_columns": 96
   },
   "storage_policy": {
     "git_lfs_configured": false,

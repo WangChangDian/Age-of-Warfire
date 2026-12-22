@@ -74,7 +74,7 @@ def _direction_validation_fixture(config: dict) -> dict:
     }
 
 
-def build_validator_fixture(root: Path, config: dict) -> None:
+def build_validator_fixture(root: Path, config: dict, config_path: Path) -> None:
     """Create a compact complete valid render directory for validator positive/negative tests."""
     directions = config["directions"]
     v_exp = config["expected_assets"]["villager"]
@@ -195,7 +195,22 @@ def build_validator_fixture(root: Path, config: dict) -> None:
     for key, rel in t_exp.get("preview_sheets", {}).items():
         _write_rgb(root / rel, town_preview_sizes.get(key, (600, 400)), lambda d, im, k=key: d.rectangle((30, 30, 300 + len(k) * 8, 240), fill=(150, 120, 85)))
 
-    # Palm layers.
+    def write_env_views(asset_name: str) -> dict:
+        entries = {}
+        for view_name, view_size in config["expected_assets"][asset_name].get("views", {}).items():
+            rel = f"environment/{asset_name}/views/{view_name}.png"
+            sha = _write_rgba(
+                root / "runtime" / rel,
+                (int(view_size[0]), int(view_size[1])),
+                lambda d, im: d.rectangle((20, 20, 120, 120), fill=(140, 150, 95, 255)),
+            )
+            entry = {"path": rel, "sha256": sha, "bytes": (root / "runtime" / rel).stat().st_size}
+            if view_name == "material_detail":
+                entry["material_order"] = ["fixture material"]
+            entries[view_name] = entry
+        return entries
+
+    # Palm layers + variant B + views.
     palm_layers = {}
     for role, size in (("trunk", (384, 448)), ("canopy", (384, 448)), ("shadow", (384, 448)), ("full_preview", (384, 448))):
         rel = f"environment/palm_tree/palm_tree_{role}.png"
@@ -206,6 +221,13 @@ def build_validator_fixture(root: Path, config: dict) -> None:
         else:
             sha = _write_rgba(root / "runtime" / rel, size, lambda d, im: d.rectangle((150, 80, 230, 360), fill=(120, 90, 55, 255)))
         palm_layers[role] = {"path": rel, "sha256": sha}
+    variant_b_rel = "environment/palm_tree/palm_tree_variant_b_full_preview.png"
+    variant_b_sha = _write_rgba(root / "runtime" / variant_b_rel, (384, 448), lambda d, im: d.rectangle((140, 90, 240, 350), fill=(135, 105, 70, 255)))
+    palm_variants = {
+        "variant_a": {"path": palm_layers["full_preview"]["path"], "sha256": palm_layers["full_preview"]["sha256"], "canvas": [384, 448]},
+        "variant_b": {"path": variant_b_rel, "sha256": variant_b_sha, "canvas": [384, 448]},
+    }
+    palm_views = write_env_views("palm_tree")
 
     # Environment / resource assets.
     env_assets = {}
@@ -220,38 +242,46 @@ def build_validator_fixture(root: Path, config: dict) -> None:
             "anchor_px": [128, 192],
             "sprite": {"path": sprite_rel, "sha256": sprite_sha},
             "shadow": {"path": shadow_rel, "sha256": shadow_sha},
+            "views": write_env_views(asset_name),
+            "front_axis": "local_+Y",
         }
 
-    # Terrain tiles + strip atlas.
-    tile_order = config["expected_assets"]["terrain"]["tile_order"]
+    # Terrain: invoke the real terrain builder (topdown masters + 96 tiles), then mirror into runtime/.
+    terrain_cfg = config["expected_assets"]["terrain"]
+    terrain_build = subprocess.run(
+        [sys.executable, str(PIPE / "terrain_builder" / "build_terrain_tiles.py"), "--render-dir", str(root), "--config", str(config_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if terrain_build.returncode != 0:
+        raise RuntimeError(f"fixture terrain builder failed: {terrain_build.stderr[-800:]}")
+    tile_order = list(terrain_cfg["tile_order"])
+    runtime_tiles_dir = runtime_dir / "terrain"
+    runtime_masters_dir = runtime_dir / "terrain_topdown"
+    runtime_tiles_dir.mkdir(parents=True, exist_ok=True)
+    runtime_masters_dir.mkdir(parents=True, exist_ok=True)
+    for key in tile_order:
+        shutil.copy2(root / "raw" / "terrain" / f"{key}.png", runtime_tiles_dir / f"{key}.png")
     tiles = {}
-    tile_imgs = []
     for key in tile_order:
         rel = f"terrain/{key}.png"
-        path = root / "runtime" / rel
-        path.parent.mkdir(parents=True, exist_ok=True)
-        img = Image.new("RGBA", (128, 64), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(img)
-        left_color = (220, 190, 130)
-        right_color = (65, 135, 65) if key == "sand_grass_transition" else ((45, 125, 165) if key == "sand_water_transition" else None)
-        for y in range(64):
-            for x in range(128):
-                if abs(x - 64) / 63.0 + abs(y - 32) / 31.0 <= 1.0:
-                    if right_color is not None:
-                        c = left_color if x < 64 else right_color
-                    else:
-                        base = (200, 175, 120) if key.startswith("sand") else ((95, 150, 75) if key.startswith("grass") else (70, 140, 180))
-                        delta = ((x * 7 + y * 13) % 17) - 8
-                        c = tuple(max(0, min(255, v + delta)) for v in base)
-                    draw.point((x, y), fill=(*c, 255))
-        img.save(path, format="PNG", optimize=False)
-        tiles[key] = {"path": rel, "sha256": sha256_file(path)}
-        tile_imgs.append(img)
+        path = runtime_dir / rel
+        tiles[key] = {"path": rel, "sha256": sha256_file(path), "bytes": path.stat().st_size}
+    topdown_masters = {}
+    for key, raw_rel in terrain_cfg.get("topdown_masters", {}).items():
+        src = root / raw_rel
+        dst_rel = raw_rel[4:] if raw_rel.startswith("raw/") else raw_rel  # terrain_topdown/<name>.png
+        dst = runtime_dir / dst_rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        topdown_masters[key] = {"path": dst_rel, "sha256": sha256_file(dst), "bytes": dst.stat().st_size, "canvas": [512, 512]}
     atlas_path = runtime_dir / "atlases" / "terrain_atlas.png"
     atlas_path.parent.mkdir(parents=True, exist_ok=True)
-    terrain_atlas = Image.new("RGBA", (128 * len(tile_imgs), 64), (0, 0, 0, 0))
-    for idx, img in enumerate(tile_imgs):
-        terrain_atlas.alpha_composite(img, (idx * 128, 0))
+    terrain_atlas = Image.new("RGBA", (128 * len(tile_order), 64), (0, 0, 0, 0))
+    for idx, key in enumerate(tile_order):
+        with Image.open(runtime_tiles_dir / f"{key}.png") as tile_img:
+            terrain_atlas.alpha_composite(tile_img.convert("RGBA"), (idx * 128, 0))
     terrain_atlas.save(atlas_path, format="PNG", optimize=False)
 
     validation = _direction_validation_fixture(config)
@@ -306,12 +336,22 @@ def build_validator_fixture(root: Path, config: dict) -> None:
                 "draft_id": "fixture.palm",
                 "canvas": [384, 448],
                 "anchor_px": [192, 392],
+                "front_axis": "local_+Y",
+                "model_height_world": 3.65,
                 "layers": palm_layers,
+                "variants": palm_variants,
+                "views": palm_views,
             },
             **env_assets,
         },
         "terrain": {
             "tile_order": tile_order,
+            "base_tiles": terrain_cfg.get("base_tiles", {}),
+            "legacy_transition_tiles": terrain_cfg.get("legacy_transition_tiles", []),
+            "connection_pairs": terrain_cfg.get("connection_pairs", {}),
+            "connection_shapes": terrain_cfg.get("connection_shapes", {}),
+            "triple_junction_tile": terrain_cfg.get("triple_junction_tile"),
+            "topdown_masters": topdown_masters,
             "tiles": tiles,
             "atlas": {"path": "atlases/terrain_atlas.png", "sha256": sha256_file(atlas_path)},
         },
@@ -373,6 +413,7 @@ def build_validator_fixture(root: Path, config: dict) -> None:
     log_lines = [
         "ASSET_IMPORT_LOAD_CHECK ok=true checked=21 failures=0",
         "DIRECTION_ANIMATION_SWITCH idle_changes=64 idle_expected=64 walk_changes=80 walk_expected=80 gather_changes=64 gather_expected=64 build_changes=64 build_expected=64 ok=true",
+        "TERRAIN_AUTOTILE_CHECK base_cells=450 grass_sand_edges=20 sand_water_edges=20 grass_water_edges=39 used_cells=529 ok=true",
         "GODOT_ISO_CALIBRATION tilemap_shape=ISOMETRIC layout=DIAMOND_DOWN tile_size=128x64 map_to_local_max_delta_px=0.000000000 roundtrip_max_cells=0.000000000000 used_cells=529 pass=true",
         "TREE_SORT_KEY_POSITION_CHECK behind_y=40.00 tree_y=64.00 front_y=110.00 behind_before_tree=true front_after_tree=true note=sort_key_position_only_not_pixel_occlusion_assertion",
         "BUILDING_SORT_KEY_POSITION_CHECK behind_y=-28.00 building_y=0.00 front_y=54.00 behind_before_building=true front_after_building=true note=sort_key_position_only_not_pixel_occlusion_assertion",
@@ -408,7 +449,7 @@ def run_validator(fixture: Path, config_path: Path) -> tuple[int, dict, str]:
 def run_negative_fixture_tests(config_path: Path, config: dict, errors: list[str]) -> None:
     with tempfile.TemporaryDirectory(prefix="warfire-art-validator-neg-") as tmp:
         base = Path(tmp) / "base"
-        build_validator_fixture(base, config)
+        build_validator_fixture(base, config, config_path)
         rc, report, output = run_validator(base, config_path)
         if rc != 0 or not report.get("summary", {}).get("passed"):
             errors.append(f"validator fixture baseline should pass rc={rc} output={output[-800:]}")
@@ -527,6 +568,23 @@ def run_negative_fixture_tests(config_path: Path, config: dict, errors: list[str
         scenario("missing_town_mask", missing_town_mask, "town_center_mask_png")
         scenario("wrong_town_footprint", wrong_town_footprint, "town_center_metadata")
 
+        def missing_connection_tile(case: Path) -> None:
+            mp = case / "runtime_manifest.json"
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            entry = doc["terrain"]["tiles"].pop("grass_sand_conn_07")
+            mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+            (case / "runtime" / entry["path"]).unlink()
+
+        def missing_env_view(case: Path) -> None:
+            mp = case / "runtime_manifest.json"
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            entry = doc["assets"]["rock"]["views"].pop("top_plan")
+            mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+            (case / "runtime" / entry["path"]).unlink()
+
+        scenario("missing_connection_tile", missing_connection_tile, "terrain_connection_coverage")
+        scenario("missing_env_view", missing_env_view, "environment_views_rock")
+
 
 def main() -> int:
     errors: list[str] = []
@@ -582,6 +640,29 @@ def main() -> int:
         "game_view_pose": [256, 256],
     }, "villager P01 view contract mismatch", errors)
     require((PIPE / "p0_specs" / "PROMPT_COMPLIANCE_M1B-R3.md").is_file(), "missing PROMPT_COMPLIANCE_M1B-R3.md", errors)
+    terrain_cfg = config.get("expected_assets", {}).get("terrain", {})
+    require(len(terrain_cfg.get("tile_order", [])) == 96, "terrain tile_order must contain 96 tiles (48 base variants + 2 legacy + 45 connections + triple)", errors)
+    require(terrain_cfg.get("topdown_master_size") == [512, 512], "terrain topdown master size must be 512x512", errors)
+    require(set(terrain_cfg.get("topdown_masters", {}).keys()) == {"sand", "grass", "shallow_water"}, "terrain topdown masters contract mismatch", errors)
+    pairs_cfg = terrain_cfg.get("connection_pairs", {})
+    require(set(pairs_cfg.keys()) == {"grass_sand", "sand_water", "grass_water"}, "terrain connection pairs mismatch", errors)
+    for pair_name, pdef in pairs_cfg.items():
+        masks = sorted(int(n.rsplit("_", 1)[1]) for n in pdef.get("tiles", []))
+        require(masks == list(range(1, 16)), f"terrain pair {pair_name} must cover masks 1..15", errors)
+    shapes_cfg = terrain_cfg.get("connection_shapes", {})
+    require(set(shapes_cfg.keys()) == {"straight_edge", "outer_corner", "inner_corner", "t_junction", "cross"}, "terrain connection shapes must cover straight/outer/inner/T/cross", errors)
+    shape_masks = set()
+    for sdef in shapes_cfg.values():
+        shape_masks.update(int(m) for m in sdef.get("masks", []))
+    require(shape_masks == set(range(1, 16)), "terrain connection shape masks must cover 1..15", errors)
+    require(terrain_cfg.get("triple_junction_tile") in terrain_cfg.get("tile_order", []), "terrain triple junction tile must be in tile_order", errors)
+    for base_kind, names in terrain_cfg.get("base_tiles", {}).items():
+        require(len(names) == 16, f"terrain base {base_kind} must have 16 macro variants", errors)
+    for asset_name in ("palm_tree", "desert_shrub", "rock", "berry_bush", "gold_mine"):
+        views_cfg = config.get("expected_assets", {}).get(asset_name, {}).get("views", {})
+        require(set(views_cfg.keys()) == {"front_orthographic", "side_orthographic", "top_plan", "material_detail"}, f"{asset_name} environment views contract mismatch", errors)
+        require(all(v == [384, 384] for v in views_cfg.values()), f"{asset_name} views must be 384x384", errors)
+    require(config.get("expected_assets", {}).get("palm_tree", {}).get("variants_required") == ["variant_a", "variant_b"], "palm tree must require 2 variants", errors)
     require(set(config.get("expected_assets", {})) == {"villager", "town_center", "palm_tree", "desert_shrub", "rock", "berry_bush", "gold_mine", "terrain"}, "expected asset set mismatch", errors)
     v_mask = config.get("expected_assets", {}).get("villager", {}).get("team_mask", {})
     t_mask = config.get("expected_assets", {}).get("town_center", {}).get("team_mask", {})
@@ -609,6 +690,7 @@ def main() -> int:
         PIPE / "blender_batch_render" / "character_egypt.py",
         PIPE / "blender_batch_render" / "assets_egypt.py",
         PIPE / "blender_batch_render" / "render_p0.py",
+        PIPE / "terrain_builder" / "build_terrain_tiles.py",
         PIPE / "atlas_builder" / "build_atlases.py",
         PIPE / "asset_validator" / "validate_assets.py",
         PIPE / "test_art_pipeline.py",
@@ -645,6 +727,8 @@ def main() -> int:
         require("gather_changes" in main_gd and "build_changes" in main_gd, "main.gd must verify all four villager actions at runtime", errors)
         require("3x3 visual footprint" not in main_gd and "3×3" not in main_gd, "main.gd must not keep legacy 3x3 town footprint text", errors)
         require("5x5 visual footprint" in main_gd, "main.gd must use the 5x5 town visual footprint placeholder", errors)
+        require("TERRAIN_AUTOTILE_CHECK" in main_gd and "_terrain_type" in main_gd, "main.gd must implement and log terrain autotile connection mapping", errors)
+        require("sand_water_conn_" in main_gd and "grass_sand_conn_" in main_gd and "grass_water_conn_" in main_gd, "main.gd must map all three terrain connection pairs", errors)
         require('pass=true' not in main_gd.replace('pass=%s', ''), "main.gd must not hardcode pass=true", errors)
     char_path = PIPE / "blender_batch_render" / "character_egypt.py"
     render_path = PIPE / "blender_batch_render" / "render_p0.py"
@@ -662,11 +746,19 @@ def main() -> int:
         require("Base_CourtyardFloor" in assets_text, "town center must use a ground-flush enclosed courtyard floor, not a display plinth", errors)
         require("create_town_center_materials" in assets_text and "include_groups" in assets_text, "town center must share materials and support breakdown groups", errors)
         require("visual_footprint_cells" in assets_text and "[5, 5]" in assets_text.replace("[5,5]", "[5, 5]"), "town center must declare 5x5 visual footprint baseline", errors)
+    if assets_path.is_file():
+        assets_text = assets_path.read_text(encoding="utf-8")
+        require("def create_palm_tree(variant: int = 0)" in assets_text, "palm tree must support deterministic variants", errors)
+        for fn_name in ("create_desert_shrub", "create_rock_cluster", "create_berry_bush", "create_gold_mine"):
+            require(f"def {fn_name}" in assets_text, f"missing environment builder {fn_name}", errors)
+        require(assets_text.count("\"palette\"") >= 5, "all environment builders must return material palettes for detail views", errors)
     if render_path.is_file():
         render_text = render_path.read_text(encoding="utf-8")
         require("DIRECTION_VECTORS" not in render_text, "render_p0.py must not import legacy direction vectors", errors)
         require("direction_validation" in render_text and "world_to_camera_view" in render_text, "render_p0.py must implement real direction projection validation", errors)
         require("gather" in render_text and "build" in render_text, "render_p0.py must render gather and build actions", errors)
+        require("terrain_builder" in render_text and "build_terrain_tiles.py" in render_text, "render_p0.py must call the topdown terrain builder for terrain assets", errors)
+        require("render_env_views" in render_text and "variant=1" in render_text, "render_p0.py must render environment views and palm variant B", errors)
 
     # Validator negative fixtures (temporary directories; validator must reject each mutation).
     if config and config_path.is_file():
@@ -682,7 +774,7 @@ def main() -> int:
             print(f"ART_PIPELINE_SELFTEST_ERROR {err}", file=sys.stderr)
         print(f"ART_PIPELINE_SELFTEST_FAILED errors={len(errors)}", file=sys.stderr)
         return 1
-    print("ART_PIPELINE_SELFTEST_OK checks=passed negative_fixtures=14")
+    print("ART_PIPELINE_SELFTEST_OK checks=passed negative_fixtures=16")
     return 0
 
 

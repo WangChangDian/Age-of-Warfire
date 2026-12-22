@@ -634,141 +634,136 @@ def create_town_center(include_groups: set[str] | None = None) -> dict[str, obje
         "logical_footprint": "UNSET",
     }
 
-def create_palm_tree() -> dict[str, object]:
-    wood = make_material("Palm_Trunk", "#7B5838", roughness=0.87, noise_scale=5.0, noise_strength=0.22)
-    wood_dark = make_material("Palm_TrunkBand", "#4F3524", roughness=0.90, noise_scale=8.0, noise_strength=0.18)
-    wood_light = make_material("Palm_Root", "#936B42", roughness=0.88, noise_scale=6.0, noise_strength=0.20)
-    leaf_dark = make_material("Palm_LeafDark", "#315F37", roughness=0.74, noise_scale=7.0, noise_strength=0.16)
-    leaf_mid = make_material("Palm_LeafMid", "#4F7A3D", roughness=0.74, noise_scale=7.0, noise_strength=0.18)
-    leaf_light = make_material("Palm_LeafLight", "#77964A", roughness=0.72, noise_scale=7.0, noise_strength=0.15)
-    date_mat = make_material("Palm_Dates", "#B96D2A", roughness=0.62, noise_scale=5.0, noise_strength=0.12)
+def create_palm_tree(variant: int = 0) -> dict[str, object]:
+    """Original Nile date palm with layered trunk/canopy, articulated fronds and 2 deterministic variants."""
+    variant = int(variant) % 2
+    seed = 20261222 + variant * 997
+    rng = random.Random(seed)
+    wood = make_material("Palm_Trunk", "#7B5735", roughness=0.86, noise_scale=8.5, noise_strength=0.24, noise_detail=4.0)
+    wood_dark = make_material("Palm_TrunkRing", "#463020", roughness=0.90, noise_scale=11.0, noise_strength=0.22)
+    wood_light = make_material("Palm_Sheath", "#9A7346", roughness=0.86, noise_scale=9.0, noise_strength=0.20)
+    leaf_dark = make_material("Palm_LeafDark", "#2E5A34", roughness=0.70, noise_scale=9.0, noise_strength=0.18)
+    leaf_mid = make_material("Palm_LeafMid", "#4C783C", roughness=0.70, noise_scale=9.0, noise_strength=0.18)
+    leaf_light = make_material("Palm_LeafLight", "#7C9A4C", roughness=0.68, noise_scale=9.0, noise_strength=0.16)
+    date_mat = make_material("Palm_Dates", "#B96D2A", roughness=0.58, noise_scale=6.0, noise_strength=0.12)
 
     trunk_objs: list[bpy.types.Object] = []
     canopy_objs: list[bpy.types.Object] = []
 
-    # Slightly curved, tapered segmented trunk with ring bands.
-    levels = 10
-    top_z = 3.0
+    levels = 14
+    top_z = 3.0 + 0.05 * variant
+    lean_x = 0.13 + 0.025 * variant
     path: list[Vector] = []
     for idx in range(levels + 1):
         t = idx / float(levels)
         z = top_z * t
-        x = 0.13 * math.sin(t * math.pi * 0.85) + 0.04 * t
-        y = 0.05 * math.sin(t * math.pi * 1.15)
+        x = lean_x * math.sin(t * math.pi * (0.82 + 0.05 * variant)) + 0.04 * t
+        y = 0.055 * math.sin(t * math.pi * (1.10 + 0.12 * variant)) + 0.02 * variant * t
         path.append(Vector((x, y, z)))
     for idx in range(levels):
         t0 = idx / float(levels)
         t1 = (idx + 1) / float(levels)
-        r0 = 0.17 - 0.075 * t0
-        r1 = 0.17 - 0.075 * t1
-        trunk_objs.append(
-            create_cone_between(
-                f"Trunk_Seg_{idx:02d}",
-                path[idx],
-                path[idx + 1],
-                r0,
-                r1,
-                wood,
-                vertices=12,
-            )
-        )
-    for idx in range(2, levels, 2):
+        r0 = 0.175 - 0.078 * t0
+        r1 = 0.175 - 0.078 * t1
+        trunk_objs.append(create_cone_between(f"Trunk_Seg_{idx:02d}", path[idx], path[idx + 1], r0, r1, wood if idx % 3 else wood_light, vertices=14))
+    # Raised leaf-scar rings with alternating thickness and slight irregularity (readable at game scale).
+    for idx in range(1, levels):
         t = idx / float(levels)
         p = path[idx]
+        major = 0.162 - 0.072 * t
         ring = create_torus(
             f"Trunk_Ring_{idx:02d}",
             p,
-            0.158 - 0.065 * t,
-            0.018,
-            wood_dark,
-            scale=(1.0, 1.0, 0.55),
-            major_segments=12,
+            major,
+            0.017 + 0.006 * (idx % 2),
+            wood_dark if idx % 2 else wood_light,
+            scale=(1.0, 1.0, 0.52),
+            rotation=(math.radians(4.0 * math.sin(idx * 1.7)), math.radians(3.0 * math.cos(idx * 1.1)), 0.0),
+            major_segments=14,
             minor_segments=5,
         )
         trunk_objs.append(ring)
+    # Fibrous leaf-base collar under the crown.
+    for idx in range(6):
+        ang = idx * math.tau / 6.0 + 0.3 * variant
+        start = path[-1] + Vector((math.cos(ang) * 0.10, math.sin(ang) * 0.10, 0.06))
+        end = path[-1] + Vector((math.cos(ang) * 0.22, math.sin(ang) * 0.22, 0.24))
+        trunk_objs.append(create_cone_between(f"Crown_Sheath_{idx}", start, end, 0.055, 0.022, wood_light if idx % 2 else wood_dark, vertices=7))
 
-    # Root flare around the base.
-    root_angles = [math.radians(a) for a in (12, 72, 134, 198, 252, 318)]
+    root_angles = [math.radians(a + 6.0 * variant) for a in (8, 64, 122, 194, 246, 300, 340)]
     for idx, angle in enumerate(root_angles):
         dx, dy = math.cos(angle), math.sin(angle)
         root = create_cone_between(
             f"Root_{idx}",
-            (0.02, 0.0, 0.22),
-            (dx * 0.36, dy * 0.36, 0.035),
+            (0.02, 0.0, 0.24),
+            (dx * (0.34 + 0.03 * (idx % 2)), dy * (0.34 + 0.03 * (idx % 2)), 0.035),
             0.085,
-            0.03,
+            0.028,
             wood_light if idx % 2 else wood,
-            vertices=8,
+            vertices=9,
         )
         trunk_objs.append(root)
 
     top = path[-1]
-    crown_collar = create_uv_sphere(
-        "Crown_Collar",
-        (top.x, top.y, top.z + 0.02),
-        (0.24, 0.24, 0.20),
-        wood,
-        segments=12,
-        rings=7,
-    )
+    crown_collar = create_uv_sphere("Crown_Collar", (top.x, top.y, top.z + 0.02), (0.24, 0.24, 0.20), wood, segments=14, rings=8)
     canopy_objs.append(crown_collar)
 
-    def add_frond(idx: int, azimuth_deg: float, length: float, rise: float, droop: float, width: float, material: bpy.types.Material) -> None:
+    def add_frond(idx: int, azimuth_deg: float, length: float, rise: float, droop: float, width: float, material: bpy.types.Material, twist: float = 0.0) -> None:
         az = math.radians(azimuth_deg)
         radial = Vector((math.cos(az), math.sin(az), 0.0))
         side = Vector((-math.sin(az), math.cos(az), 0.0))
-        stations = 10
+        stations = 14
         verts: list[Vector] = []
         for s_idx in range(stations + 1):
             s = s_idx / float(stations)
             r = length * s
-            z = top.z + 0.08 + rise * math.sin(s * math.pi * 0.78) - droop * (s ** 1.65)
+            z = top.z + 0.08 + rise * math.sin(s * math.pi * 0.80) - droop * (s ** 1.70)
             center = Vector((top.x, top.y, 0.0)) + radial * r + Vector((0.0, 0.0, z))
-            w = width * (math.sin(math.pi * s) ** 0.72) + 0.018
-            # Folded V cross-section so leaves catch the upper-left key light.
-            left = center + side * w + Vector((0.0, 0.0, -0.045 * math.sin(math.pi * s)))
-            right = center - side * w + Vector((0.0, 0.0, -0.045 * math.sin(math.pi * s)))
-            rib = center + Vector((0.0, 0.0, 0.035 * math.sin(math.pi * s)))
+            # Serrated palm-leaflet silhouette + folded V cross-section and gentle twist.
+            serration = 1.0 + 0.16 * math.sin(s * stations * 3.4 + idx * 0.8)
+            w = width * (math.sin(math.pi * s) ** 0.68) * serration + 0.014
+            fold = 0.052 * math.sin(math.pi * s)
+            tw = twist * s
+            side_w = side * math.cos(tw) + Vector((0.0, 0.0, 0.0)) + radial * math.sin(tw) * 0.18
+            left = center + side_w * w + Vector((0.0, 0.0, -fold))
+            right = center - side_w * w + Vector((0.0, 0.0, -fold))
+            rib = center + Vector((0.0, 0.0, 0.040 * math.sin(math.pi * s)))
             verts.extend([left, rib, right])
-        faces: list[tuple[int, int, int, int]] = []
+        faces: list[tuple[int, ...]] = []
         for s_idx in range(stations):
             base = s_idx * 3
             nxt = (s_idx + 1) * 3
-            faces.extend(
-                [
-                    (base, nxt, nxt + 1, base + 1),
-                    (base + 1, nxt + 1, nxt + 2, base + 2),
-                ]
-            )
+            faces.extend([(base, nxt, nxt + 1, base + 1), (base + 1, nxt + 1, nxt + 2, base + 2)])
         frond = add_mesh_object(f"Frond_{idx:02d}", verts, faces, material)
         set_smooth(frond, True)
+        add_solidify(frond, 0.006, 0.0)
         canopy_objs.append(frond)
 
-    # Two rings of arching fronds plus short upright center leaves.
     leaf_mats = [leaf_dark, leaf_mid, leaf_light]
-    for idx in range(9):
-        angle = -15 + idx * 42 + (5 if idx % 2 else -3)
-        length = 1.28 + 0.12 * math.sin(idx * 1.7)
-        add_frond(idx, angle, length, 0.42 + 0.06 * (idx % 2), 0.66 + 0.09 * ((idx + 1) % 2), 0.14, leaf_mats[idx % 3])
-    for idx in range(6):
-        angle = 30 + idx * 58
-        add_frond(20 + idx, angle, 0.92 + 0.05 * (idx % 2), 0.70, 0.34 + 0.05 * (idx % 2), 0.115, leaf_mats[(idx + 1) % 3])
-    # Short upward central shoots.
-    for idx in range(3):
-        angle = 75 + idx * 118
-        add_frond(40 + idx, angle, 0.66, 0.68, 0.13, 0.085, leaf_light if idx % 2 else leaf_mid)
+    # Outer arching ring (10), middle ring (7), upper inner crown (4) for layered depth.
+    for idx in range(10):
+        angle = -18 + idx * 36 + (4 if idx % 2 else -3) + variant * 7
+        length = 1.24 + 0.11 * math.sin(idx * 1.7 + variant * 0.9)
+        add_frond(idx, angle, length, 0.40 + 0.06 * (idx % 2), 0.70 + 0.08 * ((idx + 1) % 2), 0.135, leaf_mats[idx % 3], twist=0.18 * (idx % 2))
+    for idx in range(7):
+        angle = 18 + idx * 51.4 + variant * 9
+        length = 0.96 + 0.07 * math.sin(idx * 2.1 + variant)
+        add_frond(20 + idx, angle, length, 0.68 + 0.05 * (idx % 2), 0.40 + 0.05 * (idx % 2), 0.118, leaf_mats[(idx + 1) % 3], twist=-0.14 * (idx % 2))
+    for idx in range(4):
+        angle = 60 + idx * 90 + variant * 11
+        length = 0.68 + 0.04 * (idx % 2)
+        add_frond(40 + idx, angle, length, 0.72, 0.16, 0.085, leaf_light if idx % 2 else leaf_mid)
 
-    # Date clusters hanging just below the crown collar.
-    rng = random.Random(20261221)
-    for cluster_idx in range(3):
-        angle = math.radians(35 + cluster_idx * 130)
+    # Hanging date clusters below the crown.
+    for cluster_idx in range(4):
+        angle = math.radians(25 + cluster_idx * 95 + variant * 12)
         cx = top.x + math.cos(angle) * 0.25
         cy = top.y + math.sin(angle) * 0.25
-        cz = top.z - 0.12 - cluster_idx * 0.035
-        for fruit_idx in range(7):
+        cz = top.z - 0.12 - cluster_idx * 0.03
+        for fruit_idx in range(8):
             ox = rng.uniform(-0.10, 0.10)
             oy = rng.uniform(-0.10, 0.10)
-            oz = rng.uniform(-0.12, 0.06)
+            oz = rng.uniform(-0.14, 0.06)
             fruit = create_uv_sphere(
                 f"Date_{cluster_idx}_{fruit_idx}",
                 (cx + ox, cy + oy, cz + oz),
@@ -781,255 +776,304 @@ def create_palm_tree() -> dict[str, object]:
 
     trunk_obj = join_objects(trunk_objs, "PalmTree_Trunk", origin_to_cursor=True)
     canopy_obj = join_objects(canopy_objs, "PalmTree_Canopy", origin_to_cursor=True)
-    shadow = create_radial_shadow("PalmTree_Shadow", (0.0, 0.0, 0.0), 0.95, 0.60, material=make_shadow_material(), rotation_z=math.radians(-12))
+    shadow = create_radial_shadow("PalmTree_Shadow", (0.0, 0.0, 0.0), 0.98, 0.62, material=make_shadow_material(), rotation_z=math.radians(-12))
     return {
         "trunk": trunk_obj,
         "canopy": canopy_obj,
         "shadow": shadow,
-        "height_world": 3.65,
+        "height_world": round(top_z, 3),
+        "variant": variant,
+        "palette": [
+            ("palm trunk", wood),
+            ("scar ring", wood_dark),
+            ("sheath/root", wood_light),
+            ("leaf dark", leaf_dark),
+            ("leaf mid", leaf_mid),
+            ("leaf light", leaf_light),
+            ("dates", date_mat),
+        ],
     }
 
 
 def create_desert_shrub() -> dict[str, object]:
-    stem_a = make_material("Shrub_Stem", "#7A5934", roughness=0.90, noise_scale=8.0, noise_strength=0.18)
-    stem_b = make_material("Shrub_StemDry", "#A07B4B", roughness=0.92, noise_scale=8.0, noise_strength=0.16)
+    stem = make_material("Shrub_Stem", "#755634", roughness=0.90, noise_scale=9.0, noise_strength=0.20)
+    stem_dry = make_material("Shrub_StemDry", "#A17C4C", roughness=0.92, noise_scale=9.0, noise_strength=0.18)
     foliage = [
-        make_material("Shrub_FoliageSage", "#74865A", roughness=0.80, noise_scale=8.0, noise_strength=0.18),
-        make_material("Shrub_FoliageOlive", "#8E9657", roughness=0.80, noise_scale=8.0, noise_strength=0.16),
-        make_material("Shrub_FoliageDry", "#AF9A5B", roughness=0.84, noise_scale=8.0, noise_strength=0.15),
+        make_material("Shrub_FoliageSage", "#6E8254", roughness=0.78, noise_scale=9.0, noise_strength=0.18),
+        make_material("Shrub_FoliageOlive", "#8B9555", roughness=0.78, noise_scale=9.0, noise_strength=0.16),
+        make_material("Shrub_FoliageDry", "#AD9755", roughness=0.83, noise_scale=9.0, noise_strength=0.15),
+        make_material("Shrub_FoliageDeep", "#4E6946", roughness=0.80, noise_scale=9.0, noise_strength=0.17),
     ]
-    rng = random.Random(13)
+    rng = random.Random(131)
     objs: list[bpy.types.Object] = []
-    # Woody stems fan out from root base.
-    for idx in range(7):
-        angle = rng.uniform(0.0, 2.0 * math.pi)
-        reach = rng.uniform(0.36, 0.58)
-        tip = Vector((math.cos(angle) * reach, math.sin(angle) * reach, rng.uniform(0.62, 1.08)))
-        objs.append(
-            create_cone_between(
-                f"Shrub_MainStem_{idx}",
-                (rng.uniform(-0.06, 0.06), rng.uniform(-0.06, 0.06), 0.08),
-                tip,
-                rng.uniform(0.038, 0.052),
-                0.014,
-                stem_a if idx % 2 == 0 else stem_b,
-                vertices=7,
-            )
-        )
-        # two side twigs per main stem
-        for twig_idx in range(2):
-            mid = (tip * 0.52) + Vector((rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.12), rng.uniform(-0.02, 0.08)))
-            twig_tip = mid + Vector((rng.uniform(-0.28, 0.28), rng.uniform(-0.28, 0.28), rng.uniform(0.12, 0.34)))
+    for branch_idx in range(9):
+        angle = branch_idx * math.tau / 9.0 + rng.uniform(-0.28, 0.28)
+        reach = rng.uniform(0.34, 0.62)
+        tip = Vector((math.cos(angle) * reach, math.sin(angle) * reach, rng.uniform(0.62, 1.12)))
+        base = Vector((rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05), 0.06))
+        objs.append(create_cone_between(f"Shrub_MainStem_{branch_idx}", base, tip, rng.uniform(0.034, 0.046), 0.012, stem if branch_idx % 2 == 0 else stem_dry, vertices=7))
+        # side twigs along each main branch with leaf sprays
+        for twig_idx in range(3):
+            frac = 0.42 + 0.24 * twig_idx
+            node = base.lerp(tip, frac)
+            twig_dir = Vector((rng.uniform(-0.30, 0.30), rng.uniform(-0.30, 0.30), rng.uniform(0.12, 0.30)))
+            twig_tip = node + twig_dir
+            objs.append(create_cone_between(f"Shrub_Twig_{branch_idx}_{twig_idx}", node, twig_tip, 0.021, 0.007, stem_dry if twig_idx % 2 else stem, vertices=6))
+            # Several shaped leaves around each twig node (no blocky clusters).
+            for leaf_idx in range(4):
+                la = rng.uniform(0.0, math.tau)
+                spread = rng.uniform(0.08, 0.20)
+                pos = twig_tip + Vector((math.cos(la) * spread * 0.6, math.sin(la) * spread * 0.6, rng.uniform(-0.05, 0.07)))
+                sx = rng.uniform(0.095, 0.145)
+                sy = rng.uniform(0.050, 0.080)
+                sz = rng.uniform(0.022, 0.038)
+                leaf = create_uv_sphere(
+                    f"Shrub_Leaf_{branch_idx}_{twig_idx}_{leaf_idx}",
+                    pos,
+                    (sx, sy, sz),
+                    foliage[(branch_idx + twig_idx + leaf_idx) % len(foliage)],
+                    segments=8,
+                    rings=5,
+                    rotation=(rng.uniform(-0.7, 0.7), rng.uniform(-0.6, 0.6), la),
+                )
+                objs.append(leaf)
+            # small crown tuft at the twig tip
             objs.append(
-                create_cone_between(
-                    f"Shrub_Twig_{idx}_{twig_idx}",
-                    mid,
-                    twig_tip,
-                    0.026,
-                    0.009,
-                    stem_b if twig_idx else stem_a,
-                    vertices=6,
+                create_uv_sphere(
+                    f"Shrub_Tuft_{branch_idx}_{twig_idx}",
+                    twig_tip + Vector((0.0, 0.0, 0.035)),
+                    (rng.uniform(0.09, 0.13), rng.uniform(0.08, 0.11), rng.uniform(0.04, 0.065)),
+                    foliage[(branch_idx + twig_idx + 1) % len(foliage)],
+                    segments=8,
+                    rings=5,
+                    rotation=(rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), rng.uniform(0, 3.14)),
                 )
             )
-            # leaf clusters on twig tips
-            objs.append(
-                create_ico_sphere(
-                    f"Shrub_Leaves_{idx}_{twig_idx}",
-                    twig_tip,
-                    (rng.uniform(0.16, 0.24), rng.uniform(0.13, 0.20), rng.uniform(0.08, 0.13)),
-                    foliage[(idx + twig_idx) % len(foliage)],
-                    subdivisions=1,
-                    irregular=0.12,
-                    seed=100 + idx * 3 + twig_idx,
-                    rotation=(rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), rng.uniform(0.0, 3.14)),
-                    smooth=True,
-                )
-            )
-        # top leaf fan
-        objs.append(
-            create_ico_sphere(
-                f"Shrub_Crown_{idx}",
-                tip + Vector((0.0, 0.0, 0.06)),
-                (0.20, 0.16, 0.11),
-                foliage[idx % len(foliage)],
-                subdivisions=1,
-                irregular=0.10,
-                seed=200 + idx,
-                rotation=(0.0, 0.0, rng.uniform(0.0, 3.14)),
-                smooth=True,
-            )
-        )
+    # A few dry seed stalks rising above the canopy.
+    for idx in range(4):
+        a = rng.uniform(0, math.tau)
+        objs.append(create_cone_between(f"Shrub_DryStalk_{idx}", (0.0, 0.0, 0.15), (math.cos(a) * 0.34, math.sin(a) * 0.34, 1.22 + 0.04 * idx), 0.014, 0.004, stem_dry, vertices=5))
     body = join_objects(objs, "DesertShrub_Body", origin_to_cursor=True)
-    shadow = create_radial_shadow("DesertShrub_Shadow", (0, 0, 0), 0.68, 0.40, material=make_shadow_material(), rotation_z=math.radians(15))
-    return {"body": body, "shadow": shadow, "height_world": 1.24}
+    shadow = create_radial_shadow("DesertShrub_Shadow", (0, 0, 0), 0.70, 0.42, material=make_shadow_material(), rotation_z=math.radians(15))
+    return {
+        "body": body,
+        "shadow": shadow,
+        "height_world": 1.24,
+        "palette": [
+            ("stem", stem),
+            ("dry stem", stem_dry),
+            ("foliage sage", foliage[0]),
+            ("foliage olive", foliage[1]),
+            ("foliage dry", foliage[2]),
+            ("foliage deep", foliage[3]),
+        ],
+    }
 
 
 def create_rock_cluster() -> dict[str, object]:
-    rock_a = make_material("Rock_Sandstone", "#9C8D76", roughness=0.91, noise_scale=4.0, noise_strength=0.18)
-    rock_b = make_material("Rock_WarmTan", "#B59D7A", roughness=0.91, noise_scale=4.5, noise_strength=0.17)
-    rock_c = make_material("Rock_DarkFace", "#756B5F", roughness=0.93, noise_scale=4.0, noise_strength=0.18)
-    rng = random.Random(33)
-    specs = [
-        ((0.0, 0.0, 0.34), (0.46, 0.38, 0.37), rock_a),
-        ((-0.36, 0.18, 0.24), (0.34, 0.28, 0.28), rock_b),
-        ((0.34, 0.15, 0.22), (0.30, 0.26, 0.25), rock_c),
-        ((0.08, -0.32, 0.20), (0.32, 0.25, 0.22), rock_b),
-        ((-0.12, 0.34, 0.16), (0.24, 0.20, 0.18), rock_a),
-    ]
+    rock_a = make_material("Rock_Sandstone", "#9A8A73", roughness=0.91, noise_scale=5.5, noise_strength=0.22, noise_detail=4.2)
+    rock_b = make_material("Rock_WarmTan", "#B29A77", roughness=0.90, noise_scale=5.0, noise_strength=0.20, noise_detail=4.0)
+    rock_c = make_material("Rock_ShadowFace", "#6B6054", roughness=0.94, noise_scale=5.5, noise_strength=0.22, noise_detail=4.0)
+    rock_d = make_material("Rock_WeatheredTop", "#C1AD8B", roughness=0.88, noise_scale=6.5, noise_strength=0.18)
+    rng = random.Random(307)
     objs: list[bpy.types.Object] = []
-    for idx, (loc, scale, mat) in enumerate(specs):
+    main = [
+        ((0.02, 0.02, 0.34), (0.50, 0.42, 0.40), rock_a, 3),
+        ((-0.40, 0.16, 0.25), (0.36, 0.30, 0.30), rock_b, 2),
+        ((0.38, 0.14, 0.22), (0.31, 0.27, 0.26), rock_c, 2),
+        ((0.10, -0.35, 0.19), (0.33, 0.26, 0.22), rock_b, 2),
+        ((-0.16, 0.32, 0.15), (0.25, 0.21, 0.18), rock_a, 2),
+        ((0.24, -0.10, 0.46), (0.28, 0.26, 0.20), rock_d, 2),
+    ]
+    for idx, (loc, scale, mat, subdiv) in enumerate(main):
         objs.append(
             create_ico_sphere(
                 f"Rock_Chunk_{idx}",
                 loc,
                 scale,
                 mat,
-                subdivisions=2,
-                irregular=0.18,
+                subdivisions=subdiv,
+                irregular=0.24 if idx == 0 else 0.19,
                 seed=500 + idx,
-                rotation=(rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25), rng.uniform(0, 3.14)),
-                smooth=False,
+                rotation=(rng.uniform(-0.35, 0.35), rng.uniform(-0.35, 0.35), rng.uniform(0, 3.14)),
+                smooth=idx == 0,
             )
         )
-    # small rubble
-    for idx in range(4):
+    # Weathered chips/rubble at the base.
+    for idx in range(7):
+        ang = idx * math.tau / 7.0 + rng.uniform(-0.2, 0.2)
+        rad = rng.uniform(0.48, 0.66)
         objs.append(
             create_ico_sphere(
                 f"Rock_Pebble_{idx}",
-                (rng.uniform(-0.55, 0.55), rng.uniform(-0.48, 0.48), 0.07),
-                (rng.uniform(0.09, 0.14), rng.uniform(0.08, 0.12), 0.08),
+                (math.cos(ang) * rad, math.sin(ang) * rad, 0.07),
+                (rng.uniform(0.08, 0.15), rng.uniform(0.07, 0.12), rng.uniform(0.06, 0.09)),
                 rock_c if idx % 2 else rock_b,
                 subdivisions=1,
-                irregular=0.15,
+                irregular=0.22,
                 seed=600 + idx,
+                rotation=(rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), rng.uniform(0, 3.14)),
                 smooth=False,
             )
         )
     body = join_objects(objs, "RockCluster_Body", origin_to_cursor=True)
-    shadow = create_radial_shadow("RockCluster_Shadow", (0, 0, 0), 0.66, 0.40, material=make_shadow_material(), rotation_z=math.radians(-8))
-    return {"body": body, "shadow": shadow, "height_world": 0.88}
+    shadow = create_radial_shadow("RockCluster_Shadow", (0, 0, 0), 0.68, 0.42, material=make_shadow_material(), rotation_z=math.radians(-8))
+    return {
+        "body": body,
+        "shadow": shadow,
+        "height_world": 0.88,
+        "palette": [
+            ("sandstone", rock_a),
+            ("warm tan", rock_b),
+            ("shadow face", rock_c),
+            ("weathered top", rock_d),
+        ],
+    }
 
 
 def create_berry_bush() -> dict[str, object]:
-    leaf_dark = make_material("BerryBush_LeafDark", "#355C35", roughness=0.78, noise_scale=8.0, noise_strength=0.18)
-    leaf_mid = make_material("BerryBush_LeafMid", "#4C7840", roughness=0.78, noise_scale=8.0, noise_strength=0.17)
-    leaf_light = make_material("BerryBush_LeafLight", "#6B904D", roughness=0.76, noise_scale=8.0, noise_strength=0.15)
-    berry_red = make_material("Berry_Red", "#B72E35", roughness=0.50, noise_scale=8.0, noise_strength=0.08)
-    berry_orange = make_material("Berry_OrangeRed", "#D45A2D", roughness=0.52, noise_scale=8.0, noise_strength=0.08)
-    berry_purple = make_material("Berry_PurpleRed", "#772A42", roughness=0.52, noise_scale=8.0, noise_strength=0.08)
-    rng = random.Random(77)
+    leaf_dark = make_material("BerryBush_LeafDark", "#2E552F", roughness=0.78, noise_scale=9.0, noise_strength=0.18)
+    leaf_mid = make_material("BerryBush_LeafMid", "#44713B", roughness=0.78, noise_scale=9.0, noise_strength=0.17)
+    leaf_light = make_material("BerryBush_LeafLight", "#658C49", roughness=0.76, noise_scale=9.0, noise_strength=0.15)
+    berry_red = make_material("Berry_Red", "#C42A32", roughness=0.42, noise_scale=8.0, noise_strength=0.07)
+    berry_orange = make_material("Berry_OrangeRed", "#E0652C", roughness=0.44, noise_scale=8.0, noise_strength=0.07)
+    berry_purple = make_material("Berry_PurpleRed", "#7E2845", roughness=0.46, noise_scale=8.0, noise_strength=0.07)
+    rng = random.Random(771)
     objs: list[bpy.types.Object] = []
-    # Dense rounded leafy shell.
-    centers = [
-        ((0.0, 0.0, 0.55), (0.46, 0.40, 0.36), leaf_mid),
-        ((-0.30, 0.08, 0.50), (0.34, 0.30, 0.29), leaf_dark),
-        ((0.31, 0.06, 0.47), (0.32, 0.30, 0.27), leaf_mid),
-        ((0.02, -0.27, 0.45), (0.36, 0.28, 0.27), leaf_light),
-        ((0.03, 0.27, 0.43), (0.30, 0.25, 0.24), leaf_dark),
-        ((-0.16, -0.18, 0.75), (0.26, 0.23, 0.20), leaf_light),
-        ((0.18, 0.15, 0.76), (0.25, 0.22, 0.20), leaf_mid),
-    ]
-    for idx, (loc, scale, mat) in enumerate(centers):
+    # Layered flattened leaves around the bush volume.
+    for idx in range(26):
+        t = idx / 26.0
+        z = 0.26 + 0.62 * t
+        radius = 0.48 * math.sqrt(max(0.10, 1.0 - ((z - 0.54) / 0.56) ** 2))
+        theta = idx * math.pi * (3.0 - math.sqrt(5.0))
+        x = math.cos(theta) * radius * rng.uniform(0.75, 1.0)
+        y = math.sin(theta) * radius * 0.88 * rng.uniform(0.75, 1.0)
         objs.append(
-            create_ico_sphere(
-                f"BerryBush_LeafCluster_{idx}",
-                loc,
-                scale,
-                mat,
-                subdivisions=2,
-                irregular=0.11,
-                seed=700 + idx,
-                rotation=(rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), rng.uniform(0, 3.14)),
-                smooth=True,
+            create_uv_sphere(
+                f"BerryBush_LeafSpray_{idx:02d}",
+                (x, y, z),
+                (rng.uniform(0.16, 0.22), rng.uniform(0.10, 0.14), rng.uniform(0.045, 0.075)),
+                [leaf_dark, leaf_mid, leaf_light][idx % 3],
+                segments=10,
+                rings=6,
+                rotation=(rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5), theta),
             )
         )
-    # Red/orange berries distributed over visible shell.
-    berry_mats = [berry_red, berry_orange, berry_purple]
-    for idx in range(38):
-        t = (idx + 0.5) / 38.0
-        z = 0.28 + 0.53 * t
-        # deterministic spiral around bush surface
-        radius = 0.45 * math.sqrt(max(0.12, 1.0 - ((z - 0.53) / 0.54) ** 2))
-        theta = idx * math.pi * (3.0 - math.sqrt(5.0))
-        x = math.cos(theta) * radius * 1.0
+    # Dense green core lobes (smaller so leaf sprays define the silhouette).
+    for idx, (loc, scale, mat) in enumerate([
+        ((0.0, 0.0, 0.52), (0.34, 0.30, 0.29), leaf_dark),
+        ((-0.24, 0.08, 0.46), (0.25, 0.22, 0.22), leaf_dark),
+        ((0.25, 0.05, 0.44), (0.24, 0.22, 0.21), leaf_mid),
+        ((0.02, -0.22, 0.42), (0.27, 0.21, 0.21), leaf_mid),
+    ]):
+        objs.append(create_uv_sphere(f"BerryBush_Core_{idx}", loc, scale, mat, segments=14, rings=8))
+    # Prominent red/orange berries readable at game scale.
+    berry_mats = [berry_red, berry_orange, berry_red, berry_purple, berry_orange]
+    for idx in range(56):
+        t = (idx + 0.5) / 56.0
+        z = 0.26 + 0.56 * t
+        radius = 0.47 * math.sqrt(max(0.12, 1.0 - ((z - 0.52) / 0.56) ** 2))
+        theta = idx * math.pi * (3.0 - math.sqrt(5.0)) + 0.4
+        x = math.cos(theta) * radius * 1.02
         y = math.sin(theta) * radius * 0.90
-        if z < 0.38:
-            z = 0.38 + rng.uniform(-0.03, 0.03)
         objs.append(
             create_uv_sphere(
                 f"Berry_{idx:02d}",
                 (x, y, z),
-                (0.055, 0.055, 0.060),
+                (0.062, 0.062, 0.066),
                 berry_mats[idx % len(berry_mats)],
-                segments=8,
-                rings=5,
+                segments=10,
+                rings=6,
             )
         )
-        # occasional paired berry
-        if idx % 5 == 0:
+        if idx % 4 == 0:
             objs.append(
                 create_uv_sphere(
                     f"BerryPair_{idx:02d}",
-                    (x + 0.055, y - 0.02, z - 0.025),
-                    (0.045, 0.045, 0.052),
-                    berry_orange,
-                    segments=8,
+                    (x + 0.065, y - 0.03, z - 0.03),
+                    (0.052, 0.052, 0.056),
+                    berry_orange if idx % 8 else berry_red,
+                    segments=9,
                     rings=5,
                 )
             )
     body = join_objects(objs, "BerryBush_Body", origin_to_cursor=True)
-    shadow = create_radial_shadow("BerryBush_Shadow", (0, 0, 0), 0.60, 0.36, material=make_shadow_material(), rotation_z=math.radians(11))
-    return {"body": body, "shadow": shadow, "height_world": 0.98}
+    shadow = create_radial_shadow("BerryBush_Shadow", (0, 0, 0), 0.62, 0.38, material=make_shadow_material(), rotation_z=math.radians(11))
+    return {
+        "body": body,
+        "shadow": shadow,
+        "height_world": 0.98,
+        "palette": [
+            ("leaf dark", leaf_dark),
+            ("leaf mid", leaf_mid),
+            ("leaf light", leaf_light),
+            ("berry red", berry_red),
+            ("berry orange", berry_orange),
+            ("berry purple", berry_purple),
+        ],
+    }
 
 
 def create_gold_mine() -> dict[str, object]:
-    rock_dark = make_material("GoldMine_RockDark", "#5D554C", roughness=0.90, noise_scale=4.0, noise_strength=0.20)
-    rock_mid = make_material("GoldMine_RockOchre", "#8C7354", roughness=0.90, noise_scale=4.5, noise_strength=0.18)
-    quartz = make_material("GoldMine_Quartz", "#B6ADA2", roughness=0.72, noise_scale=5.0, noise_strength=0.14)
-    gold = make_material("GoldMine_Nugget", "#E1B541", roughness=0.34, metallic=0.62, noise_scale=6.0, noise_strength=0.10, emission_strength=0.10)
-    rng = random.Random(101)
+    rock_dark = make_material("GoldMine_RockDark", "#4D453E", roughness=0.90, noise_scale=5.5, noise_strength=0.24, noise_detail=4.2)
+    rock_mid = make_material("GoldMine_RockOchre", "#7A654D", roughness=0.90, noise_scale=5.0, noise_strength=0.20)
+    quartz = make_material("GoldMine_Quartz", "#C6BCAF", roughness=0.64, noise_scale=7.0, noise_strength=0.13)
+    gold = make_material("GoldMine_Nugget", "#F2C34D", roughness=0.28, metallic=0.80, noise_scale=6.0, noise_strength=0.08, emission_strength=0.16)
+    rng = random.Random(1013)
     objs: list[bpy.types.Object] = []
     chunks = [
-        ((0.0, 0.0, 0.34), (0.48, 0.40, 0.39), rock_dark),
-        ((-0.37, 0.12, 0.26), (0.34, 0.30, 0.30), rock_mid),
-        ((0.35, 0.15, 0.25), (0.32, 0.28, 0.28), rock_dark),
-        ((0.08, -0.32, 0.24), (0.34, 0.26, 0.25), rock_mid),
-        ((-0.14, 0.30, 0.18), (0.24, 0.20, 0.20), quartz),
-        ((0.34, -0.22, 0.19), (0.20, 0.19, 0.18), quartz),
+        ((0.0, 0.0, 0.34), (0.50, 0.42, 0.40), rock_dark, 3),
+        ((-0.39, 0.12, 0.26), (0.35, 0.30, 0.30), rock_mid, 2),
+        ((0.36, 0.15, 0.25), (0.33, 0.28, 0.28), rock_dark, 2),
+        ((0.08, -0.34, 0.23), (0.35, 0.26, 0.25), rock_mid, 2),
+        ((-0.14, 0.30, 0.18), (0.25, 0.21, 0.20), quartz, 2),
+        ((0.34, -0.23, 0.19), (0.21, 0.20, 0.19), quartz, 2),
+        ((0.18, 0.28, 0.28), (0.24, 0.20, 0.22), rock_dark, 2),
     ]
-    for idx, (loc, scale, mat) in enumerate(chunks):
+    for idx, (loc, scale, mat, subdiv) in enumerate(chunks):
         objs.append(
             create_ico_sphere(
                 f"GoldMine_Chunk_{idx}",
                 loc,
                 scale,
                 mat,
-                subdivisions=2,
-                irregular=0.16,
+                subdivisions=subdiv,
+                irregular=0.20 if idx == 0 else 0.17,
                 seed=800 + idx,
                 rotation=(rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), rng.uniform(0, 3.14)),
-                smooth=False,
+                smooth=idx == 0,
             )
         )
-    # Bright visible gold nuggets and vein shards across the upper/front surface.
+    # Quartz veins + bright gold nuggets and vein plates across the visible upper/front surface.
+    for idx, (loc, dims, rot) in enumerate([
+        ((-0.20, 0.30, 0.45), (0.30, 0.05, 0.10), (0.25, 0.20, 0.30)),
+        ((0.22, 0.28, 0.44), (0.20, 0.05, 0.09), (-0.2, 0.5, -0.3)),
+        ((-0.27, -0.10, 0.42), (0.16, 0.05, 0.10), (0.3, -0.4, 0.4)),
+        ((0.15, -0.26, 0.36), (0.18, 0.05, 0.08), (-0.2, 0.3, -0.4)),
+    ]):
+        objs.append(create_box(f"GoldMine_QuartzVein_{idx}", loc, dims, quartz, rotation=rot, bevel=0.010))
     nugget_specs = [
-        (-0.20, 0.08, 0.64, 0.13),
-        (0.10, -0.10, 0.67, 0.15),
-        (0.30, 0.12, 0.52, 0.11),
-        (-0.38, 0.19, 0.45, 0.10),
-        (0.04, 0.28, 0.38, 0.10),
-        (0.22, -0.25, 0.41, 0.095),
-        (-0.10, -0.33, 0.39, 0.085),
-        (0.33, 0.22, 0.33, 0.08),
-        (-0.27, -0.14, 0.47, 0.085),
-        (0.12, 0.05, 0.76, 0.09),
+        (-0.20, 0.10, 0.67, 0.145),
+        (0.10, -0.10, 0.70, 0.165),
+        (0.31, 0.12, 0.54, 0.125),
+        (-0.40, 0.19, 0.47, 0.115),
+        (0.04, 0.30, 0.40, 0.115),
+        (0.23, -0.25, 0.44, 0.105),
+        (-0.11, -0.34, 0.41, 0.095),
+        (0.34, 0.22, 0.35, 0.092),
+        (-0.27, -0.14, 0.50, 0.098),
+        (0.14, 0.06, 0.78, 0.105),
+        (-0.06, 0.20, 0.58, 0.085),
+        (0.18, 0.34, 0.30, 0.085),
+        (-0.32, 0.06, 0.34, 0.080),
+        (0.03, -0.20, 0.55, 0.090),
     ]
     for idx, (x, y, z, size) in enumerate(nugget_specs):
         objs.append(
             create_ico_sphere(
                 f"GoldNugget_{idx}",
                 (x, y, z),
-                (size, size * rng.uniform(0.75, 1.1), size * rng.uniform(0.70, 1.0)),
+                (size, size * rng.uniform(0.75, 1.10), size * rng.uniform(0.70, 1.0)),
                 gold,
                 subdivisions=1,
                 irregular=0.16,
@@ -1038,18 +1082,26 @@ def create_gold_mine() -> dict[str, object]:
                 smooth=False,
             )
         )
-    # Thin gold vein plates for readable resource distinction at game scale.
-    for idx, (loc, dims, rot) in enumerate(
-        [
-            ((-0.08, 0.265, 0.57), (0.30, 0.045, 0.08), (0.45, 0.15, 0.25)),
-            ((0.27, 0.02, 0.55), (0.22, 0.04, 0.07), (-0.2, 0.6, 0.5)),
-            ((-0.30, 0.0, 0.42), (0.18, 0.04, 0.06), (0.3, -0.4, 0.4)),
-        ]
-    ):
+    for idx, (loc, dims, rot) in enumerate([
+        ((-0.08, 0.27, 0.59), (0.32, 0.045, 0.085), (0.45, 0.15, 0.25)),
+        ((0.27, 0.03, 0.57), (0.24, 0.04, 0.075), (-0.2, 0.6, 0.5)),
+        ((-0.30, 0.00, 0.44), (0.20, 0.04, 0.065), (0.3, -0.4, 0.4)),
+        ((0.10, -0.32, 0.45), (0.18, 0.04, 0.060), (-0.3, 0.2, -0.2)),
+    ]):
         objs.append(create_box(f"GoldVein_{idx}", loc, dims, gold, rotation=rot, bevel=0.012))
     body = join_objects(objs, "GoldMine_Body", origin_to_cursor=True)
-    shadow = create_radial_shadow("GoldMine_Shadow", (0, 0, 0), 0.64, 0.38, material=make_shadow_material(), rotation_z=math.radians(-10))
-    return {"body": body, "shadow": shadow, "height_world": 1.0}
+    shadow = create_radial_shadow("GoldMine_Shadow", (0, 0, 0), 0.66, 0.40, material=make_shadow_material(), rotation_z=math.radians(-10))
+    return {
+        "body": body,
+        "shadow": shadow,
+        "height_world": 1.0,
+        "palette": [
+            ("dark rock", rock_dark),
+            ("ochre rock", rock_mid),
+            ("quartz vein", quartz),
+            ("gold nugget", gold),
+        ],
+    }
 
 
 def _math_node(nt, op: str, a=None, b=None):

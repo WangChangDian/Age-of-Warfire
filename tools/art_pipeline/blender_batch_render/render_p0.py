@@ -13,6 +13,7 @@ import hashlib
 import json
 import math
 import statistics
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -26,13 +27,11 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from assets_egypt import (  # noqa: E402
-    TERRAIN_TILES,
     create_berry_bush,
     create_desert_shrub,
     create_gold_mine,
     create_palm_tree,
     create_rock_cluster,
-    create_terrain_tile,
     create_town_center,
     create_town_center_materials,
     restore_materials,
@@ -768,10 +767,66 @@ def run_town_center(out_dir: Path, samples: int, config: dict | None = None) -> 
     }
 
 
+ENV_VIEW_SPECS = {
+    "palm_tree": {"center_z": 1.82, "ortho_scale": 4.45},
+    "desert_shrub": {"center_z": 0.64, "ortho_scale": 1.90},
+    "rock": {"center_z": 0.46, "ortho_scale": 1.90},
+    "berry_bush": {"center_z": 0.53, "ortho_scale": 1.95},
+    "gold_mine": {"center_z": 0.52, "ortho_scale": 1.95},
+}
+
+
+def _render_env_material_detail(asset_name: str, palette: list[tuple[str, bpy.types.Material]], path: Path, samples: int) -> list[str]:
+    remove_all_objects()
+    scene = bpy.context.scene
+    configure_render_scene(scene, 384, 384, "BLENDER_EEVEE", samples=16, transparent=True)
+    cam = create_control_orthographic_camera(
+        scene, 384, 384, "front", center=Vector((0.0, 0.0, 0.62)), ortho_scale=2.15, name=f"P0_{asset_name}_MaterialCamera"
+    )
+    create_standard_lighting(scene, cam)
+    items = palette[:8]
+    cols = min(4, len(items))
+    rows = int(math.ceil(len(items) / float(cols)))
+    spacing = 0.46
+    labels: list[str] = []
+    for idx, (label, mat) in enumerate(items):
+        col = idx % cols
+        row = idx // cols
+        x = (col - (cols - 1) * 0.5) * spacing
+        z = 0.62 + ((rows - 1) * 0.5 - row) * spacing
+        create_uv_sphere(f"EnvMat_{asset_name}_{idx}", (x, 0.0, z), (0.18, 0.18, 0.18), mat, segments=20, rings=12)
+        labels.append(label)
+    bpy.context.view_layer.update()
+    render_to(scene, path)
+    bpy.data.objects.remove(cam, do_unlink=True)
+    return labels
+
+
+def render_env_views(out_dir: Path, base: Path, asset_name: str, palette: list[tuple[str, bpy.types.Material]], samples: int) -> dict:
+    """Render P06-P11 front / side / top orthographic views and a material detail board for one asset."""
+    spec = ENV_VIEW_SPECS.get(asset_name, {"center_z": 0.6, "ortho_scale": 2.0})
+    views_dir = base / "views"
+    entries: dict[str, dict] = {}
+    view_defs = {
+        "front_orthographic": ("front", Vector((0.0, 0.0, spec["center_z"])), spec["ortho_scale"]),
+        "side_orthographic": ("right", Vector((0.0, 0.0, spec["center_z"])), spec["ortho_scale"]),
+        "top_plan": ("plan", Vector((0.0, 0.0, 0.0)), spec["ortho_scale"]),
+    }
+    scene = bpy.context.scene
+    for key, (view, center, ortho_scale) in view_defs.items():
+        path = views_dir / f"{key}.png"
+        _render_control_view(scene, view, 384, 384, center, ortho_scale, path, samples)
+        entries[key] = write_manifest_entry(out_dir, path, canvas=[384, 384], view=view)
+    mat_path = views_dir / "material_detail.png"
+    material_order = _render_env_material_detail(asset_name, palette, mat_path, samples)
+    entries["material_detail"] = write_manifest_entry(out_dir, mat_path, canvas=[384, 384], view="front", material_order=material_order)
+    return entries
+
+
 def run_palm(out_dir: Path, samples: int) -> dict:
-    print("[P0] palm_tree: build and render layers")
+    print("[P0] palm_tree: build and render layers + variant B + views")
     scene, camera = setup_scene(384, 448, 192, 392, samples=20, transparent=True)
-    palm = create_palm_tree()
+    palm = create_palm_tree(variant=0)
     save_source(out_dir, "egypt_palm_tree.blend")
     base = out_dir / "raw" / "environment" / "palm_tree"
     full_path = base / "palm_tree_full_preview.png"
@@ -791,6 +846,21 @@ def run_palm(out_dir: Path, samples: int) -> dict:
     palm["shadow"].hide_render = False
     render_to(scene, shadow_path)
 
+    # Restore full palm for front/side/top/material views.
+    palm["trunk"].hide_render = False
+    palm["canopy"].hide_render = False
+    palm["shadow"].hide_render = True
+    views = render_env_views(out_dir, base, "palm_tree", palm["palette"], samples)
+
+    # Second slight appearance variant (full preview; 4-8 full variants are BACKLOG).
+    setup_scene(384, 448, 192, 392, samples=20, transparent=True)
+    palm_b = create_palm_tree(variant=1)
+    palm_b["shadow"].hide_render = True
+    variant_b_path = base / "palm_tree_variant_b_full_preview.png"
+    render_to(scene, variant_b_path)
+    variant_b_entry = write_manifest_entry(out_dir, variant_b_path, canvas=[384, 448], variant=1)
+    full_entry = write_manifest_entry(out_dir, full_path)
+
     return {
         "draft_id": "p0.environment.nile_palm",
         "category": "tree",
@@ -798,13 +868,19 @@ def run_palm(out_dir: Path, samples: int) -> dict:
         "content_package": None,
         "canvas": [384, 448],
         "anchor_px": [192, 392],
+        "front_axis": "local_+Y",
         "model_height_world": palm["height_world"],
         "layers": {
             "trunk": write_manifest_entry(out_dir, trunk_path),
             "canopy": write_manifest_entry(out_dir, canopy_path),
             "shadow": write_manifest_entry(out_dir, shadow_path),
-            "full_preview": write_manifest_entry(out_dir, full_path),
+            "full_preview": full_entry,
         },
+        "variants": {
+            "variant_a": full_entry,
+            "variant_b": variant_b_entry,
+        },
+        "views": views,
         "occlusion": {
             "layer_strategy": "trunk_and_canopy_share_same_anchor_and_sort_y; shadow is separate below-object decal; crown is a separate overlay layer",
             "sort_anchor": "ground_contact_center",
@@ -838,6 +914,9 @@ def run_environment_asset(out_dir: Path, asset_name: str, samples: int = 20) -> 
     asset["body"].hide_render = True
     asset["shadow"].hide_render = False
     render_to(scene, shadow_path)
+    asset["body"].hide_render = False
+    asset["shadow"].hide_render = True
+    views = render_env_views(out_dir, base, asset_name, asset.get("palette", []), samples)
     entry = {
         "draft_id": f"p0.environment.{asset_name}",
         "category": categories[asset_name],
@@ -845,9 +924,11 @@ def run_environment_asset(out_dir: Path, asset_name: str, samples: int = 20) -> 
         "content_package": None,
         "canvas": [256, 256],
         "anchor_px": [128, 192],
+        "front_axis": "local_+Y",
         "model_height_world": asset["height_world"],
         "sprite": write_manifest_entry(out_dir, beauty_path),
         "shadow": write_manifest_entry(out_dir, shadow_path),
+        "views": views,
         "logic_footprint": "UNSET",
         "source_blend": f"sources/egypt_{asset_name}.blend",
         "source_blend_sha256": sha256_file(out_dir / "sources" / f"egypt_{asset_name}.blend"),
@@ -858,32 +939,95 @@ def run_environment_asset(out_dir: Path, asset_name: str, samples: int = 20) -> 
     return entry
 
 
-def run_terrain(out_dir: Path, samples: int = 32) -> dict:
-    print("[P0] terrain: render 128x64 diamond tiles")
-    scene, camera = setup_scene(128, 64, 64, 32, samples=samples, transparent=True)
-    base = out_dir / "raw" / "terrain"
+def _shape_for_mask(mask: int, shapes: dict) -> str:
+    for name, spec in shapes.items():
+        if int(mask) in [int(v) for v in spec.get("masks", [])]:
+            return name
+    return "unknown"
+
+
+def run_terrain(out_dir: Path, samples: int = 32, config: dict | None = None, config_path: Path | None = None) -> dict:
+    print("[P0] terrain: seamless topdown masters -> 2:1 isometric 128x64 tiles (M1B-R3-C)")
+    config_path = Path(config_path) if config_path is not None else DEFAULT_CONFIG
+    builder = SCRIPT_DIR.parent / "terrain_builder" / "build_terrain_tiles.py"
+    if not builder.is_file():
+        raise RuntimeError(f"missing terrain builder: {builder}")
+    proc = subprocess.run(
+        ["/usr/bin/python3", str(builder), "--render-dir", str(out_dir), "--config", str(config_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.stdout:
+        print(proc.stdout.strip())
+    if proc.returncode != 0:
+        print(proc.stderr, file=sys.stderr)
+        raise RuntimeError(f"terrain builder failed rc={proc.returncode}")
+
+    # Save a minimal editable Blender source scene referencing a representative terrain tile image.
+    scene, camera = setup_scene(128, 64, 64, 32, samples=16, transparent=True)
+    tile_path = out_dir / "raw" / "terrain" / "sand_00.png"
+    mat = bpy.data.materials.new("Terrain_Sample_TexturedDiamond")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    principled = nt.nodes.get("Principled BSDF")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(str(tile_path), check_existing=True)
+    if principled is not None:
+        nt.links.new(tex.outputs["Color"], principled.inputs["Base Color"])
+        nt.links.new(tex.outputs["Alpha"], principled.inputs["Alpha"])
+    create_plane("Terrain_SampleTilePlane", (0.0, 0.0, 0.0), 1.0, mat)
+    save_source(out_dir, "egypt_terrain_tiles.blend")
+
+    terrain_cfg = (config or json.loads(config_path.read_text(encoding="utf-8")))["expected_assets"]["terrain"]
+    tile_order = list(terrain_cfg["tile_order"])
+    base_lookup: dict[str, tuple[str, int]] = {}
+    for kind, names in terrain_cfg["base_tiles"].items():
+        for idx, name in enumerate(names):
+            base_lookup[name] = (kind, idx)
+    pair_lookup: dict[str, tuple[str, int]] = {}
+    for pair_name, pdef in terrain_cfg["connection_pairs"].items():
+        for name in pdef["tiles"]:
+            pair_lookup[name] = (pair_name, int(name.rsplit("_", 1)[1]))
+    legacy_keys = set(terrain_cfg.get("legacy_transition_tiles", []))
+    triple_key = terrain_cfg.get("triple_junction_tile", "triple_junction_sand_grass_water")
+    shapes = terrain_cfg.get("connection_shapes", {})
+
     tiles: dict[str, dict] = {}
-    # Keep one plane at a time to ensure clean transparent film output.
-    for tile_key, kind, variant in TERRAIN_TILES:
-        for obj in list(bpy.data.objects):
-            if obj.name.startswith("TerrainTile_"):
-                bpy.data.objects.remove(obj, do_unlink=True)
-        create_terrain_tile(tile_key)
-        path = base / f"{tile_key}.png"
-        render_to(scene, path)
-        tiles[tile_key] = {
-            "kind": kind,
-            "variant": variant,
+    for key in tile_order:
+        path = out_dir / "raw" / "terrain" / f"{key}.png"
+        if not path.is_file():
+            raise RuntimeError(f"terrain builder did not produce {path}")
+        entry: dict[str, object] = {
             "canvas": [128, 64],
             "anchor_px": [64, 32],
-            **write_manifest_entry(out_dir, path),
         }
-    # Editable source: one sample tile scene (the material function regenerates all variants).
-    for obj in list(bpy.data.objects):
-        if obj.name.startswith("TerrainTile_"):
-            bpy.data.objects.remove(obj, do_unlink=True)
-    create_terrain_tile("sand_00")
-    save_source(out_dir, "egypt_terrain_tiles.blend")
+        if key in base_lookup:
+            kind, variant = base_lookup[key]
+            entry.update({"kind": kind, "variant": variant})
+        elif key in legacy_keys:
+            entry.update({"kind": "legacy_transition", "variant": 0})
+        elif key in pair_lookup:
+            pair_name, mask = pair_lookup[key]
+            entry.update({"kind": "connection", "pair": pair_name, "mask": mask, "shape": _shape_for_mask(mask, shapes)})
+        elif key == triple_key:
+            entry.update({"kind": "triple_junction", "variant": 0})
+        entry.update(write_manifest_entry(out_dir, path))
+        tiles[key] = entry
+
+    topdown_masters: dict[str, dict] = {}
+    for key, rel in terrain_cfg.get("topdown_masters", {}).items():
+        path = out_dir / rel
+        if not path.is_file():
+            raise RuntimeError(f"terrain builder did not produce topdown master {path}")
+        topdown_masters[key] = write_manifest_entry(
+            out_dir,
+            path,
+            canvas=list(terrain_cfg.get("topdown_master_size", [512, 512])),
+            seamless=True,
+            source="periodic integer-frequency procedural field",
+        )
+
     return {
         "draft_id": "p0.terrain.egypt_age1_samples",
         "category": "terrain_tiles",
@@ -891,7 +1035,13 @@ def run_terrain(out_dir: Path, samples: int = 32) -> dict:
         "content_package": None,
         "canvas": [128, 64],
         "anchor_px": [64, 32],
-        "tile_order": [key for key, _, _ in TERRAIN_TILES],
+        "tile_order": tile_order,
+        "base_tiles": terrain_cfg["base_tiles"],
+        "legacy_transition_tiles": terrain_cfg.get("legacy_transition_tiles", []),
+        "connection_pairs": terrain_cfg["connection_pairs"],
+        "connection_shapes": shapes,
+        "triple_junction_tile": triple_key,
+        "topdown_masters": topdown_masters,
         "tiles": tiles,
         "logic_terrain_mapping": "UNSET_NOT_MODIFIED",
         "source_blend": "sources/egypt_terrain_tiles.blend",
@@ -1103,7 +1253,7 @@ def run_assets(out_dir: Path, asset_filter: str, action_filter: str, direction_f
         elif asset in ("desert_shrub", "rock", "berry_bush", "gold_mine"):
             manifest["assets"][asset] = run_environment_asset(out_dir, asset, samples)
         elif asset == "terrain":
-            manifest["assets"]["terrain"] = run_terrain(out_dir, samples)
+            manifest["assets"]["terrain"] = run_terrain(out_dir, samples, config, config_path)
         else:
             raise ValueError(f"unknown asset {asset}")
 

@@ -1,37 +1,35 @@
-# P0 美术资产生产任务书：沙漠岩石
+# P0 美术资产生产任务书：古埃及砂岩岩石
 
-> 状态：**P0 PROVISIONAL**；自然障碍/环境样张，不定义官方阻挡数据。
+> 状态：**P0 PROVISIONAL 技术/视觉原型任务书（IN_REVIEW）**；不属于正式内容包，不代表最终美术规格、风格冻结或已批准批量生产。
+> 对应轮次：M1B-R3-C（按 P06–P11 / C v1.2 / MAP_ART_GUIDELINES / ART_DIRECTION 重做）；合规对照见 [PROMPT_COMPLIANCE_M1B-R3.md](../PROMPT_COMPLIANCE_M1B-R3.md)。
 
 ## 01 基础信息
-- 资产 ID（草稿）：`p0.environment.rock`
-- 中文名：沙漠岩石；类别：自然障碍物视觉样张
-- 环境：古埃及沙漠/河岸旱地；版本：P0 draft 2026-12-21
-- 对应：ADR-0020、C v1.2 §12/§20、A v1.5 §11/§13、P00/P08/P13/P15。
+- 资产 ID（草稿，非注册 ID）：`p0.environment.rock`
+- 中文名：砂岩岩石群（自然障碍物样张）
+- 类别：natural_obstacle；文明：古埃及；时代：Age I
+- 版本：P0 draft 2026-12-21（2026-12-22 M1B-R3-C 重做）
+- 对应章节：P08/P14/P15、C v1.2 §05/§21、MAP_ART_GUIDELINES、ART_DIRECTION、ASSET_SPECIFICATION。参考方式：规范 + 古埃及图鉴配色参考；无专属参考图；脚本不读取/嵌入参考图；全部原创程序化。
 
 ## 02 视觉设计
-- 视觉候选：5 块不规则低模砂岩/暖灰岩主岩块与散落碎石，干暖米灰/沙岩色，无金色矿脉、无资源标记，与金矿轮廓/颜色明显区分。
-- 比例：约 0.88 世界单位高；统一标准相机缩放。
-- 组件：主岩块组合、碎石、独立柔和地面阴影；所有面为原创不规则程序化网格。
-- 原创声明：无外部扫描/模型/纹理素材。
+- 由 6 块不规则主岩块（subdivisions 2–3、irregular 0.19–0.24、非对称位置/旋转）+ 7 块基部碎石组成自然轮廓；砂岩（#9A8A73）、暖棕（#B29774）、暗面（#6B6054）、风化顶面（#C1AD8B）四材质，粗糙度 0.88–0.94，体现风化与体积层次。
+- 与金矿明确区分：无金色/石英高光/金属矿脉，仅土色砂岩与碎石；与环境灌木/棕榈轮廓区分。
 
 ## 03 建模要求
-- 源 `.blend`：`~/.warfire/smoke/m1-p0-egypt-art-20261221/sources/egypt_rock.blend`。
-- 画布/锚点：256×256，地面接触锚点 **(128, 192)** px。
-- 逻辑占地、格集合、是否可移除/可攻击、遮挡多边形：**UNSET**；P0 不修改地图或通行数据。
+- 保持画布 **256×256**、锚点 **(128,192)**、无裁切（≥4 px）；高度约 0.88 世界单位；逻辑占地/碰撞 UNSET。
+- 可编辑源 `sources/egypt_rock.blend`；Manifest 记录 sprite/shadow/views（front/side/top/material_detail 384×384）/palette。
 
 ## 04 动画要求
-- P0 静态样张；无动画。
+- 本轮静态单态；无破碎/开采动画（BACKLOG）。
 
 ## 05 渲染要求
-- 统一 Orthographic Yaw 45° / Elevation 30°、2:1、统一三点光和 AgX；透明 RGBA；输出 Beauty + 独立 Shadow。
+- 标准相机 256×256 透明 RGBA 主 sprite + 独立软阴影；正/侧/顶/材质板 384×384 透明 RGBA；无裁切/无黑白镶边。
+- 预览：`previews/environment_views_sheet.png`、`asset_contact_sheet.png`。
 
 ## 06 交付要求
-- `.blend`、`rock.png`、`rock_shadow.png`、Manifest 与哈希；Validator 检查尺寸、Alpha、非空、无裁切、分离阴影、哈希/引用。
+- sprite/shadow/views/manifest；Validator 检查 canvas/anchor、RGBA/透明/非空、无裁切、阴影独立柔和、4 项视图文件与哈希；缺视图负向夹具必须失败。
 
 ## 07 约束
-- 岩石属于自然障碍视觉候选，不改变 C v1.2 自然障碍规则；不出现已停用的木材/石材资源经济表达，不做可采集资源。
-- 未获负责人确认不冻结风格、不批量生产。
+- 不修改 `game/**`、内容包、Schema/协议、地图/正式资源、`art_assets/**`、A/B/C、P00–P15、ADR/UNSET、`temperate_v1`；不提交二进制/不配 LFS；不出现木材/石材经济资源符号。
 
 ## 08 验收状态
-- 技术原型：已生成 Beauty/Shadow 并进入 Asset Validator（以实际报告为准）。
-- 视觉/负责人验收：**待项目负责人确认实际 Godot 画面**；自然障碍逻辑参数 UNSET，未批量生产。
+- 技术原型：M1B-R3-C 已生成并纳入 Asset Validator v3；状态 **IN_REVIEW**；视觉待负责人确认；变体/动画/正式占地 BACKLOG/UNSET。

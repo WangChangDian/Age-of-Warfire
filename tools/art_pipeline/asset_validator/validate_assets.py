@@ -18,6 +18,11 @@ from typing import Any
 
 from PIL import Image, ImageChops, ImageStat
 
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover
+    np = None
+
 DEFAULT_RENDER_DIR = Path.home() / ".warfire" / "smoke" / "m1b-r3-work-20261222"
 DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "config" / "p0_egypt_age1.json"
 
@@ -618,24 +623,29 @@ def main() -> int:
             preview_errors.append(f"unreadable:{rel}:{exc}")
     check("town_preview_sheets", not preview_errors, {"errors": preview_errors})
 
-    # 5. Palm layers, crown edge hygiene, and separate shadow.
+    # 5. Palm layers, variants, P06 views, crown edge hygiene, and separate shadow.
     palm = assets.get("palm_tree", {})
     p_exp = expected_assets["palm_tree"]
     check("palm_tree_present", bool(palm), {"draft_id": palm.get("draft_id")})
     check("palm_tree_metadata", palm.get("canvas") == p_exp["canvas"] and palm.get("anchor_px") == p_exp["anchor_px"], {"canvas": palm.get("canvas"), "anchor_px": palm.get("anchor_px")})
     layers = palm.get("layers", {})
+    palm_layer_bbox_errors: list[str] = []
     for role in p_exp["layer_roles"]:
         rel = layers.get(role, {}).get("path")
         p = root / "runtime" / rel if rel else root / "__missing__"
         ok, stats, img = check_png(p, tuple(p_exp["canvas"]), True)
         check(f"palm_tree_layer_{role}", ok, {"path": rel, "size": stats.get("size"), "alpha_range": [stats.get("alpha_min"), stats.get("alpha_max")], "problems": stats.get("problems") or stats.get("error")})
+        if role in ("trunk", "canopy", "full_preview") and stats.get("bbox"):
+            x0, y0, x1, y1 = stats["bbox"]
+            w, h = p_exp["canvas"]
+            if x0 < 4 or y0 < 4 or x1 > w - 4 or y1 > h - 4:
+                palm_layer_bbox_errors.append(f"{role}:crop_touches_margin bbox={stats['bbox']}")
         if role == "shadow" and img is not None:
             check("palm_tree_shadow_separate_soft_alpha", stats.get("alpha_min") == 0 and stats.get("alpha_max", 0) > 0 and stats.get("partial_pixels", 0) > 0, {"alpha_range": [stats.get("alpha_min"), stats.get("alpha_max")], "partial_pixels": stats.get("partial_pixels")})
         if role == "canopy" and img is not None:
             rgba = img.convert("RGB")
             a = img.getchannel("A")
             lumas = []
-            total = 0
             for (r, g, b), alpha in zip(rgba.getdata(), a.getdata()):
                 if 8 <= alpha <= 220:
                     luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0
@@ -644,11 +654,59 @@ def main() -> int:
             mean_luma = sum(lumas) / total if total else 0.0
             extreme = sum(1 for v in lumas if v < 0.02 or v > 0.98) / total if total else 1.0
             check("palm_canopy_transparent_edge_no_white_black_fringe", total > 100 and 0.04 <= mean_luma <= 0.92 and extreme <= 0.15, {"semi_transparent_pixels": total, "mean_edge_luma": round(mean_luma, 5), "extreme_white_black_fraction": round(extreme, 5)})
+    check("palm_tree_layers_no_crop", not palm_layer_bbox_errors, {"errors": palm_layer_bbox_errors})
     trunk_layer = layers.get("trunk", {}).get("path")
     canopy_layer = layers.get("canopy", {}).get("path")
     check("palm_trunk_canopy_layer_paths_separate", bool(trunk_layer) and bool(canopy_layer) and trunk_layer != canopy_layer, {"trunk": trunk_layer, "canopy": canopy_layer})
+    expected_palm_variants = list(p_exp.get("variants_required", []))
+    palm_variants = palm.get("variants", {}) if isinstance(palm.get("variants"), dict) else {}
+    variant_errors: list[str] = []
+    variant_hashes: set[str] = set()
+    for vname in expected_palm_variants:
+        entry = palm_variants.get(vname, {})
+        rel = entry.get("path") if isinstance(entry, dict) else None
+        expected_sha = entry.get("sha256") if isinstance(entry, dict) else None
+        vp = root / "runtime" / rel if rel else root / "__missing__"
+        ok, stats, _ = check_png(vp, tuple(p_exp["canvas"]), True)
+        hash_ok = vp.is_file() and sha256_file(vp) == expected_sha
+        if not ok or not hash_ok:
+            variant_errors.append(f"{vname}: ok={ok} hash_ok={hash_ok} path={rel}")
+        if stats.get("bbox"):
+            x0, y0, x1, y1 = stats["bbox"]
+            w, h = p_exp["canvas"]
+            if x0 < 4 or y0 < 4 or x1 > w - 4 or y1 > h - 4:
+                variant_errors.append(f"{vname}:crop_touches_margin bbox={stats['bbox']}")
+        if expected_sha:
+            variant_hashes.add(expected_sha)
+    if len(expected_palm_variants) >= 2 and len(variant_hashes) < 2:
+        variant_errors.append("palm variants are not visually distinct (identical hashes)")
+    check("palm_tree_variants", set(palm_variants.keys()) >= set(expected_palm_variants) and not variant_errors, {"expected": expected_palm_variants, "actual": sorted(palm_variants.keys()), "errors": variant_errors})
 
-    # 6. Environment / resource samples and shadows.
+    def check_env_views(asset_name: str, asset: dict) -> None:
+        expected_views = expected_assets[asset_name].get("views", {})
+        views = asset.get("views", {}) if isinstance(asset.get("views"), dict) else {}
+        check(
+            f"environment_views_{asset_name}",
+            set(views.keys()) == set(expected_views.keys()),
+            {"expected": sorted(expected_views.keys()), "actual": sorted(views.keys())},
+        )
+        for view_name, view_size in expected_views.items():
+            entry = views.get(view_name, {}) if isinstance(views.get(view_name), dict) else {}
+            rel = entry.get("path")
+            expected_sha = entry.get("sha256")
+            vp = root / "runtime" / rel if rel else root / "__missing__"
+            ok, stats, _ = check_png(vp, (int(view_size[0]), int(view_size[1])), True)
+            hash_ok = vp.is_file() and sha256_file(vp) == expected_sha
+            label_info = entry.get("material_order") if view_name == "material_detail" else None
+            check(
+                f"environment_view_{asset_name}_{view_name}",
+                ok and hash_ok,
+                {"path": rel, "size": stats.get("size"), "hash_ok": hash_ok, "problems": stats.get("problems") or stats.get("error"), "material_order": label_info},
+            )
+
+    check_env_views("palm_tree", palm)
+
+    # 6. Environment / resource samples, shadows, P07/P08/P11 views.
     for asset_name in ("desert_shrub", "rock", "berry_bush", "gold_mine"):
         exp = expected_assets[asset_name]
         asset = assets.get(asset_name, {})
@@ -665,15 +723,96 @@ def main() -> int:
         ok_sh, stats_sh, _ = check_png(shadow_p, tuple(exp["canvas"]), True)
         soft_shadow = stats_sh.get("alpha_min") == 0 and stats_sh.get("alpha_max", 0) > 0 and stats_sh.get("partial_pixels", 0) > 0
         check(f"{asset_name}_shadow_separate", ok_sh and soft_shadow, {"path": shadow_rel, "stats": stats_sh})
+        check_env_views(asset_name, asset)
 
-    # 7. Terrain tiles and atlas checks.
+    # 7. Terrain: seamless topdown masters, 96-tile connection coverage, edge semantics, legacy contrast, atlas strip.
     terrain = runtime.get("terrain", {})
     t_terrain = expected_assets["terrain"]
+    tile_order = list(t_terrain["tile_order"])
     check("terrain_present", bool(terrain), {"tile_count": len(terrain.get("tiles", {}))})
-    tile_order = t_terrain["tile_order"]
-    check("terrain_tile_order_complete", terrain.get("tile_order") == tile_order and len(terrain.get("tiles", {})) == len(tile_order), {"actual_order": terrain.get("tile_order"), "expected_count": len(tile_order)})
+    check("terrain_tile_order_complete", terrain.get("tile_order") == tile_order and len(terrain.get("tiles", {})) == len(tile_order), {"actual_count": len(terrain.get("tile_order", [])), "expected_count": len(tile_order)})
+
+    config_terrain_errors: list[str] = []
+    pairs_cfg = t_terrain.get("connection_pairs", {})
+    if set(pairs_cfg.keys()) != {"grass_sand", "sand_water", "grass_water"}:
+        config_terrain_errors.append(f"connection_pairs keys={sorted(pairs_cfg.keys())}")
+    union_masks: set[int] = set()
+    for pair_name, pdef in pairs_cfg.items():
+        masks = sorted(int(name.rsplit("_", 1)[1]) for name in pdef.get("tiles", []))
+        if masks != list(range(1, 16)):
+            config_terrain_errors.append(f"{pair_name}: masks={masks}")
+        union_masks.update(masks)
+        if pdef.get("center") not in ("grass", "sand", "water") or pdef.get("overlay") not in ("grass", "sand", "water"):
+            config_terrain_errors.append(f"{pair_name}: invalid center/overlay")
+    shapes_cfg = t_terrain.get("connection_shapes", {})
+    expected_shape_names = {"straight_edge", "outer_corner", "inner_corner", "t_junction", "cross"}
+    if set(shapes_cfg.keys()) != expected_shape_names:
+        config_terrain_errors.append(f"connection_shapes keys={sorted(shapes_cfg.keys())}")
+    shape_masks: set[int] = set()
+    for shape_name, sdef in shapes_cfg.items():
+        masks = [int(v) for v in sdef.get("masks", [])]
+        if not masks:
+            config_terrain_errors.append(f"shape {shape_name} has no masks")
+        shape_masks.update(masks)
+    if shape_masks != set(range(1, 16)):
+        config_terrain_errors.append(f"shape mask union={sorted(shape_masks)}")
+    triple_key = t_terrain.get("triple_junction_tile", "")
+    if triple_key not in tile_order:
+        config_terrain_errors.append(f"triple junction tile {triple_key!r} missing from tile_order")
+    for base_kind, names in t_terrain.get("base_tiles", {}).items():
+        if len(names) != 16:
+            config_terrain_errors.append(f"base {base_kind} variant count={len(names)} expected=16")
+        for name in names:
+            if name not in tile_order:
+                config_terrain_errors.append(f"base tile {name} missing from tile_order")
+    check("terrain_connection_contract", not config_terrain_errors, {"errors": config_terrain_errors})
+
+    runtime_terrain_errors: list[str] = []
+    runtime_tiles = terrain.get("tiles", {})
+    if set(runtime_tiles.keys()) != set(tile_order):
+        runtime_terrain_errors.append(f"runtime tiles keys mismatch: missing={sorted(set(tile_order) - set(runtime_tiles.keys()))[:6]} extra={sorted(set(runtime_tiles.keys()) - set(tile_order))[:6]}")
+    rt_pairs = terrain.get("connection_pairs", {})
+    for pair_name, pdef in pairs_cfg.items():
+        for name in pdef.get("tiles", []):
+            if name not in runtime_tiles:
+                runtime_terrain_errors.append(f"missing connection tile {name}")
+        if set(rt_pairs.get(pair_name, {}).get("tiles", [])) != set(pdef.get("tiles", [])):
+            runtime_terrain_errors.append(f"runtime connection_pair {pair_name} tiles mismatch")
+    if terrain.get("triple_junction_tile") != triple_key:
+        runtime_terrain_errors.append("runtime triple_junction_tile mismatch")
+    check("terrain_connection_coverage", not runtime_terrain_errors, {"errors": runtime_terrain_errors[:20]})
+
+    topdown_errors: list[str] = []
+    master_means: dict[str, tuple[float, float, float]] = {}
+    expected_masters = {"sand": "sand", "grass": "grass", "shallow_water": "shallow_water"}
+    masters_manifest = terrain.get("topdown_masters", {})
+    for key, filename in expected_masters.items():
+        entry = masters_manifest.get(key, {}) if isinstance(masters_manifest.get(key), dict) else {}
+        rel = entry.get("path")
+        mp = root / "runtime" / rel if rel else root / "__missing__"
+        if not mp.is_file():
+            topdown_errors.append(f"{key}: missing file {rel}")
+            continue
+        if sha256_file(mp) != entry.get("sha256"):
+            topdown_errors.append(f"{key}: sha mismatch")
+        with Image.open(mp) as raw_img:
+            if raw_img.format != "PNG" or raw_img.size != (512, 512):
+                topdown_errors.append(f"{key}: format/size {raw_img.format}/{raw_img.size}")
+            if np is not None:
+                arr = np.asarray(raw_img.convert("RGB"), dtype=np.float64)
+                seam_h = float(np.abs(arr[:, 0, :] - arr[:, -1, :]).mean())
+                inner_h = float(np.abs(arr[:, 1:, :] - arr[:, :-1, :]).mean())
+                seam_v = float(np.abs(arr[0, :, :] - arr[-1, :, :]).mean())
+                inner_v = float(np.abs(arr[1:, :, :] - arr[:-1, :, :]).mean())
+                if seam_h > inner_h * 2.2 + 1.0 or seam_v > inner_v * 2.2 + 1.0:
+                    topdown_errors.append(f"{key}: seam discontinuity h={seam_h:.3f}/{inner_h:.3f} v={seam_v:.3f}/{inner_v:.3f}")
+                master_means[key] = tuple(float(v) for v in arr.mean(axis=(0, 1)))
+            else:
+                topdown_errors.append("numpy unavailable for seam check")
+    check("terrain_topdown_masters", not topdown_errors, {"errors": topdown_errors, "masters": sorted(masters_manifest.keys())})
+
     for key in tile_order:
-        entry = terrain.get("tiles", {}).get(key, {})
+        entry = runtime_tiles.get(key, {})
         rel = entry.get("path")
         p = root / "runtime" / rel if rel else root / "__missing__"
         ok, stats, img = check_png(p, tuple(t_terrain["canvas"]), True)
@@ -691,9 +830,72 @@ def main() -> int:
             if max(stat.stddev) < 0.5:
                 errors.append("flat_tile_without_texture_variation")
         check(f"terrain_tile_{key}", not errors, {"path": rel, "size": stats.get("size"), "errors": errors})
-    # Transition tiles must actually differ left/right.
-    for key in ("sand_grass_transition", "sand_water_transition"):
-        rel = terrain.get("tiles", {}).get(key, {}).get("path")
+
+    # Substantive connection edge semantics: masked edges must match the overlay terrain master colour,
+    # unmasked edges and the tile center must match the center terrain master colour.
+    semantics_errors: list[str] = []
+    if master_means and np is not None:
+        edge_points = {1: (32, 16), 2: (96, 16), 4: (96, 48), 8: (32, 48)}
+        for pair_name, pdef in pairs_cfg.items():
+            center = str(pdef.get("center"))
+            overlay = str(pdef.get("overlay"))
+            center_key = "shallow_water" if center == "water" else center
+            overlay_key = "shallow_water" if overlay == "water" else overlay
+            if center_key not in master_means or overlay_key not in master_means:
+                continue
+            center_mean = np.array(master_means[center_key])
+            overlay_mean = np.array(master_means[overlay_key])
+            for name in pdef.get("tiles", []):
+                mask = int(name.rsplit("_", 1)[1])
+                rel = runtime_tiles.get(name, {}).get("path")
+                tp = root / "runtime" / rel if rel else root / "__missing__"
+                if not tp.is_file():
+                    semantics_errors.append(f"{name}: missing")
+                    continue
+                with Image.open(tp) as timg:
+                    arr = np.asarray(timg.convert("RGBA"), dtype=np.float64)
+                for bit, (px, py) in edge_points.items():
+                    pixel = arr[py, px, :3]
+                    d_center = float(np.linalg.norm(pixel - center_mean))
+                    d_overlay = float(np.linalg.norm(pixel - overlay_mean))
+                    if np.abs(d_center - d_overlay) < 4.0:
+                        semantics_errors.append(f"{name}: edge bit {bit} ambiguous center={d_center:.1f} overlay={d_overlay:.1f}")
+                    elif mask & bit:
+                        if not (d_overlay < d_center):
+                            semantics_errors.append(f"{name}: masked edge bit {bit} looks like center ({d_center:.1f} vs {d_overlay:.1f})")
+                    else:
+                        if not (d_center < d_overlay):
+                            semantics_errors.append(f"{name}: unmasked edge bit {bit} looks like overlay ({d_center:.1f} vs {d_overlay:.1f})")
+                center_px = arr[32, 64, :3]
+                if mask == 15:
+                    dc = float(np.linalg.norm(center_px - center_mean))
+                    do = float(np.linalg.norm(center_px - overlay_mean))
+                    if not (dc < do):
+                        semantics_errors.append(f"{name}: cross center does not preserve center terrain ({dc:.1f} vs {do:.1f})")
+    else:
+        semantics_errors.append("master mean colours unavailable")
+    check("terrain_connection_edge_semantics", not semantics_errors, {"errors": semantics_errors[:20], "error_count": len(semantics_errors)})
+
+    triple_errors: list[str] = []
+    triple_entry = runtime_tiles.get(triple_key, {})
+    triple_rel = triple_entry.get("path")
+    triple_p = root / "runtime" / triple_rel if triple_rel else root / "__missing__"
+    ok_tri, stats_tri, img_tri = check_png(triple_p, (128, 64), True)
+    if not ok_tri:
+        triple_errors.append(f"triple tile invalid: {stats_tri.get('problems') or stats_tri.get('error')}")
+    if img_tri is not None:
+        base_hash = sha256_file(triple_p)
+        for base_names in t_terrain.get("base_tiles", {}).values():
+            for bn in base_names[:1]:
+                brel = runtime_tiles.get(bn, {}).get("path")
+                bp = root / "runtime" / brel if brel else None
+                if bp and bp.is_file() and sha256_file(bp) == base_hash and triple_rel != brel:
+                    triple_errors.append(f"triple tile identical to base {bn}")
+    check("terrain_triple_junction_tile", not triple_errors, {"path": triple_rel, "errors": triple_errors})
+
+    # Legacy left-right transition samples (kept for continuity with earlier validator IDs).
+    for key in t_terrain.get("legacy_transition_tiles", ["sand_grass_transition", "sand_water_transition"]):
+        rel = runtime_tiles.get(key, {}).get("path")
         if rel and (root / "runtime" / rel).is_file():
             img = Image.open(root / "runtime" / rel).convert("RGB")
             w, h = img.size
@@ -857,6 +1059,22 @@ def main() -> int:
                 and building_tokens.get("front_after_building") == "true"
                 and building_tokens.get("note") == "sort_key_position_only_not_pixel_occlusion_assertion"
             )
+            auto_lines = _lines_with_prefix(log_lines, "TERRAIN_AUTOTILE_CHECK")
+            auto_ok = len(auto_lines) >= 1
+            for auto_line in auto_lines:
+                auto_tokens = parse_key_values(auto_line)
+                try:
+                    auto_ok = auto_ok and (
+                        auto_tokens.get("ok") == "true"
+                        and int(auto_tokens.get("base_cells", "0")) > 0
+                        and int(auto_tokens.get("grass_sand_edges", "0")) > 0
+                        and int(auto_tokens.get("sand_water_edges", "0")) > 0
+                        and int(auto_tokens.get("grass_water_edges", "0")) > 0
+                        and auto_tokens.get("used_cells") == "529"
+                    )
+                except ValueError:
+                    auto_ok = False
+            marker_checks["TERRAIN_AUTOTILE_CHECK"] = auto_ok
             marker_checks["NO_FAILURE_MARKERS"] = "GODOT_PROTOTYPE_FAIL" not in log_text
             marker_checks["LEGACY_OCCLUSION_MARKERS_ABSENT"] = (
                 not _lines_with_prefix(log_lines, "TREE_OCCLUSION_SORT")

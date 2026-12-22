@@ -1,37 +1,35 @@
-# P0 美术资产生产任务书：金矿（黄金资源视觉样张）
+# P0 美术资产生产任务书：古埃及金矿（黄金资源视觉）
 
-> 状态：**P0 PROVISIONAL**；仅验证黄金资源视觉辨识，不定义储量、刷新或采集规则。
+> 状态：**P0 PROVISIONAL 技术/视觉原型任务书（IN_REVIEW）**；不属于正式内容包，不代表最终美术规格、风格冻结或已批准批量生产。
+> 对应轮次：M1B-R3-C（按 P06–P11 / C v1.2 / MAP_ART_GUIDELINES / ART_DIRECTION 重做）；合规对照见 [PROMPT_COMPLIANCE_M1B-R3.md](../PROMPT_COMPLIANCE_M1B-R3.md)。
 
 ## 01 基础信息
-- 资产 ID（草稿）：`p0.resource.gold.gold_mine`
-- 中文名：金矿；类别：黄金资源视觉样张
-- 环境/资源：古埃及沙漠旱地；版本：P0 draft 2026-12-21
-- 对应：ADR-0017/0020、C v1.2 §06/§13/§20/§24、P00/P11/P13/P15。
+- 资产 ID（草稿，非注册 ID）：`p0.environment.gold_mine`
+- 中文名：金矿脉（黄金资源视觉样张）
+- 类别：resource_visual（gold）；文明：古埃及；时代：Age I
+- 版本：P0 draft 2026-12-21（2026-12-22 M1B-R3-C 重做）
+- 对应章节：P11/P14/P15、C v1.2 §05/§21、MAP_ART_GUIDELINES、ART_DIRECTION、ASSET_SPECIFICATION、B 古埃及 §02/04。参考方式：规范 + 古埃及图鉴配色参考；无专属参考图；脚本不读取/嵌入参考图；全部原创程序化。
 
 ## 02 视觉设计
-- 视觉候选：深褐/赭色/石英灰低模岩体，表面嵌有高亮金属金色矿块与金色薄矿脉，金属度/粗糙度与粗糙岩石明显区分；不得与普通岩石混淆。
-- 比例：约 1.0 世界单位高；统一标准相机缩放。
-- 组件：岩体组合、金块、金矿脉面片、独立柔和地面阴影。
-- 原创声明：仅原创程序化几何与材质，无外部模型/纹理/照片。
+- 7 块暗岩/赭岩主块（深岩 #4D453E / 赭岩 #7A654D，subdivisions 2–3）+ 4 条浅灰石英脉（#C6BCAF）+ 4 条石英矿脉块 + 14 颗高亮金块（#F2C34D，metallic 0.80，roughness 0.28，emission 0.16）+ 4 条金脉板；上/前面明显高光，小尺寸即可读作金矿。
+- 与普通岩石明确区分：更暗岩体 + 石英浅灰 + 金色高光/金属度；不出现木材/石材资源符号。
 
 ## 03 建模要求
-- 源 `.blend`：`~/.warfire/smoke/m1-p0-egypt-art-20261221/sources/egypt_gold_mine.blend`。
-- 画布/锚点：256×256，地面接触锚点 **(128, 192)** px。
-- 逻辑储量、采集点、刷新/自动刷新、占地/遮挡、资源 ID 注册与数值：全部 **UNSET**；P0 不修改旧内容包或新地图数据。
+- 保持画布 **256×256**、锚点 **(128,192)**、无裁切（≥4 px）；高度约 1.0 世界单位；逻辑储量/采集值/碰撞 UNSET（仅 `resource_visual_only="gold"`，不写玩法数值）。
+- 可编辑源 `sources/egypt_gold_mine.blend`；Manifest 记录 sprite/shadow/views（front/side/top/material_detail 384×384）/palette/gameplay_values=UNSET_NOT_MODIFIED。
 
 ## 04 动画要求
-- P0 静态 normal 视觉样张；耗尽态/闪光/采集反馈不在本轮范围。
+- 本轮静态单态；耗尽/开采动画/再生状态未实现（BACKLOG）。
 
 ## 05 渲染要求
-- 统一 Orthographic Yaw 45° / Elevation 30°、2:1、统一灯光与 AgX、透明 RGBA；金矿金属高光需在统一光照下稳定，不另设灯光方向；Shadow 独立。
+- 标准相机 256×256 透明 RGBA + 独立软阴影；正/侧/顶/材质板 384×384 透明 RGBA；不裁切。
+- 预览：`previews/environment_views_sheet.png`、`asset_contact_sheet.png`。
 
 ## 06 交付要求
-- `.blend`、`gold_mine.png`、`gold_mine_shadow.png`、Manifest 与哈希；Validator 检查尺寸、Alpha、非空、无裁切、分离阴影、哈希/引用。
+- sprite/shadow/views/manifest；Validator 检查 canvas/anchor、RGBA/透明/非空、无裁切、阴影独立柔和、4 项视图文件与哈希；缺视图负向夹具必须失败。
 
 ## 07 约束
-- 只作黄金资源视觉候选；不得由图片推导储量、刷新规则、采集阈值或经济数值；不引入第三资源/木材石材经济/地形高低。
-- 未获负责人确认前不批量生产、不冻结风格。
+- 不修改 `game/**`、内容包、Schema/协议、地图/正式资源、`art_assets/**`、A/B/C、P00–P15、ADR/UNSET、`temperate_v1`；不提交二进制/不配 LFS；不出现木材/石材经济资源符号。
 
 ## 08 验收状态
-- 技术原型：已作为黄金资源视觉样张生成 Beauty/Shadow 并进入 Asset Validator（以实际报告为准）。
-- 视觉/负责人验收：**待项目负责人确认实际 Godot 画面**；资源规则/储量/刷新 UNSET，未批量生产。
+- 技术原型：M1B-R3-C 已生成并纳入 Asset Validator v3；状态 **IN_REVIEW**；视觉待负责人确认；耗尽/开采动画、正式资源数值 BACKLOG/UNSET。

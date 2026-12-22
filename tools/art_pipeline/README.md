@@ -1,6 +1,6 @@
 # Warfire 2.5D Art Pipeline（M1B P0 古埃及技术原型骨架，M1B-R3-A 进行中）
 
-> 状态：**P0 PROVISIONAL 技术验证骨架（IN_REVIEW）**。M1B-R3-A 已修正八方向映射并重做古埃及 Age I 村民（A-Pose、四动作全 8 方向、P01 视图）；M1B-R3-B 已按 P03/B 重做古埃及 Age I 城镇中心（去展示底座/太阳徽记、5×5 视觉 footprint 768×768 画布、P03 全部视图与拆分/材质板）；M1B-R3-C/D 与最终全量证据（`m1b-r3-egypt-art-20261222/`）待后续批次。本目录只包含可复现的文本脚本、配置、资产任务书与隔离 Godot 原型模板；不是正式内容包，不接入 `game/godot` 启动/战斗流程，不替换 `temperate_v1`，不授权批量生产。
+> 状态：**P0 PROVISIONAL 技术验证骨架（IN_REVIEW）**。M1B-R3-A 已修正八方向映射并重做古埃及 Age I 村民（A-Pose、四动作全 8 方向、P01 视图）；M1B-R3-B 已按 P03/B 重做古埃及 Age I 城镇中心（去展示底座/太阳徽记、5×5 视觉 footprint 768×768 画布、P03 全部视图与拆分/材质板）；M1B-R3-C 已按 P06–P11/C 重做地表（3×512 无缝正俯视母版→96 格 128×64 连接瓦片+三地形交汇，Godot 自动连接映射）与自然/资源样张（棕榈 2 变体、灌木/岩石/浆果/金矿 + 正/侧/顶/材质视图）；M1B-R3-D 与最终全量证据（`m1b-r3-egypt-art-20261222/`）待后续批次。本目录只包含可复现的文本脚本、配置、资产任务书与隔离 Godot 原型模板；不是正式内容包，不接入 `game/godot` 启动/战斗流程，不替换 `temperate_v1`，不授权批量生产。
 
 ## 1. 范围与原创边界
 
@@ -22,7 +22,8 @@ tools/art_pipeline/
 │   ├── character_egypt.py                    # 古埃及 Age I 村民（A-Pose、16 骨骼 Idle8/Walk10/Gather8/Build8、材质/道具/队色网格）
 │   ├── assets_egypt.py                       # 城镇中心（5×5 视觉 footprint/结构化拆分组）、棕榈、灌木、岩石、浆果、金矿、地表
 │   └── render_p0.py                          # 标定/单资产/单动作/单方向/批量/基准/方向投影校验/P01 视图入口
-├── atlas_builder/build_atlases.py            # Alpha RGB 外扩、四动作高低图集、视图/方向/队色 Mask 预览、地形条带
+├── terrain_builder/build_terrain_tiles.py    # 无缝正俯视 512 母版 → 2:1 等轴测 128×64 瓦片（48 变体+45 连接+三地形交汇）
+├── atlas_builder/build_atlases.py            # Alpha RGB 外扩、四动作高低图集、视图/方向/队色 Mask、地形/环境预览
 ├── asset_validator/validate_assets.py        # Validator v3：方向三向量+投影/四动作/帧高/视图/图集/Mask/哈希/Godot 证据检查
 ├── godot_prototype/
 │   ├── project.godot / main.tscn / main.gd   # 隔离 Godot 4.8 原型场景（动态构建，无产品接入）
@@ -136,11 +137,13 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 ├── runtime/                                  # Alpha RGB 外扩后的运行时副本
 │   ├── atlases/villager_{idle,walk,gather,build}_{high,low}.png
 │   ├── atlases/villager_{idle,walk,gather,build}_mask_{high,low}.png
-│   ├── atlases/terrain_atlas.png             # 10 x 128x64 横向条带
+│   ├── atlases/terrain_atlas.png             # 96 x 128x64 横向条带（12288x64）
+│   ├── terrain_topdown/{sand,grass,shallow_water}.png  # 512x512 无缝正俯视母版
+│   ├── terrain/*.png                         # 96 张 128x64 菱形瓦片（基础变体/连接/三地形交汇）
 │   ├── villager_views/*.png                  # 9 项交付视图（含 team_mask_regions）
 │   ├── buildings/egypt/age_01/town_center/   # 768 game/mask/shadow + front/back/left/right/plan + breakdown + materials + mask_regions + breakdown/*.png
 │   ├── units/egypt/age_01/villager/...       # 单帧 + local mask
-│   ├── environment/... / terrain/...
+│   ├── environment/{palm_tree,desert_shrub,rock,berry_bush,gold_mine}/ # sprite/shadow/layers + variant + views/*.png
 ├── previews/asset_contact_sheet.png
 ├── previews/villager_{idle,walk,gather,build}_8dirs.png   # 严格 N,NE,E,SE,S,SW,W,NW 顺序
 ├── previews/villager_orientation_reference.png            # 逻辑 i/j 轴、指南针、8 方向箭头与实际帧
@@ -148,8 +151,11 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 ├── previews/town_center_views_sheet.png                   # P03 城镇中心全部视图/拆分/材质/队色汇总
 ├── previews/town_center_breakdown.png                     # 6 组结构拆分（仅评审）
 ├── previews/town_center_materials.png                     # 12 材质细节板（带标签，仅评审）
-├── previews/terrain_tile_samples.png
-├── previews/terrain_mosaic_check.png         # 21x21 地表大范围拼接检查（仅评审；地表重做待任务 C）
+├── previews/terrain_topdown_masters.png      # 512 无缝母版 + 2x2 平铺检查
+├── previews/terrain_tile_samples.png         # 96 张 128x64 瓦片（含 45 连接 + 三地形交汇）
+├── previews/terrain_mosaic_check.png         # 21x21 与 Godot 同映射拼接检查（无格线/棋盘）
+├── previews/terrain_triple_junction_sample.png # 三地形交汇样张
+├── previews/environment_views_sheet.png      # 棕榈/灌木/岩石/浆果/金矿 正/侧/顶+材质细节
 ├── screenshots/01,01b,02,03,04,05_*.png      # 6 张 clean 真实 Godot 4.8 视口截图（无技术说明条）
 ├── annotated/02,03,04,05,06_*.png            # 5 张技术标定/遮挡/方向/队色标注图（07/最终版由任务 E 重拍）
 ├── logs/*.log                                # 标定/渲染/基准/图集/Godot/Validator/自测/校验日志
@@ -157,7 +163,7 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 ├── benchmark.json
 ├── manifest_draft.json                       # v2：direction_table/direction_validation/四动作/视图清单
 ├── runtime_manifest.json                     # v2：运行时哈希/图集/视图/方向校验
-├── validator_report.json                     # v3：169 checks（M1B-R3-B 工作目录运行）
+├── validator_report.json                     # v3：287 checks（M1B-R3-C 工作目录运行）
 └── godot_prototype.log
 ```
 
@@ -171,7 +177,7 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 - P0 任务书中的逻辑占地/碰撞半径/资源储量/刷新/地形倍率均为 **UNSET** 或明确占位，不写入正式内容包、Schema、地图数据、Catalog Hash、`simulation_version`、网络协议或 AIProfile。
 - 所有视觉结果只是 P0 样张：在项目负责人确认实际 Godot 画面之前，不冻结最终美术风格、不批量生产 20 文明/四时代、不删除 `temperate_v1` 旧矢量回退。
 - 村民四动作（M1B-R3-A P0 PROVISIONAL）：Idle 8f @8 FPS（125ms）、Walk 10f @10 FPS（100ms）、Gather 8f @8 FPS（125ms）、Build 8f @8 FPS（125ms），各 8 方向；provisional 事件帧仅元数据，不影响玩法/模拟。最终帧数/FPS、Attack/Hurt/Death、建筑三态、资源耗尽帧、水波动画、VFX 完整集与正式低画质简化均为 UNSET / BACKLOG。
-- M1B-R3-A 已重做村民与方向映射；M1B-R3-B 已重做城镇中心（去展示底座/太阳徽记、5×5 视觉 footprint、P03 全视图/拆分组/材质板）；仍余：地表无缝与连接瓦片、植被/资源重做（P06–P11/C §15–22，M1B-R3-C/D）以及 Godot 07 指南针/三档缩放/最终 clean+annotated 截图与最终全量证据目录（任务 E）。
+- M1B-R3-A 已重做村民与方向映射；M1B-R3-B 已重做城镇中心（去展示底座/太阳徽记、5×5 视觉 footprint、P03 全视图/拆分组/材质板）；M1B-R3-C 已重做地表与自然/资源样张：3 张 512×512 无缝正俯视母版→96 张 128×64 菱形瓦片（每地形 16 宏变体=48 + 2 旧过渡 + 3 对×15 连接=45 + 三地形交汇 1），Godot `_terrain_type`/`_terrain_tile_name` 自动连接映射（`TERRAIN_AUTOTILE_CHECK` 三种连接边均使用、529 cells、ok=true），21×21/1280×720/960×540 无可辨格线/棋盘；棕榈 2 变体（节纹树干/三圈羽叶/椰枣），沙漠灌木/岩石/浆果/金矿各重做并输出正/侧/顶+材质细节 4 视图（5 资产共 20 张 384×384）与 `previews/environment_views_sheet.png`。仍余：Godot 07 指南针/三档缩放/最终 clean+annotated 截图与最终全量证据目录（任务 E）；道路/桥梁/沼泽/完整水岸/全部主题组合、水波动画、4–8 全棕榈变体、环境/资源变体/耗尽态列 BACKLOG。
 - M1B-R3-B 城镇中心为静态单态 normal P0 样张（768×768、锚点 (384,560)、front_axis=local_+Y、5×5 视觉 footprint 基线 640×320 px 菱形、逻辑 footprint UNSET、独立接触阴影、仅两条门旗为队色 Mask 实测 1.42%）；normal/damaged/constructing 三态、时代升级外观与建造动画均为 BACKLOG，未实现；已移除旧展示底座与太阳徽记。多数环境物件仍是静态单帧。
 - 程序化低模适合验证坐标、相机、尺度、方向、Mask 和图集/引擎导入；最终文化细节、拓扑/UV/权重/动作清洗、无缝过渡与视觉润色仍建议人工美术或经负责人批准的外部 image-to-3D/人工建模支持。
 
@@ -234,3 +240,11 @@ M1B-R3-A 追加的必读古埃及图鉴参考（只作造型/文化/配色/材�
 - P03 视图：front/back/left/right/plan 正交 512×512；结构拆分 `breakdown` 1920×1360（6 个 640×640 raw panel：walls/gate/main_hall/roof_beams/awning/props）；材质板 `materials` 768×512（12 种共享材质）；`team_mask_regions` 1024×512；`previews/town_center_views_sheet.png`、`previews/town_center_breakdown.png`、`previews/town_center_materials.png`；Manifest 记录 `views`/`preview_sheets`/`front_axis`/footprint 字段。
 - 校验：Blender `--mode assets --asset town_center --samples 24` 全量成功；`atlas_builder` → `runtime_files=589 atlases=17`；Godot 4.8 隔离原型重新运行 `GODOT_PROTOTYPE_OK clean_screenshots=6 annotated_screenshots=5 failures=0`（`01/01b/03/06` 已适配 5×5 建筑且不裁切；`06` gold 菱形改为 5×5 视觉占位并标明逻辑 UNSET；`03` 仅 sort-key 位置检查）；Asset Validator v3 **169/169 PASS**；`test_art_pipeline.py` 通过（`negative_fixtures=14`，新增缺城镇视图/旧 canvas/缺 mask/错误 footprint 负向夹具与禁太阳徽记/展示底座/旧 3×3 文案静态守卫）；`verify_sha256sums.py`、`check_docs_links.py`、`git diff --check` 通过。
 - 状态：**IN_REVIEW**；静态单态 normal，三态/升级/建筑动画与生产级拓扑/UV 列 BACKLOG；未批量生产/未冻结风格；未运行 `tools/ci.sh` 或 `--full`（留任务 E 最终一次）；工作证据 `~/.warfire/smoke/m1b-r3-work-20261222/EVIDENCE_M1B-R3-B.md`；旧目录只读保留。
+
+### 9.4 M1B-R3-C 地表与自然/资源验证快照（2026-12-22，状态 IN_REVIEW）
+
+- 地表：`terrain_builder/build_terrain_tiles.py` 生成 `sand`/`grass`/`shallow_water` 三张 **512×512** 周期无缝正俯视母版（`raw/terrain_topdown/`，seam 指标≈内部相邻像素差，见 `logs/terrain_assets.log`）；按 4×4 宏单元（每地形 16 个基础变体=48 张）转换为 **128×64** RGBA 菱形瓦片；另生成 `grass_sand`/`sand_water`/`grass_water` 各 mask 01–15 共 **45 张连接瓦片**（直边 4 / 外角 4 / 内角 2 / T 形 4 / 十字 1；单侧叠加连续波浪遮罩，边界匹配高优先级邻居）+ 2 张旧左右过渡样张 + 1 张 `triple_junction_sand_grass_water` = **96 格**，地形图集单行水平条带 **12288×64**（保持 128×64 基准与横向 strip 结构、扩展列/清单）。预览：`terrain_topdown_masters.png`、`terrain_tile_samples.png`、`terrain_mosaic_check.png`（21×21 与 Godot 同映射）、`terrain_triple_junction_sample.png`。
+- Godot 自动连接：`main.gd` `_terrain_type(i,j)`（水带/水塘/沙带/草地，优先级 grass<sand<water）+ `_terrain_tile_name(i,j)` 四邻边 bitmask（bit0=(i-1,j)、bit1=(i,j-1)、bit2=(i+1,j)、bit3=(i,j+1)）选择基础宏变体或连接瓦片；`TERRAIN_AUTOTILE_CHECK base_cells=469 grass_sand_edges=23 sand_water_edges=21 grass_water_edges=16 used_cells=529 ok=true`；标准 1280×720/960×540 截图与 21×21 拼接目检无格线/棋盘/菱形边框；TileMapLayer↔WarfireMapProjection 标定误差保持 0 / 529 tiles。
+- 自然/资源：棕榈树重做节纹树干（14 段+13 环+叶鞘/根盘）与三圈 21 片羽叶/椰枣，`variant_a`/`variant_b` 两个轻微变体，保持 384×448/(192,392) 四图层同锚点；沙漠灌木（9 主茎+27 侧枝+约 108 片叶簇+干穗）、岩石（6 主岩块+7 碎石四色风化砂岩）、浆果丛（26 叶簇+4 核心+56 颗红/橙/紫红浆果）、金矿（7 暗岩/赭岩+石英块/脉+14 金块+4 金脉，明显区别于普通岩石）均保持 256×256/(128,192)、独立软阴影、无裁切；5 资产各输出 front/side/top/material_detail 4 张 384×384 视图（共 20 张）与 `previews/environment_views_sheet.png`。
+- 校验：Blender 分别执行 `--mode assets --asset terrain|palm_tree|desert_shrub|rock|berry_bush|gold_mine --samples 20` 全量成功；`atlas_builder` → `runtime_files=699 atlases=17`；Godot `GODOT_PROTOTYPE_OK clean_screenshots=6 annotated_screenshots=5 failures=0`；Asset Validator v3 **287/287 PASS**（含母版 512/seam 指标、96 瓦片、连接契约/覆盖/边缘语义/三地形交汇、5 资产×4 视图、棕榈两变体、既有全部检查）；`test_art_pipeline.py` 通过（`negative_fixtures=16`，新增 `missing_connection_tile`、`missing_env_view` 与静态守卫 96 格/连接契约/视图契约/terrain_builder/Godot autotile 文案）；`verify_sha256sums.py`、`check_docs_links.py`、`git diff --check` 通过。
+- 状态：**IN_REVIEW**；未批量生产/未冻结风格；未改 `game/**`/内容包/Schema/协议/A-B-C/P00–P15/ADR/UNSET/`art_assets/**`/`temperate_v1`；未运行 `tools/ci.sh` 或 `--full`（留任务 E 最终一次）；工作证据 `~/.warfire/smoke/m1b-r3-work-20261222/EVIDENCE_M1B-R3-C.md`；旧目录只读保留。BACKLOG：道路/桥梁/沼泽/完整水岸/全部主题组合、水波动画、4–8 全棕榈变体、环境/资源变体与耗尽态、逻辑地形映射 UNSET。
