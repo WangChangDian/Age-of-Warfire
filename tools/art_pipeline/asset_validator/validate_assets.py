@@ -876,6 +876,105 @@ def main() -> int:
         semantics_errors.append("master mean colours unavailable")
     check("terrain_connection_edge_semantics", not semantics_errors, {"errors": semantics_errors[:20], "error_count": len(semantics_errors)})
 
+    # Quantitative boundary continuity / seam smoothness (M1B-R3-E):
+    # 1) broad soft transition band (not a 1-pixel hard step); 2) bounded local weight gradient;
+    # 3) masked edges remain overlay-consistent; 4) opposite parallel unmasked edges must carry
+    #    the same periodic tangential profile so repeated shoreline tiles meet without a seam.
+    smoothness_errors: list[str] = []
+    smoothness_metrics: list[dict[str, Any]] = []
+    if master_means and np is not None:
+        def _edge_profile(weight_map: np.ndarray, along_di: bool, side: float, samples: int = 41) -> np.ndarray:
+            t = np.linspace(-0.42, 0.42, samples, dtype=np.float64)
+            if along_di:
+                dj = np.full_like(t, side * 0.5)
+                di = t
+            else:
+                di = np.full_like(t, side * 0.5)
+                dj = t
+            # inverse of build_terrain_tiles._tile_geometry: dx=64*(di-dj), dy=32*(di+dj)
+            px = np.clip(np.rint(64.0 * (di - dj) + 63.5).astype(np.int64), 0, 127)
+            py = np.clip(np.rint(32.0 * (di + dj) + 31.5).astype(np.int64), 0, 63)
+            return weight_map[py, px]
+
+        for pair_name, pdef in pairs_cfg.items():
+            center = str(pdef.get("center"))
+            overlay = str(pdef.get("overlay"))
+            center_key = "shallow_water" if center == "water" else center
+            overlay_key = "shallow_water" if overlay == "water" else overlay
+            if center_key not in master_means or overlay_key not in master_means:
+                smoothness_errors.append(f"{pair_name}: master means unavailable")
+                continue
+            c_mean = np.asarray(master_means[center_key], dtype=np.float64)
+            o_mean = np.asarray(master_means[overlay_key], dtype=np.float64)
+            vec = o_mean - c_mean
+            denom = float(np.dot(vec, vec))
+            if denom < 1e-6:
+                smoothness_errors.append(f"{pair_name}: center/overlay colours indistinguishable")
+                continue
+            for name in pdef.get("tiles", []):
+                mask = int(name.rsplit("_", 1)[1])
+                rel = runtime_tiles.get(name, {}).get("path")
+                tp = root / "runtime" / rel if rel else root / "__missing__"
+                if not tp.is_file():
+                    smoothness_errors.append(f"{name}: missing")
+                    continue
+                arr = np.asarray(Image.open(tp).convert("RGBA"), dtype=np.float64)
+                opaque = arr[..., 3] > 200
+                if not opaque.any():
+                    smoothness_errors.append(f"{name}: no opaque pixels")
+                    continue
+                weight = np.clip(((arr[..., :3] - c_mean) @ vec) / denom, 0.0, 1.0)
+                soft = float((((weight > 0.15) & (weight < 0.85)) & opaque).sum() / opaque.sum())
+                gx = np.abs(weight[:, 1:] - weight[:, :-1])
+                vx = opaque[:, 1:] & opaque[:, :-1]
+                gy = np.abs(weight[1:, :] - weight[:-1, :])
+                vy = opaque[1:, :] & opaque[:-1, :]
+                grads = np.concatenate([gx[vx], gy[vy]]) if (vx.any() or vy.any()) else np.array([0.0])
+                max_grad = float(grads.max())
+                masked_means = []
+                for bit, along_di, side in ((1, False, -1.0), (2, True, -1.0), (4, False, 1.0), (8, True, 1.0)):
+                    # bit1=west(edge di=-.5 -> sample along dj); bit2=north(edge dj=-.5 -> along di);
+                    # bit4=east(di=+.5); bit8=south(dj=+.5).
+                    if mask & bit:
+                        prof = _edge_profile(weight, along_di, side)
+                        masked_means.append(float(prof.mean()))
+                min_masked = min(masked_means) if masked_means else 0.0
+                seam_diffs = []
+                if not (mask & 1) and not (mask & 4):
+                    seam_diffs.append(float(np.abs(_edge_profile(weight, False, -1.0) - _edge_profile(weight, False, 1.0)).mean()))
+                if not (mask & 2) and not (mask & 8):
+                    seam_diffs.append(float(np.abs(_edge_profile(weight, True, -1.0) - _edge_profile(weight, True, 1.0)).mean()))
+                max_seam = max(seam_diffs) if seam_diffs else 0.0
+                smoothness_metrics.append({
+                    "tile": name,
+                    "soft_fraction": round(soft, 4),
+                    "max_gradient": round(max_grad, 4),
+                    "min_masked_edge_weight": round(min_masked, 4),
+                    "max_parallel_edge_seam": round(max_seam, 4),
+                })
+                if soft < 0.18:
+                    smoothness_errors.append(f"{name}: hard/tiny transition soft_fraction={soft:.3f} (<0.18)")
+                if max_grad > 0.34:
+                    smoothness_errors.append(f"{name}: abrupt boundary gradient={max_grad:.3f} (>0.34)")
+                if min_masked < 0.80:
+                    smoothness_errors.append(f"{name}: masked edge not overlay-consistent mean={min_masked:.3f} (<0.80)")
+                if max_seam > 0.065:
+                    smoothness_errors.append(f"{name}: opposite edge seam profile mismatch={max_seam:.3f} (>0.065)")
+    else:
+        smoothness_errors.append("master mean colours / numpy unavailable")
+    smooth_summary = {
+        "tiles_checked": len(smoothness_metrics),
+        "min_soft_fraction": round(min((m["soft_fraction"] for m in smoothness_metrics), default=0.0), 4),
+        "max_gradient": round(max((m["max_gradient"] for m in smoothness_metrics), default=0.0), 4),
+        "min_masked_edge_weight": round(min((m["min_masked_edge_weight"] for m in smoothness_metrics), default=0.0), 4),
+        "max_parallel_edge_seam": round(max((m["max_parallel_edge_seam"] for m in smoothness_metrics), default=0.0), 4),
+    }
+    check(
+        "terrain_connection_smoothness",
+        not smoothness_errors,
+        {"errors": smoothness_errors[:30], "error_count": len(smoothness_errors), "summary": smooth_summary},
+    )
+
     triple_errors: list[str] = []
     triple_entry = runtime_tiles.get(triple_key, {})
     triple_rel = triple_entry.get("path")
@@ -1181,6 +1280,38 @@ def main() -> int:
         if "scale_zoom_check" in runtime_text:
             preview_errors.append("scale_zoom_check preview must not be referenced by runtime_manifest.json")
         check("previews_required_and_unreferenced", not preview_errors, {"errors": preview_errors, "previews": preview_info})
+
+        report_errors: list[str] = []
+        report_path = root / "previews" / "preview_generation_report.json"
+        report_info: dict[str, Any] = {}
+        if not report_path.is_file():
+            report_errors.append("missing:previews/preview_generation_report.json")
+        else:
+            try:
+                preport = json.loads(report_path.read_text(encoding="utf-8"))
+                report_info = preport
+                if preport.get("schema_version") != "m1b-preview-generation-report-v1":
+                    report_errors.append(f"unexpected schema_version={preport.get('schema_version')}")
+                missing_list = preport.get("missing")
+                if not isinstance(missing_list, list) or missing_list:
+                    report_errors.append(f"generator missing panels={missing_list}")
+                tvs = preport.get("town_views_sheet", {}) if isinstance(preport.get("town_views_sheet"), dict) else {}
+                if tvs.get("missing_panels"):
+                    report_errors.append(f"town views sheet missing panels={tvs.get('missing_panels')}")
+                if not tvs.get("breakdown_preview_exists", False):
+                    report_errors.append("town views sheet breakdown preview not present at generation")
+                if tvs.get("breakdown_source") != "buildings/egypt/age_01/town_center/town_center_breakdown.png":
+                    report_errors.append(f"unexpected breakdown source={tvs.get('breakdown_source')}")
+                src_path = root / "runtime" / str(tvs.get("breakdown_source", ""))
+                if not src_path.is_file():
+                    report_errors.append("runtime breakdown source file missing")
+                present = preport.get("required_previews_present", {}) if isinstance(preport.get("required_previews_present"), dict) else {}
+                for req_name in ("town_center_views_sheet.png", "town_center_breakdown.png", "terrain_mosaic_check.png"):
+                    if not present.get(req_name, False):
+                        report_errors.append(f"required preview not reported present:{req_name}")
+            except Exception as exc:
+                report_errors.append(f"unreadable:{exc}")
+        check("preview_generation_report", not report_errors, {"errors": report_errors, "report": report_info})
 
     failed = [c for c in checks if not c["passed"]]
     report = {

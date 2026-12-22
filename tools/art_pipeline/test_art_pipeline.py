@@ -14,6 +14,7 @@ import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 PIPE = Path(__file__).resolve().parent
@@ -419,6 +420,20 @@ def build_validator_fixture(root: Path, config: dict, config_path: Path) -> None
         pp = root / "previews" / pname
         if not pp.is_file():
             _write_rgb(pp, psize, lambda d, im, n=pname: d.rectangle((20, 20, 200, 160), fill=(150, 120, 85)))
+    preview_report = {
+        "schema_version": "m1b-preview-generation-report-v1",
+        "generated_by": "fixture",
+        "missing": [],
+        "town_views_sheet": {
+            "path": "previews/town_center_views_sheet.png",
+            "breakdown_source": "buildings/egypt/age_01/town_center/town_center_breakdown.png",
+            "breakdown_preview": "previews/town_center_breakdown.png",
+            "breakdown_preview_exists": (root / "previews" / "town_center_breakdown.png").is_file(),
+            "missing_panels": [],
+        },
+        "required_previews_present": {n: (root / "previews" / n).is_file() for n in ("town_center_views_sheet.png", "town_center_breakdown.png", "town_center_materials.png", "environment_views_sheet.png", "terrain_topdown_masters.png", "terrain_tile_samples.png", "terrain_mosaic_check.png", "terrain_triple_junction_sample.png")},
+    }
+    (root / "previews" / "preview_generation_report.json").write_text(json.dumps(preview_report, indent=2) + "\n", encoding="utf-8")
     for folder, shots in (("screenshots", clean), ("annotated", annotated)):
         for name, size in shots.items():
             if name == "05_teamcolor_quality_tiers_1280x720.png":
@@ -436,7 +451,7 @@ def build_validator_fixture(root: Path, config: dict, config_path: Path) -> None
     log_lines = [
         "ASSET_IMPORT_LOAD_CHECK ok=true checked=21 failures=0",
         "DIRECTION_ANIMATION_SWITCH idle_changes=64 idle_expected=64 walk_changes=80 walk_expected=80 gather_changes=64 gather_expected=64 build_changes=64 build_expected=64 ok=true",
-        "TERRAIN_AUTOTILE_CHECK base_cells=450 grass_sand_edges=20 sand_water_edges=20 grass_water_edges=39 used_cells=529 ok=true",
+        "TERRAIN_AUTOTILE_CHECK base_cells=460 grass_sand_edges=23 sand_water_edges=23 grass_water_edges=23 used_cells=529 ok=true",
         "ORIENTATION_COMPASS_CHECK order=N,NE,E,SE,S,SW,W,NW n_up=true s_down=true e_right=true w_left=true ok=true",
         "SCALE_ZOOM_CHECK near=1.50 standard=1.00 far=0.65 captures=3 ok=true",
         "GODOT_ISO_CALIBRATION tilemap_shape=ISOMETRIC layout=DIAMOND_DOWN tile_size=128x64 map_to_local_max_delta_px=0.000000000 roundtrip_max_cells=0.000000000000 used_cells=529 pass=true",
@@ -610,6 +625,36 @@ def run_negative_fixture_tests(config_path: Path, config: dict, errors: list[str
         scenario("missing_connection_tile", missing_connection_tile, "terrain_connection_coverage")
         scenario("missing_env_view", missing_env_view, "environment_views_rock")
 
+        def hard_step_connection_tile(case: Path) -> None:
+            # Degrade one connection tile to a binary stair-step overlay (no soft gradient) -> smoothness check must fail.
+            tile_path = case / "runtime" / "terrain" / "grass_sand_conn_07.png"
+            arr = np.asarray(Image.open(tile_path).convert("RGBA"), dtype=np.float64)
+            grass_mean = np.asarray(Image.open(case / "raw" / "terrain_topdown" / "grass.png").convert("RGB"), dtype=np.float64).mean(axis=(0, 1))
+            sand_mean = np.asarray(Image.open(case / "raw" / "terrain_topdown" / "sand.png").convert("RGB"), dtype=np.float64).mean(axis=(0, 1))
+            vec = sand_mean - grass_mean
+            w = np.clip(((arr[..., :3] - grass_mean) @ vec) / float(np.dot(vec, vec)), 0.0, 1.0)
+            hard_rgb = np.where((w > 0.5)[..., None], sand_mean, grass_mean)
+            hard = np.dstack([np.clip(np.rint(hard_rgb), 0, 255).astype(np.uint8), arr[..., 3].astype(np.uint8)])
+            Image.fromarray(hard, "RGBA").save(tile_path, format="PNG")
+            mp = case / "runtime_manifest.json"
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            entry = doc["terrain"]["tiles"]["grass_sand_conn_07"]
+            entry["sha256"] = sha256_file(tile_path)
+            entry["bytes"] = tile_path.stat().st_size
+            mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+        scenario("hard_step_connection_tile", hard_step_connection_tile, "terrain_connection_smoothness")
+
+        def stale_preview_report(case: Path) -> None:
+            rp = case / "previews" / "preview_generation_report.json"
+            rep = json.loads(rp.read_text(encoding="utf-8"))
+            rep["missing"] = ["previews/town_center_breakdown.png"]
+            rep["town_views_sheet"]["missing_panels"] = ["previews/town_center_breakdown.png"]
+            rep["town_views_sheet"]["breakdown_preview_exists"] = False
+            rp.write_text(json.dumps(rep, indent=2) + "\n", encoding="utf-8")
+
+        scenario("stale_preview_report", stale_preview_report, "preview_generation_report")
+
         def missing_annotated_07(case: Path) -> None:
             (case / "annotated" / "07_orientation_compass_annotated_1280x720.png").unlink()
 
@@ -762,6 +807,8 @@ def main() -> int:
         require("ORIENTATION_COMPASS_CHECK" in main_gd and "07_orientation_compass_annotated_1280x720.png" in main_gd, "main.gd must capture 07 orientation compass", errors)
         require("SCALE_ZOOM_CHECK" in main_gd and "_capture_scale_zoom" in main_gd, "main.gd must capture near/standard/far scale zoom evidence", errors)
         require("sand_water_conn_" in main_gd and "grass_sand_conn_" in main_gd and "grass_water_conn_" in main_gd, "main.gd must map all three terrain connection pairs", errors)
+        require("if j <= -6 or j >= 9" in main_gd and "if j <= -3" in main_gd, "main.gd must use axis-aligned diagonal terrain bands (M1B-R3-E)", errors)
+        require("di * di + dj * dj" not in main_gd and "0.55 * float(j)" not in main_gd, "main.gd must not keep legacy stair-step/pond terrain rules", errors)
         require('pass=true' not in main_gd.replace('pass=%s', ''), "main.gd must not hardcode pass=true", errors)
     char_path = PIPE / "blender_batch_render" / "character_egypt.py"
     render_path = PIPE / "blender_batch_render" / "render_p0.py"
@@ -797,6 +844,13 @@ def main() -> int:
         atlas_text = atlas_path.read_text(encoding="utf-8")
         require("m1b_r2_vs_m1b_r3_comparison" in atlas_text and "--m1b-r2-reference-dir" in atlas_text, "atlas_builder must support M1B-R2 vs M1B-R3 comparison preview", errors)
         require("REVIEW ONLY - NOT RUNTIME ASSET" in atlas_text, "comparison preview must be clearly marked REVIEW ONLY - NOT RUNTIME ASSET", errors)
+        require("preview_generation_report.json" in atlas_text and "town_views_missing" in atlas_text, "atlas_builder must write preview generation report with missing-panel collection", errors)
+        copy_idx = atlas_text.find("shutil.copy2(town_breakdown_path, town_breakdown_preview)")
+        sheet_idx = atlas_text.find("make_town_views_sheet(runtime_dir, render_dir, runtime_manifest, render_dir / \"previews\" / \"town_center_views_sheet.png\"")
+        require(copy_idx != -1 and sheet_idx != -1 and copy_idx < sheet_idx, "atlas_builder must copy town breakdown preview before composing views sheet", errors)
+        require('place(views["breakdown"]' in atlas_text, "town views sheet must read the runtime breakdown entry", errors)
+        require("if j <= -6 or j >= 9" in atlas_text and "if j <= -3" in atlas_text, "atlas_builder terrain mirror must use axis-aligned diagonal bands (M1B-R3-E)", errors)
+        require("0.55 * float(j)" not in atlas_text and "di * di" not in atlas_text, "atlas_builder must not keep legacy stair-step/pond terrain mirror", errors)
     shell_text = (PIPE / "run_godot_prototype.sh").read_text(encoding="utf-8") if (PIPE / "run_godot_prototype.sh").is_file() else ""
     require("compose_zoom_check.py" in shell_text, "run_godot_prototype.sh must compose scale_zoom_check.png after Godot capture", errors)
 
@@ -814,7 +868,7 @@ def main() -> int:
             print(f"ART_PIPELINE_SELFTEST_ERROR {err}", file=sys.stderr)
         print(f"ART_PIPELINE_SELFTEST_FAILED errors={len(errors)}", file=sys.stderr)
         return 1
-    print("ART_PIPELINE_SELFTEST_OK checks=passed negative_fixtures=17")
+    print("ART_PIPELINE_SELFTEST_OK checks=passed negative_fixtures=19")
     return 0
 
 

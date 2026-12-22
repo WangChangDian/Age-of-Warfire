@@ -1,6 +1,6 @@
-# Warfire 2.5D Art Pipeline（M1B P0 古埃及技术原型骨架，M1B-R3-A 进行中）
+# Warfire 2.5D Art Pipeline（M1B P0 古埃及技术原型骨架，M1B-R3-E 修复收口 IN_REVIEW）
 
-> 状态：**P0 PROVISIONAL 技术验证骨架（IN_REVIEW）**。M1B-R3-A 已修正八方向映射并重做古埃及 Age I 村民（A-Pose、四动作全 8 方向、P01 视图）；M1B-R3-B 已按 P03/B 重做古埃及 Age I 城镇中心（去展示底座/太阳徽记、5×5 视觉 footprint 768×768 画布、P03 全部视图与拆分/材质板）；M1B-R3-C 已按 P06–P11/C 重做地表（3×512 无缝正俯视母版→96 格 128×64 连接瓦片+三地形交汇，Godot 自动连接映射）与自然/资源样张（棕榈 2 变体、灌木/岩石/浆果/金矿 + 正/侧/顶/材质视图）；M1B-R3-D 最终收口完成：全新最终证据目录 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/` 已从零全量生成（6 clean + 6 annotated 真实 Godot 截图含 07 指南针、全部 previews 含 scale_zoom_check 与 M1B-R2 vs M1B-R3 对比、Validator v3 289/289、test_art_pipeline 17 负向夹具、tools/ci.sh 快速门禁通过）；整体状态 **IN_REVIEW**，P0 视觉/风格仍待项目负责人确认。本目录只包含可复现的文本脚本、配置、资产任务书与隔离 Godot 原型模板；不是正式内容包，不接入 `game/godot` 启动/战斗流程，不替换 `temperate_v1`，不授权批量生产。
+> 状态：**P0 PROVISIONAL 技术验证骨架（IN_REVIEW）**。M1B-R3-E 已修复复核指出的地表连接硬阶梯/水塘侵入建筑（0.52 格宽平滑连接权重+周期 tangential 波、轴对齐对角水带/3 格沙岸/中央草地，移除压在城镇中心的水塘，全部展示角色/建筑在 dry grass/sand）与 `town_center_views_sheet.png` 的 `MISSING` 面板（先生成/复制 breakdown 预览、sheet 读 runtime entry、新增 `previews/preview_generation_report.json`），Validator v3 291/291、test_art_pipeline 19 负向夹具；最终证据目录 `~/.warfire/smoke/m1b-r3e-egypt-art-20261222/` 已全新从零生成（6 clean+6 annotated 真实 Godot 4.8 截图含 07 指南针、18 previews、tools/ci.sh 快速门禁一次通过）；整体仍 **IN_REVIEW**，P0 视觉/风格待项目负责人确认。M1B-R3-A 已修正八方向映射并重做古埃及 Age I 村民（A-Pose、四动作全 8 方向、P01 视图）；M1B-R3-B 已按 P03/B 重做古埃及 Age I 城镇中心（去展示底座/太阳徽记、5×5 视觉 footprint 768×768 画布、P03 全部视图与拆分/材质板）；M1B-R3-C 已按 P06–P11/C 重做地表（3×512 无缝正俯视母版→96 格 128×64 连接瓦片+三地形交汇，Godot 自动连接映射）与自然/资源样张（棕榈 2 变体、灌木/岩石/浆果/金矿 + 正/侧/顶/材质视图）；M1B-R3-D 最终收口完成：全新最终证据目录 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/` 已从零全量生成（6 clean + 6 annotated 真实 Godot 截图含 07 指南针、全部 previews 含 scale_zoom_check 与 M1B-R2 vs M1B-R3 对比、Validator v3 289/289、test_art_pipeline 17 负向夹具、tools/ci.sh 快速门禁通过）；整体状态 **IN_REVIEW**，P0 视觉/风格仍待项目负责人确认。本目录只包含可复现的文本脚本、配置、资产任务书与隔离 Godot 原型模板；不是正式内容包，不接入 `game/godot` 启动/战斗流程，不替换 `temperate_v1`，不授权批量生产。
 
 ## 1. 范围与原创边界
 
@@ -22,7 +22,7 @@ tools/art_pipeline/
 │   ├── character_egypt.py                    # 古埃及 Age I 村民（A-Pose、16 骨骼 Idle8/Walk10/Gather8/Build8、材质/道具/队色网格）
 │   ├── assets_egypt.py                       # 城镇中心（5×5 视觉 footprint/结构化拆分组）、棕榈、灌木、岩石、浆果、金矿、地表
 │   └── render_p0.py                          # 标定/单资产/单动作/单方向/批量/基准/方向投影校验/P01 视图入口
-├── terrain_builder/build_terrain_tiles.py    # 无缝正俯视 512 母版 → 2:1 等轴测 128×64 瓦片（48 变体+45 连接+三地形交汇）
+├── terrain_builder/build_terrain_tiles.py    # 无缝正俯视 512 母版 → 2:1 等轴测 128×64 瓦片（48 变体+45 连接+三地形交汇；0.52 格宽平滑权重+周期 tangential 波）
 ├── atlas_builder/build_atlases.py            # Alpha RGB 外扩、四动作高低图集、视图/方向/队色 Mask、地形/环境预览
 ├── asset_validator/validate_assets.py        # Validator v3：方向三向量+投影/四动作/帧高/视图/图集/Mask/哈希/Godot 证据检查
 ├── godot_prototype/
@@ -74,11 +74,11 @@ screen_y = origin_y + (i + j) * 32      # Godot 屏幕 y 向下
 以下实际输出目录仅是示例，可按日期命名，不提交 Git：
 
 ```bash
-OUT="$HOME/.warfire/smoke/m1b-r3-egypt-art-20261222"
+OUT="$HOME/.warfire/smoke/m1b-r3e-egypt-art-20261222"
 BLENDER="/Applications/Blender.app/Contents/MacOS/Blender"
 GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 
-# 0) 仓内静态自测 + 10 个 Validator 负向夹具（不调用 Blender/Godot；检查 v2 配置方向表/四动作/视图契约、
+# 0) 仓内静态自测 + 19 个 Validator 负向夹具（不调用 Blender/Godot；检查 v2 配置方向表/四动作/视图契约、
 #    任务书/合规清单/语法/无大文件误入；禁止旧方向常量/重复帧数/硬编码 atlas_loaded=true/硬编码 PASS；
 #    临时目录缺高档图集、缺低档图集、错误 cell、缺 mask、伪造日志、旧方向表、180°错表、错帧数、缺动作、缺视图均须失败）
 /usr/bin/python3 tools/art_pipeline/test_art_pipeline.py
@@ -116,7 +116,7 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
   --m1b-r2-reference-dir "$HOME/.warfire/smoke/m1b-r2-egypt-art-20261222/runtime" \
   2>&1 | tee "$OUT/logs/atlas_build.log"
 
-# 6) 隔离 Godot 4.8 项目：--headless --import + 真实窗口运行并抓取 6 张 clean + 5 张 annotated 截图
+# 6) 隔离 Godot 4.8 项目：--headless --import + 真实窗口运行并抓取 6 张 clean + 6 张 annotated 截图
 ./tools/art_pipeline/run_godot_prototype.sh "$OUT" 2>&1 | tee "$OUT/logs/godot_prototype_run.log"
 
 # 7) Validator v3 机器可读验收（方向三向量+投影/四动作/帧高/视图/图集/Mask/clean+annotated/队色像素/运行时日志门禁）
@@ -128,10 +128,10 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 
 ## 6. 输出与 Manifest 结构
 
-典型证据树（最终全量证据目录 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/`；工作目录 `m1b-r3-work-20261222/` 与旧目录只读保留）：
+典型证据树（最终全量证据目录 `~/.warfire/smoke/m1b-r3e-egypt-art-20261222/`；此前 R3-D `m1b-r3-egypt-art-20261222/`、工作目录 `m1b-r3-work-20261222/` 与旧目录只读保留）：
 
 ```text
-~/.warfire/smoke/m1b-r3-egypt-art-20261222/
+~/.warfire/smoke/m1b-r3e-egypt-art-20261222/
 ├── sources/*.blend                           # 可编辑 Blender 源（本机，不入 Git）
 ├── raw/                                      # 原始透明 RGBA 帧/静态样张
 │   ├── units/egypt/age_01/villager/{idle,walk,gather,build}/...
@@ -150,24 +150,25 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 ├── previews/villager_{idle,walk,gather,build}_8dirs.png   # 严格 N,NE,E,SE,S,SW,W,NW 顺序
 ├── previews/villager_orientation_reference.png            # 逻辑 i/j 轴、指南针、8 方向箭头与实际帧
 ├── previews/villager_views_sheet.png                      # A-Pose/细节/道具/材质/Mask/游戏视角汇总
-├── previews/town_center_views_sheet.png                   # P03 城镇中心全部视图/拆分/材质/队色汇总
+├── previews/town_center_views_sheet.png                   # P03 城镇中心全部视图/拆分/材质/队色汇总（6 组 breakdown 完整可见，无 MISSING）
 ├── previews/town_center_breakdown.png                     # 6 组结构拆分（仅评审）
 ├── previews/town_center_materials.png                     # 12 材质细节板（带标签，仅评审）
 ├── previews/terrain_topdown_masters.png      # 512 无缝母版 + 2x2 平铺检查
 ├── previews/terrain_tile_samples.png         # 96 张 128x64 瓦片（含 45 连接 + 三地形交汇）
-├── previews/terrain_mosaic_check.png         # 21x21 与 Godot 同映射拼接检查（无格线/棋盘）
+├── previews/terrain_mosaic_check.png         # 21x21 与 Godot 同映射拼接检查（连续平滑水岸、无格线/棋盘/硬阶梯）
 ├── previews/terrain_triple_junction_sample.png # 三地形交汇样张
 ├── previews/environment_views_sheet.png      # 棕榈/灌木/岩石/浆果/金矿 正/侧/顶+材质细节
 ├── screenshots/01,01b,02,03,04,05_*.png      # 6 张 clean 真实 Godot 4.8 视口截图（无技术说明条）
 ├── annotated/02,03,04,05,06,07_*.png         # 6 张技术标定/遮挡/方向/队色/指南针标注图
 ├── previews/scale_zoom_check.png             # 近1.50x/标准1.00x/远0.65x 可读性（Godot 捕获合成）
 ├── previews/m1b_r2_vs_m1b_r3_comparison.png  # M1B-R2 vs M1B-R3 对比（仅评审，非运行时资产）
+├── previews/preview_generation_report.json   # 预览生成报告（missing=[]/missing_panels=[]/required_previews_present）
 ├── logs/*.log                                # 标定/渲染/基准/图集/Godot/Validator/自测/校验日志
 ├── camera_calibration.json
 ├── benchmark.json
 ├── manifest_draft.json                       # v2：direction_table/direction_validation/四动作/视图清单
 ├── runtime_manifest.json                     # v2：运行时哈希/图集/视图/方向校验
-├── validator_report.json                     # v3：289 checks（最终收口运行）
+├── validator_report.json                     # v3：291 checks（M1B-R3-E 最终收口运行）
 ├── godot_prototype.log
 └── EVIDENCE.md                               # 最终证据总说明（状态 IN_REVIEW）
 ```
@@ -182,9 +183,9 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 - P0 任务书中的逻辑占地/碰撞半径/资源储量/刷新/地形倍率均为 **UNSET** 或明确占位，不写入正式内容包、Schema、地图数据、Catalog Hash、`simulation_version`、网络协议或 AIProfile。
 - 所有视觉结果只是 P0 样张：在项目负责人确认实际 Godot 画面之前，不冻结最终美术风格、不批量生产 20 文明/四时代、不删除 `temperate_v1` 旧矢量回退。
 - 村民四动作（M1B-R3-A P0 PROVISIONAL）：Idle 8f @8 FPS（125ms）、Walk 10f @10 FPS（100ms）、Gather 8f @8 FPS（125ms）、Build 8f @8 FPS（125ms），各 8 方向；provisional 事件帧仅元数据，不影响玩法/模拟。最终帧数/FPS、Attack/Hurt/Death、建筑三态、资源耗尽帧、水波动画、VFX 完整集与正式低画质简化均为 UNSET / BACKLOG。
-- M1B-R3-A 已重做村民与方向映射；M1B-R3-B 已重做城镇中心（去展示底座/太阳徽记、5×5 视觉 footprint、P03 全视图/拆分组/材质板）；M1B-R3-C 已重做地表与自然/资源样张：3 张 512×512 无缝正俯视母版→96 张 128×64 菱形瓦片（每地形 16 宏变体=48 + 2 旧过渡 + 3 对×15 连接=45 + 三地形交汇 1），Godot `_terrain_type`/`_terrain_tile_name` 自动连接映射（`TERRAIN_AUTOTILE_CHECK` 三种连接边均使用、529 cells、ok=true），21×21/1280×720/960×540 无可辨格线/棋盘；棕榈 2 变体（节纹树干/三圈羽叶/椰枣），沙漠灌木/岩石/浆果/金矿各重做并输出正/侧/顶+材质细节 4 视图（5 资产共 20 张 384×384）与 `previews/environment_views_sheet.png`。仍余：Godot 07 指南针/三档缩放/最终 clean+annotated 截图与最终全量证据目录（任务 E）；道路/桥梁/沼泽/完整水岸/全部主题组合、水波动画、4–8 全棕榈变体、环境/资源变体/耗尽态列 BACKLOG。
+- M1B-R3-A 已重做村民与方向映射；M1B-R3-B 已重做城镇中心（去展示底座/太阳徽记、5×5 视觉 footprint、P03 全视图/拆分组/材质板）；M1B-R3-C 已重做地表与自然/资源样张：3 张 512×512 无缝正俯视母版→96 张 128×64 菱形瓦片（每地形 16 宏变体=48 + 2 旧过渡 + 3 对×15 连接=45 + 三地形交汇 1），Godot `_terrain_type`/`_terrain_tile_name` 自动连接映射（`TERRAIN_AUTOTILE_CHECK` 三种连接边均使用、529 cells、ok=true），21×21/1280×720/960×540 无可辨格线/棋盘；棕榈 2 变体（节纹树干/三圈羽叶/椰枣），沙漠灌木/岩石/浆果/金矿各重做并输出正/侧/顶+材质细节 4 视图（5 资产共 20 张 384×384）与 `previews/environment_views_sheet.png`。M1B-R3-D/E 已完成 Godot 07 指南针/近标准远三档缩放/6 clean+6 annotated 与最终全量证据；M1B-R3-E 进一步修复地表连接硬阶梯/水塘侵入与视图表 MISSING（见 §9.6）；道路/桥梁/沼泽/完整水岸/全部主题组合、水波动画、4–8 全棕榈变体、环境/资源变体/耗尽态列 BACKLOG。
 - M1B-R3-B 城镇中心为静态单态 normal P0 样张（768×768、锚点 (384,560)、front_axis=local_+Y、5×5 视觉 footprint 基线 640×320 px 菱形、逻辑 footprint UNSET、独立接触阴影、仅两条门旗为队色 Mask 实测 1.42%）；normal/damaged/constructing 三态、时代升级外观与建造动画均为 BACKLOG，未实现；已移除旧展示底座与太阳徽记。多数环境物件仍是静态单帧。
-- 程序化低模适合验证坐标、相机、尺度、方向、Mask 和图集/引擎导入；最终文化细节、拓扑/UV/权重/动作清洗、无缝过渡与视觉润色仍建议人工美术或经负责人批准的外部 image-to-3D/人工建模支持。
+- 程序化低模适合验证坐标、相机、尺度、方向、Mask 和图集/引擎导入；M1B-R3-E 已用更宽平滑连接权重+轴对齐水岸带改善过渡，但最终文化细节、拓扑/UV/权重/动作清洗与视觉润色仍待负责人验收/外部工具批准。
 
 ## 8. 资产存储与 Git LFS 建议（本轮未配置）
 
@@ -262,3 +263,14 @@ M1B-R3-A 追加的必读古埃及图鉴参考（只作造型/文化/配色/材�
 - 性能（最终目录 1280×720/32 samples）：Eevee 5 次 median **0.7282s**（M1B-R2 0.5995s，约 +21.5%）；Cycles Metal 3 次 median **2.3258s**（M1B-R2 2.0054s，约 +16.0%）；warm-up 排除，退化如实记录（场景新增 5×5 城镇中心/四动作村民/2 变体棕榈/96 瓦片等资产）。
 - 校验：Asset Validator v3 **289/289 PASS**（`runtime_files_checked=699`；新增 07 指南针、scale_zoom/comparison previews 引用检查、orientation/zoom 日志标记、comparison 不得写入 runtime_manifest 检查）；`test_art_pipeline.py` 通过（`negative_fixtures=17`，新增缺 annotated/07 夹具）；`verify_sha256sums.py`、`check_docs_links.py`、`git diff --check` 通过；`tools/ci.sh` 快速门禁仅运行一次并得到 `CI QUICK PASSED`（日志 `logs/ci_quick.log`），未运行 `--full`。
 - 状态：**IN_REVIEW**；P0 视觉/风格待项目负责人确认；未冻结风格、未批量生产、未改 `game/**`/内容包/Schema/协议/地图/A-B-C/P00–P15/ADR/UNSET/`art_assets/**`/`temperate_v1`；未提交二进制/未配 LFS；建筑三态、Attack/Hurt/Death、4–8 全棕榈变体、道路桥水岸等 BACKLOG；旧 M1B 二进制证据丢失（仅剩 3 份 EVIDENCE 文本快照，如实披露）。证据 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/EVIDENCE.md`。
+
+### 9.6 M1B-R3-E 修复收口快照（2026-12-22，状态 IN_REVIEW）
+
+- 触发问题：D-015 地表连接瓦片边界硬阶梯/大三角拼块、水塘压入 5×5 城镇中心右下/入口与红队村民脚下；D-016 `previews/town_center_views_sheet.png` 左下显示 `MISSING: previews/town_center_breakdown.png`（先生成 views sheet 后 copy 预览的顺序缺陷）。
+- 修复：
+  - `terrain_builder/build_terrain_tiles.py` 连接权重改为 **0.52 格宽** `connection_overlay_weight` + 周期 tangential 波（masked edge=1、far edge=0，相邻同 mask 边界周期连续；legacy transition/triple junction 同步平滑化）；仍保留 3×512 母版→96 张 128×64 瓦片（48 基础+45 连接+2 旧过渡+1 三地形交汇）与 12288×64 图集条带契约。
+  - `godot_prototype/main.gd` 与 `atlas_builder` `_terrain_type` 同步为轴对齐对角带：`j<=-6` 右上浅水带 → `j=-5..-3` 沙岸 → `j=-2..8` 中央草地 → `j>=9` 左下浅水；移除旧斜线水带/圆形水塘；城镇中心 (1,1)、5×5 视觉 footprint 与所有展示村民/棕榈/金矿/岩石/灌木/浆果/道具均落在 dry grass/sand；01/01b/03/06/scale_zoom 与 21×21 mosaic 边界连续平滑无 tile 级阶梯/硬三角/硬菱形边。
+  - `build_atlases.py` 先生成/`shutil.copy2` breakdown 预览再生成 `town_center_views_sheet.png`；sheet 读取 runtime breakdown entry；新增 `previews/preview_generation_report.json`（missing/missing_panels/breakdown_source/required_previews_present）。
+  - Validator 新增 `terrain_connection_smoothness`（软过渡面积 ≥0.18、最大局部权重梯度 ≤0.34、masked edge 均值 ≥0.80、平行 unmasked 边缝剖面 ≤0.065）与 `preview_generation_report`；`test_art_pipeline.py` 新增 `hard_step_connection_tile`、`stale_preview_report` 负向夹具（总 19）及顺序/字段/轴对齐分类静态守卫。
+- 最终证据 `~/.warfire/smoke/m1b-r3e-egypt-art-20261222/` 全新从零生成：`test_art_pipeline` 通过（19 负向）；calibrate `max_ground_error_px=0.000283/anchor_error_px=0.000257`；assets 全量成功（villager 544 帧 53.02s、terrain 96/3）；benchmark 32：Eevee median **0.7545s** / Cycles Metal median **2.1656s**；`atlas_builder` `runtime_files=699 atlases=17`；Godot `GODOT_PROTOTYPE_OK clean_screenshots=6 annotated_screenshots=6 failures=0`、`TERRAIN_AUTOTILE_CHECK base_cells=460 grass_sand_edges=23 sand_water_edges=23 grass_water_edges=23 used_cells=529 ok=true`；Validator v3 **291/291 PASS**（699 runtime files）；`verify_sha256sums.py`、`check_docs_links.py`、`git diff --check`、`tools/ci.sh` 快速门禁一次 PASS（未跑 `--full`）。详细 SHA/日志/前后对照见 `EVIDENCE.md`。
+- 状态：**IN_REVIEW**；D-008 仍待负责人视觉验收；D-011 已按 README 改回 IN_REVIEW；D-015/D-016 已修复待复核；不宣称视觉通过/冻结风格/批量生产。

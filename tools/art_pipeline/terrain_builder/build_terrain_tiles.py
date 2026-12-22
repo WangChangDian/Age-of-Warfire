@@ -144,6 +144,46 @@ def _wave_noise(u: np.ndarray, v: np.ndarray, phase: float) -> np.ndarray:
     return np.clip(n, 0.0, 1.0)
 
 
+CONNECTION_EDGE_WIDTH = 0.52
+
+
+def connection_overlay_weight(di: np.ndarray, dj: np.ndarray, mask: int) -> np.ndarray:
+    """Continuous one-sided overlay weight over a 128x64 diamond tile.
+
+    Width 0.52 cells + periodic tangential waves gives broad, smooth shoreline
+    curves instead of cell-edge stair steps.  Wave functions have period 1 cell
+    in the tangential coordinate (same value at +/-0.5) so repeated connection
+    cells along a straight boundary meet without a seam.  Masked edges are
+    always 1.0 (matching the pure overlay neighbour) and the far edge is 0.0.
+    """
+    product = np.ones_like(di, dtype=np.float64)
+    for bit in range(4):
+        if mask & (1 << bit):
+            if bit == 0:  # neighbour (-1, 0): edge di = -0.5, tangent dj
+                dist = di + 0.5
+                tangent = dj
+                phase = 0.0
+            elif bit == 1:  # neighbour (0, -1): edge dj = -0.5, tangent di
+                dist = dj + 0.5
+                tangent = di
+                phase = 1.3
+            elif bit == 2:  # neighbour (+1, 0): edge di = +0.5, tangent dj
+                dist = 0.5 - di
+                tangent = dj
+                phase = 2.1
+            else:  # neighbour (0, +1): edge dj = +0.5, tangent di
+                dist = 0.5 - dj
+                tangent = di
+                phase = 3.2
+            wave = 0.86 + 0.24 * np.cos(math.tau * tangent + phase) + 0.07 * np.cos(
+                2.0 * math.tau * tangent + phase * 0.7
+            )
+            width = CONNECTION_EDGE_WIDTH * wave
+            edge_weight = 1.0 - _smoothstep(0.0, width, dist)
+            product *= 1.0 - edge_weight
+    return np.clip(1.0 - product, 0.0, 1.0)
+
+
 def _save_tile(rgb: np.ndarray, alpha: np.ndarray, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     rgba = np.dstack([np.clip(rgb, 0, 255).astype(np.uint8), np.clip(alpha * 255.0, 0, 255).astype(np.uint8)])
@@ -212,49 +252,32 @@ def build(render_dir: Path, config_path: Path, master_size: int = MASTER_SIZE) -
             left = _sample_master(masters[MASTER_KEY[left_key]], fixed_u, fixed_v)
             right = _sample_master(masters[MASTER_KEY[right_key]], fixed_u, fixed_v)
             screen_x = (np.arange(TILE_W, dtype=np.float64) + 0.5) / float(TILE_W)
-            wave = _wave_noise(fixed_u, fixed_v, 1.3)
-            factor = np.broadcast_to(screen_x[None, :], (TILE_H, TILE_W))
-            t = _smoothstep(0.34, 0.66, factor + (wave - 0.5) * 0.10)
+            screen_y = (np.arange(TILE_H, dtype=np.float64) + 0.5) / float(TILE_H)
+            sx, sy = np.meshgrid(screen_x, screen_y)
+            wave = 0.5 + 0.5 * (
+                0.62 * np.sin(math.tau * (0.9 * sx + 0.55 * sy) + 1.3)
+                + 0.38 * np.sin(math.tau * (1.7 * sx - 0.8 * sy) + 2.1)
+            )
+            factor = sx + (wave - 0.5) * 0.26
+            t = _smoothstep(0.26, 0.74, factor)
             rgb = left * (1.0 - t[..., None]) + right * t[..., None]
         elif key in pair_tiles:
             center, overlay, mask = pair_tiles[key]
             low = _sample_master(masters[MASTER_KEY[center]], fixed_u, fixed_v)
             high = _sample_master(masters[MASTER_KEY[overlay]], fixed_u, fixed_v)
-            edge_width = 0.24
-            wave = _wave_noise(fixed_u, fixed_v, 0.7 + 0.19 * mask)
-            product = np.ones((TILE_H, TILE_W), dtype=np.float64)
-            edges = []
-            if mask & 1:
-                edges.append(di + 0.5)
-            if mask & 2:
-                edges.append(dj + 0.5)
-            if mask & 4:
-                edges.append(0.5 - di)
-            if mask & 8:
-                edges.append(0.5 - dj)
-            for dist in edges:
-                # distortion vanishes at the edge (dist=0 -> weight=1) so masked edges match the pure overlay neighbour.
-                d_wavy = dist * (0.72 + 0.56 * wave)
-                weight = 1.0 - _smoothstep(0.0, edge_width, d_wavy)
-                product *= (1.0 - weight)
-            total = 1.0 - product
+            total = connection_overlay_weight(di, dj, mask)
             rgb = low * (1.0 - total[..., None]) + high * total[..., None]
         elif key == triple_key:
             sand = _sample_master(masters["sand"], fixed_u, fixed_v)
             grass = _sample_master(masters["grass"], fixed_u, fixed_v)
             water = _sample_master(masters["water"], fixed_u, fixed_v)
             ang = np.arctan2(dy, dx)  # 3 sectors meeting around the tile centre
-            zone = (ang + math.pi) / math.tau  # 0..1
-            # smooth triangular partition weights
-            w_sand = np.clip(1.0 - np.abs(zone - 0.00) * 4.5, 0.0, 1.0)
-            w_grass = np.clip(1.0 - np.abs(zone - 0.34) * 4.5, 0.0, 1.0)
-            w_water = np.clip(1.0 - np.abs(zone - 0.68) * 4.5, 0.0, 1.0)
-            w_sand = np.where(zone < 0.17, np.clip(1.0 - zone * 7.0, 0.0, 1.0), w_sand)
-            w_water = np.where(zone > 0.84, np.clip((zone - 0.84) * 7.0, 0.0, 1.0), w_water)
-            total_w = np.maximum(1e-6, w_sand + w_grass + w_water)
-            w_sand = w_sand / total_w
-            w_grass = w_grass / total_w
-            w_water = w_water / total_w
+            wave = _wave_noise(fixed_u, fixed_v, 2.4)
+            zone = (ang + math.pi) / math.tau + (wave - 0.5) * 0.12
+            centers = (0.0, 1.0 / 3.0, 2.0 / 3.0)
+            logits = [np.exp(3.2 * np.cos(math.tau * (zone - c))) for c in centers]
+            total_logit = logits[0] + logits[1] + logits[2]
+            w_sand, w_grass, w_water = (v / total_logit for v in logits)
             rgb = sand * w_sand[..., None] + grass * w_grass[..., None] + water * w_water[..., None]
         else:
             raise ValueError(f"unknown terrain tile key: {key}")

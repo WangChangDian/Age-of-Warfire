@@ -61,3 +61,7 @@
 - 视觉/负责人验收：**待项目负责人确认实际 Godot 画面与渲染图**；未批量生产，未冻结风格。
 - 未完成/BACKLOG：normal/damaged/constructing 三态、时代升级外观、建筑动画、生产级拓扑/UV 清洗、建筑前景/屋檐分层拆分与正式遮挡策略。
 - 最终收口：M1B-R3 最终证据目录 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/`（全新从零全量生成；EVIDENCE.md 状态 IN_REVIEW；Validator v3 289/289、runtime 699 files、Godot 6 clean + 6 annotated 截图）；工作目录 `m1b-r3-work-20261222/` 只读保留。
+
+### M1B-R3-E 补充（2026-12-22，IN_REVIEW）
+- 复核发现 `previews/town_center_views_sheet.png` 左下 structure breakdown 面板曾显示 `MISSING: previews/town_center_breakdown.png`；已修复 `atlas_builder/build_atlases.py` 生成顺序（copy breakdown 预览先于 views sheet）并让 sheet 从 runtime breakdown entry 读取，新增 `previews/preview_generation_report.json` 与 Validator `preview_generation_report` 检查/`stale_preview_report` 负向夹具；重生成后 6 组拆分（walls/gate/main_hall/roof_beams/awning/props）完整可见、无 MISSING。
+- 最终证据目录更新为 `~/.warfire/smoke/m1b-r3e-egypt-art-20261222/`（Validator v3 291/291、runtime 699 files、Godot 6 clean + 6 annotated）；旧 `m1b-r3-egypt-art-20261222/` 只读保留。

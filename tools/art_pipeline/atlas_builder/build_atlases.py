@@ -200,15 +200,10 @@ def make_terrain_preview_sheet(runtime_dir: Path, out_path: Path, order: list[st
 
 
 def _terrain_type(i: int, j: int) -> str:
-    """Mirror of Godot prototype _terrain_type: water pond + diagonal sand band + grass."""
-    w = float(i) + 0.55 * float(j)
-    if w < -6.5:
+    """Mirror of Godot prototype _terrain_type: axis-aligned diagonal water/sand bands + grass."""
+    if j <= -6 or j >= 9:
         return "water"
-    di = float(i) - 4.0
-    dj = float(j) - 2.0
-    if di * di + dj * dj <= 6.25:
-        return "water"
-    if w < -1.5:
+    if j <= -3:
         return "sand"
     return "grass"
 
@@ -276,7 +271,7 @@ def make_terrain_mosaic_check(runtime_dir: Path, out_path: Path) -> None:
     font = load_font(17)
     small = load_font(12)
     draw.text((margin, 10), "REVIEW PREVIEW ONLY - terrain large-range stitch check (not runtime asset) | 21x21 cells | seamless topdown masters -> 2:1 tiles -> one-sided connection blending", fill=(246, 224, 168), font=font)
-    draw.text((margin, 34), "Regions: diagonal water band + pond (water), sand band, grass field. Tiles selected by the same rule as Godot main.gd _terrain_tile_name().", fill=(196, 204, 194), font=small)
+    draw.text((margin, 34), "Regions: top-right water band -> sand shore -> central grass -> bottom-left water band. Tiles selected by the same rule as Godot main.gd _terrain_tile_name().", fill=(196, 204, 194), font=small)
     offset_x = margin - min_x
     offset_y = header_h + margin - min_y
     for _, i, j, key in sorted(positions, key=lambda item: (item[0], item[1], item[2])):
@@ -831,9 +826,10 @@ def make_town_materials_preview(runtime_dir: Path, runtime_manifest: dict, out_p
     sheet.save(out_path, format="PNG")
 
 
-def make_town_views_sheet(runtime_dir: Path, render_dir: Path, runtime_manifest: dict, out_path: Path) -> None:
+def make_town_views_sheet(runtime_dir: Path, render_dir: Path, runtime_manifest: dict, out_path: Path, missing_out: list[str] | None = None) -> list[str]:
     town = runtime_manifest["assets"]["town_center"]
     views = town["views"]
+    missing: list[str] = []
     width, height = 1800, 1900
     sheet = Image.new("RGB", (width, height), (36, 43, 47))
     draw = ImageDraw.Draw(sheet)
@@ -858,6 +854,7 @@ def make_town_views_sheet(runtime_dir: Path, render_dir: Path, runtime_manifest:
             py = y0 + 26 + (h - 28 - im.height) // 2
             sheet.paste(im, (px, py), im)
         else:
+            missing.append(str(rel))
             draw.text((x0 + 10, y0 + 40), f"MISSING: {rel}", fill=(255, 120, 110), font=font_m)
 
     place(town["sprite"], (32, 90, 520, 520), "GAME VIEW | Yaw 45 / Elev 30 | 768x768 | anchor (384, 560)")
@@ -868,7 +865,8 @@ def make_town_views_sheet(runtime_dir: Path, render_dir: Path, runtime_manifest:
     place(views["plan"], (928, 450, 340, 340), "PLAN (top-down)")
     place(views["team_mask_regions"], (1284, 450, 460, 230), "LOCAL TEAM COLOR MASK REGIONS | left game mask / right front mask (gate banners only)")
     place(views["materials"], (1284, 696, 460, 290), "MATERIAL DETAIL SWATCHES (labelled preview: previews/town_center_materials.png)")
-    place("previews/town_center_breakdown.png", (32, 1000, 1180, 840), "STRUCTURE BREAKDOWN (walls / gate / main hall / roof beams / awning / props) | previews/town_center_breakdown.png")
+    # M1B-R3-E: read the runtime breakdown entry (not the copied preview) AND copy the preview first.
+    place(views["breakdown"], (32, 1000, 1180, 840), "STRUCTURE BREAKDOWN (walls / gate / main hall / roof beams / awning / props) | previews/town_center_breakdown.png")
     notes_x = 1228
     draw.rectangle((notes_x, 1000, 1768, 1840), fill=(43, 52, 56), outline=(82, 96, 98))
     draw.text((notes_x + 16, 1014), "P03 DELIVERY NOTES (P0 PROVISIONAL)", fill=(243, 224, 180), font=font_h)
@@ -907,6 +905,9 @@ def make_town_views_sheet(runtime_dir: Path, render_dir: Path, runtime_manifest:
     draw.text((32, height - 20), "Review sheets only; runtime references live under runtime/buildings/egypt/age_01/town_center/ and previews are not referenced by runtime_manifest.json.", fill=(168, 178, 170), font=font_s)
     ensure_parent(out_path)
     sheet.save(out_path, format="PNG")
+    if missing_out is not None:
+        missing_out.extend(missing)
+    return missing
 
 
 def make_m1b_r2_vs_m1b_r3_comparison(render_dir: Path, r2_runtime_dir: Path, out_path: Path) -> bool:
@@ -1298,16 +1299,49 @@ def main() -> int:
     }
     town_mask_regions_path = town_base_runtime / "town_center_mask_regions.png"
     town_views["team_mask_regions"] = make_town_team_mask_regions(runtime_dir, render_dir, runtime_manifest, town_mask_regions_path)
+    # M1B-R3-E fix: publish results of the town views sheet so stale/MISSING panels are caught.
+    # Copy the breakdown preview BEFORE composing the views sheet, and make the sheet read the runtime entry path.
+    town_breakdown_preview = render_dir / "previews" / "town_center_breakdown.png"
+    ensure_parent(town_breakdown_preview)
+    shutil.copy2(town_breakdown_path, town_breakdown_preview)
 
     # Review-only preview sheets built from the runtime manifest (never referenced by it).
     make_villager_views_sheet(runtime_dir, runtime_manifest, render_dir / "previews" / "villager_views_sheet.png")
     make_orientation_reference(runtime_dir, runtime_manifest, config, render_dir / "previews" / "villager_orientation_reference.png")
-    make_town_views_sheet(runtime_dir, render_dir, runtime_manifest, render_dir / "previews" / "town_center_views_sheet.png")
-    shutil.copy2(town_breakdown_path, render_dir / "previews" / "town_center_breakdown.png")
+    town_views_missing: list[str] = []
+    make_town_views_sheet(runtime_dir, render_dir, runtime_manifest, render_dir / "previews" / "town_center_views_sheet.png", town_views_missing)
     make_town_materials_preview(runtime_dir, runtime_manifest, render_dir / "previews" / "town_center_materials.png")
     make_environment_views_sheet(runtime_dir, runtime_manifest, render_dir / "previews" / "environment_views_sheet.png")
     make_terrain_topdown_masters_sheet(runtime_dir, runtime_manifest, render_dir / "previews" / "terrain_topdown_masters.png")
     make_terrain_triple_junction_sample(runtime_dir, runtime_manifest, render_dir / "previews" / "terrain_triple_junction_sample.png")
+
+    preview_report = {
+        "schema_version": "m1b-preview-generation-report-v1",
+        "generated_by": "tools/art_pipeline/atlas_builder/build_atlases.py",
+        "missing": sorted(set(town_views_missing)),
+        "town_views_sheet": {
+            "path": "previews/town_center_views_sheet.png",
+            "breakdown_source": town_views.get("breakdown", {}).get("path"),
+            "breakdown_preview": "previews/town_center_breakdown.png",
+            "breakdown_preview_exists": town_breakdown_preview.is_file(),
+            "missing_panels": sorted(set(town_views_missing)),
+        },
+        "required_previews_present": {
+            name: (render_dir / "previews" / name).is_file()
+            for name in (
+                "town_center_views_sheet.png",
+                "town_center_breakdown.png",
+                "town_center_materials.png",
+                "environment_views_sheet.png",
+                "terrain_topdown_masters.png",
+                "terrain_tile_samples.png",
+                "terrain_mosaic_check.png",
+                "terrain_triple_junction_sample.png",
+            )
+        },
+    }
+    preview_report_path = render_dir / "previews" / "preview_generation_report.json"
+    preview_report_path.write_text(json.dumps(preview_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     runtime_manifest_path = render_dir / "runtime_manifest.json"
     runtime_manifest_path.write_text(json.dumps(runtime_manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

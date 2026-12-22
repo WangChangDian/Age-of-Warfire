@@ -258,14 +258,12 @@ func _add_selection_ring(shadows_parent: Node2D, pos: Vector2, radius_cells: flo
 
 func _terrain_type(i: int, j: int) -> int:
 	# 0 = grass, 1 = sand, 2 = water. Priority for one-sided blending: grass < sand < water.
-	var w := float(i) + 0.55 * float(j)
-	var di := float(i) - 4.0
-	var dj := float(j) - 2.0
-	if di * di + dj * dj <= 6.25:
+	# M1B-R3-E: axis-aligned diagonal bands (j axis) avoid tile-scale stair-step shorelines.
+	# Top-right water band j <= -6 -> 3-cell sand bank j=-5..-3 -> central grass j=-2..8 -> bottom-left water j >= 9.
+	# Town center (cell 1,1) and all displayed units/props sit on dry grass/sand.
+	if j <= -6 or j >= 9:
 		return 2
-	if w < -6.5:
-		return 2
-	if w < -1.5:
+	if j <= -3:
 		return 1
 	return 0
 

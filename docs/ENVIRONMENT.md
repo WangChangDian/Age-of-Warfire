@@ -1,6 +1,6 @@
 # 烽火纪元开发环境现状
 
-> 更新时间：2026-12-22（BLD-CAP-03 补充 AI 视觉闭环与本地 Image-to-3D 隔离安装/兼容补丁/卸载事实；BLD-CAP-01/02 能力矩阵与 MCP 隔离验证；产品代码基线未变）
+> 更新时间：2026-12-22（M1B-R3-E 地表自然过渡/水岸布局/视图表 MISSING 修复收口：未新增安装/依赖，最终证据目录 `~/.warfire/smoke/m1b-r3e-egypt-art-20261222/`；BLD-CAP-03 与 BLD-CAP-01/02 工具仍保持验证后卸载；产品代码基线未变）
 > 适用阶段：Godot 4.8 完整客户端 App（ADR-0013）；当前开发调试标识 `com.warfire.game`，正式 Android applicationId / iOS Bundle ID 与发布签名未配置。
 > 架构边界（M0）：当前 P1 联机为 Godot Headless + Spring Boot 控制面 + ENet/UDP + 20 Tick/s（TRANSITIONAL）；TARGET 为 Java 21 + Netty + 纯 Java Simulation Core + 30 Tick/s/15 Hz 初始测试基线 + WSS/TLS/Protobuf（ADR-0015），尚未迁移。当前环境只记录本机真实工具链，不把目标依赖写成已安装。
 > 当前设备安装状态、包哈希、验收事实与未完成项以 [STATUS.md](STATUS.md) 为准；历史环境与旧宿主流水见 [ENVIRONMENT_HISTORY.md](archive/history/ENVIRONMENT_HISTORY.md)。
@@ -107,6 +107,7 @@ Android 构建使用 Godot `Android` 导出预设；当前开发包名为 `com.w
 | 本地 Image-to-3D（BLD-CAP-03，U-D5 已授权） | 2026-12-22 评估 2 候选：`VAST-AI-Research/TripoSR`（commit `107cefdc244c39106fa830359024f6a2f1c78871`，MIT 代码+权重）隔离安装到 `~/.warfire/env/image-to-3d-triposr/`（Python 3.12.15 venv；总 2.7G：venv 1.1G + 权重 1.6G + 源码 63M；`model.ckpt` 1,677,246,742 bytes SHA-256 `429e2c6b22a0923967459de24d67f05962b235f79cde6b032aa7ed2ffcd970ee` 与 HF 官方一致，ModelScope 公共镜像下载、无上传）；torch 2.6.0 + transformers 4.35.0 + torchmcubes 0.1.0（CPU 源码编译，MPL-2.0）；`huggingface.co` 直连超时改用 hf-mirror/ModelScope 并校验 SHA。实测 MPS 推理 1.208s/总 6.089s、峰值内存约 3.6GiB、14,002 顶点/27,880 三角面（无 UV/非水密/9 分量/顶点色/任意尺度），OBJ/GLB 可导入 Blender 5.3.1（减面/自动权重测试通过）；**仅技术可行性，粗糙块面不满足 P0 生产标准，不作正式资产**。兼容补丁：隔离副本 `tsr/models/isosurface.py` 将 marching-cubes 密度移到 CPU；trimesh 升级 5.2.6/numpy 2.5.5（rembg 依赖）解决 `.ptp()` 冲突。`openai/shap-e`（MIT）仅元数据评估未安装/未运行。**验证后已删除隔离 env/权重/缓存**（`~/.warfire/env` 当前不存在、无残留进程/端口）；证据 `~/.warfire/smoke/m1-blender-capability-20261222/image_to_3d/`、`tools/blender_capability/IMAGE_TO_3D_FEASIBILITY.md` |
 | M1A 环境检查证据 | `~/.warfire/smoke/m1-blender-env-20261221/ENVIRONMENT_REPORT.md`（2026-12-21 PASS；当时可用约 513 GiB） |
 | M1B-R2 美术证据 | `~/.warfire/smoke/m1b-r2-egypt-art-20261222/EVIDENCE.md`（技术样张，M1B-R2 技术收口独立复核通过；U-D1=A 视觉方向不批准；详见 [STATUS.md](STATUS.md)） |
+| M1B-R3-E 最终美术证据 | 2026-12-22 全新从零生成 `~/.warfire/smoke/m1b-r3e-egypt-art-20261222/`（`EVIDENCE.md` 状态 IN_REVIEW）：无新增安装/依赖（Blender 5.3.1、Godot 4.8、系统 Python 3.9 + Pillow/NumPy 沿用），`~/.warfire/env/` 仍不存在；Validator v3 291/291、`test_art_pipeline.py` 19 个负向夹具、Godot 6 clean + 6 annotated、`tools/ci.sh` 快速门禁一次 PASS（未跑 `--full`）；旧 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/` 等只读保留 |
 | 真机工具 | `adb` 1.0.41（`~/Library/Android/sdk/platform-tools/adb`）、`idevice_id`（`/opt/homebrew/bin/idevice_id`）、`xcrun devicectl` / `xcrun xctrace` 可用；2026-12-22 连接事实见 §2 与 [STATUS.md](STATUS.md) §3 |
 | 项目管理台账 | [docs/management/README.md](management/README.md)（GOV-001 建立；任务/缺陷/评审/决策） |
 
