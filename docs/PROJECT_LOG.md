@@ -14,6 +14,17 @@
 
 ## 2. 近期摘要
 
+### 2026-12-23（GOV-003：登记 R4-A 视觉复核结论、阶段门禁与参考模型许可记录，清理失效图链与过期表述，状态 IN_REVIEW）
+
+- **基线**：`HEAD == origin/main == 9320abba14929b51041b41a00961ffb9ca6371c2`（负责人参考图提交 `9320abb`）；工作区仅负责人 `art_assets` 2 个未提交修改（全程未触碰、未暂存/提交；`art_assets/**` 永久只读 U-D6）。
+- **项目负责人复核（U-D1（M1B-R4-A）= C / REWORK）**：M1B-R4-A 模型较 R3-E 有建模升级，但视觉仍呈“积木玩偶/木偶”感，人体基础造型不合格；P0 保持 REWORK/IN_REVIEW，不冻结风格、不批量生产、不进入 P1；D-008 保持 REWORK（转入 M1B-R4 造型试点）；D-007/D-015/D-016 既有已复核关闭记录保留；D-009/D-011/D-012/D-013/D-014 保持“技术复核通过待负责人确认”；执行者未自行新写 VERIFIED/CLOSED。
+- **新角色与阶段门禁（U-D8）**：制作角色「首席美术技术总监」负责制作方向/技术方案/执行自检；独立美术审查由另一只只读代理 / OpenCode 监督者 / 项目负责人执行；制作代理不得自评 PASS 或关闭缺陷；每个后续阶段（人体基础网格、头部、服装、材质、绑定、动画、建筑、环境等）必须单独立项、单独证据、单独通过负责人/独立复核后再发下一阶段；本轮只执行路线门禁与模型评估，不开始上述阶段。
+- **参考模型来源/许可记录（U-D9）**：`/Users/wangchangdian/Downloads/egypt_villager_trial/`（`egypt_villager.glb` 3,278,156 bytes，SHA-256 `282498381ebf6a734a713df94a742db27a4e6d4f06d7e32eda1052a9775a90bd`；含 `asset_spec.md`、`manifest.json`、`generate.py`、`import_to_blender.py`），负责人自供 GPT 生成 trial；来源/许可未正式声明；仅内部评估、只读、不修改原件、不复制/提交入仓、不直接作为正式资产、不自动外传。权威设计依据：A v1.5 + ADR-0019/0020 + `docs/art/*` + P00–P15；参考图/参考模型仅参考，最终以 docs 为准。
+- **失效图链清理（负责人决定，不恢复旧图）**：`docs/烽火纪元美术与架构/02_20大文明阵营详细设计方案_v1.5.md` 中 21 处指向已删除 `images/02/media/image1..21.jpg` 的失效 `<img>` 引用替换为“（配图已移除，不作设计依据）”；仅处理失效配图引用，未改任何正文规则/数值/文明设计、未改 `.docx`、保留有效 `image22.jpg` 引用；未恢复旧图。`PROMPT_COMPLIANCE_M1B-R3.md`、`villager/asset_spec.md`、`tools/art_pipeline/README.md`、`palm_tree/asset_spec.md` 中把 `image2.jpg` 当现有参考/要求查看的过期表述改为“已删除（负责人 47e5cd0）、不再可引用/无需查看”，历史查看记录/SHA 保留并标注；`docs/STATUS.md`、`docs/PROJECT_LOG.md` 同步。
+- **SHA 维护**：`SHA256SUMS.txt` 由已暂存索引生成（840→876 条），按 HEAD blob 补入 `9320abb` 新增的 36 个已提交 art_assets 条目；`art_assets` 工作区 2 个未提交修改未暂存/未重算（其条目仍为 HEAD blob）；未触碰 `art_assets` 工作树。
+- **校验**：`python3 tools/check_docs_links.py` → `DOC_LINKS_OK files=120 links=761 images=1`（此前 21 个既有断图 0 残留）；`git diff --cached --check` 通过；提交后在干净临时 worktree 中按 blob 字节（`mvnw.cmd` 按 blob 内容处理 CRLF 检出差异）运行 `python3 tools/verify_sha256sums.py` 通过（`SHA256SUMS_OK files=876 tracked-coverage=complete`）；`git diff --cached --name-only` 不含 `art_assets/**`。
+- **提交**：`docs(management): GOV-003 登记 R4-A 视觉复核与阶段门禁并清理失效图链`（推送后 HEAD 核对）；状态 **IN_REVIEW**；未改 `game/**`、内容包、Schema/协议/地图、A/B/C 内容规则、P00–P15、ADR/UNSET、`art_assets/**`、`temperate_v1`；未提交二进制；未跑 `--full`。
+
 ### 2026-12-22（M1B-R4-A：古埃及 Age I 村民高保真建模与共享 Style/Modeling Kit 材质样板，状态 IN_REVIEW）
 
 - **背景/目标**：针对项目负责人视觉复核（U-D1（M1B-R3-E）=C/REWORK）与 D-008 根因（primitive/cone/ico + Voxel Remesh + 纯程序化噪点、约 36k 三角、0 个 Image Texture 节点），升级为高保真建模 + 原创 PBR 贴图/烘焙 + 完整 UV/骨骼管线，先做古埃及 Age I 村民样板与共享 `tools/art_pipeline/style_kit/`。基线：GOV-002 推送后 `HEAD == origin/main == 4e3205ac0c2566921ad4a42c70a39b2cf25ae14c`；工作区负责人侧未提交 `art_assets/**` 全程只读未触碰。

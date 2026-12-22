@@ -1,12 +1,12 @@
 # M1B-R3 提示词 / 规范合规清单（M1B-R3-A 村民 + 八方向修正；M1B-R3-B 城镇中心）
 
-> 状态：**IN_REVIEW（P0 PROVISIONAL）**；覆盖 M1B-R3-A（方向修正 + 村民/工人重做）、M1B-R3-B（城镇中心按 P03/B 重做）、M1B-R3-C（地表连接瓦片 + 自然环境/资源重做）、M1B-R3-D（最终证据收口 / Godot 综合截图与 Validator v3 289 检查）、**M1B-R3-E（地表连接自然过渡/水岸布局/城镇视图表 MISSING 修复）** 与 **M1B-R4-A（古埃及 Age I 村民高保真建模 + Style/Modeling Kit 材质样板）**；不代表 P0 视觉验收通过、风格冻结或批量生产。
+> 状态：**IN_REVIEW（P0 PROVISIONAL）**；覆盖 M1B-R3-A（方向修正 + 村民/工人重做）、M1B-R3-B（城镇中心按 P03/B 重做）、M1B-R3-C（地表连接瓦片 + 自然环境/资源重做）、M1B-R3-D（最终证据收口 / Godot 综合截图与 Validator v3 289 检查）、**M1B-R3-E（地表连接自然过渡/水岸布局/城镇视图表 MISSING 修复）** 与 **M1B-R4-A（古埃及 Age I 村民高保真建模 + Style/Modeling Kit 材质样板；2026-12-23 项目负责人复核 U-D1（M1B-R4-A）=C/REWORK，保持 IN_REVIEW/REWORK）**；不代表 P0 视觉验收通过、风格冻结或批量生产。
 > 对应决策：U-D1=A（M1B-R2 仅技术样张，视觉不通过；修正八方向并按 A/B/C、ART_DIRECTION、P00–P15 重做）。
 > 证据工作目录：`~/.warfire/smoke/m1b-r3-work-20261222/`（过程工作目录）；最终全量证据目录：`~/.warfire/smoke/m1b-r3-egypt-art-20261222/`（M1B-R3-D 全新从零生成，`EVIDENCE.md` 状态 IN_REVIEW）；更早证据目录只读保留。
 
 ## 1. 参考图来源记录（只作造型/文化/配色/材质参考，不复制/嵌入/不读取像素）
 
-仓库 `docs/烽火纪元美术与架构/文明种类/古埃及/` 下 5 张图鉴与 `docs/烽火纪元美术与架构/images/02/media/image2.jpg` 为必读参考；`art_assets/480p/02_civilizations/egypt/` 下不存在 `egypt_villager` 参考图目录，本轮未下载新图。生成脚本不读取、不引用、不嵌入、不采样任何参考图文件。
+仓库 `docs/烽火纪元美术与架构/文明种类/古埃及/` 下 5 张图鉴为必读参考；`docs/烽火纪元美术与架构/images/02/media/image2.jpg` 已被负责人提交 `47e5cd0`（删除过时效果图像）删除，**不再存在、不再可引用、无需查看**（其历史 SHA/参考点仅在下表作为历史记录保留）；`art_assets/480p/02_civilizations/egypt/` 下不存在 `egypt_villager` 参考图目录，本轮未下载新图。生成脚本不读取、不引用、不嵌入、不采样任何参考图文件。
 
 | 仓库相对路径 | SHA-256 | 参考点（本轮） |
 |---|---|---|
@@ -15,7 +15,7 @@
 | `docs/烽火纪元美术与架构/文明种类/古埃及/古埃及文明战略游戏百科海报-1.png` | `5059c74d1231806123cdae4a2da43f41971edd6884a78360dec9affd110973e2` | Age I–IV 建筑与兵种演进、Age I 村落布局参考；未作为运行时输入 |
 | `docs/烽火纪元美术与架构/文明种类/古埃及/古埃及文明策略游戏设定图鉴.png` | `dcf42316991d1da2e5e7f6068cbfbc89f18f94ea5e8a402712a546fb4807d12d` | **本轮人工打开查看**：主色方案（砂岩金/深蓝/赭红/亚麻白）、Age I 泥砖聚落与农民造型、8 方向 N/NE/E/SE/S/SW/W/NW 与 8–12 FPS 动作帧验收口径 |
 | `docs/烽火纪元美术与架构/文明种类/古埃及/埃及文明战略游戏资产图景.png` | `b07ec9fe632ad59794cd995c41208b0cc2cde60a95f534fbdf0f6d0cbb23dfc4` | 文明资产图景/材质层次参考；未作为运行时输入 |
-| `docs/烽火纪元美术与架构/images/02/media/image2.jpg` | `87ddf9892a856b08b7117e599507499dd3dce69340b4940bbfac4b5136b47d94` | **本轮人工打开查看**：古埃及文明图鉴（主色砂岩金/深蓝/赭红/亚麻白；Age I 聚落/建筑；8 方向与动作帧 8–12 FPS 说明；头饰/宽领/短裙文化母题） |
+| `docs/烽火纪元美术与架构/images/02/media/image2.jpg`（**已删除**，负责人提交 `47e5cd0`） | `87ddf9892a856b08b7117e599507499dd3dce69340b4940bbfac4b5136b47d94`（删除前历史记录） | **历史记录（R3 阶段曾人工打开查看）**：古埃及文明图鉴（主色砂岩金/深蓝/赭红/亚麻白；Age I 聚落/建筑；8 方向与动作帧 8–12 FPS 说明；头饰/宽领/短裙文化母题）；**文件已删除，不再可引用/无需查看**，不得再作为当前参考要求 |
 
 ## 2. 规范/提示词 → 本轮实现 → 证据 → 状态
 
@@ -108,7 +108,7 @@ M1B-R3-C 关键实测：地表面板 3×512×512 母版（seam 指标见 `logs/t
 
 ## 9. M1B-R4-A 合规对照（高保真村民 + Style/Modeling Kit，2026-12-22，IN_REVIEW）
 
-> 证据目录 `~/.warfire/smoke/m1b-r4a-villager-20261222/`（`EVIDENCE.md` SHA-256 `9b218bebad8a31a86843c6e56f68c983d5d79df4891abb40b4c579e1b8fd2792`）；合规对照对应的素材来源与参考点另见 R4-A `EVIDENCE.md` §2.2（含只读 `art_assets/.../egypt/*/references/*.png` 路径/SHA；任务书所列 `docs/烽火纪元美术与架构/images/02/media/image2.jpg` 已被负责人提交 `47e5cd0` 删除，本轮未重新查看、不伪造记录）。
+> 证据目录 `~/.warfire/smoke/m1b-r4a-villager-20261222/`（`EVIDENCE.md` SHA-256 `9b218bebad8a31a86843c6e56f68c983d5d79df4891abb40b4c579e1b8fd2792`）；2026-12-23 项目负责人视觉复核 **U-D1（M1B-R4-A）= C / REWORK**：模型较 R3-E 有建模升级，但视觉仍呈“积木玩偶/木偶”感，人体基础造型不合格；保持 **IN_REVIEW/REWORK**，不冻结风格、不批量生产、不进入 P1；D-008 保持 REWORK，转入 M1B-R4 造型试点（ART-ROUTE-01 路线门禁，U-D8）；合规对照对应的素材来源与参考点另见 R4-A `EVIDENCE.md` §2.2（含只读 `art_assets/.../egypt/*/references/*.png` 路径/SHA；任务书所列 `docs/烽火纪元美术与架构/images/02/media/image2.jpg` **已删除、不再可引用/无需查看**，本轮未重新查看、不伪造记录）。
 
 | 要求（M1B-R4-A） | 实现/实测 | 证据 | 状态 |
 |---|---|---|---|
@@ -124,4 +124,4 @@ M1B-R3-C 关键实测：地表面板 3×512×512 母版（seam 指标见 `logs/t
 | 网络/Godot 实际验证：隔离原型 `--headless --import` + 真实运行截图；2:1 投影/IsoGridTransform 往返、8 方向切换、锚点/占地、遮挡排序、局部队色、高低档；120 帧 0 失败 | `GODOT_IMPORT_OK`；`GODOT_PROTOTYPE_OK clean_screenshots=6 annotated_screenshots=6 failures=0`；`ASSET_IMPORT_LOAD_CHECK ok=true checked=29`；`GODOT_ISO_CALIBRATION ... map_to_local_max_delta_px=0.0 roundtrip=0.0 used_cells=529 pass=true`；`QUALITY_TIER_CHECK ... pass=true`；`TREE/BUILDING_SORT_KEY_POSITION_CHECK`（sort-key 位置断言，非像素级遮挡断言）；`TERRAIN_AUTOTILE_CHECK base_cells=460 used_cells=529 ok=true`；`ORIENTATION_COMPASS_CHECK ok=true`；`SCALE_ZOOM_CHECK captures=3 ok=true` | `logs/godot_import.log`、`godot_prototype.log`、`screenshots/`（6 clean）、`annotated/`（6 annotated）；`validator_report.json` 中 `godot_*` 检查 | 符合（IN_REVIEW；未真机/人工） |
 | 校验：Validator 既有 291 项不得减少/放宽 + 新增贴图/UV/几何/骨骼/视图检查；负向夹具必须失败 | `VALIDATOR_PASS checks=308 failed=0`（`runtime_files_checked=703`）；`test_art_pipeline.py`：`ART_PIPELINE_SELFTEST_OK checks=passed negative_fixtures=28`（19 既有 + 9 新增） | `validator_report.json`（SHA `6db9a4c8…`）；`logs/validator.log`；`test_art_pipeline.py` | 符合（IN_REVIEW） |
 | 边界：不改 `game/**`/内容包/Schema/协议/地图/A-B-C/P00–P15/ADR/UNSET/`art_assets/**`/`temperate_v1`；不装全局软件；不跑 `--full`；不提交二进制；状态 IN_REVIEW；不宣称视觉通过/风格冻结/批量生产 | 仅文本改动 + SHA256SUMS 同步；`art_assets/**` 全程只读（GOV-002/U-D6）；未配 LFS；未跑 `--full`；未做真机/人工；视觉结论留负责人 | `EVIDENCE.md`；`git show --stat`；`docs/management/*` | 符合 |
-| 已知限制/未完成 | 程序化高保真样板仍非最终生产级主角质量（建议人工雕刻/重拓扑/手绘贴图或经批准的 Image-to-3D+人工清理）；Blender 5.3.1 `Material.use_nodes` DeprecationWarning（Blender 6.0 迁移项）；Pillow `fromarray(mode=...)` 废弃警告；`image2.jpg` 已被负责人 47e5cd0 删除未重看；`check_docs_links.py` 21 个既有断图（只读 A/B 文档）；`mvnw.cmd` CRLF 检出哈希约定差异（按 blob 字节核对）；未重跑 benchmark（R3-E 基准仅参考）；建筑三态/Attack/Hurt/Death/全变体/正式内容包接入等 BACKLOG | `EVIDENCE.md` §12；`docs/management/DEFECT_REGISTER.md` D-008；`docs/management/TASK_BOARD.md` | 未完成/待验收 |
+| 已知限制/未完成 | 程序化高保真样板仍非最终生产级主角质量（建议人工雕刻/重拓扑/手绘贴图或经批准的 Image-to-3D+人工清理）；Blender 5.3.1 `Material.use_nodes` DeprecationWarning（Blender 6.0 迁移项）；Pillow `fromarray(mode=...)` 废弃警告；`image2.jpg` 已被负责人 47e5cd0 删除、**不再可引用/无需查看**（未重看）；`check_docs_links.py` 21 个既有断图已按负责人清理决定在 GOV-003 移除（只读 A/B 文档仅移除失效 `<img>` 引用、未改正文规则）；`mvnw.cmd` CRLF 检出哈希约定差异（按 blob 字节核对）；未重跑 benchmark（R3-E 基准仅参考）；建筑三态/Attack/Hurt/Death/全变体/正式内容包接入等 BACKLOG | `EVIDENCE.md` §12；`docs/management/DEFECT_REGISTER.md` D-008；`docs/management/TASK_BOARD.md` | 未完成/待验收 |
