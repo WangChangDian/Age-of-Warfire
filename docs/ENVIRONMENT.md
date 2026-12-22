@@ -1,6 +1,6 @@
 # 烽火纪元开发环境现状
 
-> 更新时间：2026-12-22（GOV-001 补充 M1 2.5D 美术工具链、`uv`/隔离环境现状与真机连接事实；产品代码基线未变）
+> 更新时间：2026-12-22（BLD-CAP-01/02 补充 Blender 5.3.1 能力矩阵与 MCP 隔离验证/卸载事实；GOV-001 工具链与真机连接事实；产品代码基线未变）
 > 适用阶段：Godot 4.8 完整客户端 App（ADR-0013）；当前开发调试标识 `com.warfire.game`，正式 Android applicationId / iOS Bundle ID 与发布签名未配置。
 > 架构边界（M0）：当前 P1 联机为 Godot Headless + Spring Boot 控制面 + ENet/UDP + 20 Tick/s（TRANSITIONAL）；TARGET 为 Java 21 + Netty + 纯 Java Simulation Core + 30 Tick/s/15 Hz 初始测试基线 + WSS/TLS/Protobuf（ADR-0015），尚未迁移。当前环境只记录本机真实工具链，不把目标依赖写成已安装。
 > 当前设备安装状态、包哈希、验收事实与未完成项以 [STATUS.md](STATUS.md) 为准；历史环境与旧宿主流水见 [ENVIRONMENT_HISTORY.md](archive/history/ENVIRONMENT_HISTORY.md)。
@@ -99,8 +99,10 @@ Android 构建使用 Godot `Android` 导出预设；当前开发包名为 `com.w
 | 系统 Python（图集/预览/Validator） | `/usr/bin/python3` **3.9.6**；Pillow **11.3.0**、NumPy **2.0.2**（2026-12-22 实测） |
 | 默认 `python3` | 3.13.16（Homebrew Python 3.13；工具脚本通用校验使用，图像校验使用 `/usr/bin/python3`） |
 | Node / npm | Node `v24.24.0`（`~/.nvm/versions/node/v24.15.0/bin`），npm `11.12.1`（2026-12-22 实测；另有 `/Applications/ChatGPT.app/.../node` 在 PATH 中） |
-| `uv` | **本机未安装**（2026-12-22 `command -v uv` 无结果）；如后续按 U-D5 使用，只允许隔离安装到仓外目录（如 `~/.warfire/env/`），不得全局安装或污染系统 Python；安装后在本文件按事实补记 |
-| 隔离验证目录 | 经 U-D4/U-D5 授权的 Blender MCP 与本地 Image-to-3D 工具/权重尚未安装（Phase C 尚未执行；当前 `~/.warfire/env/` 目录不存在）；实际安装版本/来源/许可/哈希/监听/卸载结果在 BLD-CAP-02/03 完成后如实补记，本文件不提前写“已安装/可用” |
+| `uv` | **本机未安装**（2026-12-22 `command -v uv` 无结果；BLD-CAP-02 也未安装）；如后续按 U-D5 使用，只允许隔离安装到仓外目录（如 `~/.warfire/env/`），不得全局安装或污染系统 Python；安装后在本文件按事实补记 |
+| Blender 自动化能力矩阵（BLD-CAP-01） | 2026-12-22 实际执行 20 项（证据 `~/.warfire/smoke/m1-blender-capability-20261222/`、`tools/blender_capability/MATRIX.md`、`capability_matrix.json`）：`HEADLESS_FULL=14`、`HEADLESS_PARTIAL=4`（9/11/13/18）、`UI_CONTEXT_REQUIRED=2`（8/20）、`EXTRA_PLUGIN_OR_TOOL_REQUIRED=0`、`UNVERIFIABLE=0`；主批处理继续 CLI+bpy（见 `BLENDER_PIPELINE_RECOMMENDATION.md`），失败/部分日志均已保留 |
+| MCP 隔离验证（BLD-CAP-02，U-D4 已授权） | 2026-12-22 评估 2 候选：`ahujasid/mcp-for-blender` 2.7.0（GPL-3.0-or-later，未安装/未实测）与 `EL4CTEO/rust-blender-mcp` 0.6.0（Apache-2.0，tag v0.6.0 commit `5eea21104a68ec7e6d10d7f17fa48698a03ed24a`，npm 官方包 SHA-256 校验）。后者固定版本隔离安装到 `~/.warfire/env/rust-blender-mcp-0.6.0/`（独立 HOME + 独立 `BLENDER_USER_CONFIG/SCRIPTS/EXTENSIONS`；Rust 二进制无需 Python venv），实测 10/10 PASS（`127.0.0.1:19876` 回环 lsof 证据、96×96 EEVEE 渲染、断连重连、guarded 拦截文件/子进程、卸载清理）；**验证后已停止并卸载**：删除隔离 env、隔离 HOME/bridge 缓存与空 `~/.warfire/env`，无残留进程/19876 端口，未改全局 Blender 配置；`~/.warfire/env/` 当前不存在。证据 `~/.warfire/smoke/m1-blender-capability-20261222/mcp/evidence/validation_results.json` 与 `tools/blender_capability/MCP_REVIEW.md` |
+| 隔离验证目录现状 | `~/.warfire/env/` 当前不存在（BLD-CAP-02 验证后已卸载）；本地 Image-to-3D 工具/权重（BLD-CAP-03，U-D5 授权）**尚未安装/未执行**；后续任何隔离工具仍只允许位于仓外 `~/.warfire/env/` 或临时隔离目录，不污染全局/系统 Python |
 | M1A 环境检查证据 | `~/.warfire/smoke/m1-blender-env-20261221/ENVIRONMENT_REPORT.md`（2026-12-21 PASS；当时可用约 513 GiB） |
 | M1B-R2 美术证据 | `~/.warfire/smoke/m1b-r2-egypt-art-20261222/EVIDENCE.md`（技术样张，M1B-R2 技术收口独立复核通过；U-D1=A 视觉方向不批准；详见 [STATUS.md](STATUS.md)） |
 | 真机工具 | `adb` 1.0.41（`~/Library/Android/sdk/platform-tools/adb`）、`idevice_id`（`/opt/homebrew/bin/idevice_id`）、`xcrun devicectl` / `xcrun xctrace` 可用；2026-12-22 连接事实见 §2 与 [STATUS.md](STATUS.md) §3 |
