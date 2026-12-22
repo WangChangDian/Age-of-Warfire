@@ -154,11 +154,11 @@ def make_contact_sheet(runtime_dir: Path, out_path: Path) -> None:
         draw.rectangle((xy[0], xy[1], xy[0] + max(120, len(label) * 8), xy[1] + 22), fill=(39, 46, 49))
         draw.text((xy[0] + 6, xy[1] + 5), label, fill=(246, 224, 168), font=small)
 
-    place("buildings/egypt/age_01/town_center/town_center_game.png", (14, 14), "Town Center - game view 45/30", 0.95)
-    place("buildings/egypt/age_01/town_center/town_center_mask.png", (510, 14), "Town Center - local team mask", 0.72)
+    place("buildings/egypt/age_01/town_center/town_center_game.png", (14, 14), "Town Center - game view 45/30 (5x5 visual footprint)", 0.55)
+    place("buildings/egypt/age_01/town_center/town_center_mask.png", (460, 14), "Town Center - local team mask", 0.42)
     place("environment/palm_tree/palm_tree_full_preview.png", (1020, 14), "Nile Palm - full preview", 0.80)
-    place("buildings/egypt/age_01/town_center/town_center_front_orthographic.png", (14, 505), "Town Center - front ortho", 0.55)
-    place("buildings/egypt/age_01/town_center/town_center_plan.png", (305, 505), "Town Center - plan", 0.55)
+    place("buildings/egypt/age_01/town_center/town_center_front_orthographic.png", (14, 505), "Town Center - front ortho (local +Y)", 0.38)
+    place("buildings/egypt/age_01/town_center/town_center_plan.png", (230, 505), "Town Center - plan", 0.38)
     place("environment/palm_tree/palm_tree_trunk.png", (610, 495), "Palm - trunk layer", 0.68)
     place("environment/palm_tree/palm_tree_canopy.png", (875, 495), "Palm - canopy layer", 0.68)
     place("environment/desert_shrub/desert_shrub.png", (1130, 505), "Desert shrub", 0.95)
@@ -538,6 +538,192 @@ def make_villager_views_sheet(runtime_dir: Path, runtime_manifest: dict, out_pat
     sheet.save(out_path, format="PNG")
 
 
+def _tint_mask_panel(mask_img: Image.Image, size: tuple[int, int], color: tuple[int, int, int]) -> Image.Image:
+    panel = Image.new("RGBA", size, (0, 0, 0, 0))
+    img = mask_img.convert("RGBA").resize(size, Image.Resampling.LANCZOS)
+    pixels = []
+    for _r, _g, _b, a in img.getdata():
+        pixels.append((0, 0, 0, 0) if a <= 4 else (color[0], color[1], color[2], a))
+    panel.putdata(pixels)
+    return panel
+
+
+def make_town_breakdown_sheet(runtime_dir: Path, runtime_manifest: dict, out_path: Path) -> dict:
+    """Compose the six subsystem breakdown renders into one labelled review sheet."""
+    town_views = runtime_manifest["assets"]["town_center"]["views"]
+    breakdown = town_views["breakdown"]
+    groups = breakdown.get("groups", [])
+    labels = {
+        "walls": "1) WALLS + CORNER TOWERS + COURTYARD FLOOR",
+        "gate": "2) GATE + DOORS + STEPS + FLAGPOLES",
+        "main_hall": "3) MAIN HALL + UPPER ROOF ROOM",
+        "roof_beams": "4) PALM ROOF BEAMS / BEAM ENDS",
+        "awning": "5) PORCH POSTS + STRIPED AWNING",
+        "props": "6) COURTYARD PROPS (JARS / BASKETS / SACKS / CRATE)",
+    }
+    panel = 640
+    width, height = 1920, 1360
+    sheet = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(sheet)
+    font_title = load_font(22)
+    font_label = load_font(16)
+    font_small = load_font(12)
+    draw.text((20, 12), "TOWN CENTER STRUCTURE BREAKDOWN | P03 | M1B-R3-B | review-only, same model/materials, each subsystem rendered independently", fill=(246, 224, 168), font=font_title)
+    raw_panels = breakdown.get("raw_panels", {})
+    for idx, group in enumerate(groups[:6]):
+        col = idx % 3
+        row = idx // 3
+        x0 = col * panel
+        y0 = 44 + row * (panel + 14)
+        draw.rectangle((x0, y0, x0 + panel - 1, y0 + panel + 12), fill=(45, 55, 59), outline=(84, 96, 98))
+        draw.text((x0 + 10, y0 + 6), labels.get(group, group).upper(), fill=(243, 224, 180), font=font_label)
+        entry = raw_panels.get(group, {})
+        rel = entry.get("path")
+        img_path = runtime_dir / rel if rel else None
+        if img_path and img_path.is_file():
+            im = Image.open(img_path).convert("RGBA")
+            im.thumbnail((panel - 12, panel - 32), Image.Resampling.LANCZOS)
+            px = x0 + (panel - im.width) // 2
+            py = y0 + 28 + (panel - 28 - im.height) // 2
+            sheet.paste(im, (px, py), im)
+        else:
+            draw.text((x0 + 16, y0 + 80), f"MISSING PANEL: {rel}", fill=(255, 120, 110), font=font_label)
+    draw.text((20, height - 20), "Breakdown is a review artifact only; runtime game sprite remains a single normal-state sprite. Logic footprint UNSET.", fill=(190, 196, 184), font=font_small)
+    ensure_parent(out_path)
+    sheet.save(out_path, format="PNG")
+    return {"path": out_path.relative_to(runtime_dir).as_posix(), "sha256": sha256_file(out_path), "bytes": out_path.stat().st_size}
+
+
+def make_town_team_mask_regions(runtime_dir: Path, render_dir: Path, runtime_manifest: dict, out_path: Path) -> dict:
+    """Compose game-view + front-elevation mask-only panels (gate banners only)."""
+    town = runtime_manifest["assets"]["town_center"]
+    game_mask_rel = town["mask"]["path"]
+    game_mask = Image.open(runtime_dir / game_mask_rel).convert("RGBA")
+    front_mask_path = render_dir / "raw" / "buildings" / "egypt" / "age_01" / "town_center" / "town_center_mask_front_orthographic.png"
+    front_mask = Image.open(front_mask_path).convert("RGBA") if front_mask_path.is_file() else Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    canvas = Image.new("RGBA", (1024, 512), (0, 0, 0, 0))
+    canvas.alpha_composite(_tint_mask_panel(game_mask, (512, 512), (214, 74, 68)), (0, 0))
+    canvas.alpha_composite(_tint_mask_panel(front_mask, (512, 512), (214, 74, 68)), (512, 0))
+    ensure_parent(out_path)
+    canvas.save(out_path, format="PNG", optimize=False)
+    return {
+        "path": out_path.relative_to(runtime_dir).as_posix(),
+        "sha256": sha256_file(out_path),
+        "bytes": out_path.stat().st_size,
+        "canvas": [1024, 512],
+        "generated_by": "atlas_builder",
+        "description": "Local Team Color Mask regions: left = game view (45/30), right = local +Y front elevation. Only the two gate flag banners are masked.",
+    }
+
+
+def make_town_materials_preview(runtime_dir: Path, runtime_manifest: dict, out_path: Path) -> None:
+    materials_entry = runtime_manifest["assets"]["town_center"]["views"]["materials"]
+    rel = materials_entry.get("path")
+    order = materials_entry.get("material_order", [])
+    src = runtime_dir / rel if rel else None
+    width, height = 1200, 760
+    sheet = Image.new("RGB", (width, height), (36, 43, 47))
+    draw = ImageDraw.Draw(sheet)
+    font_title = load_font(22)
+    font_label = load_font(13)
+    font_small = load_font(11)
+    draw.text((24, 14), "TOWN CENTER MATERIAL DETAIL BOARD | P03 | original procedural Blender materials", fill=(246, 224, 168), font=font_title)
+    ox, oy = 216, 72
+    if src and src.is_file():
+        im = Image.open(src).convert("RGBA")
+        sheet.paste(im, (ox, oy), im)
+    centers = [(108, 117), (292, 117), (476, 117), (660, 117), (108, 251), (292, 251), (476, 251), (660, 251), (108, 384), (292, 384), (476, 384), (660, 384)]
+    for idx, label in enumerate(order[:12]):
+        cx, cy = centers[idx]
+        x = ox + cx
+        y = oy + cy + 50
+        draw.rectangle((x - 58, y - 2, x + 58, y + 17), fill=(36, 43, 47))
+        draw.text((x - 52, y), label, fill=(236, 226, 190), font=font_label)
+    draw.text((24, height - 66), "Rows: mudbrick / mudbrick light / mudbrick dark / weathered mud  |  plaster repair / courtyard earth / palm wood / palm wood dark", fill=(196, 204, 194), font=font_label)
+    draw.text((24, height - 42), "Bottom: lapis cloth / turquoise cloth / terracotta jar / painted lapis-cream-terracotta frieze. Same material library as the town center model.", fill=(196, 204, 194), font=font_label)
+    draw.text((24, height - 20), "Review board only, not referenced by runtime_manifest.json; runtime material swatch render lives under runtime/buildings/egypt/age_01/town_center/town_center_materials.png.", fill=(168, 178, 170), font=font_small)
+    ensure_parent(out_path)
+    sheet.save(out_path, format="PNG")
+
+
+def make_town_views_sheet(runtime_dir: Path, render_dir: Path, runtime_manifest: dict, out_path: Path) -> None:
+    town = runtime_manifest["assets"]["town_center"]
+    views = town["views"]
+    width, height = 1800, 1900
+    sheet = Image.new("RGB", (width, height), (36, 43, 47))
+    draw = ImageDraw.Draw(sheet)
+    font_title = load_font(25)
+    font_h = load_font(18)
+    font_m = load_font(14)
+    font_s = load_font(12)
+    draw.text((32, 16), "EGYPT AGE I TOWN CENTER | P03 DELIVERY VIEWS | M1B-R3-B | IN_REVIEW", fill=(246, 224, 168), font=font_title)
+    draw.text((32, 52), "Mudbrick administrative compound (walls / corner towers / gate / stepped hall / palm beams / striped awning / courtyard props) | front axis = local +Y | logical footprint UNSET | 5x5 visual footprint baseline (640x320 px diamond) | normal static state only", fill=(205, 212, 200), font=font_m)
+
+    def place(entry_or_rel, box: tuple[int, int, int, int], label: str) -> None:
+        x0, y0, w, h = box
+        draw.rectangle((x0, y0, x0 + w, y0 + h), fill=(45, 55, 59), outline=(84, 96, 98))
+        draw.rectangle((x0, y0, x0 + w, y0 + 24), fill=(36, 43, 47))
+        draw.text((x0 + 6, y0 + 4), label, fill=(240, 228, 190), font=font_s)
+        rel = entry_or_rel.get("path") if isinstance(entry_or_rel, dict) else entry_or_rel
+        src = (runtime_dir / rel) if rel and not rel.startswith("previews/") else (render_dir / rel)
+        if src and src.is_file():
+            im = Image.open(src).convert("RGBA")
+            im.thumbnail((w - 8, h - 28), Image.Resampling.LANCZOS)
+            px = x0 + (w - im.width) // 2
+            py = y0 + 26 + (h - 28 - im.height) // 2
+            sheet.paste(im, (px, py), im)
+        else:
+            draw.text((x0 + 10, y0 + 40), f"MISSING: {rel}", fill=(255, 120, 110), font=font_m)
+
+    place(town["sprite"], (32, 90, 520, 520), "GAME VIEW | Yaw 45 / Elev 30 | 768x768 | anchor (384, 560)")
+    place(views["front_orthographic"], (572, 90, 340, 340), "FRONT ORTHOGRAPHIC (local +Y entrance facade)")
+    place(views["back_orthographic"], (928, 90, 340, 340), "BACK ORTHOGRAPHIC")
+    place(views["left_orthographic"], (1284, 90, 340, 340), "LEFT ORTHOGRAPHIC (character +X side)")
+    place(views["right_orthographic"], (572, 450, 340, 340), "RIGHT ORTHOGRAPHIC (character -X side)")
+    place(views["plan"], (928, 450, 340, 340), "PLAN (top-down)")
+    place(views["team_mask_regions"], (1284, 450, 460, 230), "LOCAL TEAM COLOR MASK REGIONS | left game mask / right front mask (gate banners only)")
+    place(views["materials"], (1284, 696, 460, 290), "MATERIAL DETAIL SWATCHES (labelled preview: previews/town_center_materials.png)")
+    place("previews/town_center_breakdown.png", (32, 1000, 1180, 840), "STRUCTURE BREAKDOWN (walls / gate / main hall / roof beams / awning / props) | previews/town_center_breakdown.png")
+    notes_x = 1228
+    draw.rectangle((notes_x, 1000, 1768, 1840), fill=(43, 52, 56), outline=(82, 96, 98))
+    draw.text((notes_x + 16, 1014), "P03 DELIVERY NOTES (P0 PROVISIONAL)", fill=(243, 224, 180), font=font_h)
+    notes = [
+        "• Age I identity: thick battered mudbrick enclosure walls,",
+        "  corner towers/crenels, central gate with deep recessed doorway,",
+        "  timber doors, entry steps, stepped main hall + upper roof room,",
+        "  palm log roof beams, timber porch, lapis/turquoise/terracotta",
+        "  striped awning + valance, two gate banners, courtyard props.",
+        "",
+        "• Removed from M1B-R3-A: brown display plinth/base slab and the",
+        "  solar-disc gate emblem (later-era imagery). Courtyard floor is",
+        "  ground-flush, same material, enclosed by walls; shadow is a",
+        "  separate soft contact-shadow sprite (town_center_shadow.png).",
+        "",
+        "• Visual footprint: 5x5 cells (640x320 px diamond) at 768x768",
+        "  canvas / anchor (384,560). Logic footprint remains UNSET.",
+        "",
+        "• Team Color Mask: only the two gate flag banners; measured",
+        "  coverage is validated against 0.002-0.05; no building tint.",
+        "",
+        "• Views: game, front/back/left/right orthographic, plan,",
+        "  breakdown, materials, team_mask_regions. Materials board uses",
+        "  the same procedural material library as the building.",
+        "",
+        "• Not delivered (BACKLOG): normal/damaged/constructing states,",
+        "  era upgrades, construction animation, production topology/UV.",
+        "",
+        "• Reference: art_assets/480p/.../egypt_town_center_a1_",
+        "  concept_game_0001.png (SHA-256 f18b8edc...5887) viewed for",
+        "  massing only; no pixels copied/embedded; output is original",
+        "  procedural Blender geometry/materials.",
+    ]
+    for idx, line in enumerate(notes):
+        draw.text((notes_x + 16, 1054 + idx * 26), line, fill=(206, 214, 202), font=font_s)
+    draw.text((32, height - 20), "Review sheets only; runtime references live under runtime/buildings/egypt/age_01/town_center/ and previews are not referenced by runtime_manifest.json.", fill=(168, 178, 170), font=font_s)
+    ensure_parent(out_path)
+    sheet.save(out_path, format="PNG")
+
+
 def _runtime_rel(raw_rel: str) -> str:
     raw_path = raw_rel[4:] if raw_rel.startswith("raw/") else raw_rel
     return raw_path
@@ -756,11 +942,20 @@ def main() -> int:
                 "draft_id": draft["assets"]["town_center"]["draft_id"],
                 "canvas": draft["assets"]["town_center"]["canvas"],
                 "anchor_px": draft["assets"]["town_center"]["anchor_px"],
+                "front_axis": draft["assets"]["town_center"].get("front_axis", "local_+Y"),
+                "model_height_world": draft["assets"]["town_center"].get("model_height_world"),
+                "logical_footprint": draft["assets"]["town_center"]["logical_footprint"],
+                "visual_footprint_cells": draft["assets"]["town_center"].get("visual_footprint_cells"),
+                "visual_footprint_status": draft["assets"]["town_center"].get("visual_footprint_status"),
+                "visual_footprint_diamond_px": draft["assets"]["town_center"].get("visual_footprint_diamond_px"),
+                "visual_world_scale": draft["assets"]["town_center"].get("visual_world_scale"),
+                "occlusion": draft["assets"]["town_center"].get("occlusion"),
                 "team_mask": draft["assets"]["town_center"]["team_mask"],
                 "sprite": draft["assets"]["town_center"]["sprite"],
                 "mask": draft["assets"]["town_center"]["mask"],
-                "control_views": draft["assets"]["town_center"]["control_views"],
-                "logical_footprint": draft["assets"]["town_center"]["logical_footprint"],
+                "shadow": draft["assets"]["town_center"].get("shadow"),
+                "views": draft["assets"]["town_center"].get("views", {}),
+                "preview_sheets": draft["assets"]["town_center"].get("preview_sheets", {}),
             },
             "palm_tree": {
                 "draft_id": draft["assets"]["palm_tree"]["draft_id"],
@@ -830,9 +1025,26 @@ def main() -> int:
     mask_region_entry = make_team_mask_regions(runtime_dir, runtime_manifest, mask_regions_path)
     runtime_manifest["assets"]["villager"]["views"]["team_mask_regions"] = mask_region_entry
 
+    # Town center generated P03 views: structure breakdown sheet and team-mask region diagram.
+    town_base_runtime = runtime_dir / "buildings" / "egypt" / "age_01" / "town_center"
+    town_breakdown_path = town_base_runtime / "town_center_breakdown.png"
+    town_breakdown_entry = make_town_breakdown_sheet(runtime_dir, runtime_manifest, town_breakdown_path)
+    town_views = runtime_manifest["assets"]["town_center"]["views"]
+    town_views["breakdown"] = {
+        **town_views.get("breakdown", {}),
+        **town_breakdown_entry,
+        "canvas": [1920, 1360],
+        "generated_by": "atlas_builder",
+    }
+    town_mask_regions_path = town_base_runtime / "town_center_mask_regions.png"
+    town_views["team_mask_regions"] = make_town_team_mask_regions(runtime_dir, render_dir, runtime_manifest, town_mask_regions_path)
+
     # Review-only preview sheets built from the runtime manifest (never referenced by it).
     make_villager_views_sheet(runtime_dir, runtime_manifest, render_dir / "previews" / "villager_views_sheet.png")
     make_orientation_reference(runtime_dir, runtime_manifest, config, render_dir / "previews" / "villager_orientation_reference.png")
+    make_town_views_sheet(runtime_dir, render_dir, runtime_manifest, render_dir / "previews" / "town_center_views_sheet.png")
+    shutil.copy2(town_breakdown_path, render_dir / "previews" / "town_center_breakdown.png")
+    make_town_materials_preview(runtime_dir, runtime_manifest, render_dir / "previews" / "town_center_materials.png")
 
     runtime_manifest_path = render_dir / "runtime_manifest.json"
     runtime_manifest_path.write_text(json.dumps(runtime_manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

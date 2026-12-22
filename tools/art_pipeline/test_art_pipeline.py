@@ -157,17 +157,43 @@ def build_validator_fixture(root: Path, config: dict) -> None:
                 "size_px": list(size),
             }
 
-    # Town center: sprite/mask/control views.
+    # Town center: 768x768 / anchor (384,560), 5x5 visual footprint fields, shadow, P03 views, previews.
     town_base = "buildings/egypt/age_01/town_center"
     town_sprite_rel = f"{town_base}/town_center_game.png"
     town_mask_rel = f"{town_base}/town_center_mask.png"
-    town_sprite_sha = _write_rgba(root / "runtime" / town_sprite_rel, tuple(t_exp["canvas"]), lambda d, im: d.rectangle((100, 100, 411, 399), fill=(190, 150, 95, 255)))
-    town_mask_sha = _write_rgba(root / "runtime" / town_mask_rel, tuple(t_exp["canvas"]), lambda d, im: d.rectangle((250, 150, 257, 349), fill=(255, 255, 255, 255)))
-    control_views = {}
-    for view_name in ("front_orthographic", "plan"):
+    town_shadow_rel = f"{town_base}/town_center_shadow.png"
+    town_sprite_sha = _write_rgba(
+        root / "runtime" / town_sprite_rel,
+        tuple(t_exp["canvas"]),
+        lambda d, im: d.rectangle((100, 160, 660, 600), fill=(190, 150, 95, 255)),
+    )
+    town_mask_sha = _write_rgba(
+        root / "runtime" / town_mask_rel,
+        tuple(t_exp["canvas"]),
+        lambda d, im: d.rectangle((300, 250, 319, 399), fill=(255, 255, 255, 255)),
+    )
+    town_shadow_sha = _write_rgba(
+        root / "runtime" / town_shadow_rel,
+        tuple(t_exp["canvas"]),
+        lambda d, im: d.rectangle((120, 360, 660, 660), fill=(32, 24, 18, 128)),
+    )
+    town_views = {}
+    for view_name, view_size in t_exp.get("views", {}).items():
         rel = f"{town_base}/town_center_{view_name}.png"
-        sha = _write_rgba(root / "runtime" / rel, (512, 512), lambda d, im: d.rectangle((150, 150, 360, 360), fill=(160, 120, 80, 255)))
-        control_views[view_name] = {"path": rel, "sha256": sha}
+        sha = _write_rgba(
+            root / "runtime" / rel,
+            (int(view_size[0]), int(view_size[1])),
+            lambda d, im: d.rectangle((20, 20, 140, 120), fill=(170, 130, 85, 255)),
+        )
+        town_views[view_name] = {"path": rel, "sha256": sha, "bytes": (root / "runtime" / rel).stat().st_size, "canvas": list(view_size)}
+    # Raw breakdown panels are referenced by views.breakdown.raw_panels.
+    for group in t_exp.get("breakdown_groups", []):
+        rel = f"{town_base}/breakdown/{group}.png"
+        sha = _write_rgba(root / "runtime" / rel, (640, 640), lambda d, im: d.rectangle((40, 40, 220, 200), fill=(150, 120, 80, 255)))
+        town_views["breakdown"].setdefault("raw_panels", {})[group] = {"path": rel, "sha256": sha, "bytes": (root / "runtime" / rel).stat().st_size}
+    town_preview_sizes = {"views_sheet": (1200, 900), "breakdown": (1920, 1360), "materials": (1200, 760)}
+    for key, rel in t_exp.get("preview_sheets", {}).items():
+        _write_rgb(root / rel, town_preview_sizes.get(key, (600, 400)), lambda d, im, k=key: d.rectangle((30, 30, 300 + len(k) * 8, 240), fill=(150, 120, 85)))
 
     # Palm layers.
     palm_layers = {}
@@ -262,9 +288,19 @@ def build_validator_fixture(root: Path, config: dict) -> None:
                 "draft_id": "fixture.town_center",
                 "canvas": t_exp["canvas"],
                 "anchor_px": t_exp["anchor_px"],
-                "sprite": {"path": town_sprite_rel, "sha256": town_sprite_sha},
-                "mask": {"path": town_mask_rel, "sha256": town_mask_sha},
-                "control_views": control_views,
+                "front_axis": "local_+Y",
+                "model_height_world": 3.7,
+                "logical_footprint": "UNSET",
+                "visual_footprint_cells": [5, 5],
+                "visual_footprint_status": "PROVISIONAL_VISUAL_REFERENCE_ONLY_NOT_LOGIC_DATA",
+                "visual_footprint_diamond_px": {"width": 640, "height": 320},
+                "occlusion": {"sort_anchor": "ground_contact_center"},
+                "team_mask": t_exp["team_mask"],
+                "sprite": {"path": town_sprite_rel, "sha256": town_sprite_sha, "canvas": [768, 768]},
+                "mask": {"path": town_mask_rel, "sha256": town_mask_sha, "canvas": [768, 768]},
+                "shadow": {"path": town_shadow_rel, "sha256": town_shadow_sha, "canvas": [768, 768]},
+                "views": town_views,
+                "preview_sheets": dict(t_exp.get("preview_sheets", {})),
             },
             "palm_tree": {
                 "draft_id": "fixture.palm",
@@ -290,7 +326,17 @@ def build_validator_fixture(root: Path, config: dict) -> None:
         "direction_table": config["direction_table"],
         "direction_projection_tolerance_deg": config["direction_projection_tolerance_deg"],
         "direction_validation": validation,
-        "assets": {"villager": {}},
+        "assets": {
+            "villager": {},
+            "town_center": {
+                "canvas": t_exp["canvas"],
+                "anchor_px": t_exp["anchor_px"],
+                "front_axis": "local_+Y",
+                "logical_footprint": "UNSET",
+                "visual_footprint_cells": [5, 5],
+                "preview_sheets": dict(t_exp.get("preview_sheets", {})),
+            },
+        },
     }
     (root / "manifest_draft.json").write_text(json.dumps(draft_fixture, indent=2) + "\n", encoding="utf-8")
 
@@ -444,6 +490,28 @@ def run_negative_fixture_tests(config_path: Path, config: dict, errors: list[str
         }
         old_config_path.write_text(json.dumps(old_config, indent=2) + "\n", encoding="utf-8")
 
+        def missing_town_view(case: Path) -> None:
+            mp = case / "runtime_manifest.json"
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            entry = doc["assets"]["town_center"]["views"].pop("back_orthographic")
+            mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+            (case / "runtime" / entry["path"]).unlink()
+
+        def old_town_canvas(case: Path) -> None:
+            mp = case / "runtime_manifest.json"
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            doc["assets"]["town_center"]["canvas"] = [512, 512]
+            mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+        def missing_town_mask(case: Path) -> None:
+            (case / "runtime" / "buildings" / "egypt" / "age_01" / "town_center" / "town_center_mask.png").unlink()
+
+        def wrong_town_footprint(case: Path) -> None:
+            mp = case / "runtime_manifest.json"
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            doc["assets"]["town_center"]["visual_footprint_cells"] = [3, 3]
+            mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
         scenario("missing_high_atlas", remove_high_atlas, "villager_idle_high_beauty_atlas")
         scenario("missing_low_atlas", remove_low_atlas, "villager_walk_low_beauty_atlas")
         scenario("wrong_high_cell", wrong_high_cell, "villager_idle_high_tier_contract")
@@ -454,6 +522,10 @@ def run_negative_fixture_tests(config_path: Path, config: dict, errors: list[str
         scenario("wrong_frame_count", wrong_frame_count, "villager_walk_N_frames")
         scenario("missing_action", missing_action, "villager_actions_complete")
         scenario("missing_view", missing_view, "villager_views_complete")
+        scenario("missing_town_view", missing_town_view, "town_views_complete")
+        scenario("old_town_canvas", old_town_canvas, "town_center_metadata")
+        scenario("missing_town_mask", missing_town_mask, "town_center_mask_png")
+        scenario("wrong_town_footprint", wrong_town_footprint, "town_center_metadata")
 
 
 def main() -> int:
@@ -489,6 +561,15 @@ def main() -> int:
         scr = entry.get("screen_unit_vector", [9.0, 9.0])
         require(all(abs(float(a) - b) < 1e-5 for a, b in zip(scr, exp)), f"direction {dname} screen_unit_vector mismatch", errors)
     v_exp_cfg = config.get("expected_assets", {}).get("villager", {})
+    town_exp_cfg = config.get("expected_assets", {}).get("town_center", {})
+    require(town_exp_cfg.get("canvas") == [768, 768] and town_exp_cfg.get("anchor_px") == [384, 560], "town center canvas/anchor must be 768x768 / (384,560)", errors)
+    require(town_exp_cfg.get("front_axis") == "local_+Y", "town center front axis must be local_+Y", errors)
+    require(town_exp_cfg.get("logical_footprint") == "UNSET" and town_exp_cfg.get("visual_footprint_cells") == [5, 5], "town center visual footprint must be 5x5 with logic footprint UNSET", errors)
+    require("PROVISIONAL" in str(town_exp_cfg.get("visual_footprint_status", "")) and "NOT_LOGIC" in str(town_exp_cfg.get("visual_footprint_status", "")), "town visual footprint status must be provisional not logic data", errors)
+    require(town_exp_cfg.get("team_mask", {}).get("min_fraction_of_opaque_bbox") == 0.002 and town_exp_cfg.get("team_mask", {}).get("max_fraction_of_opaque_bbox") == 0.05, "town center team mask threshold must stay 0.002-0.05", errors)
+    require(set(town_exp_cfg.get("views", {}).keys()) == {"front_orthographic", "back_orthographic", "left_orthographic", "right_orthographic", "plan", "breakdown", "materials", "team_mask_regions"}, "town center P03 views contract mismatch", errors)
+    require(town_exp_cfg.get("breakdown_groups") == ["walls", "gate", "main_hall", "roof_beams", "awning", "props"], "town breakdown groups mismatch", errors)
+    require(town_exp_cfg.get("preview_sheets", {}) == {"views_sheet": "previews/town_center_views_sheet.png", "breakdown": "previews/town_center_breakdown.png", "materials": "previews/town_center_materials.png"}, "town preview sheets contract mismatch", errors)
     require(v_exp_cfg.get("views", {}) == {
         "front_orthographic": [512, 512],
         "back_orthographic": [512, 512],
@@ -562,6 +643,8 @@ def main() -> int:
         require("TREE_OCCLUSION_SORT" not in main_gd and "BUILDING_OCCLUSION_SORT" not in main_gd, "main.gd still uses legacy occlusion assertion marker names", errors)
         require("ANNOTATED_SCREENSHOT_DIR" in main_gd and "CLEAN_SCREENSHOT_DIR" in main_gd, "main.gd must separate clean and annotated screenshot groups", errors)
         require("gather_changes" in main_gd and "build_changes" in main_gd, "main.gd must verify all four villager actions at runtime", errors)
+        require("3x3 visual footprint" not in main_gd and "3×3" not in main_gd, "main.gd must not keep legacy 3x3 town footprint text", errors)
+        require("5x5 visual footprint" in main_gd, "main.gd must use the 5x5 town visual footprint placeholder", errors)
         require('pass=true' not in main_gd.replace('pass=%s', ''), "main.gd must not hardcode pass=true", errors)
     char_path = PIPE / "blender_batch_render" / "character_egypt.py"
     render_path = PIPE / "blender_batch_render" / "render_p0.py"
@@ -571,6 +654,14 @@ def main() -> int:
         require("load_direction_table" in char_text and "direction_table" in char_text, "character_egypt.py must read direction data from config", errors)
         require("ANIMATION_FRAME_COUNTS" not in char_text, "character_egypt.py must not hardcode frame counts", errors)
         require("load_animation_spec" in char_text, "character_egypt.py must read animation spec from config", errors)
+    assets_path = PIPE / "blender_batch_render" / "assets_egypt.py"
+    if assets_path.is_file():
+        assets_text = assets_path.read_text(encoding="utf-8")
+        for forbidden in ("Gate_SolarDisc", "Gate_SolarRay", "Plinth_Lower", "Plinth_Upper"):
+            require(forbidden not in assets_text, f"assets_egypt.py must not contain legacy/forbidden town element {forbidden}", errors)
+        require("Base_CourtyardFloor" in assets_text, "town center must use a ground-flush enclosed courtyard floor, not a display plinth", errors)
+        require("create_town_center_materials" in assets_text and "include_groups" in assets_text, "town center must share materials and support breakdown groups", errors)
+        require("visual_footprint_cells" in assets_text and "[5, 5]" in assets_text.replace("[5,5]", "[5, 5]"), "town center must declare 5x5 visual footprint baseline", errors)
     if render_path.is_file():
         render_text = render_path.read_text(encoding="utf-8")
         require("DIRECTION_VECTORS" not in render_text, "render_p0.py must not import legacy direction vectors", errors)
@@ -591,7 +682,7 @@ def main() -> int:
             print(f"ART_PIPELINE_SELFTEST_ERROR {err}", file=sys.stderr)
         print(f"ART_PIPELINE_SELFTEST_FAILED errors={len(errors)}", file=sys.stderr)
         return 1
-    print("ART_PIPELINE_SELFTEST_OK checks=passed negative_fixtures=10")
+    print("ART_PIPELINE_SELFTEST_OK checks=passed negative_fixtures=14")
     return 0
 
 

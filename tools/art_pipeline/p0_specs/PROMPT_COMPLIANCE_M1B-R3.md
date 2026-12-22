@@ -1,8 +1,8 @@
-# M1B-R3-A 提示词 / 规范合规清单（古埃及 Age I 村民 + 八方向修正）
+# M1B-R3 提示词 / 规范合规清单（M1B-R3-A 村民 + 八方向修正；M1B-R3-B 城镇中心）
 
-> 状态：**IN_REVIEW（P0 PROVISIONAL）**；仅覆盖 M1B-R3-A（方向修正 + 村民/工人重做）；不代表 P0 视觉验收通过、风格冻结或批量生产。
+> 状态：**IN_REVIEW（P0 PROVISIONAL）**；覆盖 M1B-R3-A（方向修正 + 村民/工人重做）与 M1B-R3-B（城镇中心按 P03/B 重做）；不代表 P0 视觉验收通过、风格冻结或批量生产。
 > 对应决策：U-D1=A（M1B-R2 仅技术样张，视觉不通过；修正八方向并按 A/B/C、ART_DIRECTION、P00–P15 重做）。
-> 证据工作目录：`~/.warfire/smoke/m1b-r3-work-20261222/`（任务 C/D/E 续用/另行全量重建；旧目录只读）。
+> 证据工作目录：`~/.warfire/smoke/m1b-r3-work-20261222/`（任务 C/D 续用；最终全量证据 `m1b-r3-egypt-art-20261222/` 由任务 E 重建；旧目录只读）。
 
 ## 1. 参考图来源记录（只作造型/文化/配色/材质参考，不复制/嵌入/不读取像素）
 
@@ -54,3 +54,20 @@
 - 最终帧数/FPS、正式 ID、Attack/Hurt/Death、建筑多态：UNSET 或 BACKLOG。
 - 本轮只提交文本脚本/配置/规格/文档；`.blend`、原始帧、Atlas、视图与截图仅存本机 smoke 目录，不入 Git；不提交任何二进制。
 - 参考图仅作文化/配色/造型参考，生成脚本不读取/嵌入参考图；`art_assets/**` 未修改，未配置 LFS（U-D2 DEFERRED）。
+
+
+## 5. M1B-R3-B 城镇中心合规对照（P03 / B §3.2 / §3A.6 / 古埃及 §02/04/07）
+
+| 来源要求 | 本轮实现 | 证据 | 状态 |
+|---|---|---|---|
+| **P00**：半写实历史幻想、精致手绘材质、文化辨识度、清晰轮廓 | 收分泥砖围墙/角楼/墙垛、中央门楼与深门洞木门台阶、退台主厅/上层屋顶室、棕榈木梁门廊、蓝/绿松石/赭红条纹遮阳棚与垂幔、蓝布门旗、院落陶罐/编篮/亚麻袋/木箱；程序化 noise/roughness/metallic 区分泥砖/灰泥/木/布/陶/金属 | `assets_egypt.py` `create_town_center`/`create_town_center_materials`；`previews/town_center_views_sheet.png`；`previews/town_center_breakdown.png`；`previews/town_center_materials.png` | 符合（P0 样张；视觉方向仍待负责人确认） |
+| **P03 建筑城墙城门**：Age I 泥砖行政院/院落、棕榈木梁、蓝布门旗；去除展示底座/后期时代符号；P03 全视图（game 45/30、front/back/left/right 正交、plan、结构拆分、材质细节板、队色区域） | 移除 `Plinth_Lower/Upper` 与底座镶条，改为围墙内贴地同材质 `Base_CourtyardFloor`（非展示底座）；移除 `Gate_SolarDisc/Gate_SolarRay` 太阳徽记；无方尖碑/塔门/多柱大厅/巨型神庙；生成 game/mask/shadow 768×768、front/back/left/right/plan 512×512、breakdown 1920×1360（6 组 640×640：walls/gate/main_hall/roof_beams/awning/props）、materials 768×512、team_mask_regions 1024×512 与 3 张 previews | `render_p0.py` `run_town_center`；`atlas_builder/build_atlases.py` town preview functions；`config` `expected_assets.town_center.views`/`breakdown_groups`/`preview_sheets`；Manifest `assets.town_center` | 符合（IN_REVIEW） |
+| **P14/P15**：任务书/视图/参考来源/未完成项清晰 | 重写 `p0_specs/town_center/asset_spec.md`；记录参考路径/SHA/参考点；`front_axis=local_+Y`、逻辑 footprint UNSET、5×5 视觉 footprint 基线、静态单态 normal、三态/升级/动画 BACKLOG | `p0_specs/town_center/asset_spec.md`；`~/.warfire/smoke/m1b-r3-work-20261222/EVIDENCE_M1B-R3-B.md` | 符合（IN_REVIEW） |
+| **B v1.5 §3.2 / §3A.6**：城镇中心 5×5 推荐基线；逻辑占地 UNSET；Age I 建筑组件与材质 | 归一化接地后按 XY 1.60 / Z 1.62 缩放为 5×5 视觉 footprint 基线（640×320 px 菱形），画布 768×768、锚点 (384,560)；sprite alpha bbox 在 5×5 菱形范围内；`visual_footprint_cells=[5,5]`、`visual_footprint_status=PROVISIONAL_VISUAL_REFERENCE_ONLY_NOT_LOGIC_DATA`、`logical_footprint=UNSET`；`front_axis=local_+Y` | `config`；Manifest；`validate_assets.py` town metadata/footprint checks；`previews/town_center_views_sheet.png` | 符合（不写入地图/寻路/内容包/Definition） |
+| **B 古埃及 §02/04/07 + ART_DIRECTION / ASSET_SPECIFICATION**：砂岩金/深蓝/赭红/亚麻白；Age I 泥砖聚落；统一暖左上主光/冷补光/柔背光、AgX、透明 RGBA；半写实手绘 | 泥砖/灰泥/夯土/棕榈木/青金石蓝/绿松石/赭红/砂岩金/米白/陶/编织/亚麻材质；三点光 AgX；独立径向软接触阴影 `town_center_shadow.png`（主 sprite 不含阴影）；主 sprite/阴影/对照视图/材质板均为同一模型材质 | `assets_egypt.py`；`camera_rig.py`；`raw/buildings/egypt/age_01/town_center/*`；`runtime/buildings/egypt/age_01/town_center/*` | 符合（视觉待负责人验收） |
+| Team Color Mask：仅门楼两条垂旗，阈值 0.002–0.05，整栋不得染色 | 仅 `Team_GateBanner_0/1` 为队色网格；Mask 实测 **1.42%**（2557/179973 opaque 像素），在 0.002–0.05 内；Validator 检查阈值与 768×768 mask PNG/哈希；`team_mask_regions` 1024×512 示意 | `runtime_manifest.json` `assets.town_center.mask`/`views.team_mask_regions`；`validator_report.json` `town_center_local_team_mask` | 符合 |
+| 游戏内表现/遮挡：Godot 4.8 原型前后遮挡检查与 5×5 visual overlay；不冒充像素级遮挡自动断言 | `main.gd` `_add_town_center` 使用独立 `town_center_shadow.png`；`03` 仅 sort-key 位置检查并更新 5×5 文案；`06` gold 菱形改 5×5 视觉占位（逻辑 UNSET）；标准场景因 5×5 建筑增大调整摆放，截图不裁切 | `godot_prototype/main.gd`；`screenshots/01,01b,02,03,04,05`；`annotated/02,03,04,05,06`；`logs/godot_prototype_engine.log` | 符合（最终截图重拍/07 指南针/三档缩放留任务 E） |
+| 校验与负向夹具：新画布/锚点/5×5 footprint 字段、P03 视图与预览引用、Mask 范围；缺视图/旧 canvas/缺 mask/错误 footprint 必须失败 | `validate_assets.py` v3 新增 town metadata/sprite footprint bounds/mask PNG/shadow/8 views/breakdown groups/preview sheets 检查；`test_art_pipeline.py` 增加 4 个城镇负向夹具（总 14 个）与静态守卫（禁太阳徽记/展示底座、必须 5×5/新视图契约） | `validate_assets.py`；`test_art_pipeline.py`；`logs/test_art_pipeline.log`；`logs/validator.log` | 符合（Validator 169/169；待复核） |
+| 未完成/BACKLOG：建筑三态、升级外观、建筑动画、生产级拓扑/UV、正式遮挡分层 | 本轮仅静态单态 normal；上述全部列 BACKLOG，不假称完成 | 本清单；`p0_specs/town_center/asset_spec.md`；`docs/management/TASK_BOARD.md` BL-001 | BACKLOG/未完成 |
+
+M1B-R3-B 关键实测：模型总高 `3.6855` 世界单位；主 sprite alpha bbox `(94, 207, 674, 704)`（宽 580、高 497 px，位于 5×5 菱形范围）；Mask `1.42%`（2557/179973）；`shadow` 独立 768×768 半透明；`runtime_files=589`、`atlases=17`；Validator v3 `169/169`；`test_art_pipeline.py` `negative_fixtures=14`；Godot `GODOT_PROTOTYPE_OK clean_screenshots=6 annotated_screenshots=5 failures=0`、`DIRECTION_ANIMATION_SWITCH` 64/80/64/64、`QUALITY_TIER_CHECK pass=true`；`tools/ci.sh` 留任务 E 最终一次。

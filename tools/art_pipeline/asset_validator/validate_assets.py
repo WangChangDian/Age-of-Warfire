@@ -498,31 +498,125 @@ def main() -> int:
             {"path": rel, "size": stats.get("size"), "hash_ok": hash_ok, "problems": stats.get("problems") or stats.get("error")},
         )
 
-    # 4. Town center sample, control views, local team mask, no-crop.
+    # 4. Town center: 768x768 / anchor (384,560) / 5x5 visual footprint (logic UNSET), P03 views, mask, shadow.
     town = assets.get("town_center", {})
     t_exp = expected_assets["town_center"]
+    draft_town = draft.get("assets", {}).get("town_center", {}) if isinstance(draft.get("assets"), dict) else {}
+    town_canvas = list(t_exp["canvas"])
+    town_anchor = list(t_exp["anchor_px"])
     check("town_center_present", bool(town), {"draft_id": town.get("draft_id")})
-    check("town_center_metadata", town.get("canvas") == t_exp["canvas"] and town.get("anchor_px") == t_exp["anchor_px"], {"canvas": town.get("canvas"), "anchor_px": town.get("anchor_px")})
-    town_sprite_rel = town.get("sprite", {}).get("path")
-    town_mask_rel = town.get("mask", {}).get("path")
-    if town_sprite_rel and town_mask_rel:
-        sprite_p = root / "runtime" / town_sprite_rel
-        mask_p = root / "runtime" / town_mask_rel
-        ok_s, stats_s, img_s = check_png(sprite_p, tuple(t_exp["canvas"]), True)
-        ok_m, stats_m, img_m = check_png(mask_p, tuple(t_exp["canvas"]), True)
-        tm = int(t_exp.get("no_crop_margin_px", 4))
-        crop_ok = bool(stats_s.get("bbox")) and stats_s["bbox"][0] >= tm and stats_s["bbox"][1] >= tm and stats_s["bbox"][2] <= t_exp["canvas"][0] - tm and stats_s["bbox"][3] <= t_exp["canvas"][1] - tm
-        frac, masked_count, beauty_count = team_fraction(sprite_p, mask_p) if sprite_p.is_file() and mask_p.is_file() else (0.0, 0, 0)
-        frac_ok = t_exp["team_mask"]["min_fraction_of_opaque_bbox"] <= frac <= t_exp["team_mask"]["max_fraction_of_opaque_bbox"]
-        check("town_center_game_sprite", ok_s and crop_ok, {"stats": stats_s, "crop_margin_px": tm})
-        check("town_center_local_team_mask", ok_m and frac_ok, {"mask_stats": stats_m, "fraction": round(frac, 5), "masked_pixels": masked_count, "opaque_pixels": beauty_count, "range": [t_exp["team_mask"]["min_fraction_of_opaque_bbox"], t_exp["team_mask"]["max_fraction_of_opaque_bbox"]]})
+    metadata_errors: list[str] = []
+    if town.get("canvas") != town_canvas:
+        metadata_errors.append(f"canvas={town.get('canvas')} expected={town_canvas}")
+    if town.get("anchor_px") != town_anchor:
+        metadata_errors.append(f"anchor_px={town.get('anchor_px')} expected={town_anchor}")
+    if town.get("front_axis") != t_exp.get("front_axis", "local_+Y"):
+        metadata_errors.append(f"front_axis={town.get('front_axis')} expected={t_exp.get('front_axis', 'local_+Y')}")
+    if town.get("logical_footprint") != "UNSET":
+        metadata_errors.append(f"logical_footprint={town.get('logical_footprint')} expected=UNSET")
+    if town.get("visual_footprint_cells") != t_exp.get("visual_footprint_cells", [5, 5]):
+        metadata_errors.append(f"visual_footprint_cells={town.get('visual_footprint_cells')} expected={t_exp.get('visual_footprint_cells', [5, 5])}")
+    status_value = str(town.get("visual_footprint_status", ""))
+    if "PROVISIONAL" not in status_value or "VISUAL" not in status_value or "NOT_LOGIC" not in status_value:
+        metadata_errors.append(f"visual_footprint_status={status_value!r} must be provisional visual-only not logic data")
+    if town.get("visual_footprint_diamond_px") != t_exp.get("visual_footprint_diamond_px", {"width": 640, "height": 320}):
+        metadata_errors.append(f"visual_footprint_diamond_px={town.get('visual_footprint_diamond_px')}")
+    for key in ("canvas", "anchor_px", "front_axis", "logical_footprint", "visual_footprint_cells"):
+        if draft_town.get(key) != town.get(key):
+            metadata_errors.append(f"draft {key}={draft_town.get(key)} != runtime {town.get(key)}")
+    check("town_center_metadata", not metadata_errors, {"errors": metadata_errors, "canvas": town.get("canvas"), "anchor_px": town.get("anchor_px"), "footprint": town.get("visual_footprint_cells")})
+
+    sprite_entry = town.get("sprite", {}) if isinstance(town.get("sprite"), dict) else {}
+    sprite_rel = sprite_entry.get("path")
+    sprite_sha = sprite_entry.get("sha256")
+    sprite_p = root / "runtime" / sprite_rel if sprite_rel else root / "__missing__"
+    ok_s, stats_s, img_s = check_png(sprite_p, tuple(town_canvas), True)
+    sprite_errors: list[str] = []
+    if not ok_s:
+        sprite_errors.append(f"png:{stats_s.get('problems') or stats_s.get('error')}")
+    if not (sprite_p.is_file() and sha256_file(sprite_p) == sprite_sha):
+        sprite_errors.append("sprite_sha256_mismatch")
+    bbox = stats_s.get("bbox") if ok_s else None
+    tm = int(t_exp.get("no_crop_margin_px", 4))
+    if not bbox:
+        sprite_errors.append("missing_alpha_bbox")
     else:
-        check("town_center_game_sprite", False, "missing sprite/mask paths")
-    for view_name, view_entry in town.get("control_views", {}).items():
-        rel = view_entry.get("path") if isinstance(view_entry, dict) else None
+        x0, y0, x1, y1 = bbox
+        w, h = img_s.size
+        if x0 < tm or y0 < tm or x1 > w - tm or y1 > h - tm:
+            sprite_errors.append(f"crop_touches_margin bbox={bbox}")
+        diamond = t_exp.get("visual_footprint_diamond_px", {"width": 640, "height": 320})
+        half_w = int(diamond["width"]) // 2
+        half_h = int(diamond["height"]) // 2
+        ax, ay = town_anchor
+        if x0 < ax - half_w - 8 or x1 > ax + half_w + 8:
+            sprite_errors.append(f"footprint_x_outside_5x5 bbox=({x0},{x1}) allowed=[{ax - half_w - 8},{ax + half_w + 8}]")
+        if y1 > ay + half_h + 8:
+            sprite_errors.append(f"ground_contact_y1={y1} exceeds_5x5_bottom={ay + half_h + 8}")
+        min_width = int(t_exp.get("visual_min_sprite_width_px", 520))
+        if (x1 - x0) < min_width:
+            sprite_errors.append(f"sprite_width={x1 - x0} below_5x5_visual_min={min_width}")
+    check("town_center_game_sprite", not sprite_errors, {"bbox": bbox, "crop_margin_px": tm, "errors": sprite_errors, "size": stats_s.get("size")})
+
+    mask_entry = town.get("mask", {}) if isinstance(town.get("mask"), dict) else {}
+    mask_rel = mask_entry.get("path")
+    mask_sha = mask_entry.get("sha256")
+    mask_p = root / "runtime" / mask_rel if mask_rel else root / "__missing__"
+    ok_m, stats_m, img_m = check_png(mask_p, tuple(town_canvas), True)
+    mask_hash_ok = mask_p.is_file() and sha256_file(mask_p) == mask_sha
+    check("town_center_mask_png", ok_m and mask_hash_ok, {"path": mask_rel, "size": stats_m.get("size"), "hash_ok": mask_hash_ok, "problems": stats_m.get("problems") or stats_m.get("error")})
+    frac, masked_count, beauty_count = team_fraction(sprite_p, mask_p) if sprite_p.is_file() and mask_p.is_file() else (0.0, 0, 0)
+    frac_ok = t_exp["team_mask"]["min_fraction_of_opaque_bbox"] <= frac <= t_exp["team_mask"]["max_fraction_of_opaque_bbox"]
+    check("town_center_local_team_mask", ok_m and ok_s and frac_ok, {"fraction": round(frac, 5), "masked_pixels": masked_count, "opaque_pixels": beauty_count, "range": [t_exp["team_mask"]["min_fraction_of_opaque_bbox"], t_exp["team_mask"]["max_fraction_of_opaque_bbox"]]})
+
+    shadow_entry = town.get("shadow", {}) if isinstance(town.get("shadow"), dict) else {}
+    shadow_rel = shadow_entry.get("path")
+    shadow_sha = shadow_entry.get("sha256")
+    shadow_p = root / "runtime" / shadow_rel if shadow_rel else root / "__missing__"
+    ok_sh, stats_sh, _ = check_png(shadow_p, tuple(town_canvas), True)
+    shadow_hash_ok = shadow_p.is_file() and sha256_file(shadow_p) == shadow_sha
+    soft_shadow = stats_sh.get("alpha_min") == 0 and stats_sh.get("alpha_max", 0) > 0 and stats_sh.get("partial_pixels", 0) > 0
+    check("town_center_shadow_separate", ok_sh and shadow_hash_ok and soft_shadow, {"path": shadow_rel, "size": stats_sh.get("size"), "alpha_range": [stats_sh.get("alpha_min"), stats_sh.get("alpha_max")], "partial_pixels": stats_sh.get("partial_pixels"), "hash_ok": shadow_hash_ok})
+
+    expected_town_views = t_exp.get("views", {})
+    town_views = town.get("views", {}) if isinstance(town.get("views"), dict) else {}
+    check(
+        "town_views_complete",
+        set(town_views.keys()) == set(expected_town_views.keys()),
+        {"expected": sorted(expected_town_views.keys()), "actual": sorted(town_views.keys())},
+    )
+    for view_name, view_size in expected_town_views.items():
+        entry = town_views.get(view_name, {}) if isinstance(town_views.get(view_name), dict) else {}
+        rel = entry.get("path")
+        expected_sha = entry.get("sha256")
         p = root / "runtime" / rel if rel else root / "__missing__"
-        ok, stats, _ = check_png(p, (512, 512), True)
-        check(f"town_center_control_view_{view_name}", ok, {"path": rel, "size": stats.get("size"), "problems": stats.get("problems") or stats.get("error")})
+        ok, stats, _ = check_png(p, (int(view_size[0]), int(view_size[1])), True)
+        hash_ok = p.is_file() and sha256_file(p) == expected_sha
+        check_id = f"town_center_control_view_{view_name}" if view_name in ("front_orthographic", "back_orthographic", "left_orthographic", "right_orthographic", "plan") else f"town_center_view_{view_name}"
+        check(check_id, ok and hash_ok, {"path": rel, "size": stats.get("size"), "hash_ok": hash_ok, "problems": stats.get("problems") or stats.get("error")})
+    breakdown_entry = town_views.get("breakdown", {}) if isinstance(town_views.get("breakdown"), dict) else {}
+    raw_panels = breakdown_entry.get("raw_panels", {}) if isinstance(breakdown_entry.get("raw_panels"), dict) else {}
+    expected_groups = list(t_exp.get("breakdown_groups", []))
+    check("town_center_view_breakdown_groups", set(raw_panels.keys()) == set(expected_groups), {"expected": expected_groups, "actual": sorted(raw_panels.keys())})
+
+    preview_errors: list[str] = []
+    preview_sheets = town.get("preview_sheets", {}) if isinstance(town.get("preview_sheets"), dict) else {}
+    for key, rel in t_exp.get("preview_sheets", {}).items():
+        if preview_sheets.get(key) != rel:
+            preview_errors.append(f"preview_sheets.{key}={preview_sheets.get(key)} expected={rel}")
+        if draft_town.get("preview_sheets", {}).get(key) != preview_sheets.get(key):
+            preview_errors.append(f"draft preview_sheets.{key} mismatch")
+        p = root / rel
+        if not p.is_file():
+            preview_errors.append(f"missing:{rel}")
+            continue
+        try:
+            with Image.open(p) as im:
+                if im.format != "PNG" or im.width < 200 or im.height < 200:
+                    preview_errors.append(f"invalid:{rel} format={im.format} size={im.size}")
+        except Exception as exc:  # pragma: no cover - corrupted fixture
+            preview_errors.append(f"unreadable:{rel}:{exc}")
+    check("town_preview_sheets", not preview_errors, {"errors": preview_errors})
 
     # 5. Palm layers, crown edge hygiene, and separate shadow.
     palm = assets.get("palm_tree", {})

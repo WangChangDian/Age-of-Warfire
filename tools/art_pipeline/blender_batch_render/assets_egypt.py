@@ -146,29 +146,59 @@ def _curved_cloth_grid(
     return obj
 
 
-def create_town_center() -> dict[str, object]:
-    mudbrick = make_material("Town_Mudbrick", "#BD9568", roughness=0.92, noise_scale=4.6, noise_strength=0.22, noise_detail=4.5)
-    mudbrick_light = make_material("Town_MudbrickLight", "#D3B184", roughness=0.91, noise_scale=5.2, noise_strength=0.18, noise_detail=4.2)
-    mudbrick_dark = make_material("Town_MudbrickDark", "#8A6849", roughness=0.94, noise_scale=4.0, noise_strength=0.22, noise_detail=4.0)
-    mud_weather = make_material("Town_MudWeather", "#9E7C56", roughness=0.95, noise_scale=6.5, noise_strength=0.24, noise_detail=4.5)
-    plaster = make_material("Town_PlasterPatch", "#CEBA95", roughness=0.95, noise_scale=6.0, noise_strength=0.18, noise_detail=4.5)
-    plaster_light = make_material("Town_PlasterLight", "#D8C8A6", roughness=0.94, noise_scale=6.5, noise_strength=0.14, noise_detail=4.2)
-    courtyard = make_material("Town_CourtyardPackedEarth", "#CCB080", roughness=0.96, noise_scale=5.0, noise_strength=0.20, noise_detail=4.5)
-    roof_clay = make_material("Town_RoofClay", "#D2B88F", roughness=0.90, noise_scale=5.5, noise_strength=0.18, noise_detail=4.0)
-    wood = make_material("Town_PalmWood", "#62442E", roughness=0.83, noise_scale=7.0, noise_strength=0.22, noise_detail=3.8)
-    wood_light = make_material("Town_PalmWoodLight", "#86613F", roughness=0.85, noise_scale=7.5, noise_strength=0.18, noise_detail=3.5)
-    wood_dark = make_material("Town_PalmWoodDark", "#402D20", roughness=0.86, noise_scale=8.0, noise_strength=0.18)
-    lapis = make_material("Town_LapisBlue", "#315C79", roughness=0.74, noise_scale=6.5, noise_strength=0.10, noise_detail=3.5)
-    lapis_dark = make_material("Town_LapisDark", "#26465F", roughness=0.78, noise_scale=7.0, noise_strength=0.09)
-    turquoise = make_material("Town_TurquoiseMuted", "#487E7E", roughness=0.76, noise_scale=6.0, noise_strength=0.10)
-    terracotta = make_material("Town_Terracotta", "#8B4F3C", roughness=0.83, noise_scale=6.0, noise_strength=0.10)
-    gold = make_material("Town_SandstoneGold", "#B28B47", roughness=0.48, metallic=0.30, noise_scale=7.0, noise_strength=0.06)
-    cream_band = make_material("Town_CreamBand", "#D0BF9D", roughness=0.88, noise_scale=7.0, noise_strength=0.10)
-    dark_recess = make_material("Town_DarkInterior", "#1D1713", roughness=0.96)
-    door_wood = make_material("Town_DoorDarkWood", "#3B281C", roughness=0.87, noise_scale=8.0, noise_strength=0.18)
-    basket_mat = make_material("Town_BasketWeave", "#9E7E50", roughness=0.92, noise_scale=19.0, noise_strength=0.28, noise_detail=4.5)
-    sack_mat = make_material("Town_SackLinen", "#BFAE88", roughness=0.92, noise_scale=12.0, noise_strength=0.16, noise_detail=4.0)
-    team_cloth = make_material("Town_TeamCloth_Base", "#C8C7BC", roughness=0.90, noise_scale=10.0, noise_strength=0.075, noise_detail=3.8)
+def create_town_center_materials() -> dict[str, bpy.types.Material]:
+    """Project-original procedural material library shared by the town center and its material board."""
+    mats = {
+        "mudbrick": make_material("Town_Mudbrick", "#BD9568", roughness=0.92, noise_scale=4.6, noise_strength=0.22, noise_detail=4.5),
+        "mudbrick_light": make_material("Town_MudbrickLight", "#D3B184", roughness=0.91, noise_scale=5.2, noise_strength=0.18, noise_detail=4.2),
+        "mudbrick_dark": make_material("Town_MudbrickDark", "#8A6849", roughness=0.94, noise_scale=4.0, noise_strength=0.22, noise_detail=4.0),
+        "mud_weather": make_material("Town_MudWeather", "#9E7C56", roughness=0.95, noise_scale=6.5, noise_strength=0.24, noise_detail=4.5),
+        "plaster": make_material("Town_PlasterPatch", "#CEBA95", roughness=0.95, noise_scale=6.0, noise_strength=0.18, noise_detail=4.5),
+        "plaster_light": make_material("Town_PlasterLight", "#D8C8A6", roughness=0.94, noise_scale=6.5, noise_strength=0.14, noise_detail=4.2),
+        "courtyard": make_material("Town_CourtyardPackedEarth", "#CCB080", roughness=0.96, noise_scale=5.0, noise_strength=0.20, noise_detail=4.5),
+        "roof_clay": make_material("Town_RoofClay", "#D2B88F", roughness=0.90, noise_scale=5.5, noise_strength=0.18, noise_detail=4.0),
+        "wood": make_material("Town_PalmWood", "#62442E", roughness=0.83, noise_scale=7.0, noise_strength=0.22, noise_detail=3.8),
+        "wood_light": make_material("Town_PalmWoodLight", "#86613F", roughness=0.85, noise_scale=7.5, noise_strength=0.18, noise_detail=3.5),
+        "wood_dark": make_material("Town_PalmWoodDark", "#402D20", roughness=0.86, noise_scale=8.0, noise_strength=0.18),
+        "lapis": make_material("Town_LapisBlue", "#315C79", roughness=0.74, noise_scale=6.5, noise_strength=0.10, noise_detail=3.5),
+        "lapis_dark": make_material("Town_LapisDark", "#26465F", roughness=0.78, noise_scale=7.0, noise_strength=0.09),
+        "turquoise": make_material("Town_TurquoiseMuted", "#487E7E", roughness=0.76, noise_scale=6.0, noise_strength=0.10),
+        "terracotta": make_material("Town_Terracotta", "#8B4F3C", roughness=0.83, noise_scale=6.0, noise_strength=0.10),
+        "gold": make_material("Town_SandstoneGold", "#B28B47", roughness=0.48, metallic=0.30, noise_scale=7.0, noise_strength=0.06),
+        "cream_band": make_material("Town_CreamBand", "#D0BF9D", roughness=0.88, noise_scale=7.0, noise_strength=0.10),
+        "dark_recess": make_material("Town_DarkInterior", "#1D1713", roughness=0.96),
+        "door_wood": make_material("Town_DoorDarkWood", "#3B281C", roughness=0.87, noise_scale=8.0, noise_strength=0.18),
+        "basket_mat": make_material("Town_BasketWeave", "#9E7E50", roughness=0.92, noise_scale=19.0, noise_strength=0.28, noise_detail=4.5),
+        "sack_mat": make_material("Town_SackLinen", "#BFAE88", roughness=0.92, noise_scale=12.0, noise_strength=0.16, noise_detail=4.0),
+        "team_cloth": make_material("Town_TeamCloth_Base", "#C8C7BC", roughness=0.90, noise_scale=10.0, noise_strength=0.075, noise_detail=3.8),
+    }
+    return mats
+
+
+def create_town_center(include_groups: set[str] | None = None) -> dict[str, object]:
+    mats = create_town_center_materials()
+    mudbrick = mats["mudbrick"]
+    mudbrick_light = mats["mudbrick_light"]
+    mudbrick_dark = mats["mudbrick_dark"]
+    mud_weather = mats["mud_weather"]
+    plaster = mats["plaster"]
+    plaster_light = mats["plaster_light"]
+    courtyard = mats["courtyard"]
+    roof_clay = mats["roof_clay"]
+    wood = mats["wood"]
+    wood_light = mats["wood_light"]
+    wood_dark = mats["wood_dark"]
+    lapis = mats["lapis"]
+    lapis_dark = mats["lapis_dark"]
+    turquoise = mats["turquoise"]
+    terracotta = mats["terracotta"]
+    gold = mats["gold"]
+    cream_band = mats["cream_band"]
+    dark_recess = mats["dark_recess"]
+    door_wood = mats["door_wood"]
+    basket_mat = mats["basket_mat"]
+    sack_mat = mats["sack_mat"]
+    team_cloth = mats["team_cloth"]
 
     body: list[bpy.types.Object] = []
     team: list[bpy.types.Object] = []
@@ -181,14 +211,9 @@ def create_town_center() -> dict[str, object]:
         team.append(obj)
         return obj
 
-    # ---- 1. Stepped plinth and packed-earth courtyard floor ----
-    add_body(create_box("Plinth_Lower", (0.0, 0.0, 0.085), (3.16, 3.16, 0.17), mudbrick_dark, bevel=0.055))
-    add_body(create_box("Plinth_Upper", (0.0, 0.0, 0.190), (2.98, 2.98, 0.075), courtyard, bevel=0.040))
-    # Muted inlay fragments on the visible front edge (weather-worn, broken into pieces).
-    for idx, (x, length) in enumerate([(-1.02, 0.46), (-0.34, 0.34), (0.44, 0.52), (1.08, 0.20)]):
-        add_body(create_box(f"Plinth_Inlay_Lapis_{idx}", (x, 1.555, 0.115), (length, 0.022, 0.035), lapis_dark, bevel=0.005))
-    for idx, (y, length) in enumerate([(-0.98, 0.42), (-0.34, 0.30), (0.24, 0.48)]):
-        add_body(create_box(f"Plinth_Inlay_LapisRight_{idx}", (1.555, y, 0.115), (0.022, length, 0.035), lapis_dark, bevel=0.005))
+    # ---- 1. Ground-flush courtyard floor only (no display plinth/base slab) ----
+    # The packed-earth floor stays inside the enclosure walls; building masses start at ground z=0 after normalization.
+    add_body(create_box("Base_CourtyardFloor", (0.0, 0.0, 0.24), (2.50, 2.50, 0.10), courtyard, bevel=0.020))
 
     # ---- 2. Thick battered enclosure walls and corner bastions ----
     wall_z0, wall_z1 = 0.20, 0.88
@@ -311,12 +336,7 @@ def create_town_center() -> dict[str, object]:
     add_body(create_box("GateLintel_Frieze_Terracotta", (0.0, 1.324, 1.308), (1.34, 0.020, 0.034), terracotta, bevel=0.006))
     for idx, x in enumerate([-0.72, -0.48, -0.24, 0.0, 0.24, 0.48, 0.72]):
         add_body(create_box(f"GateLintel_Crenel_{idx}", (x, gate_y + 0.01, 1.535), (0.17, 0.20, 0.105), roof_clay if idx % 2 else mudbrick_light, bevel=0.018))
-    # Small P0-candidate solar disc and short rays on the gate lintel (accessory only, not a rule/era definition).
-    add_body(create_cone("Gate_SolarDisc", (0.0, 1.350, 1.395), 0.072, 0.072, 0.026, gold, vertices=24, rotation=(math.pi * 0.5, 0.0, 0.0), smooth=True))
-    for idx in range(8):
-        ang = idx * math.pi / 4.0
-        dx, dz = math.cos(ang) * 0.040, math.sin(ang) * 0.040
-        add_body(create_box(f"Gate_SolarRay_{idx}", (dx, 1.350, 1.395 + dz), (0.022, 0.020, 0.064), gold, rotation=(0.0, ang + math.pi * 0.5, 0.0), bevel=0.005))
+    # NOTE (M1B-R3-B): the solar-disc emblem from M1B-R3-A was removed for Age I; it belongs to later royal/temple imagery.
 
     # Recessed doorway with dark interior, timber jambs and open door leaves.
     add_body(create_box("Gate_DarkRecess", (0.0, 1.145, 0.68), (0.79, 0.10, 0.96), dark_recess, bevel=0.006))
@@ -509,7 +529,7 @@ def create_town_center() -> dict[str, object]:
 
     # ---- 7. Courtyard life: painted storage jars, woven baskets, linen sacks ----
     def add_jar(idx: int, x: float, y: float, scale: float = 1.0) -> None:
-        base_z = 0.235
+        base_z = 0.300
         body_center = (x, y, base_z + 0.21 * scale)
         add_body(create_uv_sphere(f"Courtyard_Jar_{idx}", body_center, (0.125 * scale, 0.125 * scale, 0.195 * scale), terracotta, segments=14, rings=9))
         add_body(create_cone(f"Courtyard_JarFoot_{idx}", (x, y, base_z + 0.045 * scale), 0.082 * scale, 0.108 * scale, 0.075 * scale, mudbrick_dark, vertices=14, smooth=True))
@@ -529,7 +549,7 @@ def create_town_center() -> dict[str, object]:
         add_jar(idx, jx, jy, js)
 
     def add_basket(idx: int, x: float, y: float, scale: float = 1.0) -> None:
-        base_z = 0.225
+        base_z = 0.300
         add_body(create_cone(f"Courtyard_Basket_{idx}", (x, y, base_z + 0.085 * scale), 0.095 * scale, 0.125 * scale, 0.17 * scale, basket_mat, vertices=16, smooth=True))
         add_body(create_torus(f"Courtyard_BasketRim_{idx}", (x, y, base_z + 0.170 * scale), 0.125 * scale, 0.015 * scale, wood_light, scale=(1.0, 1.0, 0.75), major_segments=16, minor_segments=5))
         add_body(create_uv_sphere(f"Courtyard_BasketCloth_{idx}", (x, y, base_z + 0.175 * scale), (0.095 * scale, 0.085 * scale, 0.033 * scale), sack_mat, segments=12, rings=6))
@@ -539,31 +559,79 @@ def create_town_center() -> dict[str, object]:
 
     # A few linen sacks stacked near the back-right courtyard wall.
     for idx, (sx, sy, sz, sc) in enumerate([
-        (0.67, 0.14, 0.27, 0.85),
-        (0.51, 0.20, 0.27, 0.72),
-        (0.59, 0.07, 0.40, 0.70),
+        (0.67, 0.14, 0.34, 0.85),
+        (0.51, 0.20, 0.34, 0.72),
+        (0.59, 0.07, 0.47, 0.70),
     ]):
         add_body(create_uv_sphere(f"Courtyard_Sack_{idx}", (sx, sy, sz), (0.14 * sc, 0.11 * sc, 0.13 * sc), sack_mat, segments=12, rings=7, rotation=(0.0, 0.0, 0.25 * idx)))
 
     # A small wooden bench/crate for courtyard scale.
-    add_body(create_box("Courtyard_Crate", (-0.68, 0.28, 0.35), (0.28, 0.24, 0.25), wood_light, rotation=(0.0, 0.0, math.radians(8.0)), bevel=0.020))
-    add_body(create_box("Courtyard_CrateLid", (-0.68, 0.28, 0.485), (0.30, 0.26, 0.035), wood, rotation=(0.0, 0.0, math.radians(8.0)), bevel=0.008))
+    add_body(create_box("Courtyard_Crate", (-0.68, 0.28, 0.42), (0.28, 0.24, 0.25), wood_light, rotation=(0.0, 0.0, math.radians(8.0)), bevel=0.020))
+    add_body(create_box("Courtyard_CrateLid", (-0.68, 0.28, 0.555), (0.30, 0.26, 0.035), wood, rotation=(0.0, 0.0, math.radians(8.0)), bevel=0.008))
+
+    def _town_group(name: str) -> str:
+        if name.startswith("Base_"):
+            return "walls"
+        if name.startswith("Courtyard_"):
+            return "props"
+        if "RoofLog" in name or "BeamEnd" in name:
+            return "roof_beams"
+        if name.startswith("Pergola_"):
+            return "awning"
+        if name.startswith(("OuterWall", "Wall_", "CornerTower")):
+            return "walls"
+        if name.startswith(("Gate", "Team_GateBanner")):
+            return "gate"
+        if name.startswith(("MainHall", "UpperHall")):
+            return "main_hall"
+        return "props"
+
+    if include_groups is not None:
+        kept_body = [obj for obj in body if _town_group(obj.name) in include_groups]
+        kept_team = [obj for obj in team if _town_group(obj.name) in include_groups]
+        if not kept_body:
+            raise ValueError(f"no town center geometry matched groups {include_groups}")
+        kept_ptrs = {obj.as_pointer() for obj in kept_body + kept_team}
+        for obj in body + team:
+            if obj.as_pointer() not in kept_ptrs:
+                bpy.data.objects.remove(obj, do_unlink=True)
+        body = kept_body
+        team = kept_team
+
+    # Normalize ground contact to z=0 (old plinth removed), then scale to the B v1.5 5x5 visual footprint baseline.
+    ground_shift = -0.19
+    scale_xy = 1.60
+    scale_z = 1.62
+    from mathutils import Matrix
+
+    xform = Matrix.Diagonal((scale_xy, scale_xy, scale_z, 1.0)) @ Matrix.Translation((0.0, 0.0, ground_shift))
+    for obj in body + team:
+        obj.data.transform(obj.matrix_world)
+        obj.matrix_world = Matrix.Identity(4)
+        obj.data.transform(xform)
 
     body_obj = join_objects(body, "TownCenter_Body", origin_to_cursor=True)
-    team_obj = join_objects(team, "TownCenter_Team", origin_to_cursor=True)
-    shadow = create_radial_shadow(
-        "TownCenter_Shadow",
-        (0.0, 0.0, 0.0),
-        1.48,
-        1.48,
-        material=make_shadow_material("#302219", 0.38),
-        rotation_z=0.0,
-    )
+    team_obj = join_objects(team, "TownCenter_Team", origin_to_cursor=True) if team else None
+    height_world = round(max(float(vertex.co.z) for vertex in body_obj.data.vertices), 4)
+    shadow = None
+    if include_groups is None:
+        shadow = create_radial_shadow(
+            "TownCenter_Shadow",
+            (0.0, 0.0, 0.0),
+            2.35,
+            2.08,
+            material=make_shadow_material("#302219", 0.38),
+            rotation_z=0.0,
+        )
     return {
         "body": body_obj,
         "team": team_obj,
         "shadow": shadow,
-        "height_world": 2.49,
+        "height_world": height_world,
+        "visual_footprint_cells": [5, 5],
+        "visual_world_scale": [scale_xy, scale_xy, scale_z],
+        "visual_footprint_status": "PROVISIONAL_VISUAL_REFERENCE_ONLY_NOT_LOGIC_DATA",
+        "logical_footprint": "UNSET",
     }
 
 def create_palm_tree() -> dict[str, object]:

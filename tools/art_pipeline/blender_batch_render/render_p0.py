@@ -34,6 +34,7 @@ from assets_egypt import (  # noqa: E402
     create_rock_cluster,
     create_terrain_tile,
     create_town_center,
+    create_town_center_materials,
     restore_materials,
     set_mask_materials,
 )
@@ -579,64 +580,171 @@ def run_villager(out_dir: Path, scenes: list[str], actions_filter: str, directio
     return asset
 
 
-def run_town_center(out_dir: Path, samples: int) -> dict:
-    print("[P0] town_center: build and render")
-    scene, camera = setup_scene(512, 512, 256, 376, samples=24, transparent=True)
+def _render_town_center_materials(out_dir: Path, base: Path, samples: int) -> tuple[Path, list[str]]:
+    """Render a material detail board from the shared town-center material library."""
+    remove_all_objects()
+    scene = bpy.context.scene
+    configure_render_scene(scene, 768, 512, "BLENDER_EEVEE", samples=20, transparent=True)
+    cam = create_control_orthographic_camera(
+        scene, 768, 512, "front", center=Vector((0.0, 0.0, 1.12)), ortho_scale=4.60, name="P0_TownMaterialsCamera"
+    )
+    create_standard_lighting(scene, cam)
+    mats = create_town_center_materials()
+    xs = [-1.65, -0.55, 0.55, 1.65]
+    rows = [1.95, 1.15, 0.35]
+
+    def box(name: str, x: float, z: float, dims: tuple[float, float, float], mat, bevel: float = 0.035, rot=(0.0, 0.0, 0.0)) -> None:
+        create_box(name, (x, 0.0, z), dims, mat, rotation=rot, bevel=bevel)
+
+    specs = [
+        ("mudbrick", "box", mats["mudbrick"]),
+        ("mudbrick_light", "box", mats["mudbrick_light"]),
+        ("mudbrick_dark", "box", mats["mudbrick_dark"]),
+        ("mud_weather", "box", mats["mud_weather"]),
+        ("plaster_repair", "slab", mats["plaster_light"]),
+        ("courtyard_earth", "tile", mats["courtyard"]),
+        ("palm_wood", "log", mats["wood"]),
+        ("palm_wood_dark", "log", mats["wood_dark"]),
+        ("lapis_cloth", "cloth", mats["lapis"]),
+        ("turquoise_cloth", "cloth", mats["turquoise"]),
+        ("terracotta", "pot", mats["terracotta"]),
+        ("painted_frieze", "frieze", mats["lapis"]),
+    ]
+    material_order = [label for label, _, _ in specs]
+    for idx, (label, kind, mat) in enumerate(specs):
+        x = xs[idx % 4]
+        z = rows[idx // 4]
+        name = f"TownMat_{idx}_{label}"
+        if kind == "box":
+            box(name, x, z, (0.56, 0.56, 0.56), mat)
+        elif kind == "slab":
+            box(name, x, z, (0.62, 0.20, 0.42), mat, bevel=0.055)
+        elif kind == "tile":
+            box(name, x, z - 0.10, (0.66, 0.60, 0.18), mat, bevel=0.03)
+        elif kind == "log":
+            create_cone(name, (x, 0.0, z), 0.16, 0.16, 0.58, mat, vertices=16, smooth=True)
+        elif kind == "cloth":
+            box(name, x, z, (0.62, 0.06, 0.48), mat, bevel=0.012, rot=(math.radians(16.0), 0.0, 0.0))
+        elif kind == "pot":
+            create_uv_sphere(name, (x, 0.0, z), (0.25, 0.21, 0.27), mat, segments=18, rings=11)
+            create_cone(name + "_neck", (x, 0.0, z + 0.27), 0.105, 0.085, 0.11, mat, vertices=16, smooth=True)
+        elif kind == "frieze":
+            box(name + "_lapis", x, z + 0.14, (0.64, 0.12, 0.13), mats["lapis"], bevel=0.012)
+            box(name + "_cream", x, z + 0.04, (0.64, 0.12, 0.07), mats["cream_band"], bevel=0.010)
+            box(name + "_terracotta", x, z - 0.075, (0.64, 0.12, 0.11), mats["terracotta"], bevel=0.012)
+    bpy.context.view_layer.update()
+    path = base / "town_center_materials.png"
+    render_to(scene, path)
+    bpy.data.objects.remove(cam, do_unlink=True)
+    return path, material_order
+
+
+def run_town_center(out_dir: Path, samples: int, config: dict | None = None) -> dict:
+    print("[P0] town_center: build and render (5x5 visual footprint baseline, no display plinth)")
+    samples = int(samples or 24)
+    scene, camera = setup_scene(768, 768, 384, 560, samples=samples, transparent=True)
     town = create_town_center()
     save_source(out_dir, "egypt_town_center.blend")
     base = out_dir / "raw" / "buildings" / "egypt" / "age_01" / "town_center"
     game_path = base / "town_center_game.png"
     mask_path = base / "town_center_mask.png"
+    shadow_path = base / "town_center_shadow.png"
+
+    # Game-view sprite: building body + team cloth only; contact shadow is rendered separately.
+    town["shadow"].hide_render = True
     render_to(scene, game_path)
     original_mats = set_mask_materials(town["team"])
     town["body"].hide_render = True
-    town["shadow"].hide_render = True
     render_to(scene, mask_path)
+    town["team"].hide_render = True
     town["shadow"].hide_render = False
+    render_to(scene, shadow_path)
+    town["shadow"].hide_render = True
     town["body"].hide_render = False
+    town["team"].hide_render = False
     restore_materials(town["team"], original_mats)
 
-    # Control front elevation: orthographic yaw over +Y facade.
-    for obj in list(bpy.data.objects):
-        if obj.type == "CAMERA" and obj is not camera:
-            bpy.data.objects.remove(obj, do_unlink=True)
-    front_cam = create_control_orthographic_camera(
-        scene,
-        512,
-        512,
-        "front",
-        center=Vector((0.0, 0.0, 1.25)),
-        ortho_scale=4.25,
-        name="P0_TownCenterFrontCamera",
-    )
-    front_path = base / "town_center_front_orthographic.png"
-    render_to(scene, front_path)
-    bpy.data.objects.remove(front_cam, do_unlink=True)
+    # P03 control views: local +Y front, back, left, right and top-down plan.
+    view_specs = {
+        "front_orthographic": ("front", Vector((0.0, 0.0, 1.86)), 5.75, "town_center_front_orthographic.png"),
+        "back_orthographic": ("back", Vector((0.0, 0.0, 1.86)), 5.75, "town_center_back_orthographic.png"),
+        "left_orthographic": ("left", Vector((0.0, 0.0, 1.86)), 5.75, "town_center_left_orthographic.png"),
+        "right_orthographic": ("right", Vector((0.0, 0.0, 1.86)), 5.75, "town_center_right_orthographic.png"),
+        "plan": ("plan", Vector((0.0, 0.0, 0.0)), 5.75, "town_center_plan.png"),
+    }
+    view_entries: dict[str, dict] = {}
+    for key, (view, center, ortho_scale, filename) in view_specs.items():
+        path = base / filename
+        _render_control_view(scene, view, 512, 512, center, ortho_scale, path, samples)
+        view_entries[key] = write_manifest_entry(out_dir, path, canvas=[512, 512], view=view, front_axis="local_+Y")
 
-    plan_cam = create_control_orthographic_camera(
-        scene,
-        512,
-        512,
-        "plan",
-        center=Vector((0.0, 0.0, 0.0)),
-        ortho_scale=4.15,
-        name="P0_TownCenterPlanCamera",
+    # Front mask-only view (used by the team-mask region diagram and views sheet; not a runtime sprite reference).
+    town["shadow"].hide_render = True
+    town["body"].hide_render = True
+    town["team"].hide_render = False
+    configure_render_scene(scene, 512, 512, "BLENDER_EEVEE", samples=16, transparent=True)
+    mask_cam = create_control_orthographic_camera(
+        scene, 512, 512, "front", center=Vector((0.0, 0.0, 1.86)), ortho_scale=5.75, name="P0_TownMaskFrontCamera"
     )
-    plan_path = base / "town_center_plan.png"
-    render_to(scene, plan_path)
-    bpy.data.objects.remove(plan_cam, do_unlink=True)
+    create_standard_lighting(scene, mask_cam)
+    bpy.context.view_layer.update()
+    mask_front_path = base / "town_center_mask_front_orthographic.png"
+    render_to(scene, mask_front_path)
+    bpy.data.objects.remove(mask_cam, do_unlink=True)
+    town["body"].hide_render = False
 
+    # Structural breakdown panels (walls / gate / main hall / roof beams / awning / props).
+    breakdown_groups = list((config or {}).get("expected_assets", {}).get("town_center", {}).get("breakdown_groups", ["walls", "gate", "main_hall", "roof_beams", "awning", "props"]))
+    panel_size = 640
+    raw_panels: dict[str, dict] = {}
+    for group in breakdown_groups:
+        setup_scene(panel_size, panel_size, 320, 430, samples=16, transparent=True)
+        part = create_town_center(include_groups={group})
+        if part.get("shadow") is not None:
+            part["shadow"].hide_render = True
+        panel_path = base / "breakdown" / f"{group}.png"
+        render_to(scene, panel_path)
+        raw_panels[group] = write_manifest_entry(out_dir, panel_path, canvas=[panel_size, panel_size], group=group)
+
+    # Material detail board from the shared material library.
+    materials_path, material_order = _render_town_center_materials(out_dir, base, samples)
+
+    views = {
+        **view_entries,
+        "breakdown": {
+            "generated_by": "atlas_builder",
+            "canvas": [1920, 1360],
+            "groups": breakdown_groups,
+            "panel_size": [panel_size, panel_size],
+            "raw_panels": raw_panels,
+        },
+        "materials": write_manifest_entry(
+            out_dir,
+            materials_path,
+            canvas=[768, 512],
+            view="front",
+            material_order=material_order,
+        ),
+        "team_mask_regions": {
+            "generated_by": "atlas_builder",
+            "canvas": [1024, 512],
+            "description": "Local Team Color Mask silhouette: left = game-view mask, right = local +Y front elevation mask (gate banners only).",
+        },
+    }
     return {
         "draft_id": "p0.egypt.age1.town_center",
         "category": "building",
         "status": "PROVISIONAL_P0_PROTOTYPE_NOT_CONTENT_PACK",
         "content_package": None,
-        "canvas": [512, 512],
-        "anchor_px": [256, 376],
+        "canvas": [768, 768],
+        "anchor_px": [384, 560],
+        "front_axis": "local_+Y",
         "model_height_world": town["height_world"],
         "logical_footprint": "UNSET",
-        "placeholder_visual_extent_cells": [3, 3],
-        "footprint_status": "PROVISIONAL_TECHNICAL_REFERENCE_ONLY_NOT_LOGIC_DATA",
+        "visual_footprint_cells": [5, 5],
+        "visual_footprint_status": "PROVISIONAL_VISUAL_REFERENCE_ONLY_NOT_LOGIC_DATA",
+        "visual_footprint_diamond_px": {"width": 640, "height": 320},
+        "visual_world_scale": town.get("visual_world_scale"),
         "occlusion": {
             "sort_anchor": "ground_contact_center",
             "layer_model": "single game-view sprite for P0 occlusion test; build-level splitting remains required before production",
@@ -646,11 +754,14 @@ def run_town_center(out_dir: Path, samples: int) -> dict:
             "scope": "local_only",
             "description": "Two gate flag banners only; architecture, linen awning, wood, pottery and metals keep their own colors.",
         },
-        "sprite": write_manifest_entry(out_dir, game_path),
-        "mask": write_manifest_entry(out_dir, mask_path),
-        "control_views": {
-            "front_orthographic": write_manifest_entry(out_dir, front_path),
-            "plan": write_manifest_entry(out_dir, plan_path),
+        "sprite": write_manifest_entry(out_dir, game_path, canvas=[768, 768], anchor_px=[384, 560]),
+        "mask": write_manifest_entry(out_dir, mask_path, canvas=[768, 768]),
+        "shadow": write_manifest_entry(out_dir, shadow_path, canvas=[768, 768]),
+        "views": views,
+        "preview_sheets": {
+            "views_sheet": "previews/town_center_views_sheet.png",
+            "breakdown": "previews/town_center_breakdown.png",
+            "materials": "previews/town_center_materials.png",
         },
         "source_blend": "sources/egypt_town_center.blend",
         "source_blend_sha256": sha256_file(out_dir / "sources" / "egypt_town_center.blend"),
@@ -986,7 +1097,7 @@ def run_assets(out_dir: Path, asset_filter: str, action_filter: str, direction_f
             manifest["direction_projection_tolerance_deg"] = config["direction_projection_tolerance_deg"]
             manifest["directions"] = list(config["directions"])
         elif asset == "town_center":
-            manifest["assets"]["town_center"] = run_town_center(out_dir, samples)
+            manifest["assets"]["town_center"] = run_town_center(out_dir, samples, config)
         elif asset == "palm_tree":
             manifest["assets"]["palm_tree"] = run_palm(out_dir, samples)
         elif asset in ("desert_shrub", "rock", "berry_bush", "gold_mine"):

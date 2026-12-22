@@ -344,7 +344,13 @@ func _add_town_center(ysort: Node2D, shadows: Node2D, pos: Vector2, team_color: 
 	)
 	if sprite != null:
 		ysort.add_child(sprite)
-	_add_soft_shadow(shadows, pos + Vector2(0, 3), Vector2(5.8, 3.0) * scale_factor, 0.78)
+	var town_shadow: Dictionary = manifest["assets"]["town_center"].get("shadow", {})
+	if town_shadow.has("path"):
+		var shadow_sprite := _make_sprite(str(town_shadow["path"]), anchor, pos, Vector2(scale_factor, scale_factor))
+		if shadow_sprite != null:
+			shadows.add_child(shadow_sprite)
+	else:
+		_add_soft_shadow(shadows, pos + Vector2(0, 3), Vector2(8.6, 4.2) * scale_factor, 0.78)
 
 func _add_env_asset(ysort: Node2D, shadows: Node2D, asset_name: String, pos: Vector2, scale_factor: float = 1.0) -> void:
 	var asset: Dictionary = manifest["assets"][asset_name]
@@ -422,7 +428,7 @@ func _capture_standard(file_name: String, width: int, height: int, annotated_fil
 	var view_size := get_viewport().get_visible_rect().size
 	var world_root := Node2D.new()
 	world_root.name = "StandardWorld"
-	world_root.position = view_size * 0.5
+	world_root.position = view_size * 0.5 + Vector2(0, 35)
 	active_scene.add_child(world_root)
 	_build_tilemap(world_root)
 	var layers := _make_world_layers(world_root)
@@ -433,21 +439,21 @@ func _capture_standard(file_name: String, width: int, height: int, annotated_fil
 	var red := _team_color("red")
 	var gold := _team_color("gold")
 
-	_add_town_center(ysort, shadows, proj.cell_to_local(Vector2(-1, -1)), gold)
+	_add_town_center(ysort, shadows, proj.cell_to_local(Vector2(1, 1)), gold)
 	_add_palm(ysort, shadows, proj.cell_to_local(Vector2(4, 0)))
-	_add_palm(ysort, shadows, proj.cell_to_local(Vector2(-1, 5)))
+	_add_palm(ysort, shadows, proj.cell_to_local(Vector2(-2, 5)))
 	_add_palm(ysort, shadows, proj.cell_to_local(Vector2(5, 3)))
 	_add_env_asset(ysort, shadows, "berry_bush", proj.cell_to_local(Vector2(-3, 2)))
-	_add_env_asset(ysort, shadows, "gold_mine", proj.cell_to_local(Vector2(2, -1)))
-	_add_env_asset(ysort, shadows, "rock", proj.cell_to_local(Vector2(-2, 4)))
-	_add_env_asset(ysort, shadows, "desert_shrub", proj.cell_to_local(Vector2(1, 3)))
+	_add_env_asset(ysort, shadows, "gold_mine", proj.cell_to_local(Vector2(2, -3)))
+	_add_env_asset(ysort, shadows, "rock", proj.cell_to_local(Vector2(-3, 4)))
+	_add_env_asset(ysort, shadows, "desert_shrub", proj.cell_to_local(Vector2(1, 4)))
 	_add_env_asset(ysort, shadows, "desert_shrub", proj.cell_to_local(Vector2(4, 2)), 0.90)
 
 	var units := [
-		{"cell": Vector2(-2, 1), "dir": "SE", "action": "idle", "frame": 1, "color": blue, "ring": 0.33},
-		{"cell": Vector2(-4, 0), "dir": "E", "action": "walk", "frame": 2, "color": blue, "ring": 0.0},
-		{"cell": Vector2(1, -2), "dir": "SW", "action": "walk", "frame": 4, "color": red, "ring": 0.0},
-		{"cell": Vector2(0, 4), "dir": "NW", "action": "walk", "frame": 6, "color": red, "ring": 0.33},
+		{"cell": Vector2(-4, 0), "dir": "SE", "action": "idle", "frame": 1, "color": blue, "ring": 0.33},
+		{"cell": Vector2(-5, 3), "dir": "E", "action": "walk", "frame": 2, "color": blue, "ring": 0.0},
+		{"cell": Vector2(3, -3), "dir": "SW", "action": "walk", "frame": 4, "color": red, "ring": 0.0},
+		{"cell": Vector2(0, 5), "dir": "NW", "action": "walk", "frame": 6, "color": red, "ring": 0.33},
 	]
 	for spec in units:
 		_add_unit(ysort, shadows, proj.cell_to_local(spec["cell"]), spec["dir"], spec["action"], int(spec["frame"]), spec["color"], 1.0, float(spec["ring"]))
@@ -554,13 +560,13 @@ func _capture_building_occlusion() -> void:
 	var layers := _make_world_layers(world_root)
 	var shadows: Node2D = layers["shadows"]
 	var ysort: Node2D = layers["ysort"]
-	var building_pos := Vector2.ZERO
+	var building_pos := Vector2(0, 70)
 	var blue := _team_color("blue")
 	var red := _team_color("red")
 	var gold := _team_color("gold")
 	_add_town_center(ysort, shadows, building_pos, gold)
-	var behind_pos := building_pos + Vector2(-168, -28)
-	var front_pos := building_pos + Vector2(145, 54)
+	var behind_pos := building_pos + Vector2(-265, -58)
+	var front_pos := building_pos + Vector2(235, 72)
 	_add_unit(ysort, shadows, behind_pos, "NE", "idle", 2, blue, 1.0, 0.31)
 	_add_unit(ysort, shadows, front_pos, "NE", "idle", 3, red, 1.0, 0.31)
 	# D-005: sort-key position check only, not an automatic pixel occlusion assertion.
@@ -581,7 +587,7 @@ func _capture_building_occlusion() -> void:
 	_add_text_panel(ui, "RED: IN FRONT (sort_y > building base)", front_screen + Vector2(15, 5), Vector2(295, 36), 15, Color(1.0, 0.53, 0.48, 1.0), Color(0.045, 0.06, 0.07, 0.88))
 	_add_text_panel(
 		ui,
-		"Building ground contact anchor and 3x3 visual footprint are placeholders only; logic footprint remains UNSET.\nY-sort uses ground base y, not PNG center/top.",
+		"Building ground contact anchor and 5x5 visual footprint are placeholders only; logic footprint remains UNSET.\nY-sort uses ground base y, not PNG center/top.",
 		Vector2(18, view_size.y - 66),
 		Vector2(820, 52),
 		14,
@@ -909,7 +915,7 @@ func _capture_calibration() -> void:
 	var view_size := get_viewport().get_visible_rect().size
 	var world_root := Node2D.new()
 	world_root.name = "CalibrationWorld"
-	world_root.position = view_size * 0.5
+	world_root.position = view_size * 0.5 + Vector2(0, 35)
 	active_scene.add_child(world_root)
 	var layer := _build_tilemap(world_root)
 	terrain_layer_ref = layer
@@ -918,20 +924,20 @@ func _capture_calibration() -> void:
 	var ysort: Node2D = layers["ysort"]
 	var gold := _team_color("gold")
 	var blue := _team_color("blue")
-	_add_town_center(ysort, shadows, proj.cell_to_local(Vector2(-1, -1)), gold, 0.88)
-	_add_palm(ysort, shadows, proj.cell_to_local(Vector2(2, 0)), 0.86)
-	_add_unit(ysort, shadows, proj.cell_to_local(Vector2(0, 1)), "NE", "idle", 0, blue, 1.0, 0.36)
-	# 3x3 placeholder footprint outline around the town center anchor.
+	_add_town_center(ysort, shadows, proj.cell_to_local(Vector2(1, 1)), gold, 1.0)
+	_add_palm(ysort, shadows, proj.cell_to_local(Vector2(5, 0)), 0.86)
+	_add_unit(ysort, shadows, proj.cell_to_local(Vector2(-4, 2)), "NE", "idle", 0, blue, 1.0, 0.36)
+	# 5x5 visual footprint outline around the town center anchor (logic footprint UNSET).
 	var footprint := Line2D.new()
 	var fp_pts := PackedVector2Array()
-	for corner in [Vector2(-1.5, -1.5), Vector2(1.5, -1.5), Vector2(1.5, 1.5), Vector2(-1.5, 1.5)]:
+	for corner in [Vector2(-2.5, -2.5), Vector2(2.5, -2.5), Vector2(2.5, 2.5), Vector2(-2.5, 2.5)]:
 		fp_pts.append(Vector2((corner.x - corner.y) * 64.0, (corner.x + corner.y) * 32.0))
 	fp_pts.append(fp_pts[0])
 	footprint.points = fp_pts
 	footprint.width = 2.4
 	footprint.default_color = Color(1.0, 0.78, 0.28, 0.92)
 	footprint.antialiased = true
-	footprint.position = proj.cell_to_local(Vector2(-1, -1))
+	footprint.position = proj.cell_to_local(Vector2(1, 1))
 	world_root.add_child(footprint)
 
 	var overlay := Node2D.new()
@@ -971,7 +977,7 @@ func _capture_calibration() -> void:
 	)
 	_add_text_panel(
 		ui,
-		"Overlay: cyan crosses = expected cell centers; cyan diamonds = 128x64 cells; magenta = origin (0,0).\nGold diamond = 3x3 visual footprint PLACEHOLDER (logic footprint UNSET); blue ring = unit foot anchor selection circle.",
+		"Overlay: cyan crosses = expected cell centers; cyan diamonds = 128x64 cells; magenta = origin (0,0).\nGold diamond = 5x5 visual footprint PLACEHOLDER (logic footprint UNSET); blue ring = unit foot anchor selection circle.",
 		Vector2(18, view_size.y - 66),
 		Vector2(870, 52),
 		14,

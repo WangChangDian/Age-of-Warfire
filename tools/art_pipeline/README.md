@@ -1,6 +1,6 @@
 # Warfire 2.5D Art Pipeline（M1B P0 古埃及技术原型骨架，M1B-R3-A 进行中）
 
-> 状态：**P0 PROVISIONAL 技术验证骨架（IN_REVIEW）**。M1B-R3-A 已修正八方向映射并重做古埃及 Age I 村民（A-Pose、四动作全 8 方向、P01 视图与 Validator v3）；M1B-R3-B/C/D 与最终全量证据（`m1b-r3-egypt-art-20261222/`）待后续批次。本目录只包含可复现的文本脚本、配置、资产任务书与隔离 Godot 原型模板；不是正式内容包，不接入 `game/godot` 启动/战斗流程，不替换 `temperate_v1`，不授权批量生产。
+> 状态：**P0 PROVISIONAL 技术验证骨架（IN_REVIEW）**。M1B-R3-A 已修正八方向映射并重做古埃及 Age I 村民（A-Pose、四动作全 8 方向、P01 视图）；M1B-R3-B 已按 P03/B 重做古埃及 Age I 城镇中心（去展示底座/太阳徽记、5×5 视觉 footprint 768×768 画布、P03 全部视图与拆分/材质板）；M1B-R3-C/D 与最终全量证据（`m1b-r3-egypt-art-20261222/`）待后续批次。本目录只包含可复现的文本脚本、配置、资产任务书与隔离 Godot 原型模板；不是正式内容包，不接入 `game/godot` 启动/战斗流程，不替换 `temperate_v1`，不授权批量生产。
 
 ## 1. 范围与原创边界
 
@@ -20,7 +20,7 @@ tools/art_pipeline/
 │   ├── camera_rig.py                         # 标准正交相机、灯光、色彩管理与渲染配置
 │   ├── mesh_helpers.py                       # 材质/基础网格/骨骼分组/软阴影辅助
 │   ├── character_egypt.py                    # 古埃及 Age I 村民（A-Pose、16 骨骼 Idle8/Walk10/Gather8/Build8、材质/道具/队色网格）
-│   ├── assets_egypt.py                       # 城镇中心、棕榈、灌木、岩石、浆果、金矿、地表
+│   ├── assets_egypt.py                       # 城镇中心（5×5 视觉 footprint/结构化拆分组）、棕榈、灌木、岩石、浆果、金矿、地表
 │   └── render_p0.py                          # 标定/单资产/单动作/单方向/批量/基准/方向投影校验/P01 视图入口
 ├── atlas_builder/build_atlases.py            # Alpha RGB 外扩、四动作高低图集、视图/方向/队色 Mask 预览、地形条带
 ├── asset_validator/validate_assets.py        # Validator v3：方向三向量+投影/四动作/帧高/视图/图集/Mask/哈希/Godot 证据检查
@@ -89,6 +89,11 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 
 # 2) P0 样张批量渲染；也支持单个资产/动作/方向重渲染，例如：
 #    --mode assets --asset villager --action gather --direction N（动作可选 idle/walk/gather/build）
+#    本轮 M1B-R3-B 城镇中心单资产命令（768x768 5x5 视觉 footprint + P03 视图/拆分组/材质板）：
+"$BLENDER" --background --factory-startup \
+  --python tools/art_pipeline/blender_batch_render/render_p0.py -- \
+  --mode assets --asset town_center --output "$OUT" --samples 24 2>&1 | tee "$OUT/logs/town_center_assets.log"
+
 "$BLENDER" --background --factory-startup \
   --python tools/art_pipeline/blender_batch_render/render_p0.py -- \
   --mode assets --output "$OUT" --samples 20 2>&1 | tee "$OUT/logs/assets.log"
@@ -133,12 +138,16 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 │   ├── atlases/villager_{idle,walk,gather,build}_mask_{high,low}.png
 │   ├── atlases/terrain_atlas.png             # 10 x 128x64 横向条带
 │   ├── villager_views/*.png                  # 9 项交付视图（含 team_mask_regions）
+│   ├── buildings/egypt/age_01/town_center/   # 768 game/mask/shadow + front/back/left/right/plan + breakdown + materials + mask_regions + breakdown/*.png
 │   ├── units/egypt/age_01/villager/...       # 单帧 + local mask
-│   ├── buildings/... / environment/... / terrain/...
+│   ├── environment/... / terrain/...
 ├── previews/asset_contact_sheet.png
 ├── previews/villager_{idle,walk,gather,build}_8dirs.png   # 严格 N,NE,E,SE,S,SW,W,NW 顺序
 ├── previews/villager_orientation_reference.png            # 逻辑 i/j 轴、指南针、8 方向箭头与实际帧
 ├── previews/villager_views_sheet.png                      # A-Pose/细节/道具/材质/Mask/游戏视角汇总
+├── previews/town_center_views_sheet.png                   # P03 城镇中心全部视图/拆分/材质/队色汇总
+├── previews/town_center_breakdown.png                     # 6 组结构拆分（仅评审）
+├── previews/town_center_materials.png                     # 12 材质细节板（带标签，仅评审）
 ├── previews/terrain_tile_samples.png
 ├── previews/terrain_mosaic_check.png         # 21x21 地表大范围拼接检查（仅评审；地表重做待任务 C）
 ├── screenshots/01,01b,02,03,04,05_*.png      # 6 张 clean 真实 Godot 4.8 视口截图（无技术说明条）
@@ -148,7 +157,7 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 ├── benchmark.json
 ├── manifest_draft.json                       # v2：direction_table/direction_validation/四动作/视图清单
 ├── runtime_manifest.json                     # v2：运行时哈希/图集/视图/方向校验
-├── validator_report.json                     # v3：158 checks（示例 1 次运行）
+├── validator_report.json                     # v3：169 checks（M1B-R3-B 工作目录运行）
 └── godot_prototype.log
 ```
 
@@ -162,8 +171,8 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 - P0 任务书中的逻辑占地/碰撞半径/资源储量/刷新/地形倍率均为 **UNSET** 或明确占位，不写入正式内容包、Schema、地图数据、Catalog Hash、`simulation_version`、网络协议或 AIProfile。
 - 所有视觉结果只是 P0 样张：在项目负责人确认实际 Godot 画面之前，不冻结最终美术风格、不批量生产 20 文明/四时代、不删除 `temperate_v1` 旧矢量回退。
 - 村民四动作（M1B-R3-A P0 PROVISIONAL）：Idle 8f @8 FPS（125ms）、Walk 10f @10 FPS（100ms）、Gather 8f @8 FPS（125ms）、Build 8f @8 FPS（125ms），各 8 方向；provisional 事件帧仅元数据，不影响玩法/模拟。最终帧数/FPS、Attack/Hurt/Death、建筑三态、资源耗尽帧、水波动画、VFX 完整集与正式低画质简化均为 UNSET / BACKLOG。
-- M1B-R3-A 仅重做村民与方向映射；城镇中心（去展示底座/5×5 视觉 footprint/P03 全视图）、地表无缝与连接瓦片、植被/资源重做（P06–P11/C §15–22）以及 Godot 07 指南针/三档缩放/最终 clean+annotated 截图留待 M1B-R3-B/C/D 与最终全量证据目录。
-- 本轮城镇中心只做静态单态样张，未实现/未验证 normal/damaged/constructing 与升级状态；多数环境物件是静态单帧。
+- M1B-R3-A 已重做村民与方向映射；M1B-R3-B 已重做城镇中心（去展示底座/太阳徽记、5×5 视觉 footprint、P03 全视图/拆分组/材质板）；仍余：地表无缝与连接瓦片、植被/资源重做（P06–P11/C §15–22，M1B-R3-C/D）以及 Godot 07 指南针/三档缩放/最终 clean+annotated 截图与最终全量证据目录（任务 E）。
+- M1B-R3-B 城镇中心为静态单态 normal P0 样张（768×768、锚点 (384,560)、front_axis=local_+Y、5×5 视觉 footprint 基线 640×320 px 菱形、逻辑 footprint UNSET、独立接触阴影、仅两条门旗为队色 Mask 实测 1.42%）；normal/damaged/constructing 三态、时代升级外观与建造动画均为 BACKLOG，未实现；已移除旧展示底座与太阳徽记。多数环境物件仍是静态单帧。
 - 程序化低模适合验证坐标、相机、尺度、方向、Mask 和图集/引擎导入；最终文化细节、拓扑/UV/权重/动作清洗、无缝过渡与视觉润色仍建议人工美术或经负责人批准的外部 image-to-3D/人工建模支持。
 
 ## 8. 资产存储与 Git LFS 建议（本轮未配置）
@@ -186,7 +195,7 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 | `art_assets/480p/02_civilizations/egypt/egypt_landmark_a4/references/egypt_landmark_a4_concept_game_0001.png` | `ff47b0ceeb63d0768a7055b6fe8e5a600fe8fd0e4c7ea131425f947475f4fd3e` | 古埃及 A4 地标建筑 480p 概念参考（建筑体量参考；非本轮 P0 生成输入） |
 | `art_assets/480p/02_civilizations/egypt/egypt_royal_guard/references/egypt_royal_guard_concept_game_0001.png` | `383e7b208e5163e72e432bffd98e6066c296b9022ce27e491efec21f2496cffe` | 古埃及王室卫队 480p 概念参考（服饰/配色参考；非本轮 P0 生成输入） |
 | `art_assets/480p/02_civilizations/egypt/egypt_simple_spearman/references/egypt_simple_spearman_concept_game_0001.png` | `a53e1d650da2d3adc299ed825b584a7e0504a23e761cc8f70b4f8b64ce0b5106` | 古埃及长矛兵 480p 概念参考（轮廓/配色参考；非本轮 P0 生成输入） |
-| `art_assets/480p/02_civilizations/egypt/egypt_town_center_a1/references/egypt_town_center_a1_concept_game_0001.png` | `f18b8edce23660890625fe9f961597364a1865fe757f782dee6bfed6f9785887` | 古埃及城镇中心 A1 480p 概念参考；**本轮唯一人工打开查看的参考图**，作为体量/构图参考点（退台泥砖基座、围墙角楼、中央门楼、上层屋顶室、棕榈木梁、门旗与院落道具） |
+| `art_assets/480p/02_civilizations/egypt/egypt_town_center_a1/references/egypt_town_center_a1_concept_game_0001.png` | `f18b8edce23660890625fe9f961597364a1865fe757f782dee6bfed6f9785887` | 古埃及城镇中心 A1 480p 概念参考；M1B-R2/M1B-R3-B 人工打开查看，作为体量/构图/配色参考点（退台泥砖基座、围墙角楼、中央门楼、上层屋顶室、棕榈木梁、门旗与院落道具）；输出为原创程序化几何/材质，未复制/嵌入像素 |
 
 - 本轮 P0 生成脚本（`character_egypt.py`、`assets_egypt.py` 等）未读取、引用、嵌入或采样任何参考图文件；全部几何、材质与动画仍由 Blender Python 程序化原创生成，未复制或嵌入参考图像素；上表仅按仓库真实文件披露来源与参考点。
 
@@ -217,3 +226,11 @@ M1B-R3-A 追加的必读古埃及图鉴参考（只作造型/文化/配色/材�
 - Asset Validator v3：**158/158 通过**（578 runtime files），覆盖方向 schema/三向量/投影（含 8 方向逐项）、四动作×8 方向帧数/高度/无裁切/Mask 3–10%、高低图集尺寸/cell/scale/filter/哈希、P01 视图 9 项、Godot clean/annotated 分组、05 下半区队色像素、真实 `QUALITY_TIER_CHECK`、sort-key 标记与落盘哈希。
 - `test_art_pipeline.py`：`ART_PIPELINE_SELFTEST_OK checks=passed negative_fixtures=10`（含旧方向表、180° 错表、错帧数、缺动作、缺视图，以及缺高档图集、缺低档图集、错误 cell、缺 mask、伪造日志标记）；静态守卫禁止旧方向常量/重复帧数/硬编码 `atlas_loaded=true`/硬编码 PASS。
 - 边界与状态：**IN_REVIEW**；P0 视觉/风格仍待项目负责人查看实际渲染/Godot 画面后确认；未批量生产、未冻结最终风格、未删除 `temperate_v1` 回退；未修改 `game/**`、内容包、Schema/协议/测试/地图/A-B-C/ADR/UNSET/`art_assets/**`。未运行 `tools/ci.sh` 或 `--full`（按任务要求留给任务 E 最终一次）；未执行真机/人工测试、正式批量生产、LFS 配置、外部素材导入。未完成项：城镇中心/地表/植被/资源重做（任务 C）、Godot 07 指南针/三档缩放/最终全量证据（任务 D/E）、Attack/Hurt/Death 等 BACKLOG。
+
+### 9.3 M1B-R3-B 城镇中心验证快照（2026-12-22，状态 IN_REVIEW）
+
+- 资产：古埃及 Age I 城镇中心按 P03/B 重做（泥砖行政院/院落、收分围墙与角楼/雉堞、中央门楼/深门洞/木门/台阶、退台主厅+上层屋顶室、棕榈木屋顶梁、木柱门廊、蓝/绿松石/赭红条纹遮阳棚与垂幔、两条门旗、陶罐/编篮/亚麻袋/木箱）；移除旧展示底座与门楣太阳徽记，改为围墙内贴地同材质院落地面；无方尖碑/塔门/多柱大厅/巨型神庙主视觉。
+- 画布/锚点/朝向/占地：**768×768**、锚点 **(384, 560)**、`front_axis=local_+Y`；`visual_footprint_cells=[5,5]`（640×320 px 菱形，5×5 推荐基线）、`visual_footprint_status=PROVISIONAL_VISUAL_REFERENCE_ONLY_NOT_LOGIC_DATA`、`logical_footprint=UNSET`；总高 `3.6855` 世界单位；主 sprite alpha bbox `(94,207,674,704)`（宽 580、高 497 px，位于 5×5 菱形与留白内）；接触阴影独立 `town_center_shadow.png`（768×768 半透明）；队色仅两条门旗，Mask 实测 **1.42%**（2557/179973，阈值 0.002–0.05 保持不变）。
+- P03 视图：front/back/left/right/plan 正交 512×512；结构拆分 `breakdown` 1920×1360（6 个 640×640 raw panel：walls/gate/main_hall/roof_beams/awning/props）；材质板 `materials` 768×512（12 种共享材质）；`team_mask_regions` 1024×512；`previews/town_center_views_sheet.png`、`previews/town_center_breakdown.png`、`previews/town_center_materials.png`；Manifest 记录 `views`/`preview_sheets`/`front_axis`/footprint 字段。
+- 校验：Blender `--mode assets --asset town_center --samples 24` 全量成功；`atlas_builder` → `runtime_files=589 atlases=17`；Godot 4.8 隔离原型重新运行 `GODOT_PROTOTYPE_OK clean_screenshots=6 annotated_screenshots=5 failures=0`（`01/01b/03/06` 已适配 5×5 建筑且不裁切；`06` gold 菱形改为 5×5 视觉占位并标明逻辑 UNSET；`03` 仅 sort-key 位置检查）；Asset Validator v3 **169/169 PASS**；`test_art_pipeline.py` 通过（`negative_fixtures=14`，新增缺城镇视图/旧 canvas/缺 mask/错误 footprint 负向夹具与禁太阳徽记/展示底座/旧 3×3 文案静态守卫）；`verify_sha256sums.py`、`check_docs_links.py`、`git diff --check` 通过。
+- 状态：**IN_REVIEW**；静态单态 normal，三态/升级/建筑动画与生产级拓扑/UV 列 BACKLOG；未批量生产/未冻结风格；未运行 `tools/ci.sh` 或 `--full`（留任务 E 最终一次）；工作证据 `~/.warfire/smoke/m1b-r3-work-20261222/EVIDENCE_M1B-R3-B.md`；旧目录只读保留。
