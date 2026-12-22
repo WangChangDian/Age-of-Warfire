@@ -1,0 +1,56 @@
+# M1B-R3-A 提示词 / 规范合规清单（古埃及 Age I 村民 + 八方向修正）
+
+> 状态：**IN_REVIEW（P0 PROVISIONAL）**；仅覆盖 M1B-R3-A（方向修正 + 村民/工人重做）；不代表 P0 视觉验收通过、风格冻结或批量生产。
+> 对应决策：U-D1=A（M1B-R2 仅技术样张，视觉不通过；修正八方向并按 A/B/C、ART_DIRECTION、P00–P15 重做）。
+> 证据工作目录：`~/.warfire/smoke/m1b-r3-work-20261222/`（任务 C/D/E 续用/另行全量重建；旧目录只读）。
+
+## 1. 参考图来源记录（只作造型/文化/配色/材质参考，不复制/嵌入/不读取像素）
+
+仓库 `docs/烽火纪元美术与架构/文明种类/古埃及/` 下 5 张图鉴与 `docs/烽火纪元美术与架构/images/02/media/image2.jpg` 为必读参考；`art_assets/480p/02_civilizations/egypt/` 下不存在 `egypt_villager` 参考图目录，本轮未下载新图。生成脚本不读取、不引用、不嵌入、不采样任何参考图文件。
+
+| 仓库相对路径 | SHA-256 | 参考点（本轮） |
+|---|---|---|
+| `docs/烽火纪元美术与架构/文明种类/古埃及/古埃及文明RTS设定图鉴-1.png` | `bd979b1e42eff2033061899f966b910312546b8381f2ef622c3880f3ca2f2a8a` | 古埃及四时代广度、Age I 聚落材质/配色/单位规模参考；未作为运行时输入 |
+| `docs/烽火纪元美术与架构/文明种类/古埃及/古埃及文明图鉴：尼罗河王朝盛景.png` | `850013a410a3bd8e7f46b3179bbd02f871be22fee1c0206158f241132e5f5812` | 尼罗河王朝服色（亚麻白/青金石蓝/赭红/砂岩金）、宽领饰与头巾文化母题；未作为运行时输入 |
+| `docs/烽火纪元美术与架构/文明种类/古埃及/古埃及文明战略游戏百科海报-1.png` | `5059c74d1231806123cdae4a2da43f41971edd6884a78360dec9affd110973e2` | Age I–IV 建筑与兵种演进、Age I 村落布局参考；未作为运行时输入 |
+| `docs/烽火纪元美术与架构/文明种类/古埃及/古埃及文明策略游戏设定图鉴.png` | `dcf42316991d1da2e5e7f6068cbfbc89f18f94ea5e8a402712a546fb4807d12d` | **本轮人工打开查看**：主色方案（砂岩金/深蓝/赭红/亚麻白）、Age I 泥砖聚落与农民造型、8 方向 N/NE/E/SE/S/SW/W/NW 与 8–12 FPS 动作帧验收口径 |
+| `docs/烽火纪元美术与架构/文明种类/古埃及/埃及文明战略游戏资产图景.png` | `b07ec9fe632ad59794cd995c41208b0cc2cde60a95f534fbdf0f6d0cbb23dfc4` | 文明资产图景/材质层次参考；未作为运行时输入 |
+| `docs/烽火纪元美术与架构/images/02/media/image2.jpg` | `87ddf9892a856b08b7117e599507499dd3dce69340b4940bbfac4b5136b47d94` | **本轮人工打开查看**：古埃及文明图鉴（主色砂岩金/深蓝/赭红/亚麻白；Age I 聚落/建筑；8 方向与动作帧 8–12 FPS 说明；头饰/宽领/短裙文化母题） |
+
+## 2. 规范/提示词 → 本轮实现 → 证据 → 状态
+
+| 来源要求 | 实现方式 | 证据/文件 | 状态 |
+|---|---|---|---|
+| **P00 全局美术母提示词**：2.5D 半写实历史幻想、精致手绘材质、真实三维体积、文化辨识度、清晰轮廓、移动端小尺寸可辨、避免 Q 版/玩具低模 | 重做自然 A-Pose 人体比例（连续体素融合皮肤 + 16 骨骼平滑蒙皮），分层头巾/宽领/褶裥短裙/凉鞋/编篮/锄具；程序化 roughness/metallic/bump 材质区分皮肤/亚麻/金属/木/编织，减少塑料感 | `character_egypt.py`；`previews/villager_views_sheet.png`；`previews/villager_{idle,walk,gather,build}_8dirs.png`；`screenshots/01..05`（Task E 重拍最终版） | 符合（P0 样张；视觉方向仍待负责人确认，不宣称最终风格） |
+| **P01 人物与步兵**：合理头颈肩胸腰髋四肢结构、自然 A-Pose、禁止圆柱/方块拼接、分层宽领饰、头巾贴合头部、短裙/缠腰布、凉鞋、工具/编篮；A-Pose 正交正/背/左/右、头/领饰细节、工具编篮、材质板、队色区、固定游戏视角 | 身体由解剖体块体素融合；A-Pose 手臂外展；头巾收紧贴合（cap/back drape/knot/lappets）；四层 usekh 宽领+珠饰；褶裥裙/侧裹/前片/蓝前板；凉鞋/腰篮/改良锄具；新增视图渲染与汇总表 | `character_egypt.py`；`render_p0.py`（`render_villager_views`）；`raw/villager_views/*.png`；`runtime/villager_views/*.png`；`previews/villager_views_sheet.png`；Manifest `assets.villager.views` | 符合（P0 PROVISIONAL；更细文化纹样/人工拓扑清洗见未完成项） |
+| **P12 动作与精灵帧**：8 方向 N,NE,E,SE,S,SW,W,NW；Idle 8f @8–10 FPS、Walk 10f @10–12 FPS、Gather 8f @8–12 FPS、Build 8f @8–12 FPS；每帧主体差异、锚点稳定、无裁切/穿地 | config v2 定义四动作帧数/时长（idle 125ms/8 FPS、walk 100ms/10 FPS、gather/build 125ms/8 FPS）；四动作全 8 方向 × 逐帧渲染；provisional 事件帧元数据；Validator 检查帧数/方向/高度/无裁切/Mask | `config/p0_egypt_age1.json`；`character_egypt.py`；`validate_assets.py`；`previews/villager_*_8dirs.png`；`validator_report.json` | 符合（P0 临时节奏/帧数；最终帧率 UNSET） |
+| **P13 Codex Blender 自动化生产**：Blender 后台脚本可复现、不硬编码通过、日志与证据可核 | 全部渲染/标定/视图/预览/Validator/Godot 由脚本生成；配置/日志/Manifest 可复核；方向投影由 `world_to_camera_view` 实测 | `render_p0.py`；`build_atlases.py`；`validate_assets.py`；`test_art_pipeline.py`；`logs/*.log` | 符合 |
+| **P14 资产任务提示词模板**：视图清单、参考点、比例/材质/交付约束明确 | 视图契约写入 config `expected_assets.villager.views` 与 Manifest；本合规清单记录参考与未完成项 | 本文件；`config`；`p0_specs/villager/asset_spec.md` | 符合 |
+| **P15 asset_spec 资产任务书**：8 小节结构、版本/边界/验收状态、待办 UNSET | 全量重写 `p0_specs/villager/asset_spec.md`（动作/视图/骨骼/阈值/未完成项） | `p0_specs/villager/asset_spec.md` | 符合（状态 IN_REVIEW/UNSET 保留） |
+| **A v1.5 §09–14**：§10 相机/投影/网格、§11 渲染管线、§12 精灵帧/八方向/朝向、§13 遮挡分层、§14 LOD | 固定 Orthographic Yaw45/Elev30、128×64、90.509668 px/世界单位；方向按逻辑网格→Blender 世界→屏幕单一真源并实测投影（≤0.5°）；④动作 high/low atlas（cell 256/128、scale 1.0/2.0、linear/nearest）；遮挡仅 sort-key 位置检查（D-005 口径保持） | `config` `direction_table`/`direction_projection_tolerance_deg`；`manifest_draft.json`/`runtime_manifest.json` `direction_validation`；`validate_assets.py` | 符合（方向错误 D-007 已修复待复核） |
+| **B v1.5 §3 / §3A.3 / 古埃及 §02/04/07**：全文明比例/材质/外观参数；古埃及 Age I 服饰/配色（砂岩金、深蓝、赭红、亚麻白）；队伍色局部；工人动作 | 自然人体比例（总高约 1.78 世界单位≈139–141 px，处于 128–160 参考区间）；亚麻头巾/短裙、青金石蓝/赭红/砂岩金宽领与蓝前板、凉鞋、腰篮、木柄青铜锄；队色仅头巾带/腰封/侧垂饰+尾/左上臂带/右腕带，逐帧 3%–10%；四动作 8 方向 | `character_egypt.py`；`config` `team_mask`；`validator_report.json` frame mask ranges | 符合（P0 样张；Attack/Hurt/Death 等留 BACKLOG） |
+| **ART_DIRECTION / ASSET_SPECIFICATION**：半写实手绘、统一左上暖主光+右冷补光+柔背光、AgX Medium High Contrast、透明 RGBA、清晰轮廓；材质不得塑料化 | 共享相机/三点光/AgX 配置；材质 roughness/metallic/noise/bump 分层；透明 RGBA 单帧与独立软阴影；A-Pose 正交与细节视图 | `camera_rig.py`；`character_egypt.py` `create_villager_materials`；`raw/villager_views/*.png`；`previews/villager_views_sheet.png` | 符合（P0 视觉仍待负责人验收） |
+| **ANIMATION_GUIDELINES**：清晰步态/动作阶段、关节过渡、帧间差异、循环锚点稳定、provisional 元数据不得反向影响权威模拟 | 16 骨骼平滑权重；Walk 10 帧含接触/通过相位；Gather/Build 低姿态循环含抬起/命中相位；脚底锚点 (128,208) 固定；provisional_event_frames 仅元数据 | `character_egypt.py` `_create_actions`；`render_p0.py`；`validate_assets.py`；`previews/villager_*_8dirs.png` | 符合（P0 PROVISIONAL；生产级动画清洗 BACKLOG） |
+
+## 3. D-007 / D-008 修复记录
+
+### D-007 八方向映射（本轮修复，待复核）
+
+- 旧错误：`config` `direction_vectors` 与 `character_egypt.py` `DIRECTION_VECTORS` 将 N 定义为 Blender `+Y`，整组反向 180°（N 显示正面、S 显示背面、E/W 对调）。
+- 修复：config schema 升级 `m1b-p0-egypt-age1-config-v2`，以 `direction_table` 记录每方向 `grid_vector` / `blender_world_vector` / `screen_unit_vector`；删除 `character_egypt.py` 重复常量，统一 `load_direction_table` 读取 config；`Manifest`/`README`/`Validator`/负向夹具同步。
+- 实测：`render_p0.py` 在真实正交 Yaw45/Elev30 相机下用 `world_to_camera_view` 投影 rig 本地 `+Y` 前向，8 方向最大夹角误差 `0.0°`（容差 `0.5°`），写入 `manifest_draft.json`/`runtime_manifest.json` `direction_validation`；`previews/villager_orientation_reference.png` 显示逻辑 i/j 轴、屏幕指南针、8 方向箭头、方向表与 N..NW 实际渲染帧（N 背面、S 正面、E 右侧、W 左侧）。
+- 负向夹具：旧方向表（N=(0,1)）与 180° 错表投影验证均使 Validator 非零失败。
+
+### D-008 P0 模型未按文档/提示词构造（本轮仅关闭村民部分，整体仍 OPEN）
+
+- 本轮已处理（村民）：A-Pose 基模与手臂外展；头巾收紧贴合、腋下无粗环；四层宽领饰；褶裥短裙/侧裹/前片；凉鞋/编篮/锄具；四动作 Idle8/Walk10/Gather8/Build8 全 8 方向；P01 全部视图；高低图集与真实 Godot 高/低档加载；Mask 3–10%；静态守卫与负向夹具。
+- 本轮未处理（留待 M1B-R3-B/C/D 或 BACKLOG）：城镇中心展示底座/5×5 视觉 footprint/全部 P03 视图；地表无缝基础纹理/连接瓦片；棕榈变体与植被/资源重做；Godot 07 指南针/三档缩放/最终 clean/annotated 截图与全量新证据目录（`m1b-r3-egypt-art-20261222/`）。
+- 明确 BACKLOG：Attack/Hurt/Death 正式动作全集、生产级拓扑/UV/权重清洗、最终帧率冻结、建筑三态/升级、20 文明/四时代、完整 4–8 植物变体、道路/桥梁/沼泽等非 P0 内容、正式内容包/Schema/地图/产品接入。
+
+## 4. 未完成 / UNSET / 限制
+
+- 视觉/风格验收：**待项目负责人**查看实际渲染与 Godot 原型画面后决定；本清单不构成视觉通过。
+- 逻辑占地/碰撞/资源/刷新/地形倍率：UNSET；P0 仅视觉与图集验证。
+- 最终帧数/FPS、正式 ID、Attack/Hurt/Death、建筑多态：UNSET 或 BACKLOG。
+- 本轮只提交文本脚本/配置/规格/文档；`.blend`、原始帧、Atlas、视图与截图仅存本机 smoke 目录，不入 Git；不提交任何二进制。
+- 参考图仅作文化/配色/造型参考，生成脚本不读取/嵌入参考图；`art_assets/**` 未修改，未配置 LFS（U-D2 DEFERRED）。

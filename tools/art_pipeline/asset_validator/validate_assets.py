@@ -18,8 +18,47 @@ from typing import Any
 
 from PIL import Image, ImageChops, ImageStat
 
-DEFAULT_RENDER_DIR = Path.home() / ".warfire" / "smoke" / "m1b-r2-egypt-art-20261222"
+DEFAULT_RENDER_DIR = Path.home() / ".warfire" / "smoke" / "m1b-r3-work-20261222"
 DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "config" / "p0_egypt_age1.json"
+
+CANONICAL_DIRECTIONS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+# Logical grid (di, dj) per A v1.5 §12.4 / user decision U-D1=A direction table.
+CANONICAL_GRID = {
+    "N": (-1, -1),
+    "NE": (0, -1),
+    "E": (1, -1),
+    "SE": (1, 0),
+    "S": (1, 1),
+    "SW": (0, 1),
+    "W": (-1, 1),
+    "NW": (-1, 0),
+}
+EXPECTED_CONFIG_SCHEMA = "m1b-p0-egypt-age1-config-v2"
+EXPECTED_DRAFT_SCHEMA = "m1b-p0-prototype-manifest-v2"
+EXPECTED_RUNTIME_SCHEMA = "m1b-p0-runtime-manifest-v2"
+DIRECTION_VECTOR_TOL = 1e-5
+
+
+def canonical_direction_entry(direction: str, tile_w: float, tile_h: float) -> dict[str, object]:
+    di, dj = CANONICAL_GRID[direction]
+    vx = (di - dj) * tile_w * 0.5
+    vy = (di + dj) * tile_h * 0.5
+    length = math.hypot(vx, vy)
+    return {
+        "grid_vector": [di, dj],
+        "blender_world_vector": [float(dj), float(di)],
+        "screen_unit_vector": [vx / length, vy / length],
+    }
+
+
+def _vec_close(a: Any, b: Any, tol: float) -> bool:
+    if not isinstance(a, (list, tuple)) or not isinstance(b, (list, tuple)) or len(a) != len(b):
+        return False
+    try:
+        return all(abs(float(x) - float(y)) <= tol for x, y in zip(a, b))
+    except (TypeError, ValueError):
+        return False
+
 
 
 def sha256_file(path: Path) -> str:
@@ -134,7 +173,7 @@ def main() -> int:
 
     if not manifest_path.is_file() or not draft_path.is_file():
         check("manifest_files_exist", False, {"runtime_manifest": manifest_path.is_file(), "manifest_draft": draft_path.is_file()})
-        report = {"schema_version": "m1b-asset-validator-v2", "summary": {"passed": False, "total_checks": len(checks), "passed_checks": 0, "failed_checks": len(checks), "failed_ids": [c["id"] for c in checks], "runtime_files_checked": 0}, "checks": checks}
+        report = {"schema_version": "m1b-asset-validator-v3", "summary": {"passed": False, "total_checks": len(checks), "passed_checks": 0, "failed_checks": len(checks), "failed_ids": [c["id"] for c in checks], "runtime_files_checked": 0}, "checks": checks}
         (root / "validator_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         return 1
     runtime = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -178,6 +217,134 @@ def main() -> int:
             {"thresholds": thresholds, "observed": c},
         )
 
+    # 2b. Direction contract: config v2 single source + manifest projection validation.
+    config_dir_errors: list[str] = []
+    if config.get("schema_version") != EXPECTED_CONFIG_SCHEMA:
+        config_dir_errors.append(f"config schema_version={config.get('schema_version')} expected={EXPECTED_CONFIG_SCHEMA}")
+    if "direction_vectors" in config:
+        config_dir_errors.append("legacy direction_vectors key still present in config")
+    if config.get("directions") != CANONICAL_DIRECTIONS:
+        config_dir_errors.append(f"directions order={config.get('directions')} expected={CANONICAL_DIRECTIONS}")
+    if config.get("direction_projection_tolerance_deg") != 0.5:
+        config_dir_errors.append(f"direction_projection_tolerance_deg={config.get('direction_projection_tolerance_deg')} expected=0.5")
+    check("direction_config_schema", not config_dir_errors, {"errors": config_dir_errors})
+
+    cam_cfg = config.get("camera", {})
+    tile_w = float(cam_cfg.get("tile_width_px", 128))
+    tile_h = float(cam_cfg.get("tile_height_px", 64))
+    table = config.get("direction_table", {})
+    contract_errors: list[str] = []
+    if set(table.keys()) != set(CANONICAL_DIRECTIONS):
+        contract_errors.append(f"direction_table keys={sorted(table.keys())} expected={CANONICAL_DIRECTIONS}")
+    for direction in CANONICAL_DIRECTIONS:
+        expected_entry = canonical_direction_entry(direction, tile_w, tile_h)
+        entry = table.get(direction, {})
+        if not isinstance(entry, dict):
+            contract_errors.append(f"{direction}: not a dict")
+            continue
+        if entry.get("grid_vector") != expected_entry["grid_vector"]:
+            contract_errors.append(f"{direction}: grid_vector={entry.get('grid_vector')} expected={expected_entry['grid_vector']}")
+        if not _vec_close(entry.get("blender_world_vector"), expected_entry["blender_world_vector"], 1e-9):
+            contract_errors.append(f"{direction}: blender_world_vector={entry.get('blender_world_vector')} expected={expected_entry['blender_world_vector']}")
+        screen = entry.get("screen_unit_vector")
+        if not _vec_close(screen, expected_entry["screen_unit_vector"], DIRECTION_VECTOR_TOL):
+            contract_errors.append(f"{direction}: screen_unit_vector={screen} expected={[round(v, 6) for v in expected_entry['screen_unit_vector']]}")
+        if isinstance(screen, (list, tuple)) and len(screen) == 2:
+            norm = math.hypot(float(screen[0]), float(screen[1]))
+            if abs(norm - 1.0) > 1e-4:
+                contract_errors.append(f"{direction}: screen_unit_vector norm={norm:.6f}")
+    check("direction_config_contract", not contract_errors, {"tile_px": [tile_w, tile_h], "errors": contract_errors})
+
+    manifest_dir_errors: list[str] = []
+    for label, doc in (("runtime", runtime), ("draft", draft)):
+        doc_table = doc.get("direction_table", {})
+        if set(doc_table.keys()) != set(CANONICAL_DIRECTIONS):
+            manifest_dir_errors.append(f"{label}: direction_table keys incomplete")
+        for direction in CANONICAL_DIRECTIONS:
+            if not isinstance(doc_table.get(direction), dict) or not _vec_close(
+                doc_table.get(direction, {}).get("screen_unit_vector"),
+                table.get(direction, {}).get("screen_unit_vector"),
+                DIRECTION_VECTOR_TOL,
+            ):
+                manifest_dir_errors.append(f"{label}: direction_table mismatch for {direction}")
+        if doc.get("directions") != CANONICAL_DIRECTIONS:
+            manifest_dir_errors.append(f"{label}: directions order mismatch")
+        if doc.get("direction_projection_tolerance_deg") != 0.5:
+            manifest_dir_errors.append(f"{label}: tolerance={doc.get('direction_projection_tolerance_deg')} expected=0.5")
+    check("direction_manifest_table_consistency", not manifest_dir_errors, {"errors": manifest_dir_errors[:20]})
+
+    tolerance_deg = float(config.get("direction_projection_tolerance_deg", 0.5))
+    validation_errors: list[str] = []
+    per_direction_errors: dict[str, list[str]] = {direction: [] for direction in CANONICAL_DIRECTIONS}
+    for label, doc in (("runtime", runtime), ("draft", draft)):
+        validation = doc.get("direction_validation", {})
+        if not isinstance(validation, dict) or not validation:
+            validation_errors.append(f"{label}: missing direction_validation")
+            continue
+        if abs(float(validation.get("tolerance_deg", -1.0)) - tolerance_deg) > 1e-9:
+            validation_errors.append(f"{label}: tolerance_deg={validation.get('tolerance_deg')} expected={tolerance_deg}")
+        if validation.get("pass") is not True:
+            validation_errors.append(f"{label}: pass={validation.get('pass')}")
+        try:
+            max_err = float(validation.get("max_angle_error_deg", 999.0))
+        except (TypeError, ValueError):
+            max_err = 999.0
+        if not math.isfinite(max_err) or max_err > tolerance_deg:
+            validation_errors.append(f"{label}: max_angle_error_deg={validation.get('max_angle_error_deg')} > {tolerance_deg}")
+        v_dirs = validation.get("directions", {})
+        if set(v_dirs.keys()) != set(CANONICAL_DIRECTIONS):
+            validation_errors.append(f"{label}: validation directions keys incomplete")
+        for direction in CANONICAL_DIRECTIONS:
+            entry = v_dirs.get(direction, {})
+            errs = per_direction_errors[direction]
+            exp_entry = canonical_direction_entry(direction, tile_w, tile_h)
+            if not isinstance(entry, dict) or not entry:
+                errs.append(f"{label}: missing entry")
+                continue
+            if entry.get("grid_vector") != exp_entry["grid_vector"]:
+                errs.append(f"{label}: grid_vector={entry.get('grid_vector')}")
+            if not _vec_close(entry.get("blender_world_vector"), exp_entry["blender_world_vector"], 1e-9):
+                errs.append(f"{label}: blender_world_vector={entry.get('blender_world_vector')}")
+            if not _vec_close(entry.get("expected_screen_unit_vector"), exp_entry["screen_unit_vector"], DIRECTION_VECTOR_TOL):
+                errs.append(f"{label}: expected_screen_unit_vector={entry.get('expected_screen_unit_vector')}")
+            observed = entry.get("observed_screen_unit_vector")
+            if not isinstance(observed, (list, tuple)) or len(observed) != 2:
+                errs.append(f"{label}: observed_screen_unit_vector invalid")
+                continue
+            try:
+                ox, oy = float(observed[0]), float(observed[1])
+            except (TypeError, ValueError):
+                errs.append(f"{label}: observed_screen_unit_vector not numeric")
+                continue
+            onorm = math.hypot(ox, oy)
+            if abs(onorm - 1.0) > 1e-3:
+                errs.append(f"{label}: observed norm={onorm:.6f}")
+                continue
+            ex, ey = exp_entry["screen_unit_vector"]
+            dot = max(-1.0, min(1.0, (ox * ex + oy * ey) / onorm))
+            recomputed_angle = math.degrees(math.acos(dot))
+            if recomputed_angle > tolerance_deg:
+                errs.append(f"{label}: observed vs canonical angle={recomputed_angle:.6f} deg > {tolerance_deg}")
+            try:
+                reported_angle = float(entry.get("angle_error_deg", 999.0))
+            except (TypeError, ValueError):
+                reported_angle = 999.0
+            if not math.isfinite(reported_angle) or reported_angle > tolerance_deg:
+                errs.append(f"{label}: reported angle_error_deg={entry.get('angle_error_deg')} > {tolerance_deg}")
+            if entry.get("pass") is not True:
+                errs.append(f"{label}: entry pass={entry.get('pass')}")
+    check(
+        "direction_projection_validation",
+        not validation_errors,
+        {"tolerance_deg": tolerance_deg, "errors": validation_errors[:20]},
+    )
+    for direction in CANONICAL_DIRECTIONS:
+        check(
+            f"direction_projection_{direction}",
+            not per_direction_errors[direction],
+            {"tolerance_deg": tolerance_deg, "errors": per_direction_errors[direction][:20]},
+        )
+
     expected_assets = config["expected_assets"]
     assets = runtime.get("assets", {})
     directions = config["directions"]
@@ -188,6 +355,14 @@ def main() -> int:
     v_exp = expected_assets["villager"]
     check("villager_canvas_and_anchor_metadata", villager.get("canvas") == v_exp["canvas"] and villager.get("anchor_px") == v_exp["anchor_px"], {"canvas": villager.get("canvas"), "anchor_px": villager.get("anchor_px")})
     check("villager_directions_complete", villager.get("directions") == directions, villager.get("directions"))
+    expected_actions = {name: int(count) for name, count in v_exp["actions"].items()}
+    runtime_actions = sorted(villager.get("runtime_frames", {}).keys())
+    atlas_actions = sorted(villager.get("atlases", {}).keys())
+    check(
+        "villager_actions_complete",
+        runtime_actions == sorted(expected_actions.keys()) and atlas_actions == sorted(expected_actions.keys()),
+        {"expected_actions": sorted(expected_actions.keys()), "runtime_actions": runtime_actions, "atlas_actions": atlas_actions},
+    )
     v_min_frac = v_exp["team_mask"]["min_fraction_of_opaque_bbox"]
     v_max_frac = v_exp["team_mask"]["max_fraction_of_opaque_bbox"]
     crop_margin = int(v_exp.get("no_crop_margin_px", 2))
@@ -226,6 +401,10 @@ def main() -> int:
                     w, h = img_b.size
                     if x0 < crop_margin or y0 < crop_margin or x1 > w - crop_margin or y1 > h - crop_margin:
                         group_errors.append(f"f{frame_idx}:crop_touches_margin bbox={stats_b['bbox']}")
+                    height_px = y1 - y0
+                    height_range = v_exp.get("visible_height_px_range", [128, 160])
+                    if not (int(height_range[0]) <= height_px <= int(height_range[1])):
+                        group_errors.append(f"f{frame_idx}:height_px={height_px} outside={height_range}")
                 if img_b is not None and img_m is not None:
                     frac, masked_count, beauty_count = team_fraction(tex_path, mask_path)
                     fracs.append(frac)
@@ -296,6 +475,28 @@ def main() -> int:
                 ok, stats, _ = check_png(p, (frame_count * cell, len(directions) * cell), True)
                 hash_ok = p.is_file() and sha256_file(p) == expected_sha
                 check(f"villager_{action}_{tier}_{kind}_atlas", ok and hash_ok, {"path": rel, "size": stats.get("size"), "hash_ok": hash_ok, "problems": stats.get("problems") or stats.get("error")})
+
+    # 3b. P01/P14/P15 delivery views (same model, same materials; runtime copies + hashes).
+    expected_views = v_exp.get("views", {})
+    views = villager.get("views", {})
+    view_keys = set(views.keys()) if isinstance(views, dict) else set()
+    check(
+        "villager_views_complete",
+        view_keys == set(expected_views.keys()),
+        {"expected": sorted(expected_views.keys()), "actual": sorted(view_keys)},
+    )
+    for view_name, view_size in expected_views.items():
+        entry = views.get(view_name, {}) if isinstance(views, dict) else {}
+        rel = entry.get("path") if isinstance(entry, dict) else None
+        expected_sha = entry.get("sha256") if isinstance(entry, dict) else None
+        view_path = root / "runtime" / rel if rel else root / "__missing__"
+        ok, stats, _ = check_png(view_path, (int(view_size[0]), int(view_size[1])), True)
+        hash_ok = view_path.is_file() and sha256_file(view_path) == expected_sha
+        check(
+            f"villager_view_{view_name}",
+            ok and hash_ok,
+            {"path": rel, "size": stats.get("size"), "hash_ok": hash_ok, "problems": stats.get("problems") or stats.get("error")},
+        )
 
     # 4. Town center sample, control views, local team mask, no-crop.
     town = assets.get("town_center", {})
@@ -518,13 +719,17 @@ def main() -> int:
             marker_checks["ASSET_IMPORT_LOAD_CHECK"] = len(import_lines) == 1 and import_tokens.get("ok") == "true" and import_tokens.get("failures") == "0"
             direction_lines = _lines_with_prefix(log_lines, "DIRECTION_ANIMATION_SWITCH")
             direction_tokens = parse_key_values(direction_lines[0]) if len(direction_lines) == 1 else {}
-            marker_checks["DIRECTION_ANIMATION_SWITCH"] = (
-                len(direction_lines) == 1
-                and direction_tokens.get("idle_changes") == "64"
-                and direction_tokens.get("walk_changes") == "64"
-                and direction_tokens.get("expected") == "64"
-                and direction_tokens.get("ok") == "true"
-            )
+            expected_switch = {
+                "idle": str(len(directions) * int(expected_actions.get("idle", 0))),
+                "walk": str(len(directions) * int(expected_actions.get("walk", 0))),
+                "gather": str(len(directions) * int(expected_actions.get("gather", 0))),
+                "build": str(len(directions) * int(expected_actions.get("build", 0))),
+            }
+            switch_ok = len(direction_lines) == 1 and direction_tokens.get("ok") == "true"
+            for action_name, expected_value in expected_switch.items():
+                switch_ok = switch_ok and direction_tokens.get(f"{action_name}_changes") == expected_value
+                switch_ok = switch_ok and direction_tokens.get(f"{action_name}_expected") == expected_value
+            marker_checks["DIRECTION_ANIMATION_SWITCH"] = switch_ok
             iso_lines = _lines_with_prefix(log_lines, "GODOT_ISO_CALIBRATION")
             iso_tokens = parse_key_values(iso_lines[0]) if len(iso_lines) == 1 else {}
             try:
@@ -606,7 +811,7 @@ def main() -> int:
 
     failed = [c for c in checks if not c["passed"]]
     report = {
-        "schema_version": "m1b-asset-validator-v2",
+        "schema_version": "m1b-asset-validator-v3",
         "summary": {
             "passed": len(failed) == 0,
             "total_checks": len(checks),

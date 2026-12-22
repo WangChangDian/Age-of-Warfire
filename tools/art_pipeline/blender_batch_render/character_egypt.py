@@ -1,14 +1,23 @@
-"""Original low-poly Ancient Egyptian Age I villager (M1B-R visual rework).
+"""Original semi-realistic Ancient Egyptian Age I villager (M1B-R3-A rework).
 
 The body is fused from overlapping anatomical volumes into one continuous voxel-remeshed
-skin mesh and weighted smoothly across the existing 16-bone rig. Clothing, headcloth,
-collar, sandals, basket and farm tool are modelled as separate layered pieces and joined
-onto the skinned character while local Team Color Mask parts stay in a separate mesh.
+skin mesh and weighted smoothly across the existing 16-bone rig. Clothing, fitted linen
+headcloth, layered usekh collar, sandals, basket and farm tool are original procedural
+geometry built as separate layered pieces and joined onto the skinned character while
+local Team Color Mask parts stay in a separate mesh.
+
+M1B-R3-A:
+- Direction data comes only from config/p0_egypt_age1.json (structured grid/world/screen
+  vectors); this module keeps no duplicate direction table.
+- Natural A-pose rest model with splayed arms; Idle 8 / Walk 10 / Gather 8 / Build 8 loops.
+- All geometry/materials are project-original; reference images are never loaded or sampled.
 """
 
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 from typing import Callable
 
 import bpy
@@ -27,31 +36,47 @@ from mesh_helpers import (
     set_smooth,
 )
 
-DIRECTION_VECTORS = {
-    "N": (0.0, 1.0),
-    "NE": (1.0, 1.0),
-    "E": (1.0, 0.0),
-    "SE": (1.0, -1.0),
-    "S": (0.0, -1.0),
-    "SW": (-1.0, -1.0),
-    "W": (-1.0, 0.0),
-    "NW": (-1.0, 1.0),
-}
+DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "config" / "p0_egypt_age1.json"
+EXPECTED_CONFIG_SCHEMA = "m1b-p0-egypt-age1-config-v2"
 
-ANIMATION_FRAME_COUNTS = {"idle": 6, "walk": 8}
 
-# Existing 16-bone rig contract, with rest positions matched to the reworked anatomy.
+def load_direction_table(config_path: Path | str | None = None) -> dict[str, dict]:
+    """Load the single-source-of-truth direction table from the versioned config."""
+    path = Path(config_path) if config_path is not None else DEFAULT_CONFIG
+    cfg = json.loads(path.read_text(encoding="utf-8"))
+    if cfg.get("schema_version") != EXPECTED_CONFIG_SCHEMA:
+        raise ValueError(f"unexpected config schema_version: {cfg.get('schema_version')!r}")
+    table: dict[str, dict] = {}
+    for name in cfg["directions"]:
+        entry = cfg["direction_table"][name]
+        table[name] = {
+            "grid_vector": [int(entry["grid_vector"][0]), int(entry["grid_vector"][1])],
+            "blender_world_vector": [float(entry["blender_world_vector"][0]), float(entry["blender_world_vector"][1])],
+            "screen_unit_vector": [float(entry["screen_unit_vector"][0]), float(entry["screen_unit_vector"][1])],
+        }
+    return table
+
+
+def load_animation_spec(config_path: Path | str | None = None) -> dict[str, dict]:
+    path = Path(config_path) if config_path is not None else DEFAULT_CONFIG
+    cfg = json.loads(path.read_text(encoding="utf-8"))
+    if cfg.get("schema_version") != EXPECTED_CONFIG_SCHEMA:
+        raise ValueError(f"unexpected config schema_version: {cfg.get('schema_version')!r}")
+    return {name: dict(data) for name, data in cfg["animations"].items()}
+
+
+# Existing 16-bone rig contract, rest positions matched to a natural A-pose anatomy.
 BONE_DEFINITIONS = [
     ("root", (0.0, 0.0, 0.0), (0.0, 0.0, 0.18), None),
     ("pelvis", (0.0, 0.0, 0.80), (0.0, 0.0, 1.03), "root"),
     ("spine", (0.0, 0.0, 1.03), (0.0, 0.0, 1.32), "pelvis"),
     ("head", (0.0, 0.0, 1.35), (0.0, 0.0, 1.72), "spine"),
-    ("upper_arm_L", (0.245, 0.0, 1.30), (0.342, 0.025, 1.08), "spine"),
-    ("lower_arm_L", (0.342, 0.025, 1.08), (0.385, 0.10, 0.88), "upper_arm_L"),
-    ("hand_L", (0.385, 0.10, 0.88), (0.395, 0.125, 0.79), "lower_arm_L"),
-    ("upper_arm_R", (-0.245, 0.0, 1.30), (-0.342, 0.025, 1.08), "spine"),
-    ("lower_arm_R", (-0.342, 0.025, 1.08), (-0.385, 0.10, 0.88), "upper_arm_R"),
-    ("hand_R", (-0.385, 0.10, 0.88), (-0.395, 0.125, 0.79), "lower_arm_R"),
+    ("upper_arm_L", (0.255, 0.0, 1.300), (0.400, 0.030, 1.100), "spine"),
+    ("lower_arm_L", (0.400, 0.030, 1.100), (0.520, 0.105, 0.900), "upper_arm_L"),
+    ("hand_L", (0.520, 0.105, 0.900), (0.555, 0.130, 0.805), "lower_arm_L"),
+    ("upper_arm_R", (-0.255, 0.0, 1.300), (-0.400, 0.030, 1.100), "spine"),
+    ("lower_arm_R", (-0.400, 0.030, 1.100), (-0.520, 0.105, 0.900), "upper_arm_R"),
+    ("hand_R", (-0.520, 0.105, 0.900), (-0.555, 0.130, 0.805), "lower_arm_R"),
     ("thigh_L", (0.105, 0.0, 0.84), (0.110, 0.030, 0.47), "pelvis"),
     ("shin_L", (0.110, 0.030, 0.47), (0.110, 0.010, 0.10), "thigh_L"),
     ("foot_L", (0.110, 0.010, 0.10), (0.110, 0.18, 0.055), "shin_L"),
@@ -324,6 +349,13 @@ def _create_villager_armature() -> bpy.types.Object:
     return rig
 
 
+def _arm_center_x(z: float) -> float:
+    """Rest-pose A-pose arm centreline x for the left arm (+X side)."""
+    if z >= 1.10:
+        return 0.400 - 0.725 * (z - 1.10)
+    return 0.520 - 0.600 * (z - 0.90)
+
+
 def _assign_smooth_body_weights(body: bpy.types.Object) -> None:
     deform_bones = [name for name, _, _, _ in BONE_DEFINITIONS if name != "root"]
     groups = {name: body.vertex_groups.new(name=name) for name in deform_bones}
@@ -332,37 +364,38 @@ def _assign_smooth_body_weights(body: bpy.types.Object) -> None:
     for vert in body.data.vertices:
         x, y, z = float(vert.co.x), float(vert.co.y), float(vert.co.z)
         weights: dict[str, float] = {}
+        ax = abs(x)
 
-        if z > 1.35 and abs(x) < 0.175:
-            t = _smoothstep(1.36, 1.48, z)
+        if z > 1.35 and ax < 0.180:
+            t = _smoothstep(1.35, 1.47, z)
             weights = {"head": t, "spine": 1.0 - t}
         else:
-            arm_threshold = 0.285 if z < 1.10 else 0.285 - 0.060 * _smoothstep(1.10, 1.31, z)
-            in_arm_band = z > 0.72 and abs(x) > arm_threshold and z < 1.38
+            arm_cx = _arm_center_x(min(1.34, max(0.80, z)))
+            arm_threshold = arm_cx - 0.125
+            in_arm_band = 0.76 < z < 1.37 and ax > arm_threshold
             in_hip_zone = z < 0.92 and not in_arm_band
             if in_hip_zone and z >= 0.72:
-                # Keep central pelvis/waist vertices on the torso; only thigh-side hip verts use leg weighting.
-                d_leg = math.hypot(abs(x) - 0.11, y * 0.78)
+                d_leg = math.hypot(ax - 0.11, y * 0.78)
                 if d_leg > 0.185:
                     t = _smoothstep(0.84, 0.94, z)
                     weights = {"pelvis": 0.55 + 0.35 * t, "spine": 0.10 + 0.10 * t}
                     in_hip_zone = False
             if in_arm_band:
                 side = "L" if x >= 0.0 else "R"
-                if z > 1.15:
+                if z > 1.14:
                     chain = {f"upper_arm_{side}": 1.0}
-                elif z > 1.02:
-                    t = _smoothstep(1.02, 1.15, z)
+                elif z > 1.06:
+                    t = _smoothstep(1.06, 1.14, z)
                     chain = {f"upper_arm_{side}": t, f"lower_arm_{side}": 1.0 - t}
                 elif z > 0.94:
                     chain = {f"lower_arm_{side}": 1.0}
-                elif z > 0.81:
-                    t = _smoothstep(0.81, 0.94, z)
+                elif z > 0.86:
+                    t = _smoothstep(0.86, 0.94, z)
                     chain = {f"lower_arm_{side}": t, f"hand_{side}": 1.0 - t}
                 else:
                     chain = {f"hand_{side}": 1.0}
-                if z > 1.15:
-                    arm_factor = _smoothstep(0.23, 0.315, abs(x))
+                if z > 1.12:
+                    arm_factor = _smoothstep(arm_cx - 0.135, arm_cx - 0.035, ax)
                     weights = {k: v * arm_factor for k, v in chain.items()}
                     if arm_factor < 0.999:
                         weights["spine"] = weights.get("spine", 0.0) + (1.0 - arm_factor)
@@ -406,13 +439,14 @@ def _assign_smooth_body_weights(body: bpy.types.Object) -> None:
         groups[bone].add(indices, weight, "REPLACE")
 
 
-def _create_actions(rig: bpy.types.Object) -> dict[str, bpy.types.Action]:
+def _create_actions(rig: bpy.types.Object, animation_spec: dict[str, dict]) -> dict[str, bpy.types.Action]:
     animated_names = [name for name, _, _, _ in BONE_DEFINITIONS]
     if rig.animation_data is None:
         rig.animation_data_create()
 
     actions: dict[str, bpy.types.Action] = {}
-    for action_name, count in ANIMATION_FRAME_COUNTS.items():
+    for action_name, spec in animation_spec.items():
+        count = int(spec["frames"])
         action = bpy.data.actions.new(f"EgyptVillager_{action_name.capitalize()}")
         rig.animation_data.action = action
         for pb in rig.pose.bones:
@@ -429,45 +463,97 @@ def _create_actions(rig: bpy.types.Object) -> dict[str, bpy.types.Action]:
 
             if action_name == "idle":
                 breathe = math.sin(phase)
-                sway = math.sin(phase + 0.9)
-                # Planted feet; subtle torso breathing, shoulder settle and head scan.
-                rotations["pelvis"] = (0.0, 0.018 * sway, 0.010 * sway)
-                rotations["spine"] = (0.012 * (0.5 + 0.5 * breathe), -0.030 * sway, -0.012 * sway)
-                scales["spine"] = (1.0 + 0.010 * (0.5 + 0.5 * breathe), 1.0 + 0.005 * breathe, 1.0 + 0.008 * (0.5 + 0.5 * breathe))
-                rotations["head"] = (-0.012 * sway, 0.075 * sway, 0.006 * breathe)
-                rotations["upper_arm_L"] = (0.030 * sway, 0.0, -0.018 * sway)
-                rotations["lower_arm_L"] = (0.055 + 0.020 * breathe, 0.0, 0.0)
-                rotations["hand_L"] = (0.015 * sway, 0.0, 0.0)
-                rotations["upper_arm_R"] = (-0.022 * sway, 0.0, 0.014 * sway)
-                rotations["lower_arm_R"] = (0.045 + 0.010 * breathe, 0.0, 0.0)
-                rotations["hand_R"] = (0.008 * sway, 0.0, 0.0)
-            else:
+                sway = math.sin(phase + 0.8)
+                drift = math.cos(phase)
+                # Planted feet; breathing chest, weight shift, soft cloth/tool arm sway, head scan.
+                rotations["pelvis"] = (0.008 + 0.006 * breathe, 0.024 * sway, 0.014 * sway)
+                rotations["spine"] = (0.022 + 0.016 * breathe, -0.032 * sway, -0.014 * sway)
+                scales["spine"] = (
+                    1.0 + 0.010 * (0.5 + 0.5 * breathe),
+                    1.0 + 0.005 * breathe,
+                    1.0 + 0.008 * (0.5 + 0.5 * breathe),
+                )
+                rotations["head"] = (-0.018 * sway, 0.085 * sway + 0.018 * drift, 0.010 * breathe)
+                rotations["upper_arm_L"] = (0.055 + 0.030 * sway, 0.0, 0.022 * sway)
+                rotations["lower_arm_L"] = (0.105 + 0.028 * breathe, 0.0, 0.0)
+                rotations["hand_L"] = (0.020 * sway, 0.0, 0.0)
+                rotations["upper_arm_R"] = (0.070 - 0.025 * sway, 0.0, -0.016 * sway)
+                rotations["lower_arm_R"] = (0.125 + 0.020 * breathe, 0.0, 0.0)
+                rotations["hand_R"] = (0.015 * sway, 0.0, 0.0)
+                rotations["thigh_L"] = (0.006 * sway, 0.0, 0.0)
+                rotations["thigh_R"] = (-0.006 * sway, 0.0, 0.0)
+                rotations["foot_L"] = (-0.004 * sway, 0.0, 0.0)
+                rotations["foot_R"] = (0.004 * sway, 0.0, 0.0)
+            elif action_name == "walk":
                 stride = math.sin(phase)
                 cos_phase = math.cos(phase)
+                cos2 = math.cos(2.0 * phase)
                 left_lead = max(0.0, stride)
                 right_lead = max(0.0, -stride)
                 left_trail = max(0.0, -stride)
                 right_trail = max(0.0, stride)
-                bob = 0.010 * cos_phase * cos_phase - 0.003
+                bob = 0.012 * cos2 * cos2 - 0.004
                 locations["root"] = (0.0, bob, 0.0)
-                rotations["pelvis"] = (0.025, 0.045 * stride, 0.025 * stride)
-                rotations["spine"] = (0.055 + 0.012 * cos_phase, -0.070 * stride, -0.022 * stride)
-                scales["spine"] = (1.0, 1.0, 1.0)
-                rotations["head"] = (-0.035, 0.030 * stride, 0.010 * stride)
-                # Natural gait: forward swing, trailing knee bend and lifted heel.
-                rotations["thigh_L"] = (0.50 * stride, 0.0, 0.0)
-                rotations["thigh_R"] = (-0.50 * stride, 0.0, 0.0)
-                rotations["shin_L"] = (-0.72 * left_trail, 0.0, 0.0)
-                rotations["shin_R"] = (-0.72 * right_trail, 0.0, 0.0)
-                rotations["foot_L"] = (0.16 * left_lead - 0.20 * left_trail, 0.0, 0.0)
-                rotations["foot_R"] = (0.16 * right_lead - 0.20 * right_trail, 0.0, 0.0)
-                # Opposite arm swing; tool arm is restrained.
-                rotations["upper_arm_L"] = (-0.38 * stride, 0.0, -0.03)
-                rotations["lower_arm_L"] = (0.20 + 0.10 * left_lead, 0.0, 0.0)
-                rotations["hand_L"] = (0.04 * stride, 0.0, 0.0)
-                rotations["upper_arm_R"] = (0.14 * stride, 0.0, 0.02)
-                rotations["lower_arm_R"] = (0.16 + 0.03 * right_lead, 0.0, 0.0)
-                rotations["hand_R"] = (-0.02 * stride, 0.0, 0.0)
+                rotations["pelvis"] = (0.030 + 0.012 * cos_phase, 0.055 * stride, 0.030 * stride)
+                rotations["spine"] = (0.070 + 0.018 * cos2, -0.080 * stride, -0.026 * stride)
+                rotations["head"] = (-0.030, 0.040 * stride, 0.012 * stride)
+                # Clear contact/passing poses across 10 frames: forward thigh, trailing knee bend, heel roll.
+                rotations["thigh_L"] = (0.42 * stride + 0.02, 0.0, 0.0)
+                rotations["thigh_R"] = (-0.42 * stride + 0.02, 0.0, 0.0)
+                rotations["shin_L"] = (-0.62 * left_trail - 0.04, 0.0, 0.0)
+                rotations["shin_R"] = (-0.62 * right_trail - 0.04, 0.0, 0.0)
+                rotations["foot_L"] = (0.14 * left_lead - 0.18 * left_trail, 0.0, 0.0)
+                rotations["foot_R"] = (0.14 * right_lead - 0.18 * right_trail, 0.0, 0.0)
+                # Opposite arm swing; tool arm stays close to the body.
+                rotations["upper_arm_L"] = (-0.32 * stride + 0.06, 0.0, -0.030)
+                rotations["lower_arm_L"] = (0.22 + 0.12 * left_lead, 0.0, 0.0)
+                rotations["hand_L"] = (0.045 * stride, 0.0, 0.0)
+                rotations["upper_arm_R"] = (0.17 * stride + 0.09, 0.0, 0.020)
+                rotations["lower_arm_R"] = (0.20 + 0.05 * right_lead, 0.0, 0.0)
+                rotations["hand_R"] = (-0.025 * stride, 0.0, 0.0)
+            elif action_name == "gather":
+                lift = 0.5 - 0.5 * math.cos(phase)
+                swing = math.sin(phase)
+                # Working bend: hoe scratches/turns the soil low in front, then lifts for the next stroke.
+                locations["root"] = (0.0, -0.002 - 0.004 * lift, 0.0)
+                rotations["pelvis"] = (0.06 + 0.02 * lift, 0.020 * swing, 0.020 * swing)
+                rotations["spine"] = (0.195 + 0.06 * lift, -0.060 * swing, -0.12 + 0.08 * lift)
+                rotations["head"] = (0.07 + 0.03 * lift, 0.040 * swing, 0.012 * swing)
+                rotations["thigh_L"] = (0.07 + 0.02 * lift, 0.0, 0.0)
+                rotations["thigh_R"] = (-0.02 + 0.015 * lift, 0.0, 0.0)
+                rotations["shin_L"] = (-0.10 - 0.03 * lift, 0.0, 0.0)
+                rotations["shin_R"] = (-0.04 - 0.02 * lift, 0.0, 0.0)
+                rotations["foot_L"] = (0.05 + 0.012 * lift, 0.0, 0.0)
+                rotations["foot_R"] = (0.018 + 0.010 * lift, 0.0, 0.0)
+                rotations["upper_arm_R"] = (0.02 + 0.21 * lift + 0.025 * swing, 0.0, -0.055)
+                rotations["lower_arm_R"] = (0.05 + 0.14 * lift + 0.020 * swing, 0.0, 0.0)
+                rotations["hand_R"] = (0.02 + 0.08 * lift, 0.0, 0.0)
+                upper_arm_L = (0.10 + 0.05 * lift - 0.025 * swing, 0.0, 0.155)
+                rotations["upper_arm_L"] = upper_arm_L
+                rotations["lower_arm_L"] = (0.35 + 0.12 * lift, 0.0, 0.0)
+                rotations["hand_L"] = (0.04 + 0.04 * lift, 0.0, 0.0)
+            elif action_name == "build":
+                lift = 0.5 - 0.5 * math.cos(phase)
+                swing = math.sin(phase)
+                # Construction tamping loop with the same farm tool; left hand braces the work low in front.
+                locations["root"] = (0.0, -0.002 - 0.003 * lift, 0.0)
+                rotations["pelvis"] = (0.03 + 0.015 * lift, 0.022 * swing, -0.050 + 0.070 * lift)
+                rotations["spine"] = (0.12 + 0.05 * lift, -0.065 * swing, -0.11 + 0.15 * lift)
+                rotations["head"] = (0.05 + 0.025 * lift, 0.050 * swing, 0.03 * swing)
+                rotations["thigh_L"] = (0.05 + 0.015 * lift, 0.0, 0.0)
+                rotations["thigh_R"] = (-0.015 + 0.012 * lift, 0.0, 0.0)
+                rotations["shin_L"] = (-0.08 - 0.02 * lift, 0.0, 0.0)
+                rotations["shin_R"] = (-0.03 - 0.015 * lift, 0.0, 0.0)
+                rotations["foot_L"] = (0.03 + 0.008 * lift, 0.0, 0.0)
+                rotations["foot_R"] = (0.012 + 0.008 * lift, 0.0, 0.0)
+                rotations["upper_arm_R"] = (0.10 + 0.085 * lift + 0.020 * swing, 0.0, -0.060)
+                rotations["lower_arm_R"] = (0.14 + 0.04 * lift + 0.015 * swing, 0.0, 0.0)
+                rotations["hand_R"] = (0.04 + 0.04 * lift, 0.0, 0.0)
+                rotations["upper_arm_L"] = (0.10 + 0.05 * lift - 0.03 * swing, 0.0, 0.175)
+                rotations["lower_arm_L"] = (0.42 + 0.10 * lift, 0.0, 0.0)
+                rotations["hand_L"] = (0.05, 0.0, 0.0)
+            else:
+                raise ValueError(f"unknown villager action: {action_name}")
 
             for name in animated_names:
                 pb = rig.pose.bones[name]
@@ -487,27 +573,187 @@ def _create_actions(rig: bpy.types.Object) -> dict[str, bpy.types.Action]:
     return actions
 
 
-def create_villager() -> dict[str, object]:
-    skin = make_material(
-        "Egypt_Skin_Tan", "#AD6A43", roughness=0.67, noise_scale=13.0, noise_strength=0.075, noise_detail=3.2
+def create_villager_materials() -> dict[str, bpy.types.Material]:
+    """Project-original procedural material library shared by villager, props and palette views."""
+    mats = {
+        "skin": make_material("Egypt_Skin_Tan", "#B06A42", roughness=0.62, noise_scale=13.0, noise_strength=0.085, noise_detail=3.4),
+        "skin_shadow": make_material("Egypt_Skin_Shadow", "#824A2E", roughness=0.68, noise_scale=11.0, noise_strength=0.065),
+        "linen": make_material("Egypt_Linen", "#D8C9A7", roughness=0.88, noise_scale=16.0, noise_strength=0.105, noise_detail=3.8),
+        "linen_light": make_material("Egypt_Linen_Light", "#E8DDC2", roughness=0.91, noise_scale=18.0, noise_strength=0.075, noise_detail=3.8),
+        "linen_dark": make_material("Egypt_Linen_Shadow", "#A99A7D", roughness=0.90, noise_scale=15.0, noise_strength=0.09),
+        "lapis": make_material("Egypt_LapisBlue", "#234B67", roughness=0.66, noise_scale=11.0, noise_strength=0.085, noise_detail=3.2),
+        "lapis_dark": make_material("Egypt_LapisDark", "#173246", roughness=0.72, noise_scale=11.0, noise_strength=0.085),
+        "terracotta": make_material("Egypt_Terracotta", "#9A4F37", roughness=0.80, noise_scale=13.0, noise_strength=0.09),
+        "sandstone_gold": make_material("Egypt_SandstoneGold", "#C29A56", roughness=0.46, metallic=0.22, noise_scale=13.0, noise_strength=0.065),
+        "bronze": make_material("Egypt_Bronze", "#A2763B", roughness=0.37, metallic=0.68, noise_scale=14.0, noise_strength=0.065),
+        "wood": make_material("Egypt_PalmWood", "#62442B", roughness=0.84, noise_scale=12.0, noise_strength=0.18, noise_detail=3.5),
+        "wood_dark": make_material("Egypt_PalmWoodDark", "#49301F", roughness=0.87, noise_scale=13.0, noise_strength=0.16),
+        "leather": make_material("Egypt_SandalLeather", "#4E3526", roughness=0.86, noise_scale=14.0, noise_strength=0.12),
+        "dark_eye": make_material("Egypt_EyeDark", "#1D1612", roughness=0.50),
+        "basket_weave": _striped_cloth_material("Egypt_BasketWeave", "#9C7B48", "#C7A970", frequency_z=30.0, roughness=0.90),
+        "headcloth": _striped_cloth_material("Egypt_HeadclothStriped", "#244A66", "#D8C8A4", frequency_z=8.2, roughness=0.87),
+        "team_cloth": make_material("Egypt_TeamCloth_Base", "#D0CABD", roughness=0.90, noise_scale=17.0, noise_strength=0.06),
+    }
+    return mats
+
+
+def _build_basket_parts(mats: dict[str, bpy.types.Material], cx: float = 0.245, cy: float = -0.060) -> list[tuple[bpy.types.Object, str]]:
+    parts: list[tuple[bpy.types.Object, str]] = []
+    basket_body = _horizontal_loft(
+        "Villager_Basket",
+        [
+            (0.760, cx, cy, 0.078, 0.076),
+            (0.830, cx, cy, 0.104, 0.100),
+            (0.915, cx, cy, 0.118, 0.112),
+        ],
+        mats["basket_weave"],
+        segments=16,
+        thickness=0.012,
     )
-    skin_shadow = make_material("Egypt_Skin_Shadow", "#7F492E", roughness=0.72, noise_scale=11.0, noise_strength=0.06)
-    linen = make_material("Egypt_Linen", "#D4C5A4", roughness=0.88, noise_scale=13.0, noise_strength=0.09, noise_detail=3.5)
-    linen_light = make_material("Egypt_Linen_Light", "#E3D8BC", roughness=0.90, noise_scale=15.0, noise_strength=0.065, noise_detail=3.5)
-    linen_dark = make_material("Egypt_Linen_Shadow", "#A89C82", roughness=0.90, noise_scale=12.0, noise_strength=0.08)
-    lapis = make_material("Egypt_LapisBlue", "#274D66", roughness=0.72, noise_scale=10.0, noise_strength=0.085, noise_detail=3.0)
-    lapis_dark = make_material("Egypt_LapisDark", "#1C374B", roughness=0.76, noise_scale=10.0, noise_strength=0.08)
-    terracotta = make_material("Egypt_Terracotta", "#8F4F3B", roughness=0.80, noise_scale=11.0, noise_strength=0.08)
-    sandstone_gold = make_material("Egypt_SandstoneGold", "#B38B4C", roughness=0.52, metallic=0.25, noise_scale=12.0, noise_strength=0.06)
-    bronze = make_material("Egypt_Bronze", "#926B33", roughness=0.42, metallic=0.55, noise_scale=12.0, noise_strength=0.06)
-    wood = make_material("Egypt_PalmWood", "#67472E", roughness=0.83, noise_scale=11.0, noise_strength=0.16, noise_detail=3.3)
-    wood_dark = make_material("Egypt_PalmWoodDark", "#4C3424", roughness=0.86, noise_scale=12.0, noise_strength=0.14)
-    leather = make_material("Egypt_SandalLeather", "#513A2A", roughness=0.86, noise_scale=14.0, noise_strength=0.12)
-    dark_eye = make_material("Egypt_EyeDark", "#1E1713", roughness=0.55)
-    basket_weave = _striped_cloth_material("Egypt_BasketWeave", "#9D7E4D", "#C3A66D", frequency_z=28.0, roughness=0.9)
-    headcloth = _striped_cloth_material("Egypt_HeadclothStriped", "#294C66", "#D8C8A4", frequency_z=7.8, roughness=0.87)
-    headcloth_dark = _striped_cloth_material("Egypt_HeadclothShadowStripe", "#1F3A50", "#BCAE8C", frequency_z=9.4, roughness=0.9)
-    team_cloth = make_material("Egypt_TeamCloth_Base", "#CEC9BC", roughness=0.90, noise_scale=15.0, noise_strength=0.055)
+    parts.append((basket_body, "pelvis"))
+    basket_rim = create_torus(
+        "Villager_BasketRim",
+        (cx, cy, 0.920),
+        0.117,
+        0.014,
+        mats["wood_dark"],
+        scale=(1.0, 0.95, 0.7),
+        major_segments=18,
+        minor_segments=5,
+    )
+    parts.append((basket_rim, "pelvis"))
+    basket_handle = create_torus(
+        "Villager_BasketHandle",
+        (cx, cy - 0.005, 0.995),
+        0.112,
+        0.010,
+        mats["wood"],
+        scale=(1.0, 1.0, 1.12),
+        rotation=(math.pi * 0.5, 0.0, 0.0),
+        major_segments=18,
+        minor_segments=5,
+    )
+    parts.append((basket_handle, "pelvis"))
+    cloth_roll = create_uv_sphere(
+        "Villager_BasketCloth",
+        (cx - 0.015, cy, 0.924),
+        (0.082, 0.074, 0.026),
+        mats["linen_light"],
+        segments=12,
+        rings=6,
+    )
+    parts.append((cloth_roll, "pelvis"))
+    return parts
+
+
+def _build_hoe_parts(
+    mats: dict[str, bpy.types.Material],
+    handle_start: Vector | None = None,
+    handle_end: Vector | None = None,
+) -> list[tuple[bpy.types.Object, str]]:
+    handle_start = handle_start or Vector((-0.545, 0.158, 0.880))
+    handle_end = handle_end or Vector((-0.545, 0.300, 0.440))
+    parts: list[tuple[bpy.types.Object, str]] = []
+    tool_handle = create_cone_between("Villager_HoeHandle", handle_start, handle_end, 0.023, 0.019, mats["wood"], vertices=10)
+    parts.append((tool_handle, "hand_R"))
+    grip = create_cone_between(
+        "Villager_HoeGrip",
+        handle_start + Vector((0.0, -0.055, 0.010)),
+        handle_start + Vector((0.0, 0.075, -0.035)),
+        0.027,
+        0.026,
+        mats["leather"],
+        vertices=9,
+    )
+    parts.append((grip, "hand_R"))
+    blade = _cloth_grid(
+        "Villager_HoeBlade",
+        3,
+        5,
+        lambda u, v: handle_end + Vector(
+            (
+                (u - 0.5) * (0.092 + 0.052 * v),
+                0.105 * v + 0.016 * math.sin(v * math.pi),
+                -0.048 * v + 0.022 * math.sin(u * math.pi) * v,
+            )
+        ),
+        mats["bronze"],
+        thickness=0.022,
+    )
+    parts.append((blade, "hand_R"))
+    blade_edge = _cloth_grid(
+        "Villager_HoeBladeEdge",
+        3,
+        2,
+        lambda u, v: handle_end + Vector(
+            (
+                (u - 0.5) * (0.128 + 0.020 * v),
+                0.116 + 0.012 * v + 0.012 * math.sin(v * math.pi),
+                -0.064 + 0.010 * v + 0.016 * math.sin(u * math.pi),
+            )
+        ),
+        mats["bronze"],
+        thickness=0.014,
+    )
+    parts.append((blade_edge, "hand_R"))
+    binding = create_torus(
+        "Villager_HoeBinding",
+        handle_end + Vector((0.0, 0.010, 0.022)),
+        0.029,
+        0.010,
+        mats["leather"],
+        scale=(1.0, 1.0, 0.8),
+        major_segments=12,
+        minor_segments=5,
+    )
+    parts.append((binding, "hand_R"))
+    return parts
+
+
+def create_villager_props_preview() -> dict[str, object]:
+    """Create basket + hoe as isolated original meshes for the P01/P15 detail view."""
+    mats = create_villager_materials()
+    objects: list[bpy.types.Object] = []
+    for obj, _bone in _build_basket_parts(mats, cx=0.235, cy=-0.020):
+        objects.append(obj)
+    for obj, _bone in _build_hoe_parts(mats, handle_start=Vector((-0.385, 0.135, 0.900)), handle_end=Vector((-0.385, 0.285, 0.455))):
+        objects.append(obj)
+    return {"objects": objects}
+
+
+def create_villager_palette_entries() -> list[tuple[str, bpy.types.Material]]:
+    mats = create_villager_materials()
+    return [
+        ("skin", mats["skin"]),
+        ("linen", mats["linen"]),
+        ("lapis", mats["lapis"]),
+        ("terracotta", mats["terracotta"]),
+        ("gold", mats["sandstone_gold"]),
+        ("bronze", mats["bronze"]),
+        ("palm wood", mats["wood"]),
+        ("leather", mats["leather"]),
+        ("basket weave", mats["basket_weave"]),
+        ("team cloth", mats["team_cloth"]),
+    ]
+
+
+def create_villager(config_path: Path | str | None = None) -> dict[str, object]:
+    animation_spec = load_animation_spec(config_path)
+    mats = create_villager_materials()
+    skin = mats["skin"]
+    linen = mats["linen"]
+    linen_light = mats["linen_light"]
+    linen_dark = mats["linen_dark"]
+    lapis = mats["lapis"]
+    lapis_dark = mats["lapis_dark"]
+    terracotta = mats["terracotta"]
+    sandstone_gold = mats["sandstone_gold"]
+    bronze = mats["bronze"]
+    wood = mats["wood"]
+    wood_dark = mats["wood_dark"]
+    leather = mats["leather"]
+    dark_eye = mats["dark_eye"]
+    team_cloth = mats["team_cloth"]
 
     body_parts: list[bpy.types.Object] = []
     team_parts: list[bpy.types.Object] = []
@@ -522,7 +768,7 @@ def create_villager() -> dict[str, object]:
         team_parts.append(obj)
         return obj
 
-    # ---- 1. Continuous sculpted skin mesh via voxel union of anatomical masses ----
+    # ---- 1. Continuous sculpted skin mesh via voxel union of anatomical masses (A-pose) ----
     organic: list[bpy.types.Object] = []
 
     torso_rings = [
@@ -550,7 +796,6 @@ def create_villager() -> dict[str, object]:
     )
     organic.append(neck)
 
-    # Legs (continuous thigh-knee-calf volume; ankle merges into sculpted foot).
     for side, sx in (("L", 1.0), ("R", -1.0)):
         x0 = 0.110 * sx
         leg_rings = [
@@ -576,22 +821,23 @@ def create_villager() -> dict[str, object]:
         ]
         organic.append(_y_loft(f"Skin_Foot_{side}", foot_rings, skin, segments=12))
 
-    # Arms, hands, deltoids and simplified thumb/finger silhouette.
+    # Natural A-pose arms: shoulder->elbow->wrist splayed outward cleanly from the torso.
     for side, sx in (("L", 1.0), ("R", -1.0)):
         arm_rings = [
-            (0.850, 0.382 * sx, 0.104, 0.046, 0.046),
-            (0.930, 0.370 * sx, 0.070, 0.061, 0.060),
-            (1.010, 0.352 * sx, 0.040, 0.071, 0.068),
-            (1.080, 0.342 * sx, 0.025, 0.066, 0.065),
-            (1.150, 0.308 * sx, 0.010, 0.082, 0.077),
-            (1.225, 0.282 * sx, 0.000, 0.087, 0.081),
-            (1.290, 0.252 * sx, 0.000, 0.090, 0.085),
-            (1.335, 0.236 * sx, 0.000, 0.060, 0.072),
+            (0.855, 0.532 * sx, 0.112, 0.044, 0.044),
+            (0.920, 0.520 * sx, 0.095, 0.058, 0.057),
+            (0.980, 0.496 * sx, 0.072, 0.068, 0.066),
+            (1.040, 0.452 * sx, 0.050, 0.073, 0.070),
+            (1.100, 0.400 * sx, 0.030, 0.068, 0.066),
+            (1.170, 0.342 * sx, 0.016, 0.081, 0.077),
+            (1.240, 0.292 * sx, 0.004, 0.089, 0.083),
+            (1.300, 0.252 * sx, 0.000, 0.092, 0.086),
+            (1.338, 0.238 * sx, 0.000, 0.062, 0.072),
         ]
         organic.append(_horizontal_loft(f"Skin_Arm_{side}", arm_rings, skin, segments=14))
         palm = create_uv_sphere(
             f"Skin_Palm_{side}",
-            (0.392 * sx, 0.125, 0.807),
+            (0.534 * sx, 0.128, 0.825),
             (0.050, 0.040, 0.072),
             skin,
             segments=12,
@@ -600,7 +846,7 @@ def create_villager() -> dict[str, object]:
         organic.append(palm)
         fingers = create_uv_sphere(
             f"Skin_Fingers_{side}",
-            (0.398 * sx, 0.132, 0.754),
+            (0.548 * sx, 0.138, 0.766),
             (0.040, 0.032, 0.038),
             skin,
             segments=10,
@@ -610,7 +856,7 @@ def create_villager() -> dict[str, object]:
         organic.append(fingers)
         thumb = create_uv_sphere(
             f"Skin_Thumb_{side}",
-            (0.354 * sx, 0.145, 0.815),
+            (0.492 * sx, 0.155, 0.830),
             (0.023, 0.026, 0.040),
             skin,
             segments=9,
@@ -620,15 +866,14 @@ def create_villager() -> dict[str, object]:
         organic.append(thumb)
         deltoid = create_uv_sphere(
             f"Skin_Deltoid_{side}",
-            (0.250 * sx, 0.004, 1.300),
-            (0.098, 0.089, 0.085),
+            (0.255 * sx, 0.004, 1.300),
+            (0.100, 0.092, 0.088),
             skin,
             segments=14,
             rings=8,
         )
         organic.append(deltoid)
 
-    # Sculpted head volumes (all fused into the single skin mesh).
     organic.extend(
         [
             create_uv_sphere("Skin_Cranium", (0.0, 0.004, 1.598), (0.145, 0.139, 0.180), skin, segments=20, rings=12),
@@ -645,21 +890,21 @@ def create_villager() -> dict[str, object]:
     body = join_and_voxel_remesh(
         organic,
         "Villager_SkinVolume",
-        voxel_size=0.0175,
+        voxel_size=0.0165,
         smooth_iterations=2,
         smooth_factor=0.16,
     )
-    assign_material_safe = body.data.materials.clear()
+    body.data.materials.clear()
     body.data.materials.append(skin)
     _assign_smooth_body_weights(body)
     body_parts.append(body)
 
-    # ---- 2. Facial features (separate, clean dark accents) ----
+    # ---- 2. Facial features ----
     for side, sx in (("L", 1.0), ("R", -1.0)):
         eye = create_uv_sphere(
             f"Villager_Eye_{side}",
-            (0.058 * sx, 0.137, 1.598),
-            (0.018, 0.013, 0.011),
+            (0.056 * sx, 0.134, 1.596),
+            (0.014, 0.010, 0.008),
             dark_eye,
             segments=10,
             rings=6,
@@ -667,14 +912,24 @@ def create_villager() -> dict[str, object]:
         rigid(eye, "head")
         brow = create_cone_between(
             f"Villager_Brow_{side}",
-            (0.025 * sx, 0.143, 1.624),
-            (0.100 * sx, 0.130, 1.618),
-            0.0075,
-            0.0060,
+            (0.025 * sx, 0.142, 1.621),
+            (0.098 * sx, 0.130, 1.616),
+            0.0062,
+            0.0048,
             dark_eye,
             vertices=6,
         )
         rigid(brow, "head")
+        kohl = create_cone_between(
+            f"Villager_Kohl_{side}",
+            (0.084 * sx, 0.127, 1.596),
+            (0.115 * sx, 0.108, 1.592),
+            0.0038,
+            0.0022,
+            dark_eye,
+            vertices=6,
+        )
+        rigid(kohl, "head")
     mouth = create_cone_between(
         "Villager_MouthLine",
         (-0.045, 0.139, 1.486),
@@ -686,10 +941,10 @@ def create_villager() -> dict[str, object]:
     )
     rigid(mouth, "head")
 
-    # ---- 3. Linen kilt: flared, pleated shell plus overlapping front apron ----
+    # ---- 3. Pleated linen kilt with overlapping wrap, side wrap and ceremonial front panel ----
     def kilt_radial(a: float, z: float) -> float:
         t = _clamp01((1.03 - z) / 0.32)
-        return t * (0.007 * math.sin(a * 15.0 + z * 5.0) + 0.005 * math.sin(a * 7.0 - z * 9.0))
+        return t * (0.010 * math.sin(a * 15.0 + z * 5.0) + 0.006 * math.sin(a * 7.0 - z * 9.0))
 
     kilt_rings = [
         (0.725, 0.0, 0.0, 0.250, 0.164),
@@ -708,7 +963,6 @@ def create_villager() -> dict[str, object]:
         rx = 0.198 + 0.052 * t
         ry = 0.139 + 0.025 * t
         x = (-0.165 + 0.335 * u) * (0.96 + 0.08 * v)
-        # Slight diagonal wrap and pleat ridges.
         x += 0.025 * (1.0 - v)
         z += 0.028 * (u - 0.45) * v
         y_norm = math.sqrt(max(0.05, 1.0 - (x / rx) ** 2))
@@ -718,7 +972,19 @@ def create_villager() -> dict[str, object]:
     apron = _cloth_grid("Villager_KiltWrap", 12, 8, apron_position, linen_light, thickness=0.010)
     rigid(apron, "pelvis")
 
-    # Subtle decorative hem bands/seams on kilt (fixed linen shadow tone).
+    # Wrapped pleated cloth panel over the left hip for layered silhouette.
+    def side_wrap_position(u: float, v: float) -> Vector:
+        z = 1.010 - v * 0.285
+        t = _clamp01((1.035 - z) / 0.33)
+        rx = 0.198 + 0.052 * t
+        ry = 0.139 + 0.025 * t
+        a = 0.42 + 0.86 * u
+        ripple = 0.008 * math.sin(u * 9.0 + v * 4.0) * (0.35 + 0.65 * v)
+        return Vector(((rx + ripple) * math.sin(a), 0.004 + (ry + ripple) * math.cos(a) + 0.010, z + 0.018 * (u - 0.5) * v))
+
+    side_wrap = _cloth_grid("Villager_KiltSideWrap", 10, 8, side_wrap_position, linen_dark, thickness=0.009)
+    rigid(side_wrap, "pelvis")
+
     hem = _cloth_grid(
         "Villager_KiltHem",
         14,
@@ -735,11 +1001,9 @@ def create_villager() -> dict[str, object]:
     )
     rigid(hem, "pelvis")
 
-    # Fixed deep-blue ceremonial front panel with muted gold bands and fringe.
     def front_panel_position(u: float, v: float) -> Vector:
         z = 1.010 - v * 0.305
         x = -0.072 + 0.144 * u + 0.012 * (v - 0.5) * math.sin(u * math.pi)
-        # Follow kilt front surface + small offset.
         t = _clamp01((1.035 - z) / 0.33)
         rx = 0.198 + 0.052 * t
         ry = 0.139 + 0.025 * t
@@ -769,21 +1033,20 @@ def create_villager() -> dict[str, object]:
     )
     rigid(fringe, "pelvis")
 
-    # ---- 4. Broad collar: fitted, layered curved bands hugging shoulders and chest ----
+    # ---- 4. Broad usekh collar: four fitted layered bands hugging shoulders and chest ----
     def collar_band(name: str, s0: float, s1: float, material: bpy.types.Material, z_lift: float) -> bpy.types.Object:
-        segments = 28
+        segments = 32
         verts: list[Vector] = []
         for s in (s0, s1):
-            rx = 0.095 + (0.282 - 0.095) * s
-            ry = 0.082 + (0.186 - 0.082) * s
-            z = 1.360 - 0.140 * s + z_lift
+            rx = 0.095 + (0.292 - 0.095) * s
+            ry = 0.082 + (0.190 - 0.082) * s
+            z = 1.365 - 0.145 * s + z_lift
             for i in range(segments + 1):
                 a = math.tau * i / segments
-                # Center slightly forward to drape over chest; back also closed.
                 cy = 0.010 + 0.012 * s
                 y = cy + math.cos(a) * ry
                 x = math.sin(a) * rx
-                zz = z + 0.012 * (1.0 - math.cos(a)) * 0.5  # a touch lower on back
+                zz = z + 0.012 * (1.0 - math.cos(a)) * 0.5
                 verts.append(Vector((x, y, zz)))
         faces: list[tuple[int, ...]] = []
         stride = segments + 1
@@ -791,72 +1054,79 @@ def create_villager() -> dict[str, object]:
             faces.append((i, i + 1, stride + i + 1, stride + i))
         return _add_grid_mesh(name, verts, faces, material, thickness=0.011, smooth=True)
 
-    rigid(collar_band("Villager_Collar_Lapis", 0.00, 0.34, lapis_dark, 0.004), "spine")
-    rigid(collar_band("Villager_Collar_Gold", 0.33, 0.67, sandstone_gold, 0.001), "spine")
-    rigid(collar_band("Villager_Collar_OuterBlue", 0.66, 1.00, lapis, 0.0), "spine")
-    # Small beaded accents around collar front.
-    for idx in range(7):
-        a = -0.85 + idx * (1.70 / 6.0)
-        bx = math.sin(a) * 0.230
-        by = 0.020 + math.cos(a) * 0.160 + 0.006
+    rigid(collar_band("Villager_Collar_Lapis", 0.00, 0.27, lapis_dark, 0.005), "spine")
+    rigid(collar_band("Villager_Collar_Gold", 0.26, 0.52, sandstone_gold, 0.002), "spine")
+    rigid(collar_band("Villager_Collar_OuterBlue", 0.51, 0.76, lapis, 0.001), "spine")
+    rigid(collar_band("Villager_Collar_TerracottaEdge", 0.75, 1.00, terracotta, 0.0), "spine")
+    for idx in range(9):
+        a = -0.95 + idx * (1.90 / 8.0)
+        bx = math.sin(a) * 0.232
+        by = 0.020 + math.cos(a) * 0.162 + 0.007
         bead = create_uv_sphere(
             f"Villager_CollarBead_{idx}",
-            (bx, by, 1.278 - 0.01 * abs(idx - 3) / 3.0),
-            (0.016, 0.012, 0.015),
+            (bx, by, 1.274 - 0.012 * abs(idx - 4) / 4.0),
+            (0.015, 0.012, 0.014),
             terracotta if idx % 2 else sandstone_gold,
             segments=8,
             rings=5,
         )
         rigid(bead, "spine")
 
-    # ---- 5. Striped linen/blue headcloth (soft cap + back drape + side lappets; no bucket halo) ----
+    # ---- 5. Fitted striped linen/blue headcloth: close cap + back drape + side lappets + knot ----
     cloth_cap = create_uv_sphere(
         "Headcloth_Cap",
-        (0.0, -0.025, 1.690),
-        (0.186, 0.164, 0.115),
-        headcloth,
+        (0.0, -0.020, 1.675),
+        (0.172, 0.156, 0.105),
+        mats["headcloth"],
         segments=20,
         rings=11,
     )
     cloth_back = create_uv_sphere(
         "Headcloth_BackDrape",
-        (0.0, -0.132, 1.505),
-        (0.146, 0.062, 0.165),
-        headcloth,
+        (0.0, -0.122, 1.520),
+        (0.136, 0.055, 0.150),
+        mats["headcloth"],
         segments=16,
         rings=9,
     )
-    cloth_parts = [cloth_cap, cloth_back]
+    cloth_knot = create_uv_sphere(
+        "Headcloth_Knot",
+        (0.0, -0.166, 1.505),
+        (0.046, 0.030, 0.040),
+        mats["headcloth"],
+        segments=10,
+        rings=6,
+    )
+    cloth_parts = [cloth_cap, cloth_back, cloth_knot]
     for side, sx in (("L", 1.0), ("R", -1.0)):
         lappet = _horizontal_loft(
             f"Headcloth_Lappet_{side}",
             [
-                (1.345, 0.170 * sx, 0.070, 0.043, 0.072),
-                (1.405, 0.178 * sx, 0.062, 0.046, 0.072),
-                (1.500, 0.178 * sx, 0.043, 0.044, 0.075),
-                (1.585, 0.175 * sx, 0.024, 0.038, 0.078),
-                (1.640, 0.163 * sx, 0.010, 0.030, 0.066),
+                (1.350, 0.158 * sx, 0.070, 0.040, 0.066),
+                (1.405, 0.165 * sx, 0.062, 0.043, 0.068),
+                (1.500, 0.165 * sx, 0.043, 0.041, 0.070),
+                (1.585, 0.163 * sx, 0.024, 0.035, 0.072),
+                (1.640, 0.152 * sx, 0.010, 0.028, 0.060),
             ],
-            headcloth,
+            mats["headcloth"],
             segments=12,
             thickness=0.008,
         )
         cloth_parts.append(lappet)
     headcloth_obj = join_objects(cloth_parts, "Villager_Headcloth", origin_to_cursor=True)
-    # Ensure the woven striped material uses the joined headcloth object's object-space Z.
     headcloth_obj.data.materials.clear()
-    headcloth_obj.data.materials.append(headcloth)
+    headcloth_obj.data.materials.append(mats["headcloth"])
     rigid(headcloth_obj, "head")
 
-    # ---- 6. Sandals (sole, instep strap, ankle strap) ----
+    # ---- 6. Sandals: sole, instep strap and ankle binding ----
     for side, sx in (("L", 1.0), ("R", -1.0)):
         x0 = 0.110 * sx
         sole_rings = [
-            (-0.070, x0, 0.032, 0.058, 0.021),
-            (-0.015, x0, 0.028, 0.079, 0.024),
-            (0.055, x0, 0.026, 0.090, 0.024),
-            (0.135, x0, 0.026, 0.096, 0.023),
-            (0.205, x0, 0.028, 0.082, 0.020),
+            (-0.070, x0, 0.030, 0.058, 0.021),
+            (-0.015, x0, 0.027, 0.079, 0.024),
+            (0.055, x0, 0.025, 0.090, 0.024),
+            (0.135, x0, 0.025, 0.096, 0.023),
+            (0.205, x0, 0.027, 0.082, 0.020),
         ]
         sole = _y_loft(f"Villager_SandalSole_{side}", sole_rings, leather, segments=14)
         rigid(sole, f"foot_{side}")
@@ -887,105 +1157,20 @@ def create_villager() -> dict[str, object]:
         )
         rigid(ankle, f"foot_{side}")
 
-    # ---- 7. Basket on left hip and simple wooden/bronze hoe in right hand ----
-    basket_cx, basket_cy = 0.245, -0.060
-    basket_body = _horizontal_loft(
-        "Villager_Basket",
-        [
-            (0.770, basket_cx, basket_cy, 0.082, 0.080),
-            (0.835, basket_cx, basket_cy, 0.104, 0.100),
-            (0.915, basket_cx, basket_cy, 0.118, 0.112),
-        ],
-        basket_weave,
-        segments=16,
-        thickness=0.012,
-    )
-    rigid(basket_body, "pelvis")
-    basket_rim = create_torus(
-        "Villager_BasketRim",
-        (basket_cx, basket_cy, 0.920),
-        0.117,
-        0.014,
-        wood_dark,
-        scale=(1.0, 0.95, 0.7),
-        major_segments=18,
-        minor_segments=5,
-    )
-    rigid(basket_rim, "pelvis")
-    basket_handle = create_torus(
-        "Villager_BasketHandle",
-        (basket_cx, basket_cy - 0.005, 0.995),
-        0.112,
-        0.010,
-        wood,
-        scale=(1.0, 1.0, 1.12),
-        rotation=(math.pi * 0.5, 0.0, 0.0),
-        major_segments=18,
-        minor_segments=5,
-    )
-    rigid(basket_handle, "pelvis")
-    # A folded linen cloth visible at the basket mouth.
-    cloth_roll = create_uv_sphere(
-        "Villager_BasketCloth",
-        (basket_cx - 0.015, basket_cy, 0.924),
-        (0.082, 0.074, 0.026),
-        linen_light,
-        segments=12,
-        rings=6,
-    )
-    rigid(cloth_roll, "pelvis")
+    # ---- 7. Left-hip woven basket and right-hand wooden/bronze hoe (from shared builders) ----
+    for obj, bone in _build_basket_parts(mats):
+        rigid(obj, bone)
+    for obj, bone in _build_hoe_parts(mats):
+        rigid(obj, bone)
 
-    # Short-handled hoe held in right hand.
-    handle_start = Vector((-0.402, 0.148, 0.875))
-    handle_end = Vector((-0.400, 0.300, 0.420))
-    tool_handle = create_cone_between("Villager_HoeHandle", handle_start, handle_end, 0.023, 0.019, wood, vertices=10)
-    rigid(tool_handle, "hand_R")
-    grip = create_cone_between(
-        "Villager_HoeGrip",
-        handle_start + Vector((0.0, -0.055, 0.010)),
-        handle_start + Vector((0.0, 0.075, -0.035)),
-        0.027,
-        0.026,
-        leather,
-        vertices=9,
-    )
-    rigid(grip, "hand_R")
-    # Bronze blade at lower end, long axis forward/down.
-    blade = _cloth_grid(
-        "Villager_HoeBlade",
-        3,
-        5,
-        lambda u, v: handle_end + Vector(
-            (
-                (u - 0.5) * (0.085 + 0.05 * v),
-                0.10 * v + 0.015 * math.sin(v * math.pi),
-                -0.045 * v + 0.020 * math.sin(u * math.pi) * v,
-            )
-        ),
-        bronze,
-        thickness=0.020,
-    )
-    rigid(blade, "hand_R")
-    binding = create_torus(
-        "Villager_HoeBinding",
-        handle_end + Vector((0.0, 0.010, 0.022)),
-        0.029,
-        0.010,
-        leather,
-        scale=(1.0, 1.0, 0.8),
-        major_segments=12,
-        minor_segments=5,
-    )
-    rigid(binding, "hand_R")
-
-    # ---- 8. Local Team Color Mask pieces: narrow, fitted cloth zones only ----
-    # Headband: frontal/side arc only, hugging the headcloth; no full floating ring.
+    # ---- 8. Local Team Color Mask pieces: narrow fitted cloth bands only ----
+    # Headcloth headband: frontal/side arc hugging the fitted headcloth.
     headband = _arc_band(
         "Team_Headband",
-        (0.0, -0.008, 1.665),
-        0.182,
-        0.158,
-        0.0050,
+        (0.0, -0.012, 1.668),
+        0.176,
+        0.159,
+        0.0043,
         team_cloth,
         arc_start=-math.radians(100.0),
         arc_end=math.radians(100.0),
@@ -1000,7 +1185,7 @@ def create_villager() -> dict[str, object]:
         (0.0, 0.0, 1.020),
         0.209,
         0.149,
-        0.0055,
+        0.0043,
         team_cloth,
         arc_start=-math.pi,
         arc_end=math.pi,
@@ -1010,10 +1195,9 @@ def create_villager() -> dict[str, object]:
     team_piece(waistband, "pelvis")
 
     # Narrow hanging side sash (front-right/visible side) with a split tail.
-    # M1B-R2: narrowed along with the waistband/headband heights so every frame stays within the tightened 3%-10% mask threshold.
     def team_sash_position(u: float, v: float) -> Vector:
-        z = 1.005 - v * 0.165
-        x = 0.133 + 0.0120 * u + 0.008 * v
+        z = 1.005 - v * 0.156
+        x = 0.133 + 0.0110 * u + 0.008 * v
         t = _clamp01((1.035 - z) / 0.33)
         rx = 0.198 + 0.052 * t
         ry = 0.139 + 0.025 * t
@@ -1023,23 +1207,22 @@ def create_villager() -> dict[str, object]:
 
     team_sash = _cloth_grid("Team_HangingSash", 3, 10, team_sash_position, team_cloth, thickness=0.008)
     team_piece(team_sash, "pelvis")
-    # Split-tail pointed end.
     tail = _cloth_grid(
         "Team_HangingSashTail",
         3,
         3,
-        lambda u, v: team_sash_position(u, 0.93) + Vector(((u - 0.5) * 0.015 * (1.0 - v) * 0.35, 0.004, -v * 0.036)),
+        lambda u, v: team_sash_position(u, 0.93) + Vector(((u - 0.5) * 0.015 * (1.0 - v) * 0.35, 0.004, -v * 0.030)),
         team_cloth,
         thickness=0.007,
     )
     team_piece(tail, "pelvis")
 
-    # Narrow arm bands on opposite arms; fitted to the arm cross-section at the chosen height.
+    # Fitted narrow arm bands on opposite arms following the A-pose centreline.
     upper_band = _arc_band(
         "Team_UpperArmBand_L",
-        (0.295, 0.006, 1.185),
-        0.078,
-        0.074,
+        (0.338, 0.016, 1.185),
+        0.084,
+        0.080,
         0.0045,
         team_cloth,
         arc_start=-math.pi,
@@ -1050,9 +1233,9 @@ def create_villager() -> dict[str, object]:
     team_piece(upper_band, "upper_arm_L")
     wrist_band = _arc_band(
         "Team_WristBand_R",
-        (-0.372, 0.074, 0.944),
-        0.054,
-        0.054,
+        (-0.496, 0.088, 0.942),
+        0.058,
+        0.056,
         0.0045,
         team_cloth,
         arc_start=-math.pi,
@@ -1065,24 +1248,29 @@ def create_villager() -> dict[str, object]:
     # Join all non-mask meshes into the body object; group weights were assigned per part.
     body_obj = join_objects(body_parts, "Villager_Body", origin_to_cursor=True)
     team_obj = join_objects(team_parts, "Villager_Team", origin_to_cursor=True)
+    height_world = max(float(v.co.z) for v in body_obj.data.vertices)
     rig = _create_villager_armature()
     for mesh in (body_obj, team_obj):
         modifier = mesh.modifiers.new(name="VillagerArmature", type="ARMATURE")
         modifier.object = rig
         mesh.parent = rig
-    actions = _create_actions(rig)
+    actions = _create_actions(rig, animation_spec)
     return {
         "rig": rig,
         "body": body_obj,
         "team": team_obj,
         "actions": actions,
-        "height_world": 1.805,
+        "height_world": round(height_world, 4),
+        "animation_spec": animation_spec,
     }
 
 
-def set_villager_direction(rig: bpy.types.Object, direction: str) -> None:
-    dx, dy = DIRECTION_VECTORS[direction]
+def set_villager_direction(rig: bpy.types.Object, direction: str, direction_table: dict[str, dict]) -> None:
+    """Rotate the rig so its local +Y forward matches the configured world direction."""
+    dx, dy = direction_table[direction]["blender_world_vector"]
     length = math.hypot(dx, dy)
+    if length <= 1e-9:
+        raise ValueError(f"invalid blender_world_vector for {direction}: {(dx, dy)}")
     dx /= length
     dy /= length
     rig.rotation_euler[0] = 0.0

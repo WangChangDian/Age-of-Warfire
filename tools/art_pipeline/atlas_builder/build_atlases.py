@@ -20,7 +20,7 @@ try:
 except ImportError:  # pragma: no cover - workstation dependency
     np = None
 
-DEFAULT_RENDER_DIR = Path.home() / ".warfire" / "smoke" / "m1b-r2-egypt-art-20261222"
+DEFAULT_RENDER_DIR = Path.home() / ".warfire" / "smoke" / "m1b-r3-work-20261222"
 DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "config" / "p0_egypt_age1.json"
 
 
@@ -117,7 +117,12 @@ def make_sheet(atlas: Image.Image, cell: int, columns: int, rows: int, direction
     draw = ImageDraw.Draw(sheet)
     font = load_font(16)
     small = load_font(12)
-    draw.text((10, 7), f"Egypt Age I villager | {action.upper()} | 8 directions x {columns} frames", fill=(243, 224, 180), font=font)
+    draw.text(
+        (10, 7),
+        f"Egypt Age I villager | {action.upper()} | 8 directions x {columns} frames | order: N, NE, E, SE, S, SW, W, NW",
+        fill=(243, 224, 180),
+        font=font,
+    )
     for row, direction in enumerate(directions):
         y = top + gap + row * (scale + gap)
         draw.text((16, y + scale // 2 - 8), direction, fill=(245, 231, 200), font=font)
@@ -297,6 +302,240 @@ def make_m1b_comparison_preview(
     ensure_parent(out_path)
     sheet.save(out_path, format="PNG")
     return True
+
+
+def make_team_mask_regions(runtime_dir: Path, runtime_manifest: dict, out_path: Path) -> dict:
+    """Compose the local Team Color Mask silhouette from runtime idle front (S) and back (N) frames."""
+    frames = runtime_manifest["assets"]["villager"]["runtime_frames"]["idle"]
+    panels = []
+    for direction in ("S", "N"):
+        mask_rel = frames[direction][2]["mask_texture"]
+        img = Image.open(runtime_dir / mask_rel).convert("RGBA").resize((512, 512), Image.Resampling.LANCZOS)
+        tinted = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+        source = img.getdata()
+        out_pixels = []
+        for r, g, b, a in source:
+            if a <= 4:
+                out_pixels.append((0, 0, 0, 0))
+            else:
+                # Soft red team-cloth tint preserving the mask silhouette alpha.
+                out_pixels.append((214, 74, 68, a))
+        tinted.putdata(out_pixels)
+        panels.append(tinted)
+    canvas = Image.new("RGBA", (1024, 512), (0, 0, 0, 0))
+    canvas.alpha_composite(panels[0], (0, 0))
+    canvas.alpha_composite(panels[1], (512, 0))
+    ensure_parent(out_path)
+    canvas.save(out_path, format="PNG", optimize=False)
+    return {
+        "path": out_path.relative_to(runtime_dir).as_posix(),
+        "sha256": sha256_file(out_path),
+        "bytes": out_path.stat().st_size,
+        "canvas": [1024, 512],
+        "generated_by": "atlas_builder",
+        "description": "Local Team Color Mask regions: left = front (S), right = back (N), idle frame 2. Only narrow fitted cloth bands are masked.",
+    }
+
+
+def make_orientation_reference(runtime_dir: Path, runtime_manifest: dict, config: dict, out_path: Path) -> None:
+    """Review-only visual proof of logical i/j axes, screen compass, 8 arrow directions and 8-dir renders."""
+    width, height = 1600, 1120
+    sheet = Image.new("RGB", (width, height), (36, 43, 47))
+    draw = ImageDraw.Draw(sheet)
+    font_title = load_font(26)
+    font_h = load_font(19)
+    font_m = load_font(15)
+    font_s = load_font(12)
+    font_tiny = load_font(11)
+    draw.text((32, 18), "ORIENTATION REFERENCE | M1B-R3-A | logical grid -> Blender world -> screen (y down)", fill=(246, 224, 168), font=font_title)
+    draw.text(
+        (32, 56),
+        "world_mapping: blender_x = grid_j, blender_y = grid_i | screen_x = origin_x + (di-dj)*64, screen_y = origin_y + (di+dj)*32 | model forward = local +Y",
+        fill=(203, 210, 200),
+        font=font_m,
+    )
+    draw.text(
+        (32, 78),
+        "Verified by real orthographic Yaw 45 / Elev 30 camera projection (world_to_camera_view, tolerance <= 0.5 deg). N sees back, S sees front, E faces right, W faces left.",
+        fill=(203, 210, 200),
+        font=font_s,
+    )
+
+    # Panel 1: logical grid axes i/j projected through the 2:1 isometric formula.
+    draw.rectangle((32, 112, 392, 492), fill=(43, 52, 56), outline=(82, 96, 98))
+    draw.text((46, 122), "1) LOGICAL GRID AXES (i, j)", fill=(243, 224, 180), font=font_h)
+    origin_axis = (150, 380)
+    for i in range(-2, 3):
+        for j in range(-2, 3):
+            cx = origin_axis[0] + (i - j) * 38
+            cy = origin_axis[1] + (i + j) * 19
+            pts = [(cx, cy - 19), (cx + 38, cy), (cx, cy + 19), (cx - 38, cy), (cx, cy - 19)]
+            draw.line(pts, fill=(74, 90, 94), width=1)
+    tip_i = (origin_axis[0] + 2 * 38, origin_axis[1] + 2 * 19)
+    tip_j = (origin_axis[0] - 2 * 38, origin_axis[1] + 2 * 19)
+    draw.line([origin_axis, tip_i], fill=(255, 196, 84), width=4)
+    draw.line([origin_axis, tip_j], fill=(108, 196, 255), width=4)
+    draw.ellipse((origin_axis[0] - 5, origin_axis[1] - 5, origin_axis[0] + 5, origin_axis[1] + 5), fill=(255, 90, 180))
+    draw.text((tip_i[0] - 66, tip_i[1] + 4), "+i  grid (+1, 0)\n     screen (+64, +32)\n     toward S / front-right", fill=(255, 214, 130), font=font_tiny)
+    draw.text((46, 300), "origin (0,0)", fill=(255, 130, 200), font=font_tiny)
+    draw.line([(46, 320), (origin_axis[0] - 6, origin_axis[1] - 4)], fill=(255, 130, 200), width=1)
+    draw.text((46, 404), "+j  grid (0, +1) -> screen (-64, +32)", fill=(150, 214, 255), font=font_s)
+    draw.text((46, 446), "N = (-1,-1) -> world (-1,-1) -> screen (0,-1) up", fill=(200, 206, 196), font=font_s)
+    draw.text((46, 466), "S = (+1,+1) -> world (+1,+1) -> screen (0,+1) down", fill=(200, 206, 196), font=font_s)
+
+    # Panel 2: standard screen compass + 8 projected direction arrows.
+    draw.rectangle((410, 112, 770, 492), fill=(43, 52, 56), outline=(82, 96, 98))
+    draw.text((424, 122), "2) SCREEN COMPASS + 8 PROJECTED DIRECTIONS", fill=(243, 224, 180), font=font_h)
+    center = (590, 310)
+    radius = 118
+    draw.ellipse((center[0] - radius, center[1] - radius, center[0] + radius, center[1] + radius), outline=(92, 106, 108), width=2)
+    draw.line([(center[0] - radius, center[1]), (center[0] + radius, center[1])], fill=(70, 84, 88), width=1)
+    draw.line([(center[0], center[1] - radius), (center[0], center[1] + radius)], fill=(70, 84, 88), width=1)
+    draw.text((424, 462), "screen compass: up = N, right = E, down = S, left = W", fill=(190, 200, 186), font=font_s)
+    table = config["direction_table"]
+    for direction in config["directions"]:
+        sx, sy = table[direction]["screen_unit_vector"]
+        tip = (center[0] + sx * (radius - 18), center[1] + sy * (radius - 18))
+        draw.line([center, tip], fill=(255, 196, 84), width=3)
+        draw.ellipse((tip[0] - 4, tip[1] - 4, tip[0] + 4, tip[1] + 4), fill=(255, 224, 150))
+        lx = center[0] + sx * (radius + 8)
+        ly = center[1] + sy * (radius + 8)
+        anchor_shift = -12 if direction in ("E", "NE", "SE") else (-30 if direction == "W" else -12)
+        if direction in ("NW", "SW"):
+            anchor_shift = -26
+        draw.text((lx + anchor_shift, ly - 7), direction, fill=(245, 231, 200), font=font_m)
+
+    # Panel 3: structured direction table (grid -> world -> screen).
+    draw.rectangle((788, 112, 1568, 492), fill=(43, 52, 56), outline=(82, 96, 98))
+    draw.text((802, 122), "3) SINGLE-SOURCE DIRECTION TABLE (config v2)", fill=(243, 224, 180), font=font_h)
+    xcols = [802, 868, 1000, 1140, 1240]
+    headers = ["dir", "grid (di,dj)", "world (dx,dy)", "screen unit", "pose seen"]
+    for x, h in zip(xcols, headers):
+        draw.text((x, 154), h, fill=(210, 216, 202), font=font_m)
+    pose_hint = {"N": "back", "NE": "back-right", "E": "right side", "SE": "front-right", "S": "front", "SW": "front-left", "W": "left side", "NW": "back-left"}
+    for idx, direction in enumerate(config["directions"]):
+        entry = table[direction]
+        y = 184 + idx * 34
+        draw.line([(802, y - 4), (1554, y - 4)], fill=(60, 72, 76), width=1)
+        draw.text((802, y), direction, fill=(246, 224, 168), font=font_m)
+        draw.text((868, y), f"({entry['grid_vector'][0]:+d},{entry['grid_vector'][1]:+d})", fill=(230, 232, 220), font=font_m)
+        draw.text((1000, y), f"({entry['blender_world_vector'][0]:+.0f},{entry['blender_world_vector'][1]:+.0f})", fill=(230, 232, 220), font=font_m)
+        draw.text((1140, y), f"({entry['screen_unit_vector'][0]:+.4f}, {entry['screen_unit_vector'][1]:+.4f})", fill=(230, 232, 220), font=font_m)
+        draw.text((1284, y), pose_hint[direction], fill=(190, 200, 186), font=font_m)
+    validation = runtime_manifest.get("direction_validation", {})
+    draw.text(
+        (802, 462),
+        f"projection: max angle error = {validation.get('max_angle_error_deg', 'n/a')} deg | tolerance = {validation.get('tolerance_deg', 'n/a')} deg | pass = {validation.get('pass', 'n/a')}",
+        fill=(160, 214, 170),
+        font=font_s,
+    )
+
+    # Panel 4: eight rendered idle frames in the exact N..NW order.
+    draw.text((32, 512), "4) RENDERED IDLE FRAMES | exact order N, NE, E, SE, S, SW, W, NW | same model / camera / anchor (128, 208)", fill=(243, 224, 180), font=font_h)
+    frames = runtime_manifest["assets"]["villager"]["runtime_frames"]["idle"]
+    cell = 172
+    gap = 12
+    start_x = 32
+    card_y = 548
+    for idx, direction in enumerate(config["directions"]):
+        x = start_x + idx * (cell + gap)
+        draw.rectangle((x, card_y, x + cell, card_y + cell + 46), fill=(45, 55, 59), outline=(86, 100, 102))
+        frame_rel = frames[direction][2]["texture"]
+        im = Image.open(runtime_dir / frame_rel).convert("RGBA").resize((cell - 8, cell - 8), Image.Resampling.LANCZOS)
+        sheet.paste(im, (x + 4, card_y + 4), im)
+        draw.text((x + 8, card_y + cell - 2), direction, fill=(246, 224, 168), font=font_h)
+        draw.text((x + 54, card_y + cell + 3), pose_hint[direction], fill=(200, 206, 196), font=font_s)
+    draw.text((32, 796), "Visual checks: N row = back of headcloth / back of kilt / basket on visible side; S row = face, usekh collar and blue front panel; E faces screen right; W faces screen left.", fill=(210, 216, 202), font=font_m)
+    draw.text((32, 824), "Reference images (Egypt atlas PNGs, image2.jpg) informed palette and Age I linen/sandals/collar/tool identity only; no image pixels are loaded, copied or embedded in any generated frame.", fill=(170, 180, 172), font=font_s)
+    draw.text((32, 846), "Review artifact only. Runtime frames live under runtime/units/egypt/age_01/villager/ and runtime/atlases/; this sheet is not referenced by runtime_manifest.json.", fill=(170, 180, 172), font=font_s)
+    ensure_parent(out_path)
+    sheet.save(out_path, format="PNG")
+
+
+def make_villager_views_sheet(runtime_dir: Path, runtime_manifest: dict, out_path: Path) -> None:
+    """Compose P01/P14/P15 delivery views into a single labelled review sheet."""
+    views = runtime_manifest["assets"]["villager"].get("views", {})
+    width, height = 1600, 1220
+    sheet = Image.new("RGB", (width, height), (36, 43, 47))
+    draw = ImageDraw.Draw(sheet)
+    font_title = load_font(25)
+    font_h = load_font(18)
+    font_m = load_font(14)
+    font_s = load_font(12)
+    draw.text((32, 18), "EGYPT AGE I VILLAGER | P01 / P14 / P15 DELIVERY VIEWS | M1B-R3-A", fill=(246, 224, 168), font=font_title)
+    draw.text((32, 54), "Natural A-Pose rest model + fitted headcloth + layered usekh collar + pleated kilt + sandals + basket/hoe; same model, scale and materials as runtime frames.", fill=(205, 212, 200), font=font_m)
+
+    def place_view(key: str, box: tuple[int, int, int, int], label: str, bg=(44, 54, 58)) -> None:
+        x0, y0, w, h = box
+        draw.rectangle((x0, y0, x0 + w, y0 + h), fill=bg, outline=(84, 96, 98))
+        entry = views.get(key, {})
+        rel = entry.get("path")
+        if rel and (runtime_dir / rel).is_file():
+            im = Image.open(runtime_dir / rel).convert("RGBA")
+            im.thumbnail((w - 8, h - 8), Image.Resampling.LANCZOS)
+            px = x0 + (w - im.width) // 2
+            py = y0 + (h - im.height) // 2
+            sheet.paste(im, (px, py), im)
+        else:
+            draw.text((x0 + 10, y0 + 10), f"MISSING: {rel}", fill=(255, 120, 110), font=font_m)
+        draw.rectangle((x0, y0, x0 + w, y0 + 24), fill=(36, 43, 47))
+        draw.text((x0 + 6, y0 + 4), label, fill=(240, 228, 190), font=font_s)
+
+    # Row 1: A-Pose orthographic front / back / left / right
+    top_y = 84
+    for idx, (key, label) in enumerate(
+        [
+            ("front_orthographic", "A-Pose FRONT (local +Y front)"),
+            ("back_orthographic", "A-Pose BACK"),
+            ("left_orthographic", "A-Pose LEFT (character +X side)"),
+            ("right_orthographic", "A-Pose RIGHT (character -X side)"),
+        ]
+    ):
+        place_view(key, (32 + idx * 388, top_y, 372, 356), label)
+
+    # Row 2: details, mask regions, game view
+    row2_y = 462
+    place_view("head_collar_detail", (32, row2_y, 286, 330), "Headcloth + face + usekh collar detail")
+    place_view("tool_basket_detail", (330, row2_y, 286, 330), "Isolated hoe + woven basket")
+    place_view("team_mask_regions", (628, row2_y, 600, 330), "Team Color Mask regions | left = front (S), right = back (N)", bg=(52, 42, 42))
+    x_team = 628
+    draw.text((x_team + 150, row2_y + 300), "FRONT (S)", fill=(240, 200, 190), font=font_s)
+    draw.text((x_team + 450, row2_y + 300), "BACK (N)", fill=(240, 200, 190), font=font_s)
+    place_view("game_view_pose", (1240, row2_y, 328, 330), "Fixed game view | Yaw 45 / Elev 30 | idle NE f0")
+
+    # Row 3: material palette + notes
+    row3_y = 812
+    place_view("material_palette", (32, row3_y, 420, 388), "Material palette | same material library as model")
+    material_order = views.get("material_palette", {}).get("material_order", [])
+    if not material_order:
+        material_order = ["skin", "linen", "lapis", "terracotta", "gold", "bronze", "palm wood", "leather", "basket weave", "team cloth"]
+    # Palette sphere layout was 5 columns x 2 rows:
+    for idx, label in enumerate(material_order[:10]):
+        col = idx % 5
+        row = idx // 5
+        cx = 32 + 42 + col * 84
+        cy = row3_y + 95 + row * 88
+        draw.text((cx - 28, cy + 22), label, fill=(206, 214, 202), font=load_font(10))
+    notes_x = 482
+    draw.rectangle((notes_x, row3_y, 1568, row3_y + 388), fill=(43, 52, 56), outline=(82, 96, 98))
+    draw.text((notes_x + 18, row3_y + 14), "DELIVERY NOTES (P0 PROVISIONAL / IN_REVIEW)", fill=(243, 224, 180), font=font_h)
+    notes = [
+        "Model: natural A-Pose rest model, 16-bone EgyptVillagerRig, voxel-fused continuous skin volume.",
+        "Clothing & props: fitted striped linen headcloth with back drape/lappets/knot, four-band usekh collar,",
+        "pleated linen kilt with wrap/side wrap and blue front panel, strapped sandals, left-hip basket, right-hand hoe.",
+        "Materials: procedural skin/linen/lapis/terracotta/sandstone-gold/bronze/palm wood/leather/basket/team cloth;",
+        "roughness and metallic values separate cloth, skin, metal and wood (no uniform plastic shading).",
+        "Team Color Mask: headcloth headband, waist sash, hanging side sash + tail, left upper arm band, right wrist band;",
+        "target 3%-10% opaque coverage per frame; skin/linen/metal/wood remain untinted.",
+        "Animations (P0 PROVISIONAL): Idle 8f @8 FPS, Walk 10f @10 FPS, Gather 8f @8 FPS, Build 8f @8 FPS; all 8 directions.",
+        "Canvas 256x256, anchor (128, 208), visible height target 128-160 px, transparent RGBA, no crop.",
+        "Backlog / not delivered: Attack/Hurt/Death action set, production topology/UV cleanup, final frame rates, final art sign-off.",
+    ]
+    for idx, line in enumerate(notes):
+        draw.text((notes_x + 18, row3_y + 58 + idx * 29), line, fill=(206, 214, 202), font=font_s)
+    draw.text((32, 1196), "Views use the same exported model/materials as runtime frames; review sheet only, not referenced by runtime_manifest.json.", fill=(170, 180, 172), font=font_s)
+    ensure_parent(out_path)
+    sheet.save(out_path, format="PNG")
 
 
 def _runtime_rel(raw_rel: str) -> str:
@@ -487,22 +726,29 @@ def main() -> int:
         )
 
     runtime_manifest = {
-        "schema_version": "m1b-p0-runtime-manifest-v1",
+        "schema_version": "m1b-p0-runtime-manifest-v2",
         "status": draft["status"],
         "not_content_package": True,
         "generated_from": "manifest_draft.json",
         "blender_version": draft.get("blender_version"),
         "camera": draft.get("camera", config.get("camera")),
         "directions": directions,
-        "direction_vectors": draft.get("direction_vectors", config.get("direction_vectors")),
+        "direction_table": draft.get("direction_table", config.get("direction_table")),
+        "direction_projection_tolerance_deg": draft.get("direction_projection_tolerance_deg", config.get("direction_projection_tolerance_deg")),
+        "direction_validation": draft.get("direction_validation", {}),
         "team_colors": config.get("team_colors", {}),
         "assets": {
             "villager": {
                 "draft_id": draft["assets"]["villager"]["draft_id"],
                 "canvas": draft["assets"]["villager"]["canvas"],
                 "anchor_px": draft["assets"]["villager"]["anchor_px"],
+                "front_axis": draft["assets"]["villager"].get("front_axis", "local_+Y"),
+                "reference_height_px_range": draft["assets"]["villager"].get("reference_height_px_range", [128, 160]),
+                "model_height_world": draft["assets"]["villager"].get("model_height_world"),
+                "rig": draft["assets"]["villager"].get("rig"),
                 "directions": directions,
                 "team_mask": draft["assets"]["villager"]["team_mask"],
+                "views": draft["assets"]["villager"].get("views", {}),
                 "runtime_frames": villager_runtime["runtime_frames"],
                 "atlases": villager_runtime["atlases"],
             },
@@ -578,6 +824,15 @@ def main() -> int:
     # Rewrite every runtime reference to cleaned files, keeping raw hashes alongside.
     runtime_manifest = json.loads(json.dumps(runtime_manifest))
     rewrite_paths(runtime_manifest)
+
+    # Compose the review team-mask region diagram from runtime idle front/back masks.
+    mask_regions_path = runtime_dir / "villager_views" / "team_mask_regions.png"
+    mask_region_entry = make_team_mask_regions(runtime_dir, runtime_manifest, mask_regions_path)
+    runtime_manifest["assets"]["villager"]["views"]["team_mask_regions"] = mask_region_entry
+
+    # Review-only preview sheets built from the runtime manifest (never referenced by it).
+    make_villager_views_sheet(runtime_dir, runtime_manifest, render_dir / "previews" / "villager_views_sheet.png")
+    make_orientation_reference(runtime_dir, runtime_manifest, config, render_dir / "previews" / "villager_orientation_reference.png")
 
     runtime_manifest_path = render_dir / "runtime_manifest.json"
     runtime_manifest_path.write_text(json.dumps(runtime_manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

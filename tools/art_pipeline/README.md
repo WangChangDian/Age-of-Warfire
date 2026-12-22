@@ -1,33 +1,34 @@
-# Warfire 2.5D Art Pipeline（M1B P0 古埃及技术原型骨架）
+# Warfire 2.5D Art Pipeline（M1B P0 古埃及技术原型骨架，M1B-R3-A 进行中）
 
-> 状态：**P0 PROVISIONAL 技术验证骨架**。本目录只包含可复现的文本脚本、配置、资产任务书与隔离 Godot 原型模板；不是正式内容包，不接入 `game/godot` 启动/战斗流程，不替换 `temperate_v1`，不授权批量生产。
+> 状态：**P0 PROVISIONAL 技术验证骨架（IN_REVIEW）**。M1B-R3-A 已修正八方向映射并重做古埃及 Age I 村民（A-Pose、四动作全 8 方向、P01 视图与 Validator v3）；M1B-R3-B/C/D 与最终全量证据（`m1b-r3-egypt-art-20261222/`）待后续批次。本目录只包含可复现的文本脚本、配置、资产任务书与隔离 Godot 原型模板；不是正式内容包，不接入 `game/godot` 启动/战斗流程，不替换 `temperate_v1`，不授权批量生产。
 
 ## 1. 范围与原创边界
 
 - 正式美术路线来自 ADR-0019：Orthographic 相机、世界 Yaw 45°、Elevation 30°、2:1 菱形网格、128×64 基准地砖、8 方向、局部 Team Color Mask、透明 RGBA。
-- 本轮 P0 样张全部由项目原创 Blender Python 程序化几何/材质生成；生成脚本未读取、引用、嵌入或采样任何参考图、外部模型、照片或第三方贴图。参考图披露：仓库 `art_assets/480p/02_civilizations/egypt/` 当前存在 5 张并行工作流 480p 古埃及参考图（路径、SHA-256 与参考点见 §9.1），其中仅 `egypt_town_center_a1` 参考图在本轮被人工打开作为体量/构图参考点；仓库不存在 `egypt_villager` 参考图目录；全部输出仍为原创程序化几何/材质，未复制或嵌入参考图像素。
-- 相机/灯光、Blender 渲染、Alpha 清理、图集打包、Manifest 草案与 Validator 都已脚本化；原始 `.blend`、无损帧、Atlas、预览与截图只保存到本机 `~/.warfire/smoke/m1b-r2-egypt-art-20261222/`，不提交普通 Git。旧目录 `~/.warfire/smoke/m1-p0-egypt-art-20261221/` 只读保留：旧 M1B 二进制证据（raw/runtime/screenshots/previews/sources/logs 等）已在后续重跑中被覆盖、无法恢复，仅剩 3 份 `EVIDENCE*.md` 文本快照。
+- 本轮 P0 样张全部由项目原创 Blender Python 程序化几何/材质生成；生成脚本未读取、引用、嵌入或采样任何参考图、外部模型、照片或第三方贴图。参考图披露：仓库 `art_assets/480p/02_civilizations/egypt/` 当前存在 5 张并行工作流 480p 古埃及参考图，`docs/烽火纪元美术与架构/文明种类/古埃及/` 存在 5 张古埃及图鉴、`docs/烽火纪元美术与架构/images/02/media/image2.jpg` 存在 1 张图鉴（路径、SHA-256 与参考点见 §9.1 与 `p0_specs/PROMPT_COMPLIANCE_M1B-R3.md`）；M1B-R3-A 人工打开查看了 `古埃及文明策略游戏设定图鉴.png` 与 `image2.jpg` 作为配色/Age I 服饰/8 方向口径参考；仓库不存在 `egypt_villager` 参考图目录，未下载新图；全部输出仍为原创程序化几何/材质，未复制或嵌入参考图像素。`art_assets/**` 未修改，未配置 LFS（U-D2 DEFERRED）。
+- 相机/灯光、Blender 渲染、Alpha 清理、图集打包、Manifest 草案与 Validator 都已脚本化；原始 `.blend`、无损帧、Atlas、预览与截图只保存到本机工作证据目录 `~/.warfire/smoke/m1b-r3-work-20261222/`（M1B-R3-A 工作目录；最终全量证据目录 `m1b-r3-egypt-art-20261222/` 由任务 E 重建），不提交普通 Git。旧目录 `m1-p0-egypt-art-20261221/`（仅 3 份 EVIDENCE 文本快照）、`m1b-r-egypt-art-20261221/`、`m1b-r2-egypt-art-20261222/` 只读保留，不得覆盖或写入。
 
 ## 2. 目录结构
 
 ```text
 tools/art_pipeline/
 ├── README.md
-├── config/p0_egypt_age1.json                 # 相机/方向/画布/验收阈值配置
+├── config/p0_egypt_age1.json                 # v2：相机/结构化方向表/四动作/画布/视图/阈值配置
 ├── p0_specs/*/asset_spec.md                  # 8 份 P15 格式 P0 文本任务书
+├── p0_specs/PROMPT_COMPLIANCE_M1B-R3.md      # M1B-R3 提示词/规范合规清单（含参考图路径/SHA/参考点）
 ├── blender_batch_render/
 │   ├── camera_rig.py                         # 标准正交相机、灯光、色彩管理与渲染配置
 │   ├── mesh_helpers.py                       # 材质/基础网格/骨骼分组/软阴影辅助
-│   ├── character_egypt.py                    # 古埃及 Age I 村民低模与 16 骨骼 Idle/Walk
+│   ├── character_egypt.py                    # 古埃及 Age I 村民（A-Pose、16 骨骼 Idle8/Walk10/Gather8/Build8、材质/道具/队色网格）
 │   ├── assets_egypt.py                       # 城镇中心、棕榈、灌木、岩石、浆果、金矿、地表
-│   └── render_p0.py                          # 标定/单资产/单动作/单方向/批量/基准入口
-├── atlas_builder/build_atlases.py            # Alpha RGB 外扩、高低图集、地形条带、预览图
-├── asset_validator/validate_assets.py        # 文件/帧/方向/Alpha/锚点/Mask/哈希/标定检查
+│   └── render_p0.py                          # 标定/单资产/单动作/单方向/批量/基准/方向投影校验/P01 视图入口
+├── atlas_builder/build_atlases.py            # Alpha RGB 外扩、四动作高低图集、视图/方向/队色 Mask 预览、地形条带
+├── asset_validator/validate_assets.py        # Validator v3：方向三向量+投影/四动作/帧高/视图/图集/Mask/哈希/Godot 证据检查
 ├── godot_prototype/
 │   ├── project.godot / main.tscn / main.gd   # 隔离 Godot 4.8 原型场景（动态构建，无产品接入）
 │   └── team_tint.gdshader                    # 局部 Team Color Mask shader
 ├── run_godot_prototype.sh                    # 复制模板+运行时资产、导入并抓取真实运行截图
-└── test_art_pipeline.py                      # 静态自测 + Validator 负向夹具守卫（配置/任务书/脚本/大文件/硬编码日志）
+└── test_art_pipeline.py                      # 静态自测 + 10 个 Validator 负向夹具（旧方向表/180°错表/错帧/缺动作/缺视图等）
 ```
 
 ## 3. 本机依赖与固定路径
@@ -52,19 +53,33 @@ screen_y = origin_y + (i + j) * 32      # Godot 屏幕 y 向下
 - Godot 原型使用 `TileMapLayer(TILE_SHAPE_ISOMETRIC, TILE_LAYOUT_DIAMOND_DOWN, tile_size=128×64)`，运行时断言 `layer.position + layer.map_to_local(cell)` 与 `WarfireMapProjection.cell_to_local(cell)` 最大误差 `0.000000000 px`，cell 往返误差 `0.0`。
 - 灯光模板：画面左上暖主光、右侧冷补光、柔和背光；AgX / Medium High Contrast；透明 RGBA PNG；阴影分离。
 - 角色与建筑的脚底/接触锚点写入相机配置与 Manifest；校验阈值 `0.05 px`，Blender 实测最大误差 `<0.0003 px`。
+- **八方向单一真源（M1B-R3-A 修正 D-007）**：`config/p0_egypt_age1.json`（schema `m1b-p0-egypt-age1-config-v2`）以 `direction_table` 为唯一真源，每方向记录 `grid_vector (di,dj)`、`blender_world_vector (dx,dy)`（`dx=dj, dy=di`，模型本地 `+Y` 为前向）与 `screen_unit_vector (sx,sy)`（屏幕 y 向下，按 2:1 像素尺度归一）；`character_egypt.py` 不再保留重复方向常量，统一 `load_direction_table` 读取。`render_p0.py` 在真实 Orthographic Yaw45/Elev30 相机下用 `bpy_extras.object_utils.world_to_camera_view` 投影 rig 前向并与期望对比（容差 `<=0.5°`），结果写入 `manifest_draft.json`/`runtime_manifest.json` 的 `direction_validation`；Validator 独立重算方向表并校验投影，旧方向表/180° 错表负向夹具必须失败。
+
+| 方向 | 逻辑 grid (di,dj) | Blender world (dx,dy) | 屏幕单位向量 (sx,sy, y↓) | 可见姿态 |
+|---|---|---|---|---|
+| N | (-1,-1) | (-1,-1) | (0.000000,-1.000000) | 背面 |
+| NE | (0,-1) | (-1,0) | (+0.894427,-0.447214) | 背右 |
+| E | (+1,-1) | (-1,+1) | (+1.000000,0.000000) | 右侧 |
+| SE | (+1,0) | (0,+1) | (+0.894427,+0.447214) | 前右 |
+| S | (+1,+1) | (+1,+1) | (0.000000,+1.000000) | 正面 |
+| SW | (0,+1) | (+1,0) | (-0.894427,+0.447214) | 前左 |
+| W | (-1,+1) | (+1,-1) | (-1.000000,0.000000) | 左侧 |
+| NW | (-1,0) | (0,-1) | (-0.894427,-0.447214) | 背左 |
+
+方向视觉证明见 `previews/villager_orientation_reference.png`（逻辑 i/j 轴、屏幕指南针、8 方向箭头、方向表与 N..NW 实际帧）。
 
 ## 5. 可复现命令
 
 以下实际输出目录仅是示例，可按日期命名，不提交 Git：
 
 ```bash
-OUT="$HOME/.warfire/smoke/m1b-r2-egypt-art-20261222"
+OUT="$HOME/.warfire/smoke/m1b-r3-work-20261222"
 BLENDER="/Applications/Blender.app/Contents/MacOS/Blender"
 GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 
-# 0) 仓内静态自测 + Validator 负向夹具（不调用 Blender/Godot，检查配置、任务书、语法、
-#    无大文件误入、main.gd 禁止硬编码 atlas_loaded=true；临时目录缺失高/低档图集、
-#    错误 cell、缺失 mask、伪造日志标记时 Validator 必须非零失败）
+# 0) 仓内静态自测 + 10 个 Validator 负向夹具（不调用 Blender/Godot；检查 v2 配置方向表/四动作/视图契约、
+#    任务书/合规清单/语法/无大文件误入；禁止旧方向常量/重复帧数/硬编码 atlas_loaded=true/硬编码 PASS；
+#    临时目录缺高档图集、缺低档图集、错误 cell、缺 mask、伪造日志、旧方向表、180°错表、错帧数、缺动作、缺视图均须失败）
 /usr/bin/python3 tools/art_pipeline/test_art_pipeline.py
 
 # 1) 相机、2:1 网格、锚点、2x2 footprint 与 1 单位高度标定（1280x720）
@@ -73,7 +88,7 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
   --mode calibrate --output "$OUT" --samples 24 2>&1 | tee "$OUT/logs/calibration.log"
 
 # 2) P0 样张批量渲染；也支持单个资产/动作/方向重渲染，例如：
-#    --mode assets --asset villager --action idle --direction NE
+#    --mode assets --asset villager --action gather --direction N（动作可选 idle/walk/gather/build）
 "$BLENDER" --background --factory-startup \
   --python tools/art_pipeline/blender_batch_render/render_p0.py -- \
   --mode assets --output "$OUT" --samples 20 2>&1 | tee "$OUT/logs/assets.log"
@@ -88,18 +103,15 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
   --python tools/art_pipeline/blender_batch_render/render_p0.py -- \
   --mode benchmark --output "$OUT" --samples 32 2>&1 | tee "$OUT/logs/benchmark.log"
 
-# 5) Alpha 清理、复制运行时资源、打包高/低图集、地形条带与预览图
-#    可选 --m1b-reference-dir / --m1b-r-reference-dir 生成仅评审用的 M1B vs M1B-R 对比图
+# 5) Alpha 清理、复制运行时资源、打包四动作高/低图集、P01 视图、地形条带与预览图
+#    （M1B-R3-A 工作目录命令不带 --m1b-reference-dir；对比预览由任务 E 统一重建）
 /usr/bin/python3 tools/art_pipeline/atlas_builder/build_atlases.py \
-  --render-dir "$OUT" \
-  --m1b-reference-dir "$OUT/previews/m1b_initial_reference" \
-  --m1b-r-reference-dir "$HOME/.warfire/smoke/m1-p0-egypt-art-20261221/runtime" \
-  2>&1 | tee "$OUT/logs/atlas_build.log"
+  --render-dir "$OUT" 2>&1 | tee "$OUT/logs/atlas_build.log"
 
 # 6) 隔离 Godot 4.8 项目：--headless --import + 真实窗口运行并抓取 6 张 clean + 5 张 annotated 截图
 ./tools/art_pipeline/run_godot_prototype.sh "$OUT" 2>&1 | tee "$OUT/logs/godot_prototype_run.log"
 
-# 7) 机器可读验收（含 clean/annotated 分组、真实加载标记、队色像素与运行时日志门禁）
+# 7) Validator v3 机器可读验收（方向三向量+投影/四动作/帧高/视图/图集/Mask/clean+annotated/队色像素/运行时日志门禁）
 /usr/bin/python3 tools/art_pipeline/asset_validator/validate_assets.py \
   --render-dir "$OUT" --require-godot-evidence 2>&1 | tee "$OUT/logs/validator.log"
 ```
@@ -108,48 +120,49 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 
 ## 6. 输出与 Manifest 结构
 
-典型证据树：
+典型证据树（M1B-R3-A 工作目录；最终全量证据目录 `m1b-r3-egypt-art-20261222/` 由任务 E 重建）：
 
 ```text
-~/.warfire/smoke/m1b-r2-egypt-art-20261222/
+~/.warfire/smoke/m1b-r3-work-20261222/
 ├── sources/*.blend                           # 可编辑 Blender 源（本机，不入 Git）
 ├── raw/                                      # 原始透明 RGBA 帧/静态样张
+│   ├── units/egypt/age_01/villager/{idle,walk,gather,build}/...
+│   └── villager_views/*.png                  # P01/P14/P15 A-Pose/细节/道具/材质/游戏视图
 ├── runtime/                                  # Alpha RGB 外扩后的运行时副本
-│   ├── atlases/villager_{idle,walk}_{high,low}.png
-│   ├── atlases/villager_{idle,walk}_mask_{high,low}.png
+│   ├── atlases/villager_{idle,walk,gather,build}_{high,low}.png
+│   ├── atlases/villager_{idle,walk,gather,build}_mask_{high,low}.png
 │   ├── atlases/terrain_atlas.png             # 10 x 128x64 横向条带
+│   ├── villager_views/*.png                  # 9 项交付视图（含 team_mask_regions）
 │   ├── units/egypt/age_01/villager/...       # 单帧 + local mask
 │   ├── buildings/... / environment/... / terrain/...
-├── previews/asset_contact_sheet.png          # 直接目检汇总
-├── previews/villager_{idle,walk}_8dirs.png
+├── previews/asset_contact_sheet.png
+├── previews/villager_{idle,walk,gather,build}_8dirs.png   # 严格 N,NE,E,SE,S,SW,W,NW 顺序
+├── previews/villager_orientation_reference.png            # 逻辑 i/j 轴、指南针、8 方向箭头与实际帧
+├── previews/villager_views_sheet.png                      # A-Pose/细节/道具/材质/Mask/游戏视角汇总
 ├── previews/terrain_tile_samples.png
-├── previews/terrain_mosaic_check.png         # 21x21 地表大范围拼接检查（仅评审）
-├── previews/m1b_vs_m1b_r_comparison.png      # M1B vs M1B-R 对比（仅评审，非运行时资产）
-├── previews/m1b_initial_reference/*.png      # 从 git 0f3d8d3 重渲染的 M1B 对比参考（仅评审）
+├── previews/terrain_mosaic_check.png         # 21x21 地表大范围拼接检查（仅评审；地表重做待任务 C）
 ├── screenshots/01,01b,02,03,04,05_*.png      # 6 张 clean 真实 Godot 4.8 视口截图（无技术说明条）
-├── annotated/02,03,04,05,06_*.png            # 5 张技术标定/遮挡/方向/队色标注图
-├── logs/*.log                                # 标定/渲染/基准/图集/Godot/Validator/CI 日志
+├── annotated/02,03,04,05,06_*.png            # 5 张技术标定/遮挡/方向/队色标注图（07/最终版由任务 E 重拍）
+├── logs/*.log                                # 标定/渲染/基准/图集/Godot/Validator/自测/校验日志
 ├── camera_calibration.json
 ├── benchmark.json
-├── manifest_draft.json
-├── runtime_manifest.json
-├── validator_report.json
-├── godot_prototype.log
-└── EVIDENCE.md                               # 本机证据总说明（状态 IN_REVIEW）
+├── manifest_draft.json                       # v2：direction_table/direction_validation/四动作/视图清单
+├── runtime_manifest.json                     # v2：运行时哈希/图集/视图/方向校验
+├── validator_report.json                     # v3：158 checks（示例 1 次运行）
+└── godot_prototype.log
 ```
 
-- 截图约定：`screenshots/` 只放无大块英文技术说明条的干净真实 Godot 4.8 视口截图（01 标准 1280×720、01b 标准 960×540、02 树遮挡近景、03 建筑遮挡近景、04 八方向 Idle/Walk、05 队色与高/低画质档）；`annotated/` 放同一画面的技术标注版本（02/03/04/05）与 `06_grid_calibration_annotated_1280x720.png` 标定图。Validator 分别校验两组文件清单、尺寸/非空白，并验证 clean 与 annotated 哈希不同。
-- 旧目录 `~/.warfire/smoke/m1-p0-egypt-art-20261221/` 只读保留，旧 M1B 二进制证据已被覆盖且无法恢复，仅剩 `EVIDENCE.md`、`EVIDENCE_20261221_initial.md`、`EVIDENCE_20261222_pre_final.md` 三份文本快照；不得再向旧目录写入。
-
-- `manifest_draft.json`：原始渲染入口、方向/帧、画布/锚点、局部 Mask 规则、P0 状态、哈希。
-- `runtime_manifest.json`：Alpha 清理后的路径/哈希、图集布局、高/低画质 tier、静态对照视图、地形图集与翻译映射。
-- `validator_report.json`：逐项机器检查（`passed/total_checks/failed_checks/failed_ids`），任何失败都非零退出，不生成伪通过。
+- 旧目录 `m1-p0-egypt-art-20261221/`（仅 3 份 EVIDENCE 文本快照）、`m1b-r-egypt-art-20261221/`、`m1b-r2-egypt-art-20261222/` 只读保留，不得写入或覆盖；旧 M1B 二进制证据已被覆盖且无法恢复。
+- `manifest_draft.json`（v2）：原始渲染入口、方向表与真实投影校验、方向/帧、画布/锚点、P01 视图清单、局部 Mask 规则、P0 状态、哈希。
+- `runtime_manifest.json`（v2）：Alpha 清理后的路径/哈希、四动作高/低图集布局、P01 视图、静态对照视图、方向表与投影验证、地形图集与翻译映射。
+- `validator_report.json`（v3）：逐项机器检查（`passed/total_checks/failed_checks/failed_ids`），任何失败都非零退出，不生成伪通过。
 
 ## 7. 本轮关键约束和未冻结项
 
 - P0 任务书中的逻辑占地/碰撞半径/资源储量/刷新/地形倍率均为 **UNSET** 或明确占位，不写入正式内容包、Schema、地图数据、Catalog Hash、`simulation_version`、网络协议或 AIProfile。
 - 所有视觉结果只是 P0 样张：在项目负责人确认实际 Godot 画面之前，不冻结最终美术风格、不批量生产 20 文明/四时代、不删除 `temperate_v1` 旧矢量回退。
-- Idle（6 帧）/ Walk（8 帧）帧数与时长是 P0 临时节奏；最终帧数/FPS、建筑三态、资源耗尽帧、水波动画、VFX 完整集与正式低画质简化均在后续批准后扩展。
+- 村民四动作（M1B-R3-A P0 PROVISIONAL）：Idle 8f @8 FPS（125ms）、Walk 10f @10 FPS（100ms）、Gather 8f @8 FPS（125ms）、Build 8f @8 FPS（125ms），各 8 方向；provisional 事件帧仅元数据，不影响玩法/模拟。最终帧数/FPS、Attack/Hurt/Death、建筑三态、资源耗尽帧、水波动画、VFX 完整集与正式低画质简化均为 UNSET / BACKLOG。
+- M1B-R3-A 仅重做村民与方向映射；城镇中心（去展示底座/5×5 视觉 footprint/P03 全视图）、地表无缝与连接瓦片、植被/资源重做（P06–P11/C §15–22）以及 Godot 07 指南针/三档缩放/最终 clean+annotated 截图留待 M1B-R3-B/C/D 与最终全量证据目录。
 - 本轮城镇中心只做静态单态样张，未实现/未验证 normal/damaged/constructing 与升级状态；多数环境物件是静态单帧。
 - 程序化低模适合验证坐标、相机、尺度、方向、Mask 和图集/引擎导入；最终文化细节、拓扑/UV/权重/动作清洗、无缝过渡与视觉润色仍建议人工美术或经负责人批准的外部 image-to-3D/人工建模支持。
 
@@ -161,7 +174,7 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
   2. **Git LFS**：为 `*.blend`, `*.blend1`, 原始 `renders/**`, `*.psd` 等设置 LFS，并配置清理/锁定策略；需评估克隆体积、CI 流量、本地缓存与历史大文件迁移。
 - 无论哪种方案，均应保留每个源/导出文件 SHA-256、Blender/Godot 版本、生成命令、授权记录与可重建脚本；大型二进制不直接进入普通 Git 历史。
 
-## 9. 参考图来源记录与真实验证快照（2026-12-22 M1B-R2）
+## 9. 参考图来源记录与真实验证快照（2026-12-22 M1B-R3-A）
 
 ### 9.1 参考图来源记录
 
@@ -175,20 +188,32 @@ GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 | `art_assets/480p/02_civilizations/egypt/egypt_simple_spearman/references/egypt_simple_spearman_concept_game_0001.png` | `a53e1d650da2d3adc299ed825b584a7e0504a23e761cc8f70b4f8b64ce0b5106` | 古埃及长矛兵 480p 概念参考（轮廓/配色参考；非本轮 P0 生成输入） |
 | `art_assets/480p/02_civilizations/egypt/egypt_town_center_a1/references/egypt_town_center_a1_concept_game_0001.png` | `f18b8edce23660890625fe9f961597364a1865fe757f782dee6bfed6f9785887` | 古埃及城镇中心 A1 480p 概念参考；**本轮唯一人工打开查看的参考图**，作为体量/构图参考点（退台泥砖基座、围墙角楼、中央门楼、上层屋顶室、棕榈木梁、门旗与院落道具） |
 
-- 本轮 P0 生成脚本（`character_egypt.py`、`assets_egypt.py` 等）未读取、引用、嵌入或采样任何参考图文件；全部几何、材质与动画仍由 Blender Python 程序化原创生成，未复制或嵌入参考图像素；上表仅按仓库真实文件披露来源与参考点，完整说明见新证据 `~/.warfire/smoke/m1b-r2-egypt-art-20261222/EVIDENCE.md`。
+- 本轮 P0 生成脚本（`character_egypt.py`、`assets_egypt.py` 等）未读取、引用、嵌入或采样任何参考图文件；全部几何、材质与动画仍由 Blender Python 程序化原创生成，未复制或嵌入参考图像素；上表仅按仓库真实文件披露来源与参考点。
 
-### 9.2 验证快照
+M1B-R3-A 追加的必读古埃及图鉴参考（只作造型/文化/配色/材质参考，生成脚本不读取/嵌入；其中 2 张本轮人工打开查看）：
 
-本轮实际运行结果（状态 **IN_REVIEW**，更新时间以本机新证据 `EVIDENCE.md` 为准）：
+| 仓库相对路径 | SHA-256 | 参考点 |
+|---|---|---|
+| `docs/烽火纪元美术与架构/文明种类/古埃及/古埃及文明RTS设定图鉴-1.png` | `bd979b1e42eff2033061899f966b910312546b8381f2ef622c3880f3ca2f2a8a` | 古埃及 RTS 设定图鉴；配色/服饰参考（未人工打开） |
+| `docs/烽火纪元美术与架构/文明种类/古埃及/古埃及文明图鉴：尼罗河王朝盛景.png` | `850013a410a3bd8e7f46b3179bbd02f871be22fee1c0206158f241132e5f5812` | 尼罗河王朝服色/宽领/头巾母题（未人工打开） |
+| `docs/烽火纪元美术与架构/文明种类/古埃及/古埃及文明战略游戏百科海报-1.png` | `5059c74d1231806123cdae4a2da43f41971edd6884a78360dec9affd110973e2` | Age I–IV 演化与 Age I 聚落参考（未人工打开） |
+| `docs/烽火纪元美术与架构/文明种类/古埃及/古埃及文明策略游戏设定图鉴.png` | `dcf42316991d1da2e5e7f6068cbc89f18f94ea5e8a402712a546fb4807d12d` | **本轮人工打开查看**：主色方案（砂岩金/深蓝/赭红/亚麻白）、Age I 聚落/农民造型、8 方向 N..NW 与 8–12 FPS 动作帧口径 |
+| `docs/烽火纪元美术与架构/文明种类/古埃及/埃及文明战略游戏资产图景.png` | `b07ec9fe632ad59794cd995c41208b0cc2cde60a95f534fbdf0f6d0cbb23dfc4` | 资产图景/材质层次参考（未人工打开） |
+| `docs/烽火纪元美术与架构/images/02/media/image2.jpg` | `87ddf9892a856b08b7117e599507499dd3dce69340b4940bbfac4b5136b47d94` | **本轮人工打开查看**：古埃及文明图鉴（主色/头饰/宽领/Age I 聚落/8 方向与 8–12 FPS 说明） |
 
-- 证据目录：新证据 `~/.warfire/smoke/m1b-r2-egypt-art-20261222/`（`IN_REVIEW`）；旧目录 `~/.warfire/smoke/m1-p0-egypt-art-20261221/` 只读保留，旧 M1B 二进制证据已被覆盖、无法恢复，仅剩 3 份 `EVIDENCE*.md` 文本快照。
-- 相机标定：`max_ground_projection_error_px=0.000283`、`anchor_projection_error_px=0.000257`、`max_footprint_corner_error_px=0.000254`、`height_scale_error_px=0.000040`，pass。
-- 代表性场景 1280×720、32 samples：Eevee 5 次 median `0.5995s`（mean `0.6081s`，warm-up 已排除）；Cycles Metal Apple M5 GPU 3 次 median `2.0054s`（mean `1.9885s`，warm-up `3.1952s` 已排除）。结论：迭代优先 Eevee，Cycles 按需高质量成图。
-- Mask 阈值收紧：村民 `team_mask` 0.03–0.10，全部 112 帧实测 6.26%–9.95%（最大 `idle/NW/f3` 471/4732=9.954%，≤10.00%）；城镇中心 0.002–0.05，实测 1.32%（1040/78667）。其余阈值未放宽。
-- D-002：Godot 4.8 隔离原型分别加载 High/Low 的 beauty+mask 图集并应用 `team_tint.gdshader` 与队色（High 蓝 / Low 红），`QUALITY_TIER_CHECK` 的 `high_atlas_loaded`/`low_atlas_loaded`/`high_mask_loaded`/`low_mask_loaded` 由实际加载、尺寸、`cell_px=256/128`、`display_scale=1.0/2.0`、`filter=linear/nearest` 与 shader 材质校验计算，缺失/不符调用 `_fail`；`05` clean 截图下半区 High/Low 角色真实显示局部队色，Validator 校验蓝/红像素计数。
-- D-005：日志改为 `TREE_SORT_KEY_POSITION_CHECK` / `BUILDING_SORT_KEY_POSITION_CHECK` 并注明 `sort_key_position_only_not_pixel_occlusion_assertion`；仅验证 sort-key 位置关系，不是像素级遮挡排序自动断言，遮挡观感由 annotated 截图人工目检。
-- Godot 4.8 真实运行：21 个关键资源加载通过，TileMapLayer↔`WarfireMapProjection` 最大误差 `0.000000000 px`、529 tiles、8 方向 x Idle/Walk 全帧切换 64/64；生成 6 张 clean 截图（`screenshots/01,01b,02,03,04,05`）与 5 张 annotated 截图（`annotated/02,03,04,05,06`）。
-- Asset Validator：**105/105 通过**（250 runtime files），覆盖图集存在/尺寸/cell/display_scale/filter/mask 哈希、帧/方向完整、RGBA/Alpha、无裁切、局部队色 Mask、棕榈树冠透明边缘、过渡对比、clean/annotated 分组与尺寸/非空白、05 下半区真实队色像素、真实计算 `QUALITY_TIER_CHECK`、sort-key 标记、无失败/无旧遮挡断言标记。
-- `test_art_pipeline.py` 通过：静态检查配置阈值/任务书/脚本语法/无大文件误入，并执行 5 个临时目录负向夹具（缺高档图集、缺低档图集、错误 cell、缺 mask、伪造日志标记）均要求 Validator 非零失败；静态守卫禁止 `main.gd` 出现硬编码 `atlas_loaded=true` 字面量。
-- 快速门禁：本轮最终运行一次 `tools/ci.sh`（快速模式）并得到 `CI QUICK PASSED`，日志 `~/.warfire/smoke/m1b-r2-egypt-art-20261222/logs/ci_quick.log`；按要求未运行 `tools/ci.sh --full`。
-- 状态与边界：**IN_REVIEW**；P0 视觉/风格仍待项目负责人实际查看 clean/annotated 截图与预览后确认；未批量生产、未冻结最终风格、未删除 `temperate_v1` 回退；未修改产品代码/内容包/Schema/协议/地图/A-B-C/ADR/UNSET/`art_assets/**`。未执行：`tools/ci.sh --full`、真机/人工测试、正式批量生产、LFS 配置、外部素材导入。
+完整合规映射、参考点与未完成项见 `p0_specs/PROMPT_COMPLIANCE_M1B-R3.md` 与本机工作证据 `~/.warfire/smoke/m1b-r3-work-20261222/`。
+
+### 9.2 验证快照（M1B-R3-A，工作证据目录，状态 IN_REVIEW）
+
+本轮实际运行结果（状态 **IN_REVIEW**；最终全量证据 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/EVIDENCE.md` 由任务 E 重建）：
+
+- 证据目录：工作目录 `~/.warfire/smoke/m1b-r3-work-20261222/`；旧目录只读保留（`m1-p0-egypt-art-20261221/` 仅 3 份 EVIDENCE 文本快照；`m1b-r-egypt-art-20261221/`；`m1b-r2-egypt-art-20261222/`）。
+- 方向修正（D-007）：`config` v2 `direction_table` 单一真源；`character_egypt.py` 删除重复 `DIRECTION_VECTORS`/`ANIMATION_FRAME_COUNTS`；`render_p0.py` 实测 8 方向投影 `max_angle_error_deg=0.0`（容差 `0.5°`），`pass=true`；`previews/villager_orientation_reference.png` 目检确认 N=背面、S=正面、E=右侧、W=左侧，`previews/villager_{idle,walk,gather,build}_8dirs.png` 严格 N..NW 顺序。
+- 摄像机标定：`max_ground_projection_error_px=0.000283`、`anchor_projection_error_px=0.000257`、`max_footprint_corner_error_px=0.000254`、`height_scale_error_px=0.000040`，pass。
+- 村民重做：自然 A-Pose、16 骨骼、体素融合连续皮肤 + 平滑权重；贴合头巾、四层 usekh 宽领、褶裥短裙/侧裹/蓝前板、凉鞋、编篮、锄具；总高 `1.78` 世界单位；34 帧/方向 × 8 方向 = 272 Beauty + 272 Mask 帧；Mask 阈值保持 `0.03–0.10`，全 272 帧实测 **4.97%–9.88%**（最小 `gather/S/f5`，最大 `idle/E/f4`）；帧高实测 **129–160 px**（目标 128–160）；四动作 Idle 8/Walk 10/Gather 8/Build 8。
+- 高低图集：4 动作 × high(256 cell,1.0,linear)/low(128 cell,2.0,nearest) × beauty+mask = 16 张 + 地形 1 张；`runtime_files=578`。P01 视图 9 项（front/back/left/right/head_collar_detail/tool_basket_detail/material_palette/team_mask_regions/game_view_pose）全部生成并入 Manifest/Validator；`previews/villager_views_sheet.png` 汇总。
+- 代表性 1280×720、32 samples 基准：Eevee 5 次 median `0.6507s`（mean `0.6500s`，warm-up `0.5916s` 已排除）；Cycles Metal Apple M5 GPU 3 次 median `2.1081s`（mean `2.1326s`，warm-up `3.3729s` 已排除）。与 M1B-R2（`0.5995s` / `2.0054s`）相比 Eevee 约 +8.5%、Cycles Metal 约 +5.1%，主要来自更复杂村民几何/四动作与 512 视图渲染；不隐藏退化。
+- Godot 4.8 真实运行（隔离原型）：`ASSET_IMPORT_LOAD_CHECK ok=true`（checked 计数随四动作图集增加）、`DIRECTION_ANIMATION_SWITCH idle_changes=64 idle_expected=64 walk_changes=80 walk_expected=80 gather_changes=64 gather_expected=64 build_changes=64 build_expected=64 ok=true`、`GODOT_ISO_CALIBRATION` 误差 0 `/ 529 tiles`、`QUALITY_TIER_CHECK` 由真实加载/尺寸/cell/scale/filter/shader 计算、`GODOT_PROTOTYPE_OK clean_screenshots=6 annotated_screenshots=5 failures=0`；6 clean + 5 annotated 截图重新生成（04 已显示新八方向顺序与四动作切换；07 指南针/三档缩放与最终截图由任务 E 重拍）。
+- Asset Validator v3：**158/158 通过**（578 runtime files），覆盖方向 schema/三向量/投影（含 8 方向逐项）、四动作×8 方向帧数/高度/无裁切/Mask 3–10%、高低图集尺寸/cell/scale/filter/哈希、P01 视图 9 项、Godot clean/annotated 分组、05 下半区队色像素、真实 `QUALITY_TIER_CHECK`、sort-key 标记与落盘哈希。
+- `test_art_pipeline.py`：`ART_PIPELINE_SELFTEST_OK checks=passed negative_fixtures=10`（含旧方向表、180° 错表、错帧数、缺动作、缺视图，以及缺高档图集、缺低档图集、错误 cell、缺 mask、伪造日志标记）；静态守卫禁止旧方向常量/重复帧数/硬编码 `atlas_loaded=true`/硬编码 PASS。
+- 边界与状态：**IN_REVIEW**；P0 视觉/风格仍待项目负责人查看实际渲染/Godot 画面后确认；未批量生产、未冻结最终风格、未删除 `temperate_v1` 回退；未修改 `game/**`、内容包、Schema/协议/测试/地图/A-B-C/ADR/UNSET/`art_assets/**`。未运行 `tools/ci.sh` 或 `--full`（按任务要求留给任务 E 最终一次）；未执行真机/人工测试、正式批量生产、LFS 配置、外部素材导入。未完成项：城镇中心/地表/植被/资源重做（任务 C）、Godot 07 指南针/三档缩放/最终全量证据（任务 D/E）、Attack/Hurt/Death 等 BACKLOG。

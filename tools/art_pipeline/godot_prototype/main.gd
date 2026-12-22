@@ -477,7 +477,7 @@ func _capture_standard(file_name: String, width: int, height: int, annotated_fil
 	)
 	_add_text_panel(
 		ui,
-		"Terrain bands: grass / smooth transition / sand / smooth transition / shallow water\nBlue & Red teams recolour only headband, belt and sash; skin, linen, wood and bronze stay natural.",
+		"Terrain bands: grass / smooth transition / sand / smooth transition / shallow water\nBlue & Red teams recolour only headband, waist/hanging sash, arm band and wrist band; skin, linen, wood and bronze stay natural.",
 		Vector2(18, view_size.y - 66),
 		Vector2(700, 52),
 		14,
@@ -599,6 +599,11 @@ func _capture_directions() -> void:
 	var walk_y := 590.0
 	var anchor_arr: Array = manifest["assets"]["villager"]["anchor_px"]
 	var anchor := Vector2(float(anchor_arr[0]), float(anchor_arr[1]))
+	var atlas_specs: Dictionary = manifest["assets"]["villager"]["atlases"]
+	var idle_count := int(atlas_specs["idle"]["columns"])
+	var walk_count := int(atlas_specs["walk"]["columns"])
+	var gather_count := int(atlas_specs["gather"]["columns"])
+	var build_count := int(atlas_specs["build"]["columns"])
 	var shadow_layer := Node2D.new()
 	shadow_layer.z_index = -1
 	active_scene.add_child(shadow_layer)
@@ -627,27 +632,36 @@ func _capture_directions() -> void:
 		walk_sprites.append(walk_sprite)
 		idle_colors.append(color)
 		walk_colors.append(color)
-	# Programmatically switch every sprite through its complete animation sequence, verifying texture changes.
-	var idle_changes := 0
-	var walk_changes := 0
-	for step in range(8):
+	# Programmatically switch every sprite through each complete animation sequence, verifying texture changes.
+	var frame_counts := {"idle": idle_count, "walk": walk_count, "gather": gather_count, "build": build_count}
+	var changed := {"idle": 0, "walk": 0, "gather": 0, "build": 0}
+	for action_name in ["idle", "walk", "gather", "build"]:
+		var count := int(frame_counts[action_name])
 		for idx in range(directions.size()):
 			var dir := str(directions[idx])
-			var prev_idle: Texture2D = idle_sprites[idx].texture
-			var prev_walk: Texture2D = walk_sprites[idx].texture
-			_apply_unit_frame(idle_sprites[idx], dir, "idle", step % 6, idle_colors[idx])
-			_apply_unit_frame(walk_sprites[idx], dir, "walk", step % 8, walk_colors[idx])
-			if idle_sprites[idx].texture != prev_idle:
-				idle_changes += 1
-			if walk_sprites[idx].texture != prev_walk:
-				walk_changes += 1
+			var target: Sprite2D = walk_sprites[idx] if action_name == "walk" else idle_sprites[idx]
+			var color := _team_color(team_names[idx % team_names.size()])
+			var prev: Texture2D = null
+			for step in range(count):
+				_apply_unit_frame(target, dir, action_name, step, color)
+				if target.texture != prev:
+					changed[action_name] += 1
+				prev = target.texture
 		await get_tree().process_frame
-	var idle_switch_ok := idle_changes == directions.size() * 8
-	var walk_switch_ok := walk_changes == directions.size() * 8
-	_log_line("DIRECTION_ANIMATION_SWITCH idle_changes=%d expected=%d walk_changes=%d expected=%d ok=%s" % [idle_changes, directions.size() * 8, walk_changes, directions.size() * 8, str(idle_switch_ok and walk_switch_ok)])
-	if not (idle_switch_ok and walk_switch_ok):
+	var idle_expected := directions.size() * idle_count
+	var walk_expected := directions.size() * walk_count
+	var gather_expected := directions.size() * gather_count
+	var build_expected := directions.size() * build_count
+	var switch_ok := (
+		int(changed["idle"]) == idle_expected
+		and int(changed["walk"]) == walk_expected
+		and int(changed["gather"]) == gather_expected
+		and int(changed["build"]) == build_expected
+	)
+	_log_line("DIRECTION_ANIMATION_SWITCH idle_changes=%d idle_expected=%d walk_changes=%d walk_expected=%d gather_changes=%d gather_expected=%d build_changes=%d build_expected=%d ok=%s" % [changed["idle"], idle_expected, changed["walk"], walk_expected, changed["gather"], gather_expected, changed["build"], build_expected, str(switch_ok)])
+	if not switch_ok:
 		_fail("direction_animation_switch")
-	# Keep deterministic representative frames for the clean viewport screenshot.
+	# Keep deterministic representative frames for the clean viewport screenshot (N..NW order from manifest).
 	for idx in range(directions.size()):
 		var dir := str(directions[idx])
 		_apply_unit_frame(idle_sprites[idx], dir, "idle", 2, idle_colors[idx])
@@ -658,9 +672,9 @@ func _capture_directions() -> void:
 	var ui := _make_ui_layer()
 	_add_text_panel(
 		ui,
-		"EGYPT VILLAGER | 8 DIRECTIONS x IDLE(6f) / WALK(8f)\nP0 PROVISIONAL | local Team Color Mask | runtime frame switching verified",
+		"EGYPT VILLAGER | 8 DIRECTIONS x IDLE(8f @8 FPS) / WALK(10f @10 FPS) | GATHER(8f) / BUILD(8f) verified\nOrder N, NE, E, SE, S, SW, W, NW | N shows back, S shows front, E faces right, W faces left | P0 PROVISIONAL",
 		Vector2(18, 12),
-		Vector2(860, 62),
+		Vector2(900, 62),
 		17
 	)
 	_add_small_label(ui, "IDLE", Vector2(12, 170), Vector2(66, 24), 15, Color(0.96, 0.82, 0.48))
@@ -670,9 +684,9 @@ func _capture_directions() -> void:
 		_add_small_label(ui, dir, Vector2(xs[idx] - 30, 98), Vector2(60, 24), 18, Color(0.93, 0.93, 0.86))
 	_add_text_panel(
 		ui,
-		"Screenshot frames: Idle f2 / Walk f4\nIdle @166.7ms | Walk @100ms (PROVISIONAL)",
-		Vector2(890, 12),
-		Vector2(372, 62),
+		"Screenshot frames: Idle f2 / Walk f4\nIdle @125ms | Walk @100ms (PROVISIONAL)",
+		Vector2(930, 12),
+		Vector2(332, 62),
 		13,
 		Color(0.90, 0.90, 0.84, 0.95)
 	)
@@ -845,7 +859,7 @@ func _capture_team_and_quality() -> void:
 	var ui := _make_ui_layer()
 	_add_text_panel(
 		ui,
-		"LOCAL TEAM COLOR MASK + HIGH / LOW QUALITY TIER\nOnly headband, belt and sash are recoloured; skin, linen, wood, bronze and eyes stay original.",
+		"LOCAL TEAM COLOR MASK + HIGH / LOW QUALITY TIER\nOnly headband, waist/hanging sash, arm band and wrist band are recoloured; skin, linen, wood, bronze and eyes stay original.",
 		Vector2(18, 12),
 		Vector2(980, 62),
 		17

@@ -50,6 +50,30 @@ def _write_rgb(path: Path, size: tuple[int, int], draw_fn) -> str:
     return sha256_file(path)
 
 
+def _direction_validation_fixture(config: dict) -> dict:
+    entries = {}
+    for direction in config["directions"]:
+        entry = config["direction_table"][direction]
+        entries[direction] = {
+            "grid_vector": list(entry["grid_vector"]),
+            "blender_world_vector": list(entry["blender_world_vector"]),
+            "expected_screen_unit_vector": list(entry["screen_unit_vector"]),
+            "observed_screen_unit_vector": list(entry["screen_unit_vector"]),
+            "angle_error_deg": 0.0,
+            "pass": True,
+        }
+    return {
+        "schema_version": "m1b-direction-validation-v1",
+        "projection_method": "fixture",
+        "rig_forward_local": [0.0, 1.0, 0.0],
+        "screen_y_axis": "down",
+        "tolerance_deg": config["direction_projection_tolerance_deg"],
+        "directions": entries,
+        "max_angle_error_deg": 0.0,
+        "pass": True,
+    }
+
+
 def build_validator_fixture(root: Path, config: dict) -> None:
     """Create a compact complete valid render directory for validator positive/negative tests."""
     directions = config["directions"]
@@ -204,11 +228,25 @@ def build_validator_fixture(root: Path, config: dict) -> None:
         terrain_atlas.alpha_composite(img, (idx * 128, 0))
     terrain_atlas.save(atlas_path, format="PNG", optimize=False)
 
+    validation = _direction_validation_fixture(config)
+    views = {}
+    for view_name, view_size in v_exp.get("views", {}).items():
+        rel = f"villager_views/{view_name}.png"
+        sha = _write_rgba(
+            root / "runtime" / rel,
+            (int(view_size[0]), int(view_size[1])),
+            lambda d, im: d.rectangle((20, 20, 110, 110), fill=(190, 150, 95, 255)),
+        )
+        views[view_name] = {"path": rel, "sha256": sha, "bytes": (root / "runtime" / rel).stat().st_size, "canvas": list(view_size)}
+
     runtime_manifest = {
-        "schema_version": "m1b-p0-runtime-manifest-v1",
+        "schema_version": "m1b-p0-runtime-manifest-v2",
         "status": "P0_FIXTURE",
         "not_content_package": True,
         "directions": directions,
+        "direction_table": config["direction_table"],
+        "direction_projection_tolerance_deg": config["direction_projection_tolerance_deg"],
+        "direction_validation": validation,
         "team_colors": config.get("team_colors", {}),
         "assets": {
             "villager": {
@@ -216,6 +254,7 @@ def build_validator_fixture(root: Path, config: dict) -> None:
                 "canvas": v_exp["canvas"],
                 "anchor_px": v_exp["anchor_px"],
                 "directions": directions,
+                "views": views,
                 "runtime_frames": runtime_frames,
                 "atlases": atlases,
             },
@@ -243,6 +282,17 @@ def build_validator_fixture(root: Path, config: dict) -> None:
         "raw_to_runtime": {},
     }
     (root / "runtime_manifest.json").write_text(json.dumps(runtime_manifest, indent=2) + "\n", encoding="utf-8")
+    draft_fixture = {
+        "schema_version": "m1b-p0-prototype-manifest-v2",
+        "status": "P0_FIXTURE",
+        "not_content_package": True,
+        "directions": directions,
+        "direction_table": config["direction_table"],
+        "direction_projection_tolerance_deg": config["direction_projection_tolerance_deg"],
+        "direction_validation": validation,
+        "assets": {"villager": {}},
+    }
+    (root / "manifest_draft.json").write_text(json.dumps(draft_fixture, indent=2) + "\n", encoding="utf-8")
 
     # Godot evidence: clean screenshots/ + annotated/, log with computed markers.
     clean = {
@@ -276,7 +326,7 @@ def build_validator_fixture(root: Path, config: dict) -> None:
                 _write_rgb(root / folder / name, size, lambda d, im, n=name: d.rectangle((60, 60, 60 + (len(n) % 80) * 4, 60 + (len(n) % 80) * 4), fill=(180, 130, 70)))
     log_lines = [
         "ASSET_IMPORT_LOAD_CHECK ok=true checked=21 failures=0",
-        "DIRECTION_ANIMATION_SWITCH idle_changes=64 expected=64 walk_changes=64 expected=64 ok=true",
+        "DIRECTION_ANIMATION_SWITCH idle_changes=64 idle_expected=64 walk_changes=80 walk_expected=80 gather_changes=64 gather_expected=64 build_changes=64 build_expected=64 ok=true",
         "GODOT_ISO_CALIBRATION tilemap_shape=ISOMETRIC layout=DIAMOND_DOWN tile_size=128x64 map_to_local_max_delta_px=0.000000000 roundtrip_max_cells=0.000000000000 used_cells=529 pass=true",
         "TREE_SORT_KEY_POSITION_CHECK behind_y=40.00 tree_y=64.00 front_y=110.00 behind_before_tree=true front_after_tree=true note=sort_key_position_only_not_pixel_occlusion_assertion",
         "BUILDING_SORT_KEY_POSITION_CHECK behind_y=-28.00 building_y=0.00 front_y=54.00 behind_before_building=true front_after_building=true note=sort_key_position_only_not_pixel_occlusion_assertion",
@@ -318,11 +368,11 @@ def run_negative_fixture_tests(config_path: Path, config: dict, errors: list[str
             errors.append(f"validator fixture baseline should pass rc={rc} output={output[-800:]}")
             return
 
-        def scenario(name: str, mutate, expected_failed_id: str) -> None:
+        def scenario(name: str, mutate, expected_failed_id: str, case_config_path: Path | None = None) -> None:
             case_dir = Path(tmp) / name
             shutil.copytree(base, case_dir)
             mutate(case_dir)
-            case_rc, case_report, case_output = run_validator(case_dir, config_path)
+            case_rc, case_report, case_output = run_validator(case_dir, case_config_path or config_path)
             failed_ids = case_report.get("summary", {}).get("failed_ids", [])
             if case_rc == 0 or expected_failed_id not in failed_ids:
                 errors.append(f"negative scenario {name} expected failure {expected_failed_id}, got rc={case_rc} failed_ids={failed_ids} output={case_output[-600:]}")
@@ -352,11 +402,58 @@ def run_negative_fixture_tests(config_path: Path, config: dict, errors: list[str
             ]
             log_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+        def wrong_direction_manifest(case: Path) -> None:
+            # 180-degree wrong table: N observed pointing straight down (toward camera/front).
+            for name in ("runtime_manifest.json", "manifest_draft.json"):
+                mp = case / name
+                doc = json.loads(mp.read_text(encoding="utf-8"))
+                doc["direction_validation"]["directions"]["N"]["observed_screen_unit_vector"] = [0.0, 1.0]
+                doc["direction_validation"]["directions"]["N"]["angle_error_deg"] = 180.0
+                doc["direction_validation"]["directions"]["N"]["pass"] = False
+                doc["direction_validation"]["pass"] = False
+                doc["direction_validation"]["max_angle_error_deg"] = 180.0
+                mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+        def wrong_frame_count(case: Path) -> None:
+            mp = case / "runtime_manifest.json"
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            doc["assets"]["villager"]["runtime_frames"]["walk"]["N"] = doc["assets"]["villager"]["runtime_frames"]["walk"]["N"][:-1]
+            mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+        def missing_action(case: Path) -> None:
+            mp = case / "runtime_manifest.json"
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            doc["assets"]["villager"]["runtime_frames"].pop("gather", None)
+            doc["assets"]["villager"]["atlases"].pop("gather", None)
+            mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+        def missing_view(case: Path) -> None:
+            mp = case / "runtime_manifest.json"
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            doc["assets"]["villager"]["views"].pop("back_orthographic", None)
+            mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+            (case / "runtime" / "villager_views" / "back_orthographic.png").unlink()
+
+        # Old/180-degree direction table supplied as a negative config fixture.
+        old_config_path = Path(tmp) / "old_direction_config.json"
+        old_config = json.loads(config_path.read_text(encoding="utf-8"))
+        old_config["direction_table"]["N"] = {
+            "grid_vector": [0, 1],
+            "blender_world_vector": [0.0, 1.0],
+            "screen_unit_vector": [0.8944, 0.4472],
+        }
+        old_config_path.write_text(json.dumps(old_config, indent=2) + "\n", encoding="utf-8")
+
         scenario("missing_high_atlas", remove_high_atlas, "villager_idle_high_beauty_atlas")
         scenario("missing_low_atlas", remove_low_atlas, "villager_walk_low_beauty_atlas")
         scenario("wrong_high_cell", wrong_high_cell, "villager_idle_high_tier_contract")
         scenario("missing_high_mask", remove_high_mask, "villager_idle_high_mask_atlas")
         scenario("forged_quality_marker", forge_quality_marker, "godot_quality_tier_marker")
+        scenario("old_direction_table", lambda case: None, "direction_config_contract", old_config_path)
+        scenario("wrong_180_direction_validation", wrong_direction_manifest, "direction_projection_N")
+        scenario("wrong_frame_count", wrong_frame_count, "villager_walk_N_frames")
+        scenario("missing_action", missing_action, "villager_actions_complete")
+        scenario("missing_view", missing_view, "villager_views_complete")
 
 
 def main() -> int:
@@ -364,7 +461,7 @@ def main() -> int:
     config_path = PIPE / "config" / "p0_egypt_age1.json"
     require(config_path.is_file(), "missing p0_egypt_age1.json", errors)
     config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.is_file() else {}
-    require(config.get("schema_version") == "m1b-p0-egypt-age1-config-v1", "unexpected config schema", errors)
+    require(config.get("schema_version") == "m1b-p0-egypt-age1-config-v2", "unexpected config schema", errors)
     require(config.get("status") == "PROVISIONAL_P0_PROTOTYPE_NOT_CONTENT_PACK", "config must remain P0 provisional", errors)
     require(config.get("not_content_package") is True, "config must not be a content package", errors)
     cam = config.get("camera", {})
@@ -373,8 +470,37 @@ def main() -> int:
     require(cam.get("elevation_deg") == 30.0, "elevation must be 30", errors)
     require(cam.get("tile_width_px") == 128 and cam.get("tile_height_px") == 64, "tile must be 128x64", errors)
     require(config.get("directions") == ["N", "NE", "E", "SE", "S", "SW", "W", "NW"], "direction order changed", errors)
-    require(config.get("animations", {}).get("idle", {}).get("frames") == 6, "idle frame count must be 6", errors)
-    require(config.get("animations", {}).get("walk", {}).get("frames") == 8, "walk frame count must be 8", errors)
+    require(config.get("animations", {}).get("idle", {}).get("frames") == 8, "idle frame count must be 8", errors)
+    require(config.get("animations", {}).get("walk", {}).get("frames") == 10, "walk frame count must be 10", errors)
+    require(config.get("animations", {}).get("gather", {}).get("frames") == 8, "gather frame count must be 8", errors)
+    require(config.get("animations", {}).get("build", {}).get("frames") == 8, "build frame count must be 8", errors)
+    require(config.get("direction_projection_tolerance_deg") == 0.5, "direction projection tolerance must be 0.5 deg", errors)
+    require("direction_vectors" not in config, "legacy direction_vectors must be removed from config", errors)
+    canonical_grid = {"N": (-1, -1), "NE": (0, -1), "E": (1, -1), "SE": (1, 0), "S": (1, 1), "SW": (0, 1), "W": (-1, 1), "NW": (-1, 0)}
+    table = config.get("direction_table", {})
+    require(set(table.keys()) == set(canonical_grid.keys()), "direction_table must cover all 8 directions", errors)
+    for dname, (di, dj) in canonical_grid.items():
+        entry = table.get(dname, {})
+        require(entry.get("grid_vector") == [di, dj], f"direction {dname} grid_vector mismatch", errors)
+        require(entry.get("blender_world_vector") == [float(dj), float(di)], f"direction {dname} blender_world_vector mismatch", errors)
+        vx, vy = (di - dj) * 64.0, (di + dj) * 32.0
+        norm = (vx * vx + vy * vy) ** 0.5
+        exp = [vx / norm, vy / norm]
+        scr = entry.get("screen_unit_vector", [9.0, 9.0])
+        require(all(abs(float(a) - b) < 1e-5 for a, b in zip(scr, exp)), f"direction {dname} screen_unit_vector mismatch", errors)
+    v_exp_cfg = config.get("expected_assets", {}).get("villager", {})
+    require(v_exp_cfg.get("views", {}) == {
+        "front_orthographic": [512, 512],
+        "back_orthographic": [512, 512],
+        "left_orthographic": [512, 512],
+        "right_orthographic": [512, 512],
+        "head_collar_detail": [512, 512],
+        "tool_basket_detail": [512, 512],
+        "material_palette": [512, 512],
+        "team_mask_regions": [1024, 512],
+        "game_view_pose": [256, 256],
+    }, "villager P01 view contract mismatch", errors)
+    require((PIPE / "p0_specs" / "PROMPT_COMPLIANCE_M1B-R3.md").is_file(), "missing PROMPT_COMPLIANCE_M1B-R3.md", errors)
     require(set(config.get("expected_assets", {})) == {"villager", "town_center", "palm_tree", "desert_shrub", "rock", "berry_bush", "gold_mine", "terrain"}, "expected asset set mismatch", errors)
     v_mask = config.get("expected_assets", {}).get("villager", {}).get("team_mask", {})
     t_mask = config.get("expected_assets", {}).get("town_center", {}).get("team_mask", {})
@@ -435,6 +561,21 @@ def main() -> int:
         require("TREE_SORT_KEY_POSITION_CHECK" in main_gd and "BUILDING_SORT_KEY_POSITION_CHECK" in main_gd, "main.gd missing sort-key position check markers", errors)
         require("TREE_OCCLUSION_SORT" not in main_gd and "BUILDING_OCCLUSION_SORT" not in main_gd, "main.gd still uses legacy occlusion assertion marker names", errors)
         require("ANNOTATED_SCREENSHOT_DIR" in main_gd and "CLEAN_SCREENSHOT_DIR" in main_gd, "main.gd must separate clean and annotated screenshot groups", errors)
+        require("gather_changes" in main_gd and "build_changes" in main_gd, "main.gd must verify all four villager actions at runtime", errors)
+        require('pass=true' not in main_gd.replace('pass=%s', ''), "main.gd must not hardcode pass=true", errors)
+    char_path = PIPE / "blender_batch_render" / "character_egypt.py"
+    render_path = PIPE / "blender_batch_render" / "render_p0.py"
+    if char_path.is_file():
+        char_text = char_path.read_text(encoding="utf-8")
+        require("DIRECTION_VECTORS" not in char_text, "character_egypt.py must not keep a duplicate direction table", errors)
+        require("load_direction_table" in char_text and "direction_table" in char_text, "character_egypt.py must read direction data from config", errors)
+        require("ANIMATION_FRAME_COUNTS" not in char_text, "character_egypt.py must not hardcode frame counts", errors)
+        require("load_animation_spec" in char_text, "character_egypt.py must read animation spec from config", errors)
+    if render_path.is_file():
+        render_text = render_path.read_text(encoding="utf-8")
+        require("DIRECTION_VECTORS" not in render_text, "render_p0.py must not import legacy direction vectors", errors)
+        require("direction_validation" in render_text and "world_to_camera_view" in render_text, "render_p0.py must implement real direction projection validation", errors)
+        require("gather" in render_text and "build" in render_text, "render_p0.py must render gather and build actions", errors)
 
     # Validator negative fixtures (temporary directories; validator must reject each mutation).
     if config and config_path.is_file():
@@ -450,7 +591,7 @@ def main() -> int:
             print(f"ART_PIPELINE_SELFTEST_ERROR {err}", file=sys.stderr)
         print(f"ART_PIPELINE_SELFTEST_FAILED errors={len(errors)}", file=sys.stderr)
         return 1
-    print("ART_PIPELINE_SELFTEST_OK checks=passed negative_fixtures=5")
+    print("ART_PIPELINE_SELFTEST_OK checks=passed negative_fixtures=10")
     return 0
 
 

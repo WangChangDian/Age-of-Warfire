@@ -49,18 +49,19 @@ from camera_rig import (  # noqa: E402
     srgb_to_linear,
 )
 from character_egypt import (  # noqa: E402
-    ANIMATION_FRAME_COUNTS,
-    DIRECTION_VECTORS,
     create_villager,
+    create_villager_palette_entries,
+    create_villager_props_preview,
+    load_animation_spec,
+    load_direction_table,
     set_villager_action_frame,
     set_villager_direction,
 )
-from mesh_helpers import create_box, create_cone, create_plane  # noqa: E402
+from mesh_helpers import create_box, create_cone, create_plane, create_uv_sphere  # noqa: E402
 
 DEFAULT_CONFIG = SCRIPT_DIR.parent / "config" / "p0_egypt_age1.json"
-DEFAULT_OUTPUT = Path.home() / ".warfire" / "smoke" / "m1b-r2-egypt-art-20261222"
+DEFAULT_OUTPUT = Path.home() / ".warfire" / "smoke" / "m1b-r3-work-20261222"
 ORIGIN = (640.0, 360.0)
-DIRECTIONS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 
 
 def sha256_file(path: Path) -> str:
@@ -121,8 +122,8 @@ def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Warfire P0 Egyptian Blender prototype renderer")
     parser.add_argument("--mode", choices=["all", "calibrate", "assets", "benchmark"], default="all")
     parser.add_argument("--asset", default="all", help="all | villager | town_center | palm_tree | desert_shrub | rock | berry_bush | gold_mine | terrain")
-    parser.add_argument("--action", choices=["all", "idle", "walk"], default="all")
-    parser.add_argument("--direction", choices=["all", *DIRECTIONS], default="all")
+    parser.add_argument("--action", default="all", help="all | idle | walk | gather | build")
+    parser.add_argument("--direction", default="all", help="all | N | NE | E | SE | S | SW | W | NW")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--samples", type=int, default=24)
@@ -282,23 +283,242 @@ def run_calibration(out_dir: Path, samples: int) -> dict:
     return camera_calibration
 
 
-def run_villager(out_dir: Path, scenes: list[str], actions_filter: str, direction_filter: str, samples: int) -> dict:
-    print("[P0] villager: build and render 8 directions Idle/Walk")
+def _reset_villager_rest_pose(rig: bpy.types.Object) -> None:
+    if rig.animation_data is not None:
+        rig.animation_data.action = None
+    for pose_bone in rig.pose.bones:
+        pose_bone.rotation_mode = "XYZ"
+        pose_bone.rotation_euler = (0.0, 0.0, 0.0)
+        pose_bone.location = (0.0, 0.0, 0.0)
+        pose_bone.scale = (1.0, 1.0, 1.0)
+    rig.rotation_euler = (0.0, 0.0, 0.0)
+    bpy.context.view_layer.update()
+
+
+def validate_villager_direction_projection(
+    scene: bpy.types.Scene,
+    camera: bpy.types.Object,
+    rig: bpy.types.Object,
+    direction_table: dict[str, dict],
+    directions: list[str],
+    tolerance_deg: float,
+    width: int = 256,
+    height: int = 256,
+) -> dict:
+    """Project each direction's rig forward (+Y local) through the real ortho camera and compare."""
+    entries: dict[str, dict] = {}
+    max_error = 0.0
+    for direction in directions:
+        set_villager_direction(rig, direction, direction_table)
+        bpy.context.view_layer.update()
+        base_world = rig.matrix_world.translation + Vector((0.0, 0.0, 0.95))
+        forward_world = rig.matrix_world.to_3x3() @ Vector((0.0, 1.0, 0.0))
+        ndc0 = world_to_camera_view(scene, camera, base_world)
+        ndc1 = world_to_camera_view(scene, camera, base_world + forward_world * 0.5)
+        screen_dx = (ndc1.x - ndc0.x) * float(width)
+        screen_dy = -(ndc1.y - ndc0.y) * float(height)
+        length = math.hypot(screen_dx, screen_dy)
+        if length <= 1e-9:
+            raise RuntimeError(f"direction projection collapsed for {direction}")
+        observed = [screen_dx / length, screen_dy / length]
+        expected = [float(v) for v in direction_table[direction]["screen_unit_vector"]]
+        dot = max(-1.0, min(1.0, observed[0] * expected[0] + observed[1] * expected[1]))
+        angle = math.degrees(math.acos(dot))
+        max_error = max(max_error, angle)
+        entries[direction] = {
+            "grid_vector": list(direction_table[direction]["grid_vector"]),
+            "blender_world_vector": list(direction_table[direction]["blender_world_vector"]),
+            "expected_screen_unit_vector": expected,
+            "observed_screen_unit_vector": [round(observed[0], 6), round(observed[1], 6)],
+            "angle_error_deg": round(angle, 6),
+            "pass": angle <= tolerance_deg,
+        }
+    validation = {
+        "schema_version": "m1b-direction-validation-v1",
+        "projection_method": "bpy_extras.object_utils.world_to_camera_view with standard orthographic Yaw45/Elev30 camera",
+        "rig_forward_local": [0.0, 1.0, 0.0],
+        "screen_y_axis": "down",
+        "tolerance_deg": tolerance_deg,
+        "directions": entries,
+        "max_angle_error_deg": round(max_error, 6),
+        "pass": all(bool(entry["pass"]) for entry in entries.values()),
+    }
+    if not validation["pass"]:
+        raise RuntimeError(f"direction projection validation failed: max_angle_error_deg={max_error}")
+    return validation
+
+
+def _render_control_view(
+    scene: bpy.types.Scene,
+    view: str,
+    width: int,
+    height: int,
+    center: Vector,
+    ortho_scale: float,
+    path: Path,
+    samples: int,
+) -> None:
+    configure_render_scene(scene, width, height, "BLENDER_EEVEE", samples=samples, transparent=True)
+    cam = create_control_orthographic_camera(
+        scene,
+        width,
+        height,
+        view,
+        center=center,
+        ortho_scale=ortho_scale,
+        name=f"P0_VillagerControl_{view}",
+    )
+    create_standard_lighting(scene, cam)
+    bpy.context.view_layer.update()
+    render_to(scene, path)
+    bpy.data.objects.remove(cam, do_unlink=True)
+
+
+def render_villager_views(
+    out_dir: Path,
+    scene: bpy.types.Scene,
+    standard_camera: bpy.types.Object,
+    villager: dict,
+    direction_table: dict[str, dict],
+    samples: int,
+) -> dict:
+    """Render the P01/P14/P15 delivery views (same model, same scale, same materials)."""
+    views_dir = out_dir / "raw" / "villager_views"
+    rig = villager["rig"]
+    entries: dict[str, dict] = {}
+    _reset_villager_rest_pose(rig)
+
+    ortho_views = {
+        "front_orthographic": ("front", Vector((0.0, 0.0, 0.92)), 2.20),
+        "back_orthographic": ("back", Vector((0.0, 0.0, 0.92)), 2.20),
+        "left_orthographic": ("left", Vector((0.0, 0.0, 0.92)), 2.20),
+        "right_orthographic": ("right", Vector((0.0, 0.0, 0.92)), 2.20),
+        "head_collar_detail": ("front", Vector((0.0, 0.0, 1.47)), 0.94),
+    }
+    for key, (view, center, ortho_scale) in ortho_views.items():
+        path = views_dir / f"{key}.png"
+        _render_control_view(scene, view, 512, 512, center, ortho_scale, path, samples)
+        entries[key] = write_manifest_entry(out_dir, path, canvas=[512, 512], view=view, scale="orthographic_control")
+
+    # Fixed 45/30 game-view pose (idle frame 0 at NE) on the standard 256x256 unit canvas.
+    configure_render_scene(scene, 256, 256, "BLENDER_EEVEE", samples=samples, transparent=True)
+    scene.camera = standard_camera
+    create_standard_lighting(scene, standard_camera)
+    set_villager_direction(rig, "NE", direction_table)
+    rig.animation_data.action = villager["actions"]["idle"]
+    scene.frame_set(0)
+    bpy.context.view_layer.update()
+    game_path = views_dir / "game_view_pose.png"
+    render_to(scene, game_path)
+    entries["game_view_pose"] = write_manifest_entry(out_dir, game_path, canvas=[256, 256], view="standard_yaw45_elev30", scale="game_view")
+
+    # Isolated tool + basket detail view (same builders/materials as the character).
+    remove_all_objects()
+    configure_render_scene(scene, 512, 512, "BLENDER_EEVEE", samples=samples, transparent=True)
+    create_villager_props_preview()
+    props_cam = create_control_orthographic_camera(
+        scene,
+        512,
+        512,
+        "front",
+        center=Vector((-0.075, 0.0, 0.76)),
+        ortho_scale=1.12,
+        name="P0_VillagerPropsCamera",
+    )
+    create_standard_lighting(scene, props_cam)
+    bpy.context.view_layer.update()
+    props_path = views_dir / "tool_basket_detail.png"
+    render_to(scene, props_path)
+    entries["tool_basket_detail"] = write_manifest_entry(out_dir, props_path, canvas=[512, 512], view="front", scale="orthographic_control")
+
+    # Material palette spheres using the exact same material library as the villager.
+    remove_all_objects()
+    configure_render_scene(scene, 512, 512, "BLENDER_EEVEE", samples=samples, transparent=True)
+    palette_entries = create_villager_palette_entries()
+    for idx, (label, material) in enumerate(palette_entries):
+        col = idx % 5
+        row = idx // 5
+        create_uv_sphere(
+            f"Palette_{idx}_{label.replace(' ', '_')}",
+            ((col - 2) * 0.60, 0.0, 0.98 - row * 0.62),
+            (0.23, 0.23, 0.23),
+            material,
+            segments=24,
+            rings=14,
+        )
+    palette_cam = create_control_orthographic_camera(
+        scene,
+        512,
+        512,
+        "front",
+        center=Vector((0.0, 0.0, 0.67)),
+        ortho_scale=3.20,
+        name="P0_VillagerPaletteCamera",
+    )
+    create_standard_lighting(scene, palette_cam)
+    bpy.context.view_layer.update()
+    palette_path = views_dir / "material_palette.png"
+    render_to(scene, palette_path)
+    entries["material_palette"] = write_manifest_entry(
+        out_dir,
+        palette_path,
+        canvas=[512, 512],
+        view="front",
+        scale="orthographic_control",
+        material_order=[label for label, _ in palette_entries],
+    )
+    entries["team_mask_regions"] = {
+        "generated_by": "atlas_builder",
+        "canvas": [1024, 512],
+        "description": "Local Team Color Mask silhouette composition from runtime idle front (S) and back (N) frames.",
+    }
+    return entries
+
+
+def run_villager(out_dir: Path, scenes: list[str], actions_filter: str, direction_filter: str, samples: int, config: dict, config_path: Path) -> dict:
+    print("[P0] villager: build and render 8 directions Idle8/Walk10/Gather8/Build8")
     scene, camera = setup_scene(256, 256, 128, 208, samples=16, transparent=True)
-    villager = create_villager()
+    direction_table = load_direction_table(config_path)
+    animation_spec = load_animation_spec(config_path)
+    all_directions = list(config["directions"])
+    tolerance_deg = float(config["direction_projection_tolerance_deg"])
+    villager = create_villager(config_path)
     save_source(out_dir, "egypt_villager.blend")
-    actions = ["idle", "walk"] if actions_filter == "all" else [actions_filter]
-    directions = DIRECTIONS if direction_filter == "all" else [direction_filter]
+
+    validation = validate_villager_direction_projection(
+        scene, camera, villager["rig"], direction_table, all_directions, tolerance_deg
+    )
+    print(
+        f"[P0] direction_validation pass={validation['pass']} "
+        f"max_angle_error_deg={validation['max_angle_error_deg']} tolerance_deg={tolerance_deg}"
+    )
+
+    actions = list(animation_spec.keys()) if actions_filter == "all" else [actions_filter]
+    for action in actions:
+        if action not in animation_spec:
+            raise ValueError(f"unknown action {action}; expected one of {list(animation_spec)}")
+    directions = all_directions if direction_filter == "all" else [direction_filter]
+    for direction in directions:
+        if direction not in all_directions:
+            raise ValueError(f"unknown direction {direction}; expected one of {all_directions}")
+
     frame_records: dict[str, dict[str, list[dict]]] = {action: {direction: [] for direction in directions} for action in actions}
+    event_frames = {
+        "idle": {},
+        "walk": {"contact_frames": [0, 5], "passing_frames": [2, 7]},
+        "gather": {"dig_hit_frames": [0], "lift_peak_frames": [4]},
+        "build": {"strike_frames": [0], "lift_peak_frames": [4]},
+    }
     render_count = 0
     start_time = time.perf_counter()
 
     for action in actions:
         action_dir = out_dir / "raw" / "units" / "egypt" / "age_01" / "villager" / action
         mask_dir = action_dir / "mask"
+        frame_count = int(animation_spec[action]["frames"])
         for direction in directions:
-            set_villager_direction(villager["rig"], direction)
-            for frame in range(ANIMATION_FRAME_COUNTS[action]):
+            set_villager_direction(villager["rig"], direction, direction_table)
+            for frame in range(frame_count):
                 set_villager_action_frame(villager["rig"], villager["actions"], action, frame)
                 beauty_path = action_dir / f"{action}_{direction}_{frame:03d}.png"
                 mask_path = mask_dir / f"mask_{action}_{direction}_{frame:03d}.png"
@@ -317,8 +537,9 @@ def run_villager(out_dir: Path, scenes: list[str], actions_filter: str, directio
                 )
                 render_count += 2
         if direction_filter == "all" or len(directions) >= 4:
-            print(f"[P0] villager {action}: {len(directions)} directions x {ANIMATION_FRAME_COUNTS[action]} frames complete ({render_count} images total)")
+            print(f"[P0] villager {action}: {len(directions)} directions x {frame_count} frames complete ({render_count} images total)")
 
+    views = render_villager_views(out_dir, scene, camera, villager, direction_table, samples)
     asset = {
         "draft_id": "p0.egypt.age1.villager",
         "category": "unit",
@@ -326,17 +547,20 @@ def run_villager(out_dir: Path, scenes: list[str], actions_filter: str, directio
         "content_package": None,
         "canvas": [256, 256],
         "anchor_px": [128, 208],
-        "reference_height_px_range": [128, 160],
+        "front_axis": "local_+Y",
+        "reference_height_px_range": list(config["expected_assets"]["villager"].get("visible_height_px_range", [128, 160])),
         "model_height_world": villager["height_world"],
         "reference_height_px": round(villager["height_world"] * math.cos(math.radians(30.0)) * PX_PER_WORLD_UNIT, 2),
-        "rig": "EgyptVillagerRig (16 bones, voxel-remeshed fused body with smooth skin weights; layered clothing and tool pieces)",
+        "rig": "EgyptVillagerRig (16 bones, natural A-pose rest, voxel-remeshed fused body with smooth skin weights; layered clothing, basket and tool pieces)",
         "directions": directions,
         "animations": {
             action: {
-                "frame_count": ANIMATION_FRAME_COUNTS[action],
-                "loop": True,
-                "frame_duration_ms": 166.667 if action == "idle" else 100.0,
+                "frame_count": int(animation_spec[action]["frames"]),
+                "fps": float(animation_spec[action].get("fps", 1000.0 / float(animation_spec[action]["frame_duration_ms"]))),
+                "loop": bool(animation_spec[action].get("loop", True)),
+                "frame_duration_ms": float(animation_spec[action]["frame_duration_ms"]),
                 "provisional_timing": True,
+                "provisional_event_frames": event_frames.get(action, {}),
                 "directions": frame_records[action],
             }
             for action in actions
@@ -344,8 +568,10 @@ def run_villager(out_dir: Path, scenes: list[str], actions_filter: str, directio
         "team_mask": {
             "enabled": True,
             "scope": "local_only",
-            "description": "Headband, fitted waist sash with hanging side sash, left upper arm band and right wrist band only; skin, linen, tool, bronze and eyes remain untinted.",
+            "description": "Headcloth headband, fitted waist sash, hanging side sash with tail, left upper arm band and right wrist band only; skin, linen, tool, bronze and eyes remain untinted.",
         },
+        "views": views,
+        "direction_validation": validation,
         "source_blend": "sources/egypt_villager.blend",
         "source_blend_sha256": sha256_file(out_dir / "sources" / "egypt_villager.blend"),
     }
@@ -566,7 +792,7 @@ def _translations_from_manifest() -> dict[str, dict]:
     return {}
 
 
-def run_benchmark(out_dir: Path, samples: int) -> dict:
+def run_benchmark(out_dir: Path, samples: int, config: dict | None = None, config_path: Path | None = None) -> dict:
     print("[P0] benchmark: build representative 1280x720 scene")
     scene, camera = setup_scene(1280, 720, ORIGIN[0], ORIGIN[1], samples=samples, transparent=False)
 
@@ -604,9 +830,10 @@ def run_benchmark(out_dir: Path, samples: int) -> dict:
         obj.location.x += 2.35
         obj.location.y += 1.4
 
-    villager = create_villager()
+    villager = create_villager(config_path)
     villager["rig"].location = (0.4, 1.15, 0.0)
-    set_villager_direction(villager["rig"], "NE")
+    direction_table = load_direction_table(config_path)
+    set_villager_direction(villager["rig"], "NE", direction_table)
     set_villager_action_frame(villager["rig"], villager["actions"], "walk", 2)
 
     bpy.context.view_layer.update()
@@ -715,14 +942,14 @@ def run_benchmark(out_dir: Path, samples: int) -> dict:
     return results
 
 
-def run_assets(out_dir: Path, asset_filter: str, action_filter: str, direction_filter: str, samples: int) -> dict:
+def run_assets(out_dir: Path, asset_filter: str, action_filter: str, direction_filter: str, samples: int, config: dict | None = None, config_path: Path | None = None) -> dict:
     manifest_path = out_dir / "manifest_draft.json"
     if asset_filter == "all" or not manifest_path.is_file():
         manifest = {
-            "schema_version": "m1b-p0-prototype-manifest-v1",
+            "schema_version": "m1b-p0-prototype-manifest-v2",
             "status": "P0_TECHNICAL_PROTOTYPE_PROVISIONAL_PENDING_PROJECT_LEAD_VISUAL_APPROVAL",
             "not_content_package": True,
-            "licensing": "Project-original procedural Blender/Blender-Python geometry and shaders; no external meshes, photos, AI images, or third-party textures.",
+            "licensing": "Project-original procedural Blender/Blender-Python geometry and shaders; no external meshes, photos, AI generated images, or third-party textures are loaded or embedded.",
             "blender_version": bpy.app.version_string,
             "camera": {
                 "projection": "ORTHOGRAPHIC",
@@ -732,12 +959,15 @@ def run_assets(out_dir: Path, asset_filter: str, action_filter: str, direction_f
                 "tile_height_px": 64,
                 "px_per_world_unit": PX_PER_WORLD_UNIT,
                 "world_mapping": "blender_x = grid_j; blender_y = grid_i",
+                "projection_formula": "screen_x = origin_x + (di-dj)*64; screen_y = origin_y + (di+dj)*32 (screen y down)",
                 "lighting": "warm key image upper-left, cool fill right, soft cool rim, AgX Medium High Contrast",
                 "color_management": {"view_transform": "AgX", "look": "AgX - Medium High Contrast", "exposure": 0.0, "gamma": 1.0},
                 "shadow": "separate radial shadow sprites in P0 prototype; shadows are not embedded in beauty renders",
             },
-            "directions": DIRECTIONS,
-            "direction_vectors": {k: list(v) for k, v in DIRECTION_VECTORS.items()},
+            "directions": list(config["directions"]) if config else [],
+            "direction_table": config["direction_table"] if config else {},
+            "direction_projection_tolerance_deg": config["direction_projection_tolerance_deg"] if config else 0.5,
+            "direction_validation": {},
             "assets": {},
         }
     else:
@@ -750,7 +980,11 @@ def run_assets(out_dir: Path, asset_filter: str, action_filter: str, direction_f
     )
     for asset in targets:
         if asset == "villager":
-            manifest["assets"]["villager"] = run_villager(out_dir, targets, action_filter, direction_filter, samples)
+            manifest["assets"]["villager"] = run_villager(out_dir, targets, action_filter, direction_filter, samples, config, config_path)
+            manifest["direction_validation"] = manifest["assets"]["villager"]["direction_validation"]
+            manifest["direction_table"] = config["direction_table"]
+            manifest["direction_projection_tolerance_deg"] = config["direction_projection_tolerance_deg"]
+            manifest["directions"] = list(config["directions"])
         elif asset == "town_center":
             manifest["assets"]["town_center"] = run_town_center(out_dir, samples)
         elif asset == "palm_tree":
@@ -777,9 +1011,9 @@ def main() -> None:
     if args.mode in ("all", "calibrate"):
         run_calibration(out_dir, args.samples)
     if args.mode in ("all", "assets"):
-        run_assets(out_dir, args.asset, args.action, args.direction, args.samples)
+        run_assets(out_dir, args.asset, args.action, args.direction, args.samples, config, args.config)
     if args.mode in ("all", "benchmark"):
-        run_benchmark(out_dir, args.samples)
+        run_benchmark(out_dir, args.samples, config, args.config)
 
 
 if __name__ == "__main__":

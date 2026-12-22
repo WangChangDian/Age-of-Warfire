@@ -165,8 +165,20 @@ def create_control_orthographic_camera(
     scene.camera = cam
 
     if view == "front":
+        # Camera on +Y looking toward -Y: sees the local +Y front elevation.
         cam.location = center + Vector((0.0, 20.0, 0.0))
         cam.rotation_euler = (math.radians(90.0), 0.0, math.radians(180.0))
+    elif view == "back":
+        cam.location = center + Vector((0.0, -20.0, 0.0))
+        cam.rotation_euler = (math.radians(90.0), 0.0, 0.0)
+    elif view == "left":
+        # Camera on +X looking toward -X: sees the character's local +X (left) side.
+        cam.location = center + Vector((20.0, 0.0, 0.0))
+        cam.rotation_euler = (math.radians(90.0), 0.0, math.radians(90.0))
+    elif view == "right":
+        # Camera on -X looking toward +X: sees the character's local -X (right) side.
+        cam.location = center + Vector((-20.0, 0.0, 0.0))
+        cam.rotation_euler = (math.radians(90.0), 0.0, math.radians(-90.0))
     elif view == "plan":
         cam.location = center + Vector((0.0, 0.0, 20.0))
         cam.rotation_euler = (0.0, 0.0, 0.0)
