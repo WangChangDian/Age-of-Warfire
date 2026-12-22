@@ -1,5 +1,5 @@
 {
-  "schema_version": "m1b-p0-egypt-age1-config-v2",
+  "schema_version": "m1b-p0-egypt-age1-config-v3",
   "status": "PROVISIONAL_P0_PROTOTYPE_NOT_CONTENT_PACK",
   "not_content_package": true,
   "reference_documents": [
@@ -73,7 +73,7 @@
   },
   "team_colors": {
     "red": "#D64A44",
-    "blue": "#3D73D9",
+    "blue": "#3F8CFF",
     "gold": "#D8AC3A",
     "teal": "#2A9D8F"
   },
@@ -130,7 +130,15 @@
           512,
           512
         ],
-        "head_collar_detail": [
+        "head_face_detail": [
+          512,
+          512
+        ],
+        "hand_detail": [
+          512,
+          512
+        ],
+        "collar_detail": [
           512,
           512
         ],
@@ -149,9 +157,20 @@
         "game_view_pose": [
           256,
           256
+        ],
+        "wireframe_front": [
+          1024,
+          1024
+        ],
+        "wireframe_game": [
+          1024,
+          1024
         ]
       },
-      "front_axis": "local_+Y"
+      "front_axis": "local_+Y",
+      "style_kit_required": true,
+      "full_uv_coverage_required": true,
+      "source_collection": "R4A_SOURCE_PARTS"
     },
     "town_center": {
       "canvas": [
@@ -818,5 +837,95 @@
         -0.447214
       ]
     }
+  },
+  "style_kit": {
+    "schema_version": "m1b-r4a-style-kit-config-v1",
+    "texture_size_px": 1024,
+    "maps": [
+      "basecolor",
+      "roughness",
+      "normal",
+      "ao"
+    ],
+    "minimum_image_texture_nodes_per_material": 4,
+    "original_work_required": true,
+    "external_or_ai_pixels_allowed": false,
+    "materials_required": [
+      "skin",
+      "skin_shadow",
+      "linen",
+      "linen_light",
+      "linen_dark",
+      "team_cloth",
+      "headcloth",
+      "lapis",
+      "lapis_dark",
+      "terracotta",
+      "sandstone_gold",
+      "gold",
+      "bronze",
+      "wood",
+      "wood_dark",
+      "leather",
+      "basket_weave",
+      "rope",
+      "eye_white",
+      "iris",
+      "eye_dark",
+      "mouth"
+    ]
+  },
+  "villager_geometry_contract": {
+    "schema_version": "m1b-r4a-villager-geometry-v1",
+    "no_voxel_remesh_final_surface": true,
+    "minimum_source_parts": 120,
+    "minimum_final_vertices": 24000,
+    "minimum_final_triangles": 40000,
+    "minimum_bones": 28,
+    "required_bone_groups": [
+      "core_16",
+      "fingers_10",
+      "cloth_helpers_2"
+    ],
+    "required_part_roles": [
+      "skin_core_high_detail",
+      "face_eye_white",
+      "face_iris",
+      "face_eyelid",
+      "face_lip",
+      "headcloth_hood",
+      "headcloth_back_drape",
+      "headcloth_knot",
+      "headcloth_lappet_L",
+      "headcloth_lappet_R",
+      "usekh_collar_layer",
+      "usekh_collar_bead",
+      "kilt_pleated",
+      "kilt_front_panel",
+      "kilt_side_wrap",
+      "sandal_sole_L",
+      "sandal_sole_R",
+      "sandal_strap_L",
+      "sandal_strap_R",
+      "basket_component",
+      "hoe_component",
+      "team_headband",
+      "team_waist_sash",
+      "team_hanging_sash",
+      "team_upper_arm_band",
+      "team_wrist_band"
+    ],
+    "required_modeling_operations": [
+      "Subdivision Surface",
+      "Bevel",
+      "Solidify",
+      "cloth grid",
+      "Curve tubes"
+    ],
+    "uv_required_meshes": [
+      "body",
+      "team"
+    ],
+    "minimum_uv_coverage_ratio": 0.999
   }
 }

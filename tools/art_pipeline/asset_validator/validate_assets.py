@@ -23,7 +23,7 @@ try:
 except ImportError:  # pragma: no cover
     np = None
 
-DEFAULT_RENDER_DIR = Path.home() / ".warfire" / "smoke" / "m1b-r3-work-20261222"
+DEFAULT_RENDER_DIR = Path.home() / ".warfire" / "smoke" / "m1b-r4a-villager-20261222"
 DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "config" / "p0_egypt_age1.json"
 
 CANONICAL_DIRECTIONS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
@@ -38,8 +38,8 @@ CANONICAL_GRID = {
     "W": (-1, 1),
     "NW": (-1, 0),
 }
-EXPECTED_CONFIG_SCHEMA = "m1b-p0-egypt-age1-config-v2"
-EXPECTED_DRAFT_SCHEMA = "m1b-p0-prototype-manifest-v2"
+EXPECTED_CONFIG_SCHEMA = "m1b-p0-egypt-age1-config-v3"
+EXPECTED_DRAFT_SCHEMA = "m1b-p0-prototype-manifest-v3"
 EXPECTED_RUNTIME_SCHEMA = "m1b-p0-runtime-manifest-v2"
 DIRECTION_VECTOR_TOL = 1e-5
 
@@ -360,6 +360,280 @@ def main() -> int:
     v_exp = expected_assets["villager"]
     check("villager_canvas_and_anchor_metadata", villager.get("canvas") == v_exp["canvas"] and villager.get("anchor_px") == v_exp["anchor_px"], {"canvas": villager.get("canvas"), "anchor_px": villager.get("anchor_px")})
     check("villager_directions_complete", villager.get("directions") == directions, villager.get("directions"))
+
+    # 3a. M1B-R4-A style kit, image-texture materials, UV, high-detail geometry and bake contracts.
+    draft_villager = draft.get("assets", {}).get("villager", {}) if isinstance(draft.get("assets"), dict) else {}
+    if not isinstance(draft_villager, dict):
+        draft_villager = {}
+    style_cfg = config.get("style_kit", {}) if isinstance(config.get("style_kit"), dict) else {}
+    style_asset = draft_villager.get("style_kit", {}) if isinstance(draft_villager.get("style_kit"), dict) else {}
+    geometry_cfg = config.get("villager_geometry_contract", {}) if isinstance(config.get("villager_geometry_contract"), dict) else {}
+    geom = draft_villager.get("geometry_audit", {}) if isinstance(draft_villager.get("geometry_audit"), dict) else {}
+    required_materials = list(style_cfg.get("materials_required", []))
+    min_image_nodes = int(style_cfg.get("minimum_image_texture_nodes_per_material", 4))
+    texture_size = int(style_cfg.get("texture_size_px", 1024))
+    texture_manifest_ref = style_asset.get("texture_manifest", {}) if isinstance(style_asset.get("texture_manifest"), dict) else {}
+    texture_manifest_rel = texture_manifest_ref.get("path")
+    texture_manifest_path = root / texture_manifest_rel if isinstance(texture_manifest_rel, str) else None
+    texture_manifest_errors: list[str] = []
+    texture_manifest_data: dict[str, Any] = {}
+    if not isinstance(texture_manifest_rel, str) or not texture_manifest_path or not texture_manifest_path.is_file():
+        texture_manifest_errors.append(f"texture_manifest_path={texture_manifest_rel!r} missing")
+    else:
+        if sha256_file(texture_manifest_path) != texture_manifest_ref.get("sha256"):
+            texture_manifest_errors.append("texture_manifest_sha_mismatch")
+        try:
+            texture_manifest_data = json.loads(texture_manifest_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            texture_manifest_errors.append(f"texture_manifest_unreadable:{exc}")
+    if texture_manifest_data:
+        if not str(texture_manifest_data.get("schema_version", "")).startswith("m1b-r4a-style-kit-textures-"):
+            texture_manifest_errors.append(f"unexpected texture schema={texture_manifest_data.get('schema_version')}")
+        if int(texture_manifest_data.get("texture_size_px", 0)) != texture_size:
+            texture_manifest_errors.append(f"texture_size_px={texture_manifest_data.get('texture_size_px')} expected={texture_size}")
+
+    texture_originality_errors: list[str] = []
+    if texture_manifest_data:
+        if texture_manifest_data.get("original_work") is not True:
+            texture_originality_errors.append("original_work must be true")
+        for key in ("external_pixels_used", "ai_generated_images_used", "reference_images_sampled"):
+            if texture_manifest_data.get(key) is not False:
+                texture_originality_errors.append(f"{key} must be false")
+        if not str(texture_manifest_data.get("generated_by", "")).startswith("tools/art_pipeline/style_kit/"):
+            texture_originality_errors.append(f"unexpected generated_by={texture_manifest_data.get('generated_by')}")
+    else:
+        texture_originality_errors.append("texture manifest unavailable")
+    check("villager_texture_originality", not texture_originality_errors, {"errors": texture_originality_errors})
+
+    tex_materials = texture_manifest_data.get("materials", {}) if isinstance(texture_manifest_data.get("materials"), dict) else {}
+    material_required_errors = list(texture_manifest_errors)
+    texture_file_errors: list[str] = []
+    for key in required_materials:
+        entry = tex_materials.get(key)
+        if not isinstance(entry, dict):
+            material_required_errors.append(f"missing material={key}")
+            continue
+        if int(entry.get("image_texture_node_count", 0)) < min_image_nodes:
+            material_required_errors.append(f"{key}: image_texture_node_count={entry.get('image_texture_node_count')} < {min_image_nodes}")
+        if entry.get("uv_map") != "UVMap":
+            material_required_errors.append(f"{key}: uv_map={entry.get('uv_map')} expected=UVMap")
+        for map_name in ("basecolor", "roughness", "normal", "ao"):
+            info = entry.get(map_name)
+            if not isinstance(info, dict):
+                material_required_errors.append(f"{key}: missing map {map_name}")
+                continue
+            rel = info.get("path")
+            p = root / rel if isinstance(rel, str) else None
+            if not p or not p.is_file():
+                texture_file_errors.append(f"{key}.{map_name}: missing file {rel!r}")
+                continue
+            try:
+                with Image.open(p) as im:
+                    if im.format != "PNG":
+                        texture_file_errors.append(f"{key}.{map_name}: format={im.format}")
+                    if list(im.size) != [texture_size, texture_size]:
+                        texture_file_errors.append(f"{key}.{map_name}: size={im.size} expected={[texture_size, texture_size]}")
+            except Exception as exc:
+                texture_file_errors.append(f"{key}.{map_name}: unreadable:{exc}")
+            if info.get("sha256") != sha256_file(p):
+                texture_file_errors.append(f"{key}.{map_name}: sha_mismatch")
+            if info.get("bytes") != p.stat().st_size:
+                texture_file_errors.append(f"{key}.{map_name}: bytes_mismatch")
+            expected_cs = "sRGB" if map_name == "basecolor" else "Non-Color"
+            if info.get("colorspace") != expected_cs:
+                texture_file_errors.append(f"{key}.{map_name}: colorspace={info.get('colorspace')} expected={expected_cs}")
+            if list(info.get("size_px", [])) != [texture_size, texture_size]:
+                texture_file_errors.append(f"{key}.{map_name}: declared size_px={info.get('size_px')}")
+    check("villager_texture_material_complete", not material_required_errors, {"required": required_materials, "errors": material_required_errors[:30], "error_count": len(material_required_errors)})
+    check("villager_texture_files_and_hashes", not texture_file_errors, {"texture_size_px": texture_size, "errors": texture_file_errors[:30], "error_count": len(texture_file_errors)})
+
+    material_audit_entries = style_asset.get("material_audit", []) if isinstance(style_asset.get("material_audit"), list) else []
+    audit_by_key = {str(item.get("style_kit_key")): item for item in material_audit_entries if isinstance(item, dict)}
+    material_node_errors: list[str] = []
+    for key in required_materials:
+        item = audit_by_key.get(key)
+        if not isinstance(item, dict):
+            material_node_errors.append(f"missing actual material audit for {key}")
+            continue
+        node_count = int(item.get("image_texture_node_count", 0))
+        if node_count < min_image_nodes:
+            material_node_errors.append(f"{key}: actual image nodes={node_count} < {min_image_nodes}")
+        textures_used = item.get("image_textures", [])
+        if not isinstance(textures_used, list) or len(textures_used) < min_image_nodes:
+            material_node_errors.append(f"{key}: image_textures list incomplete")
+        else:
+            for rel in textures_used:
+                if not isinstance(rel, str) or not (root / rel).is_file():
+                    material_node_errors.append(f"{key}: missing actual image texture {rel!r}")
+    check("villager_material_image_texture_nodes", not material_node_errors, {"minimum_image_texture_nodes": min_image_nodes, "errors": material_node_errors[:30], "error_count": len(material_node_errors)})
+
+    # Geometry/topology/bone/source work-pipeline contract.
+    topology_errors: list[str] = []
+    required_vertices = int(geometry_cfg.get("minimum_final_vertices", 0))
+    required_triangles = int(geometry_cfg.get("minimum_final_triangles", 0))
+    required_parts = int(geometry_cfg.get("minimum_source_parts", 0))
+    required_bones = int(geometry_cfg.get("minimum_bones", 0))
+    try:
+        final_vertices = int(geom.get("final_body_vertices", 0))
+        final_triangles = int(geom.get("final_body_triangles", 0))
+        body_plus_team_triangles = int(geom.get("total_final_triangles", 0))
+        source_part_count = int(geom.get("source_part_count", 0))
+    except (TypeError, ValueError):
+        final_vertices = final_triangles = body_plus_team_triangles = source_part_count = 0
+    if final_vertices < required_vertices:
+        topology_errors.append(f"final_body_vertices={final_vertices} < {required_vertices}")
+    if final_triangles < required_triangles:
+        topology_errors.append(f"final_body_triangles={final_triangles} < {required_triangles}")
+    if body_plus_team_triangles < required_triangles:
+        topology_errors.append(f"total_final_triangles={body_plus_team_triangles} < {required_triangles}")
+    if source_part_count < required_parts:
+        topology_errors.append(f"source_part_count={source_part_count} < {required_parts}")
+    check("villager_geometry_topology_thresholds", not topology_errors, {"observed": {"vertices": final_vertices, "triangles": final_triangles, "total_triangles": body_plus_team_triangles, "source_parts": source_part_count}, "required": {"vertices": required_vertices, "triangles": required_triangles, "source_parts": required_parts}, "errors": topology_errors})
+
+    part_errors: list[str] = []
+    if geom.get("no_voxel_remesh_final_surface") is not True:
+        part_errors.append("no_voxel_remesh_final_surface must be true")
+    source_parts = geom.get("source_parts", []) if isinstance(geom.get("source_parts"), list) else []
+    roles = {str(item.get("role")) for item in source_parts if isinstance(item, dict) and item.get("role") is not None}
+    required_roles = [str(role) for role in geometry_cfg.get("required_part_roles", [])]
+    missing_roles = sorted(set(required_roles) - roles)
+    if missing_roles:
+        part_errors.append(f"missing_required_part_roles={missing_roles}")
+    ops_text = " ".join(str(x) for x in geom.get("applied_modeling_operations", [])).lower()
+    for token in ("subdivision surface", "bevel", "solidify", "cloth grid", "curve tube"):
+        if token not in ops_text:
+            part_errors.append(f"missing modeling operation token={token}")
+    check("villager_geometry_parts_contract", not part_errors, {"source_part_count": len(source_parts), "required_roles": required_roles, "errors": part_errors})
+
+    bone_errors: list[str] = []
+    try:
+        bone_count = int(geom.get("bone_count", 0))
+    except (TypeError, ValueError):
+        bone_count = 0
+    bone_names = geom.get("bones", []) if isinstance(geom.get("bones"), list) else []
+    if bone_count < required_bones:
+        bone_errors.append(f"bone_count={bone_count} < {required_bones}")
+    if len(bone_names) != bone_count:
+        bone_errors.append(f"bone list length={len(bone_names)} != bone_count={bone_count}")
+    bone_set = set(str(x) for x in bone_names)
+    for name in ("root", "pelvis", "spine", "head", "cloth_sash", "cloth_back"):
+        if name not in bone_set:
+            bone_errors.append(f"missing bone {name}")
+    for digit in ("thumb", "index", "middle", "ring", "pinky"):
+        for side in ("L", "R"):
+            if f"{digit}_{side}" not in bone_set:
+                bone_errors.append(f"missing finger bone {digit}_{side}")
+    if bone_count < 28:
+        bone_errors.append(f"finger/cloth helper bones missing; expected >=28, got {bone_count}")
+    check("villager_geometry_bone_contract", not bone_errors, {"bone_count": bone_count, "required_minimum": required_bones, "errors": bone_errors})
+
+    uv_errors: list[str] = []
+    min_uv_coverage = float(geometry_cfg.get("minimum_uv_coverage_ratio", 0.999))
+    for mesh_key in ("body_uv", "team_uv"):
+        audit = geom.get(mesh_key, {})
+        if not isinstance(audit, dict):
+            uv_errors.append(f"{mesh_key}: missing audit")
+            continue
+        coverage = float(audit.get("coverage", 0.0))
+        if coverage < min_uv_coverage:
+            uv_errors.append(f"{mesh_key}: coverage={coverage} < {min_uv_coverage}")
+        layers = audit.get("layer_names", [])
+        if not isinstance(layers, list) or "UVMap" not in layers:
+            uv_errors.append(f"{mesh_key}: missing UVMap layer")
+        if int(audit.get("nondegenerate_faces", 0)) <= 0:
+            uv_errors.append(f"{mesh_key}: no nondegenerate UV faces")
+    check("villager_geometry_uv_coverage", not uv_errors, {"minimum_coverage": min_uv_coverage, "body_uv": geom.get("body_uv"), "team_uv": geom.get("team_uv"), "errors": uv_errors})
+
+    anchor_audit = draft_villager.get("anchor_projection_audit", {}) if isinstance(draft_villager.get("anchor_projection_audit"), dict) else {}
+    anchor_errors: list[str] = []
+    if anchor_audit.get("pass") is not True:
+        anchor_errors.append("anchor audit did not pass")
+    try:
+        anchor_err = float(anchor_audit.get("max_error_px", 999.0))
+        anchor_tol = float(anchor_audit.get("tolerance_px", 0.05))
+        if not math.isfinite(anchor_err) or anchor_err > anchor_tol:
+            anchor_errors.append(f"max_error_px={anchor_err} > tolerance={anchor_tol}")
+    except (TypeError, ValueError):
+        anchor_errors.append("anchor audit numeric fields invalid")
+    check("villager_anchor_projection_audit", not anchor_errors, {"audit": anchor_audit, "errors": anchor_errors})
+
+    grounding = draft_villager.get("grounding_audit", {}) if isinstance(draft_villager.get("grounding_audit"), dict) else {}
+    ground_errors: list[str] = []
+    if grounding.get("pass") is not True:
+        ground_errors.append("grounding audit did not pass")
+    try:
+        if float(grounding.get("max_penetration_px", 999.0)) > float(grounding.get("tolerance_px", 0.5)):
+            ground_errors.append(f"max_penetration_px={grounding.get('max_penetration_px')} > tolerance={grounding.get('tolerance_px')}")
+    except (TypeError, ValueError):
+        ground_errors.append("grounding numeric fields invalid")
+    g_actions = grounding.get("actions", {}) if isinstance(grounding.get("actions"), dict) else {}
+    expected_action_counts = {name: int(v_exp["actions"][name]) for name in v_exp["actions"]}
+    if set(g_actions.keys()) != set(expected_action_counts.keys()):
+        ground_errors.append(f"grounding actions={sorted(g_actions.keys())} expected={sorted(expected_action_counts.keys())}")
+    for action, count in expected_action_counts.items():
+        if int(g_actions.get(action, {}).get("frames", -1)) != count:
+            ground_errors.append(f"{action}: grounding frames={g_actions.get(action, {}).get('frames')} expected={count}")
+    check("villager_grounding_audit", not ground_errors, {"audit": grounding, "errors": ground_errors})
+
+    cycles_bake = draft_villager.get("cycles_ao_bake", {}) if isinstance(draft_villager.get("cycles_ao_bake"), dict) else {}
+    bake_errors: list[str] = []
+    if cycles_bake.get("ok") is not True:
+        bake_errors.append(f"cycles_ao_bake failed: {cycles_bake.get('error', cycles_bake)}")
+    if cycles_bake.get("bake_type") != "AO" or cycles_bake.get("engine") != "CYCLES":
+        bake_errors.append(f"unexpected bake contract type={cycles_bake.get('bake_type')} engine={cycles_bake.get('engine')}")
+    if list(cycles_bake.get("resolution_px", [])) != [texture_size, texture_size]:
+        bake_errors.append(f"bake resolution={cycles_bake.get('resolution_px')} expected={[texture_size, texture_size]}")
+    bake_rel = cycles_bake.get("path")
+    bake_path = root / bake_rel if isinstance(bake_rel, str) else None
+    if not bake_path or not bake_path.is_file():
+        bake_errors.append(f"bake path missing={bake_rel!r}")
+    else:
+        try:
+            with Image.open(bake_path) as bim:
+                if bim.format != "PNG" or list(bim.size) != [texture_size, texture_size]:
+                    bake_errors.append(f"bake PNG invalid format={bim.format} size={bim.size}")
+        except Exception as exc:
+            bake_errors.append(f"bake PNG unreadable:{exc}")
+        if cycles_bake.get("sha256") != sha256_file(bake_path):
+            bake_errors.append("bake sha mismatch")
+    check("villager_cycles_ao_bake", not bake_errors, {"bake": cycles_bake, "errors": bake_errors})
+
+    source_blend_entry = draft_villager.get("source_blend_entry", {}) if isinstance(draft_villager.get("source_blend_entry"), dict) else {}
+    source_blend_rel = source_blend_entry.get("path", draft_villager.get("source_blend"))
+    source_blend_path = root / source_blend_rel if isinstance(source_blend_rel, str) else None
+    source_blend_errors: list[str] = []
+    if not source_blend_path or not source_blend_path.is_file():
+        source_blend_errors.append(f"missing source_blend={source_blend_rel!r}")
+    elif source_blend_entry.get("sha256") != sha256_file(source_blend_path):
+        source_blend_errors.append("source_blend sha mismatch")
+    if draft_villager.get("source_blend_sha256") != (source_blend_entry.get("sha256") if source_blend_entry else draft_villager.get("source_blend_sha256")):
+        if source_blend_entry and draft_villager.get("source_blend_sha256") != source_blend_entry.get("sha256"):
+            source_blend_errors.append("source_blend_sha256 field mismatch")
+    check("villager_source_blend", not source_blend_errors, {"path": source_blend_rel, "errors": source_blend_errors})
+
+    uv_layout_source = draft_villager.get("uv_layout_source", {}) if isinstance(draft_villager.get("uv_layout_source"), dict) else {}
+    uv_layout_rel = uv_layout_source.get("path")
+    uv_layout_path = root / uv_layout_rel if isinstance(uv_layout_rel, str) else None
+    uv_layout_errors: list[str] = []
+    uv_layout_edges = 0
+    if not uv_layout_path or not uv_layout_path.is_file():
+        uv_layout_errors.append(f"missing uv_layout_source={uv_layout_rel!r}")
+    else:
+        if uv_layout_source.get("sha256") != sha256_file(uv_layout_path):
+            uv_layout_errors.append("uv_layout_source sha mismatch")
+        try:
+            uv_data = json.loads(uv_layout_path.read_text(encoding="utf-8"))
+            if uv_data.get("schema_version") != "m1b-r4a-uv-layout-v1":
+                uv_layout_errors.append(f"unexpected uv schema={uv_data.get('schema_version')}")
+            for comp in ("body", "team"):
+                edge_list = uv_data.get("components", {}).get(comp, {}).get("exported_edges", [])
+                uv_layout_edges += len(edge_list)
+                if not isinstance(edge_list, list) or len(edge_list) == 0:
+                    uv_layout_errors.append(f"{comp}: exported_edges missing")
+        except Exception as exc:
+            uv_layout_errors.append(f"uv layout unreadable:{exc}")
+    check("villager_uv_layout_source", not uv_layout_errors, {"path": uv_layout_rel, "exported_edges": uv_layout_edges, "errors": uv_layout_errors})
+
     expected_actions = {name: int(count) for name, count in v_exp["actions"].items()}
     runtime_actions = sorted(villager.get("runtime_frames", {}).keys())
     atlas_actions = sorted(villager.get("atlases", {}).keys())
@@ -1249,6 +1523,10 @@ def main() -> int:
             "villager_gather_8dirs.png",
             "villager_build_8dirs.png",
             "villager_views_sheet.png",
+            "villager_material_texture_board.png",
+            "villager_uv_wireframe_sheet.png",
+            "villager_game_closeup_2x.png",
+            "m1b_r3e_vs_r4a_comparison.png",
             "town_center_views_sheet.png",
             "town_center_breakdown.png",
             "town_center_materials.png",
@@ -1275,8 +1553,15 @@ def main() -> int:
             except Exception as exc:  # pragma: no cover
                 preview_errors.append(f"unreadable:{name}:{exc}")
         runtime_text = manifest_path.read_text(encoding="utf-8", errors="replace")
-        if "m1b_r2_vs_m1b_r3_comparison" in runtime_text:
-            preview_errors.append("comparison preview must not be referenced by runtime_manifest.json")
+        for unreferenced_name in (
+            "m1b_r2_vs_m1b_r3_comparison",
+            "m1b_r3e_vs_r4a_comparison",
+            "villager_material_texture_board",
+            "villager_uv_wireframe_sheet",
+            "villager_game_closeup_2x",
+        ):
+            if unreferenced_name in runtime_text:
+                preview_errors.append(f"{unreferenced_name} preview must not be referenced by runtime_manifest.json")
         if "scale_zoom_check" in runtime_text:
             preview_errors.append("scale_zoom_check preview must not be referenced by runtime_manifest.json")
         check("previews_required_and_unreferenced", not preview_errors, {"errors": preview_errors, "previews": preview_info})

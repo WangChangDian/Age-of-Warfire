@@ -58,9 +58,11 @@ from character_egypt import (  # noqa: E402
     set_villager_direction,
 )
 from mesh_helpers import create_box, create_cone, create_plane, create_uv_sphere  # noqa: E402
+from style_kit.modeling import ellipsoid, triangle_count, uv_coverage_audit  # noqa: E402
+from style_kit.textures import generate_texture_library  # noqa: E402
 
 DEFAULT_CONFIG = SCRIPT_DIR.parent / "config" / "p0_egypt_age1.json"
-DEFAULT_OUTPUT = Path.home() / ".warfire" / "smoke" / "m1b-r3-work-20261222"
+DEFAULT_OUTPUT = Path.home() / ".warfire" / "smoke" / "m1b-r4a-villager-20261222"
 ORIGIN = (640.0, 360.0)
 
 
@@ -374,6 +376,310 @@ def _render_control_view(
     bpy.data.objects.remove(cam, do_unlink=True)
 
 
+def _run_villager_cycles_ao_bake(out_dir: Path, villager: dict, size: int = 1024, bake_samples: int = 16) -> dict:
+    """Bake a real Cycles AO map from the high-detail skin source onto a clean non-overlapping UV layout."""
+    scene = bpy.context.scene
+    source = bpy.data.objects.get("SRC_Villager_SkinCore")
+    if source is None:
+        return {"ok": False, "error": "SRC_Villager_SkinCore source object missing"}
+    old_engine = scene.render.engine
+    old_samples = scene.cycles.samples if hasattr(scene, "cycles") else None
+    bake_obj = source.copy()
+    bake_obj.data = source.data.copy()
+    bake_obj.name = "R4A_CyclesAOBake_Object"
+    bpy.context.scene.collection.objects.link(bake_obj)
+    bake_obj.parent = None
+    bake_obj.location = (0.0, 0.0, 0.0)
+    bake_obj.rotation_euler = (0.0, 0.0, 0.0)
+    bake_obj.scale = (1.0, 1.0, 1.0)
+    bake_obj.hide_render = False
+    bake_obj.hide_viewport = False
+    try:
+        bake_obj.hide_set(False)
+    except RuntimeError:
+        pass
+    for modifier in list(bake_obj.modifiers):
+        bake_obj.modifiers.remove(modifier)
+    bpy.ops.object.select_all(action="DESELECT")
+    bake_obj.select_set(True)
+    bpy.context.view_layer.objects.active = bake_obj
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    try:
+        bpy.ops.uv.smart_project(
+            angle_limit=math.radians(66.0),
+            island_margin=0.006,
+            area_weight=0.0,
+            correct_aspect=True,
+            scale_to_bounds=False,
+        )
+    except TypeError:
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.006)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    image = bpy.data.images.new("R4A_CyclesAO_BakeImage", width=size, height=size, alpha=False, float_buffer=False)
+    try:
+        image.colorspace_settings.name = "Non-Color"
+    except Exception:
+        pass
+    mat = bpy.data.materials.new("R4A_CyclesAO_BakeMaterial")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Base Color"].default_value = (0.55, 0.50, 0.43, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.85
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = image
+    tex.select = True
+    nt.nodes.active = tex
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    bake_obj.data.materials.clear()
+    bake_obj.data.materials.append(mat)
+
+    report: dict = {
+        "ok": False,
+        "bake_type": "AO",
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": int(bake_samples),
+        "resolution_px": [size, size],
+        "source_object": "R4A_SOURCE_PARTS/SRC_Villager_SkinCore",
+        "uv_unwrap": "smart_project non-overlapping bake copy; original runtime UVMap untouched",
+    }
+    try:
+        scene.render.engine = "CYCLES"
+        scene.cycles.device = "CPU"
+        scene.cycles.samples = int(bake_samples)
+        scene.cycles.use_denoising = False
+        scene.render.bake.margin = 12
+        scene.render.bake.use_clear = True
+        scene.render.bake.use_selected_to_active = False
+        bpy.ops.object.select_all(action="DESELECT")
+        bake_obj.select_set(True)
+        bpy.context.view_layer.objects.active = bake_obj
+        start = time.perf_counter()
+        bpy.ops.object.bake(type="AO")
+        report["bake_seconds"] = round(time.perf_counter() - start, 4)
+        rel = f"textures/bakes/villager_cycles_ao_{size}.png"
+        path = out_dir / rel
+        ensure_parent(path)
+        image.filepath_raw = str(path)
+        image.file_format = "PNG"
+        image.save()
+        report.update(write_manifest_entry(out_dir, path, generated_by="Blender Cycles AO bake", canvas=[size, size]))
+        report["ok"] = True
+    except Exception as exc:  # record honestly, do not fabricate bake success
+        report["error"] = f"{type(exc).__name__}: {exc}"
+    finally:
+        try:
+            scene.render.engine = old_engine
+            if old_samples is not None:
+                scene.cycles.samples = old_samples
+        except Exception:
+            pass
+        if bake_obj.name in bpy.data.objects:
+            bpy.data.objects.remove(bake_obj, do_unlink=True)
+        if mat.name in bpy.data.materials:
+            bpy.data.materials.remove(mat)
+        if image.name in bpy.data.images:
+            bpy.data.images.remove(image)
+    return report
+
+
+def _export_villager_uv_layout(out_dir: Path, villager: dict) -> dict:
+    components: dict[str, dict] = {}
+    for component, obj in (("body", villager["body"]), ("team", villager["team"])):
+        mesh = obj.data
+        if not mesh.uv_layers:
+            continue
+        uv_layer = mesh.uv_layers.active or mesh.uv_layers[0]
+        edge_set: set[tuple[tuple[float, float], tuple[float, float]]] = set()
+        total_edges = 0
+        for poly in mesh.polygons:
+            loop_ids = list(poly.loop_indices)
+            for idx in range(len(loop_ids)):
+                uva = uv_layer.data[loop_ids[idx]].uv
+                uvb = uv_layer.data[loop_ids[(idx + 1) % len(loop_ids)]].uv
+                a = (round(float(uva.x), 5), round(float(uva.y), 5))
+                b = (round(float(uvb.x), 5), round(float(uvb.y), 5))
+                if a == b:
+                    continue
+                total_edges += 1
+                if a > b:
+                    a, b = b, a
+                edge_set.add((a, b))
+        edges = sorted(edge_set)
+        if len(edges) > 14000:
+            stride = max(1, len(edges) // 14000)
+            edges = edges[::stride]
+        components[component] = {
+            "uv_layer": uv_layer.name,
+            "total_edge_instances": total_edges,
+            "unique_edges_total": len(edge_set),
+            "exported_edges": edges,
+        }
+    payload = {
+        "schema_version": "m1b-r4a-uv-layout-v1",
+        "status": "P0_PROVISIONAL_REVIEW_PREVIEW_ONLY",
+        "components": components,
+    }
+    path = out_dir / "sources" / "villager_uv_layout.json"
+    ensure_parent(path)
+    path.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
+    return write_manifest_entry(out_dir, path, canvas=None, generated_by="render_p0.py")
+
+
+def _villager_anchor_audit(scene: bpy.types.Scene, camera: bpy.types.Object, rig: bpy.types.Object, direction_table: dict[str, dict], config: dict) -> dict:
+    max_error = 0.0
+    width, height = 256, 256
+    expected = config["expected_assets"]["villager"]["anchor_px"]
+    for direction in config["directions"]:
+        set_villager_direction(rig, direction, direction_table)
+        bpy.context.view_layer.update()
+        ndc = world_to_camera_view(scene, camera, Vector((0.0, 0.0, 0.0)))
+        observed = [ndc.x * width, (1.0 - ndc.y) * height]
+        err = math.hypot(observed[0] - expected[0], observed[1] - expected[1])
+        max_error = max(max_error, err)
+    tolerance = float(config["camera"].get("anchor_alignment_tolerance_px", 0.05))
+    return {
+        "schema_version": "m1b-r4a-anchor-projection-v1",
+        "expected_anchor_px": list(expected),
+        "canvas": [width, height],
+        "max_error_px": round(max_error, 6),
+        "tolerance_px": tolerance,
+        "pass": max_error <= tolerance,
+    }
+
+
+def _villager_grounding_audit(villager: dict, direction_table: dict[str, dict], animation_spec: dict[str, dict]) -> dict:
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    rig = villager["rig"]
+    mesh_obj = villager["body"]
+    set_villager_direction(rig, "NE", direction_table)
+    action_audit: dict[str, dict] = {}
+    worst_z = 0.0
+    for action_name, spec in animation_spec.items():
+        count = int(spec["frames"])
+        mins: list[float] = []
+        for frame in range(count):
+            set_villager_action_frame(rig, villager["actions"], action_name, frame)
+            depsgraph.update()
+            eval_obj = mesh_obj.evaluated_get(depsgraph)
+            mesh = eval_obj.to_mesh()
+            if mesh.vertices:
+                min_z = min((eval_obj.matrix_world @ vert.co).z for vert in mesh.vertices)
+                mins.append(round(float(min_z), 6))
+                worst_z = min(worst_z, float(min_z))
+            eval_obj.to_mesh_clear()
+        action_audit[action_name] = {
+            "frames": count,
+            "min_z_per_frame": mins,
+            "min_z": min(mins) if mins else 0.0,
+        }
+    rig.animation_data.action = villager["actions"]["idle"]
+    bpy.context.scene.frame_set(0)
+    bpy.context.view_layer.update()
+    penetration_px = max(0.0, -worst_z) * math.cos(math.radians(30.0)) * PX_PER_WORLD_UNIT
+    return {
+        "schema_version": "m1b-r4a-grounding-audit-v1",
+        "method": "Blender evaluated body mesh min-Z per action frame after automatic root grounding; intended animation authoring audit only",
+        "worst_min_z_world": round(worst_z, 6),
+        "max_penetration_px": round(penetration_px, 6),
+        "tolerance_px": 0.5,
+        "pass": penetration_px <= 0.5,
+        "actions": action_audit,
+    }
+
+
+def _render_wireframe_views(
+    out_dir: Path,
+    scene: bpy.types.Scene,
+    villager: dict,
+    samples: int,
+) -> dict:
+    """Render topology-focused clay + wireframe previews from the hidden unjoined source parts."""
+    entries: dict[str, dict] = {}
+
+    def simple_material(name: str, color: tuple[float, float, float], *, emission: bool = False) -> bpy.types.Material:
+        existing = bpy.data.materials.get(name)
+        if existing is not None:
+            return existing
+        mat = bpy.data.materials.new(name)
+        mat.use_nodes = True
+        nt = mat.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        if emission:
+            node = nt.nodes.new("ShaderNodeEmission")
+            node.inputs["Color"].default_value = (*color, 1.0)
+            node.inputs["Strength"].default_value = 0.8
+            nt.links.new(node.outputs[0], out.inputs["Surface"])
+        else:
+            node = nt.nodes.new("ShaderNodeBsdfPrincipled")
+            node.inputs["Base Color"].default_value = (*color, 1.0)
+            node.inputs["Roughness"].default_value = 0.82
+            nt.links.new(node.outputs["BSDF"], out.inputs["Surface"])
+        return mat
+
+    clay_mat = simple_material("R4A_Wire_Clay_Preview", (0.44, 0.39, 0.31))
+    wire_mat = simple_material("R4A_Wire_Line_Preview", (0.025, 0.038, 0.045), emission=True)
+    source_coll = bpy.data.collections.get("R4A_SOURCE_PARTS")
+    source_objects = [obj for obj in source_coll.objects if obj.type == "MESH"] if source_coll is not None else []
+    if not source_objects:
+        source_objects = [villager["body"], villager["team"]]
+
+    preview_objects: list[bpy.types.Object] = []
+    for source in source_objects:
+        for kind, material, is_wire in (("Clay", clay_mat, False), ("Wire", wire_mat, True)):
+            copied = source.copy()
+            copied.data = source.data.copy()
+            copied.name = f"R4A_WirePreview_{kind}_{source.name.replace('SRC_', '')}"
+            bpy.context.collection.objects.link(copied)
+            copied.parent = None
+            copied.matrix_world = source.matrix_world.copy()
+            copied.hide_render = False
+            copied.hide_viewport = False
+            copied.data.materials.clear()
+            copied.data.materials.append(material)
+            if is_wire:
+                mod = copied.modifiers.new("R4A_WireOverlay", "WIREFRAME")
+                mod.thickness = 0.00135
+                mod.use_replace = True
+                mod.use_even_offset = True
+                mod.offset = 1.0
+            preview_objects.append(copied)
+
+    villager["body"].hide_render = True
+    villager["team"].hide_render = True
+    try:
+        for old in [obj for obj in bpy.data.objects if obj.type in {"CAMERA", "LIGHT"}]:
+            bpy.data.objects.remove(old, do_unlink=True)
+        front_path = out_dir / "raw" / "villager_views" / "wireframe_front.png"
+        _render_control_view(scene, "front", 1024, 1024, Vector((0.0, 0.0, 0.90)), 2.02, front_path, min(samples, 12))
+        entries["wireframe_front"] = write_manifest_entry(out_dir, front_path, canvas=[1024, 1024], view="front", scale="orthographic_control", generated_by="wireframe_preview_source_parts")
+
+        for old in [obj for obj in bpy.data.objects if obj.type in {"CAMERA", "LIGHT"}]:
+            bpy.data.objects.remove(old, do_unlink=True)
+        configure_render_scene(scene, 1024, 1024, "BLENDER_EEVEE", samples=min(samples, 12), transparent=True)
+        # Same world framing as the 256x256 standard unit camera, rendered at 4x pixel resolution.
+        cam = create_standard_camera(scene, 256, 256, 128, 208)
+        create_standard_lighting(scene, cam)
+        scene.camera = cam
+        game_path = out_dir / "raw" / "villager_views" / "wireframe_game.png"
+        render_to(scene, game_path)
+        entries["wireframe_game"] = write_manifest_entry(out_dir, game_path, canvas=[1024, 1024], view="standard_yaw45_elev30", scale="game_view", generated_by="wireframe_preview_source_parts")
+        bpy.data.objects.remove(cam, do_unlink=True)
+    finally:
+        for obj in preview_objects:
+            if obj.name in bpy.data.objects:
+                bpy.data.objects.remove(obj, do_unlink=True)
+        villager["body"].hide_render = False
+        villager["team"].hide_render = False
+    return entries
+
+
 def render_villager_views(
     out_dir: Path,
     scene: bpy.types.Scene,
@@ -382,18 +688,21 @@ def render_villager_views(
     direction_table: dict[str, dict],
     samples: int,
 ) -> dict:
-    """Render the P01/P14/P15 delivery views (same model, same scale, same materials)."""
+    """Render P01/P14/P15 + M1B-R4-A delivery views from the exact runtime model."""
     views_dir = out_dir / "raw" / "villager_views"
     rig = villager["rig"]
+    mats = villager["materials"]
     entries: dict[str, dict] = {}
     _reset_villager_rest_pose(rig)
 
     ortho_views = {
-        "front_orthographic": ("front", Vector((0.0, 0.0, 0.92)), 2.20),
-        "back_orthographic": ("back", Vector((0.0, 0.0, 0.92)), 2.20),
-        "left_orthographic": ("left", Vector((0.0, 0.0, 0.92)), 2.20),
-        "right_orthographic": ("right", Vector((0.0, 0.0, 0.92)), 2.20),
-        "head_collar_detail": ("front", Vector((0.0, 0.0, 1.47)), 0.94),
+        "front_orthographic": ("front", Vector((0.0, 0.0, 0.90)), 2.02),
+        "back_orthographic": ("back", Vector((0.0, 0.0, 0.90)), 2.02),
+        "left_orthographic": ("left", Vector((0.0, 0.0, 0.90)), 2.02),
+        "right_orthographic": ("right", Vector((0.0, 0.0, 0.90)), 2.02),
+        "head_face_detail": ("front", Vector((0.0, 0.0, 1.58)), 0.70),
+        "hand_detail": ("front", Vector((-0.525, 0.0, 0.845)), 0.56),
+        "collar_detail": ("front", Vector((0.0, 0.0, 1.285)), 0.92),
     }
     for key, (view, center, ortho_scale) in ortho_views.items():
         path = views_dir / f"{key}.png"
@@ -412,17 +721,21 @@ def render_villager_views(
     render_to(scene, game_path)
     entries["game_view_pose"] = write_manifest_entry(out_dir, game_path, canvas=[256, 256], view="standard_yaw45_elev30", scale="game_view")
 
-    # Isolated tool + basket detail view (same builders/materials as the character).
+    # Wireframe diagnostics use temporary copies with the final UVMap intact.
+    _reset_villager_rest_pose(rig)
+    entries.update(_render_wireframe_views(out_dir, scene, villager, samples))
+
+    # Isolated hoe + woven basket (same builders/materials/UV as the character).
     remove_all_objects()
     configure_render_scene(scene, 512, 512, "BLENDER_EEVEE", samples=samples, transparent=True)
-    create_villager_props_preview()
+    create_villager_props_preview(materials=mats)
     props_cam = create_control_orthographic_camera(
         scene,
         512,
         512,
         "front",
-        center=Vector((-0.075, 0.0, 0.76)),
-        ortho_scale=1.12,
+        center=Vector((-0.060, 0.0, 0.735)),
+        ortho_scale=1.22,
         name="P0_VillagerPropsCamera",
     )
     create_standard_lighting(scene, props_cam)
@@ -431,17 +744,17 @@ def render_villager_views(
     render_to(scene, props_path)
     entries["tool_basket_detail"] = write_manifest_entry(out_dir, props_path, canvas=[512, 512], view="front", scale="orthographic_control")
 
-    # Material palette spheres using the exact same material library as the villager.
+    # Material palette spheres from the exact image-textured material library.
     remove_all_objects()
     configure_render_scene(scene, 512, 512, "BLENDER_EEVEE", samples=samples, transparent=True)
-    palette_entries = create_villager_palette_entries()
+    palette_entries = create_villager_palette_entries(materials=mats)
     for idx, (label, material) in enumerate(palette_entries):
-        col = idx % 5
-        row = idx // 5
-        create_uv_sphere(
+        col = idx % 4
+        row = idx // 4
+        ellipsoid(
             f"Palette_{idx}_{label.replace(' ', '_')}",
-            ((col - 2) * 0.60, 0.0, 0.98 - row * 0.62),
-            (0.23, 0.23, 0.23),
+            ((col - 1.5) * 0.72, 0.0, 1.15 - row * 0.62),
+            (0.27, 0.27, 0.27),
             material,
             segments=24,
             rings=14,
@@ -451,8 +764,8 @@ def render_villager_views(
         512,
         512,
         "front",
-        center=Vector((0.0, 0.0, 0.67)),
-        ortho_scale=3.20,
+        center=Vector((0.0, 0.0, 0.220)),
+        ortho_scale=3.05,
         name="P0_VillagerPaletteCamera",
     )
     create_standard_lighting(scene, palette_cam)
@@ -470,27 +783,55 @@ def render_villager_views(
     entries["team_mask_regions"] = {
         "generated_by": "atlas_builder",
         "canvas": [1024, 512],
-        "description": "Local Team Color Mask silhouette composition from runtime idle front (S) and back (N) frames.",
+        "description": "Local Team Color Mask silhouette composition from runtime idle front (S) and back (N) frames; only headband, waist sash, hanging sash and arm/wrist bands.",
     }
     return entries
 
 
 def run_villager(out_dir: Path, scenes: list[str], actions_filter: str, direction_filter: str, samples: int, config: dict, config_path: Path) -> dict:
-    print("[P0] villager: build and render 8 directions Idle8/Walk10/Gather8/Build8")
-    scene, camera = setup_scene(256, 256, 128, 208, samples=16, transparent=True)
+    print("[P0] villager: high-detail M1B-R4-A build + 8 directions Idle8/Walk10/Gather8/Build8")
+    style_cfg = config.get("style_kit", {})
+    texture_size = int(style_cfg.get("texture_size_px", 1024))
+    texture_manifest = generate_texture_library(out_dir, size=texture_size, force=False)
+    texture_manifest_path = out_dir / "textures" / "texture_manifest.json"
+    texture_manifest_entry = write_manifest_entry(
+        out_dir,
+        texture_manifest_path,
+        generated_by="tools/art_pipeline/style_kit/textures.py",
+        material_count=len(texture_manifest.get("materials", {})),
+        texture_size_px=texture_size,
+    )
+    print(f"[P0] style_kit textures={len(texture_manifest.get('materials', {}))} size={texture_size} manifest={texture_manifest_path}")
+
+    scene, camera = setup_scene(256, 256, 128, 208, samples=samples, transparent=True)
     direction_table = load_direction_table(config_path)
     animation_spec = load_animation_spec(config_path)
     all_directions = list(config["directions"])
     tolerance_deg = float(config["direction_projection_tolerance_deg"])
-    villager = create_villager(config_path)
-    save_source(out_dir, "egypt_villager.blend")
+    villager = create_villager(config_path, texture_root=out_dir, texture_manifest=texture_manifest)
+    source_blend_entry = write_manifest_entry(out_dir, save_source(out_dir, "egypt_villager.blend"), source_kind="blender_high_detail_r4a")
+    cycles_ao_bake = _run_villager_cycles_ao_bake(out_dir, villager, size=texture_size, bake_samples=16)
+    print(f"[P0] cycles_ao_bake ok={cycles_ao_bake.get('ok')} seconds={cycles_ao_bake.get('bake_seconds')} path={cycles_ao_bake.get('path')}")
+    armature = villager["rig"]
+    body_obj = villager["body"]
+    team_obj = villager["team"]
+    geom = villager["geometry_audit"]
 
     validation = validate_villager_direction_projection(
-        scene, camera, villager["rig"], direction_table, all_directions, tolerance_deg
+        scene, camera, armature, direction_table, all_directions, tolerance_deg
     )
+    anchor_audit = _villager_anchor_audit(scene, camera, armature, direction_table, config)
+    if not anchor_audit.get("pass"):
+        raise RuntimeError(f"villager anchor projection audit failed: {anchor_audit}")
+    grounding_audit = _villager_grounding_audit(villager, direction_table, animation_spec)
+    if not grounding_audit.get("pass"):
+        raise RuntimeError(f"villager grounding audit failed: {grounding_audit}")
+    uv_layout_entry = _export_villager_uv_layout(out_dir, villager)
     print(
         f"[P0] direction_validation pass={validation['pass']} "
-        f"max_angle_error_deg={validation['max_angle_error_deg']} tolerance_deg={tolerance_deg}"
+        f"max_angle_error_deg={validation['max_angle_error_deg']} tolerance_deg={tolerance_deg}; "
+        f"anchor_max_error_px={anchor_audit['max_error_px']}; "
+        f"ground_penetration_px={grounding_audit['max_penetration_px']}"
     )
 
     actions = list(animation_spec.keys()) if actions_filter == "all" else [actions_filter]
@@ -517,17 +858,20 @@ def run_villager(out_dir: Path, scenes: list[str], actions_filter: str, directio
         mask_dir = action_dir / "mask"
         frame_count = int(animation_spec[action]["frames"])
         for direction in directions:
-            set_villager_direction(villager["rig"], direction, direction_table)
+            set_villager_direction(armature, direction, direction_table)
             for frame in range(frame_count):
-                set_villager_action_frame(villager["rig"], villager["actions"], action, frame)
+                set_villager_action_frame(armature, villager["actions"], action, frame)
                 beauty_path = action_dir / f"{action}_{direction}_{frame:03d}.png"
                 mask_path = mask_dir / f"mask_{action}_{direction}_{frame:03d}.png"
                 render_to(scene, beauty_path)
-                original_mats = set_mask_materials(villager["team"])
-                villager["body"].hide_render = True
+                original_mats = set_mask_materials(team_obj)
+                body_obj.hide_render = True
+                old_mask_samples = scene.eevee.taa_render_samples
+                scene.eevee.taa_render_samples = max(4, min(8, int(samples)))
                 render_to(scene, mask_path)
-                villager["body"].hide_render = False
-                restore_materials(villager["team"], original_mats)
+                scene.eevee.taa_render_samples = old_mask_samples
+                body_obj.hide_render = False
+                restore_materials(team_obj, original_mats)
                 frame_records[action][direction].append(
                     {
                         "frame": frame,
@@ -551,7 +895,10 @@ def run_villager(out_dir: Path, scenes: list[str], actions_filter: str, directio
         "reference_height_px_range": list(config["expected_assets"]["villager"].get("visible_height_px_range", [128, 160])),
         "model_height_world": villager["height_world"],
         "reference_height_px": round(villager["height_world"] * math.cos(math.radians(30.0)) * PX_PER_WORLD_UNIT, 2),
-        "rig": "EgyptVillagerRig (16 bones, natural A-pose rest, voxel-remeshed fused body with smooth skin weights; layered clothing, basket and tool pieces)",
+        "rig": (
+            f"EgyptVillagerRig ({geom['bone_count']} bones: 16 core + 10 individual finger bones + 2 cloth helpers; "
+            "Subdivision/Bevel/Solidify/Cloth-grid/Curve high-detail geometry; smooth bind + rigid finger/cloth groups)"
+        ),
         "directions": directions,
         "animations": {
             action: {
@@ -568,12 +915,28 @@ def run_villager(out_dir: Path, scenes: list[str], actions_filter: str, directio
         "team_mask": {
             "enabled": True,
             "scope": "local_only",
-            "description": "Headcloth headband, fitted waist sash, hanging side sash with tail, left upper arm band and right wrist band only; skin, linen, tool, bronze and eyes remain untinted.",
+            "description": "Headband, waist sash, hanging side sash/tail, left upper arm band and right wrist band only; skin, linen base, tool, bronze and eyes remain untinted.",
         },
+        "style_kit": {
+            "schema_version": texture_manifest.get("schema_version"),
+            "texture_size_px": texture_size,
+            "original_work": bool(texture_manifest.get("original_work")),
+            "external_pixels_used": bool(texture_manifest.get("external_pixels_used")),
+            "ai_generated_images_used": bool(texture_manifest.get("ai_generated_images_used")),
+            "reference_images_sampled": bool(texture_manifest.get("reference_images_sampled")),
+            "texture_manifest": texture_manifest_entry,
+            "material_audit": geom.get("materials", []),
+        },
+        "geometry_audit": geom,
+        "anchor_projection_audit": anchor_audit,
+        "grounding_audit": grounding_audit,
+        "uv_layout_source": uv_layout_entry,
+        "cycles_ao_bake": cycles_ao_bake,
         "views": views,
         "direction_validation": validation,
+        "source_blend_entry": source_blend_entry,
         "source_blend": "sources/egypt_villager.blend",
-        "source_blend_sha256": sha256_file(out_dir / "sources" / "egypt_villager.blend"),
+        "source_blend_sha256": source_blend_entry["sha256"],
     }
     print(f"[P0] villager done images={render_count} elapsed_s={time.perf_counter()-start_time:.2f}")
     return asset
@@ -1091,7 +1454,8 @@ def run_benchmark(out_dir: Path, samples: int, config: dict | None = None, confi
         obj.location.x += 2.35
         obj.location.y += 1.4
 
-    villager = create_villager(config_path)
+    benchmark_textures = generate_texture_library(out_dir, size=int((config or {}).get("style_kit", {}).get("texture_size_px", 1024)), force=False)
+    villager = create_villager(config_path, texture_root=out_dir, texture_manifest=benchmark_textures)
     villager["rig"].location = (0.4, 1.15, 0.0)
     direction_table = load_direction_table(config_path)
     set_villager_direction(villager["rig"], "NE", direction_table)
@@ -1207,7 +1571,7 @@ def run_assets(out_dir: Path, asset_filter: str, action_filter: str, direction_f
     manifest_path = out_dir / "manifest_draft.json"
     if asset_filter == "all" or not manifest_path.is_file():
         manifest = {
-            "schema_version": "m1b-p0-prototype-manifest-v2",
+            "schema_version": "m1b-p0-prototype-manifest-v3",
             "status": "P0_TECHNICAL_PROTOTYPE_PROVISIONAL_PENDING_PROJECT_LEAD_VISUAL_APPROVAL",
             "not_content_package": True,
             "licensing": "Project-original procedural Blender/Blender-Python geometry and shaders; no external meshes, photos, AI generated images, or third-party textures are loaded or embedded.",

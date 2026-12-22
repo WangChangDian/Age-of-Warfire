@@ -296,6 +296,141 @@ def build_validator_fixture(root: Path, config: dict, config_path: Path) -> None
         )
         views[view_name] = {"path": rel, "sha256": sha, "bytes": (root / "runtime" / rel).stat().st_size, "canvas": list(view_size)}
 
+    # M1B-R4-A fixture metadata: original Style Kit maps, image-node audit, high-detail geometry, bake and UV source.
+    style_cfg = config.get("style_kit", {})
+    geom_cfg = config.get("villager_geometry_contract", {})
+    required_material_keys = list(style_cfg.get("materials_required", []))
+    texture_size = int(style_cfg.get("texture_size_px", 1024))
+    fixture_textures: dict[str, dict] = {}
+    fixture_maps = {
+        "basecolor": (144, 112, 79),
+        "roughness": (168, 168, 168),
+        "normal": (128, 128, 255),
+        "ao": (225, 225, 225),
+    }
+    for map_name, rgb in fixture_maps.items():
+        rel = f"textures/fixture_{map_name}.png"
+        sha = _write_rgb(root / rel, (texture_size, texture_size), lambda d, im, c=rgb: d.rectangle((0, 0, texture_size - 1, texture_size - 1), fill=c))
+        path = root / rel
+        fixture_textures[map_name] = {
+            "path": rel,
+            "sha256": sha,
+            "bytes": path.stat().st_size,
+            "size_px": [texture_size, texture_size],
+            "colorspace": "sRGB" if map_name == "basecolor" else "Non-Color",
+        }
+    tex_materials = {}
+    for key in required_material_keys:
+        tex_materials[key] = {
+            "display_name": f"Fixture {key}",
+            "pattern": "fixture",
+            "roughness_base": 0.7,
+            "metallic": 0.0,
+            "image_texture_node_count": 4,
+            "uv_map": "UVMap",
+            "basecolor": dict(fixture_textures["basecolor"]),
+            "roughness": dict(fixture_textures["roughness"]),
+            "normal": dict(fixture_textures["normal"]),
+            "ao": dict(fixture_textures["ao"]),
+        }
+    texture_manifest_rel = "textures/texture_manifest.json"
+    texture_manifest = {
+        "schema_version": "m1b-r4a-style-kit-textures-v2",
+        "generated_by": "tools/art_pipeline/style_kit/textures.py",
+        "texture_size_px": texture_size,
+        "maps_per_material": ["basecolor", "roughness", "normal", "ao"],
+        "original_work": True,
+        "external_pixels_used": False,
+        "ai_generated_images_used": False,
+        "reference_images_sampled": False,
+        "materials": tex_materials,
+    }
+    (root / texture_manifest_rel).write_text(json.dumps(texture_manifest, indent=2) + "\n", encoding="utf-8")
+    texture_manifest_sha = sha256_file(root / texture_manifest_rel)
+    material_audit = [
+        {
+            "name": f"Egypt_Fixture_{key}",
+            "style_kit_key": key,
+            "image_texture_node_count": 4,
+            "image_textures": [fixture_textures[m]["path"] for m in ("basecolor", "roughness", "normal", "ao")],
+        }
+        for key in required_material_keys
+    ]
+    required_roles = list(geom_cfg.get("required_part_roles", []))
+    fixture_bones = [
+        "root", "pelvis", "spine", "head",
+        "upper_arm_L", "lower_arm_L", "hand_L", "upper_arm_R", "lower_arm_R", "hand_R",
+        "thigh_L", "shin_L", "foot_L", "thigh_R", "shin_R", "foot_R",
+        "cloth_sash", "cloth_back",
+        "thumb_L", "index_L", "middle_L", "ring_L", "pinky_L",
+        "thumb_R", "index_R", "middle_R", "ring_R", "pinky_R",
+    ]
+    source_parts = [
+        {"name": f"fixture_part_{idx}", "role": role, "vertices": 64, "triangles": 96, "modifier_stack": "Subdivision Surface", "material_slots": ["Egypt_Fixture_skin"]}
+        for idx, role in enumerate(required_roles)
+    ]
+    geometry_audit = {
+        "schema_version": "m1b-r4a-geometry-audit-v1",
+        "source_mode": "fixture high-detail Subdivision/Bevel/Solidify/Cloth-grid/Curve workflow; no Voxel Remesh final surface",
+        "source_part_count": max(int(geom_cfg.get("minimum_source_parts", 120)) + 5, len(source_parts)),
+        "source_parts": source_parts,
+        "final_body_vertices": max(int(geom_cfg.get("minimum_final_vertices", 24000)) + 100, 24100),
+        "final_body_polygons": 30000,
+        "final_body_triangles": max(int(geom_cfg.get("minimum_final_triangles", 40000)) + 100, 40100),
+        "final_team_vertices": 100,
+        "final_team_triangles": 150,
+        "total_final_vertices": 24200,
+        "total_final_triangles": 41000,
+        "bone_count": len(fixture_bones),
+        "bones": fixture_bones,
+        "bone_contract": "16 core + 10 finger + 2 cloth helpers",
+        "no_voxel_remesh_final_surface": True,
+        "applied_modeling_operations": ["Subdivision Surface", "Bevel", "Solidify", "Parametric cloth grid", "Blender Curve tubes"],
+        "body_uv": {"layer_names": ["UVMap"], "loop_count": 100, "mapped_loops": 100, "coverage": 1.0, "uv_min": [0.0, 0.0], "uv_max": [1.0, 1.0], "nondegenerate_faces": 60},
+        "team_uv": {"layer_names": ["UVMap"], "loop_count": 40, "mapped_loops": 40, "coverage": 1.0, "uv_min": [0.0, 0.0], "uv_max": [1.0, 1.0], "nondegenerate_faces": 20},
+        "materials": material_audit,
+    }
+    bake_rel = f"textures/bakes/villager_cycles_ao_{texture_size}.png"
+    bake_sha = _write_rgb(root / bake_rel, (texture_size, texture_size), lambda d, im: d.rectangle((0, 0, texture_size - 1, texture_size - 1), fill=(210, 210, 210)))
+    bake_entry = {"ok": True, "bake_type": "AO", "engine": "CYCLES", "device": "CPU", "samples": 16, "resolution_px": [texture_size, texture_size], "path": bake_rel, "sha256": bake_sha, "bytes": (root / bake_rel).stat().st_size}
+    source_blend_rel = "sources/egypt_villager.blend"
+    source_blend_path = root / source_blend_rel
+    source_blend_path.parent.mkdir(parents=True, exist_ok=True)
+    source_blend_path.write_bytes(b"fixture blender source placeholder")
+    source_blend_sha = sha256_file(source_blend_path)
+    uv_layout_rel = "sources/villager_uv_layout.json"
+    uv_layout_path = root / uv_layout_rel
+    uv_layout_path.write_text(json.dumps({"schema_version": "m1b-r4a-uv-layout-v1", "components": {"body": {"exported_edges": [[[0.0, 0.0], [1.0, 1.0]]]}, "team": {"exported_edges": [[[0.0, 0.0], [1.0, 1.0]]]}}}) + "\n", encoding="utf-8")
+    uv_layout_sha = sha256_file(uv_layout_path)
+    fixture_action_counts = {name: int(count) for name, count in v_exp["actions"].items()}
+    fixture_villager_draft = {
+        "draft_id": "fixture.villager",
+        "style_kit": {
+            "schema_version": texture_manifest["schema_version"],
+            "texture_size_px": texture_size,
+            "original_work": True,
+            "external_pixels_used": False,
+            "ai_generated_images_used": False,
+            "reference_images_sampled": False,
+            "texture_manifest": {"path": texture_manifest_rel, "sha256": texture_manifest_sha, "bytes": (root / texture_manifest_rel).stat().st_size},
+            "material_audit": material_audit,
+        },
+        "geometry_audit": geometry_audit,
+        "anchor_projection_audit": {"schema_version": "m1b-r4a-anchor-projection-v1", "expected_anchor_px": v_exp["anchor_px"], "canvas": [256, 256], "max_error_px": 0.0, "tolerance_px": 0.05, "pass": True},
+        "grounding_audit": {
+            "schema_version": "m1b-r4a-grounding-audit-v1",
+            "max_penetration_px": 0.0,
+            "tolerance_px": 0.5,
+            "pass": True,
+            "actions": {name: {"frames": count, "min_z_per_frame": [0.0] * count, "min_z": 0.0} for name, count in fixture_action_counts.items()},
+        },
+        "cycles_ao_bake": bake_entry,
+        "source_blend_entry": {"path": source_blend_rel, "sha256": source_blend_sha, "bytes": source_blend_path.stat().st_size},
+        "source_blend": source_blend_rel,
+        "source_blend_sha256": source_blend_sha,
+        "uv_layout_source": {"path": uv_layout_rel, "sha256": uv_layout_sha, "bytes": uv_layout_path.stat().st_size},
+    }
+
     runtime_manifest = {
         "schema_version": "m1b-p0-runtime-manifest-v2",
         "status": "P0_FIXTURE",
@@ -368,7 +503,7 @@ def build_validator_fixture(root: Path, config: dict, config_path: Path) -> None
         "direction_projection_tolerance_deg": config["direction_projection_tolerance_deg"],
         "direction_validation": validation,
         "assets": {
-            "villager": {},
+            "villager": fixture_villager_draft,
             "town_center": {
                 "canvas": t_exp["canvas"],
                 "anchor_px": t_exp["anchor_px"],
@@ -415,6 +550,10 @@ def build_validator_fixture(root: Path, config: dict, config_path: Path) -> None
         "terrain_triple_junction_sample.png": (900, 520),
         "scale_zoom_check.png": (1960, 470),
         "m1b_r2_vs_m1b_r3_comparison.png": (1330, 2300),
+        "villager_material_texture_board.png": (1088, 1762),
+        "villager_uv_wireframe_sheet.png": (1340, 1760),
+        "villager_game_closeup_2x.png": (900, 760),
+        "m1b_r3e_vs_r4a_comparison.png": (1640, 1580),
     }
     for pname, psize in preview_specs.items():
         pp = root / "previews" / pname
@@ -431,7 +570,7 @@ def build_validator_fixture(root: Path, config: dict, config_path: Path) -> None
             "breakdown_preview_exists": (root / "previews" / "town_center_breakdown.png").is_file(),
             "missing_panels": [],
         },
-        "required_previews_present": {n: (root / "previews" / n).is_file() for n in ("town_center_views_sheet.png", "town_center_breakdown.png", "town_center_materials.png", "environment_views_sheet.png", "terrain_topdown_masters.png", "terrain_tile_samples.png", "terrain_mosaic_check.png", "terrain_triple_junction_sample.png")},
+        "required_previews_present": {n: (root / "previews" / n).is_file() for n in ("town_center_views_sheet.png", "town_center_breakdown.png", "town_center_materials.png", "environment_views_sheet.png", "terrain_topdown_masters.png", "terrain_tile_samples.png", "terrain_mosaic_check.png", "terrain_triple_junction_sample.png", "villager_idle_8dirs.png", "villager_walk_8dirs.png", "villager_gather_8dirs.png", "villager_build_8dirs.png", "villager_views_sheet.png", "villager_material_texture_board.png", "villager_uv_wireframe_sheet.png", "villager_game_closeup_2x.png", "m1b_r3e_vs_r4a_comparison.png")},
     }
     (root / "previews" / "preview_generation_report.json").write_text(json.dumps(preview_report, indent=2) + "\n", encoding="utf-8")
     for folder, shots in (("screenshots", clean), ("annotated", annotated)):
@@ -660,13 +799,75 @@ def run_negative_fixture_tests(config_path: Path, config: dict, errors: list[str
 
         scenario("missing_annotated_07", missing_annotated_07, "godot_annotated_group_files")
 
+        def missing_texture_map(case: Path) -> None:
+            mp = case / "textures" / "texture_manifest.json"
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            doc["materials"]["skin"].pop("basecolor", None)
+            mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+        def missing_texture_file(case: Path) -> None:
+            (case / "textures" / "fixture_basecolor.png").unlink()
+
+        def zero_image_texture_nodes(case: Path) -> None:
+            mp = case / "manifest_draft.json"
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            doc["assets"]["villager"]["style_kit"]["material_audit"][0]["image_texture_node_count"] = 0
+            mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+        def bad_uv_coverage(case: Path) -> None:
+            mp = case / "manifest_draft.json"
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            doc["assets"]["villager"]["geometry_audit"]["body_uv"]["coverage"] = 0.5
+            mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+        def low_topology(case: Path) -> None:
+            mp = case / "manifest_draft.json"
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            doc["assets"]["villager"]["geometry_audit"]["final_body_vertices"] = 100
+            doc["assets"]["villager"]["geometry_audit"]["final_body_triangles"] = 100
+            mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+        def missing_finger_bones(case: Path) -> None:
+            mp = case / "manifest_draft.json"
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            ga = doc["assets"]["villager"]["geometry_audit"]
+            ga["bones"].remove("thumb_L")
+            ga["bone_count"] = len(ga["bones"])
+            mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+        def missing_required_role(case: Path) -> None:
+            mp = case / "manifest_draft.json"
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            parts = doc["assets"]["villager"]["geometry_audit"]["source_parts"]
+            doc["assets"]["villager"]["geometry_audit"]["source_parts"] = [p for p in parts if p.get("role") != "headcloth_hood"]
+            mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+        def external_texture_claim(case: Path) -> None:
+            mp = case / "textures" / "texture_manifest.json"
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            doc["external_pixels_used"] = True
+            mp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+        def missing_bake_file(case: Path) -> None:
+            (case / "textures" / "bakes" / "villager_cycles_ao_1024.png").unlink()
+
+        scenario("missing_texture_map", missing_texture_map, "villager_texture_material_complete")
+        scenario("missing_texture_file", missing_texture_file, "villager_texture_files_and_hashes")
+        scenario("zero_image_texture_nodes", zero_image_texture_nodes, "villager_material_image_texture_nodes")
+        scenario("bad_uv_coverage", bad_uv_coverage, "villager_geometry_uv_coverage")
+        scenario("low_topology", low_topology, "villager_geometry_topology_thresholds")
+        scenario("missing_finger_bones", missing_finger_bones, "villager_geometry_bone_contract")
+        scenario("missing_required_role", missing_required_role, "villager_geometry_parts_contract")
+        scenario("external_texture_claim", external_texture_claim, "villager_texture_originality")
+        scenario("missing_bake_file", missing_bake_file, "villager_cycles_ao_bake")
+
 
 def main() -> int:
     errors: list[str] = []
     config_path = PIPE / "config" / "p0_egypt_age1.json"
     require(config_path.is_file(), "missing p0_egypt_age1.json", errors)
     config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.is_file() else {}
-    require(config.get("schema_version") == "m1b-p0-egypt-age1-config-v2", "unexpected config schema", errors)
+    require(config.get("schema_version") == "m1b-p0-egypt-age1-config-v3", "unexpected config schema", errors)
     require(config.get("status") == "PROVISIONAL_P0_PROTOTYPE_NOT_CONTENT_PACK", "config must remain P0 provisional", errors)
     require(config.get("not_content_package") is True, "config must not be a content package", errors)
     cam = config.get("camera", {})
@@ -708,12 +909,24 @@ def main() -> int:
         "back_orthographic": [512, 512],
         "left_orthographic": [512, 512],
         "right_orthographic": [512, 512],
-        "head_collar_detail": [512, 512],
+        "head_face_detail": [512, 512],
+        "hand_detail": [512, 512],
+        "collar_detail": [512, 512],
         "tool_basket_detail": [512, 512],
         "material_palette": [512, 512],
         "team_mask_regions": [1024, 512],
         "game_view_pose": [256, 256],
-    }, "villager P01 view contract mismatch", errors)
+        "wireframe_front": [1024, 1024],
+        "wireframe_game": [1024, 1024],
+    }, "villager P01/P14/P15 view contract mismatch", errors)
+    style_cfg_test = config.get("style_kit", {})
+    require(style_cfg_test.get("texture_size_px") == 1024, "Style Kit texture size must be 1024", errors)
+    require(style_cfg_test.get("minimum_image_texture_nodes_per_material") == 4, "Style Kit must require 4 image nodes per material", errors)
+    require(style_cfg_test.get("original_work_required") is True and style_cfg_test.get("external_or_ai_pixels_allowed") is False, "Style Kit originality contract mismatch", errors)
+    require(len(style_cfg_test.get("materials_required", [])) == 22, "Style Kit must cover 22 material recipes", errors)
+    geom_cfg_test = config.get("villager_geometry_contract", {})
+    require(geom_cfg_test.get("no_voxel_remesh_final_surface") is True, "geometry contract must forbid voxel remesh final surface", errors)
+    require(geom_cfg_test.get("minimum_bones", 0) >= 28, "geometry contract must require 28+ bones", errors)
     require((PIPE / "p0_specs" / "PROMPT_COMPLIANCE_M1B-R3.md").is_file(), "missing PROMPT_COMPLIANCE_M1B-R3.md", errors)
     terrain_cfg = config.get("expected_assets", {}).get("terrain", {})
     require(len(terrain_cfg.get("tile_order", [])) == 96, "terrain tile_order must contain 96 tiles (48 base variants + 2 legacy + 45 connections + triple)", errors)
@@ -810,6 +1023,8 @@ def main() -> int:
         require("if j <= -6 or j >= 9" in main_gd and "if j <= -3" in main_gd, "main.gd must use axis-aligned diagonal terrain bands (M1B-R3-E)", errors)
         require("di * di + dj * dj" not in main_gd and "0.55 * float(j)" not in main_gd, "main.gd must not keep legacy stair-step/pond terrain rules", errors)
         require('pass=true' not in main_gd.replace('pass=%s', ''), "main.gd must not hardcode pass=true", errors)
+    for style_rel in ("style_kit/__init__.py", "style_kit/textures.py", "style_kit/materials.py", "style_kit/modeling.py"):
+        require((PIPE / style_rel).is_file(), f"missing Style Kit module {style_rel}", errors)
     char_path = PIPE / "blender_batch_render" / "character_egypt.py"
     render_path = PIPE / "blender_batch_render" / "render_p0.py"
     if char_path.is_file():
@@ -818,6 +1033,9 @@ def main() -> int:
         require("load_direction_table" in char_text and "direction_table" in char_text, "character_egypt.py must read direction data from config", errors)
         require("ANIMATION_FRAME_COUNTS" not in char_text, "character_egypt.py must not hardcode frame counts", errors)
         require("load_animation_spec" in char_text, "character_egypt.py must read animation spec from config", errors)
+        require("generate_texture_library" in char_text and "make_material_library" in char_text, "character_egypt.py must use the image-textured Style Kit", errors)
+        require("no_voxel_remesh_final_surface" in char_text and "Subdivision Surface" in char_text, "character_egypt.py must implement high-detail non-voxel workflow", errors)
+        require("bone_count" in char_text and "uv_coverage_audit" in char_text, "character_egypt.py must export geometry/UV audit", errors)
     assets_path = PIPE / "blender_batch_render" / "assets_egypt.py"
     if assets_path.is_file():
         assets_text = assets_path.read_text(encoding="utf-8")
@@ -839,6 +1057,8 @@ def main() -> int:
         require("gather" in render_text and "build" in render_text, "render_p0.py must render gather and build actions", errors)
         require("terrain_builder" in render_text and "build_terrain_tiles.py" in render_text, "render_p0.py must call the topdown terrain builder for terrain assets", errors)
         require("render_env_views" in render_text and "variant=1" in render_text, "render_p0.py must render environment views and palm variant B", errors)
+        require("generate_texture_library" in render_text and "cycles_ao_bake" in render_text, "render_p0.py must generate Style Kit maps and run the Cycles AO bake", errors)
+        require("wireframe_front" in render_text and "villager_uv_layout.json" in render_text, "render_p0.py must render wireframe previews and export UV layout", errors)
     atlas_path = PIPE / "atlas_builder" / "build_atlases.py"
     if atlas_path.is_file():
         atlas_text = atlas_path.read_text(encoding="utf-8")
@@ -868,7 +1088,7 @@ def main() -> int:
             print(f"ART_PIPELINE_SELFTEST_ERROR {err}", file=sys.stderr)
         print(f"ART_PIPELINE_SELFTEST_FAILED errors={len(errors)}", file=sys.stderr)
         return 1
-    print("ART_PIPELINE_SELFTEST_OK checks=passed negative_fixtures=19")
+    print("ART_PIPELINE_SELFTEST_OK checks=passed negative_fixtures=28")
     return 0
 
 

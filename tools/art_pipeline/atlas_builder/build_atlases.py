@@ -20,7 +20,7 @@ try:
 except ImportError:  # pragma: no cover - workstation dependency
     np = None
 
-DEFAULT_RENDER_DIR = Path.home() / ".warfire" / "smoke" / "m1b-r3-work-20261222"
+DEFAULT_RENDER_DIR = Path.home() / ".warfire" / "smoke" / "m1b-r4a-villager-20261222"
 DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "config" / "p0_egypt_age1.json"
 
 
@@ -633,89 +633,279 @@ def make_orientation_reference(runtime_dir: Path, runtime_manifest: dict, config
 
 
 def make_villager_views_sheet(runtime_dir: Path, runtime_manifest: dict, out_path: Path) -> None:
-    """Compose P01/P14/P15 delivery views into a single labelled review sheet."""
+    """Compose M1B-R4-A P01/P14/P15 delivery and diagnostic views into one review sheet."""
     views = runtime_manifest["assets"]["villager"].get("views", {})
-    width, height = 1600, 1220
+    width, height = 1760, 1880
     sheet = Image.new("RGB", (width, height), (36, 43, 47))
     draw = ImageDraw.Draw(sheet)
     font_title = load_font(25)
     font_h = load_font(18)
     font_m = load_font(14)
     font_s = load_font(12)
-    draw.text((32, 18), "EGYPT AGE I VILLAGER | P01 / P14 / P15 DELIVERY VIEWS | M1B-R3-A", fill=(246, 224, 168), font=font_title)
-    draw.text((32, 54), "Natural A-Pose rest model + fitted headcloth + layered usekh collar + pleated kilt + sandals + basket/hoe; same model, scale and materials as runtime frames.", fill=(205, 212, 200), font=font_m)
+    draw.text((24, 16), "EGYPT AGE I VILLAGER | P01 / P14 / P15 DELIVERY VIEWS | M1B-R4-A HIGH-DETAIL SAMPLE", fill=(246, 224, 168), font=font_title)
+    draw.text((24, 52), "Original A-Pose model: Subdivision/Bevel/Solidify/Cloth/Curve workflow, 28-bone rig, UVMap, 22 image-textured PBR materials; runtime frames use the exact same model and materials.", fill=(205, 212, 200), font=font_m)
 
     def place_view(key: str, box: tuple[int, int, int, int], label: str, bg=(44, 54, 58)) -> None:
         x0, y0, w, h = box
         draw.rectangle((x0, y0, x0 + w, y0 + h), fill=bg, outline=(84, 96, 98))
         entry = views.get(key, {})
-        rel = entry.get("path")
+        rel = entry.get("path") if isinstance(entry, dict) else None
         if rel and (runtime_dir / rel).is_file():
             im = Image.open(runtime_dir / rel).convert("RGBA")
-            im.thumbnail((w - 8, h - 8), Image.Resampling.LANCZOS)
+            im.thumbnail((w - 8, h - 28), Image.Resampling.LANCZOS)
             px = x0 + (w - im.width) // 2
-            py = y0 + (h - im.height) // 2
+            py = y0 + 26 + (h - 28 - im.height) // 2
             sheet.paste(im, (px, py), im)
         else:
-            draw.text((x0 + 10, y0 + 10), f"MISSING: {rel}", fill=(255, 120, 110), font=font_m)
+            draw.text((x0 + 10, y0 + 30), f"MISSING: {rel}", fill=(255, 120, 110), font=font_m)
         draw.rectangle((x0, y0, x0 + w, y0 + 24), fill=(36, 43, 47))
         draw.text((x0 + 6, y0 + 4), label, fill=(240, 228, 190), font=font_s)
 
-    # Row 1: A-Pose orthographic front / back / left / right
-    top_y = 84
-    for idx, (key, label) in enumerate(
-        [
-            ("front_orthographic", "A-Pose FRONT (local +Y front)"),
-            ("back_orthographic", "A-Pose BACK"),
-            ("left_orthographic", "A-Pose LEFT (character +X side)"),
-            ("right_orthographic", "A-Pose RIGHT (character -X side)"),
-        ]
-    ):
-        place_view(key, (32 + idx * 388, top_y, 372, 356), label)
+    row1 = [
+        ("front_orthographic", "A-Pose FRONT (local +Y)"),
+        ("back_orthographic", "A-Pose BACK"),
+        ("left_orthographic", "A-Pose LEFT (character +X)"),
+        ("right_orthographic", "A-Pose RIGHT (character -X)"),
+    ]
+    for idx, (key, label) in enumerate(row1):
+        place_view(key, (24 + idx * 424, 86, 410, 412), label)
 
-    # Row 2: details, mask regions, game view
-    row2_y = 462
-    place_view("head_collar_detail", (32, row2_y, 286, 330), "Headcloth + face + usekh collar detail")
-    place_view("tool_basket_detail", (330, row2_y, 286, 330), "Isolated hoe + woven basket")
-    place_view("team_mask_regions", (628, row2_y, 600, 330), "Team Color Mask regions | left = front (S), right = back (N)", bg=(52, 42, 42))
-    x_team = 628
-    draw.text((x_team + 150, row2_y + 300), "FRONT (S)", fill=(240, 200, 190), font=font_s)
-    draw.text((x_team + 450, row2_y + 300), "BACK (N)", fill=(240, 200, 190), font=font_s)
-    place_view("game_view_pose", (1240, row2_y, 328, 330), "Fixed game view | Yaw 45 / Elev 30 | idle NE f0")
+    row2 = [
+        ("head_face_detail", "Head / face detail"),
+        ("hand_detail", "Right hand + folk grip detail"),
+        ("collar_detail", "Four-layer usekh collar + beads"),
+        ("tool_basket_detail", "Isolated hoe + woven basket"),
+    ]
+    for idx, (key, label) in enumerate(row2):
+        place_view(key, (24 + idx * 424, 514, 410, 386), label)
 
-    # Row 3: material palette + notes
-    row3_y = 812
-    place_view("material_palette", (32, row3_y, 420, 388), "Material palette | same material library as model")
-    material_order = views.get("material_palette", {}).get("material_order", [])
-    if not material_order:
-        material_order = ["skin", "linen", "lapis", "terracotta", "gold", "bronze", "palm wood", "leather", "basket weave", "team cloth"]
-    # Palette sphere layout was 5 columns x 2 rows:
-    for idx, label in enumerate(material_order[:10]):
-        col = idx % 5
-        row = idx // 5
-        cx = 32 + 42 + col * 84
-        cy = row3_y + 95 + row * 88
-        draw.text((cx - 28, cy + 22), label, fill=(206, 214, 202), font=load_font(10))
-    notes_x = 482
-    draw.rectangle((notes_x, row3_y, 1568, row3_y + 388), fill=(43, 52, 56), outline=(82, 96, 98))
-    draw.text((notes_x + 18, row3_y + 14), "DELIVERY NOTES (P0 PROVISIONAL / IN_REVIEW)", fill=(243, 224, 180), font=font_h)
+    row3 = [
+        ("wireframe_front", "UV-carrying source-part clay + wireframe | front"),
+        ("wireframe_game", "Wireframe | fixed game camera"),
+        ("game_view_pose", "Fixed game view | Yaw45/Elev30 | idle NE f0"),
+        ("team_mask_regions", "Local Team Color Mask | front (S) / back (N)"),
+    ]
+    for idx, (key, label) in enumerate(row3):
+        place_view(key, (24 + idx * 424, 916, 410, 386), label, bg=(52, 42, 42) if key == "team_mask_regions" else (44, 54, 58))
+
+    row4_y = 1318
+    place_view("material_palette", (24, row4_y, 500, 510), "Material palette | 16 textured materials")
+    notes_x, notes_w = 548, 1188
+    draw.rectangle((notes_x, row4_y, notes_x + notes_w, row4_y + 510), fill=(43, 52, 56), outline=(82, 96, 98))
+    draw.text((notes_x + 18, row4_y + 14), "DELIVERY NOTES (P0 PROVISIONAL / IN_REVIEW)", fill=(243, 224, 180), font=font_h)
+    geom = runtime_manifest["assets"]["villager"].get("geometry_summary", {})
     notes = [
-        "Model: natural A-Pose rest model, 16-bone EgyptVillagerRig, voxel-fused continuous skin volume.",
-        "Clothing & props: fitted striped linen headcloth with back drape/lappets/knot, four-band usekh collar,",
-        "pleated linen kilt with wrap/side wrap and blue front panel, strapped sandals, left-hip basket, right-hand hoe.",
-        "Materials: procedural skin/linen/lapis/terracotta/sandstone-gold/bronze/palm wood/leather/basket/team cloth;",
-        "roughness and metallic values separate cloth, skin, metal and wood (no uniform plastic shading).",
-        "Team Color Mask: headcloth headband, waist sash, hanging side sash + tail, left upper arm band, right wrist band;",
-        "target 3%-10% opaque coverage per frame; skin/linen/metal/wood remain untinted.",
+        "Workflow: high-detail Subdivision Surface + Bevel + Solidify + folded cloth grids + Blender Curve ropes/lashings.",
+        f"Geometry: {geom.get('total_final_vertices', '?')} final vertices / {geom.get('total_final_triangles', '?')} triangles; {geom.get('source_part_count', '?')} tracked source/template parts.",
+        "Rig: 28 bones = 16 core locomotion/arm/hand/leg bones + 10 individual finger bones + 2 cloth helper bones.",
+        "UV: every rendered mesh has UVMap; reported body/team loop coverage is 100%.",
+        "Materials: 22 original Style Kit material recipes; each uses BaseColor + Roughness + Normal + AO Image Texture nodes.",
+        "Clothing & props: fitted striped headcloth (cap, drape, lappets, knot/tails), four usekh bands + amber/blue/red beads,",
+        "pleated linen kilt with wrap/front and decorated front panel, strapped sandals, woven basket with real warp/weft and hoe.",
+        "Team Color Mask: headband, waist sash, hanging side sash/tail, left upper arm band and right wrist band only.",
+        "Mask budget: 3%-10% per frame (not relaxed); skin, linen, metal, wood and eyes retain natural colors.",
         "Animations (P0 PROVISIONAL): Idle 8f @8 FPS, Walk 10f @10 FPS, Gather 8f @8 FPS, Build 8f @8 FPS; all 8 directions.",
-        "Canvas 256x256, anchor (128, 208), visible height target 128-160 px, transparent RGBA, no crop.",
-        "Backlog / not delivered: Attack/Hurt/Death action set, production topology/UV cleanup, final frame rates, final art sign-off.",
+        "Canvas 256x256, anchor (128, 208), visible height 128-160 px, transparent RGBA, no crop.",
+        "Backlog / not delivered: final art sign-off, production texture compression, Attack/Hurt/Death action set, final frame rates.",
     ]
     for idx, line in enumerate(notes):
-        draw.text((notes_x + 18, row3_y + 58 + idx * 29), line, fill=(206, 214, 202), font=font_s)
-    draw.text((32, 1196), "Views use the same exported model/materials as runtime frames; review sheet only, not referenced by runtime_manifest.json.", fill=(170, 180, 172), font=font_s)
+        draw.text((notes_x + 18, row4_y + 58 + idx * 35), line, fill=(206, 214, 202), font=font_s)
+    draw.text((24, height - 28), "Review sheet only; generated from the same exported runtime model/materials. No reference-image or AI pixels are embedded.", fill=(170, 180, 172), font=font_s)
     ensure_parent(out_path)
     sheet.save(out_path, format="PNG")
+
+
+def make_material_texture_board(render_dir: Path, draft: dict, out_path: Path) -> dict:
+    """Render a labelled BaseColor/Roughness/Normal/AO contact sheet from the Texture Manifest."""
+    style = draft.get("assets", {}).get("villager", {}).get("style_kit", {})
+    manifest_rel = style.get("texture_manifest", {}).get("path", "textures/texture_manifest.json")
+    manifest_path = render_dir / manifest_rel
+    if not manifest_path.is_file():
+        print(f"MATERIAL_BOARD_SKIPPED missing={manifest_path}", file=sys.stderr)
+        return {"written": False, "missing": str(manifest_path)}
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    materials = manifest.get("materials", {})
+    keys = list(materials.keys())
+    cell = 128
+    cell_gap = 6
+    label_h = 26
+    row_h = cell + label_h + 20
+    margin = 18
+    two_materials_w = 8 * (cell + cell_gap)
+    width = margin * 2 + two_materials_w
+    header_h = 96
+    height = header_h + math.ceil(len(keys) / 2.0) * row_h + 54
+    sheet = Image.new("RGB", (width, height), (35, 42, 46))
+    draw = ImageDraw.Draw(sheet)
+    draw.text((margin, 16), "M1B-R4-A STYLE KIT | ORIGINAL PROCEDURAL PBR TEXTURE BOARD", fill=(246, 224, 168), font=load_font(24))
+    draw.text((margin, 50), f"{len(keys)} materials × 4 maps = {len(keys) * 4} textures | {manifest.get('texture_size_px', '?')}×{manifest.get('texture_size_px', '?')} px | BaseColor / Roughness / Normal / AO", fill=(205, 212, 200), font=load_font(14))
+    draw.text((margin, 72), "Original project-authored deterministic procedural synthesis. No external, downloaded, AI-generated, or reference-image pixels used.", fill=(205, 212, 200), font=load_font(13))
+    map_names = ["basecolor", "roughness", "normal", "ao"]
+    map_titles = ["BaseColor", "Roughness", "Normal", "AO"]
+    for mat_idx, key in enumerate(keys):
+        row = mat_idx // 2
+        pair = mat_idx % 2
+        x0 = margin + pair * 4 * (cell + cell_gap)
+        y0 = header_h + row * row_h
+        entry = materials[key]
+        draw.text((x0, y0), f"{key} | {entry.get('display_name', key)} | image nodes={entry.get('image_texture_node_count', 4)}", fill=(240, 228, 190), font=load_font(12))
+        for j, map_name in enumerate(map_names):
+            map_info = entry.get(map_name, {})
+            map_rel = map_info.get("path", "")
+            map_path = render_dir / map_rel
+            x = x0 + j * (cell + cell_gap)
+            y = y0 + label_h
+            draw.rectangle((x - 1, y - 1, x + cell, y + cell), fill=(46, 55, 59), outline=(86, 98, 101))
+            if map_path.is_file():
+                with Image.open(map_path) as tex:
+                    sheet.paste(tex.convert("RGB").resize((cell, cell), Image.Resampling.LANCZOS), (x, y))
+            draw.text((x + 3, y + cell + 3), map_titles[j], fill=(190, 201, 194), font=load_font(10))
+    draw.text((margin, height - 34), "All maps are generated into the external evidence directory only; repository contains text generators/configuration, not binary textures.", fill=(170, 180, 172), font=load_font(12))
+    ensure_parent(out_path)
+    sheet.save(out_path, format="PNG")
+    return {"written": True, "path": out_path.relative_to(render_dir).as_posix(), "size": [width, height], "materials": len(keys)}
+
+
+def make_uv_wireframe_sheet(render_dir: Path, runtime_dir: Path, runtime_manifest: dict, out_path: Path) -> dict:
+    """Compose wireframe diagnostic renders and the exported UV layout."""
+    views = runtime_manifest["assets"]["villager"].get("views", {})
+    uv_json_path = render_dir / "sources" / "villager_uv_layout.json"
+    width, height = 1340, 1760
+    sheet = Image.new("RGB", (width, height), (35, 42, 46))
+    draw = ImageDraw.Draw(sheet)
+    draw.text((20, 14), "M1B-R4-A VILLAGER | WIREFRAME + UV LAYOUT DIAGNOSTIC", fill=(246, 224, 168), font=load_font(22))
+    draw.text((20, 44), "Top: source-part clay + wireframe (front / game camera). Bottom: every rendered mesh carries UVMap; tiled raw-UV view (u,v mod 1).", fill=(205, 212, 200), font=load_font(13))
+    panel = 620
+    top_y = 78
+    for idx, key in enumerate(("wireframe_front", "wireframe_game")):
+        rel = views.get(key, {}).get("path")
+        x = 30 + idx * 650
+        draw.rectangle((x, top_y, x + panel, top_y + panel), fill=(25, 31, 34), outline=(86, 98, 101))
+        if rel and (runtime_dir / rel).is_file():
+            im = Image.open(runtime_dir / rel).convert("RGBA")
+            im.thumbnail((panel - 8, panel - 8), Image.Resampling.LANCZOS)
+            sheet.paste(im, (x + (panel - im.width) // 2, top_y + (panel - im.height) // 2), im)
+        else:
+            draw.text((x + 12, top_y + 12), f"MISSING {rel}", fill=(255, 120, 110), font=load_font(14))
+        draw.rectangle((x, top_y, x + 260, top_y + 24), fill=(35, 42, 46))
+        draw.text((x + 6, top_y + 4), key, fill=(240, 228, 190), font=load_font(12))
+
+    uv_x, uv_y, uv_size = 170, 720, 1000
+    draw.rectangle((uv_x, uv_y, uv_x + uv_size, uv_y + uv_size), fill=(23, 29, 32), outline=(92, 105, 108))
+    draw.text((uv_x + 10, uv_y + 8), "UVMap layout | body (warm) / team cloth (red) | raw UV wrapped into [0,1)", fill=(235, 226, 190), font=load_font(13))
+    uv_summary = {"available": False, "components": {}}
+    if uv_json_path.is_file():
+        uv_data = json.loads(uv_json_path.read_text(encoding="utf-8"))
+        uv_summary["available"] = True
+        for comp, color in (("body", (225, 203, 156)), ("team", (225, 92, 78))):
+            edges = uv_data.get("components", {}).get(comp, {}).get("exported_edges", [])
+            uv_summary["components"][comp] = len(edges)
+            for edge in edges:
+                try:
+                    (u0, v0), (u1, v1) = edge
+                    p0 = (uv_x + int((float(u0) % 1.0) * (uv_size - 1)), uv_y + int((1.0 - (float(v0) % 1.0)) * (uv_size - 1)))
+                    p1 = (uv_x + int((float(u1) % 1.0) * (uv_size - 1)), uv_y + int((1.0 - (float(v1) % 1.0)) * (uv_size - 1)))
+                    draw.line((p0[0], p0[1], p1[0], p1[1]), fill=color, width=1)
+                except (TypeError, ValueError):
+                    continue
+    else:
+        draw.text((uv_x + 12, uv_y + 46), "MISSING sources/villager_uv_layout.json", fill=(255, 120, 110), font=load_font(14))
+    ensure_parent(out_path)
+    sheet.save(out_path, format="PNG")
+    return {"written": uv_json_path.is_file(), "size": [width, height], "uv_edges": uv_summary}
+
+
+def _composite_team_mask_rgba(base_path: Path, mask_path: Path, team_rgb: tuple[int, int, int]) -> Image.Image:
+    base = Image.open(base_path).convert("RGBA")
+    mask = Image.open(mask_path).convert("RGBA")
+    if mask.size != base.size:
+        mask = mask.resize(base.size, Image.Resampling.LANCZOS)
+    bp = list(base.getdata())
+    mp = list(mask.getdata())
+    out = []
+    tr, tg, tb = team_rgb
+    for (r, g, b, a), (_mr, _mg, _mb, ma) in zip(bp, mp):
+        if ma <= 4:
+            out.append((r, g, b, a))
+            continue
+        lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0
+        factor = 0.50 + max(0.0, min(0.58, lum)) * 1.02
+        nr = max(0, min(255, int(round(tr * factor))))
+        ng = max(0, min(255, int(round(tg * factor))))
+        nb = max(0, min(255, int(round(tb * factor))))
+        mf = ma / 255.0
+        out.append((int(r * (1.0 - mf) + nr * mf), int(g * (1.0 - mf) + ng * mf), int(b * (1.0 - mf) + nb * mf), a))
+    result = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    result.putdata(out)
+    return result
+
+
+def make_game_closeup_2x(render_dir: Path, runtime_dir: Path, runtime_manifest: dict, config: dict, out_path: Path) -> dict:
+    """Compose a 2x review close-up from an actual runtime idle frame + local Team mask."""
+    frames = runtime_manifest["assets"]["villager"].get("runtime_frames", {}).get("idle", {}).get("NE", [])
+    if not frames:
+        print("CLOSEUP_2X_SKIPPED missing idle NE frame", file=sys.stderr)
+        return {"written": False}
+    frame = frames[0]
+    beauty_path = runtime_dir / frame["texture"]
+    mask_path = runtime_dir / frame["mask_texture"]
+    blue_hex = str(config.get("team_colors", {}).get("blue", "#3F8CFF")).lstrip("#")
+    blue_rgb = tuple(int(blue_hex[i:i + 2], 16) for i in (0, 2, 4))
+    sprite = _composite_team_mask_rgba(beauty_path, mask_path, blue_rgb).resize((512, 512), Image.Resampling.LANCZOS)
+    canvas = Image.new("RGB", (900, 760), (33, 40, 44))
+    draw = ImageDraw.Draw(canvas)
+    draw.text((28, 18), "M1B-R4-A | 2× GAME CLOSE-UP | IDLE NE f0 (blue team mask)", fill=(246, 224, 168), font=load_font(22))
+    draw.text((28, 50), "Runtime frame from the same 256×256 sprite atlas, shown at 2× on a neutral review plate. Review only, not runtime asset.", fill=(205, 212, 200), font=load_font(13))
+    shadow = Image.new("RGBA", (560, 170), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shadow)
+    sd.ellipse((42, 34, 518, 142), fill=(8, 10, 12, 120))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(18))
+    canvas_rgba = canvas.convert("RGBA")
+    canvas_rgba.alpha_composite(shadow, (170, 545))
+    canvas_rgba.alpha_composite(sprite, (194, 130))
+    canvas = canvas_rgba.convert("RGB")
+    draw = ImageDraw.Draw(canvas)
+    draw.rectangle((194, 130, 706, 642), outline=(92, 105, 108), width=2)
+    draw.text((28, 704), "Local mask: headband + waist sash + hanging sash + left arm band + right wrist band. Skin/linen/metal/wood stay natural.", fill=(190, 201, 194), font=load_font(13))
+    ensure_parent(out_path)
+    canvas.save(out_path, format="PNG")
+    return {"written": True, "size": [900, 760], "source_frame": frame["texture"]}
+
+
+def make_m1b_r3e_vs_r4a_comparison(render_dir: Path, reference_runtime_dir: Path, out_path: Path) -> dict:
+    """Compose REVIEW-ONLY same-angle comparison against the read-only M1B-R3-E runtime."""
+    runtime_dir = render_dir / "runtime"
+    pairs = [
+        ("R3-E A-Pose front", reference_runtime_dir / "villager_views" / "front_orthographic.png", runtime_dir / "villager_views" / "front_orthographic.png"),
+        ("R3-E game NE idle f0", reference_runtime_dir / "units" / "egypt" / "age_01" / "villager" / "idle" / "idle_NE_000.png", runtime_dir / "units" / "egypt" / "age_01" / "villager" / "idle" / "idle_NE_000.png"),
+    ]
+    missing = [str(p) for _, old, new in pairs for p in (old, new) if not p.is_file()]
+    if missing:
+        print("R3E_VS_R4A_SKIPPED missing=" + ",".join(missing[:4]), file=sys.stderr)
+        return {"written": False, "missing": missing}
+    width, height = 1640, 1580
+    sheet = Image.new("RGB", (width, height), (35, 42, 46))
+    draw = ImageDraw.Draw(sheet)
+    draw.text((24, 16), "REVIEW ONLY — NOT RUNTIME ASSET | M1B-R3-E vs M1B-R4-A (same camera angles)", fill=(246, 224, 168), font=load_font(23))
+    draw.text((24, 50), "Read-only prior runtime vs current runtime. Comparison is manual review aid; it is never referenced by runtime_manifest.json.", fill=(205, 212, 200), font=load_font(13))
+    positions = [(24, 92), (832, 92), (24, 842), (832, 842)]
+    sizes = [(760, 710), (760, 710), (760, 700), (760, 700)]
+    for idx, ((label, old_path, new_path), (x, y), (w, h)) in enumerate(zip(pairs * 2, positions, sizes)):
+        # First two panels: top row old/new front; last two: bottom row old/new game.
+        pair_idx = idx // 2
+        use_new = idx % 2 == 1
+        _, old_p, new_p = pairs[pair_idx]
+        img_path = new_p if use_new else old_p
+        tag = "M1B-R4-A (current)" if use_new else "M1B-R3-E (read-only prior)"
+        draw.rectangle((x, y, x + w, y + h), fill=(44, 54, 58), outline=(86, 98, 101))
+        im = Image.open(img_path).convert("RGBA")
+        im.thumbnail((w - 12, h - 34), Image.Resampling.LANCZOS)
+        sheet.paste(im, (x + (w - im.width) // 2, y + 28 + (h - 34 - im.height) // 2), im)
+        draw.rectangle((x, y, x + w, y + 26), fill=(35, 42, 46))
+        draw.text((x + 6, y + 5), f"{pairs[pair_idx][0]} | {tag}", fill=(240, 228, 190), font=load_font(13))
+    ensure_parent(out_path)
+    sheet.save(out_path, format="PNG")
+    return {"written": True, "size": [width, height], "reference_runtime": str(reference_runtime_dir)}
 
 
 def _tint_mask_panel(mask_img: Image.Image, size: tuple[int, int], color: tuple[int, int, int]) -> Image.Image:
@@ -930,7 +1120,7 @@ def make_m1b_r2_vs_m1b_r3_comparison(render_dir: Path, r2_runtime_dir: Path, out
     width, height = 1330, 110 + len(rows) * row_h + 30
     sheet = Image.new("RGB", (width, height), (35, 43, 47))
     draw = ImageDraw.Draw(sheet)
-    draw.text((24, 14), "REVIEW ONLY - NOT RUNTIME ASSET | M1B-R2 vs M1B-R3 (P0 Egyptian art rework)", fill=(246, 224, 168), font=font_title)
+    draw.text((24, 14), "REVIEW ONLY - NOT RUNTIME ASSET | M1B-R2 vs current runtime (historical R2 regression reference)", fill=(246, 224, 168), font=font_title)
     draw.text((24, 46), "M1B-R2: read-only prior evidence runtime (~/.warfire/smoke/m1b-r2-egypt-art-20261222/runtime); M1B-R3: fresh runtime built from current scripts.", fill=(200, 208, 198), font=font_small)
     draw.text((24, 62), "Left column = M1B-R2 (old direction mapping / old town & terrain / 2 actions) | Right column = M1B-R3 (corrected mapping / 4 actions / P03 town / 96-tile terrain / 2-variant palm).", fill=(200, 208, 198), font=font_small)
     draw.text((col_x[0], 86), "M1B-R2 (read-only prior evidence)", fill=(243, 224, 180), font=font_label)
@@ -1111,6 +1301,7 @@ def main() -> int:
     parser.add_argument("--m1b-reference-dir", type=Path, default=None, help="optional review-only M1B initial reference images for comparison preview")
     parser.add_argument("--m1b-r-reference-dir", type=Path, default=Path.home() / ".warfire" / "smoke" / "m1-p0-egypt-art-20261221" / "runtime")
     parser.add_argument("--m1b-r2-reference-dir", type=Path, default=None, help="optional read-only M1B-R2 runtime for m1b_r2_vs_m1b_r3_comparison.png")
+    parser.add_argument("--m1b-r3e-reference-dir", type=Path, default=None, help="optional read-only M1B-R3-E runtime for m1b_r3e_vs_r4a_comparison.png")
     args = parser.parse_args()
     render_dir = args.render_dir.resolve()
     config = json.loads(args.config.read_text(encoding="utf-8"))
@@ -1281,6 +1472,12 @@ def main() -> int:
     runtime_manifest = json.loads(json.dumps(runtime_manifest))
     rewrite_paths(runtime_manifest)
 
+    r4a_geometry = draft.get("assets", {}).get("villager", {}).get("geometry_audit", {})
+    runtime_manifest["assets"]["villager"]["geometry_summary"] = {
+        key: r4a_geometry.get(key)
+        for key in ("total_final_vertices", "total_final_triangles", "source_part_count", "bone_count", "no_voxel_remesh_final_surface")
+    }
+
     # Compose the review team-mask region diagram from runtime idle front/back masks.
     mask_regions_path = runtime_dir / "villager_views" / "team_mask_regions.png"
     mask_region_entry = make_team_mask_regions(runtime_dir, runtime_manifest, mask_regions_path)
@@ -1315,10 +1512,37 @@ def main() -> int:
     make_terrain_topdown_masters_sheet(runtime_dir, runtime_manifest, render_dir / "previews" / "terrain_topdown_masters.png")
     make_terrain_triple_junction_sample(runtime_dir, runtime_manifest, render_dir / "previews" / "terrain_triple_junction_sample.png")
 
+    material_board_info = make_material_texture_board(render_dir, draft, render_dir / "previews" / "villager_material_texture_board.png")
+    uv_wire_info = make_uv_wireframe_sheet(render_dir, runtime_dir, runtime_manifest, render_dir / "previews" / "villager_uv_wireframe_sheet.png")
+    closeup_info = make_game_closeup_2x(render_dir, runtime_dir, runtime_manifest, config, render_dir / "previews" / "villager_game_closeup_2x.png")
+    comparison_info = {"written": False, "missing": ["argument_not_supplied"]}
+    if args.m1b_r3e_reference_dir is not None:
+        comparison_info = make_m1b_r3e_vs_r4a_comparison(
+            render_dir,
+            args.m1b_r3e_reference_dir.resolve(),
+            render_dir / "previews" / "m1b_r3e_vs_r4a_comparison.png",
+        )
+
+    preview_missing = sorted(set(town_views_missing))
+    if not material_board_info.get("written"):
+        preview_missing.append("villager_material_texture_board.png")
+    if not uv_wire_info.get("written"):
+        preview_missing.append("villager_uv_wireframe_sheet.png")
+    if not closeup_info.get("written"):
+        preview_missing.append("villager_game_closeup_2x.png")
+    if args.m1b_r3e_reference_dir is not None and not comparison_info.get("written"):
+        preview_missing.append("m1b_r3e_vs_r4a_comparison.png")
+
     preview_report = {
         "schema_version": "m1b-preview-generation-report-v1",
         "generated_by": "tools/art_pipeline/atlas_builder/build_atlases.py",
-        "missing": sorted(set(town_views_missing)),
+        "missing": preview_missing,
+        "villager_r4a": {
+            "material_texture_board": material_board_info,
+            "uv_wireframe_sheet": uv_wire_info,
+            "game_closeup_2x": closeup_info,
+            "m1b_r3e_vs_r4a_comparison": comparison_info,
+        },
         "town_views_sheet": {
             "path": "previews/town_center_views_sheet.png",
             "breakdown_source": town_views.get("breakdown", {}).get("path"),
@@ -1329,6 +1553,15 @@ def main() -> int:
         "required_previews_present": {
             name: (render_dir / "previews" / name).is_file()
             for name in (
+                "villager_idle_8dirs.png",
+                "villager_walk_8dirs.png",
+                "villager_gather_8dirs.png",
+                "villager_build_8dirs.png",
+                "villager_views_sheet.png",
+                "villager_material_texture_board.png",
+                "villager_uv_wireframe_sheet.png",
+                "villager_game_closeup_2x.png",
+                "m1b_r3e_vs_r4a_comparison.png",
                 "town_center_views_sheet.png",
                 "town_center_breakdown.png",
                 "town_center_materials.png",
