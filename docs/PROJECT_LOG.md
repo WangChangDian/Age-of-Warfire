@@ -14,6 +14,15 @@
 
 ## 2. 近期摘要
 
+### 2026-12-22（GOV-002：M1B-R3-E 视觉复核结论、art_assets 只读规则与台账收口，状态 IN_REVIEW）
+
+- **项目负责人视觉结论（U-D1（M1B-R3-E）= C / REWORK）**：R3-E 相对之前改善很多，但模型/视觉风格/细节与 `docs/烽火纪元美术与架构`、`docs/art/ART_DIRECTION.md` 与 P00–P15 定义仍有很大差距 → P0 视觉不通过，M1B-R3-E 保持 IN_REVIEW/REWORK；不冻结风格、不批量生产、不进入 P1。
+- **独立复核结论（已登记台账）**：M1B-R3-E 技术复核通过（Validator 291/291、6 clean + 6 annotated 共 12 张真实 Godot 截图复现一致、D-015/D-016 修复成立、19 个负向夹具）；D-007/D-015/D-016 转 VERIFIED/CLOSED；D-009/D-011/D-012/D-013/D-014 技术复核通过、待项目负责人确认关闭；D-008 转 REWORK（美术质量迭代，保持 IN_REVIEW）；D-010 ACCEPTED；D-004 DEFERRED（U-D2）。根因补充：现方案以 primitive/cone/ico + Voxel Remesh + 纯程序化噪点为主，`.blend` 约 36k 三角、0 个 Image Texture 节点，缺高细节造型、UV 贴图/烘焙、布褶与服饰工艺。
+- **art_assets 负责人只读永久规则（U-D6）**：`art_assets/**` 为项目负责人参考图库，由负责人自行提交；执行者永久只读，不得修改/删除/暂存/提交/stash/checkout/还原/备份/临时恢复；工作区存在负责人未提交改动属正常；SHA/校验使用干净的临时 git worktree 或只读 HEAD/tree 对象，不得为跑校验移动/还原 `art_assets/**`。
+- **下一阶段建模优先（U-D7）**：M1B-R4 系列以高保真建模为第一优先级（R4-A 古埃及 Age I 村民高保真建模与共享 Style/Modeling Kit 材质样板；R4-B/C/D 任务书另行发布，当前 PLANNED）；参考图只作参考，最终以 docs 刻画与风格为准。
+- **台账更新**：`docs/management/README.md`（§3.1 只读区与自标状态规则）、`DECISIONS.md`（U-D1（M1B-R3-E）、U-D6、U-D7）、`REVIEW_LOG.md`（独立复核行）、`TASK_BOARD.md`（M1B-R3-E REWORK；新增 M1B-R4-A/B/C/D PLANNED；GOV-002 IN_REVIEW；去除重复的 M1B-R3-D 行）、`DEFECT_REGISTER.md`（按上述更新）、`docs/STATUS.md` 同步。
+- **校验**：`git diff --cached --check` 通过；`SHA256SUMS.txt` 按已提交索引重生成（836 条，移除 HEAD 47e5cd0 删除 21 张旧图后残留的 21 条缺失条目；`art_assets/**` 仍按已提交 blob 记录，未按负责人未提交工作区重算）；按索引/HEAD blob 字节逐一核对 836/836 哈希一致且 tracked 覆盖完整（`tracked-coverage=complete`；在干净临时 worktree 直接跑 `tools/verify_sha256sums.py` 时 `backend/spring-app/mvnw.cmd` 会因 `backend/spring-app/.gitattributes` 的 `*.cmd text eol=crlf` 检出为 CRLF 与 blob 哈希不同，这是既有检出/行尾约定，按 blob 字节核对一致；未为此修改 `.gitattributes` 或该文件）。`python3 tools/check_docs_links.py` 在 HEAD 基线与本次修改后均有 **21 个既有失败**（全部来自负责人提交 47e5cd0 删除 `docs/烽火纪元美术与架构/images/02/media/image1..21.jpg` 后 `docs/烽火纪元美术与架构/02_20大文明阵营详细设计方案_v1.5.md` 仍引用这些图；该目录属 A/B/C 负责人只读范围，执行者不得修改或恢复图片）；执行者修改的 docs 文件本身无新增断链（链接检查输出 21 个错误全部在该只读文档）。提交 `docs(management): 记录 R3-E 视觉复核结论与 art_assets 只读规则` 并推送。未修改 `art_assets/**`、`game/**`、内容包/Schema/协议/地图、A/B/C、P00–P15、ADR/UNSET、`temperate_v1`；未配置 LFS、未运行 `--full`。
+
 ### 2026-12-21（M1A 环境检查 + M1B P0 古埃及美术与坐标技术验证）
 
 - **M1A 本机生产环境检查（只读）**：确认 macOS 27.2.1 / Apple M5 10 核 / 24 GiB / Metal 4 / 可用约 513 GiB；Blender 5.3.1 arm64（`/Applications/Blender.app/Contents/MacOS/Blender`，不在 PATH）后台执行与 Blender Python 3.13.13 正常；Godot 4.8.stable.official.6b1d9928d 可执行 `--headless --import`，临时验证 `TileMapLayer`/`TileSet` 与 PNG 导入；系统 Python 3.9.6 带 Pillow 11.3.0，Git LFS 3.8.1 可用但仓库未配置 LFS；仓库无既有 `.blend`/`tools/art_pipeline`。环境报告：`~/.warfire/smoke/m1-blender-env-20261221/ENVIRONMENT_REPORT.md`（SHA-256 `668b3a841b11a55ca99c97b2b95e027a77fc3d86b93a42e0b4d227c3aa801de5`）。本轮不安装软件、不建模正式古埃及资产、不运行 `--full`、不提交 Git。

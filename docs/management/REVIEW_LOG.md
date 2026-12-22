@@ -1,6 +1,6 @@
 # 独立复核记录（REVIEW_LOG）
 
-> 更新时间：2026-12-22（GOV-001 建立）
+> 更新时间：2026-12-22（GOV-002 登记 M1B-R3-E 独立复核结论：技术修复通过，U-D1（M1B-R3-E）=C/REWORK）
 > 约定：执行者自检、Validator 自动通过、`tools/ci.sh` 通过、AI 多模态辅助检查均**不等于**独立复核。独立复核由项目负责人或项目负责人指定的独立复核人填写；执行者只能填写“待复核”与已提供的自检结果，不得代填结论。
 > 复核结论必须引用提交 SHA（或被复核工作区说明）、证据目录与关键证据文件；不复制长日志。
 
@@ -15,6 +15,7 @@
 | GOV-001 + DEV-BASELINE | 2026-12-22（本轮） | GOV-001 `3468fca69a29f36962a09758e5c5d26097ac4f73`（`docs(management): 建立任务板、缺陷台账与评审记录`）+ DEV-BASELINE `252e8dfec5600d2515de4902b1a57f99d6e88dfb`（`docs(qa): 记录已连接真机基线状态`）；证据 `docs/management/*`、`~/.warfire/smoke/device-baseline-20261222/EVIDENCE.md`（SHA-256 `62a9c57d241e6698fa21261bd585918c2ce1b510c31a3a4b96d406c04230881f`） | **待复核（执行者交付 IN_REVIEW）**：建立 docs/management 台账并同步 ENVIRONMENT/STATUS/PROJECT_LOG/INDEX/SHA256SUMS（`verify_sha256sums.py`、`check_docs_links.py`、`git diff --check` 通过）；OPPO PFVM10 已增量安装既有 `uiux-third-batch1-20261218-005702/Warfire.apk`（设备内 base.apk `24695bc6…0fd8` 一致）、COLD 启动成功并显示 Boot 大厅 v0.1.0，logcat 无 FATAL；iPhone 11 用既有 `uiux-third-batch1-local-20261218-012846/Warfire.ipa` 经 devicectl 安装/启动成功（0.1.0 (1)，截图 Boot 大厅 v0.1.0）；Xiaomi `e0ca50c3` 未连接如实记录；未改产品代码/内容包/ADR/UNSET/art_assets | 待项目负责人或独立复核确认后，由复核方在任务板/缺陷台账更新 VERIFIED/RESOLVED（D-009/D-011/D-012 目前 IN_REVIEW）；真机仅现状核验，不替代产品级 QA |
 
 | M1B-R3-E 执行者交付（待复核） | 2026-12-22 | 本次提交 `fix(art): M1B-R3-E 修复地表自然过渡与视图收口`（HEAD 核对）；最终证据 `~/.warfire/smoke/m1b-r3e-egypt-art-20261222/EVIDENCE.md`（状态 IN_REVIEW） | **待项目负责人/独立复核**：修复 D-015（地表连接平滑过渡/水岸避让，无硬阶梯/水塘不侵入建筑与角色）、D-016（town_center_views_sheet 无 MISSING，preview_generation_report）；Validator v3 291/291、`test_art_pipeline` 19 负向、`tools/ci.sh` 快速门禁一次 PASS（未跑 --full）、verify_sha/check_docs_links/diff 通过；D-008 仍 IN_REVIEW 待负责人视觉验收 | 执行者按 `docs/management/README.md` 纠正：**D-011 之前被误写 CLOSED，现改回 IN_REVIEW**等待复核方/负责人确认后才能关闭；D-015/D-016 同样待复核；不宣称视觉通过/风格冻结 |
+| M1B-R3-E 独立复核（GOV-002 登记） | 2026-12-22 | 提交 `f458af2`（`fix(art): M1B-R3-E 修复地表自然过渡与视图收口`）；最终证据 `~/.warfire/smoke/m1b-r3e-egypt-art-20261222/EVIDENCE.md`（SHA 以该目录 `EVIDENCE.md` 为准） | **技术复核通过 + 视觉结论 U-D1（M1B-R3-E）=C / REWORK**：Validator 291/291、12 张真实截图（6 clean + 6 annotated）复现一致、D-015/D-016 修复成立、19 个负向夹具均失败；**D-007、D-015、D-016 已验证通过并关闭**；**D-009、D-011、D-012、D-013、D-014 技术复核通过，待项目负责人确认关闭**；**D-008 转 REWORK（美术质量迭代，保持 IN_REVIEW）**；**D-010 ACCEPTED**；**D-004 DEFERRED（U-D2）**。视觉结论：模型总体改善很多，但与 docs 定义的模型/视觉风格/细节仍有很大差距 → P0 视觉不通过，保持 IN_REVIEW/REWORK，不冻结风格、不批量生产、不进入 P1 | 下一阶段以高保真建模为第一优先级（M1B-R4 系列；R4-A 村民高保真建模与材质样板先做，R4-B/C/D 任务书另行发布）；`art_assets/**` 永久只读（U-D6）；参考图只作参考，最终以 docs 刻画与风格为准 |
 > 说明：上表历史结论依据仓库内既有记录（`docs/PROJECT_LOG.md`、提交历史、`EVIDENCE*.md` 与项目负责人本轮任务上下文）整理；未发现更细粒度的历史逐条评审记录，故按已知事实记录，不扩写未证实细节。M1B/M1B-R 的具体缺陷编号以 [DEFECT_REGISTER.md](DEFECT_REGISTER.md) 与当前台账为准。
 
 ## 2. 后续复核模板

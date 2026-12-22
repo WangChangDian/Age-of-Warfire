@@ -1,6 +1,6 @@
 # 烽火纪元项目管理台账（management）
 
-> 更新时间：2026-12-22（GOV-001 建立）
+> 更新时间：2026-12-22（GOV-002 登记 M1B-R3-E 视觉结论 U-D1=C/REWORK、`art_assets/**` 负责人只读永久规则与 M1B-R4 建模优先计划）
 > 用途：沉淀任务状态、缺陷、独立复核记录与项目负责人决策的过程台账，避免状态散落在聊天、日志或单次提交说明中。
 > 本目录只记录**过程**；当前事实、包哈希、设备安装状态与验收结论仍以 [docs/STATUS.md](../STATUS.md) 为唯一事实源。
 
@@ -48,9 +48,17 @@
 6. 未实际运行的测试、未实际查看的参考图、未实际安装的工具必须如实写明“未执行/未安装/未查看”，不得以计划或记忆代替事实。
 7. 本目录文档为 Markdown 文本；新增内部链接必须使用仓库相对路径，保证 `tools/check_docs_links.py` 通过。
 
+### 3.1 `art_assets/**` 负责人只读区（永久规则，2026-12-22 GOV-002）
+
+- `art_assets/**` 是**项目负责人自行维护的参考图/参考资产工作区**：执行者对其**永久只读**，不得修改、删除、暂存、提交、stash、checkout、还原、备份或临时恢复其中任何文件；工作区出现负责人未提交的 `art_assets/**` 改动（含未跟踪参考图目录）属正常状态，不得清理、纳入执行者提交或作为执行者交付。
+- 不得为了运行 `tools/verify_sha256sums.py` 或其他校验而临时移动/还原/替换 `art_assets/**`；SHA/哈希与提交内容校验必须在**干净的临时 git worktree** 或只读 HEAD/tree 对象上进行（例如提交后 `git worktree add` 临时目录校验，用后移除）。
+- 执行者每次提交前必须核对 `git diff --cached --name-only` 不含任何 `art_assets/**`；`SHA256SUMS.txt` 中 `art_assets/**` 条目按已提交 HEAD 内容登记，不按负责人工作区的未提交改动重算。
+- 参考图只作参考，最终美术效果与风格以 `docs/烽火纪元美术与架构/`、`docs/art/ART_DIRECTION.md` 与 P00–P15 的文字/图鉴刻画为准；参考图归负责人自行提交，执行者不代管。
+- 执行者只能把自身交付标为 `IN_REVIEW`；`VERIFIED`/`RESOLVED`/`CLOSED` 只能由项目负责人或独立复核人填写（D-011 曾被执行者误写 `CLOSED`，已纠正；不得再犯）。
+
 ## 4. 文件索引
 
 - [TASK_BOARD.md](TASK_BOARD.md)：历史与当前任务、分批提交、证据路径、复核结论与 BACKLOG。
 - [DEFECT_REGISTER.md](DEFECT_REGISTER.md)：D-001 起缺陷/缺口台账（严重级别、状态、证据、根因、下一步）。
 - [REVIEW_LOG.md](REVIEW_LOG.md)：历次独立复核结论与后续复核模板。
-- [DECISIONS.md](DECISIONS.md)：项目负责人决策登记（U-D1～U-D5 与真机状态事实）。
+- [DECISIONS.md](DECISIONS.md)：项目负责人决策登记（U-D1～U-D7、真机状态事实与 `art_assets/**` 只读规则）。
