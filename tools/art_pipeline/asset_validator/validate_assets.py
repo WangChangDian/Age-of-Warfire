@@ -942,6 +942,7 @@ def main() -> int:
             "04_directions_idle_walk_annotated_1280x720.png": (1280, 720),
             "05_teamcolor_quality_tiers_annotated_1280x720.png": (1280, 720),
             "06_grid_calibration_annotated_1280x720.png": (1280, 720),
+            "07_orientation_compass_annotated_1280x720.png": (1280, 720),
         }
         screenshot_shas: dict[str, str] = {}
         for group_label, folder, expected in (("clean", "screenshots", expected_clean), ("annotated", "annotated", expected_annotated)):
@@ -1075,6 +1076,27 @@ def main() -> int:
                 except ValueError:
                     auto_ok = False
             marker_checks["TERRAIN_AUTOTILE_CHECK"] = auto_ok
+            orient_lines = _lines_with_prefix(log_lines, "ORIENTATION_COMPASS_CHECK")
+            orient_tokens = parse_key_values(orient_lines[0]) if len(orient_lines) == 1 else {}
+            marker_checks["ORIENTATION_COMPASS_CHECK"] = (
+                len(orient_lines) == 1
+                and orient_tokens.get("order") == ",".join(CANONICAL_DIRECTIONS)
+                and orient_tokens.get("n_up") == "true"
+                and orient_tokens.get("s_down") == "true"
+                and orient_tokens.get("e_right") == "true"
+                and orient_tokens.get("w_left") == "true"
+                and orient_tokens.get("ok") == "true"
+            )
+            zoom_lines = _lines_with_prefix(log_lines, "SCALE_ZOOM_CHECK")
+            zoom_tokens = parse_key_values(zoom_lines[0]) if len(zoom_lines) == 1 else {}
+            marker_checks["SCALE_ZOOM_CHECK"] = (
+                len(zoom_lines) == 1
+                and zoom_tokens.get("near") == "1.50"
+                and zoom_tokens.get("standard") == "1.00"
+                and zoom_tokens.get("far") == "0.65"
+                and zoom_tokens.get("captures") == "3"
+                and zoom_tokens.get("ok") == "true"
+            )
             marker_checks["NO_FAILURE_MARKERS"] = "GODOT_PROTOTYPE_FAIL" not in log_text
             marker_checks["LEGACY_OCCLUSION_MARKERS_ABSENT"] = (
                 not _lines_with_prefix(log_lines, "TREE_OCCLUSION_SORT")
@@ -1120,6 +1142,45 @@ def main() -> int:
                 and len(shot_lines) == len(expected_clean) + len(expected_annotated)
             )
             check("godot_screenshot_log_groups", group_ok, {"logged_groups": logged_groups, "expected_clean": sorted(expected_clean), "expected_annotated": sorted(expected_annotated), "screenshot_log_line_count": len(shot_lines)})
+
+        required_previews = [
+            "asset_contact_sheet.png",
+            "villager_idle_8dirs.png",
+            "villager_walk_8dirs.png",
+            "villager_gather_8dirs.png",
+            "villager_build_8dirs.png",
+            "villager_views_sheet.png",
+            "town_center_views_sheet.png",
+            "town_center_breakdown.png",
+            "town_center_materials.png",
+            "environment_views_sheet.png",
+            "terrain_topdown_masters.png",
+            "terrain_tile_samples.png",
+            "terrain_mosaic_check.png",
+            "terrain_triple_junction_sample.png",
+            "scale_zoom_check.png",
+            "m1b_r2_vs_m1b_r3_comparison.png",
+        ]
+        preview_errors: list[str] = []
+        preview_info: dict[str, Any] = {}
+        for name in required_previews:
+            pp = root / "previews" / name
+            if not pp.is_file():
+                preview_errors.append(f"missing:{name}")
+                continue
+            try:
+                with Image.open(pp) as pim:
+                    if pim.format != "PNG" or pim.width < 200 or pim.height < 100:
+                        preview_errors.append(f"invalid:{name} format={pim.format} size={pim.size}")
+                    preview_info[name] = {"size": list(pim.size), "sha256": sha256_file(pp)}
+            except Exception as exc:  # pragma: no cover
+                preview_errors.append(f"unreadable:{name}:{exc}")
+        runtime_text = manifest_path.read_text(encoding="utf-8", errors="replace")
+        if "m1b_r2_vs_m1b_r3_comparison" in runtime_text:
+            preview_errors.append("comparison preview must not be referenced by runtime_manifest.json")
+        if "scale_zoom_check" in runtime_text:
+            preview_errors.append("scale_zoom_check preview must not be referenced by runtime_manifest.json")
+        check("previews_required_and_unreferenced", not preview_errors, {"errors": preview_errors, "previews": preview_info})
 
     failed = [c for c in checks if not c["passed"]]
     report = {

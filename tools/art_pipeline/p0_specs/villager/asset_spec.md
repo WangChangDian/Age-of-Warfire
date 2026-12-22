@@ -67,6 +67,7 @@
 - 不写入正式内容包、Catalog Hash、`simulation_version` 或网络协议；不改 `game/**`、`art_assets/**`、A/B/C、P00–P15、ADR、UNSET、正式地图/资源。
 
 ## 08 验收状态
-- 技术原型：已按 M1B-R3-A 生成并进入 Asset Validator v3（以 `~/.warfire/smoke/m1b-r3-work-20261222/validator_report.json` 为准）；状态 **IN_REVIEW**。
+- 技术原型：已按 M1B-R3-A 生成并进入 Asset Validator v3（以最终证据目录 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/validator_report.json` 为准）；状态 **IN_REVIEW**。
 - 视觉/负责人验收：**待项目负责人确认实际 Godot 画面与渲染图**；不得标为正式美术验收通过或风格冻结。
 - 未完成/BACKLOG：Attack/Hurt/Death 正式动作全集、生产级拓扑/UV/权重/动作清洗、最终帧数/FPS 与正式 ID、逻辑半径/占地（UNSET）。
+- 最终收口：M1B-R3 最终证据目录 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/`（全新从零全量生成；EVIDENCE.md 状态 IN_REVIEW；Validator v3 289/289、runtime 699 files、Godot 6 clean + 6 annotated 截图）；工作目录 `m1b-r3-work-20261222/` 只读保留。

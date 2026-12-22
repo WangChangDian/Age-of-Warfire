@@ -49,4 +49,5 @@ if ! grep -q "GODOT_PROTOTYPE_OK" "$RENDER_DIR/logs/godot_prototype_engine.log";
   echo "GODOT_PROTOTYPE_OK_MARKER_MISSING log=$RENDER_DIR/logs/godot_prototype_engine.log" >&2
   exit 4
 fi
+/usr/bin/python3 "$ROOT_DIR/tools/art_pipeline/atlas_builder/compose_zoom_check.py" "$RENDER_DIR" || { echo "SCALE_ZOOM_PREVIEW_FAILED" >&2; exit 5; }
 echo "GODOT_PROTOTYPE_OK log=$RENDER_DIR/logs/godot_prototype_engine.log"

@@ -38,6 +38,7 @@
 - 不改 `game/**`、内容包、Schema/协议、地图逻辑数据、阻挡、视野、资源点、通行倍率或正式内容包；不引入高低差/悬崖/坡道/海域/船只；不修改 `art_assets/**`、A/B/C、P00–P15、ADR/UNSET、`temperate_v1`；不提交二进制/不配置 LFS。
 
 ## 08 验收状态
-- 技术原型：M1B-R3-C 已生成并纳入 Asset Validator v3（以工作目录 `validator_report.json` 为准）；状态 **IN_REVIEW**。
+- 技术原型：M1B-R3-C 已生成并纳入 Asset Validator v3（以最终证据目录 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/validator_report.json` 为准）；状态 **IN_REVIEW**。
 - 视觉/负责人验收：待项目负责人确认实际 Godot 画面与预览；未批量生产、未冻结风格。
 - 未完成/BACKLOG：道路/桥梁/沼泽/完整水岸/全部主题组合、水波动画、更多宏变体与重复抑制策略、逻辑地形映射（UNSET）。
+- 最终收口：M1B-R3 最终证据目录 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/`（全新从零全量生成；EVIDENCE.md 状态 IN_REVIEW；Validator v3 289/289、runtime 699 files、Godot 6 clean + 6 annotated 截图）；工作目录 `m1b-r3-work-20261222/` 只读保留。

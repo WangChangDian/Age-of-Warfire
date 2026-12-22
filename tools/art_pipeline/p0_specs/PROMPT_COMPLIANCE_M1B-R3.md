@@ -1,8 +1,8 @@
 # M1B-R3 提示词 / 规范合规清单（M1B-R3-A 村民 + 八方向修正；M1B-R3-B 城镇中心）
 
-> 状态：**IN_REVIEW（P0 PROVISIONAL）**；覆盖 M1B-R3-A（方向修正 + 村民/工人重做）、M1B-R3-B（城镇中心按 P03/B 重做）与 M1B-R3-C（地表连接瓦片 + 自然环境/资源重做）；不代表 P0 视觉验收通过、风格冻结或批量生产。
+> 状态：**IN_REVIEW（P0 PROVISIONAL）**；覆盖 M1B-R3-A（方向修正 + 村民/工人重做）、M1B-R3-B（城镇中心按 P03/B 重做）、M1B-R3-C（地表连接瓦片 + 自然环境/资源重做）与 M1B-R3-D（最终证据收口 / Godot 综合截图与 Validator v3 289 检查）；不代表 P0 视觉验收通过、风格冻结或批量生产。
 > 对应决策：U-D1=A（M1B-R2 仅技术样张，视觉不通过；修正八方向并按 A/B/C、ART_DIRECTION、P00–P15 重做）。
-> 证据工作目录：`~/.warfire/smoke/m1b-r3-work-20261222/`（任务 C/D 续用；最终全量证据 `m1b-r3-egypt-art-20261222/` 由任务 E 重建；旧目录只读）。
+> 证据工作目录：`~/.warfire/smoke/m1b-r3-work-20261222/`（过程工作目录）；最终全量证据目录：`~/.warfire/smoke/m1b-r3-egypt-art-20261222/`（M1B-R3-D 全新从零生成，`EVIDENCE.md` 状态 IN_REVIEW）；更早证据目录只读保留。
 
 ## 1. 参考图来源记录（只作造型/文化/配色/材质参考，不复制/嵌入/不读取像素）
 
@@ -44,7 +44,7 @@
 ### D-008 P0 模型未按文档/提示词构造（本轮仅关闭村民部分，整体仍 OPEN）
 
 - 本轮已处理（村民）：A-Pose 基模与手臂外展；头巾收紧贴合、腋下无粗环；四层宽领饰；褶裥短裙/侧裹/前片；凉鞋/编篮/锄具；四动作 Idle8/Walk10/Gather8/Build8 全 8 方向；P01 全部视图；高低图集与真实 Godot 高/低档加载；Mask 3–10%；静态守卫与负向夹具。
-- 本轮未处理（留待 M1B-R3-B/C/D 或 BACKLOG）：城镇中心展示底座/5×5 视觉 footprint/全部 P03 视图；地表无缝基础纹理/连接瓦片；棕榈变体与植被/资源重做；Godot 07 指南针/三档缩放/最终 clean/annotated 截图与全量新证据目录（`m1b-r3-egypt-art-20261222/`）。
+- M1B-R3-B/C/D 已处理：城镇中心去展示底座/5×5 视觉 footprint/全部 P03 视图；地表 512 无缝母版/96 连接瓦片与 Godot 自动连接；棕榈 2 变体与灌木/岩石/浆果/金矿重做 + 4 视图；Godot 07 方向指南针/近标准远三档缩放/6 clean + 6 annotated 截图与最终全量证据目录 `m1b-r3-egypt-art-20261222/`。
 - 明确 BACKLOG：Attack/Hurt/Death 正式动作全集、生产级拓扑/UV/权重清洗、最终帧率冻结、建筑三态/升级、20 文明/四时代、完整 4–8 植物变体、道路/桥梁/沼泽等非 P0 内容、正式内容包/Schema/地图/产品接入。
 
 ## 4. 未完成 / UNSET / 限制
@@ -86,3 +86,12 @@ M1B-R3-B 关键实测：模型总高 `3.6855` 世界单位；主 sprite alpha bb
 | 未完成/BACKLOG：道路/桥梁/沼泽/完整水岸/全部主题组合、水波动画、4–8 全棕榈变体、灌木/岩石/资源变体与耗尽状态、动态地表、逻辑地形映射 | 本轮仅 3 地形基础+连接瓦片、2 棕榈变体、各 1 套静态环境/资源样张；其余均列 BACKLOG；逻辑地形映射/资源/占地 UNSET | 本清单；6 份 `p0_specs/*/asset_spec.md`；`docs/management/TASK_BOARD.md` | BACKLOG/未完成 |
 
 M1B-R3-C 关键实测：地表面板 3×512×512 母版（seam 指标见 `logs/terrain_assets.log`）；96 张 128×64 瓦片（48 基础变体 + 2 旧过渡 + 45 连接 + 1 三地形交汇）；地形图集 12288×64；Godot `TERRAIN_AUTOTILE_CHECK base_cells=469 grass_sand_edges=23 sand_water_edges=21 grass_water_edges=16 used_cells=529 ok=true`；环境/资源 5 资产共 20 张 384×384 视图；棕榈 2 变体；`runtime_files=699`、`atlases=17`；Validator v3 `287/287`；`test_art_pipeline.py` `negative_fixtures=16`；`tools/ci.sh` 留任务 E 最终一次。
+
+
+## 7. M1B-R3-D 最终收口（全新最终证据目录）
+
+- 最终证据目录：`~/.warfire/smoke/m1b-r3-egypt-art-20261222/`（从零全量生成；`EVIDENCE.md` 状态 **IN_REVIEW**）；工作目录 `~/.warfire/smoke/m1b-r3-work-20261222/` 与更早证据目录只读保留，不覆盖。
+- 最终 Godot 4.8 真实运行：6 张 clean（`screenshots/01,01b,02,03,04,05`）+ 6 张 annotated（`annotated/02,03,04,05,06,07_orientation_compass_annotated_1280x720.png`）；`06` 为 5×5 金色视觉占位（逻辑 UNSET）；`07` 网格 i/j 轴 + 屏幕指南针（N 上/E 右）+ 8 方向投影箭头 + 8 方向实际帧（N 背面/S 正面/E 右侧/W 左侧）；`SCALE_ZOOM_CHECK near=1.50 standard=1.00 far=0.65 captures=3 ok=true`；`ORIENTATION_COMPASS_CHECK ... ok=true`；`TERRAIN_AUTOTILE_CHECK base_cells=469 grass_sand_edges=23 sand_water_edges=21 grass_water_edges=16 used_cells=529 ok=true`；`GODOT_PROTOTYPE_OK clean_screenshots=6 annotated_screenshots=6 failures=0`。
+- 预览：`previews/` 生成全部要求项（asset_contact_sheet、villager_idle/walk/gather/build_8dirs、villager_views_sheet、villager_orientation_reference、town_center_views_sheet/breakdown/materials、environment_views_sheet、terrain_topdown_masters/tile_samples/mosaic_check/triple_junction_sample、scale_zoom_check（近/标准/远三档 Godot 捕获合成）、m1b_r2_vs_m1b_r3_comparison（图内标 REVIEW ONLY - NOT RUNTIME ASSET，不写入 runtime_manifest.json））。
+- 校验：Validator v3 **289/289**（`runtime_files_checked=699`，逐一校验干净/标注分组、07 指南针、05 下半区队色像素、方向三向量与投影、四动作、城镇中心 5×5 视觉 footprint 与 8 视图/预览、地形 96 瓦片连接/母版/边缘语义、5 资产环境视图/棕榈变体、QUALITY_TIER_CHECK/sort-key/autotile/orientation/zoom 日志标记与 previews 清单及 comparison 未被 runtime_manifest 引用）；`test_art_pipeline.py` `negative_fixtures=17`（新增 `missing_annotated_07`）；`tools/ci.sh` 快速门禁仅运行一次（日志 `logs/ci_quick.log`，未运行 `--full`）。
+- 边界：仅文本改动，未改 `game/**`、内容包、Schema/协议、地图、A/B/C、P00–P15、ADR/UNSET、`art_assets/**`、`temperate_v1`；未配 LFS/未提交二进制/未装全局软件/未上传素材；未冻结风格、未批量生产、未宣称 P0 视觉验收通过；建筑三态、Attack/Hurt/Death、4–8 全棕榈变体、道路桥水岸等 BACKLOG；旧 M1B 二进制证据已被覆盖丢失（仅剩 3 份 EVIDENCE 文本快照，如实披露）。

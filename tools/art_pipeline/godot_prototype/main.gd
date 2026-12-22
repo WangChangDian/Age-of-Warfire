@@ -462,6 +462,59 @@ func _save_screenshot(name: String, expected_size: Vector2i, group: String = CLE
 			annotated_screenshot_count += 1
 		_log_line("SCREENSHOT group=%s name=%s size=%dx%d path=%s" % [group, name, img.get_width(), img.get_height(), path])
 
+func _save_zoom_capture(name: String) -> void:
+	await _wait_frames(3)
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	if img == null or img.is_empty():
+		_fail("empty_zoom_capture:" + name)
+		return
+	if img.get_size() != Vector2i(1280, 720):
+		_fail("zoom_capture_size:%s got=%s" % [name, str(img.get_size())])
+		return
+	DirAccess.make_dir_recursive_absolute(out_dir.path_join("raw").path_join("zoom_check"))
+	var path := out_dir.path_join("raw").path_join("zoom_check").path_join(name)
+	var err := img.save_png(path)
+	if err != OK:
+		_fail("zoom_capture_save_error:%s err=%d" % [name, err])
+
+func _capture_scale_zoom() -> void:
+	# Near / standard / far readability check around the 5x5 town center and units.
+	var zoom_specs := [["near", 1.50], ["standard", 1.00], ["far", 0.65]]
+	var count := 0
+	for spec in zoom_specs:
+		var label: String = spec[0]
+		var zoom: float = float(spec[1])
+		await _set_window_size(1280, 720)
+		await _prepare_scene(Color(0.09, 0.12, 0.13, 1.0))
+		var view_size := get_viewport().get_visible_rect().size
+		var world_root := Node2D.new()
+		world_root.name = "ZoomCheckWorld"
+		active_scene.add_child(world_root)
+		var focus_local := proj.cell_to_local(Vector2(1, 1))
+		world_root.scale = Vector2(zoom, zoom)
+		world_root.position = view_size * 0.5 + Vector2(0, 40) - focus_local * zoom
+		_build_tilemap(world_root)
+		var layers := _make_world_layers(world_root)
+		var shadows: Node2D = layers["shadows"]
+		var ysort: Node2D = layers["ysort"]
+		var blue := _team_color("blue")
+		var red := _team_color("red")
+		var gold := _team_color("gold")
+		_add_town_center(ysort, shadows, proj.cell_to_local(Vector2(1, 1)), gold)
+		_add_palm(ysort, shadows, proj.cell_to_local(Vector2(4, 0)))
+		_add_palm(ysort, shadows, proj.cell_to_local(Vector2(-2, 5)))
+		_add_env_asset(ysort, shadows, "berry_bush", proj.cell_to_local(Vector2(-3, 2)))
+		_add_env_asset(ysort, shadows, "rock", proj.cell_to_local(Vector2(-3, 4)))
+		_add_env_asset(ysort, shadows, "desert_shrub", proj.cell_to_local(Vector2(1, 4)))
+		_add_unit(ysort, shadows, proj.cell_to_local(Vector2(-1, 1)), "SE", "idle", 1, blue, 1.0, 0.33)
+		_add_unit(ysort, shadows, proj.cell_to_local(Vector2(3, 4)), "SW", "walk", 4, red, 1.0, 0.0)
+		await _save_zoom_capture("%s_1280x720.png" % label)
+		count += 1
+	_log_line("SCALE_ZOOM_CHECK near=1.50 standard=1.00 far=0.65 captures=%d ok=%s" % [count, str(count == 3)])
+	if count != 3:
+		_fail("scale_zoom_capture_count")
+
 func _capture_standard(file_name: String, width: int, height: int, annotated_file: String = "") -> void:
 	await _set_window_size(width, height)
 	await _prepare_scene(Color(0.09, 0.12, 0.13, 1.0))
@@ -931,6 +984,128 @@ func _capture_team_and_quality() -> void:
 	)
 	await _save_screenshot("05_teamcolor_quality_tiers_annotated_1280x720.png", Vector2i(1280, 720), ANNOTATED_SCREENSHOT_DIR)
 
+func _add_ax_line(parent: Node2D, pts: Array, color: Color, width: float) -> Line2D:
+	var line := Line2D.new()
+	var arr := PackedVector2Array()
+	for pt in pts:
+		arr.append(pt)
+	line.points = arr
+	line.width = width
+	line.default_color = color
+	line.antialiased = true
+	parent.add_child(line)
+	return line
+
+func _capture_orientation_compass() -> void:
+	await _set_window_size(1280, 720)
+	await _prepare_scene(Color(0.10, 0.13, 0.15, 1.0))
+	var table: Dictionary = manifest.get("direction_table", {})
+	var directions: Array = manifest["directions"]
+	var expected_order := ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+	var order_ok := directions == expected_order and table.size() == 8
+	var n_vec := Vector2(0, 0)
+	var s_vec := Vector2(0, 0)
+	var e_vec := Vector2(0, 0)
+	var w_vec := Vector2(0, 0)
+	if table.has("N"):
+		var nv: Array = table["N"]["screen_unit_vector"]
+		n_vec = Vector2(float(nv[0]), float(nv[1]))
+	if table.has("S"):
+		var sv: Array = table["S"]["screen_unit_vector"]
+		s_vec = Vector2(float(sv[0]), float(sv[1]))
+	if table.has("E"):
+		var ev: Array = table["E"]["screen_unit_vector"]
+		e_vec = Vector2(float(ev[0]), float(ev[1]))
+	if table.has("W"):
+		var wv: Array = table["W"]["screen_unit_vector"]
+		w_vec = Vector2(float(wv[0]), float(wv[1]))
+	var signs_ok := n_vec.y < -0.99 and s_vec.y > 0.99 and e_vec.x > 0.99 and w_vec.x < -0.99
+
+	var draw_root := Node2D.new()
+	draw_root.name = "OrientationCompassDraw"
+	active_scene.add_child(draw_root)
+	# 1) Logical grid axes i/j using the configured 2:1 projection (screen x right, y down).
+	var grid_origin := Vector2(760.0, 300.0)
+	for i in range(-2, 3):
+		for j in range(-2, 3):
+			var c := grid_origin + Vector2((i - j) * 36.0, (i + j) * 18.0)
+			_add_ax_line(draw_root, [c + Vector2(0, -18), c + Vector2(36, 0), c + Vector2(0, 18), c + Vector2(-36, 0), c + Vector2(0, -18)], Color(0.35, 0.43, 0.45, 0.7), 1.2)
+	var tip_i := grid_origin + Vector2(64.0, 32.0) * 2.0
+	var tip_j := grid_origin + Vector2(-64.0, 32.0) * 2.0
+	_add_ax_line(draw_root, [grid_origin, tip_i], Color(1.0, 0.78, 0.32, 1.0), 4.0)
+	_add_ax_line(draw_root, [grid_origin, tip_j], Color(0.42, 0.78, 1.0, 1.0), 4.0)
+	_add_ax_line(draw_root, [grid_origin + Vector2(-6, 0), grid_origin + Vector2(6, 0)], Color(1.0, 0.35, 0.72, 1.0), 3.0)
+	_add_ax_line(draw_root, [grid_origin + Vector2(0, -6), grid_origin + Vector2(0, 6)], Color(1.0, 0.35, 0.72, 1.0), 3.0)
+
+	# 2) Screen compass with projected 8-direction arrows from the single-source direction table.
+	var compass_center := Vector2(320.0, 300.0)
+	var ring_pts: Array = []
+	for idx in range(49):
+		var ang := TAU * float(idx) / 48.0
+		ring_pts.append(compass_center + Vector2(cos(ang), sin(ang)) * 118.0)
+	_add_ax_line(draw_root, ring_pts, Color(0.45, 0.52, 0.54, 0.9), 2.0)
+	_add_ax_line(draw_root, [compass_center + Vector2(-120, 0), compass_center + Vector2(120, 0)], Color(0.32, 0.40, 0.42, 0.9), 1.0)
+	_add_ax_line(draw_root, [compass_center + Vector2(0, -120), compass_center + Vector2(0, 120)], Color(0.32, 0.40, 0.42, 0.9), 1.0)
+	if table.size() == 8:
+		for dir_name in directions:
+			var entry: Dictionary = table[dir_name]
+			var sv: Array = entry["screen_unit_vector"]
+			var uv := Vector2(float(sv[0]), float(sv[1]))
+			var tip := compass_center + uv * 104.0
+			_add_ax_line(draw_root, [compass_center, tip], Color(1.0, 0.78, 0.32, 1.0), 3.0)
+			_add_ax_line(draw_root, [tip, tip - uv * 10.0 + Vector2(-uv.y, uv.x) * 5.0], Color(1.0, 0.86, 0.52, 1.0), 2.5)
+			_add_ax_line(draw_root, [tip, tip - uv * 10.0 - Vector2(-uv.y, uv.x) * 5.0], Color(1.0, 0.86, 0.52, 1.0), 2.5)
+
+	# 3) Eight idle frames in strict N..NW order, showing N=back / S=front / E=right / W=left.
+	var anchor_arr: Array = manifest["assets"]["villager"]["anchor_px"]
+	var anchor := Vector2(float(anchor_arr[0]), float(anchor_arr[1]))
+	var xs := [92.0, 250.0, 408.0, 566.0, 724.0, 882.0, 1040.0, 1198.0]
+	for idx in range(directions.size()):
+		var dir := str(directions[idx])
+		var color := _team_color(["blue", "red", "gold", "teal"][idx % 4])
+		var sprite := Sprite2D.new()
+		sprite.centered = false
+		sprite.offset = -anchor
+		sprite.position = Vector2(xs[idx], 640.0)
+		sprite.scale = Vector2(0.72, 0.72)
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		active_scene.add_child(sprite)
+		_apply_unit_frame(sprite, dir, "idle", 2, color)
+		_add_soft_shadow(sprite.get_parent(), Vector2(xs[idx], 630.0), Vector2(0.45, 0.19), 0.75)
+
+	var ui := _make_ui_layer()
+	_add_text_panel(
+		ui,
+		"ORIENTATION COMPASS & EIGHT-DIRECTION PROOF | Godot 4.8 runtime | M1B-R3\nLogical grid i/j -> Blender world -> screen (y down). Order N, NE, E, SE, S, SW, W, NW. N shows back, S shows front, E faces right, W faces left.",
+		Vector2(18, 12),
+		Vector2(1240, 62),
+		16
+	)
+	_add_small_label(ui, "1) LOGICAL GRID AXES i/j\n+i -> screen (+64, +32)\n+j -> screen (-64, +32)", Vector2(600, 76), Vector2(330, 70), 13, Color(0.92, 0.92, 0.82))
+	_add_small_label(ui, "2) SCREEN COMPASS (N up, E right)\nprojected screen_unit_vector arrows", Vector2(145, 76), Vector2(350, 54), 13, Color(0.92, 0.92, 0.82))
+	_add_small_label(ui, "N", Vector2(305, 170), Vector2(30, 22), 16, Color(0.98, 0.90, 0.60))
+	_add_small_label(ui, "S", Vector2(305, 410), Vector2(30, 22), 16, Color(0.98, 0.90, 0.60))
+	_add_small_label(ui, "E", Vector2(430, 288), Vector2(30, 22), 16, Color(0.98, 0.90, 0.60))
+	_add_small_label(ui, "W", Vector2(175, 288), Vector2(30, 22), 16, Color(0.98, 0.90, 0.60))
+	for idx in range(directions.size()):
+		var dir := str(directions[idx])
+		_add_small_label(ui, dir, Vector2(xs[idx] - 36, 532), Vector2(72, 24), 17, Color(0.96, 0.88, 0.62))
+	_add_text_panel(
+		ui,
+		"3) RENDERED IDLE FRAMES | order N, NE, E, SE, S, SW, W, NW | anchor (128, 208) | same model/camera | local Team Color Mask",
+		Vector2(18, 494),
+		Vector2(1240, 32),
+		14
+	)
+	_add_small_label(ui, "N = BACK", Vector2(60, 668), Vector2(130, 22), 14, Color(0.72, 0.86, 1.0))
+	_add_small_label(ui, "S = FRONT", Vector2(690, 668), Vector2(150, 22), 14, Color(1.0, 0.74, 0.68))
+	_add_small_label(ui, "E = RIGHT", Vector2(372, 668), Vector2(130, 22), 14, Color(0.90, 0.92, 0.84))
+	_add_small_label(ui, "W = LEFT", Vector2(1000, 668), Vector2(130, 22), 14, Color(0.90, 0.92, 0.84))
+	_log_line("ORIENTATION_COMPASS_CHECK order=%s n_up=%s s_down=%s e_right=%s w_left=%s ok=%s" % [",".join(directions), str(n_vec.y < -0.99), str(s_vec.y > 0.99), str(e_vec.x > 0.99), str(w_vec.x < -0.99), str(order_ok and signs_ok)])
+	if not (order_ok and signs_ok):
+		_fail("orientation_compass_contract")
+	await _save_screenshot("07_orientation_compass_annotated_1280x720.png", Vector2i(1280, 720), ANNOTATED_SCREENSHOT_DIR)
+
 func _draw_calibration_overlay(overlay: Node2D) -> void:
 	var grid_color := Color(0.73, 0.90, 0.94, 0.25)
 	var cross_color := Color(0.64, 0.96, 1.0, 0.74)
@@ -1048,11 +1223,13 @@ func _run() -> void:
 
 	await _capture_standard("01_standard_1280x720.png", 1280, 720)
 	await _capture_standard("01b_standard_960x540.png", 960, 540)
+	await _capture_scale_zoom()
 	await _capture_tree_occlusion()
 	await _capture_building_occlusion()
 	await _capture_directions()
 	await _capture_team_and_quality()
 	await _capture_calibration()
+	await _capture_orientation_compass()
 	await _set_window_size(1280, 720)
 
 	if failures.is_empty():

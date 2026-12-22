@@ -909,6 +909,61 @@ def make_town_views_sheet(runtime_dir: Path, render_dir: Path, runtime_manifest:
     sheet.save(out_path, format="PNG")
 
 
+def make_m1b_r2_vs_m1b_r3_comparison(render_dir: Path, r2_runtime_dir: Path, out_path: Path) -> bool:
+    """Compose the M1B-R2 vs M1B-R3 review comparison (never referenced by runtime_manifest.json)."""
+    r3_runtime = render_dir / "runtime"
+    rows = [
+        ("villager_idle_NE_f0", "villager | IDLE NE f0", "units/egypt/age_01/villager/idle/idle_NE_000.png", "units/egypt/age_01/villager/idle/idle_NE_000.png", 256, 256),
+        ("villager_walk_NE_f0", "villager | WALK NE f0", "units/egypt/age_01/villager/walk/walk_NE_000.png", "units/egypt/age_01/villager/walk/walk_NE_000.png", 256, 256),
+        ("villager_gather_NE_f0", "villager | GATHER NE f0 (new in R3)", "units/egypt/age_01/villager/gather/gather_NE_000.png", "units/egypt/age_01/villager/gather/gather_NE_000.png", 256, 256),
+        ("villager_build_NE_f0", "villager | BUILD NE f0 (new in R3)", "units/egypt/age_01/villager/build/build_NE_000.png", "units/egypt/age_01/villager/build/build_NE_000.png", 256, 256),
+        ("town_center_game", "town center | game view 45/30", "buildings/egypt/age_01/town_center/town_center_game.png", "buildings/egypt/age_01/town_center/town_center_game.png", 300, 300),
+        ("palm_full_preview", "palm tree | full preview", "environment/palm_tree/palm_tree_full_preview.png", "environment/palm_tree/palm_tree_full_preview.png", 220, 260),
+        ("terrain_sand_tile", "terrain | sand tile (128x64, shown 2x)", "terrain/sand_00.png", "terrain/sand_00.png", 256, 128),
+    ]
+    font_title = load_font(22)
+    font_label = load_font(14)
+    font_small = load_font(11)
+    col_x = [34, 670]
+    row_h = 310
+    width, height = 1330, 110 + len(rows) * row_h + 30
+    sheet = Image.new("RGB", (width, height), (35, 43, 47))
+    draw = ImageDraw.Draw(sheet)
+    draw.text((24, 14), "REVIEW ONLY - NOT RUNTIME ASSET | M1B-R2 vs M1B-R3 (P0 Egyptian art rework)", fill=(246, 224, 168), font=font_title)
+    draw.text((24, 46), "M1B-R2: read-only prior evidence runtime (~/.warfire/smoke/m1b-r2-egypt-art-20261222/runtime); M1B-R3: fresh runtime built from current scripts.", fill=(200, 208, 198), font=font_small)
+    draw.text((24, 62), "Left column = M1B-R2 (old direction mapping / old town & terrain / 2 actions) | Right column = M1B-R3 (corrected mapping / 4 actions / P03 town / 96-tile terrain / 2-variant palm).", fill=(200, 208, 198), font=font_small)
+    draw.text((col_x[0], 86), "M1B-R2 (read-only prior evidence)", fill=(243, 224, 180), font=font_label)
+    draw.text((col_x[1], 86), "M1B-R3 (this evidence directory)", fill=(243, 224, 180), font=font_label)
+    missing = []
+    for ridx, (key, label, rel_r2, rel_r3, max_w, max_h) in enumerate(rows):
+        y = 110 + ridx * row_h
+        for col, (base, rel, title) in enumerate(((r2_runtime_dir, rel_r2, "R2"), (r3_runtime, rel_r3, "R3"))):
+            x0 = col_x[col]
+            draw.rectangle((x0, y, x0 + 600, y + row_h - 14), fill=(43, 52, 56), outline=(82, 96, 98))
+            draw.text((x0 + 8, y + 6), f"{label}  [{title}]", fill=(232, 228, 202), font=font_label)
+            p = base / rel
+            if p.is_file():
+                with Image.open(p) as im:
+                    rgba = im.convert("RGBA")
+                scale = min((580.0 / max(1, rgba.width)), ((row_h - 76.0) / max(1, rgba.height)), 1.35 if max_w <= 256 else 1.0)
+                nw, nh = max(1, int(rgba.width * scale)), max(1, int(rgba.height * scale))
+                thumb = rgba.resize((nw, nh), Image.Resampling.LANCZOS)
+                px = x0 + (600 - nw) // 2
+                py = y + 32 + (row_h - 58 - nh) // 2
+                sheet.paste(thumb, (px, py), thumb)
+            else:
+                draw.text((x0 + 16, y + 100), "not present in M1B-R2 (added in M1B-R3)" if col == 0 else "MISSING IN R3", fill=(230, 160, 130) if col == 0 else (255, 110, 100), font=font_label)
+                if col == 1:
+                    missing.append(str(p))
+    draw.text((24, height - 24), "Review artifact only; not referenced by runtime_manifest.json and not part of runtime assets. Terrain shown as 2x enlarged sand tile.", fill=(176, 184, 176), font=font_small)
+    if missing:
+        print("ATLAS_R2_R3_COMPARISON_SKIPPED missing=" + ",".join(missing[:6]), file=sys.stderr)
+        return False
+    ensure_parent(out_path)
+    sheet.save(out_path, format="PNG")
+    return True
+
+
 def _runtime_rel(raw_rel: str) -> str:
     raw_path = raw_rel[4:] if raw_rel.startswith("raw/") else raw_rel
     return raw_path
@@ -1054,6 +1109,7 @@ def main() -> int:
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--m1b-reference-dir", type=Path, default=None, help="optional review-only M1B initial reference images for comparison preview")
     parser.add_argument("--m1b-r-reference-dir", type=Path, default=Path.home() / ".warfire" / "smoke" / "m1-p0-egypt-art-20261221" / "runtime")
+    parser.add_argument("--m1b-r2-reference-dir", type=Path, default=None, help="optional read-only M1B-R2 runtime for m1b_r2_vs_m1b_r3_comparison.png")
     args = parser.parse_args()
     render_dir = args.render_dir.resolve()
     config = json.loads(args.config.read_text(encoding="utf-8"))
@@ -1094,6 +1150,12 @@ def main() -> int:
             args.m1b_reference_dir.resolve(),
             args.m1b_r_reference_dir.resolve(),
             render_dir / "previews" / "m1b_vs_m1b_r_comparison.png",
+        )
+    if args.m1b_r2_reference_dir is not None:
+        make_m1b_r2_vs_m1b_r3_comparison(
+            render_dir,
+            args.m1b_r2_reference_dir.resolve(),
+            render_dir / "previews" / "m1b_r2_vs_m1b_r3_comparison.png",
         )
 
     runtime_manifest = {

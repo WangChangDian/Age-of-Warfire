@@ -57,6 +57,7 @@
 - 本样张不是正式“城镇中心”数值、解锁、成本或时代外观定稿；不得据此冻结风格或批量生产。
 
 ## 08 验收状态
-- 技术原型：M1B-R3-B 已产出并纳入 Asset Validator v3（以 `~/.warfire/smoke/m1b-r3-work-20261222/validator_report.json` 为准）；状态 **IN_REVIEW**。
+- 技术原型：M1B-R3-B 已产出并纳入 Asset Validator v3（以最终证据目录 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/validator_report.json` 为准）；状态 **IN_REVIEW**。
 - 视觉/负责人验收：**待项目负责人确认实际 Godot 画面与渲染图**；未批量生产，未冻结风格。
 - 未完成/BACKLOG：normal/damaged/constructing 三态、时代升级外观、建筑动画、生产级拓扑/UV 清洗、建筑前景/屋檐分层拆分与正式遮挡策略。
+- 最终收口：M1B-R3 最终证据目录 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/`（全新从零全量生成；EVIDENCE.md 状态 IN_REVIEW；Validator v3 289/289、runtime 699 files、Godot 6 clean + 6 annotated 截图）；工作目录 `m1b-r3-work-20261222/` 只读保留。

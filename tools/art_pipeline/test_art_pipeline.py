@@ -395,7 +395,30 @@ def build_validator_fixture(root: Path, config: dict, config_path: Path) -> None
         "04_directions_idle_walk_annotated_1280x720.png": (1280, 720),
         "05_teamcolor_quality_tiers_annotated_1280x720.png": (1280, 720),
         "06_grid_calibration_annotated_1280x720.png": (1280, 720),
+        "07_orientation_compass_annotated_1280x720.png": (1280, 720),
     }
+    preview_specs = {
+        "asset_contact_sheet.png": (1500, 1120),
+        "villager_idle_8dirs.png": (900, 1100),
+        "villager_walk_8dirs.png": (1100, 1100),
+        "villager_gather_8dirs.png": (900, 1100),
+        "villager_build_8dirs.png": (900, 1100),
+        "villager_views_sheet.png": (1600, 1220),
+        "town_center_views_sheet.png": (1800, 1900),
+        "town_center_breakdown.png": (1920, 1360),
+        "town_center_materials.png": (1200, 760),
+        "environment_views_sheet.png": (1780, 1690),
+        "terrain_topdown_masters.png": (1440, 1020),
+        "terrain_tile_samples.png": (2138, 1954),
+        "terrain_mosaic_check.png": (2752, 1456),
+        "terrain_triple_junction_sample.png": (900, 520),
+        "scale_zoom_check.png": (1960, 470),
+        "m1b_r2_vs_m1b_r3_comparison.png": (1330, 2300),
+    }
+    for pname, psize in preview_specs.items():
+        pp = root / "previews" / pname
+        if not pp.is_file():
+            _write_rgb(pp, psize, lambda d, im, n=pname: d.rectangle((20, 20, 200, 160), fill=(150, 120, 85)))
     for folder, shots in (("screenshots", clean), ("annotated", annotated)):
         for name, size in shots.items():
             if name == "05_teamcolor_quality_tiers_1280x720.png":
@@ -414,6 +437,8 @@ def build_validator_fixture(root: Path, config: dict, config_path: Path) -> None
         "ASSET_IMPORT_LOAD_CHECK ok=true checked=21 failures=0",
         "DIRECTION_ANIMATION_SWITCH idle_changes=64 idle_expected=64 walk_changes=80 walk_expected=80 gather_changes=64 gather_expected=64 build_changes=64 build_expected=64 ok=true",
         "TERRAIN_AUTOTILE_CHECK base_cells=450 grass_sand_edges=20 sand_water_edges=20 grass_water_edges=39 used_cells=529 ok=true",
+        "ORIENTATION_COMPASS_CHECK order=N,NE,E,SE,S,SW,W,NW n_up=true s_down=true e_right=true w_left=true ok=true",
+        "SCALE_ZOOM_CHECK near=1.50 standard=1.00 far=0.65 captures=3 ok=true",
         "GODOT_ISO_CALIBRATION tilemap_shape=ISOMETRIC layout=DIAMOND_DOWN tile_size=128x64 map_to_local_max_delta_px=0.000000000 roundtrip_max_cells=0.000000000000 used_cells=529 pass=true",
         "TREE_SORT_KEY_POSITION_CHECK behind_y=40.00 tree_y=64.00 front_y=110.00 behind_before_tree=true front_after_tree=true note=sort_key_position_only_not_pixel_occlusion_assertion",
         "BUILDING_SORT_KEY_POSITION_CHECK behind_y=-28.00 building_y=0.00 front_y=54.00 behind_before_building=true front_after_building=true note=sort_key_position_only_not_pixel_occlusion_assertion",
@@ -423,7 +448,7 @@ def build_validator_fixture(root: Path, config: dict, config_path: Path) -> None
         log_lines.append(f"SCREENSHOT group=screenshots name={name} size=fixture path=fixture")
     for name in annotated:
         log_lines.append(f"SCREENSHOT group=annotated name={name} size=fixture path=fixture")
-    log_lines.append("GODOT_PROTOTYPE_OK clean_screenshots=6 annotated_screenshots=5 failures=0")
+    log_lines.append("GODOT_PROTOTYPE_OK clean_screenshots=6 annotated_screenshots=6 failures=0")
     (root / "godot_prototype.log").write_text("\n".join(log_lines) + "\n", encoding="utf-8")
 
 
@@ -585,6 +610,11 @@ def run_negative_fixture_tests(config_path: Path, config: dict, errors: list[str
         scenario("missing_connection_tile", missing_connection_tile, "terrain_connection_coverage")
         scenario("missing_env_view", missing_env_view, "environment_views_rock")
 
+        def missing_annotated_07(case: Path) -> None:
+            (case / "annotated" / "07_orientation_compass_annotated_1280x720.png").unlink()
+
+        scenario("missing_annotated_07", missing_annotated_07, "godot_annotated_group_files")
+
 
 def main() -> int:
     errors: list[str] = []
@@ -692,6 +722,7 @@ def main() -> int:
         PIPE / "blender_batch_render" / "render_p0.py",
         PIPE / "terrain_builder" / "build_terrain_tiles.py",
         PIPE / "atlas_builder" / "build_atlases.py",
+        PIPE / "atlas_builder" / "compose_zoom_check.py",
         PIPE / "asset_validator" / "validate_assets.py",
         PIPE / "test_art_pipeline.py",
     ]
@@ -728,6 +759,8 @@ def main() -> int:
         require("3x3 visual footprint" not in main_gd and "3×3" not in main_gd, "main.gd must not keep legacy 3x3 town footprint text", errors)
         require("5x5 visual footprint" in main_gd, "main.gd must use the 5x5 town visual footprint placeholder", errors)
         require("TERRAIN_AUTOTILE_CHECK" in main_gd and "_terrain_type" in main_gd, "main.gd must implement and log terrain autotile connection mapping", errors)
+        require("ORIENTATION_COMPASS_CHECK" in main_gd and "07_orientation_compass_annotated_1280x720.png" in main_gd, "main.gd must capture 07 orientation compass", errors)
+        require("SCALE_ZOOM_CHECK" in main_gd and "_capture_scale_zoom" in main_gd, "main.gd must capture near/standard/far scale zoom evidence", errors)
         require("sand_water_conn_" in main_gd and "grass_sand_conn_" in main_gd and "grass_water_conn_" in main_gd, "main.gd must map all three terrain connection pairs", errors)
         require('pass=true' not in main_gd.replace('pass=%s', ''), "main.gd must not hardcode pass=true", errors)
     char_path = PIPE / "blender_batch_render" / "character_egypt.py"
@@ -759,6 +792,13 @@ def main() -> int:
         require("gather" in render_text and "build" in render_text, "render_p0.py must render gather and build actions", errors)
         require("terrain_builder" in render_text and "build_terrain_tiles.py" in render_text, "render_p0.py must call the topdown terrain builder for terrain assets", errors)
         require("render_env_views" in render_text and "variant=1" in render_text, "render_p0.py must render environment views and palm variant B", errors)
+    atlas_path = PIPE / "atlas_builder" / "build_atlases.py"
+    if atlas_path.is_file():
+        atlas_text = atlas_path.read_text(encoding="utf-8")
+        require("m1b_r2_vs_m1b_r3_comparison" in atlas_text and "--m1b-r2-reference-dir" in atlas_text, "atlas_builder must support M1B-R2 vs M1B-R3 comparison preview", errors)
+        require("REVIEW ONLY - NOT RUNTIME ASSET" in atlas_text, "comparison preview must be clearly marked REVIEW ONLY - NOT RUNTIME ASSET", errors)
+    shell_text = (PIPE / "run_godot_prototype.sh").read_text(encoding="utf-8") if (PIPE / "run_godot_prototype.sh").is_file() else ""
+    require("compose_zoom_check.py" in shell_text, "run_godot_prototype.sh must compose scale_zoom_check.png after Godot capture", errors)
 
     # Validator negative fixtures (temporary directories; validator must reject each mutation).
     if config and config_path.is_file():
@@ -774,7 +814,7 @@ def main() -> int:
             print(f"ART_PIPELINE_SELFTEST_ERROR {err}", file=sys.stderr)
         print(f"ART_PIPELINE_SELFTEST_FAILED errors={len(errors)}", file=sys.stderr)
         return 1
-    print("ART_PIPELINE_SELFTEST_OK checks=passed negative_fixtures=16")
+    print("ART_PIPELINE_SELFTEST_OK checks=passed negative_fixtures=17")
     return 0
 
 
