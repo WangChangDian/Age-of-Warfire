@@ -1,0 +1,27 @@
+{
+  "asset_id": "scythian_steppe_guard_a4",
+  "name_zh": "草原近卫",
+  "name_en": "Steppe Guard",
+  "civilization_slug": "scythian",
+  "civilization_zh": "斯基泰-萨迦",
+  "sample_slot": "elite_unit",
+  "status": "generated_pending_final_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/scythian/scythian_steppe_guard_a4/references/scythian_steppe_guard_a4_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 315446,
+    "sha256": "ece551626b7e8eec35677d41187e74d3fdf5d5557e0e7ee2f3883e0343f25b70",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_05.json",
+  "prompt_refs": [
+    "P01"
+  ],
+  "era": "IV",
+  "category": "unit"
+}

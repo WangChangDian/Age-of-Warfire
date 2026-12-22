@@ -1,0 +1,27 @@
+{
+  "asset_id": "maurya_sanchi_stupa",
+  "name_zh": "桑奇式佛塔",
+  "name_en": "Sanchi-Style Stupa",
+  "civilization_slug": "maurya",
+  "civilization_zh": "孔雀王朝",
+  "sample_slot": "late_building",
+  "status": "generated_pending_final_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/maurya/maurya_sanchi_stupa/references/maurya_sanchi_stupa_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 438,
+    "bytes": 340266,
+    "sha256": "47f6e9d07c9f35a2b54e7e07e608bbf339180657e0c7813bf59dfff57e36b768",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_05.json",
+  "prompt_refs": [
+    "P03"
+  ],
+  "era": "未注明",
+  "category": "building"
+}

@@ -1,0 +1,27 @@
+{
+  "asset_id": "scythian_light_archer_a1",
+  "name_zh": "轻弓手",
+  "name_en": "Light Archer",
+  "civilization_slug": "scythian",
+  "civilization_zh": "斯基泰-萨迦",
+  "sample_slot": "basic_unit",
+  "status": "generated_pending_final_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/scythian/scythian_light_archer_a1/references/scythian_light_archer_a1_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 302390,
+    "sha256": "59da0d894d77f9a6dca12a6b1d415341ac5a820f2be16ef635628a977edf20ed",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_05.json",
+  "prompt_refs": [
+    "P01"
+  ],
+  "era": "I",
+  "category": "unit"
+}

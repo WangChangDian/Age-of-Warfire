@@ -1,0 +1,27 @@
+{
+  "asset_id": "scythian_mobile_grand_tent_camp_a1",
+  "name_zh": "移动大帐营地",
+  "name_en": "Mobile Grand Tent Camp",
+  "civilization_slug": "scythian",
+  "civilization_zh": "斯基泰-萨迦",
+  "sample_slot": "early_building",
+  "status": "generated_pending_final_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/scythian/scythian_mobile_grand_tent_camp_a1/references/scythian_mobile_grand_tent_camp_a1_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 438,
+    "bytes": 340282,
+    "sha256": "9337295d7b8a32dccad30c0fa4eb1966b97a924b00b571810beb80c0a517fedf",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_05.json",
+  "prompt_refs": [
+    "P03"
+  ],
+  "era": "I",
+  "category": "building"
+}

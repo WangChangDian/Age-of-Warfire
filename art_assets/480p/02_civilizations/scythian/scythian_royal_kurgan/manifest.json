@@ -1,0 +1,27 @@
+{
+  "asset_id": "scythian_royal_kurgan",
+  "name_zh": "王族库尔干",
+  "name_en": "Royal Kurgan",
+  "civilization_slug": "scythian",
+  "civilization_zh": "斯基泰-萨迦",
+  "sample_slot": "late_building",
+  "status": "generated_pending_final_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/scythian/scythian_royal_kurgan/references/scythian_royal_kurgan_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 320,
+    "bytes": 260623,
+    "sha256": "0e66c09d021d440f6bcf2f2a9410f952e47909763a7fdcb6a511af9a11cc47c9",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_05.json",
+  "prompt_refs": [
+    "P03"
+  ],
+  "era": "帝国时代",
+  "category": "building"
+}

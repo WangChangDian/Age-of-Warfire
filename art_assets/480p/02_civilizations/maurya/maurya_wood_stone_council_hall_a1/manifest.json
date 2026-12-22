@@ -1,0 +1,27 @@
+{
+  "asset_id": "maurya_wood_stone_council_hall_a1",
+  "name_zh": "木石议事厅",
+  "name_en": "Timber-and-Stone Council Hall",
+  "civilization_slug": "maurya",
+  "civilization_zh": "孔雀王朝",
+  "sample_slot": "early_building",
+  "status": "generated_pending_final_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/maurya/maurya_wood_stone_council_hall_a1/references/maurya_wood_stone_council_hall_a1_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 438,
+    "bytes": 344426,
+    "sha256": "2eab6986bef6f3abe0756cf8abbe74c1fd1a7d663f83cc8bcc2a336af40dd28c",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_05.json",
+  "prompt_refs": [
+    "P03"
+  ],
+  "era": "I",
+  "category": "building"
+}

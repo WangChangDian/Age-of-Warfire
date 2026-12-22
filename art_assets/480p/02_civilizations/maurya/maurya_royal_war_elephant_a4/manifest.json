@@ -1,0 +1,27 @@
+{
+  "asset_id": "maurya_royal_war_elephant_a4",
+  "name_zh": "皇家战象",
+  "name_en": "Maurya Royal War Elephant",
+  "civilization_slug": "maurya",
+  "civilization_zh": "孔雀王朝",
+  "sample_slot": "large_mobile",
+  "status": "generated_pending_final_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/maurya/maurya_royal_war_elephant_a4/references/maurya_royal_war_elephant_a4_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 360,
+    "bytes": 245687,
+    "sha256": "2f9099b1346bffbd9374f5d7bd1d97edbcb426e9b5f4fa072aac9d712eb3fa67",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_05.json",
+  "prompt_refs": [
+    "P02"
+  ],
+  "era": "IV",
+  "category": "unit"
+}

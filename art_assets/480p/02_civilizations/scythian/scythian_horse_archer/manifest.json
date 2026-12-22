@@ -1,0 +1,27 @@
+{
+  "asset_id": "scythian_horse_archer",
+  "name_zh": "草原复合弓骑手",
+  "name_en": "Steppe Composite Horse Archer",
+  "civilization_slug": "scythian",
+  "civilization_zh": "斯基泰-萨迦",
+  "sample_slot": "large_mobile",
+  "status": "generated_pending_final_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/scythian/scythian_horse_archer/references/scythian_horse_archer_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 336938,
+    "sha256": "38837e8179fb8100d468a487d7ebfba3cb6217b7d2cfb75a77008f9886e667af",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_05.json",
+  "prompt_refs": [
+    "P02"
+  ],
+  "era": "未注明",
+  "category": "unit"
+}

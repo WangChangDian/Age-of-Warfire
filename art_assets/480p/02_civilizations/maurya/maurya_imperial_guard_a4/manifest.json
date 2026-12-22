@@ -1,0 +1,27 @@
+{
+  "asset_id": "maurya_imperial_guard_a4",
+  "name_zh": "帝国禁卫",
+  "name_en": "Maurya Imperial Guard",
+  "civilization_slug": "maurya",
+  "civilization_zh": "孔雀王朝",
+  "sample_slot": "elite_unit",
+  "status": "generated_pending_final_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/maurya/maurya_imperial_guard_a4/references/maurya_imperial_guard_a4_concept_game_0001.png",
+    "format": "png",
+    "width": 360,
+    "height": 480,
+    "bytes": 237811,
+    "sha256": "1442b12cd3f3da1f9aa1653e8a95e3106b9bfc4080aa4ddb1c3d0b198b6f76c1",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_05.json",
+  "prompt_refs": [
+    "P01"
+  ],
+  "era": "IV",
+  "category": "unit"
+}

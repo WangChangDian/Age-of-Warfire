@@ -1,0 +1,27 @@
+{
+  "asset_id": "celtic_long_swordsman_a2",
+  "name_zh": "长剑兵",
+  "name_en": "Longswordsman",
+  "civilization_slug": "celtic",
+  "civilization_zh": "凯尔特-高卢",
+  "sample_slot": "basic_unit",
+  "status": "generated_pending_final_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/celtic/celtic_long_swordsman_a2/references/celtic_long_swordsman_a2_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 324395,
+    "sha256": "214540915ea660422a3df771e440d4b629ec38b24b8b350baefcb65cdee47770",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_06.json",
+  "prompt_refs": [
+    "P01"
+  ],
+  "era": "II",
+  "category": "unit"
+}

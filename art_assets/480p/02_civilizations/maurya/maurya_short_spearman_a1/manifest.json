@@ -1,0 +1,27 @@
+{
+  "asset_id": "maurya_short_spearman_a1",
+  "name_zh": "短矛兵",
+  "name_en": "Maurya Short Spearman",
+  "civilization_slug": "maurya",
+  "civilization_zh": "孔雀王朝",
+  "sample_slot": "basic_unit",
+  "status": "generated_pending_final_qa",
+  "reference": {
+    "path": "art_assets/480p/02_civilizations/maurya/maurya_short_spearman_a1/references/maurya_short_spearman_a1_concept_game_0001.png",
+    "format": "png",
+    "width": 480,
+    "height": 480,
+    "bytes": 295814,
+    "sha256": "88e07dbc9de4f7feb821a087897e24b9ae3511bfbe0ee3049bb8204269f6bb8d",
+    "resolution_profile": "480p_max_edge",
+    "background": "neutral light gray",
+    "alpha_verified": false
+  },
+  "style_profile": "anti_ai_grounded_concept_reference_v1",
+  "source_manifest": "art_assets/_manifests/parts/civ_group_05.json",
+  "prompt_refs": [
+    "P01"
+  ],
+  "era": "I",
+  "category": "unit"
+}
