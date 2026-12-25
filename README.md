@@ -66,7 +66,7 @@ tools/ci.sh --full
 ## 必读文档
 
 - [AGENTS.md](AGENTS.md)：项目宪法、架构不变量、工作流程与功能批次协同原则
-- [Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md](Fenghuo_Jiyuan_Technical_Bluemap_v1.4.md)：P1 过渡/Legacy 工程合同（已被 M0 治理标注；目标由 A/B/C + ADR-0015–0024 定义）
+- [Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md](Fenghuo_Jiyuan_Technical_Blueprint_v1.4.md)：P1 过渡/Legacy 工程合同（已被 M0 治理标注；目标由 A/B/C + ADR-0015–0024 定义）
 - [docs/adr/INDEX.md](docs/adr/INDEX.md)：已批准 ADR 与替代关系（0015–0024 覆盖服务器、人数、双资源、文明、2.5D、地图、编辑器、离线分包、测试治理）
 - [docs/烽火纪元美术与架构/00_项目文档索引.md](docs/烽火纪元美术与架构/00_项目文档索引.md)：A/B/C、P00–P15、audit、archive 与 Word/图片入口
 - [docs/INDEX.md](docs/INDEX.md)：按任务查找现行规范、状态、参考与历史归档
