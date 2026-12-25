@@ -41,7 +41,19 @@
 
 仓库根目录 `archive/` 另保留蓝图 v1.2/v1.3 原始输入包，不属于当前规范入口。
 
-## 4. 归档维护规则
+## 4. 已退役 Warfire Studio 规范
+
+2026-12-24 项目负责人决定取消原 Warfire Studio（Godot EditorPlugin 开发工具）。以下旧规范已移出活跃文档并归档：
+
+| 文件 | 原位置 | 边界 |
+|---|---|---|
+| [WARFIRE_STUDIO_SPEC.md](studio/WARFIRE_STUDIO_SPEC.md) | `docs/studio/` | 原开发工具总规范；已退役，不再作为现行约束 |
+| [ENTITY_EDITOR_SPEC.md](studio/ENTITY_EDITOR_SPEC.md) | `docs/studio/` | 原实体编辑器规范；已退役 |
+| [FX_EDITOR_SPEC.md](studio/FX_EDITOR_SPEC.md) | `docs/studio/` | 原特效编辑器规范；已退役 |
+| [RULE_EDITOR_SPEC.md](studio/RULE_EDITOR_SPEC.md) | `docs/studio/` | 原规则编辑器规范；已退役 |
+| [MAP_EDITOR_SPEC.md](studio/MAP_EDITOR_SPEC.md) | `docs/studio/` | 旧开发期地图工具规范；已退役；玩家游戏内地图编辑/上传另见 ADR-0026（DEFERRED） |
+
+## 5. 归档维护规则
 
 - 现行规范、ADR、Schema、模板、字体、签名材料和有效构建/测试入口保留在 `docs/`、`game/`、`backend/`、`contracts/`、`tools/`；不得以治理为由删除历史或产品契约。
 - 归档文件保持历史事实，不因新实现而倒改；但移动归档后必须修正其相对链接，保证文档链接检查通过。

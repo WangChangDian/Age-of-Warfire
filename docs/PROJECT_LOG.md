@@ -14,6 +14,12 @@
 
 ## 2. 近期摘要
 
+### 2026-12-25（清理旧 Warfire Asset Studio / Asset Pipeline 技术栈，状态 DONE）
+
+- 负责人确认废弃旧桌面资产生产栈；已删除仓库内 `tools/asset_studio`、`tools/asset_pipeline`、专用文档/ADR、构建产物、旧 Godot 测试导入产物与 3 个亚述战车临时脚本；保留 `art_assets/**`、`tools/art_pipeline` 基线、`tools/blender_capability`、根 `.venv`、旧 Warfire Studio 归档与共享基础工具。
+- 已删除 29 个 Scenario Skills、仓库外旧栈配置/缓存/PyInstaller 缓存，以及远端的 `warfire_asset_studio` / `warfire_asset_studio_test` 库和 `warfire_asset_studio@%` 角色；完整清单与结果见 [ASSET_STUDIO_CLEANUP_INVENTORY.md](../ASSET_STUDIO_CLEANUP_INVENTORY.md)。
+- 本机可用磁盘释放约 5.37 GiB；未修改正式游戏资源/内容包/地图/权威模拟；未执行 Git 提交。
+
 ### 2026-12-23（GOV-004 + DUAL-MCP-01 Phase 0：角色路线恢复与双通道/GUI 雕刻可复现回写最小可行性验证，状态 IN_REVIEW）
 
 - **GOV-004 / U-D10（负责人决定）**：解除角色美术试点暂缓（此前口头暂缓不再生效）；重新开启角色路线，但**不走旧 R4-A 的 primitive/Subdivision/Voxel 拼接重复路线**，不做“再建一遍村民看是否少点玩偶感”的重复消耗；批准双通道路线：`CLI + bpy + BMesh/Geometry Nodes` 为权威生产主线 + `Blender MCP GUI` 用于真实雕刻（Sculpt 等）+ 雕刻结果必须回写为可复现脚本/构建流程；MCP 不替代 CLI 生产、不得成为构建/发布强制依赖；MCP 固定版本/隔离/只回环/guarded/最小权限/用完清理；阶段门禁先行：先通过 DUAL-MCP-01 Phase 0（双通道预览 + GUI 雕刻可复现回写 + 降级/清理），再另行立项人体 Clay sculpt 试点（R4-B1/B2 在 Phase 0 独立复核通过前保持 PLANNED、不启动）；ART-ROUTE-01 `REFERENCE_ONLY` 与 trial 许可/只读记录保留；D-008 保持 REWORK/IN_REVIEW；不冻结风格/不批量/不宣称视觉通过；制作代理自检，PASS/验收仅负责人或只读独立审查/OpenCode 监督者可写。
@@ -295,6 +301,7 @@
 | ADR-0022 | 离线资源分包与在线更新延后 | 已批准：离线包/Manifest/SHA-256/版本锁/回滚；在线下载/热更新/公网更新服务器 DEFERRED |
 | ADR-0023 | 功能/确定性/经济账本与非竞技统计 | 已批准：不建文明/3V3 阵容胜率/强度统计/胜率门禁；保留功能/DPS/账本/确定性/性能/安全测试 |
 | ADR-0024 | 文档权威、状态与冲突归档治理 | 已批准：AGENTS/ADR/A/B/C/P00–P15/Schema/STATUS/archive 权威关系与 TARGET/CURRENT/TRANSITIONAL/LEGACY/UNSET/DEFERRED/SUPERSEDED |
+| ADR-0026 | 玩家游戏内地图编辑/上传/管理员审批共享 | 已批准方向（TARGET/DEFERRED）：独立专项，由游戏客户端/服务端实现，当前不实现上传服务/审核后台/游戏内编辑器 |
 
 完整 ADR 见 [docs/adr/INDEX.md](adr/INDEX.md)；历史记录不删除，只在索引标注取代关系。
 

@@ -3,7 +3,7 @@
 - 状态：**已批准（TARGET / DEFERRED）**
 - 日期：2026-12-21
 - 批准人：项目负责人
-- 关联文档：[03 地图设计](../烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md)、[地图编辑器规范](../studio/MAP_EDITOR_SPEC.md)、[决策登记](../烽火纪元美术与架构/audit/DECISION_REGISTER.md)
+- 关联文档：[03 地图设计](../烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md)、[已归档旧地图编辑器规范](../archive/studio/MAP_EDITOR_SPEC.md)、[ADR-0026（玩家游戏内地图编辑方向，DEFERRED）](0026-player-in-game-map-editor-and-ugc-review.md)、[决策登记](../烽火纪元美术与架构/audit/DECISION_REGISTER.md)
 
 ## 1. 已确认决策（TARGET）
 
@@ -14,7 +14,7 @@
 
 ## 2. 当前旧规范与迁移
 
-现有 `docs/studio/MAP_EDITOR_SPEC.md` 与旧地图编辑器/校验器可能仍描述旧地图与上传流程，标为 **TRANSITIONAL/LEGACY**；有效编辑原则保留，上传/服务端校验能力不得写成当前已实现。旧地图段字段与验证器不原地改造，迁移需专用工具和报告。
+已归档的 `docs/archive/studio/MAP_EDITOR_SPEC.md` 与旧地图编辑器/校验器可能仍描述旧地图与上传流程，标为 **TRANSITIONAL/LEGACY**；有效编辑原则保留，上传/服务端校验能力不得写成当前已实现。旧地图段字段与验证器不原地改造，迁移需专用工具和报告。
 
 ## 3. 验收与 UNSET
 

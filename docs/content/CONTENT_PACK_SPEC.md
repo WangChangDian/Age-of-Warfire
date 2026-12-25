@@ -7,7 +7,7 @@
 
 ## 1. 术语
 
-- **Content Pack / WCP**：Warfire Studio 输出的内容源包，建议扩展名 `.wcp`，容器为受控 ZIP；用于版本管理、审核、校验和构建输入。
+- **Content Pack / WCP**：离线内容生产/构建工具输出的内容源包（编辑器形态另立 ADR），建议扩展名 `.wcp`，容器为受控 ZIP；用于版本管理、审核、校验和构建输入。
 - **Content Catalog**：本次游戏构建包含的内容包/定义/资产完整索引及哈希。
 - **PCK**：Godot 引擎资源容器，由可信构建流程从已审核项目输入生成。PCK 不是 WCP，也不是天然可信的内容格式。
 - **Delta Pack**：声明相对某个确定基线版本新增、修改、删除内容的差异包；必须有 base hash 和 target hash。

@@ -1,6 +1,6 @@
 # MAP_EDITOR_SPEC：Warfire Studio 地图编辑器
 
-> **M0 状态（2026-12-21，TARGET / LEGACY）：** 现有编辑器/旧地图字段与上传校验描述为 P1/LEGACY 背景；TARGET 新地图编辑器以 [C v1.2](../烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md) 与 [ADR-0021](../adr/0021-offline-map-editor-and-validation.md) 为准：先离线编辑、基础合法性校验，不作强制公平评分/镜像/对称/等资源拒绝；上传/审核/推荐/UGC 公网服务 DEFERRED；旧 4V4 公平/对称硬规则不作为新版验收门禁。
+> **M0 状态（2026-12-21，TARGET / LEGACY）：** 现有编辑器/旧地图字段与上传校验描述为 P1/LEGACY 背景；TARGET 新地图编辑器以 [C v1.2](../../烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md) 与 [ADR-0021](../../adr/0021-offline-map-editor-and-validation.md) 为准：先离线编辑、基础合法性校验，不作强制公平评分/镜像/对称/等资源拒绝；上传/审核/推荐/UGC 公网服务 DEFERRED；旧 4V4 公平/对称硬规则不作为新版验收门禁。
 
 **级别：MUST**
 **创建/修改地图前必须读取 ART_DIRECTION、MAP_ART_GUIDELINES、MAP_DATA_SPEC、CONTENT_PACK_SPEC。**

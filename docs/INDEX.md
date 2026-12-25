@@ -26,11 +26,11 @@
 | 文档/状态/测试治理 | `AGENTS.md`、[STATUS.md](STATUS.md)、[QUALITY_GATES.md](testing/QUALITY_GATES.md)、[REGRESSION_TESTS.md](testing/REGRESSION_TESTS.md)、本索引与 [archive/INDEX.md](archive/INDEX.md) |
 | 新建/修改 UI、主题或交互层级 | [ART_DIRECTION.md](art/ART_DIRECTION.md)、[MOBILE_RTS_INPUT_SPEC.md](gameplay/MOBILE_RTS_INPUT_SPEC.md)、[COMBAT_UX_SPEC.md](gameplay/COMBAT_UX_SPEC.md)、[UI_UX_DESIGN_SYSTEM.md](art/UI_UX_DESIGN_SYSTEM.md)、[VFX_GUIDELINES.md](art/VFX_GUIDELINES.md) |
 | 新增/修改音频事件或反馈 | [ART_DIRECTION.md](art/ART_DIRECTION.md)、[VFX_GUIDELINES.md](art/VFX_GUIDELINES.md)、[AUDIO_GUIDELINES.md](art/AUDIO_GUIDELINES.md)、[QUALITY_GATES.md](testing/QUALITY_GATES.md) |
-| 新增/修改地图 | [ART_DIRECTION.md](art/ART_DIRECTION.md)、[MAP_ART_GUIDELINES.md](art/MAP_ART_GUIDELINES.md)、[C v1.2](烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md)、[ADR-0020](adr/0020-planar-map-and-v2-map-baseline.md)、[ADR-0021](adr/0021-offline-map-editor-and-validation.md)、[MAP_DATA_SPEC.md](maps/MAP_DATA_SPEC.md)（旧地图 LEGACY/过渡）、[CONTENT_PACK_SPEC.md](content/CONTENT_PACK_SPEC.md)、[CONTENT_SCHEMA.md](content/CONTENT_SCHEMA.md)、[CONTENT_VALIDATION.md](content/CONTENT_VALIDATION.md)、[MAP_EDITOR_SPEC.md](studio/MAP_EDITOR_SPEC.md)、[QUALITY_GATES.md](testing/QUALITY_GATES.md)、[REGRESSION_TESTS.md](testing/REGRESSION_TESTS.md) |
+| 新增/修改地图 | [ART_DIRECTION.md](art/ART_DIRECTION.md)、[MAP_ART_GUIDELINES.md](art/MAP_ART_GUIDELINES.md)、[C v1.2](烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md)、[ADR-0020](adr/0020-planar-map-and-v2-map-baseline.md)、[ADR-0021](adr/0021-offline-map-editor-and-validation.md)、[MAP_DATA_SPEC.md](maps/MAP_DATA_SPEC.md)（旧地图 LEGACY/过渡）、[CONTENT_PACK_SPEC.md](content/CONTENT_PACK_SPEC.md)、[CONTENT_SCHEMA.md](content/CONTENT_SCHEMA.md)、[CONTENT_VALIDATION.md](content/CONTENT_VALIDATION.md)、[ADR-0026](adr/0026-player-in-game-map-editor-and-ugc-review.md)、[QUALITY_GATES.md](testing/QUALITY_GATES.md)、[REGRESSION_TESTS.md](testing/REGRESSION_TESTS.md) |
 | 新增地形/植被/岩石/装饰 | [ART_DIRECTION.md](art/ART_DIRECTION.md)、[MAP_ART_GUIDELINES.md](art/MAP_ART_GUIDELINES.md)、[ASSET_SPECIFICATION.md](art/ASSET_SPECIFICATION.md)、[CONTENT_PACK_SPEC.md](content/CONTENT_PACK_SPEC.md) |
-| 新增单位/建筑/资源 | [GAMEPLAY_SPEC.md](gameplay/GAMEPLAY_SPEC.md)、对应 JSON Schema、[ART_DIRECTION.md](art/ART_DIRECTION.md)、[ASSET_SPECIFICATION.md](art/ASSET_SPECIFICATION.md)、[ANIMATION_GUIDELINES.md](art/ANIMATION_GUIDELINES.md)、[ENTITY_EDITOR_SPEC.md](studio/ENTITY_EDITOR_SPEC.md)、[QUALITY_GATES.md](testing/QUALITY_GATES.md) |
+| 新增单位/建筑/资源 | [GAMEPLAY_SPEC.md](gameplay/GAMEPLAY_SPEC.md)、对应 JSON Schema、[ART_DIRECTION.md](art/ART_DIRECTION.md)、[ASSET_SPECIFICATION.md](art/ASSET_SPECIFICATION.md)、[ANIMATION_GUIDELINES.md](art/ANIMATION_GUIDELINES.md)、[QUALITY_GATES.md](testing/QUALITY_GATES.md) |
 | 新增文明 | [B v1.5](烽火纪元美术与架构/02_20大文明阵营详细设计方案_v1.5.md)、[ADR-0018](adr/0018-civilization-rollout-and-egypt-p1.md)、[ID_NAMING](烽火纪元美术与架构/audit/ID_NAMING.md)、旧蓝图附录 A（Legacy）、[CONTENT_PACK_SPEC.md](content/CONTENT_PACK_SPEC.md)、[CONTENT_SCHEMA.md](content/CONTENT_SCHEMA.md)、[CONTENT_VERSIONING.md](content/CONTENT_VERSIONING.md)、[CONTENT_VALIDATION.md](content/CONTENT_VALIDATION.md)、[REGRESSION_TESTS.md](testing/REGRESSION_TESTS.md) |
-| 新增技能/被动/科技效果 | 蓝图附录 A、[CONTENT_SCHEMA.md](content/CONTENT_SCHEMA.md)、对应 Schema、[CONTENT_VALIDATION.md](content/CONTENT_VALIDATION.md)、[RULE_EDITOR_SPEC.md](studio/RULE_EDITOR_SPEC.md)、[QUALITY_GATES.md](testing/QUALITY_GATES.md) |
+| 新增技能/被动/科技效果 | 蓝图附录 A、[CONTENT_SCHEMA.md](content/CONTENT_SCHEMA.md)、对应 Schema、[CONTENT_VALIDATION.md](content/CONTENT_VALIDATION.md)、[QUALITY_GATES.md](testing/QUALITY_GATES.md) |
 | 修改时代/科技树/科技前置 | [GAMEPLAY_SPEC.md](gameplay/GAMEPLAY_SPEC.md)、[AGE_PROGRESSION_SPEC.md](gameplay/AGE_PROGRESSION_SPEC.md)、[CONTENT_SCHEMA.md](content/CONTENT_SCHEMA.md)、[ADR-0010](adr/0010-technology-tree-definition.md)、[CONTENT_VALIDATION.md](content/CONTENT_VALIDATION.md)、[REGRESSION_TESTS.md](testing/REGRESSION_TESTS.md) |
 | 修改玩家触控/相机/选择 | [MOBILE_RTS_INPUT_SPEC.md](gameplay/MOBILE_RTS_INPUT_SPEC.md)、[GAMEPLAY_SPEC.md](gameplay/GAMEPLAY_SPEC.md)、[REGRESSION_TESTS.md](testing/REGRESSION_TESTS.md) |
 | 修改战斗信息/目标面板/命令反馈 | [COMBAT_UX_SPEC.md](gameplay/COMBAT_UX_SPEC.md)、[MOBILE_RTS_INPUT_SPEC.md](gameplay/MOBILE_RTS_INPUT_SPEC.md)、[VISIBILITY_SPEC.md](gameplay/VISIBILITY_SPEC.md)、[UI_UX_DESIGN_SYSTEM.md](art/UI_UX_DESIGN_SYSTEM.md)、[REGRESSION_TESTS.md](testing/REGRESSION_TESTS.md) |
@@ -38,7 +38,6 @@
 | 修改单位移动/寻路/占位 | [MAP_DATA_SPEC.md](maps/MAP_DATA_SPEC.md)、[GAMEPLAY_SPEC.md](gameplay/GAMEPLAY_SPEC.md)、[REGRESSION_TESTS.md](testing/REGRESSION_TESTS.md) |
 | 修改模拟/回放 | 蓝图 §6/§8/§29、[REGRESSION_TESTS.md](testing/REGRESSION_TESTS.md)、[CONTENT_VERSIONING.md](content/CONTENT_VERSIONING.md)、[GAME_PROTOCOL.md](protocol/GAME_PROTOCOL.md) |
 | 修改联机/后端/弱网 | [NETWORK_AND_BACKEND.md](testing/NETWORK_AND_BACKEND.md)、[GAME_PROTOCOL.md](protocol/GAME_PROTOCOL.md)、[http-openapi.yaml](../contracts/http-openapi.yaml)、[QUALITY_GATES.md](testing/QUALITY_GATES.md)、[ADR-0014](adr/0014-disconnect-timeout-policy.md)（方案 C 有效，4V4 背景部分被替代）、[ADR-0015](adr/0015-server-target-and-p1-transition.md)、[ADR-0016](adr/0016-3v3-standard-and-4v4-legacy.md)、[ADR-0022](adr/0022-offline-content-packs-and-version-locking.md) |
-| 修改 Warfire Studio | [WARFIRE_STUDIO_SPEC.md](studio/WARFIRE_STUDIO_SPEC.md)、对应子编辑器规范、Schema、[CONTENT_VALIDATION.md](content/CONTENT_VALIDATION.md) |
 | 修改内容包/发布 | [CONTENT_PACK_SPEC.md](content/CONTENT_PACK_SPEC.md)、[CONTENT_VERSIONING.md](content/CONTENT_VERSIONING.md)、[PACK_BUILDER_SPEC.md](pack/PACK_BUILDER_SPEC.md)、[QUALITY_GATES.md](testing/QUALITY_GATES.md) |
 | 双端构建/签名/环境 | [BUILD_SIGNING.md](BUILD_SIGNING.md)、[ENVIRONMENT.md](ENVIRONMENT.md)、[QUALITY_GATES.md](testing/QUALITY_GATES.md)、[STATUS.md](STATUS.md) |
 
@@ -50,7 +49,7 @@
 - 地图：[MAP_DATA_SPEC.md](maps/MAP_DATA_SPEC.md)。
 - 内容：[CONTENT_PACK_SPEC.md](content/CONTENT_PACK_SPEC.md)、[CONTENT_SCHEMA.md](content/CONTENT_SCHEMA.md)、[CONTENT_VERSIONING.md](content/CONTENT_VERSIONING.md)、[CONTENT_VALIDATION.md](content/CONTENT_VALIDATION.md)。
 - 美术、UI 与音频：[ART_DIRECTION.md](art/ART_DIRECTION.md)、[MAP_ART_GUIDELINES.md](art/MAP_ART_GUIDELINES.md)、[ASSET_SPECIFICATION.md](art/ASSET_SPECIFICATION.md)、[ANIMATION_GUIDELINES.md](art/ANIMATION_GUIDELINES.md)、[VFX_GUIDELINES.md](art/VFX_GUIDELINES.md)、[UI_UX_DESIGN_SYSTEM.md](art/UI_UX_DESIGN_SYSTEM.md)、[AUDIO_GUIDELINES.md](art/AUDIO_GUIDELINES.md)。
-- Studio：[WARFIRE_STUDIO_SPEC.md](studio/WARFIRE_STUDIO_SPEC.md)、[MAP_EDITOR_SPEC.md](studio/MAP_EDITOR_SPEC.md)、[ENTITY_EDITOR_SPEC.md](studio/ENTITY_EDITOR_SPEC.md)、[RULE_EDITOR_SPEC.md](studio/RULE_EDITOR_SPEC.md)、[FX_EDITOR_SPEC.md](studio/FX_EDITOR_SPEC.md)。
+- 归档与后续（非现行工具）：[玩家游戏内地图编辑/上传目标（TARGET/DEFERRED）](adr/0026-player-in-game-map-editor-and-ugc-review.md)、[旧 Warfire Studio 规范归档](archive/studio/README.md)。
 - 协议与打包：[GAME_PROTOCOL.md](protocol/GAME_PROTOCOL.md)、[PACK_BUILDER_SPEC.md](pack/PACK_BUILDER_SPEC.md)。
 - 测试与质量：[QUALITY_GATES.md](testing/QUALITY_GATES.md)、[SCHEMA_VALIDATION.md](testing/SCHEMA_VALIDATION.md)、[REGRESSION_TESTS.md](testing/REGRESSION_TESTS.md)、[PERFORMANCE_BUDGET.md](testing/PERFORMANCE_BUDGET.md)、[NETWORK_AND_BACKEND.md](testing/NETWORK_AND_BACKEND.md)。
 
@@ -58,7 +57,8 @@
 
 | ADR | 状态 |
 |---|---|
-| [0001](adr/0001-visual-direction.md)、[0002](adr/0002-map-data-separation.md)、[0003](adr/0003-warfire-studio.md)、[0004](adr/0004-content-delivery-and-security.md)、[0005](adr/0005-core-gameplay-baseline.md)、[0006](adr/0006-mobile-rts-input-model.md)、[0007](adr/0007-machine-readable-schema-and-determinism.md)、[0008](adr/0008-postgresql-version-baseline.md) | 已批准并现行有效 |
+| [0001](adr/0001-visual-direction.md)、[0002](adr/0002-map-data-separation.md)、[0004](adr/0004-content-delivery-and-security.md)、[0005](adr/0005-core-gameplay-baseline.md)、[0006](adr/0006-mobile-rts-input-model.md)、[0007](adr/0007-machine-readable-schema-and-determinism.md)、[0008](adr/0008-postgresql-version-baseline.md) | 已批准并现行有效 |
+| [0026](adr/0026-player-in-game-map-editor-and-ugc-review.md) | 已批准方向（TARGET / DEFERRED） |
 | [0009](adr/0009-visibility-team-observation.md)、[0010](adr/0010-technology-tree-definition.md)、[0012](adr/0012-four-age-economy-budget.md) | 已批准并现行有效 |
 | [0011](adr/0011-ios-engine-resident-host.md) | 已被 ADR-0013 取代（历史记录） |
 | [0013](adr/0013-godot-complete-client.md) | 已批准；Godot 4.8 完整客户端 App |

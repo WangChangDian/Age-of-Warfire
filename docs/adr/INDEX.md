@@ -6,7 +6,6 @@
 |---|---|---|
 | [0001](0001-visual-direction.md) | 视觉方向 | 已批准；高层视觉原则保留，2.5D 正式管线见 ADR-0019 |
 | [0002](0002-map-data-separation.md) | 地图逻辑与表现分离 | 已批准并有效 |
-| [0003](0003-warfire-studio.md) | Warfire Studio | 已批准并有效；新版地图/内容目标见 ADR-0020/0021 |
 | [0004](0004-content-delivery-and-security.md) | 内容交付与安全边界 | 已批准并有效；离线分包澄清见 ADR-0022，在线禁止边界不变 |
 | [0005](0005-core-gameplay-baseline.md) | 核心玩法基线 | 历史 P1 基线；目标人数/资源规则由 ADR-0016/0017/0018 限定，冲突部分 SUPERSEDED |
 | [0006](0006-mobile-rts-input-model.md) | 移动端输入模型 | 已批准并有效；C6 核心按钮常驻未确认，见 UNSET_REGISTER |
@@ -28,3 +27,4 @@
 | [0022](0022-offline-content-packs-and-version-locking.md) | 离线资源分包、版本锁定与在线更新延后 | 已批准（TARGET/DEFERRED） |
 | [0023](0023-testing-determinism-and-non-competitive-analytics.md) | 功能/确定性/经济账本与禁用竞技胜率统计 | 已批准（TARGET） |
 | [0024](0024-document-authority-and-status-governance.md) | 文档权威、状态体系、冲突与归档治理 | 已批准（GOVERNANCE） |
+| [0026](0026-player-in-game-map-editor-and-ugc-review.md) | 玩家游戏内地图编辑、上传与管理员审批共享 | 已批准方向（TARGET / DEFERRED） |

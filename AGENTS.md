@@ -31,7 +31,8 @@
 - 数据：PostgreSQL 持久业务数据，Redis 短期缓存，OSS 存放回放等大文件。
 - 视觉（TARGET）：2.5D Blender 预渲染、正交相机 Yaw 45°/Elevation 30°、2:1 菱形网格、128×64 基准地砖、角色参考高度 128–160 px、8 方向、局部 Team Color Mask；P0 环境报告与技术/视觉双验收后才批量生产。旧程序化矢量 `temperate_v1` 为 LEGACY/Development Fallback（ADR-0019）。
 - 内容/经济：旧 `core.base 0.2.1`（旧三资源原型）冻结为 LEGACY；TARGET 仅食物/黄金双资源，农田永久停用，传统市场兑换 LEGACY，主城贸易马车参数 UNSET，规则集/内容包独立版本并禁止新旧同局混用（ADR-0017）。
-- 内部内容工具：Warfire Studio，Godot 编辑器插件；不属于玩家端功能，不是玩家 Mod 系统。
+- 内部内容/资产生产工具：历史 Warfire Studio 规范仅归档于 `docs/archive/studio/`，不构成现行约束；当前未启用新的内部资产生产工具或桌面 App，后续轻量方案须先立 ADR。
+- 玩家游戏内地图编辑、上传、管理员审批与共享为独立未来专项（ADR-0026，TARGET/DEFERRED），不得写成当前已实现。
 
 ## 2.1 首发玩法与操作基线
 
@@ -99,25 +100,23 @@
 - 中文游戏内 UI 必须使用 `game/godot/assets/fonts/` 内的 OFL 字体子集；新增或修改可见中文文案后，必须同步更新 `UI_FONT_CHARS.txt`、重新生成字体子集并做 iOS 真机截图检查，不得依赖设备系统字体。
 - 禁止复制其他游戏受版权保护的地图、美术、名称、UI 布局或独特表达。参考风格不等于复用受保护资产。
 
-## 6. Warfire Studio 开发约定
+## 6. 内部内容与资产生产工具约定
 
-- Studio 是开发工具插件，代码位于 `game/godot/addons/warfire_studio/`；通用 Schema、Definition、Validator 和 Registry 必须位于可供工具、客户端和 Headless 共用的模块，不得埋在某个 Dock 内。
-- 插件使用 Godot 4.8 支持的 `EditorPlugin`、`@tool` 和标准 Godot UI；若使用 Experimental API，必须隔离并经 ADR 批准。
-- 所有编辑操作必须支持 Undo/Redo；对场景和资源的修改通过编辑器 UndoRedo 管理器或可回滚 Domain Command。
-- 编辑器预览不能复制一套战斗/经济/寻路规则；模拟测试必须调用相同的权威核心（P1 过渡为 Headless Simulation，TARGET 为 Java Simulation Core），不把预览或客户端逻辑当权威。
-- 可视化 Rule Graph 只能生成声明式 Definition，不得生成并执行 GDScript。
-- 详细要求：`docs/studio/WARFIRE_STUDIO_SPEC.md` 及各子编辑器规约；TARGET 地图编辑器先离线，上传/审核/推荐/UGC 服务 DEFERRED（ADR-0021）。
+- 原 Warfire Studio（Godot EditorPlugin）已退役，历史规范仅归档于 `docs/archive/studio/`，不得作为现行约束；当前未启用新的内部资产生产桌面 App 或独立生产线，后续方案须先立 ADR 明确技术栈、目录、依赖、权限与验证边界后再实施。
+- 任何内部工具不得复制游戏权威规则；校验与运行必须复用游戏或已批准工具链，不得以界面演示替代真实资源/任务验证。
+- 技术质量门禁与人工美术审核必须分开记录；未同时通过两者的资产不得写入正式 Godot 资源目录。
+- 玩家游戏内地图编辑、上传、审批与共享按 [ADR-0026](docs/adr/0026-player-in-game-map-editor-and-ugc-review.md) 为 TARGET/DEFERRED，不属于开发者资产生产工具。
 
 ## 6.1 玩法/操作任务强制读取
 
 - 修改核心玩法/经济/时代/兵种/建筑/胜负：必须读取 `docs/gameplay/GAMEPLAY_SPEC.md`（P1/LEGACY 条款标注）、`docs/content/CONTENT_SCHEMA.md`、`docs/testing/REGRESSION_TESTS.md`、相关 ADR（0015–0023）及目标 A/B/C 章节。
 - 修改触控/镜头/选择/命令 UI：必须读取 `docs/gameplay/MOBILE_RTS_INPUT_SPEC.md`、`docs/gameplay/GAMEPLAY_SPEC.md` 和蓝图 Godot 客户端职责章节。
 - 修改地图寻路/阻挡/群体移动：必须读取 `docs/maps/MAP_DATA_SPEC.md`（旧地图 LEGACY/过渡）、`docs/gameplay/GAMEPLAY_SPEC.md`、`docs/testing/REGRESSION_TESTS.md`、`docs/烽火纪元美术与架构/03_地图与地形系统详细设计方案_v1.2.md` 与 ADR-0020。
-- 修改 Definition 字段：必须同步更新 `game/godot/schemas/v1/` 对应 Schema、模板、Validator、Studio Inspector 和测试。
+- 修改 Definition 字段：必须同步更新 `game/godot/schemas/v1/` 对应 Schema、模板、Validator、相关生产/校验工具和测试。
 
 ## 7. Codex 每个任务的固定流程
 
-1. 识别任务属于客户端、服务端、模拟、玩法、移动端输入、地图、美术、内容、Studio、打包或部署哪个领域。
+1. 识别任务属于客户端、服务端、模拟、玩法、移动端输入、地图、美术、内容、内部工具、打包或部署哪个领域。
 2. 阅读本文件、相关已批准 ADR、目标 A/B/C、蓝图 v1.4（仅过渡/历史合同）和对应 `docs/` 规约。地图任务必须读取目标 C v1.2、本文件指定的地图/内容规范及 ADR-0020/0021。
 3. 检查现有 ID、Schema、模块职责和测试，不得凭猜测重复定义。
 4. 实施前列出方案、影响文件、风险、需要更新的 Schema/文档和验收测试；小型局部任务可简述，但不能跳过检查。
@@ -155,4 +154,4 @@
 
 ## 10. 架构变更记录
 
-任何改变本宪法固定决策的任务必须先增加/修订 ADR（`docs/adr/NNNN-title.md`），按 `ADR_TEMPLATE.md` 写明背景、当前实现、TARGET、备选方案、影响模块、兼容/迁移、测试与回滚、UNSET/DEFERRED、替代范围。经项目负责人批准后才能实施，并同步更新本文件、蓝图/规范、目标 A/B/C、`docs/STATUS.md`、`docs/PROJECT_LOG.md` 与相关 Schema/测试。旧 ADR 与历史不得删除，只能标注 SUPERSEDED/替代范围。
+任何改变本宪法固定决策的任务必须先增加/修订 ADR（`docs/adr/NNNN-title.md`），按 `ADR_TEMPLATE.md` 写明背景、当前实现、TARGET、备选方案、影响模块、兼容/迁移、测试与回滚、UNSET/DEFERRED、替代范围。经项目负责人批准后才能实施，并同步更新本文件、蓝图/规范、目标 A/B/C、`docs/STATUS.md`、`docs/PROJECT_LOG.md` 与相关 Schema/测试。旧 ADR 与历史原则上不得删除，只能标注 SUPERSEDED/替代范围；仅项目负责人明确书面要求时可删除指定文件，并须在新 ADR/ADR 索引与本文件中记录删除决定、日期与替代范围（如 2026-12-24 删除 ADR-0003）。

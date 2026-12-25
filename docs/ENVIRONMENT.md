@@ -1,6 +1,7 @@
 # 烽火纪元开发环境现状
 
-> 更新时间：2026-12-22（M1B-R3-E 地表自然过渡/水岸布局/视图表 MISSING 修复收口：未新增安装/依赖，最终证据目录 `~/.warfire/smoke/m1b-r3e-egypt-art-20261222/`；BLD-CAP-03 与 BLD-CAP-01/02 工具仍保持验证后卸载；产品代码基线未变）
+> 更新时间：2026-12-25（旧 Warfire Asset Studio / Asset Pipeline 技术栈及其专用依赖、缓存、Skill、构建产物与远端独立 MySQL 库/角色已清理；保留 Blender 5.3.1 / Godot 4.8 / Python / Node / Rust 等共享基础工具与既有系统/Android/iOS 工具链；未改变现有玩法/内容包/地图/权威模拟与正式游戏资源）
+> 2026-12-22 历史环境：M1B-R3-E 地表自然过渡/水岸布局/视图表 MISSING 修复收口：未新增安装/依赖，最终证据目录 `~/.warfire/smoke/m1b-r3e-egypt-art-20261222/`；BLD-CAP-03 与 BLD-CAP-01/02 工具仍保持验证后卸载；产品代码基线未变
 > 适用阶段：Godot 4.8 完整客户端 App（ADR-0013）；当前开发调试标识 `com.warfire.game`，正式 Android applicationId / iOS Bundle ID 与发布签名未配置。
 > 架构边界（M0）：当前 P1 联机为 Godot Headless + Spring Boot 控制面 + ENet/UDP + 20 Tick/s（TRANSITIONAL）；TARGET 为 Java 21 + Netty + 纯 Java Simulation Core + 30 Tick/s/15 Hz 初始测试基线 + WSS/TLS/Protobuf（ADR-0015），尚未迁移。当前环境只记录本机真实工具链，不把目标依赖写成已安装。
 > 当前设备安装状态、包哈希、验收事实与未完成项以 [STATUS.md](STATUS.md) 为准；历史环境与旧宿主流水见 [ENVIRONMENT_HISTORY.md](archive/history/ENVIRONMENT_HISTORY.md)。
@@ -84,9 +85,9 @@ Android 构建使用 Godot `Android` 导出预设；当前开发包名为 `com.w
 
 - 远程连接信息只存本机 `~/.warfire/dev.env`（`chmod 600`），地址、账号、密码、数据库口令与 Token 不写仓库。常用变量包括 `WARFIRE_DB_*`、`WARFIRE_REDIS_*`、`WARFIRE_JOIN_TICKET_SECRET`、`WARFIRE_CONTENT_CATALOG_HASH`、`WARFIRE_GAME_SERVER_*`；完整列表沿用该本地文件。
 - PostgreSQL 服务 `postgres:16`，当前版本 16.15，开发库 `warfire_dev`；首版基线基线见 `docs/adr/0008-postgresql-version-baseline.md`。
-- Redis 6.0.20 使用 DB 11，键前缀 `rts:`；当前不使用服务器上的 MySQL 8.0.30。
+- Redis 6.0.20 使用 DB 11，键前缀 `rts:`；游戏后端当前不使用服务器上的 MySQL 8.0.30。
 - 本机未安装 Docker；Spring Boot 4.2.0 使用 Maven Wrapper 3.10.3 直接连接远程 PostgreSQL/Redis。
-- 远程 PostgreSQL/Redis/MySQL 端口当前暴露在公网地址，PostgreSQL/Redis 未强制 TLS，服务器 CentOS 7 已 EOL；正式环境前必须收敛来源 IP、启用 TLS 并评估迁移到受支持系统。
+- 远程 PostgreSQL/Redis 端口当前暴露在公网地址且游戏侧未强制 TLS，服务器 CentOS 7 已 EOL；正式环境前必须收敛来源 IP、启用 TLS 并评估迁移到受支持系统。
 - 所有密码、Token、签名私钥、keystore、p12 均不得提交 Git；`signing/` 与构建产物目录不纳入仓库。
 
 ### 1.7 2.5D 美术工具链与隔离验证环境（2026-12-22 检查）

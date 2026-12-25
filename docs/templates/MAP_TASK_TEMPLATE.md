@@ -21,7 +21,7 @@
 - `docs/content/CONTENT_VALIDATION.md`
 - [ ] `docs/content/CONTENT_SCHEMA.md`
 - [ ] `docs/content/CONTENT_VALIDATION.md`
-- [ ] `docs/studio/MAP_EDITOR_SPEC.md`
+- [ ] 如涉及旧开发期地图工具历史：[已归档 MAP_EDITOR_SPEC](../archive/studio/MAP_EDITOR_SPEC.md)；如上载/玩家地图编辑目标：[ADR-0026](../adr/0026-player-in-game-map-editor-and-ugc-review.md)（DEFERRED）
 - [ ] `docs/testing/QUALITY_GATES.md`
 
 ## 实施计划
