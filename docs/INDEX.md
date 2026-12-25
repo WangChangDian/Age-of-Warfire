@@ -39,6 +39,7 @@
 | 修改模拟/回放 | 蓝图 §6/§8/§29、[REGRESSION_TESTS.md](testing/REGRESSION_TESTS.md)、[CONTENT_VERSIONING.md](content/CONTENT_VERSIONING.md)、[GAME_PROTOCOL.md](protocol/GAME_PROTOCOL.md) |
 | 修改联机/后端/弱网 | [NETWORK_AND_BACKEND.md](testing/NETWORK_AND_BACKEND.md)、[GAME_PROTOCOL.md](protocol/GAME_PROTOCOL.md)、[http-openapi.yaml](../contracts/http-openapi.yaml)、[QUALITY_GATES.md](testing/QUALITY_GATES.md)、[ADR-0014](adr/0014-disconnect-timeout-policy.md)（方案 C 有效，4V4 背景部分被替代）、[ADR-0015](adr/0015-server-target-and-p1-transition.md)、[ADR-0016](adr/0016-3v3-standard-and-4v4-legacy.md)、[ADR-0022](adr/0022-offline-content-packs-and-version-locking.md) |
 | 修改内容包/发布 | [CONTENT_PACK_SPEC.md](content/CONTENT_PACK_SPEC.md)、[CONTENT_VERSIONING.md](content/CONTENT_VERSIONING.md)、[PACK_BUILDER_SPEC.md](pack/PACK_BUILDER_SPEC.md)、[QUALITY_GATES.md](testing/QUALITY_GATES.md) |
+| 修改轻量版 Warfire Asset Studio（开发期资产生产 App） | [ADR-0028](adr/0028-lightweight-warfire-asset-studio.md)、[P0 复用审计](warfire_asset_studio/P0_REUSE_AUDIT.md)、[开发进度](warfire_asset_studio/PROGRESS.md)、[交接包 README](../WarfireAssetStudio/README.md)、[实施路线](../WarfireAssetStudio/docs/01_PLAN.md)、[接口约定](../WarfireAssetStudio/docs/02_CONTRACTS.md) |
 | 双端构建/签名/环境 | [BUILD_SIGNING.md](BUILD_SIGNING.md)、[ENVIRONMENT.md](ENVIRONMENT.md)、[QUALITY_GATES.md](testing/QUALITY_GATES.md)、[STATUS.md](STATUS.md) |
 
 **地图任务强制声明：** 创建或修改地图时，必须同时遵守 `ART_DIRECTION.md`、`MAP_ART_GUIDELINES.md` 和 `CONTENT_PACK_SPEC.md`，并读取 `MAP_DATA_SPEC.md`；具体读取清单见 [MAP_TASK_TEMPLATE.md](templates/MAP_TASK_TEMPLATE.md)。
@@ -59,6 +60,7 @@
 |---|---|
 | [0001](adr/0001-visual-direction.md)、[0002](adr/0002-map-data-separation.md)、[0004](adr/0004-content-delivery-and-security.md)、[0005](adr/0005-core-gameplay-baseline.md)、[0006](adr/0006-mobile-rts-input-model.md)、[0007](adr/0007-machine-readable-schema-and-determinism.md)、[0008](adr/0008-postgresql-version-baseline.md) | 已批准并现行有效 |
 | [0026](adr/0026-player-in-game-map-editor-and-ugc-review.md) | 已批准方向（TARGET / DEFERRED） |
+| [0028](adr/0028-lightweight-warfire-asset-studio.md) | 已批准（ACTIVE）：轻量版 Warfire Asset Studio V1.0，P0-P6 |
 | [0009](adr/0009-visibility-team-observation.md)、[0010](adr/0010-technology-tree-definition.md)、[0012](adr/0012-four-age-economy-budget.md) | 已批准并现行有效 |
 | [0011](adr/0011-ios-engine-resident-host.md) | 已被 ADR-0013 取代（历史记录） |
 | [0013](adr/0013-godot-complete-client.md) | 已批准；Godot 4.8 完整客户端 App |

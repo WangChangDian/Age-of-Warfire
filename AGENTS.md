@@ -100,12 +100,15 @@
 - 中文游戏内 UI 必须使用 `game/godot/assets/fonts/` 内的 OFL 字体子集；新增或修改可见中文文案后，必须同步更新 `UI_FONT_CHARS.txt`、重新生成字体子集并做 iOS 真机截图检查，不得依赖设备系统字体。
 - 禁止复制其他游戏受版权保护的地图、美术、名称、UI 布局或独特表达。参考风格不等于复用受保护资产。
 
-## 6. 内部内容与资产生产工具约定
+## 6. Warfire Asset Studio V1.0 开发约定
 
-- 原 Warfire Studio（Godot EditorPlugin）已退役，历史规范仅归档于 `docs/archive/studio/`，不得作为现行约束；当前未启用新的内部资产生产桌面 App 或独立生产线，后续方案须先立 ADR 明确技术栈、目录、依赖、权限与验证边界后再实施。
-- 任何内部工具不得复制游戏权威规则；校验与运行必须复用游戏或已批准工具链，不得以界面演示替代真实资源/任务验证。
-- 技术质量门禁与人工美术审核必须分开记录；未同时通过两者的资产不得写入正式 Godot 资源目录。
-- 玩家游戏内地图编辑、上传、审批与共享按 [ADR-0026](docs/adr/0026-player-in-game-map-editor-and-ugc-review.md) 为 TARGET/DEFERRED，不属于开发者资产生产工具。
+- 轻量版 **Warfire Asset Studio V1.0** 按 [ADR-0028](docs/adr/0028-lightweight-warfire-asset-studio.md) 实施，运行 App 位于 `apps/warfire_asset_studio/`；`WarfireAssetStudio/` 是负责人提供的只读交接包（`WAS_Codex_v1`），不得把交接包本身当作运行 App 或覆盖其规范。原 Warfire Studio 规范仅归档于 `docs/archive/studio/`，不得恢复为现行约束。
+- 技术栈固定为 Tauri 2 + Vue 3/TypeScript + Three.js + 本地 Python FastAPI/WebSocket + SQLite；不恢复已清理的 MySQL 控制面、Worker sidecar 或旧重型 Asset Studio/Asset Pipeline 工程。Blender/Godot 使用现有 CLI 与既有 `tools/art_pipeline/`、`game/godot/` 验证模式，不重建第二套生产引擎。
+- 所有 UI 操作经统一本地 API，前端不得拼接 Shell 命令；本地服务仅绑定 `127.0.0.1` 并使用每次启动的随机会话令牌；Tauri 只开放必要权限；原件只读，`assets/`、`versions/`、`jobs/`、`published/` 分离，失败不得覆盖已发布版本。
+- 界面以 `WarfireAssetStudio/ui/` 13 张原图与 `docs/01_PLAN.md`、`docs/02_CONTRACTS.md`、`ui/specs/` 为准；尽可能中文化，禁止用整张静态截图、Mock 数据或伪造进度冒充完成。P1 优先跑通 01/13/03/06/08/10/11，随后按 `docs/05_TASKS.md` 推进 P2-P6。
+- 成本硬约束：只有用户主动发起的“参考图生成静态 GLB”允许使用收费 API；开发和自动测试期间禁止发出真实付费请求、外传资产或下载安装 TRELLIS.2。其他所有处理必须使用免费本地方案；UniRig/Kimodo 仅作可选兼容性探测，不可用时使用标准模板 + Blender 自动权重等免费降级路线。
+- 自动质量检查与人工美术审核必须分开记录；未通过真实 Godot 导入/加载验证和人工审核的资产不得写入正式 Godot 资源目录。每个阶段必须更新 `docs/warfire_asset_studio/PROGRESS.md` 并保留真实测试/截图证据。
+- 玩家游戏内地图编辑、上传、审批与共享按 [ADR-0026](docs/adr/0026-player-in-game-map-editor-and-ugc-review.md) 为 TARGET/DEFERRED，不属于 Warfire Asset Studio 的职责。
 
 ## 6.1 玩法/操作任务强制读取
 

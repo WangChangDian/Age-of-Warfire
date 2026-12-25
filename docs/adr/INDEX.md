@@ -28,3 +28,4 @@
 | [0023](0023-testing-determinism-and-non-competitive-analytics.md) | 功能/确定性/经济账本与禁用竞技胜率统计 | 已批准（TARGET） |
 | [0024](0024-document-authority-and-status-governance.md) | 文档权威、状态体系、冲突与归档治理 | 已批准（GOVERNANCE） |
 | [0026](0026-player-in-game-map-editor-and-ugc-review.md) | 玩家游戏内地图编辑、上传与管理员审批共享 | 已批准方向（TARGET / DEFERRED） |
+| [0028](0028-lightweight-warfire-asset-studio.md) | 轻量化 Warfire Asset Studio V1.0（Tauri 2/Vue 3/TS/Three.js + 本地 FastAPI/WS/SQLite；交接包开发） | 已批准（ACTIVE，P0-P6） |

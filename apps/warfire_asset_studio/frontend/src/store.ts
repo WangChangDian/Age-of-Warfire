@@ -1,0 +1,315 @@
+import { reactive } from 'vue'
+import { apiRequest, buildWebSocketUrl, invalidateBlobUrl, resolveConnection } from './api'
+import type {
+  AssetRecord,
+  EnvironmentResponse,
+  JobEvent,
+  JobRecord,
+  LibraryResponse,
+  ToastMessage,
+} from './types'
+import { latestVersion } from './utils'
+
+export interface ToastInput {
+  message: string
+  tone?: ToastMessage['tone']
+  timeout?: number
+}
+
+export const store = reactive({
+  booted: false,
+  loading: false,
+  bootError: '',
+  assets: [] as AssetRecord[],
+  selectedAssetId: null as string | null,
+  selectedAsset: null as AssetRecord | null,
+  jobs: [] as JobRecord[],
+  environment: null as EnvironmentResponse | null,
+  library: null as LibraryResponse | null,
+  settings: {} as Record<string, any>,
+  queuePaused: false,
+  openAssetIds: [] as string[],
+  toasts: [] as ToastMessage[],
+  statusLeft: '已选 0 项',
+  wsConnected: false,
+  wsLastEventId: 0,
+  latestEvent: null as JobEvent | null,
+  theme: 'dark' as 'dark' | 'light',
+  renderDefaults: {
+    projection: 'orthographic',
+    directions: 8,
+    fps: 12,
+    frameSize: '128x128',
+    transparent: true,
+    autoCrop: true,
+    unifiedAnchor: true,
+  } as Record<string, any>,
+  preprocessDefaults: {
+    autoGround: true,
+    normalizeSize: true,
+    targetHeight: 1.8,
+    correctOrientation: false,
+  } as Record<string, any>,
+})
+
+let toastSerial = 0
+let ws: WebSocket | null = null
+let wsReconnectTimer: number | null = null
+let wsRefreshTimer: number | null = null
+let wsConnectionGeneration = 0
+const jobListeners = new Set<(event: JobEvent) => void>()
+
+export function subscribeJobEvents(listener: (event: JobEvent) => void): () => void {
+  jobListeners.add(listener)
+  return () => jobListeners.delete(listener)
+}
+
+export function pushToast(message: string, tone: ToastMessage['tone'] = 'info', timeout = 3600): void {
+  const id = ++toastSerial
+  store.toasts.push({ id, message, tone })
+  window.setTimeout(() => {
+    const index = store.toasts.findIndex((item) => item.id === id)
+    if (index >= 0) store.toasts.splice(index, 1)
+  }, timeout)
+}
+
+export function setStatusLeft(text: string): void {
+  store.statusLeft = text
+}
+
+export function applyTheme(theme: 'dark' | 'light'): void {
+  store.theme = theme
+  document.documentElement.dataset.theme = theme
+}
+
+export async function loadAssets(): Promise<void> {
+  const assets = await apiRequest<AssetRecord[]>('/api/assets')
+  store.assets = assets
+  if (store.selectedAssetId) {
+    const match = assets.find((a) => a.id === store.selectedAssetId)
+    if (match) {
+      store.selectedAsset = match
+      return
+    }
+  }
+  if (assets.length) {
+    const first = assets[0]
+    store.selectedAssetId = first.id
+    await loadAsset(first.id)
+  } else {
+    store.selectedAssetId = null
+    store.selectedAsset = null
+  }
+}
+
+export async function loadAsset(assetId: string): Promise<AssetRecord | null> {
+  const asset = await apiRequest<AssetRecord>(`/api/assets/${encodeURIComponent(assetId)}`)
+  const index = store.assets.findIndex((a) => a.id === assetId)
+  if (index >= 0) store.assets.splice(index, 1, asset)
+  else store.assets.unshift(asset)
+  if (store.selectedAssetId === assetId) store.selectedAsset = asset
+  return asset
+}
+
+export async function selectAsset(assetId: string): Promise<void> {
+  store.selectedAssetId = assetId
+  const cached = store.assets.find((a) => a.id === assetId)
+  if (cached) store.selectedAsset = cached
+  await loadAsset(assetId)
+}
+
+export function openAssetTab(assetId: string): void {
+  if (!store.openAssetIds.includes(assetId)) store.openAssetIds.push(assetId)
+  localStorage.setItem('was-open-assets', JSON.stringify(store.openAssetIds))
+}
+
+export function closeAssetTab(assetId: string): void {
+  store.openAssetIds = store.openAssetIds.filter((id) => id !== assetId)
+  localStorage.setItem('was-open-assets', JSON.stringify(store.openAssetIds))
+}
+
+export async function loadJobs(): Promise<void> {
+  store.jobs = await apiRequest<JobRecord[]>('/api/jobs')
+}
+
+export async function refreshJob(jobId: string): Promise<JobRecord | null> {
+  try {
+    const job = await apiRequest<JobRecord>(`/api/jobs/${encodeURIComponent(jobId)}`)
+    const index = store.jobs.findIndex((j) => j.id === jobId)
+    if (index >= 0) store.jobs.splice(index, 1, job)
+    else store.jobs.unshift(job)
+    return job
+  } catch {
+    return null
+  }
+}
+
+export async function runJob(type: string, assetId: string, params: Record<string, unknown> = {}): Promise<JobRecord> {
+  const job = await apiRequest<JobRecord>('/api/jobs', {
+    method: 'POST',
+    body: { type, asset_id: assetId, params },
+  })
+  store.jobs.unshift(job)
+  pushToast(`${type === 'rig' ? '模板绑定' : type === 'static_export' ? '静态导出' : '模型检查'}任务已排队`, 'info')
+  return waitForJob(job.id)
+}
+
+export async function retryJob(jobId: string): Promise<JobRecord> {
+  const job = await apiRequest<JobRecord>(`/api/jobs/${encodeURIComponent(jobId)}/retry`, { method: 'POST' })
+  pushToast('任务已重新排队，将从检查点继续', 'info')
+  return waitForJob(job.id)
+}
+
+export async function waitForJob(jobId: string, timeoutMs = 240000): Promise<JobRecord> {
+  const deadline = Date.now() + timeoutMs
+  let last: JobRecord | null = null
+  while (Date.now() < deadline) {
+    last = await refreshJob(jobId)
+    if (last && ['passed', 'failed', 'interrupted', 'cancelled'].includes(last.state)) {
+      if (last.asset_id) await loadAsset(last.asset_id)
+      await loadJobs()
+      if (last.state === 'passed') pushToast(`${last.asset_name ?? '资产'}任务已完成`, 'success')
+      else if (last.state === 'failed') pushToast(last.error_message || '任务失败', 'error', 5000)
+      return last
+    }
+    await new Promise((resolve) => window.setTimeout(resolve, 280))
+  }
+  throw new Error('任务等待超时，请到任务中心查看')
+}
+
+export async function loadEnvironment(): Promise<void> {
+  store.environment = await apiRequest<EnvironmentResponse>('/api/environment')
+}
+
+export async function loadLibrary(): Promise<void> {
+  store.library = await apiRequest<LibraryResponse>('/api/library')
+  // /api/library returns flat list; templates are served separately.
+  const templates = await apiRequest<LibraryResponse>('/api/templates')
+  store.library = templates
+}
+
+export async function loadSettings(): Promise<void> {
+  const settings = await apiRequest<Record<string, any>>('/api/settings')
+  store.settings = settings
+  if (settings.theme === 'light' || settings.theme === 'dark') applyTheme(settings.theme)
+  else applyTheme('dark')
+  store.preprocessDefaults = { ...store.preprocessDefaults, ...(settings.preprocess_defaults ?? {}) }
+  store.renderDefaults = { ...store.renderDefaults, ...(settings.render_defaults ?? {}) }
+}
+
+export async function saveSetting(key: string, value: any): Promise<void> {
+  await apiRequest(`/api/settings/${encodeURIComponent(key)}`, { method: 'PUT', body: { value } })
+  store.settings[key] = value
+  if (key === 'theme') applyTheme(value)
+  if (key === 'preprocess_defaults') store.preprocessDefaults = value
+  if (key === 'render_defaults') store.renderDefaults = value
+}
+
+export async function loadQueueState(): Promise<void> {
+  const data = await apiRequest<{ queue_paused: boolean }>('/api/queue')
+  store.queuePaused = Boolean(data.queue_paused)
+}
+
+export async function toggleQueuePause(): Promise<void> {
+  const path = store.queuePaused ? '/api/queue/resume' : '/api/queue/pause'
+  const data = await apiRequest<{ queue_paused: boolean }>(path, { method: 'POST' })
+  store.queuePaused = Boolean(data.queue_paused)
+  pushToast(store.queuePaused ? '队列已暂停：只停止新调度' : '队列已恢复', 'info')
+}
+
+function scheduleJobRefresh(): void {
+  if (wsRefreshTimer !== null) return
+  wsRefreshTimer = window.setTimeout(async () => {
+    wsRefreshTimer = null
+    try {
+      await loadJobs()
+      if (store.selectedAssetId) await loadAsset(store.selectedAssetId)
+    } catch {
+      // Reconnect flow will refresh again.
+    }
+  }, 180)
+}
+
+export function connectEventStream(): void {
+  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return
+  const generation = ++wsConnectionGeneration
+  buildWebSocketUrl(store.wsLastEventId)
+    .then((url) => {
+      if (generation !== wsConnectionGeneration) return
+      const socket = new WebSocket(url)
+      ws = socket
+      socket.onopen = () => {
+        store.wsConnected = true
+      }
+      socket.onmessage = (message) => {
+        try {
+          const payload = JSON.parse(String(message.data))
+          if (payload.type === 'job_event' && payload.event) {
+            const event = payload.event as JobEvent
+            store.latestEvent = event
+            store.wsLastEventId = Math.max(store.wsLastEventId, Number(payload.after_id ?? event.id ?? 0))
+            for (const listener of jobListeners) listener(event)
+            scheduleJobRefresh()
+          }
+        } catch {
+          // Ignore malformed non-event heartbeat frames.
+        }
+      }
+      socket.onclose = () => {
+        if (generation !== wsConnectionGeneration) return
+        store.wsConnected = false
+        ws = null
+        wsReconnectTimer = window.setTimeout(() => connectEventStream(), 1800)
+      }
+      socket.onerror = () => {
+        store.wsConnected = false
+      }
+    })
+    .catch(() => {
+      store.wsConnected = false
+      wsReconnectTimer = window.setTimeout(() => connectEventStream(), 2500)
+    })
+}
+
+export function disconnectEventStream(): void {
+  wsConnectionGeneration += 1
+  if (wsReconnectTimer !== null) window.clearTimeout(wsReconnectTimer)
+  wsReconnectTimer = null
+  if (ws) {
+    ws.onclose = null
+    ws.close()
+    ws = null
+  }
+  store.wsConnected = false
+}
+
+export async function initializeStore(): Promise<void> {
+  store.loading = true
+  store.bootError = ''
+  try {
+    await Promise.all([resolveConnection(), loadEnvironment(), loadLibrary(), loadSettings(), loadQueueState()])
+    await Promise.all([loadAssets(), loadJobs()])
+    const savedTabs = localStorage.getItem('was-open-assets')
+    if (savedTabs) {
+      try {
+        const ids = JSON.parse(savedTabs)
+        if (Array.isArray(ids)) store.openAssetIds = ids.filter((x) => typeof x === 'string')
+      } catch {
+        // ignore stale local UI state
+      }
+    }
+    store.booted = true
+    connectEventStream()
+  } catch (error) {
+    store.bootError = error instanceof Error ? error.message : String(error)
+    store.booted = true
+  } finally {
+    store.loading = false
+  }
+}
+
+export function invalidateAssetBlob(asset: AssetRecord | null = store.selectedAsset): void {
+  if (!asset) return
+  const version = latestVersion(asset)
+  if (version?.glb_url) invalidateBlobUrl(version.glb_url)
+}
