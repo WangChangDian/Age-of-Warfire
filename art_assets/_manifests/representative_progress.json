@@ -1,20 +1,24 @@
 {
-  "generated_at": "2026-12-21T11:59:04.568997+00:00",
+  "generated_at": "2026-12-22T04:07:59.476151Z",
   "scope": "20文明代表性模型参考样本（非全量库存）",
   "planned_total": 100,
-  "completed": 34,
-  "pending": 66,
-  "active_png_total": 34,
+  "completed": 51,
+  "pending": 49,
+  "active_png_total": 51,
   "bad_dimensions_or_signature": [],
   "duplicate_hashes": [],
   "completed_by_civ": {
-    "egypt": 4,
+    "egypt": 5,
+    "maya": 5,
     "greek": 5,
     "rome": 5,
     "persia": 5,
     "assyria": 5,
     "carthage": 5,
-    "han": 5
+    "han": 5,
+    "maurya": 5,
+    "scythian": 5,
+    "celtic": 1
   },
   "completed_assets": [
     {
@@ -60,6 +64,72 @@
       "height": 438,
       "bytes": 333898,
       "sha256": "f18b8edce23660890625fe9f961597364a1865fe757f782dee6bfed6f9785887"
+    },
+    {
+      "order": 5,
+      "asset_id": "egypt_landmark_a4",
+      "civilization_slug": "egypt",
+      "slot": "late_building",
+      "path": "art_assets/480p/02_civilizations/egypt/egypt_landmark_a4/references/egypt_landmark_a4_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 391497,
+      "sha256": "ff47b0ceeb63d0768a7055b6fe8e5a600fe8fd0e4c7ea131425f947475f4fd3e"
+    },
+    {
+      "order": 6,
+      "asset_id": "maya_short_spearman",
+      "civilization_slug": "maya",
+      "slot": "basic_unit",
+      "path": "art_assets/480p/02_civilizations/maya/maya_short_spearman/references/maya_short_spearman_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 301530,
+      "sha256": "b84e0b1e6411922d652cf351554147a35d2c6015fbd91b5f7a9a76a9f67b789c"
+    },
+    {
+      "order": 7,
+      "asset_id": "maya_jaguar_elite",
+      "civilization_slug": "maya",
+      "slot": "elite_unit",
+      "path": "art_assets/480p/02_civilizations/maya/maya_jaguar_elite/references/maya_jaguar_elite_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 323790,
+      "sha256": "bc082a9fa479551cc215323e8f403cac89388e1aaf4a286a2c288c00f08ad467"
+    },
+    {
+      "order": 8,
+      "asset_id": "maya_heavy_stone_projectile_engine",
+      "civilization_slug": "maya",
+      "slot": "large_mobile",
+      "path": "art_assets/480p/02_civilizations/maya/maya_heavy_stone_projectile_engine/references/maya_heavy_stone_projectile_engine_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 336763,
+      "sha256": "253d0bde1f0b5ca2e8a81cd96a0e7fc64ffec8e0c45de1862566f32115209c8f"
+    },
+    {
+      "order": 9,
+      "asset_id": "maya_town_center_a1",
+      "civilization_slug": "maya",
+      "slot": "early_building",
+      "path": "art_assets/480p/02_civilizations/maya/maya_town_center_a1/references/maya_town_center_a1_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 348167,
+      "sha256": "030065b5dc2282e4c313cc9facb7ab98ae9a3ee52d58a7ab1a33900e02cd1bfc"
+    },
+    {
+      "order": 10,
+      "asset_id": "maya_landmark_a4",
+      "civilization_slug": "maya",
+      "slot": "late_building",
+      "path": "art_assets/480p/02_civilizations/maya/maya_landmark_a4/references/maya_landmark_a4_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 368612,
+      "sha256": "a0c815dfd3d79217a8a997e20fbfd2659b05d27670219414da7eda7816d4654d"
     },
     {
       "order": 11,
@@ -390,128 +460,130 @@
       "height": 438,
       "bytes": 383743,
       "sha256": "e5f24c612d50af47b594ecc68f6b8a5a44eb8892f89819fd331cb3a66d4bd448"
-    }
-  ],
-  "pending_assets": [
-    {
-      "order": 5,
-      "asset_id": "egypt_landmark_a4",
-      "civilization_slug": "egypt",
-      "slot": "late_building",
-      "name_zh": "巨型太阳神殿"
-    },
-    {
-      "order": 6,
-      "asset_id": "maya_short_spearman",
-      "civilization_slug": "maya",
-      "slot": "basic_unit",
-      "name_zh": "短矛兵"
-    },
-    {
-      "order": 7,
-      "asset_id": "maya_jaguar_elite",
-      "civilization_slug": "maya",
-      "slot": "elite_unit",
-      "name_zh": "豹纹勇士"
-    },
-    {
-      "order": 8,
-      "asset_id": "maya_heavy_stone_projectile_engine",
-      "civilization_slug": "maya",
-      "slot": "large_mobile",
-      "name_zh": "重型石弹器械"
-    },
-    {
-      "order": 9,
-      "asset_id": "maya_town_center_a1",
-      "civilization_slug": "maya",
-      "slot": "early_building",
-      "name_zh": "茅草大厅/木桩平台"
-    },
-    {
-      "order": 10,
-      "asset_id": "maya_landmark_a4",
-      "civilization_slug": "maya",
-      "slot": "late_building",
-      "name_zh": "天文/历法神庙群（文明地标）"
     },
     {
       "order": 41,
       "asset_id": "maurya_short_spearman_a1",
       "civilization_slug": "maurya",
       "slot": "basic_unit",
-      "name_zh": "短矛兵"
+      "path": "art_assets/480p/02_civilizations/maurya/maurya_short_spearman_a1/references/maurya_short_spearman_a1_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 295814,
+      "sha256": "88e07dbc9de4f7feb821a087897e24b9ae3511bfbe0ee3049bb8204269f6bb8d"
     },
     {
       "order": 42,
       "asset_id": "maurya_imperial_guard_a4",
       "civilization_slug": "maurya",
       "slot": "elite_unit",
-      "name_zh": "帝国禁卫"
+      "path": "art_assets/480p/02_civilizations/maurya/maurya_imperial_guard_a4/references/maurya_imperial_guard_a4_concept_game_0001.png",
+      "width": 360,
+      "height": 480,
+      "bytes": 237811,
+      "sha256": "1442b12cd3f3da1f9aa1653e8a95e3106b9bfc4080aa4ddb1c3d0b198b6f76c1"
     },
     {
       "order": 43,
       "asset_id": "maurya_royal_war_elephant_a4",
       "civilization_slug": "maurya",
       "slot": "large_mobile",
-      "name_zh": "皇家战象"
+      "path": "art_assets/480p/02_civilizations/maurya/maurya_royal_war_elephant_a4/references/maurya_royal_war_elephant_a4_concept_game_0001.png",
+      "width": 480,
+      "height": 360,
+      "bytes": 245687,
+      "sha256": "2f9099b1346bffbd9374f5d7bd1d97edbcb426e9b5f4fa072aac9d712eb3fa67"
     },
     {
       "order": 44,
       "asset_id": "maurya_wood_stone_council_hall_a1",
       "civilization_slug": "maurya",
       "slot": "early_building",
-      "name_zh": "木石议事厅"
+      "path": "art_assets/480p/02_civilizations/maurya/maurya_wood_stone_council_hall_a1/references/maurya_wood_stone_council_hall_a1_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 344426,
+      "sha256": "2eab6986bef6f3abe0756cf8abbe74c1fd1a7d663f83cc8bcc2a336af40dd28c"
     },
     {
       "order": 45,
       "asset_id": "maurya_sanchi_stupa",
       "civilization_slug": "maurya",
       "slot": "late_building",
-      "name_zh": "桑奇式佛塔"
+      "path": "art_assets/480p/02_civilizations/maurya/maurya_sanchi_stupa/references/maurya_sanchi_stupa_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 340266,
+      "sha256": "47f6e9d07c9f35a2b54e7e07e608bbf339180657e0c7813bf59dfff57e36b768"
     },
     {
       "order": 46,
       "asset_id": "scythian_light_archer_a1",
       "civilization_slug": "scythian",
       "slot": "basic_unit",
-      "name_zh": "轻弓手"
+      "path": "art_assets/480p/02_civilizations/scythian/scythian_light_archer_a1/references/scythian_light_archer_a1_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 302390,
+      "sha256": "59da0d894d77f9a6dca12a6b1d415341ac5a820f2be16ef635628a977edf20ed"
     },
     {
       "order": 47,
       "asset_id": "scythian_steppe_guard_a4",
       "civilization_slug": "scythian",
       "slot": "elite_unit",
-      "name_zh": "草原近卫"
+      "path": "art_assets/480p/02_civilizations/scythian/scythian_steppe_guard_a4/references/scythian_steppe_guard_a4_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 315446,
+      "sha256": "ece551626b7e8eec35677d41187e74d3fdf5d5557e0e7ee2f3883e0343f25b70"
     },
     {
       "order": 48,
       "asset_id": "scythian_horse_archer",
       "civilization_slug": "scythian",
       "slot": "large_mobile",
-      "name_zh": "草原复合弓骑手"
+      "path": "art_assets/480p/02_civilizations/scythian/scythian_horse_archer/references/scythian_horse_archer_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 336938,
+      "sha256": "38837e8179fb8100d468a487d7ebfba3cb6217b7d2cfb75a77008f9886e667af"
     },
     {
       "order": 49,
       "asset_id": "scythian_mobile_grand_tent_camp_a1",
       "civilization_slug": "scythian",
       "slot": "early_building",
-      "name_zh": "移动大帐营地"
+      "path": "art_assets/480p/02_civilizations/scythian/scythian_mobile_grand_tent_camp_a1/references/scythian_mobile_grand_tent_camp_a1_concept_game_0001.png",
+      "width": 480,
+      "height": 438,
+      "bytes": 340282,
+      "sha256": "9337295d7b8a32dccad30c0fa4eb1966b97a924b00b571810beb80c0a517fedf"
     },
     {
       "order": 50,
       "asset_id": "scythian_royal_kurgan",
       "civilization_slug": "scythian",
       "slot": "late_building",
-      "name_zh": "王族库尔干"
+      "path": "art_assets/480p/02_civilizations/scythian/scythian_royal_kurgan/references/scythian_royal_kurgan_concept_game_0001.png",
+      "width": 480,
+      "height": 320,
+      "bytes": 260623,
+      "sha256": "0e66c09d021d440f6bcf2f2a9410f952e47909763a7fdcb6a511af9a11cc47c9"
     },
     {
       "order": 51,
       "asset_id": "celtic_long_swordsman_a2",
       "civilization_slug": "celtic",
       "slot": "basic_unit",
-      "name_zh": "长剑兵"
-    },
+      "path": "art_assets/480p/02_civilizations/celtic/celtic_long_swordsman_a2/references/celtic_long_swordsman_a2_concept_game_0001.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 324395,
+      "sha256": "214540915ea660422a3df771e440d4b629ec38b24b8b350baefcb65cdee47770"
+    }
+  ],
+  "pending_assets": [
     {
       "order": 52,
       "asset_id": "celtic_druid_elder",
@@ -856,5 +928,5 @@
       "name_zh": "飞鸟式寺院/神社复合地标"
     }
   ],
-  "quota_note": "网页端 ChatGPT 图像额度于 2026-12-21 23:30（本地时间）重置；当前在 egypt_landmark_a4 处暂停。"
+  "quota_note": "网页端 ChatGPT 5 小时用量于本地 2026-12-22 12:06 剩余 47%（周额度剩余 52%），达到低于 50% 的停止条件后暂停；下一次从 celtic_druid_elder 继续。"
 }

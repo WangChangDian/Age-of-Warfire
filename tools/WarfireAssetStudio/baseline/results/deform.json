@@ -1,0 +1,32 @@
+{
+  "blender_rig": {
+    "max_delta": 0.6014116457258298,
+    "bottom_delta": 0.0,
+    "top_delta": 0.6014116457258298,
+    "loop_error": 0.0,
+    "rest_z": [
+      0.0,
+      2.0
+    ]
+  },
+  "geo_rig": {
+    "max_delta": 0.6014110913407631,
+    "bottom_delta": 5.620110807592975e-07,
+    "top_delta": 0.6014110913407631,
+    "loop_error": 0.0,
+    "rest_z": [
+      0.0,
+      2.0
+    ]
+  },
+  "bob_bind": {
+    "max_delta": 0.6014116457258298,
+    "bottom_delta": 0.0,
+    "top_delta": 0.6014116457258298,
+    "loop_error": 0.0,
+    "rest_z": [
+      0.0,
+      2.0
+    ]
+  }
+}

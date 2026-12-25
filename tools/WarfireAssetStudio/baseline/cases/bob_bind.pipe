@@ -1,0 +1,4 @@
+render(frames=12, fps=12)
+rig = skeleton([("base",(0,0,0),(0,0,1),0),("tip",0,(0,0,2),"base")])
+p = pose(rig,tip=(17.5*(1-cos(2*pi*t)),0,0))
+piece = load("static.glb") | bind(p)

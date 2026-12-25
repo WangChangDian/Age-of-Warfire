@@ -1,0 +1,16 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+static textured=true skeletons=0 players=0
+blender_copy textured=true skeletons=0 players=0
+blender_rig textured=true skeletons=1 players=1
+  joints=2 binds=2 clips=["bend"]
+  duration=1.0 tip_delta_deg=34.9999793450314
+bob_static textured=false skeletons=0 players=0
+bob_blender_rig textured=false skeletons=0 players=0
+bob_bind textured=false skeletons=1 players=1
+  joints=4 binds=4 clips=["clip"]
+  duration=1.0 tip_delta_deg=35.0000032506935
+geo_rig textured=true skeletons=1 players=1
+  joints=2 binds=2 clips=["bend"]
+  duration=1.0 tip_delta_deg=34.9999793450314
+ENGINE_OK

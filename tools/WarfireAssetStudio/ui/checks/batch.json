@@ -1,0 +1,75 @@
+{
+  "steps": [
+    "骨骼绑定",
+    "装备装配",
+    "动作适配"
+  ],
+  "actions": [
+    "待机",
+    "行走",
+    "攻击",
+    "格挡"
+  ],
+  "skip_blocked": true,
+  "keep_valid_rigs": true,
+  "selected": 5,
+  "ready": 3,
+  "skipped": 2,
+  "excluded": 1,
+  "rows": [
+    {
+      "id": "unit-01",
+      "selected": true,
+      "name": "埃及剑士",
+      "rig": "标准人形",
+      "right": "青铜短剑",
+      "left": "太阳圆盾",
+      "expected": "可执行"
+    },
+    {
+      "id": "unit-02",
+      "selected": true,
+      "name": "罗马剑士",
+      "rig": "标准人形",
+      "right": "罗马短剑",
+      "left": "长盾",
+      "expected": "可执行"
+    },
+    {
+      "id": "unit-03",
+      "selected": true,
+      "name": "华夏剑士",
+      "rig": "标准人形",
+      "right": "铁剑",
+      "left": "木盾",
+      "expected": "可执行"
+    },
+    {
+      "id": "unit-04",
+      "selected": true,
+      "name": "玛雅战士",
+      "rig": "标准人形",
+      "right": "黑曜石剑",
+      "left": null,
+      "expected": "待补齐"
+    },
+    {
+      "id": "unit-05",
+      "selected": true,
+      "name": "蒙古骑兵",
+      "rig": "骑乘组合",
+      "right": "弯刀",
+      "left": null,
+      "expected": "不兼容"
+    },
+    {
+      "id": "unit-06",
+      "selected": false,
+      "name": "埃及农民",
+      "rig": "标准人形",
+      "right": null,
+      "left": null,
+      "expected": "已排除"
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "kind": "glb-reference",
+  "path": "cases/bob_bind.glb",
+  "sha256": "c83de613f85694afc429d0b53d206b276815232e02b88e46f944d602cc283798",
+  "bytes": 58672,
+  "binary": {
+    "version": 2,
+    "declaredLength": 58672,
+    "jsonChunkBytes": 2277,
+    "binChunkBytes": 56364,
+    "chunks": [
+      {
+        "type": "JSON",
+        "bytes": 2280
+      },
+      {
+        "type": "BIN\u0000",
+        "bytes": 56364
+      }
+    ]
+  },
+  "asset": {
+    "version": "2.0",
+    "generator": "bob"
+  },
+  "scene": {
+    "defaultScene": 0,
+    "sceneCount": 1,
+    "nodeCount": 6,
+    "meshCount": 1,
+    "primitiveCount": 1,
+    "materialCount": 1,
+    "skinCount": 1,
+    "animationCount": 1
+  },
+  "nodes": [
+    {
+      "index": 0,
+      "name": "piece",
+      "mesh": 0,
+      "skin": 0,
+      "children": []
+    },
+    {
+      "index": 1,
+      "name": "skeleton",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        2,
+        4
+      ]
+    },
+    {
+      "index": 2,
+      "name": "base",
+      "mesh": null,
+      "skin": null,
+      "children": [
+        3,
+        5
+      ]
+    },
+    {
+      "index": 3,
+      "name": "tip",
+      "mesh": null,
+      "skin": null,
+      "children": []
+    },
+    {
+      "index": 4,
+      "name": "base_half",
+      "mesh": null,
+      "skin": null,
+      "children": []
+    },
+    {
+      "index": 5,
+      "name": "tip_half",
+      "mesh": null,
+      "skin": null,
+      "children": []
+    }
+  ],
+  "meshes": [
+    {
+      "index": 0,
+      "name": "piece",
+      "primitiveCount": 1,
+      "primitives": [
+        {
+          "index": 0,
+          "mode": 4,
+          "attributes": [
+            "JOINTS_0",
+            "NORMAL",
+            "POSITION",
+            "WEIGHTS_0"
+          ],
+          "material": 0,
+          "positionBounds": {
+            "min": [
+              -0.2199997901916504,
+              0.0,
+              -0.21999973058700562
+            ],
+            "max": [
+              0.21999993920326233,
+              2.0,
+              0.21999984979629517
+            ]
+          }
+        }
+      ],
+      "bounds": {
+        "space": "mesh-local-untransformed",
+        "min": [
+          -0.2199997901916504,
+          0.0,
+          -0.21999973058700562
+        ],
+        "max": [
+          0.21999993920326233,
+          2.0,
+          0.21999984979629517
+        ],
+        "size": [
+          0.4399997293949127,
+          2.0,
+          0.4399995803833008
+        ],
+        "center": [
+          7.450580596923828e-08,
+          1.0,
+          5.960464477539063e-08
+        ]
+      }
+    }
+  ],
+  "materials": [
+    {
+      "index": 0,
+      "name": "UV_Probe",
+      "alphaMode": "OPAQUE"
+    }
+  ],
+  "skins": [
+    {
+      "index": 0,
+      "name": "skin-0",
+      "jointCount": 4
+    }
+  ],
+  "bounds": {
+    "space": "mesh-local-untransformed",
+    "min": [
+      -0.2199997901916504,
+      0.0,
+      -0.21999973058700562
+    ],
+    "max": [
+      0.21999993920326233,
+      2.0,
+      0.21999984979629517
+    ],
+    "size": [
+      0.4399997293949127,
+      2.0,
+      0.4399995803833008
+    ],
+    "center": [
+      7.450580596923828e-08,
+      1.0,
+      5.960464477539063e-08
+    ]
+  },
+  "semanticDecomposition": {
+    "schemaVersion": 1,
+    "status": "rich",
+    "reliableSemanticBoundary": "named-node-or-mesh",
+    "reason": "Multiple named scene/mesh entities provide an explicit semantic starting point.",
+    "metadataEvidence": {
+      "nodeCount": 6,
+      "meshCount": 1,
+      "primitiveCount": 1,
+      "materialCount": 1,
+      "textureCount": 0,
+      "namedNodes": [
+        "piece",
+        "skeleton",
+        "base",
+        "tip",
+        "base_half",
+        "tip_half"
+      ],
+      "namedMeshes": [
+        "piece"
+      ],
+      "namedMaterials": [
+        "UV_Probe"
+      ]
+    },
+    "strategies": [
+      {
+        "id": "named-node",
+        "status": "available"
+      },
+      {
+        "id": "primitive-material-boundary",
+        "status": "not-proven"
+      },
+      {
+        "id": "uv-texture-boundary",
+        "status": "not-proven"
+      },
+      {
+        "id": "connected-component-hypothesis",
+        "status": "candidate-only"
+      },
+      {
+        "id": "curvature-normal-region-growing-hypothesis",
+        "status": "candidate-only"
+      },
+      {
+        "id": "multiview-id-mask",
+        "status": "required-for-runtime-region-evidence"
+      },
+      {
+        "id": "multipart-glb",
+        "status": "recommended"
+      }
+    ],
+    "claimsAllowed": [
+      "scene and drawable inventory",
+      "material/primitive boundaries explicitly present in the GLB",
+      "browser-rendered ID-mask evidence when captured"
+    ],
+    "claimsForbiddenUntilEvidence": [
+      "exact semantic labels inferred from a merged mesh",
+      "per-region material equality without region crops or ID masks",
+      "multipart topology reconstructed from metadata alone"
+    ]
+  },
+  "referenceReadiness": "pass",
+  "warnings": [],
+  "note": "Metadata only. Render the GLB through the target Three.js route before using it as a visual baseline; do not copy its topology into a procedural factory."
+}

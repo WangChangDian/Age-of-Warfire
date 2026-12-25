@@ -1,0 +1,1 @@
+load("blender_rig.glb", parts=true)

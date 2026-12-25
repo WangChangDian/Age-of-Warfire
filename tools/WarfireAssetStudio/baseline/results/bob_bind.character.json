@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "kind": "rigging.glb-rig-v1",
+  "provenance": {
+    "provider": "character",
+    "version": "0.4.0"
+  },
+  "path": "cases/bob_bind.glb",
+  "nodeCount": 6,
+  "skinCount": 1,
+  "clipCount": 1,
+  "primarySkinIndex": 0,
+  "skins": [
+    {
+      "skinIndex": 0,
+      "name": "skin-0",
+      "skeletonNodeIndex": 1,
+      "jointCount": 4,
+      "jointOrder": "skin.joints (§R0.3: the ordering is the skin's, never the traversal's)",
+      "joints": [
+        {
+          "skinJointIndex": 0,
+          "nodeIndex": 2,
+          "nodeName": "base",
+          "parentNodeIndex": 1
+        },
+        {
+          "skinJointIndex": 1,
+          "nodeIndex": 3,
+          "nodeName": "tip",
+          "parentNodeIndex": 2
+        },
+        {
+          "skinJointIndex": 2,
+          "nodeIndex": 4,
+          "nodeName": "base_half",
+          "parentNodeIndex": 1
+        },
+        {
+          "skinJointIndex": 3,
+          "nodeIndex": 5,
+          "nodeName": "tip_half",
+          "parentNodeIndex": 2
+        }
+      ],
+      "inverseBindSource": "accessor:5",
+      "inverseBindMatrices": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          -0.0,
+          -0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          -0.0,
+          -1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          -0.0,
+          -0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          -0.0,
+          -1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "joints": [
+    {
+      "skinJointIndex": 0,
+      "nodeIndex": 2,
+      "nodeName": "base",
+      "parentNodeIndex": 1
+    },
+    {
+      "skinJointIndex": 1,
+      "nodeIndex": 3,
+      "nodeName": "tip",
+      "parentNodeIndex": 2
+    },
+    {
+      "skinJointIndex": 2,
+      "nodeIndex": 4,
+      "nodeName": "base_half",
+      "parentNodeIndex": 1
+    },
+    {
+      "skinJointIndex": 3,
+      "nodeIndex": 5,
+      "nodeName": "tip_half",
+      "parentNodeIndex": 2
+    }
+  ],
+  "inverseBindSource": "accessor:5",
+  "inverseBindMatrices": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      -0.0,
+      -0.0,
+      0.0,
+      1.0
+    ],
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      -0.0,
+      -1.0,
+      0.0,
+      1.0
+    ],
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      -0.0,
+      -0.0,
+      0.0,
+      1.0
+    ],
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      -0.0,
+      -1.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "skinnedMeshNodes": [
+    {
+      "nodeIndex": 0,
+      "nodeName": "piece",
+      "meshIndex": 0,
+      "skinIndex": 0
+    }
+  ],
+  "clips": [
+    {
+      "animationIndex": 0,
+      "name": "clip",
+      "duration": 1.0,
+      "channelCount": 2,
+      "interpolations": [
+        "LINEAR"
+      ],
+      "channels": [
+        {
+          "channelIndex": 0,
+          "samplerIndex": 0,
+          "targetNodeIndex": 3,
+          "path": "rotation",
+          "interpolation": "LINEAR",
+          "keyCount": 13,
+          "timeMin": 0.0,
+          "timeMax": 1.0
+        },
+        {
+          "channelIndex": 1,
+          "samplerIndex": 1,
+          "targetNodeIndex": 5,
+          "path": "rotation",
+          "interpolation": "LINEAR",
+          "keyCount": 13,
+          "timeMin": 0.0,
+          "timeMax": 1.0
+        }
+      ]
+    }
+  ],
+  "deformVsTechnical": {
+    "status": "evaluated",
+    "reason": null,
+    "basis": "primarySkin:0",
+    "rule": "§R0.1: a node is a Bone IFF it appears in skin.joints; never inferred from names",
+    "targetedNodeCount": 2,
+    "channelsWithoutTargetNode": 0,
+    "deformNodes": [
+      {
+        "nodeIndex": 3,
+        "nodeName": "tip",
+        "channelCount": 1
+      },
+      {
+        "nodeIndex": 5,
+        "nodeName": "tip_half",
+        "channelCount": 1
+      }
+    ],
+    "technicalNodes": [],
+    "channelsTargetingJoints": 2,
+    "channelsTargetingTechnicalNodes": 0
+  },
+  "unsupportedInterpolationClips": [],
+  "structuralFailure": null,
+  "warnings": [],
+  "note": "Joint order is skin.joints order (§R0.3). Animation channels address GLB node indices and JOINTS_0 addresses this joint array; neither index space is valid against a procedurally authored skeleton without an explicit correspondence.",
+  "ok": true,
+  "errors": []
+}

@@ -1,0 +1,50 @@
+{
+  "16": {
+    "surfaceVoxelCount": 183,
+    "solidVoxelCount": 183,
+    "unreachableVertexCount": 0,
+    "unreachableBones": [],
+    "maxWeightError": 2.220446049250313e-16,
+    "interior": 0
+  },
+  "24": {
+    "surfaceVoxelCount": 405,
+    "solidVoxelCount": 405,
+    "unreachableVertexCount": 0,
+    "unreachableBones": [],
+    "maxWeightError": 2.220446049250313e-16,
+    "interior": 0
+  },
+  "32": {
+    "surfaceVoxelCount": 701,
+    "solidVoxelCount": 701,
+    "unreachableVertexCount": 0,
+    "unreachableBones": [],
+    "maxWeightError": 2.220446049250313e-16,
+    "interior": 0
+  },
+  "48": {
+    "surfaceVoxelCount": 1609,
+    "solidVoxelCount": 1609,
+    "unreachableVertexCount": 0,
+    "unreachableBones": [],
+    "maxWeightError": 2.220446049250313e-16,
+    "interior": 0
+  },
+  "64": {
+    "surfaceVoxelCount": 2871,
+    "solidVoxelCount": 2871,
+    "unreachableVertexCount": 0,
+    "unreachableBones": [],
+    "maxWeightError": 2.220446049250313e-16,
+    "interior": 0
+  },
+  "96": {
+    "surfaceVoxelCount": 6439,
+    "solidVoxelCount": 6439,
+    "unreachableVertexCount": 0,
+    "unreachableBones": [],
+    "maxWeightError": 2.220446049250313e-16,
+    "interior": 0
+  }
+}

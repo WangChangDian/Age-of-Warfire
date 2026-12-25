@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "kind": "glb-reference",
+  "path": "cases/bob_blender_rig.glb",
+  "sha256": "5e548a45e5f1ee84996be4eca3b55dc835529adb29cb081fe14344ad7749efcd",
+  "bytes": 36720,
+  "binary": {
+    "version": 2,
+    "declaredLength": 36720,
+    "jsonChunkBytes": 931,
+    "binChunkBytes": 35760,
+    "chunks": [
+      {
+        "type": "JSON",
+        "bytes": 932
+      },
+      {
+        "type": "BIN\u0000",
+        "bytes": 35760
+      }
+    ]
+  },
+  "asset": {
+    "version": "2.0",
+    "generator": "bob"
+  },
+  "scene": {
+    "defaultScene": 0,
+    "sceneCount": 1,
+    "nodeCount": 1,
+    "meshCount": 1,
+    "primitiveCount": 1,
+    "materialCount": 1,
+    "skinCount": 0,
+    "animationCount": 0
+  },
+  "nodes": [
+    {
+      "index": 0,
+      "name": "Probe",
+      "mesh": 0,
+      "skin": null,
+      "children": []
+    }
+  ],
+  "meshes": [
+    {
+      "index": 0,
+      "name": "Probe",
+      "primitiveCount": 1,
+      "primitives": [
+        {
+          "index": 0,
+          "mode": 4,
+          "attributes": [
+            "NORMAL",
+            "POSITION"
+          ],
+          "material": 0,
+          "positionBounds": {
+            "min": [
+              -0.2199997901916504,
+              0.0,
+              -0.21999973058700562
+            ],
+            "max": [
+              0.21999993920326233,
+              2.0,
+              0.21999984979629517
+            ]
+          }
+        }
+      ],
+      "bounds": {
+        "space": "mesh-local-untransformed",
+        "min": [
+          -0.2199997901916504,
+          0.0,
+          -0.21999973058700562
+        ],
+        "max": [
+          0.21999993920326233,
+          2.0,
+          0.21999984979629517
+        ],
+        "size": [
+          0.4399997293949127,
+          2.0,
+          0.4399995803833008
+        ],
+        "center": [
+          7.450580596923828e-08,
+          1.0,
+          5.960464477539063e-08
+        ]
+      }
+    }
+  ],
+  "materials": [
+    {
+      "index": 0,
+      "name": "UV_Probe",
+      "alphaMode": "OPAQUE"
+    }
+  ],
+  "skins": [],
+  "bounds": {
+    "space": "mesh-local-untransformed",
+    "min": [
+      -0.2199997901916504,
+      0.0,
+      -0.21999973058700562
+    ],
+    "max": [
+      0.21999993920326233,
+      2.0,
+      0.21999984979629517
+    ],
+    "size": [
+      0.4399997293949127,
+      2.0,
+      0.4399995803833008
+    ],
+    "center": [
+      7.450580596923828e-08,
+      1.0,
+      5.960464477539063e-08
+    ]
+  },
+  "semanticDecomposition": {
+    "schemaVersion": 1,
+    "status": "insufficient",
+    "reliableSemanticBoundary": "multipart-glb-required",
+    "reason": "The metadata exposes one merged drawable and no semantic material boundary. Connected-component or curvature analysis may produce hypotheses, but cannot prove which region is head, clothing, weapon, or tail.",
+    "metadataEvidence": {
+      "nodeCount": 1,
+      "meshCount": 1,
+      "primitiveCount": 1,
+      "materialCount": 1,
+      "textureCount": 0,
+      "namedNodes": [
+        "Probe"
+      ],
+      "namedMeshes": [
+        "Probe"
+      ],
+      "namedMaterials": [
+        "UV_Probe"
+      ]
+    },
+    "strategies": [
+      {
+        "id": "named-node",
+        "status": "not-proven"
+      },
+      {
+        "id": "primitive-material-boundary",
+        "status": "not-proven"
+      },
+      {
+        "id": "uv-texture-boundary",
+        "status": "not-proven"
+      },
+      {
+        "id": "connected-component-hypothesis",
+        "status": "candidate-only"
+      },
+      {
+        "id": "curvature-normal-region-growing-hypothesis",
+        "status": "candidate-only"
+      },
+      {
+        "id": "multiview-id-mask",
+        "status": "required-for-runtime-region-evidence"
+      },
+      {
+        "id": "multipart-glb",
+        "status": "required"
+      }
+    ],
+    "claimsAllowed": [
+      "scene and drawable inventory",
+      "material/primitive boundaries explicitly present in the GLB",
+      "browser-rendered ID-mask evidence when captured"
+    ],
+    "claimsForbiddenUntilEvidence": [
+      "exact semantic labels inferred from a merged mesh",
+      "per-region material equality without region crops or ID masks",
+      "multipart topology reconstructed from metadata alone"
+    ]
+  },
+  "referenceReadiness": "pass",
+  "warnings": [
+    "GLB contains no skin; this is acceptable for static reference geometry but not animation evidence",
+    "GLB metadata has no reliable semantic part boundaries; request multipart GLB or capture ID masks"
+  ],
+  "note": "Metadata only. Render the GLB through the target Three.js route before using it as a visual baseline; do not copy its topology into a procedural factory."
+}

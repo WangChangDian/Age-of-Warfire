@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "elapsed_ms": 2,
+  "parts": {
+    "Probe": {
+      "faces": 1984,
+      "watertight": true,
+      "volume": 0.201,
+      "bbox_min": [
+        -0.22,
+        -0.22,
+        0
+      ],
+      "bbox_max": [
+        0.22,
+        0.22,
+        2
+      ],
+      "material": "UV_Probe"
+    }
+  },
+  "written": [
+    "bob_static.glb"
+  ]
+}

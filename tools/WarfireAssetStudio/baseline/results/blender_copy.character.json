@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "kind": "rigging.glb-rig-v1",
+  "provenance": {
+    "provider": "character",
+    "version": "0.4.0"
+  },
+  "path": "cases/blender_copy.glb",
+  "nodeCount": 1,
+  "skinCount": 0,
+  "clipCount": 0,
+  "primarySkinIndex": null,
+  "skins": [],
+  "joints": [],
+  "inverseBindSource": null,
+  "inverseBindMatrices": [],
+  "skinnedMeshNodes": [],
+  "clips": [],
+  "deformVsTechnical": {
+    "status": "unevaluated",
+    "reason": "GLB carries no skin, so 'is this node in skin.joints' has no answer here",
+    "basis": null,
+    "targetedNodeCount": 0,
+    "channelsWithoutTargetNode": 0,
+    "deformNodes": [],
+    "technicalNodes": [],
+    "channelsTargetingJoints": null,
+    "channelsTargetingTechnicalNodes": null
+  },
+  "unsupportedInterpolationClips": [],
+  "structuralFailure": "GLB carries no skin, so it has no rig to reference; a procedurally authored skeleton cannot be validated against this file",
+  "warnings": [],
+  "note": "Joint order is skin.joints order (§R0.3). Animation channels address GLB node indices and JOINTS_0 addresses this joint array; neither index space is valid against a procedurally authored skeleton without an explicit correspondence.",
+  "ok": false,
+  "errors": [
+    "GLB carries no skin, so it has no rig to reference; a procedurally authored skeleton cannot be validated against this file"
+  ]
+}

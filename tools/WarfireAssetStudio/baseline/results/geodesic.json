@@ -1,0 +1,16 @@
+{
+  "bindingPartition": null,
+  "partitionWarnings": [],
+  "rigidPinnedVertexCount": 0,
+  "boneOrder": [
+    "base",
+    "tip"
+  ],
+  "resolution": 48,
+  "voxelStep": 0.041666666666666664,
+  "solidVoxelCount": 1609,
+  "surfaceVoxelCount": 1609,
+  "unreachableVertexCount": 0,
+  "unreachableBones": [],
+  "maxWeightError": 2.220446049250313e-16
+}

@@ -1,0 +1,10 @@
+{
+  "version":1,
+  "default":"offline",
+  "paid_operation":"reference_images_to_static_glb",
+  "auto_resubmit":false,
+  "models":{
+    "rodin":{"endpoint":"fal-ai/hyper3d/rodin/v2","image_field":"input_image_urls","min":1,"max":5,"prompt_limit":1024,"result":"model_mesh.url","fixed":{"geometry_file_format":"glb","material":"PBR","quality_mesh_option":"20K Triangle","enable_safety_checker":true}},
+    "trellis":{"endpoint":"fal-ai/trellis-2","image_field":"image_url","min":1,"max":1,"prompt_limit":0,"result":"model_glb.url","fixed":{"resolution":512,"decimation_target":40000,"texture_size":1024}}
+  }
+}

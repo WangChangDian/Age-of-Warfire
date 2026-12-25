@@ -1,0 +1,566 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Warfire Asset Studio · UI 设计归档</title><style>
+:root{color-scheme:dark;--a:#7ee8c7;--b:#323d48}*{box-sizing:border-box}html{scroll-padding:24px}body{margin:0;background:#10141b;color:#e6edf5;font:15px/1.8 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}aside{position:fixed;width:248px;height:100vh;overflow:auto;padding:26px 17px;background:#191f27;border-right:1px solid var(--b)}aside a{display:block;color:#cbd4e1;padding:4px 9px;font-size:14px;border-radius:5px}aside a:hover,aside a:focus{background:#28433e;color:white}aside i{display:inline-block;width:32px;color:#6bcdb2;font:12px monospace}a{color:var(--a);text-decoration:none}a:hover{text-decoration:underline}main{max-width:1570px;margin-left:248px;padding:36px clamp(18px,4vw,64px)}header{border-bottom:1px solid var(--b);padding:12px 0 32px}section{padding:20px 0 36px;border-bottom:1px solid var(--b)}h1,h2,h3{line-height:1.35}h1{font-size:clamp(24px,3.5vw,46px);margin:12px 0}h2{font-size:24px}h3{font-size:18px;margin-top:26px}small{display:block;color:var(--a);letter-spacing:1px;margin:18px 0 8px}p,li,td{color:#bdcada}strong{color:#f3f8ff}img{width:100%;display:block;border-radius:9px;border:1px solid var(--b)}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:20px}.gallery a{color:#dee8f1}.gallery img{margin-bottom:7px}img:hover{border-color:var(--a)}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid var(--b);padding:8px 11px;text-align:left}th{background:#202933}td:first-child{min-width:92px}.r{float:right;font-size:13px}.block{background:#191f27;padding:2px 20px;margin:18px 0;border-radius:6px}pre{white-space:pre-wrap}article{padding:16px 0}summary{cursor:pointer;color:var(--a)}@media(max-width:820px){aside{position:static;width:100%;height:auto;padding:12px}aside a{display:inline-block}main{margin:0}table{display:block;overflow:auto}.r{float:none;display:block}}@media print{aside,.r,.gallery{display:none}main{margin:0;padding:0}body,p,td,li,small,strong,a{color:#161a20;background:white}section{break-before:page}.block,th{background:white}img{max-height:56vh;object-fit:contain}}
+</style><aside><a href="#top"><b>W　Warfire Asset Studio</b></a><small>页面索引　 /　13</small><a href="#p01"><i>01</i>资产库</a><a href="#p02"><i>02</i>AI 建模</a><a href="#p03"><i>03</i>骨骼绑定与蒙皮</a><a href="#p04"><i>04</i>装备挂点</a><a href="#p05"><i>05</i>骑乘与载具装配</a><a href="#p06"><i>06</i>动画制作</a><a href="#p07"><i>07</i>阵营色编辑</a><a href="#p08"><i>08</i>多方向渲染与图集导出</a><a href="#p09"><i>09</i>批量制作</a><a href="#p10"><i>10</i>任务中心</a><a href="#p11"><i>11</i>系统设置</a><a href="#p12"><i>12</i>多模型对比预览</a><a href="#p13"><i>13</i>模型预处理与质量检测</a><small>设计与验收　 /　08</small><a href="#d1"><i>01</i>全局视觉</a><a href="#d2"><i>02</i>逐页速查</a><a href="#d3"><i>03</i>控件与参数</a><a href="#d4"><i>04</i>批量操作</a><a href="#d5"><i>05</i>标签与性能</a><a href="#d6"><i>06</i>中文与弹层</a><a href="#d7"><i>07</i>异常与反馈</a><a href="#d8"><i>08</i>视觉还原</a><small>配套文件</small><a href="checks/acceptance.csv">验收表 · 54 项</a><a href="checks/batch.json">批量样例</a><a href="screens.json">原图清单</a><a href="tokens.json">设计变量</a></aside><main id="top"><header><small>WARFIRE ASSET STUDIO　 /　PHASE 02　 /　V1.0</small><h1>界面设计与交互规范</h1><p>《终末纪元》　·　13 张原图　 /　8 份规范　 /　54 项待测用例</p><p>点击缩略图查看页面说明，再点击大图打开原始 PNG。图中数据为设计样例。</p><details><summary>归档边界与文件说明</summary><h2 id="warfire-asset-studio--第二阶段-ui-设计归档">Warfire Asset Studio　｜　第二阶段 UI 设计归档</h2>
+<p><strong>归档版 1.0 · 2026-12-25 · 《终末纪元》</strong>　基于产品方向 v1.2 和 13 张原始界面设计图。供国哥与 Codex 本地协作。</p>
+<p>解压后双击 <a href="index.html">index.html</a> 浏览。左侧选页面，点击截图查看原始像素。所有图片和规范均在本地，目录移动时保留内部结构。</p>
+<h2 id="从哪开始">从哪开始</h2>
+<table>
+<thead>
+<tr class="header">
+<th>用途</th>
+<th>入口</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>整体外观与组件</td>
+<td><a href="specs/01_visual.md">全局视觉</a> · <a href="tokens.json">设计变量</a></td>
+</tr>
+<tr class="even">
+<td>确认某个页面的行为</td>
+<td><a href="specs/02_pages.md">逐页说明</a> · <a href="screens.json">图片清单及元数据</a></td>
+</tr>
+<tr class="odd">
+<td>推导控件状态</td>
+<td><a href="specs/03_controls.md">按钮与参数</a> · <a href="specs/04_batch.md">批量操作</a></td>
+</tr>
+<tr class="even">
+<td>验证体验</td>
+<td><a href="specs/05_tabs.md">标签与性能</a> · <a href="specs/06_language.md">中文与弹层</a> · <a href="specs/07_states.md">异常反馈</a></td>
+</tr>
+<tr class="odd">
+<td>交给 Codex 对照验收</td>
+<td><a href="specs/08_fidelity.md">视觉还原</a> · <a href="checks/acceptance.csv">验收表</a> · <a href="checks/batch.json">批量示例</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="阅读顺序">阅读顺序</h2>
+<ul>
+<li>做一个人形单位时，从 01 资产库进入 02 建模，已有 GLB 直接进 13 检查。随后为 03 骨骼、04 装备、可选 05 骑乘、06 动画、07 阵营色、08 导出。</li>
+<li>批量作业从 01 多选进入 09，再到 10 监控。11 为环境，12 负责横向对比。静态资产按类型跳过骨骼与动作。</li>
+<li>七个一级菜单保持不变。09、12 是上下文工具，13 是「模型制作」子页。图中各个标签页展示同一应用的不同状态。</li>
+<li>13 张为视觉目标。实际工具状态、模型参数、动作帧、数字和缩略图均为示例。本文未交付可运行工作台、3D 模型、插件、字体或第三方图标授权。</li>
+</ul>
+<h2 id="约定与边界">约定与边界</h2>
+<p>采用用户确认的产品决定。图示与文字冲突时，功能范围按决定，行为按规范，外观按原图。新增尺寸、颜色值、阈值、快捷键和微交互为首轮实现建议，需截图比对与真机实测。仅有深色基准图，浅色提供变量建议。第三阶段技术报告独立存放，不改变这份归档。</p>
+<p>原图只改档案文件名，未缩放、重绘或转码。screens.json 保留原名、分辨率、字节数和 SHA-256。SHA256SUMS 记录除校验表本身外的全部归档文件。解压后的本目录中可运行：</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">shasum</span> <span class="at">-a</span> 256 <span class="at">-c</span> SHA256SUMS</span></code></pre></div>
+<p>验收表供后续实现时填写，初始均为「未实测」。本资料为界面规范，不含开发提示词。</p>
+</details></header><article class="gallery"><a href="#p01"><img src="images/01_library.png" alt="资产库">01　资产库</a><a href="#p02"><img src="images/02_generation.png" alt="AI 建模">02　AI 建模</a><a href="#p03"><img src="images/03_rigging.png" alt="骨骼绑定与蒙皮">03　骨骼绑定与蒙皮</a><a href="#p04"><img src="images/04_equipment.png" alt="装备挂点">04　装备挂点</a><a href="#p05"><img src="images/05_mounts.png" alt="骑乘与载具装配">05　骑乘与载具装配</a><a href="#p06"><img src="images/06_animation.png" alt="动画制作">06　动画制作</a><a href="#p07"><img src="images/07_team_color.png" alt="阵营色编辑">07　阵营色编辑</a><a href="#p08"><img src="images/08_export.png" alt="多方向渲染与图集导出">08　多方向渲染与图集导出</a><a href="#p09"><img src="images/09_batch.png" alt="批量制作">09　批量制作</a><a href="#p10"><img src="images/10_queue.png" alt="任务中心">10　任务中心</a><a href="#p11"><img src="images/11_settings.png" alt="系统设置">11　系统设置</a><a href="#p12"><img src="images/12_compare.png" alt="多模型对比预览">12　多模型对比预览</a><a href="#p13"><img src="images/13_inspect.png" alt="模型预处理与质量检测">13　模型预处理与质量检测</a></article><section id="p01"><a class="r" href="#top">返回总览 ↑</a><small>01　 /　资产库　·　1586 × 992</small><h2>资产库</h2><p>浏览、筛选并打开资产。</p><a href="images/01_library.png"><img src="images/01_library.png" alt="资产库"></a><div class="block"><p><strong>布局　</strong>左侧文明树与类型筛选取交集。中央网格可切列表，右侧预览当前焦点的 GLB 与绑定状态。</p><p><strong>交互　</strong>单击只更换预览，勾选管理批次，双击进入标签。导入资产接受文件或文件夹，多选后出现「批量制作」。</p><p><strong>边界　</strong>空库显示导入入口。筛选后无结果显示清除筛选。预览失败仍能查看来源与日志。</p><p><strong>验收　</strong>筛选古埃及 → 预览剑士 → 勾选多项进入 09。切回时保留搜索词、滚动位置与勾选集。</p></div></section><section id="p02"><a class="r" href="#top">返回总览 ↑</a><small>02　 /　AI建模　·　1585 × 992</small><h2>AI 建模</h2><p>把同一对象的不同角度交给模型，避免重复生成。</p><a href="images/02_generation.png"><img src="images/02_generation.png" alt="AI 建模"></a><div class="block"><p><strong>布局　</strong>左列选资产组。中间维护主图、视角标签与分组。右栏显示当前接口允许的输入与输出，下方汇总组数、图数、产物数。</p><p><strong>交互　</strong>可按文件夹、命名或手动拆并组。拼版先切分并确认。切接口后重算输入，点击「生成 N 个模型」查看本次实际发送清单。</p><p><strong>边界　</strong>无主图、视图超限或接口不支持当前图文组合时阻止该组并指出原因。已有 GLB 可直达 13。</p><p><strong>验收　</strong>骑手 4 图、战马 3 图、长矛 1 图共 3 组。支持时提交 8 张图生成 3 个模型。单图模式仅发 3 张。取消长矛后仍只生成 2 个模型。</p></div></section><section id="p03"><a class="r" href="#top">返回总览 ↑</a><small>03　 /　模型制作　·　1586 × 992</small><h2>骨骼绑定与蒙皮</h2><p>自动绑定后验证关节变形。</p><a href="images/03_rigging.png"><img src="images/03_rigging.png" alt="骨骼绑定与蒙皮"></a><div class="block"><p><strong>布局　</strong>左列为骨骼树。中央可叠加骨架与局部权重。右栏为模板、当前骨骼、权重修正、测试动作。</p><p><strong>交互　</strong>按资产类型建议骨架，未绑定时显示「自动绑定」。已绑定可选右前臂，调整笔刷并播放屈肘。保存前检查变形。</p><p><strong>边界　</strong>识别不明时允许指定模板。若有合格绑定默认复用。静态建筑跳过。自动权重失败保留原网格。</p><p><strong>验收　</strong>选右前臂时模型自身右侧与列表同步，正视图位于屏幕左边。撤销笔刷后权重恢复。保存新版本后再开动作可正常播放。</p></div></section><section id="p04"><a class="r" href="#top">返回总览 ↑</a><small>04　 /　模型制作　·　1586 × 992</small><h2>装备挂点</h2><p>校准一次握持参考，按组合装配。</p><a href="images/04_equipment.png"><img src="images/04_equipment.png" alt="装备挂点"></a><div class="block"><p><strong>布局　</strong>左列按文明查找独立装备，中间显示可用挂点及局部操纵器，右侧显示目标、偏移、测试动作。</p><p><strong>交互　</strong>武器需先有握持位置和方向。拖至兼容挂点或点选「装配到」。预览后保存组合偏移。重置只影响当前挂点。</p><p><strong>边界　</strong>骨架缺失跳转 03。握持点未知要求校准。替换占用项前展示旧件。不能把盾牌静默挂到武器位。</p><p><strong>验收　</strong>右手持剑、左手持盾。转腕、格挡、挥剑时武器不脱手。切换手部与剑鞘挂点时逐帧检查跳变。</p></div></section><section id="p05"><a class="r" href="#top">返回总览 ↑</a><small>05　 /　模型制作　·　1586 × 992</small><h2>骑乘与载具装配</h2><p>复用骑手和独立坐骑、车辆。</p><a href="images/05_mounts.png"><img src="images/05_mounts.png" alt="骑乘与载具装配"></a><div class="block"><p><strong>布局　</strong>左侧组合树分开列车体、牵引马和乘员。中央标记座位。右侧显示实际容量、乘员姿态、脚底贴合和转向。</p><p><strong>交互　</strong>选载体后放置乘员。每个组合最多 2 人，驾驶员或驭手占位，牵引马不占位。马鞍跨骑、象背乘坐、战车站立分别保存。</p><p><strong>边界　</strong>满员禁加第三人。换为单座前选择保留谁，取消则回原组合。无适配动作仅存草稿，不标记通过。</p><p><strong>验收　</strong>同一骑手创建三种组合。改战车站位不改变战马配置。整体转向、移动射击时核对脚底、缰绳和武器穿插。</p></div></section><section id="p06"><a class="r" href="#top">返回总览 ↑</a><small>06　 /　动画制作　·　1586 × 992</small><h2>动画制作</h2><p>复用动作并对齐声音及表现事件。</p><a href="images/06_animation.png"><img src="images/06_animation.png" alt="动画制作"></a><div class="block"><p><strong>布局　</strong>左列动作库，播放箭头管预览，复选框管应用。中间为角色。右侧编辑当前片段或事件。底部动作、装备、音效、事件轨共用一条时间轴。</p><p><strong>交互　</strong>可选模板，多选后按「应用 N 个动作」。逐帧校验、切换原地或循环。把音效放到轨道再拖动事件，试听后保存。</p><p><strong>边界　</strong>不兼容列原因。手工动作默认不覆盖。缺声音可留空，跨挂点事件需单独验证导出。命中标记只做表现，不控制战斗结果。</p><p><strong>验收　</strong>勾选 5 个动作后单独试看另一动作，应用数量仍为 5。1.20 秒片段中 0.42 秒声音只改事件，不触发图集重渲染。</p></div></section><section id="p07"><a class="r" href="#top">返回总览 ↑</a><small>07　 /　渲染导出　·　1586 × 992</small><h2>阵营色编辑</h2><p>定义一次变色区域供多阵营复用。</p><a href="images/07_team_color.png"><img src="images/07_team_color.png" alt="阵营色编辑"></a><div class="block"><p><strong>布局　</strong>左侧按材质、颜色或画笔选择。中间对齐效果与黑白遮罩。下方 8 色小图。右侧画笔、羽化、保留明暗和保存。</p><p><strong>交互　</strong>白色参与变色，黑色保持原样，灰度为过渡。可添加、擦除、平滑。换颜色只改预览。保存遮罩与资产版本绑定。</p><p><strong>边界　</strong>缺材质时可手涂。只有预览辅助层可保留暗轮廓，禁染区导出值须为零。遮罩与主图不对齐时阻止该包通过。</p><p><strong>验收　</strong>检查头巾、腰布、盾面底色，排除皮肤、金属纹章、刀刃。8 阵营复用同一套基础图集和遮罩。</p></div></section><section id="p08"><a class="r" href="#top">返回总览 ↑</a><small>08　 /　渲染导出　·　1585 × 992</small><h2>多方向渲染与图集导出</h2><p>出自同一角色版本的 3D 和 2D 两套结果分别验收。</p><a href="images/08_export.png"><img src="images/08_export.png" alt="多方向渲染与图集导出"></a><div class="block"><p><strong>布局　</strong>左侧选动作和交付物。中央九宫格外圈八方向、中央为方向参考，底部选帧。右侧投影、方向、帧率、尺寸、透明背景及打包。</p><p><strong>交互　</strong>先预览图集，再渲染并导出。方向按项目约定存映射。统一落脚点，记录裁切偏移和帧时长。选择动态 GLB 不强制生成图集。</p><p><strong>边界　</strong>无选中交付物时禁用。空帧、截断、页过大或遮罩错位需要明确动作、方向和帧号。分开报告导出失败的文件。</p><p><strong>验收　</strong>重新加载动态 GLB 查看装备与动作。在 Godot 验证图集帧序、方向、锚点、遮罩及事件。静态建筑可仅出 1 方向 1 帧。</p></div></section><section id="p09"><a class="r" href="#top">返回总览 ↑</a><small>09　 /　模型制作　·　1586 × 992</small><h2>批量制作</h2><p>在一次提交中独立选用绑骨、装配与动作。</p><a href="images/09_batch.png"><img src="images/09_batch.png" alt="批量制作"></a><div class="block"><p><strong>布局　</strong>中央表格列资产、骨架、左右手与状态。右侧 3 个独立步骤及模板。下方异常策略、可执行计数和首件预览。</p><p><strong>交互　</strong>从 01 多选进入。允许单行覆盖。取消任何一行即移出执行范围。先预览代表角色，再执行就绪项。详见批量规范。</p><p><strong>边界　</strong>区分主动排除、待补齐、不兼容。模板切换不可恢复已取消项。未开启的步骤不写结果。</p><p><strong>验收　</strong>原图 6 行，勾选 5，执行 3，跳过 2，排除 1。补盾后只继续原缺盾的一项。</p></div></section><section id="p10"><a class="r" href="#top">返回总览 ↑</a><small>10　 /　任务中心　·　1585 × 992</small><h2>任务中心</h2><p>让异常资产可追踪、可恢复。</p><a href="images/10_queue.png"><img src="images/10_queue.png" alt="任务中心"></a><div class="block"><p><strong>布局　</strong>顶部状态筛选，左表看任务和步骤，右侧展示目标、问题与下一步。下方日志可只看异常。</p><p><strong>交互　</strong>暂停队列仅停止新调度。运行中任务单独显示是否支持暂停。定位错误打开对应资产与步骤。重试前复核原任务状态和输入版本。</p><p><strong>边界　</strong>网络结果未知先查任务 ID，不盲目重提。重启从最后有效产物继续。取消未完成任务保留已完成输出。</p><p><strong>验收　</strong>肩甲破洞打开 13，罗马剑士继续渲染。复检通过后只恢复该资产。队列中完成、排队、执行、异常计数互斥。</p></div></section><section id="p11"><a class="r" href="#top">返回总览 ↑</a><small>11　 /　系统设置　·　1585 × 992</small><h2>系统设置</h2><p>管理本地工具、模型服务与降级提示。</p><a href="images/11_settings.png"><img src="images/11_settings.png" alt="系统设置"></a><div class="block"><p><strong>布局　</strong>次导航含通用、模型服务、工具环境、渲染默认值、性能与缓存、快捷键。图示为工具环境，核心与可选工具分组。</p><p><strong>交互　</strong>配置路径后重新检测版本、权重、兼容性。保存仅影响后续任务。云端默认关，不自动替换服务。密钥输入遮蔽，日志不回显。</p><p><strong>边界　</strong>核心工具缺失仅停依赖步骤。可选工具异常显示可用回退与影响。无回退时允许查看和导入。</p><p><strong>验收　</strong>模拟 UniRig 缺权重与恢复，分别验证提示和重新检测。图中版本号及工具就绪状态均为演示值。</p></div></section><section id="p12"><a class="r" href="#top">返回总览 ↑</a><small>12　 /　模型制作　·　1585 × 992</small><h2>多模型对比预览</h2><p>并排检查模型版本、比例与动作。</p><a href="images/12_compare.png"><img src="images/12_compare.png" alt="多模型对比预览"></a><div class="block"><p><strong>布局　</strong>双窗为主，四窗按性能开放。每窗独立选资产。右侧控制视角同步、比例、骨架和挂点。底部共用播放条。</p><p><strong>交互　</strong>锁定镜头后平移缩放联动；播放同步独立可关。按脚底对齐。统一比例仅影响查看，保存对比组不写回源模型。</p><p><strong>边界　</strong>缺同名动作的窗停留并提示。重载失败可换单窗。资源紧张时提示降级。</p><p><strong>验收　</strong>埃及与罗马剑士以相同姿势查看第 8 帧，核对手、盾和足底。解除同步后只改当前视窗，原资产尺寸不变。</p></div></section><section id="p13"><a class="r" href="#top">返回总览 ↑</a><small>13　 /　模型制作　·　1586 × 992</small><h2>模型预处理与质量检测</h2><p>在绑骨前定位结构和材质问题。</p><a href="images/13_inspect.png"><img src="images/13_inspect.png" alt="模型预处理与质量检测"></a><div class="block"><p><strong>布局　</strong>左侧按检查项定位错误。中间双窗同视角对照原始和修复副本。右侧标准化、修复策略与复检。</p><p><strong>交互　</strong>检查朝向、尺寸、贴地、破洞、法线、粘连、纹理及碎片。安全修复先预览；自动减面默认关闭。应用后创建新版本并复检。</p><p><strong>边界　</strong>破洞修复需复查纹理。肢体粘连、结构缺失或误补开口转人工。取消修复不更改源文件。上游新版本使依赖项待重验。</p><p><strong>验收　</strong>由 10 进入右肩甲 1 处破洞，联动缩放，再复检。未通过时保留旧结果和错误。通过后返回原任务。</p></div></section><section id="d1"><a class="r" href="specs/01_visual.md">查看 Markdown</a><h2 id="01-全局视觉">01　全局视觉</h2>
+<p><strong>已确认</strong>　深石墨灰专业工作台，薄荷青用于主要操作、选中项与视图焦点。默认深色，可切浅色。统一专业界面，常用参数直接可见。无需商业化入口、费用面板、版本切换或首版节点编辑器。</p>
+<h2 id="窗口骨架">窗口骨架</h2>
+<p>标题栏含原生窗口按钮、W 标志、应用名、项目名及撤销、重做、保存。第二行独立资产标签。左侧竖排资产库、AI建模、模型制作、动画制作、渲染导出、任务中心，系统设置固定底部。导航与编辑区互相独立。中央优先分给资产内容，状态栏独立于可折叠日志或时间轴。原生标题栏和自绘区域只保留一套交通灯按钮。</p>
+<table>
+<thead>
+<tr class="header">
+<th>区域</th>
+<th>建议逻辑像素</th>
+<th>适配策略</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>标题 / 标签 / 状态栏</td>
+<td>44 / 36 / 28</td>
+<td>标题长则居中截断，悬浮显示全名。标签横向滚动</td>
+</tr>
+<tr class="even">
+<td>左导航 / 二级树</td>
+<td>84 / 232</td>
+<td>树宽 200～300，可折叠。窄导航可减至 64，保持中文可读</td>
+</tr>
+<tr class="odd">
+<td>右侧属性</td>
+<td>308</td>
+<td>280～380，滚动表单，底部固定主操作</td>
+</tr>
+<tr class="even">
+<td>视窗</td>
+<td>优先保留 480 宽</td>
+<td>不足时先收树，再把属性栏改抽屉。矮窗收日志，时间轴可拖高</td>
+</tr>
+<tr class="odd">
+<td>表格与表单</td>
+<td>行 44、控件 34</td>
+<td>缩略图行可加至 64～80。保留名称及状态，次要列按需横向滚动</td>
+</tr>
+</tbody>
+</table>
+<p>以上为实现起点。原图为位图像素，不能直接当作 Retina 逻辑尺寸。建议主验收窗口 1440×900，同时查 1280×800、外接屏 1920×1080 及双倍缩放。不要把整窗按比例缩小。01 自适应卡片列数，02 四视图按空间换列，12 双窗按需纵向滚动或聚焦单窗。</p>
+<h2 id="视觉变量">视觉变量</h2>
+<p><a href="tokens.json">规范数值</a>提供明暗两组建议值，按语义取色。深色画布 #11151D、侧栏 #1A1F28、主色 #61EAC3、正文 #F2F5F8。主按钮配深色字，高亮行采用深青底和浅色文字。青绿勾表示通过、蓝色进度表示执行、黄色三角表示待处理、红色叉表示失败。文本始终写出状态。界面主题不能改变资产材质、阵营色或导出色彩。</p>
+<ul>
+<li>字体优先系统及苹方，标题 20～24，区段 16，正文 14，辅助 12。行高约 1.45。帧号、数值与进度用等宽数字。</li>
+<li>以 4 为基础间距，常用 8、12、16、24。分隔线 1、圆角 6。图标采用同一套描边，菜单图标配文字。布局以平面、细线为主。</li>
+<li>焦点环可辨，交互目标建议至少 28×28。禁用显示原因，不用低对比文字传达关键错误。浅色主题沿用结构并另做可读性审查。</li>
+<li>3D 区采用中性深灰背景、轻网格和三轴指示。透明输出预览用棋盘格。主视窗工具条不遮脚底与握持点。模型上下留安全边距。骨骼、遮罩、挂点与坐标轴均是编辑辅助层，不进入成品。</li>
+</ul>
+</section><section id="d2"><a class="r" href="specs/02_pages.md">查看 Markdown</a><h2 id="02-十三页布局与行为">02　十三页布局与行为</h2>
+<p>编号沿用设计稿顺序。实际制作时，13 在 03 前，09 与 12 是跨页工具。点击页名查看原始 PNG。</p>
+<h2 id="01-资产库"><a href="images/01_library.png">01　资产库</a></h2>
+<p><strong>资产库</strong>　浏览、筛选并打开资产。</p>
+<ul>
+<li><strong>布局</strong>　左侧文明树与类型筛选取交集。中央网格可切列表，右侧预览当前焦点的 GLB 与绑定状态。</li>
+<li><strong>操作</strong>　单击只更换预览，勾选管理批次，双击进入标签。导入资产接受文件或文件夹，多选后出现「批量制作」。</li>
+<li><strong>异常</strong>　空库显示导入入口。筛选后无结果显示清除筛选。预览失败仍能查看来源与日志。</li>
+<li><strong>验收</strong>　筛选古埃及 → 预览剑士 → 勾选多项进入 09。切回时保留搜索词、滚动位置与勾选集。</li>
+</ul>
+<h2 id="02-ai-建模"><a href="images/02_generation.png">02　AI 建模</a></h2>
+<p><strong>AI建模</strong>　把同一对象的不同角度交给模型，避免重复生成。</p>
+<ul>
+<li><strong>布局</strong>　左列选资产组。中间维护主图、视角标签与分组。右栏显示当前接口允许的输入与输出，下方汇总组数、图数、产物数。</li>
+<li><strong>操作</strong>　可按文件夹、命名或手动拆并组。拼版先切分并确认。切接口后重算输入，点击「生成 N 个模型」查看本次实际发送清单。</li>
+<li><strong>异常</strong>　无主图、视图超限或接口不支持当前图文组合时阻止该组并指出原因。已有 GLB 可直达 13。</li>
+<li><strong>验收</strong>　骑手 4 图、战马 3 图、长矛 1 图共 3 组。支持时提交 8 张图生成 3 个模型。单图模式仅发 3 张。取消长矛后仍只生成 2 个模型。</li>
+</ul>
+<h2 id="03-骨骼绑定与蒙皮"><a href="images/03_rigging.png">03　骨骼绑定与蒙皮</a></h2>
+<p><strong>模型制作</strong>　自动绑定后验证关节变形。</p>
+<ul>
+<li><strong>布局</strong>　左列为骨骼树。中央可叠加骨架与局部权重。右栏为模板、当前骨骼、权重修正、测试动作。</li>
+<li><strong>操作</strong>　按资产类型建议骨架，未绑定时显示「自动绑定」。已绑定可选右前臂，调整笔刷并播放屈肘。保存前检查变形。</li>
+<li><strong>异常</strong>　识别不明时允许指定模板。若有合格绑定默认复用。静态建筑跳过。自动权重失败保留原网格。</li>
+<li><strong>验收</strong>　选右前臂时模型自身右侧与列表同步，正视图位于屏幕左边。撤销笔刷后权重恢复。保存新版本后再开动作可正常播放。</li>
+</ul>
+<h2 id="04-装备挂点"><a href="images/04_equipment.png">04　装备挂点</a></h2>
+<p><strong>模型制作</strong>　校准一次握持参考，按组合装配。</p>
+<ul>
+<li><strong>布局</strong>　左列按文明查找独立装备，中间显示可用挂点及局部操纵器，右侧显示目标、偏移、测试动作。</li>
+<li><strong>操作</strong>　武器需先有握持位置和方向。拖至兼容挂点或点选「装配到」。预览后保存组合偏移。重置只影响当前挂点。</li>
+<li><strong>异常</strong>　骨架缺失跳转 03。握持点未知要求校准。替换占用项前展示旧件。不能把盾牌静默挂到武器位。</li>
+<li><strong>验收</strong>　右手持剑、左手持盾。转腕、格挡、挥剑时武器不脱手。切换手部与剑鞘挂点时逐帧检查跳变。</li>
+</ul>
+<h2 id="05-骑乘与载具装配"><a href="images/05_mounts.png">05　骑乘与载具装配</a></h2>
+<p><strong>模型制作</strong>　复用骑手和独立坐骑、车辆。</p>
+<ul>
+<li><strong>布局</strong>　左侧组合树分开列车体、牵引马和乘员。中央标记座位。右侧显示实际容量、乘员姿态、脚底贴合和转向。</li>
+<li><strong>操作</strong>　选载体后放置乘员。每个组合最多 2 人，驾驶员或驭手占位，牵引马不占位。马鞍跨骑、象背乘坐、战车站立分别保存。</li>
+<li><strong>异常</strong>　满员禁加第三人。换为单座前选择保留谁，取消则回原组合。无适配动作仅存草稿，不标记通过。</li>
+<li><strong>验收</strong>　同一骑手创建三种组合。改战车站位不改变战马配置。整体转向、移动射击时核对脚底、缰绳和武器穿插。</li>
+</ul>
+<h2 id="06-动画制作"><a href="images/06_animation.png">06　动画制作</a></h2>
+<p><strong>动画制作</strong>　复用动作并对齐声音及表现事件。</p>
+<ul>
+<li><strong>布局</strong>　左列动作库，播放箭头管预览，复选框管应用。中间为角色。右侧编辑当前片段或事件。底部动作、装备、音效、事件轨共用一条时间轴。</li>
+<li><strong>操作</strong>　可选模板，多选后按「应用 N 个动作」。逐帧校验、切换原地或循环。把音效放到轨道再拖动事件，试听后保存。</li>
+<li><strong>异常</strong>　不兼容列原因。手工动作默认不覆盖。缺声音可留空，跨挂点事件需单独验证导出。命中标记只做表现，不控制战斗结果。</li>
+<li><strong>验收</strong>　勾选 5 个动作后单独试看另一动作，应用数量仍为 5。1.20 秒片段中 0.42 秒声音只改事件，不触发图集重渲染。</li>
+</ul>
+<h2 id="07-阵营色编辑"><a href="images/07_team_color.png">07　阵营色编辑</a></h2>
+<p><strong>渲染导出</strong>　定义一次变色区域供多阵营复用。</p>
+<ul>
+<li><strong>布局</strong>　左侧按材质、颜色或画笔选择。中间对齐效果与黑白遮罩。下方 8 色小图。右侧画笔、羽化、保留明暗和保存。</li>
+<li><strong>操作</strong>　白色参与变色，黑色保持原样，灰度为过渡。可添加、擦除、平滑。换颜色只改预览。保存遮罩与资产版本绑定。</li>
+<li><strong>异常</strong>　缺材质时可手涂。只有预览辅助层可保留暗轮廓，禁染区导出值须为零。遮罩与主图不对齐时阻止该包通过。</li>
+<li><strong>验收</strong>　检查头巾、腰布、盾面底色，排除皮肤、金属纹章、刀刃。8 阵营复用同一套基础图集和遮罩。</li>
+</ul>
+<h2 id="08-多方向渲染与图集导出"><a href="images/08_export.png">08　多方向渲染与图集导出</a></h2>
+<p><strong>渲染导出</strong>　出自同一角色版本的 3D 和 2D 两套结果分别验收。</p>
+<ul>
+<li><strong>布局</strong>　左侧选动作和交付物。中央九宫格外圈八方向、中央为方向参考，底部选帧。右侧投影、方向、帧率、尺寸、透明背景及打包。</li>
+<li><strong>操作</strong>　先预览图集，再渲染并导出。方向按项目约定存映射。统一落脚点，记录裁切偏移和帧时长。选择动态 GLB 不强制生成图集。</li>
+<li><strong>异常</strong>　无选中交付物时禁用。空帧、截断、页过大或遮罩错位需要明确动作、方向和帧号。分开报告导出失败的文件。</li>
+<li><strong>验收</strong>　重新加载动态 GLB 查看装备与动作。在 Godot 验证图集帧序、方向、锚点、遮罩及事件。静态建筑可仅出 1 方向 1 帧。</li>
+</ul>
+<h2 id="09-批量制作"><a href="images/09_batch.png">09　批量制作</a></h2>
+<p><strong>模型制作</strong>　在一次提交中独立选用绑骨、装配与动作。</p>
+<ul>
+<li><strong>布局</strong>　中央表格列资产、骨架、左右手与状态。右侧 3 个独立步骤及模板。下方异常策略、可执行计数和首件预览。</li>
+<li><strong>操作</strong>　从 01 多选进入。允许单行覆盖。取消任何一行即移出执行范围。先预览代表角色，再执行就绪项。详见批量规范。</li>
+<li><strong>异常</strong>　区分主动排除、待补齐、不兼容。模板切换不可恢复已取消项。未开启的步骤不写结果。</li>
+<li><strong>验收</strong>　原图 6 行，勾选 5，执行 3，跳过 2，排除 1。补盾后只继续原缺盾的一项。</li>
+</ul>
+<h2 id="10-任务中心"><a href="images/10_queue.png">10　任务中心</a></h2>
+<p><strong>任务中心</strong>　让异常资产可追踪、可恢复。</p>
+<ul>
+<li><strong>布局</strong>　顶部状态筛选，左表看任务和步骤，右侧展示目标、问题与下一步。下方日志可只看异常。</li>
+<li><strong>操作</strong>　暂停队列仅停止新调度。运行中任务单独显示是否支持暂停。定位错误打开对应资产与步骤。重试前复核原任务状态和输入版本。</li>
+<li><strong>异常</strong>　网络结果未知先查任务 ID，不盲目重提。重启从最后有效产物继续。取消未完成任务保留已完成输出。</li>
+<li><strong>验收</strong>　肩甲破洞打开 13，罗马剑士继续渲染。复检通过后只恢复该资产。队列中完成、排队、执行、异常计数互斥。</li>
+</ul>
+<h2 id="11-系统设置"><a href="images/11_settings.png">11　系统设置</a></h2>
+<p><strong>系统设置</strong>　管理本地工具、模型服务与降级提示。</p>
+<ul>
+<li><strong>布局</strong>　次导航含通用、模型服务、工具环境、渲染默认值、性能与缓存、快捷键。图示为工具环境，核心与可选工具分组。</li>
+<li><strong>操作</strong>　配置路径后重新检测版本、权重、兼容性。保存仅影响后续任务。云端默认关，不自动替换服务。密钥输入遮蔽，日志不回显。</li>
+<li><strong>异常</strong>　核心工具缺失仅停依赖步骤。可选工具异常显示可用回退与影响。无回退时允许查看和导入。</li>
+<li><strong>验收</strong>　模拟 UniRig 缺权重与恢复，分别验证提示和重新检测。图中版本号及工具就绪状态均为演示值。</li>
+</ul>
+<h2 id="12-多模型对比预览"><a href="images/12_compare.png">12　多模型对比预览</a></h2>
+<p><strong>模型制作</strong>　并排检查模型版本、比例与动作。</p>
+<ul>
+<li><strong>布局</strong>　双窗为主，四窗按性能开放。每窗独立选资产。右侧控制视角同步、比例、骨架和挂点。底部共用播放条。</li>
+<li><strong>操作</strong>　锁定镜头后平移缩放联动；播放同步独立可关。按脚底对齐。统一比例仅影响查看，保存对比组不写回源模型。</li>
+<li><strong>异常</strong>　缺同名动作的窗停留并提示。重载失败可换单窗。资源紧张时提示降级。</li>
+<li><strong>验收</strong>　埃及与罗马剑士以相同姿势查看第 8 帧，核对手、盾和足底。解除同步后只改当前视窗，原资产尺寸不变。</li>
+</ul>
+<h2 id="13-模型预处理与质量检测"><a href="images/13_inspect.png">13　模型预处理与质量检测</a></h2>
+<p><strong>模型制作</strong>　在绑骨前定位结构和材质问题。</p>
+<ul>
+<li><strong>布局</strong>　左侧按检查项定位错误。中间双窗同视角对照原始和修复副本。右侧标准化、修复策略与复检。</li>
+<li><strong>操作</strong>　检查朝向、尺寸、贴地、破洞、法线、粘连、纹理及碎片。安全修复先预览；自动减面默认关闭。应用后创建新版本并复检。</li>
+<li><strong>异常</strong>　破洞修复需复查纹理。肢体粘连、结构缺失或误补开口转人工。取消修复不更改源文件。上游新版本使依赖项待重验。</li>
+<li><strong>验收</strong>　由 10 进入右肩甲 1 处破洞，联动缩放，再复检。未通过时保留旧结果和错误。通过后返回原任务。</li>
+</ul>
+</section><section id="d3"><a class="r" href="specs/03_controls.md">查看 Markdown</a><h2 id="03-按钮表单与参数">03　按钮、表单与参数</h2>
+<h2 id="输入到结果">输入到结果</h2>
+<table>
+<thead>
+<tr class="header">
+<th>控件</th>
+<th>行为</th>
+<th>禁用、撤销与结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>导入 / 添加图片</td>
+<td>拖入文件、整个目录或点选。预览分组，可拆并、重标视角和更换主图</td>
+<td>重复文件提示复用。取消分组不改磁盘原件</td>
+</tr>
+<tr class="even">
+<td>生成 N 个模型</td>
+<td>N 按有效资产组计。列出主图与实际提交图片。云端默认关闭，外发前标明服务与范围</td>
+<td>提交中防重复点击。未知结果先查询，保留草稿</td>
+</tr>
+<tr class="odd">
+<td>自动绑定 / 保存绑定</td>
+<td>先生成候选，预览抬手和屈膝，保存后建立版本</td>
+<td>无合法骨架时提供手选。不会因勾选而重绑已验收角色</td>
+</tr>
+<tr class="even">
+<td>装配 / 解除</td>
+<td>拖到高亮挂点，或键盘点选目标；按握持点对齐，必要时局部修正</td>
+<td>不兼容显示原因。解除仅移除组合引用，可撤销</td>
+</tr>
+<tr class="odd">
+<td>应用 N 个动作</td>
+<td>复选框指派动作集，行点击负责检查，播放按钮只试听或试看</td>
+<td>N 为动作数。空选禁用。替换同名动作需明确选择</td>
+</tr>
+<tr class="even">
+<td>恢复默认 / 重置变换</td>
+<td>仅恢复当前区块，预览变化</td>
+<td>不删除历史，不恢复整项目。应用前可取消</td>
+</tr>
+<tr class="odd">
+<td>应用修复并复检</td>
+<td>形成派生版本，复检受影响项目并标记下游状态</td>
+<td>预览不写源文件。复检失败可回退</td>
+</tr>
+<tr class="even">
+<td>渲染并导出</td>
+<td>显示版本、方向、帧率、产物和目录</td>
+<td>目标冲突允许创建新版本；写入失败保留上一份合格产物</td>
+</tr>
+</tbody>
+</table>
+<h2 id="供应商能力联动">供应商能力联动</h2>
+<p>按具体供应商、模型版本与输入模式判定。不能从同系列别名推断。表中为状态规则，不承诺任何第三方能力。</p>
+<table>
+<thead>
+<tr class="header">
+<th>接口状态</th>
+<th>页面</th>
+<th>请求</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>单图</td>
+<td>主图标星，其他图注明“仅校对”</td>
+<td>只传主图</td>
+</tr>
+<tr class="even">
+<td>可多图</td>
+<td>显示最少与最多数量，支持单图时可切换</td>
+<td>按实际勾选及接口视角顺序传，超限时不截断</td>
+</tr>
+<tr class="odd">
+<td>提示词不支持 / 可选 / 必填</td>
+<td>禁用并解释 / 可开关 / 锁定开启，显示语言和长度</td>
+<td>禁用不发，可选空值按接口省略，必填空白阻止提交</td>
+</tr>
+<tr class="even">
+<td>单独支持图和文字但不能并用</td>
+<td>明确显示冲突与切换选项</td>
+<td>用户明确选择后执行，不静默丢图</td>
+</tr>
+<tr class="odd">
+<td>能力未知</td>
+<td>可整理草稿，可刷新能力信息</td>
+<td>暂停受影响组，不能擅自改模型</td>
+</tr>
+</tbody>
+</table>
+<h2 id="数值默认值与持久化">数值、默认值与持久化</h2>
+<ul>
+<li>优先级为单资产明确覆盖、批次模板、项目默认。供应商硬限制先校验。混合值显示「多种值」，未触碰字段保留各自原值。</li>
+<li>局部偏移建议显示厘米，底层以米保存；旋转显示角度并说明局部坐标系与轴顺序；默认位移和旋转为 0，缩放为 1。拒绝非有限数。负缩放或镜像需单独操作。源轴转换只做一次。</li>
+<li>蒙皮权重 0～1，修正后检查归一化和未绑定顶点。笔刷大小明确屏幕像素或模型单位。遮罩灰度用 0～1 表意。例图中的具体笔刷数值仅演示。</li>
+<li>时间轴秒值保留精度，帧号供查看。动作预览倍速不修改原动作。正交、8 方向、12 帧/秒为初始渲染目标，128×128 为测试档。自动裁切保留锚点。实际打包规格留待后续验证。</li>
+<li>数值输入回车提交，Esc 回到编辑前。滑杆拖动实时预览，松开记一次撤销。错误就地解释。影响共享模板的操作必须显示引用范围。</li>
+</ul>
+</section><section id="d4"><a class="r" href="specs/04_batch.md">查看 Markdown</a><h2 id="04-批量操作">04　批量操作</h2>
+<p><strong>一个勾选集，三个独立步骤。</strong> 从资产库跨文明选择，打开 09。冻结本次资产 ID 与版本，逐项计算能否执行。实际执行必须用最终确认的那一版清单。</p>
+<h2 id="选择与匹配">选择与匹配</h2>
+<ol type="1">
+<li>区分「选择当前页」「选择全部筛选结果」和「清空选择」。反选只改变当前筛选范围。换页、改变过滤或只看异常均不改变原勾选，显示隐藏选中数量。部分选中时全选框用横杠。</li>
+<li>勾选绑骨、装配、动作中任意组合。仅装配需要已有挂点；仅应用动作需已有兼容骨架。关闭绑骨时不得为了满足依赖偷偷执行绑骨。静态建筑旁路。能否执行以启用步骤为准。</li>
+<li>匹配顺序为明确单行设置、同文明兵种模板、已确认的通用模板。无唯一匹配就列为待选择。允许锁定单项覆盖，换模板不清空覆盖、不恢复用户排除项。</li>
+<li>预检为每行显示新增、复用、替换、跳过与原因。首件使用首个就绪角色或指定样本。首件预览与批量执行复用同输入的有效产物，变化后需刷新。</li>
+<li>允许跳过异常时仅派发就绪行。关闭跳过则列出阻塞项，处理前不派发本批。无选择、无步骤或无就绪项时主按钮禁用。执行按钮数字始终指模型数。</li>
+</ol>
+<h2 id="三个独立任务">三个独立任务</h2>
+<table>
+<thead>
+<tr class="header">
+<th>步骤</th>
+<th>常用操作</th>
+<th>异常与保护</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>批量绑骨</td>
+<td>自动或指定骨架，同时处理蒙皮。默认保留已验收骨架</td>
+<td>类型不符不强绑。强制重绑单列影响，旧动作和挂点待复查</td>
+</tr>
+<tr class="even">
+<td>批量装配</td>
+<td>设置右手武器、左手盾牌，按文明查找具体装备；可单项替换</td>
+<td>挂点缺失、无盾、握持点未校准分别提示。修改组合不改源装备</td>
+</tr>
+<tr class="odd">
+<td>批量动作</td>
+<td>选择兼容模板再多选片段，支持仅补缺少、明确替换</td>
+<td>区分未选择、同名保留、骨骼不符、装备不符。手工片段默认保护</td>
+</tr>
+</tbody>
+</table>
+<h2 id="用-09-原图验收">用 09 原图验收</h2>
+<p><a href="checks/batch.json">示例数据</a>包含 6 个资产，5 个勾选，3 个可执行，2 个待处理，1 个排除。数量关系为「全部 = 勾选 + 排除」「勾选 = 就绪 + 待处理」。图中全选图标属于示意，实际须呈部分选中。</p>
+<ul>
+<li>华夏剑士单独改装另一把铁剑，其余文明不变。取消罗马剑士后就绪数从 3 变为 2。切换动作模板不能恢复罗马剑士。</li>
+<li>原批次完成后给玛雅战士补盾，只重试该行。蒙古骑兵改用独立骑乘动作，不整批重跑。农民保持未选。</li>
+<li>已执行行固定快照。改配置后创建新一轮；同资产同版本的冲突写入串行处理。换武器只复查握持与相关动作并更新受影响导出。只改音效无需重做网格和帧图。</li>
+</ul>
+</section><section id="d5"><a class="r" href="specs/05_tabs.md">查看 Markdown</a><h2 id="05-多标签页与性能管理">05　多标签页与性能管理</h2>
+<h2 id="每个标签保留什么">每个标签保留什么</h2>
+<p>项目、资产 ID、派生版本、当前步骤、选中对象、相机姿态和缩放、工具模式、面板宽度、筛选与滚动、动作与准确播放时刻、事件选区、草稿和撤销记录。对比标签另存各窗来源、镜头锁定和播放同步。再次打开同一资产同一版本默认定位已有标签。不同版本以版本号区别。</p>
+<table>
+<thead>
+<tr class="header">
+<th>时机</th>
+<th>预期行为</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>切换标签</td>
+<td>保存视角与时间，停止旧画布绘制、音频和非必要监听。返回停在原位置，不突然发声</td>
+</tr>
+<tr class="even">
+<td>编辑未保存</td>
+<td>标签显示圆点。关闭提供「保存」「放弃修改」「取消」，取消后焦点回原控件</td>
+</tr>
+<tr class="odd">
+<td>标签有后台任务</td>
+<td>关标签不取消任务。任务中心继续跟踪。结果到达时不覆盖更新的未保存草稿</td>
+</tr>
+<tr class="even">
+<td>多窗口对比</td>
+<td>仅绘制可见窗口，共用不变资源，实例变换互不污染。不同长度按归一化进度对照，支持解除联动</td>
+</tr>
+<tr class="odd">
+<td>显存或统一内存紧张</td>
+<td>先回收非活动标签的可再生预览资源，保留草稿与引用。必要时提示四窗转双窗。不得降低正式导出规格</td>
+</tr>
+<tr class="even">
+<td>重启或外部更新</td>
+<td>提示恢复草稿并对照源版本。源文件变化可另存或重新载入，不能静默覆盖</td>
+</tr>
+</tbody>
+</table>
+<h2 id="操作与实测">操作与实测</h2>
+<ul>
+<li>建议 ⌘S 保存、⌘W 关闭标签、⌘Z 撤销、⇧⌘Z 重做、F 聚焦、空格播放或暂停。输入法候选、文本框与对话框优先。关闭整窗与取消作业分开处理。</li>
+<li>在 13.6 英寸 MacBook Air 上分别记录单窗、双窗、四窗、5 个标签往返切换和后台渲染的帧耗时、内存峰值、回收后的内存、切换延迟与任务完成率。机器型号、统一内存、分辨率、模型面数和纹理大小同时记录。</li>
+<li>验收建议：保持战车第 8 帧，切到战象修改座位再返回；重复切换 20 次，确认旧视窗不持续刷新，无重复监听和音频。释放标签后观察资源计数能否回落。帧率及内存上限以目标机测量后确定。</li>
+<li>批量计算复用现有生产队列。交互预览优先响应；缓存依据源资产、参数、依赖版本与工具版本校验。只清理可重建内容，清除前展示影响，不能清除源图、原始 GLB 或唯一草稿。</li>
+</ul>
+</section><section id="d6"><a class="r" href="specs/06_language.md">查看 Markdown</a><h2 id="06-中文化与说明弹层">06　中文化与说明弹层</h2>
+<p>界面、日志摘要、错误和操作建议以简体中文为主。产品名、文件扩展名、API 参数、资源 ID 保持原文。专业术语首次在帮助中写中英文，主界面保留简短中文。不要把内部标识翻译后写回资产。</p>
+<table>
+<thead>
+<tr class="header">
+<th>界面词</th>
+<th>技术词</th>
+<th>帮助中的一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>网格</td>
+<td>Mesh</td>
+<td>由顶点和面构成的模型表面</td>
+</tr>
+<tr class="even">
+<td>骨骼绑定</td>
+<td>Rigging</td>
+<td>建立控制角色运动的骨骼结构</td>
+</tr>
+<tr class="odd">
+<td>蒙皮权重</td>
+<td>Skin weights</td>
+<td>指定不同骨骼对每个顶点的影响</td>
+</tr>
+<tr class="even">
+<td>动作适配</td>
+<td>Retargeting</td>
+<td>把同一动作映射到另一套骨架</td>
+</tr>
+<tr class="odd">
+<td>装备挂点</td>
+<td>Socket</td>
+<td>记录装备相对骨骼的位置和方向</td>
+</tr>
+<tr class="even">
+<td>逆向运动学</td>
+<td>IK</td>
+<td>根据目标位置求关节姿势，让副手贴住武器</td>
+</tr>
+<tr class="odd">
+<td>根骨骼位移</td>
+<td>Root motion</td>
+<td>动作片段携带的整体位移，原地预览可临时去除</td>
+</tr>
+<tr class="even">
+<td>物理材质</td>
+<td>PBR</td>
+<td>通过颜色、粗糙度等信息描述表面受光效果</td>
+</tr>
+<tr class="odd">
+<td>阵营色遮罩</td>
+<td>Team color mask</td>
+<td>白色可变色，黑色保留原色，灰色部分混合</td>
+</tr>
+<tr class="even">
+<td>落脚点</td>
+<td>Sprite anchor</td>
+<td>每帧对应同一地面基准，减少播放时的跳动</td>
+</tr>
+</tbody>
+</table>
+<h2 id="分层说明">分层说明</h2>
+<ol type="1">
+<li>悬停或键盘聚焦图标给简短动作名称与快捷键；不可用时在旁边说明缺失条件，禁用控件也要有可达帮助入口。</li>
+<li>点击问号或回车打开说明，按“用途、影响、例子、建议”组织。靠近目标、自动避开边缘。Esc 关闭并还焦。不要遮住正在对照的部位。</li>
+<li>普通提示不得阻断批量队列。仅有数据丢失、覆盖或不可逆操作才使用确认窗口。按钮写「保留原件并另存」「放弃修改」等具体动作。</li>
+<li>错误先给中文原因和动作，原始日志折叠可复制，密钥、签名 URL 和鉴权头脱敏。长文件名中间省略并保留扩展名。</li>
+</ol>
+<p><strong>说明弹层例稿 · 蒙皮权重</strong>　权重越高，当前骨骼越能带动这片表面。弯肘时如果袖口被拉长，可降低邻近错误骨骼的影响，再平滑边界。先保留自动结果，试播屈肘后再保存。</p>
+<p><strong>说明弹层例稿 · 自动裁切</strong>　裁掉透明边缘可以减少图集占用。每帧必须同步写入原始尺寸及落脚点偏移，否则角色行走会抖动。先检查挥剑动作的最远剑尖。</p>
+</section><section id="d7"><a class="r" href="specs/07_states.md">查看 Markdown</a><h2 id="07-异常处理与状态反馈">07　异常处理与状态反馈</h2>
+<p>资产是否合格、任务是否完成、编辑是否保存分开表达。批次可部分成功，不能用一个绿色勾替代所有结果。所有错误可通过资产、步骤、任务编号定位。</p>
+<h2 id="生命周期">生命周期</h2>
+<p>草稿 → 预检 → 排队 → 执行 → 验证 → 完成。预检或执行可进入「待处理」，修正后复查；执行异常可转「失败」或「状态待查」。取消为显式终态。暂停调度时在队列标题显示状态，未实际停下的外部作业不可显示为已暂停。</p>
+<table>
+<thead>
+<tr class="header">
+<th>情况</th>
+<th>应显示的中文反馈</th>
+<th>后续动作</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>空结果</td>
+<td>当前筛选下没有资产</td>
+<td>清除筛选；不自动全选</td>
+</tr>
+<tr class="even">
+<td>多图不支持</td>
+<td>仅主图参与生成，另外 3 张用于校对</td>
+<td>查看实际输入、切换模型</td>
+</tr>
+<tr class="odd">
+<td>云端响应中断</td>
+<td>未能确认远端任务是否完成</td>
+<td>按原任务 ID 查询，禁止盲目重新提交</td>
+</tr>
+<tr class="even">
+<td>缺少权重</td>
+<td>自动绑骨工具不可用</td>
+<td>配置权重，或显示可用替代方案和差异</td>
+</tr>
+<tr class="odd">
+<td>右肩甲破洞</td>
+<td>检测到 1 处缺面</td>
+<td>定位并修复，先看差异</td>
+</tr>
+<tr class="even">
+<td>肢体粘连</td>
+<td>左臂可能与躯干相连</td>
+<td>人工复核、外部编辑或更换原始模型</td>
+</tr>
+<tr class="odd">
+<td>缺少盾牌</td>
+<td>玛雅战士缺少左手装备</td>
+<td>选择盾牌并单项复检</td>
+</tr>
+<tr class="even">
+<td>动作不兼容</td>
+<td>当前模板需要步兵骨架</td>
+<td>改选骑乘模板或移出批次</td>
+</tr>
+<tr class="odd">
+<td>已满员</td>
+<td>已有驾驶员与弓箭手</td>
+<td>替换指定乘员，或取消</td>
+</tr>
+<tr class="even">
+<td>输出不可写</td>
+<td>保存失败，上一版本已保留</td>
+<td>更换目录或释放空间，再从打包步骤恢复</td>
+</tr>
+<tr class="odd">
+<td>动态 GLB 成功、图集失败</td>
+<td>部分完成，图集待处理</td>
+<td>可查看合格的 GLB，仅重试失败输出</td>
+</tr>
+<tr class="even">
+<td>导入引擎失败</td>
+<td>文件已生成，Godot 验证未通过</td>
+<td>打开导入日志、修正后只复验</td>
+</tr>
+</tbody>
+</table>
+<h2 id="反馈与恢复">反馈与恢复</h2>
+<ul>
+<li>运行中显示具体步骤与已知工作量。进度未知用不定进度条，不能模拟百分比。按资产列出已完成、运行、排队、异常及取消数量。</li>
+<li>成功信息允许短暂提示，失败原因和恢复入口持久保留。日志带时间、批次、步骤、任务 ID、工具版本与结果摘要。</li>
+<li>结果落盘后检查可读取、内容符合要求、依赖版本仍匹配，再切换有效版本。禁止用空文件或预览图充当成功产物。</li>
+<li>取消时停止新派发；不支持取消的远端任务显示真实状态。退出后重新对账。重试从最后有效步骤继续。若数据源已变，说明哪些缓存会失效。</li>
+<li>10 → 13 → 10 的恢复路径保留原筛选、滚动和批次。肩甲复检通过只解除对应问题，其他未处理项继续保留。</li>
+</ul>
+</section><section id="d8"><a class="r" href="specs/08_fidelity.md">查看 Markdown</a><h2 id="08-codex-视觉还原与验收要求">08　Codex 视觉还原与验收要求</h2>
+<h2 id="对照规则">对照规则</h2>
+<ol type="1">
+<li>先读 README、screens.json 和对应页规范，加载同编号 PNG。每张图代表一个状态，同一窗口外框由共享组件生成。禁止把完整截图当页面背景并覆盖透明按钮。</li>
+<li>复用七项导航、标题栏、标签、工具条、属性表单、状态提示和任务数据源。已有加工与校验由现有生产线负责。视觉层不得模拟真实成功、用定时器伪造进度或新增独立加工引擎。</li>
+<li>先还原 01 全局骨架和 02 表单，再处理 03～08 与 13 的视窗；09～12 检验跨资产状态。统一颜色、字体、主操作位置和层级，保留深色主视觉。图中缺省的辅助状态按规范补齐。</li>
+<li>字形错误、透视差异、示例数值、方向图、勾选矛盾不作为数据真值。09 的部分勾选显示横杠；07 的禁染像素值为零；08 用真实 3D 多方向离线渲染，不能镜像冒充方向或复制帧；10、11 必须来自真实任务与环境。</li>
+<li>区分 UI 参照和游戏内容。运行时加载实际授权的模型、字体与图标。无素材时显示缺失状态，示例数据只在标明的开发演示和测试中使用。</li>
+</ol>
+<h2 id="截图验收流程">截图验收流程</h2>
+<ul>
+<li>以原图宽高作为基准对照画布，再核对 1280×800、1440×900 和外接屏。记录逻辑窗口尺寸、像素比例、主题、系统字体、语言、程序构建版本和测试资产版本。报告说明是否含原生标题栏。</li>
+<li>每页固定筛选、选中项、镜头、时间轴帧和任务样本。隐藏光标，关闭过渡；截取完整窗口。先并排看，再以相同尺度半透明叠加，检查外框、菜单顺序、分栏、主按钮、字段顺序和焦点。不要拉伸源图。</li>
+<li>稳定区域建议检查同组件对齐偏差不超过 4 个逻辑像素、无裁字重叠、关键操作可达。该值是首轮建议，不是既有实测结论。模型像素、纹理、动态进度、系统标题栏与字体抗锯齿不做机械逐像素判定，改查构图、语义、动作、视角及边界。</li>
+<li>依次覆盖默认、悬停、键盘焦点、选中、半选、空、加载、禁用、失败、重试和恢复。没有适用状态的页面写明原因。关键操作在浅色与深色均检查。</li>
+<li>每条测试记录预期、实际、结果和证据。按「页面编号 / 尺寸 / 状态」存放截图、差异标注与必要日志。提交前列出未实测能力和遗留问题。不能跑的验证标「受阻」，不能记通过。</li>
+</ul>
+<h2 id="合格依据">合格依据</h2>
+<p>阻断发布的问题包括选错资产、覆盖原件、凭据泄漏、重复提交、模型错绑、导出内容错误和失败却显示成功。核心入口不可达、关键文字截断、换标签丢失编辑或恢复流程断裂也应修复并复验。纯视觉偏差记录后逐项评审。</p>
+<p>使用 <a href="checks/acceptance.csv">验收表</a> 建立每次实测的工作副本。表格中的占位项未执行；正式验收应同时附动态 GLB 重新导入和 Godot 2D 实例化证据。技术选型、性能门槛及精确帧映射属于后续阶段。</p>
+</section></main></html>

@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "kind": "glb-reference",
+  "path": "cases/blender_copy.glb",
+  "sha256": "b7802790cfb9cd3bfdb812c1945c0f2b472f4b8fae629db8d424d6bbeea8ade9",
+  "bytes": 144376,
+  "binary": {
+    "version": 2,
+    "declaredLength": 144376,
+    "jsonChunkBytes": 1335,
+    "binChunkBytes": 143012,
+    "chunks": [
+      {
+        "type": "JSON",
+        "bytes": 1336
+      },
+      {
+        "type": "BIN\u0000",
+        "bytes": 143012
+      }
+    ]
+  },
+  "asset": {
+    "version": "2.0",
+    "generator": "Khronos glTF Blender I/O v4.3.47"
+  },
+  "scene": {
+    "defaultScene": 0,
+    "sceneCount": 1,
+    "nodeCount": 1,
+    "meshCount": 1,
+    "primitiveCount": 1,
+    "materialCount": 1,
+    "skinCount": 0,
+    "animationCount": 0
+  },
+  "nodes": [
+    {
+      "index": 0,
+      "name": "Probe",
+      "mesh": 0,
+      "skin": null,
+      "children": []
+    }
+  ],
+  "meshes": [
+    {
+      "index": 0,
+      "name": "Sphere",
+      "primitiveCount": 1,
+      "primitives": [
+        {
+          "index": 0,
+          "mode": 4,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ],
+          "material": 0,
+          "positionBounds": {
+            "min": [
+              -0.2199997901916504,
+              0.0,
+              -0.21999973058700562
+            ],
+            "max": [
+              0.21999993920326233,
+              2.0,
+              0.21999984979629517
+            ]
+          }
+        }
+      ],
+      "bounds": {
+        "space": "mesh-local-untransformed",
+        "min": [
+          -0.2199997901916504,
+          0.0,
+          -0.21999973058700562
+        ],
+        "max": [
+          0.21999993920326233,
+          2.0,
+          0.21999984979629517
+        ],
+        "size": [
+          0.4399997293949127,
+          2.0,
+          0.4399995803833008
+        ],
+        "center": [
+          7.450580596923828e-08,
+          1.0,
+          5.960464477539063e-08
+        ]
+      }
+    }
+  ],
+  "materials": [
+    {
+      "index": 0,
+      "name": "UV_Probe",
+      "alphaMode": "OPAQUE"
+    }
+  ],
+  "skins": [],
+  "bounds": {
+    "space": "mesh-local-untransformed",
+    "min": [
+      -0.2199997901916504,
+      0.0,
+      -0.21999973058700562
+    ],
+    "max": [
+      0.21999993920326233,
+      2.0,
+      0.21999984979629517
+    ],
+    "size": [
+      0.4399997293949127,
+      2.0,
+      0.4399995803833008
+    ],
+    "center": [
+      7.450580596923828e-08,
+      1.0,
+      5.960464477539063e-08
+    ]
+  },
+  "semanticDecomposition": {
+    "schemaVersion": 1,
+    "status": "insufficient",
+    "reliableSemanticBoundary": "multipart-glb-required",
+    "reason": "The metadata exposes one merged drawable and no semantic material boundary. Connected-component or curvature analysis may produce hypotheses, but cannot prove which region is head, clothing, weapon, or tail.",
+    "metadataEvidence": {
+      "nodeCount": 1,
+      "meshCount": 1,
+      "primitiveCount": 1,
+      "materialCount": 1,
+      "textureCount": 1,
+      "namedNodes": [
+        "Probe"
+      ],
+      "namedMeshes": [
+        "Sphere"
+      ],
+      "namedMaterials": [
+        "UV_Probe"
+      ]
+    },
+    "strategies": [
+      {
+        "id": "named-node",
+        "status": "not-proven"
+      },
+      {
+        "id": "primitive-material-boundary",
+        "status": "not-proven"
+      },
+      {
+        "id": "uv-texture-boundary",
+        "status": "available"
+      },
+      {
+        "id": "connected-component-hypothesis",
+        "status": "candidate-only"
+      },
+      {
+        "id": "curvature-normal-region-growing-hypothesis",
+        "status": "candidate-only"
+      },
+      {
+        "id": "multiview-id-mask",
+        "status": "required-for-runtime-region-evidence"
+      },
+      {
+        "id": "multipart-glb",
+        "status": "required"
+      }
+    ],
+    "claimsAllowed": [
+      "scene and drawable inventory",
+      "material/primitive boundaries explicitly present in the GLB",
+      "browser-rendered ID-mask evidence when captured"
+    ],
+    "claimsForbiddenUntilEvidence": [
+      "exact semantic labels inferred from a merged mesh",
+      "per-region material equality without region crops or ID masks",
+      "multipart topology reconstructed from metadata alone"
+    ]
+  },
+  "referenceReadiness": "pass",
+  "warnings": [
+    "GLB contains no skin; this is acceptable for static reference geometry but not animation evidence",
+    "GLB metadata has no reliable semantic part boundaries; request multipart GLB or capture ID masks"
+  ],
+  "note": "Metadata only. Render the GLB through the target Three.js route before using it as a visual baseline; do not copy its topology into a procedural factory."
+}

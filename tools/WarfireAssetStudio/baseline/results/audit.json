@@ -1,0 +1,104 @@
+{
+  "blender_copy": {
+    "vertices": 4090,
+    "triangles": 1984,
+    "uv": true,
+    "images": [
+      "87c58d87d94c7a9573b8d68733338ba17b5107945054e3732cfe09e62a1210f5"
+    ],
+    "color_texture": true,
+    "joints": [],
+    "clips": [],
+    "mixed": 0,
+    "max_weight_error": null
+  },
+  "blender_rig": {
+    "vertices": 4089,
+    "triangles": 1984,
+    "uv": true,
+    "images": [
+      "87c58d87d94c7a9573b8d68733338ba17b5107945054e3732cfe09e62a1210f5"
+    ],
+    "color_texture": true,
+    "joints": [
+      "base",
+      "tip"
+    ],
+    "clips": [
+      "bend"
+    ],
+    "mixed": 906,
+    "max_weight_error": 2.9802322387695312e-08
+  },
+  "bob_bind": {
+    "vertices": 994,
+    "triangles": 1984,
+    "uv": false,
+    "images": [],
+    "color_texture": false,
+    "joints": [
+      "base",
+      "tip",
+      "base_half",
+      "tip_half"
+    ],
+    "clips": [
+      "clip"
+    ],
+    "mixed": 320,
+    "max_weight_error": 2.9802322387695312e-08
+  },
+  "bob_blender_rig": {
+    "vertices": 994,
+    "triangles": 1984,
+    "uv": false,
+    "images": [],
+    "color_texture": false,
+    "joints": [],
+    "clips": [],
+    "mixed": 0,
+    "max_weight_error": null
+  },
+  "bob_static": {
+    "vertices": 994,
+    "triangles": 1984,
+    "uv": false,
+    "images": [],
+    "color_texture": false,
+    "joints": [],
+    "clips": [],
+    "mixed": 0,
+    "max_weight_error": null
+  },
+  "geo_rig": {
+    "vertices": 4089,
+    "triangles": 1984,
+    "uv": true,
+    "images": [
+      "87c58d87d94c7a9573b8d68733338ba17b5107945054e3732cfe09e62a1210f5"
+    ],
+    "color_texture": true,
+    "joints": [
+      "base",
+      "tip"
+    ],
+    "clips": [
+      "bend"
+    ],
+    "mixed": 3919,
+    "max_weight_error": 2.9802322387695312e-08
+  },
+  "static": {
+    "vertices": 4032,
+    "triangles": 1984,
+    "uv": true,
+    "images": [
+      "87c58d87d94c7a9573b8d68733338ba17b5107945054e3732cfe09e62a1210f5"
+    ],
+    "color_texture": true,
+    "joints": [],
+    "clips": [],
+    "mixed": 0,
+    "max_weight_error": null
+  }
+}
