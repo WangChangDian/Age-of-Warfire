@@ -1,10 +1,17 @@
 # Warfire Asset Studio · 监督问题修复记录
 
 > 监督问题只能由监督者独立复验后关闭。本文件仅记录开发方修复、证据与“待复验”状态。
-> 最近检查：2026-12-27 已读取 `.supervision/ROUND6_ISSUES.md`、`ROUND6_REPORT.md`、`HANDOFF_ROUND6.md` 与第六轮探针证据；未修改 `.supervision/`。
-> 当前状态：**第六轮 R6-01（R5-01 残余，S1）整改中/待监督独立复验；R5-01 与 R6-01 统一标记为“整改中/待复验”，均不得由开发方写“完成/关闭”**。监督方第六轮独立复验已确认 R5-02、R5-03、R5-04、R5-05、R5-06、R5-07、R5-08、R5-10、R5-11 及 R4-01～R4-05 通过（以 `.supervision/ROUND6_ISSUES.md` 为准，开发方不自行关闭）；R5-09 本机路径通过、真实 4.3.2 跨版本实机未验证；未 commit/push；R4-06 对外分发、公证与正式许可合规按任务范围暂缓。
+> 最近检查：2026-12-27 已读取 `.supervision/ROUND7_REPORT.md`、`ROUND7_ISSUES.md`、`HANDOFF_ROUND7.md` 与第七轮探针证据；未修改 `.supervision/`。
+> 当前状态：**第七轮独立复验已确认 R6-01（R5-01 残余，S1）通过并关闭，R5-01 一并关闭**；R5-02～R5-08、R5-10、R5-11 与 R4-01～R4-05 保持关闭；R5-09 本机路径通过、真实 4.3.2 跨版本实机边界保留；R4-06 对外分发、公证与正式许可合规按内部使用范围暂缓。整改工作树已按用户指令本地提交 `29f25cb57b415f098af7a38701678ff675f88b58`，未 push。
 
-## 第六轮监督整改记录（R6-01 / R5-01 残余，整改中 / 待复验）
+## 第七轮独立复验关闭、提交与构建记录（2026-12-27）
+
+- **监督结论**：`.supervision/ROUND7_REPORT.md` / `HANDOFF_ROUND7.md` 确认 R6-01 独立复验通过并关闭、R5-01 一并关闭；原两个畸形变体与额外边界变体均检查失败/导入 400/无资产版本任务指针，159 项后端回归、真实 Blender 5.3.1/Godot 4.8、两份用户 GLB、13/13 真实浏览器 UI、前端构建与源码同步均通过；本轮无新增未关闭问题。
+- **本地提交**：`29f25cb57b415f098af7a38701678ff675f88b58`（`完成 Warfire Asset Studio 第五、六轮监督整改`），49 个文件（40 个修改 + 9 个新增），未包含 `.supervision/`、`game/godot/*.gd.uid`、缓存/构建产物或负责人交接包文档改动；未 push。
+- **提交后重建与安装**：`build_app.sh release` → `vue-tsc --noEmit && vite build` built in 1.01s、`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 symlinks=0 sbom_packages=514 bytes=90292683`、`WAS_RELOCATED_SMOKE_OK`、严格 `codesign` valid、Tauri 85.13 MiB / 磁盘 92M；`install_app.sh "$HOME/Applications" --no-build` → `WAS_INSTALLED /Users/wangchangdian/Applications/Warfire Asset Studio.app`（92M，`.previous` 保留）；安装副本 `package_verify --smoke` → `WAS_BUNDLE_VERIFY_OK` + `WAS_RELOCATED_SMOKE_OK`；`package_source_sync.py` → 工作树/Release/安装包后端 **30/30** 一致。
+- **启动验证**：启动前确认无旧 WAS 后端/预览端口占用；新 App 进程 `/Users/wangchangdian/Applications/Warfire Asset Studio.app/Contents/MacOS/warfire-asset-studio`（PID 69033）与内置后端（PID 69047，`127.0.0.1:59885`）运行，`GET /api/health` 返回 `{"ok":true,"name":"Warfire Asset Studio","version":"1.0.0-p1","paid_cloud_enabled":false}`；旧仓库 Release 路径无残留进程。
+
+## 第六轮监督整改记录（R6-01 / R5-01 已由第七轮独立复验通过并关闭）
 
 ### R6-01（关联残余 R5-01，S1）多组 `JOINTS_n/WEIGHTS_n` 被静默忽略，畸形蒙皮仍自动通过并发布 `v0002`
 
@@ -22,7 +29,7 @@
 - **UI 与交付包**：`round5_export_ui_regression.py` → `ROUND5_EXPORT_UI_OK` 13/13；`build_app.sh release` → `vue-tsc --noEmit && vite build`（1.67s）、`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 symlinks=0 sbom_packages=514 bytes=90292683`、`WAS_RELOCATED_SMOKE_OK`；`install_app.sh "$HOME/Applications" --no-build` → `WAS_INSTALLED`；`package_source_sync.py` → `WAS_SOURCE_SYNC_OK files=30 release=30/30 installed=30/30`；`package_cleanup.py --all --verify-none` → `found=0 terminated=0 residual=0 verify=ok`。
 - **兼容性**：未改变任何既有阈值（0 未绑定顶点、权重和容差 1e-4、UV、形变、循环语义均保持）；单组 `rig_control/static_control/blender_rig.glb/mannequin_rig.glb` 与用户 `textured_mesh.glb`/`white_mesh.glb` 正例在完整回归中继续通过，原夹具与用户 GLB 均只读并在测试后校验 SHA 不变；`TOOLCHAIN_SIGNATURE` 由 r5 升至 r6，使旧 r5 派生缓存不能继续命中。
 - **未验证/残余风险**：方案 A 只支持第 0 组 4 个影响，数值合法的多组蒙皮也被显式拒绝（需完整支持时应另立方案 B 并打通 Godot/Blender 实际影响采样）；未对旧工作区中历史已发布的坏版本做自动追溯清理；真实 4.3.2 Blender 跨版本实机、正式复杂美术与付费 Provider 不在本轮范围。
-- **待复验状态**：**整改中 / 待复验**。等待监督方基于新的冻结快照重新运行原探针、`r6_extra_weight_set_probe2.py`、两份用户 GLB、真实 UI 与全量回归后，再决定是否关闭 R6-01/R5-01；开发方不自行关闭。
+- **复验与关闭状态**：**独立复验通过 / 关闭**（监督方第七轮基于最新冻结快照独立复验；证据 `.supervision/ROUND7_REPORT.md`、`HANDOFF_ROUND7.md`）。R6-01 与 R5-01 均已关闭；实际整改提交 `29f25cb57b415f098af7a38701678ff675f88b58`，提交后构建/安装/源码同步与启动验证见上节。
 
 ## 第五轮监督整改记录（2026-12-26 开发自测历史；除 R5-01 外监督方第六轮已确认通过）
 
@@ -30,7 +37,7 @@
 
 | 监督编号 | 根因 | 修改内容与涉及文件 | 主要回归/实测 | 状态 |
 |---|---|---|---|---|
-| R5-01 | 蒙皮校验全局合并所有 skin 关节，未验证节点实际绑定、成对属性/负权重/行和，weights_absent/negative 误通过 | `glb_inspect.py` 逐节点→mesh→primitive→局部 skin 校验，JOINTS/WEIGHTS 成对、VEC4/类型/数量/有限/0..1/归一化/索引，定位节点/图元/顶点；支持多个独立 skin 组合但禁止未绑定/共享混合；`pipeline.py` 缓存/复用同规则并提升 TOOLCHAIN | `test_round5_integrity.Round5SkinAndUvTests`：weights_absent、negative_weights（-0.25/1.25）、skin_detached、second_skin_cross_reference 全部检查器拒绝；导入 API 400 且不建版本；blender_rig/mannequin_rig/static 正例通过；P5 真实多 skin 组合回归通过 | 待复验 |
+| R5-01 | 蒙皮校验全局合并所有 skin 关节，未验证节点实际绑定、成对属性/负权重/行和，weights_absent/negative 误通过；残余多组影响集见 R6-01 | `glb_inspect.py` 逐节点→mesh→primitive→局部 skin 校验，JOINTS/WEIGHTS 成对、VEC4/类型/数量/有限/0..1/归一化/索引，定位节点/图元/顶点；支持多个独立 skin 组合但禁止未绑定/共享混合；`pipeline.py` 缓存/复用同规则并提升 TOOLCHAIN；R6-01 补齐多组校验/拒绝 | `test_round5_integrity.Round5SkinAndUvTests`：weights_absent、negative_weights（-0.25/1.25）、skin_detached、second_skin_cross_reference 全部检查器拒绝；导入 API 400 且不建版本；blender_rig/mannequin_rig/static 正例通过；P5 真实多 skin 组合回归通过；第七轮独立复验确认残余 R6-01 已闭合并保持正例通过 | 独立复验通过 / 关闭（第七轮） |
 | R5-02 | 只查 AnimationPlayer/骨骼角度，全权重 root 时网格不动仍发布 | `godot_verify.py` 用真实 Godot 读取 ARRAY_VERTEX/BONES/WEIGHTS + Skin bind/Skeleton pose，CPU 蒙皮采样 17 帧；比较刚性不变量（成对距离）区分真实形变、纯根运动、命名刚性动作；失败包含动作名/最大形变/原始位移证据；`pipeline.py` 产物复用同规则 | `test_round5_integrity.Round5DeformationGateTests`：blender_rig 最大形变>0.01m通过；all_root 0m/0移动被拒且真实 rig job failed、只留 v0001、无 current.json；中点回静置正例通过；纯根运动与 wheel_roll 刚性正例不误拒 | 待复验 |
 | R5-03 | 仅检查存在 TEXCOORD_0，未解析材质→textureInfo→texCoord/transform→UV accessor | `glb_inspect.py` 对 primitive 实际材质（含 variants）解析纹理/texCoord（KHR_texture_transform 覆盖），校验所需 TEXCOORD_n 存在、VEC2/VEC3、类型、数量、有限值；`pipeline.py` compact inspection 保存 `uv`，所有绑定/修复/减面/导出产物共享检查 | `test_round5_integrity`：uv_missing、uv_wrong_set、rig_uv_missing、transform texCoord=1 全拒绝并定位 material/primitive/UV 集；textured_mesh/blender_rig 正例通过；旧 100 回归保留 | 待复验 |
 | R5-04 | 前端硬编码 `loop=!static`，attack/draw_weapon 被循环，9帧未含0.75s末帧；后端无 effective profile | `pipeline.py:resolve_render_action_profile` + `_execute_render_pipeline`；`api.py:RenderCreateBody.loop=None/create_render`；`ExportView.vue` 继承 action profile，未知显式选择 | `test_round5_render` 17/17：attack loop=true 400、默认/false 为 fps12/duration0.75/10帧，idle/walk true为12帧，未知缺 loop 409、显式 false/true生效；真实浏览器 UI 回归见 TEST_RESULTS | 待复验 |

@@ -1,21 +1,22 @@
 # Warfire Asset Studio · 开发反馈进度
 
 > 本文件由开发执行方维护，不替代监督者目录 `.supervision/`，也不由开发方关闭监督问题。
-> 最近更新：2026-12-27（第六轮 R6-01 / R5-01 残余整改中/待监督独立复验；R5-02～R5-11 与复评 R4-01～R4-05 已由监督方第六轮独立复验确认通过，开发方不自行关闭；R6-01/R5-01 不得写“完成”。未 commit/push，第四轮“核心内部验收通过”仅作为历史时点结论保留）
+> 最近更新：2026-12-27（监督方第七轮独立复验确认 R6-01 通过并关闭、R5-01 一并关闭；R5-02～R5-08、R5-10、R5-11 与 R4-01～R4-05 保持关闭；R5-09 本机路径通过/真实 4.3.2 跨版本边界保留。整改工作树已本地提交 `29f25cb57b415f098af7a38701678ff675f88b58` 并据此重建安装，未 push；第四轮“核心内部验收通过”仅作为历史时点结论保留）
 
-## 第六轮监督整改：R6-01（R5-01 残余，S1，整改中 / 待复验）
+## 第六轮监督整改：R6-01（R5-01 残余，S1，已独立复验通过 / 关闭）
 
-- **当前状态**：暂停 P3/P5 新功能，只处理监督方第六轮确认的唯一残余 R6-01（S1）。`R6-01` 与 `R5-01` 统一保持 **整改中/待复验**，等待监督方基于新冻结快照独立复验后决定是否关闭；未 commit/push，未改 `.supervision/`，未调用收费 API/上传资产/安装 TRELLIS.2，原始 GLB 只读。
+- **当前状态**：监督方第七轮独立复验（`.supervision/ROUND7_REPORT.md`、`HANDOFF_ROUND7.md`）确认 **R6-01 独立复验通过并关闭，R5-01 一并关闭**；本轮未发现新的未关闭缺陷。原两个畸形变体与额外边界变体（全零额外组、仅第 2 组、脱离 skin）均检查失败、导入 400、assets/versions/jobs/pointer 均 0；159 项后端回归、真实 Blender 5.3.1/Godot 4.8、两份用户 GLB、13/13 真实浏览器 UI、前端构建与源码同步全部通过。未修改 `.supervision/`，未调用收费 API/上传资产/安装 TRELLIS.2，原始 GLB 只读。
 - **方案与实现**：采用监督建议的方案 A，显式拒绝任意 `JOINTS_n/WEIGHTS_n`（n≥1）额外影响集，不静默忽略。`glb_inspect.py` 新增多组解析与完整诊断（成对/类型/数量/有限值/0..1/跨组归一化/重复非零关节/绑定 skin 局部索引），额外组存在即 `multiple_skin_influence_sets_unsupported`，`has_skin=false`、`rig_ok=false`、`skinned_primitive_count=0`，`rig.rule_version=skin-binding-v3`，并报告 `influence_set_count/unsupported_influence_set_count/duplicate_joint_references`。`pipeline.py` 将 `TOOLCHAIN_SIGNATURE` 提升为 `was-p2-blender53-godot48-r6`，让旧 r5 派生缓存定向失效；源检查、产物检查、复用/缓存入口共用 `inspect_glb` 规则。
 - **回归与实测**：新增 `backend/tests/test_round6_skin_sets.py` 8 项回归；修复前 `Ran 5 tests ... FAILED (failures=12)`，修复后 `Ran 8 tests in 1.483s ... OK`。复制监督探针到 `/tmp` 复跑（不改 `.supervision/`）：`duplicate_weight_sum_2` 与 `invalid_joint_index_in_set_1` 均 `inspect.ok=false`、`has_skin=false`、导入 HTTP 400、`unexpected_acceptance=false`；后者 `invalid_joint_references=4089` 且报 `JOINTS_1[0]=255`。
 - **完整回归与兼容**：完整后端 **159/159 OK（300.746s）**（原 151 项全部保留 + R6 8 项；含真实 Blender 5.3.1/Godot 4.8 正例与旧 `blender_rig/mannequin_rig/static`、用户 `textured_mesh.glb/white_mesh.glb` 流程）；阈值未降低；`round5_export_ui_regression.py` 真实 Chrome UI **13/13 PASS**（`ROUND5_EXPORT_UI_OK`）。
-- **交付包同步**：`build_app.sh release` → 前端 `vue-tsc --noEmit && vite build`（1.67s）、`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 symlinks=0 sbom_packages=514 bytes=90292683`、`WAS_RELOCATED_SMOKE_OK`；`install_app.sh "$HOME/Applications" --no-build` 安装 `~/Applications/Warfire Asset Studio.app`（92M）；`package_source_sync.py` → 30/30 Release/安装包一致；安装副本 `package_verify --smoke` 通过；`package_cleanup.py --all --verify-none` → found=0/residual=0，目标端口无监听。
+- **本地提交与提交后重建**：提交 `29f25cb57b415f098af7a38701678ff675f88b58`（49 文件：40 修改 + 9 新增；不含 `.supervision/`、`game/godot/*.gd.uid`、缓存/构建产物及负责人交接包改动；未 push）。提交后 `build_app.sh release` → 前端 `vue-tsc --noEmit && vite build` built in 1.01s、`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 symlinks=0 sbom_packages=514 bytes=90292683`、`WAS_RELOCATED_SMOKE_OK`、严格 `codesign` valid；`install_app.sh "$HOME/Applications" --no-build` → `WAS_INSTALLED /Users/wangchangdian/Applications/Warfire Asset Studio.app`（92M，`.previous` 保留）；`package_source_sync.py` → 工作树/Release/安装包后端 **30/30** 一致；安装副本 `package_verify --smoke` 通过。
+- **新包启动**：启动前确认无旧 WAS 后端/预览端口占用；新包进程来自 `~/Applications/Warfire Asset Studio.app`（PID 69033），内置后端 PID 69047 监听 `127.0.0.1:59885`，`/api/health` 返回 `ok=true, version=1.0.0-p1, paid_cloud_enabled=false`；旧仓库 Release 进程无残留。
 - **未验证/残余**：未实跑真实 Blender 4.3.2 跨版本、正式复杂 GLB/人工美术审核、付费 Provider；方案 A 拒绝数值合法的多组蒙皮（如需完整支持另立方案 B）；未追溯清理旧工作区历史坏版本。
-- **待复验状态**：**整改中/待复验**；等待监督方重新冻结快照并独立运行原探针、`r6_extra_weight_set_probe2.py`、两份用户 GLB、真实 UI 与全量回归后决定是否关闭 R6-01/R5-01。
+- **复验与关闭状态**：**独立复验通过 / 关闭**（R6-01 与 R5-01 均已关闭，依据监督方第七轮独立复验报告；开发方不再等待关闭）。
 
 ## 第五轮监督整改（2026-12-26 开发自测历史；R5-01 残余转入第六轮）
 
-> 状态口径：以下为第五轮当轮开发方自测历史记录。监督方第六轮独立复验（`.supervision/ROUND6_ISSUES.md`）确认 R5-02～R5-08、R5-10、R5-11 及 R4-01～R4-05 通过；R5-09 本机路径通过、真实 4.3.2 跨版本实机未验证；R5-01 因残余 R6-01 仍为**整改中/待复验**。开发方未自行关闭问题，未 commit、未 push、未修改 `.supervision/`；R4-06 对外分发/公证/正式许可合规按任务范围暂缓。
+> 状态口径：以下为第五轮当轮开发方自测历史记录。监督方第六轮独立复验（`.supervision/ROUND6_ISSUES.md`）确认 R5-02～R5-08、R5-10、R5-11 及 R4-01～R4-05 通过；R5-01 后由第七轮独立复验（`.supervision/ROUND7_REPORT.md`）随残余 R6-01 一并关闭；R5-09 本机路径通过、真实 4.3.2 跨版本实机未验证；R4-06 对外分发/公证/正式许可合规按任务范围暂缓。
 
 - **最终开发自测快照（仅待监督复验）**：当前工作树完整后端 **151/151 OK（377.013s）**；前端 typecheck/Vite build、Rust 8/8、安装器19/19+7/7、SBOM内部安全46 checks、P0完整性/形变、R5渲染17/17、P5真实Blender/Godot、真实贴图人形绑定/发布、导出UI13/13、生命周期UI6/6、a11y、generation回归、真实128px `UI_SMOKE_OK`（18图/0错误）均通过。最终 Release/安装包已重建：`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 symlinks=0 sbom_packages=514 bytes=90274433`，严格签名与搬迁启动通过；源码/Release/安装包后端30/30哈希一致。所有问题仍为 OPEN/待监督独立复验，未 commit/push。
 - **P0 蒙皮/形变/UV/白模**：`glb_inspect.py` 改为逐节点→mesh→primitive→绑定 skin 的局部关节校验，JOINTS/WEIGHTS 成对、类型/数量/有限值/0..1/归一化全部检查；`godot_verify.py` 使用真实 Godot CPU 蒙皮采样 17 帧，区分真实形变、纯根运动与命名刚性动作，拒绝 `all_root` 零形变。纹理材质经 `texCoord`/`KHR_texture_transform` 解析所需 UV，支持 glTF 默认/常量材质白模；3 边界/3 退化以警告保留修复入口。TOOLCHAIN/RENDER 算法版本已提升，旧派生/渲染缓存定向失效。

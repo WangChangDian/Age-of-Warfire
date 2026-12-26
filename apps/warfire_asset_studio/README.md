@@ -2,12 +2,13 @@
 
 开发期本地资产生产工作台，技术栈为 **Tauri 2 + Vue 3/TypeScript + Three.js + 本地 FastAPI/WebSocket + SQLite**。生产处理使用本机 Blender CLI、模板/动作库与 Godot 4.8 验证，不依赖云端服务或 Codex 运行时。
 
-## 当前状态（第五轮监督整改进行中 / 待独立复验）
+## 当前状态（第七轮独立复验通过并关闭 R6-01/R5-01）
 
-- 第五轮监督在冻结提交 `c8fc778` 上独立复现了无效蒙皮/负权重、全 root 零形变、缺 UV、非循环动作被强制循环、缓存共享目录编辑污染、导出异步错配、真实贴图人形自动绑定失败等反例。当前正在按 `.supervision/ROUND5_ISSUES.md` 修复并补真实回归，所有修复只可标记**待复验**。
-- 已完成开发自测的能力包括严格节点级蒙皮/UV 检查、Godot 蒙皮形变门禁、effective loop profile、导出散件与本次 render 归属校验、缓存写时复制与内容完整性、时间轴并发/恢复、真实 `textured_mesh.glb` 临时副本自动绑定、Blender ≥4.3 能力探测、P5 全滚动动作/pose/profile 快照与安装器事务恢复。
-- 第四轮“核心内部验收通过”仅保留为历史时点结论。R4-06 对外分发、公证与正式许可合规本轮明确暂缓；ad-hoc 签名包仅本机内部使用。真实付费调用、正式复杂美术人工审核与 Tauri 桌面逐按钮人工验收仍未执行。
-- 架构依据：[ADR-0028](../../docs/adr/0028-lightweight-warfire-asset-studio.md)；证据与残余见 [开发进度](../../docs/warfire_asset_studio/PROGRESS.md) 与 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`。
+- 监督方 `.supervision/ROUND7_REPORT.md` / `HANDOFF_ROUND7.md` 确认：**R6-01 独立复验通过并关闭，R5-01 一并关闭，本轮无新增未关闭问题**；R5-02～R5-08、R5-10、R5-11 与 R4-01～R4-05 保持关闭；R5-09 本机路径通过、真实 Blender 4.3.2 跨版本实机未验证。
+- 已完成并通过独立复验的能力：严格节点级蒙皮/权重/UV 检查与多组 `JOINTS_n/WEIGHTS_n` 显式拒绝（方案 A，`skin-binding-v3`、`TOOLCHAIN_SIGNATURE` r6）、Godot 真实蒙皮形变门禁、effective loop profile、导出散件与本次 render 归属校验、缓存写时复制/内容完整性、时间轴并发与恢复、真实 `textured_mesh.glb`/`white_mesh.glb` 临时副本自动绑定与发布、P5 全滚动动作/pose/profile 快照、安装器事务恢复；监督方冻结快照后端 159/159 OK（296.240s）、真实浏览器 UI 13/13、前端 typecheck/build、两份用户 GLB 与源码同步 30/30 均通过。
+- 整改工作树已按用户指令本地提交 `29f25cb57b415f098af7a38701678ff675f88b58`（未 push），提交后已重新构建 Release 并安装到 `~/Applications/Warfire Asset Studio.app`，工作树/Release/安装包后端 30/30 一致，严格签名、`package_verify --smoke` 与新包 `/api/health` 启动检查通过。
+- **保留边界**：方案 A 显式拒绝任意 n≥1 的 `JOINTS_n/WEIGHTS_n`（包括数值合法的多组；如需支持另立方案 B）；真实 Blender 4.3.2 未实机；未调用收费 API、未做长时/大批量压测；未追溯清理旧 workspace 历史坏版本；`white_mesh.glb` 3 边界边/3 退化面输入警告仍在；R4-06 对外分发、公证与正式许可合规按内部使用范围暂缓；ad-hoc 签名包仅本机内部使用；正式复杂美术人工审核与 Tauri 桌面逐按钮人工验收仍未执行。
+- 架构依据：[ADR-0028](../../docs/adr/0028-lightweight-warfire-asset-studio.md)；证据与残余见 [开发进度](../../docs/warfire_asset_studio/PROGRESS.md)、[QA 结果](../../docs/warfire_asset_studio/QA_RESULTS.md)、[打包说明](../../docs/warfire_asset_studio/PACKAGING.md) 与 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`。
 
 ## 目录
 
@@ -128,7 +129,7 @@ PATH="$HOME/.cargo/bin:$HOME/.nvm/versions/node/v24.15.0/bin:$PATH" \
   cargo test --locked --manifest-path apps/warfire_asset_studio/src-tauri/Cargo.toml
 ```
 
-当前第五轮整改开发自测：完整后端、前端 typecheck/build、真实 Chrome 导出/生命周期回归、真实用户 GLB 绑定、P5/安装器/许可回归与最终包重建正在统一记录于 `.development/TEST_RESULTS.md`；所有结论状态为待监督独立复验。
+最新第七轮独立复验与提交后重建结果：监督方冻结快照后端 159/159 OK（296.240s）、真实 Blender 5.3.1/Godot 4.8、两份用户 GLB、真实浏览器 UI 13/13、前端 typecheck/build 与源码同步 30/30；本地提交 `29f25cb57b415f098af7a38701678ff675f88b58` 后重新构建安装，前端 build 1.01s、`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 sbom_packages=514 bytes=90292683`、`WAS_RELOCATED_SMOKE_OK`、严格签名通过，详见 `.development/TEST_RESULTS.md` 与 `docs/warfire_asset_studio/PACKAGING.md`。
 
 ## macOS 安装包与安装
 
@@ -141,7 +142,7 @@ apps/warfire_asset_studio/scripts/install_app.sh
 apps/warfire_asset_studio/scripts/install_app.sh "$HOME/Applications" --no-build
 ```
 
-- 构建产物：`apps/warfire_asset_studio/src-tauri/target/release/bundle/macos/Warfire Asset Studio.app`（第五轮最终 85.11 MiB，磁盘 92M；`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 sbom_packages=514 bytes=90274433`；377 Cargo crates、613 个 Cargo 许可文件 + 36 个 metadata 记录；状态待复验）。
+- 构建产物：`apps/warfire_asset_studio/src-tauri/target/release/bundle/macos/Warfire Asset Studio.app`（提交 `29f25cb` 后重建，85.13 MiB，磁盘 92M；`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 sbom_packages=514 bytes=90292683`；377 Cargo crates、613 个 Cargo 许可文件 + 36 个 metadata 记录；严格签名与 `package_verify --smoke` 通过）。
 - 安装位置：`~/Applications/Warfire Asset Studio.app`（本机内部使用，ad-hoc 签名，不需要上架/公证）。
 - **自包含运行时**：`.app` 内置 pinned python-build-standalone（CPython 3.13.18，release 20261215）及 24 个固定哈希 wheel；不再携带 `.venv`、`pyvenv.cfg`、测试或 `__pycache__`，也不依赖 `/opt/homebrew` 的 Python framework/dylib。精确 URL、SHA-256、许可证、SBOM 与锁文件位于 bundle 的 `Contents/Resources/was/package-locks/`、`SBOM.spdx.json`、`THIRD_PARTY_NOTICES.md` 与 `licenses/`。
 - **构建即验签**：`build_app.sh` 先按 Mach-O 嵌套二进制由内到外 ad-hoc 签名，再执行 `codesign --verify --deep --strict`；`install_app.sh` 对源包、临时安装副本和最终安装副本都强制验签，任何失败都会回滚旧版本，绝不使用 `|| true`。
@@ -201,4 +202,4 @@ export WAS_ALLOW_PAID_GENERATION=1
 - 四足/战象/战车使用明确标记的 `development_fixture` 夹具验证路线；没有使用正式复杂美术 GLB 做人工视觉验收，象鼻自动控制不承诺。
 - 上述新功能的自动化验证基于真实 Chrome + 同一 FastAPI/Blender/Godot 链路；Tauri `WKWebView` 原生目录选择器、桌面关闭确认弹窗和逐按钮人工体验仍待负责人在安装版中验收。
 - Apple Silicon 使用统一内存；Chrome 沙箱不暴露按进程/GPU 隔离的显存分配，性能探针已记录 JS 堆、Chrome/后端进程组 RSS、切换延迟和四窗 60fps，但未做长时间浸泡或 Retina 2× 全页压力。
-- 当前第五轮监督整改进行中，R5-01～R5-11 与复评 R4-01～R4-05 全部待监督独立复验，未 commit/push；第四轮核心内部验收结论仅为历史。完整边界见 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`、`docs/warfire_asset_studio/QA_RESULTS.md` 与 `PACKAGING.md`；ad-hoc 包仅本机内部使用。
+- 第七轮独立复验已关闭 R6-01/R5-01；本地整改提交 `29f25cb57b415f098af7a38701678ff675f88b58` 已提交但未 push。方案 A 显式拒绝任意多组 `JOINTS_n/WEIGHTS_n`、真实 Blender 4.3.2 未实机、未调用收费 API/长时大批量压测、未追溯清理历史坏版本；第四轮/第五轮/第六轮中间状态仅作历史。完整边界见 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`、`docs/warfire_asset_studio/QA_RESULTS.md` 与 `PACKAGING.md`；ad-hoc 包仅本机内部使用。

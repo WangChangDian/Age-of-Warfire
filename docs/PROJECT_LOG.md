@@ -14,9 +14,16 @@
 
 ## 2. 近期摘要
 
-### 2026-12-27（Warfire Asset Studio 第六轮 R6-01 / R5-01 残余整改，整改中/待独立复验）
+### 2026-12-27（Warfire Asset Studio 第七轮独立复验通过/关闭，本地提交并重建安装）
 
-- 按 `.supervision/ROUND6_ISSUES.md` / `HANDOFF_ROUND6.md` 暂停 P3/P5 新功能，仅处理唯一未关闭 S1：R6-01（R5-01 残余）多组 `JOINTS_n/WEIGHTS_n` 被静默忽略。监督方第六轮独立复验已确认 R5-02～R5-08、R5-10、R5-11 与 R4-01～R4-05 通过（R5-09 本机路径通过、真实 4.3.2 跨版本实机未验证）；R5-01/R6-01 均保持**整改中/待复验**，不得写“完成/关闭”，等待监督方新冻结快照独立复验。
+- 监督方 `.supervision/ROUND7_REPORT.md` / `HANDOFF_ROUND7.md` 确认：**R6-01 独立复验通过并关闭，R5-01 一并关闭；本轮无新增未关闭问题**。原两个畸形变体与全零额外组/仅第 2 组/脱离 skin 等边界变体均 `inspect.ok=false`、导入 HTTP 400、assets/versions/jobs/pointer 均 0；冻结快照后端 **159/159 OK（296.240s）**、R6 回归 8/8、真实 Blender 5.3.1/Godot 4.8 与两份用户 GLB 绑定/发布/形变、真实浏览器 UI 13/13、前端 typecheck/build、严格签名与源码同步 30/30 通过；R5-02～R5-08、R5-10、R5-11 与 R4-01～R4-05 保持关闭，R5-09 跨版本实机边界保留。
+- 按用户明确指令本地提交（未 push）：`29f25cb57b415f098af7a38701678ff675f88b58` `完成 Warfire Asset Studio 第五、六轮监督整改`，49 个文件（40 修改 + 9 新增）；未使用 `git add -A`，未提交 `.supervision/`、`game/godot/*.gd.uid`、缓存/构建产物、`WarfireAssetStudio/` 交接包文档改动。
+- 提交后从干净 WAS 源码重新构建安装：`build_app.sh release` → 前端 `vue-tsc --noEmit && vite build` built in 1.01s、`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 symlinks=0 sbom_packages=514 bytes=90292683`、`WAS_RELOCATED_SMOKE_OK`、严格 `codesign` valid、Tauri 85.13 MiB / 磁盘 92M；安装到 `~/Applications/Warfire Asset Studio.app`（92M，`.previous` 保留）；Release 与安装副本严格签名均有效，安装副本 `package_verify --smoke` → `WAS_BUNDLE_VERIFY_OK` + `WAS_RELOCATED_SMOKE_OK`；`package_source_sync.py` → 工作树/Release/安装包后端 **30/30** 一致。
+- 启动前无旧 WAS 后端/预览端口占用；新包 App 进程 PID 69033 与内置后端 PID 69047（`127.0.0.1:59885`）运行，`GET /api/health` → `{"ok":true,"name":"Warfire Asset Studio","version":"1.0.0-p1","paid_cloud_enabled":false}`；旧仓库 Release 进程无残留。保留边界：方案 A 显式拒绝任意多组 `JOINTS_n/WEIGHTS_n`、真实 Blender 4.3.2 未实机、未调用收费 API/长时大批量压测、未追溯清理历史坏版本、对外分发合规暂缓。
+
+### 2026-12-27（Warfire Asset Studio 第六轮 R6-01 / R5-01 残余整改，开发自测历史；已由第七轮独立复验关闭）
+
+- 按 `.supervision/ROUND6_ISSUES.md` / `HANDOFF_ROUND6.md` 暂停 P3/P5 新功能，仅处理唯一未关闭 S1：R6-01（R5-01 残余）多组 `JOINTS_n/WEIGHTS_n` 被静默忽略。监督方第六轮独立复验已确认 R5-02～R5-08、R5-10、R5-11 与 R4-01～R4-05 通过（R5-09 本机路径通过、真实 4.3.2 跨版本实机未验证）；当轮提交时 R5-01/R6-01 保持待复验，后由第七轮独立复验通过并关闭（见上条）。
 - 采用方案 A 显式拒绝任意 `JOINTS_n/WEIGHTS_n`（n≥1）：`glb_inspect.py` 扫描全部影响集，校验成对/VEC4/类型与 normalized/数量/有限性/0..1/跨组归一化/非零权重重复关节/绑定 skin 局部索引，额外组存在即报 `multiple_skin_influence_sets_unsupported` 并定位 mesh/primitive/属性/顶点，`has_skin=false`、`rig_ok=false`、`skinned_primitive_count=0`，新增 `influence_set_count/unsupported_influence_set_count/duplicate_joint_references`，`rig.rule_version=skin-binding-v3`；`pipeline.py` 将 `TOOLCHAIN_SIGNATURE` 提升为 `was-p2-blender53-godot48-r6` 定向失效旧 r5 派生缓存，源检查/产物检查/复用缓存共用同一规则。
 - 实测：新增 `backend/tests/test_round6_skin_sets.py` 8 项回归，修复前初始 5 项 `FAILED (failures=12)`，修复后 `Ran 8 tests in 1.483s OK`；完整后端 **159/159 OK（300.746s）**（原 151 项全部保留，含真实 Blender 5.3.1 + Godot 4.8 绑定/形变/P5 及用户 `textured_mesh.glb`/`white_mesh.glb` 正例）；将监督第六轮探针复制到 `/tmp` 复跑两个变体均 `inspect.ok=false`、`has_skin=false`、导入 HTTP 400、`unexpected_acceptance=false`，`invalid_joint_index_in_set_1` 报 `JOINTS_1[0]=255` 且 `invalid_joint_references=4089`；真实 Chrome 导出 UI 回归 13/13 PASS。未降低任何阈值，原夹具/用户 GLB 只读且 SHA 不变。
 - 交付同步：`build_app.sh release` 完成 `vue-tsc --noEmit && vite build`（1.67s）、`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 sbom_packages=514 bytes=90292683`、`WAS_RELOCATED_SMOKE_OK`；`install_app.sh "$HOME/Applications" --no-build` 安装 `~/Applications/Warfire Asset Studio.app`（92M）；源码/Release/安装包后端 30/30 一致；`package_cleanup.py --all --verify-none` found=0/residual=0。未 commit/push、未修改 `.supervision/`、未调用收费 API/上传资产/安装 TRELLIS.2；方案 A 不支持多组影响、未追溯清理历史坏版本、真实 4.3.2 跨版本/正式复杂美术/付费 Provider/桌面人工验收仍未执行。详见 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`。

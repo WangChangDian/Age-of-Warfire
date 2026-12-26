@@ -1,11 +1,27 @@
 # Warfire Asset Studio · 测试结果记录
 
 > 最近更新：2026-12-27。只记录实际执行过的命令与结果；未执行项明确标注。测试通过不等于监督问题已关闭。
-> 当前监督状态：**第六轮 R6-01（R5-01 残余，S1）整改中/待监督独立复验；R5-01 与 R6-01 均不得写“完成/关闭”**。监督方第六轮独立复验已确认 R5-02～R5-08、R5-10、R5-11 与 R4-01～R4-05 通过（以 `.supervision/ROUND6_ISSUES.md` 为准）；R5-09 本机路径通过、真实 4.3.2 跨版本实机未验证；R4-06 对外分发/公证/正式许可合规暂缓。未 commit/push；以下第一至五轮记录保留为历史实测。
+> 当前监督状态：**监督方第七轮独立复验已确认 R6-01 通过并关闭，R5-01 一并关闭**（`.supervision/ROUND7_REPORT.md`、`HANDOFF_ROUND7.md`）；R5-02～R5-08、R5-10、R5-11 与 R4-01～R4-05 保持关闭；R5-09 本机路径通过、真实 4.3.2 跨版本实机边界保留；R4-06 对外分发/公证/正式许可合规按内部使用范围暂缓。整改工作树已本地提交 `29f25cb57b415f098af7a38701678ff675f88b58` 并据此重建安装，未 push；以下第一至六轮记录保留为历史实测。
 
-## 第六轮监督整改实跑记录（2026-12-27，开发自测 / R6-01、R5-01 待复验）
+## 第七轮独立复验与提交后重建实跑记录（2026-12-27）
 
-> 基线：HEAD `c8fc7788a9a7280a3fd7c4e063b6491b93da9e6d` 之上的未提交整改工作树。以下均为本次实际执行结果；未 commit/push、未修改 `.supervision/`、未调用收费 API/上传资产/安装 TRELLIS.2，原夹具及用户 GLB 只读，测试均在临时 workspace/临时 GLB 副本中进行。
+> 监督方第七轮独立复验基于 `c8fc778` 之上的整改工作树冻结快照 `/tmp/was_r7_audit`；开发方随后按用户明确指令本地提交并重建。以下区分监督方结果与开发方提交后实跑结果。
+
+| 范围 | 命令 / 依据 | 实际结果 | 证据 |
+|---|---|---|---|
+| 第七轮独立复验关闭结论 | `.supervision/ROUND7_REPORT.md`、`HANDOFF_ROUND7.md` | **R6-01 独立复验通过并关闭，R5-01 一并关闭，本轮无新增未关闭问题**；两个畸形变体与额外边界变体均检查失败/导入 400/无资产版本任务指针；冻结快照后端全量 159/159 OK（296.240s）、R6 回归 8/8、真实 Blender 5.3.1/Godot 4.8、两份用户 GLB 绑定/发布/形变、真实浏览器 UI 13/13、前端 typecheck/build、Release 严格签名与源码同步 30/30 均通过 | `.supervision/ROUND7_REPORT.md`、`.supervision/HANDOFF_ROUND7.md`（只读，未修改） |
+| 本地提交 | `git commit`（显式路径暂存，未使用 `git add -A`） | `29f25cb57b415f098af7a38701678ff675f88b58` `完成 Warfire Asset Studio 第五、六轮监督整改`；49 个文件（40 修改 + 9 新增）；未提交 `.supervision/`、`game/godot/*.gd.uid`、缓存/构建产物、`WarfireAssetStudio/` 交接包文档改动；未 push | `git show --stat 29f25cb57b415f098af7a38701678ff675f88b58` |
+| 提交后前端构建与 Release 重建 | `apps/warfire_asset_studio/scripts/build_app.sh release`（提交后工作树，`git status -- apps/warfire_asset_studio` 为空） | `vue-tsc --noEmit && vite build` → **built in 1.01s**；`WAS_RUNTIME_IMPORT_OK`；`WAS_BUNDLE_FINALIZED packages=514`；`WAS_CARGO_LICENSES crates=377 files=613 metadata_only=36`；`WAS_CODESIGN_OK unsigned_macho=97 nested_bundles=0 removed_rpaths=1`；`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 symlinks=0 sbom_packages=514 bytes=90292683`；`WAS_RELOCATED_SMOKE_OK`；严格 `codesign` valid；Tauri 85.13 MiB / 磁盘 92M | `/tmp/was_commit_29f25cb_build.log` |
+| 重新安装 | `apps/warfire_asset_studio/scripts/install_app.sh "$HOME/Applications" --no-build` | staging 与最终安装副本均 `WAS_BUNDLE_VERIFY_OK files=2400 macho=98 symlinks=0 sbom_packages=514 bytes=90292683`、严格签名有效；`WAS_INSTALLED /Users/wangchangdian/Applications/Warfire Asset Studio.app`（92M）；`.previous` 保留；`WAS_SIDECAR_CLEANUP scope=installed found=0 terminated=0 residual=0 verify=ok` | `/tmp/was_commit_29f25cb_install.log` |
+| 独立验签与 `package_verify` | `codesign --verify --deep --strict --verbose=2`（Release 与安装副本）；`package_verify.py "$HOME/Applications/Warfire Asset Studio.app" --smoke` | Release 与安装副本均 `valid on disk` + `satisfies its Designated Requirement`（RC=0）；安装副本 `WAS_BUNDLE_VERIFY_OK files=2400 macho=98 symlinks=0 sbom_packages=514 bytes=90292683` + `WAS_RELOCATED_SMOKE_OK` | `/tmp/was_commit_29f25cb_package_verify_installed.log`、本次输出 |
+| 源码同步 | `python3 apps/warfire_asset_studio/tests/package_source_sync.py` | `WAS_SOURCE_SYNC_OK files=30 release=30/30 installed=30/30 generation_sha256=402dd04d788238a6d8845c4c773f98351e2b1c8ec748eb077a9606de0d3888e5`；JSON 证据 `/tmp/was_commit_29f25cb_source_sync.json` | 本次输出 |
+| 进程清理与新包启动 | `package_cleanup.py --all --verify-none`；`open -na "$HOME/Applications/Warfire Asset Studio.app"`；`/api/health` | 启动前 `found=0 terminated=0 residual=0 verify=ok`，无旧 WAS 后端/预览端口；新包进程 `/Users/wangchangdian/Applications/Warfire Asset Studio.app/Contents/MacOS/warfire-asset-studio`（PID 69033）与内置后端（PID 69047，`127.0.0.1:59885`）运行；`GET /api/health` → `{"ok":true,"name":"Warfire Asset Studio","version":"1.0.0-p1","paid_cloud_enabled":false}`；旧仓库 Release 进程无残留 | 本次输出 |
+
+**保留边界（未写成已验证）**：方案 A 显式拒绝任意 n≥1 的 `JOINTS_n/WEIGHTS_n`（包括数值合法的多组）；真实 Blender 4.3.2 未实机；未调用收费 API、未做长时/大批量压测；未追溯清理旧 workspace 历史已发布坏版本；`white_mesh.glb` 3 边界边/3 退化面输入警告仍在；对外 Developer ID/公证与外部分发许可合规暂缓。
+
+## 第六轮监督整改实跑记录（2026-12-27，开发自测历史；已由第七轮独立复验通过）
+
+> 基线：HEAD `c8fc7788a9a7280a3fd7c4e063b6491b93da9e6d` 之上的整改工作树（后提交为 `29f25cb57b415f098af7a38701678ff675f88b58`）。以下均为第六轮当轮实际执行结果；未修改 `.supervision/`、未调用收费 API/上传资产/安装 TRELLIS.2，原夹具及用户 GLB 只读，测试均在临时 workspace/临时 GLB 副本中进行。
 
 | 范围 | 命令 | 实际结果 | 证据 |
 |---|---|---|---|
@@ -25,7 +41,7 @@
 
 **未验证项与残余风险**：方案 A 不支持多组影响，需完整支持时应另立方案 B 并打通 Godot/Blender 实际采样；未追溯清理旧工作区中 R6 前历史已发布的坏版本；真实 Blender 4.3.2 跨版本实机、正式复杂 GLB/人工美术审核、真实付费 Provider、Tauri 原生桌面人工逐项验收未执行；ad-hoc 包仅本机内部使用。
 
-**监督状态**：**等待监督方基于新的冻结快照重新运行原探针、`r6_extra_weight_set_probe2.py`、两份用户 GLB、真实 UI 与全量回归后，决定是否关闭 R6-01/R5-01；当前 R6-01 与 R5-01 均为“整改中/待复验”。**
+**监督状态**：**已由监督方第七轮独立复验通过并关闭 R6-01 与 R5-01（见 `.supervision/ROUND7_REPORT.md`）；上表为第六轮当轮开发自测历史记录。**
 
 ## 第五轮监督整改实跑记录（2026-12-26 开发自测历史；监督方第六轮已确认除 R5-01 外通过）
 
