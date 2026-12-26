@@ -2,8 +2,8 @@
 
 > 唯一进度入口。每个阶段记录实际完成、测试证据、启动方式、已知问题与下一阶段任务；不把计划写成已完成。
 
-- 当前阶段：**监督者第四轮独立复验（16:59 冻结）确认本机内部 V1.0 主流程验收通过、未发现剩余 S0/S1；R3-01/02/03 已关闭。R4-01～R4-06 为非阻断 S2/S3 生产加固项；真实付费单件、正式复杂美术人工审核与 Tauri 原生桌面人工验收仍未执行，ad-hoc 包仅本机内部使用**
-- 最近更新：2026-12-26
+- 当前阶段：**第六轮 R6-01（R5-01 残余，S1）整改中 / 待监督独立复验（未 commit/push）**。监督方第六轮独立复验确认 R5-02～R5-08、R5-10、R5-11 与 R4-01～R4-05 通过（R5-09 本机路径通过、真实 4.3.2 跨版本实机未验证）；唯一未关闭 S1 为多组 `JOINTS_n/WEIGHTS_n` 被静默忽略的 R6-01，R5-01/R6-01 均保持整改中/待复验，不得写“完成/关闭”。第四轮“核心内部验收通过”仅为历史时点结论；R4-06 对外分发/公证/正式许可合规按任务范围暂缓；真实付费、正式复杂美术与 Tauri 桌面人工验收仍未测。
+- 最近更新：2026-12-27
 - 现行架构：[ADR-0028](../adr/0028-lightweight-warfire-asset-studio.md)
 - 复用审计：[P0_REUSE_AUDIT.md](P0_REUSE_AUDIT.md)
 - 应用说明：[apps/warfire_asset_studio/README.md](../../apps/warfire_asset_studio/README.md)
@@ -15,10 +15,18 @@
 | P0 复用检查 | **已完成并通过独立复核** | 环境/既有模块/交接基线/离线测试记录在 `P0_REUSE_AUDIT.md` |
 | P1 离线单件 | **核心验证通过** | 静态人偶纵切、真实 Blender 绑定/动作、Godot 导入与版本恢复测试通过 |
 | P2 批量核心 | **核心验证通过** | 批量快照/预检/执行、装备组合/清空、缓存父版本隔离、原子更新与取消恢复通过 |
-| P3 双产物 | **第四轮条件通过；R4-03 非阻断加固待办** | 八方向双通道图集/遮罩、时间轴/音效、Godot 真实播放/事件/音频与缓存主门禁通过；并发/交换原子性列 R4-03 |
+| P3 双产物 | **监督方第六轮独立复验通过（R5-04/R5-08/R4-01/R4-03）** | 八方向双通道图集/遮罩、时间轴/音效、Godot 真实播放/事件/音频与缓存/并发/交换门禁经监督方独立复验通过（开发方未自行关闭） |
 | P4 线上静态建模 | **第四轮条件通过；真实付费未测** | 仅静态图生 GLB；Ark/fal 传输契约、闸门、幂等与恢复测试通过；开发/自动测试未发真实请求 |
-| P5 骑乘与复杂资产 | **第四轮条件通过；R4-04 非阻断加固待办** | 四足/战象/战车夹具、骑手真实动作、pose/轮轴/版本锁定与基础发布通过；正式复杂 GLB 未验收 |
-| P6 交付 | **监督者第四轮核心内部验收通过（无 S0/S1）；R4-02/R4-06 等非阻断加固待办** | Release **85.16 MiB / 磁盘 92M**；2382 文件/98 Mach-O/514 SBOM/377 Cargo crates；严格签名/迁移启动/安装回滚/清理与源码 30/30 哈希通过；ad-hoc 包仅本机内部使用 |
+| P5 骑乘与复杂资产 | **监督方第六轮独立复验通过（R4-04）；正式复杂 GLB 未验收** | 四足/战象/战车夹具、骑手真实动作、pose/轮轴/版本锁定与基础发布经监督方独立复验通过；正式复杂 GLB 仍未验收 |
+| P6 交付 | **监督方第六轮独立复验通过（R4-02/R4-05；R4-06 按内部范围暂缓）** | R6 源码重建 Release **85.13 MiB / 磁盘 92M**；`files=2400 macho=98 sbom_packages=514 bytes=90292683`；严格签名/迁移启动/安装/清理与工作树-Release-安装包后端 30/30 哈希一致；ad-hoc 包仅本机内部使用 |
+
+## 第六轮监督整改：R6-01（R5-01 残余，S1，整改中/待复验）
+
+- **范围与状态**：暂停 P3/P5 新功能，仅处理 `.supervision/ROUND6_ISSUES.md` 唯一残余 R6-01。R5-01 与 R6-01 统一保持**整改中/待复验**，等待监督方基于新冻结快照独立复验后决定是否关闭；未 commit/push、未改 `.supervision/`、未调用收费 API/上传资产/安装 TRELLIS.2、原始 GLB 只读。
+- **实现**：采用方案 A 显式拒绝任意 `JOINTS_n/WEIGHTS_n`（n≥1）。`glb_inspect.py` 扫描全部影响集，对额外组报 `multiple_skin_influence_sets_unsupported` 并定位 `mesh[i] primitive[j]`/属性名/顶点；同时诊断成对/VEC4/类型与 normalized/数量/有限性/0..1/跨组归一化/非零权重重复关节/绑定 skin 局部索引，`has_skin=false`、`rig_ok=false`、`skinned_primitive_count=0`，新增 `influence_set_count/unsupported_influence_set_count/duplicate_joint_references`，`rig.rule_version=skin-binding-v3`。`pipeline.py` 将 `TOOLCHAIN_SIGNATURE` 提升为 `was-p2-blender53-godot48-r6` 定向失效旧 r5 派生缓存；源检查/产物检查/复用缓存共用 `inspect_glb`。
+- **验证**：新增 `test_round6_skin_sets.py` 8 项回归，修复前初始 5 项 `FAILED (failures=12)`，修复后 `Ran 8 tests in 1.483s OK`；完整后端 **159/159 OK（300.746s）**（原 151 项全部保留，含真实 Blender 5.3.1 + Godot 4.8 绑定/形变/P5 与用户 `textured_mesh.glb`/`white_mesh.glb` 正例）；复制监督第六轮探针到 `/tmp` 复跑两变体均 `inspect.ok=false`、`has_skin=false`、导入 HTTP 400、`unexpected_acceptance=false`，`invalid_joint_index_in_set_1` 报 `JOINTS_1[0]=255` 且 `invalid_joint_references=4089`；真实 Chrome 导出 UI 回归 13/13 PASS。阈值未降低，原夹具/用户 GLB SHA 不变。
+- **交付包**：`build_app.sh release` 完成 `vue-tsc --noEmit && vite build`（1.67s）、`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 sbom_packages=514 bytes=90292683`、`WAS_RELOCATED_SMOKE_OK`；`install_app.sh "$HOME/Applications" --no-build` 安装 `~/Applications/Warfire Asset Studio.app`（92M）；源码/Release/安装包后端 30/30 一致，安装副本 `package_verify --smoke` 通过，cleanup found=0/residual=0。
+- **未验证/边界**：方案 A 不支持多组蒙皮影响（数值合法多组也拒绝，完整支持需另立方案 B 并打通 Godot/Blender 实际采样）；未追溯清理旧工作区历史坏版本；真实 Blender 4.3.2 跨版本实机、正式复杂 GLB/人工美术审核、真实付费 Provider、Tauri 原生桌面人工逐项验收未执行。**等待监督方独立复验后关闭 R6-01/R5-01。**
 
 ## 第四轮监督独立复验（2026-12-26 16:59 冻结，监督方报告）
 

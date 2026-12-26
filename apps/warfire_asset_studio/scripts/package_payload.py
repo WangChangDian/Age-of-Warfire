@@ -22,6 +22,7 @@ import tempfile
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
+from typing import Any
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 APP_DIR = SCRIPT_DIR.parent
@@ -32,6 +33,13 @@ DEFAULT_OUTPUT = APP_DIR / "build" / "bundle_payload" / "was"
 DEFAULT_METADATA = APP_DIR / "build" / "package_metadata.json"
 SAFE_LICENSE_RE = re.compile(r"(?i)(license|copying|notice|copyright)")
 SPDX_TOKEN_RE = re.compile(r"\(|\)|[A-Za-z0-9][A-Za-z0-9.+:-]*")
+HOST_PATH_TEXT_MARKERS = (b"/Users/", b"/private/tmp/", b"/opt/homebrew/")
+MACHO_MAGICS = {
+    b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca",
+    b"\xca\xfe\xba\xbf", b"\xbf\xba\xfe\xca",
+    b"\xcf\xfa\xed\xfe", b"\xfe\xed\xfa\xcf",
+    b"\xce\xfa\xed\xfe", b"\xfe\xed\xfa\xce",
+}
 FORBIDDEN_RUNTIME_PARTS = (
     "include",
     "share",
@@ -137,6 +145,49 @@ def prune_tree(root: Path, *, prune_tests: bool = False) -> None:
                 candidate.unlink(missing_ok=True)
 
 
+def sanitize_runtime_host_paths(runtime_root: Path) -> dict[str, int]:
+    """Drop install-time console/provenance files and reject host-path leaks."""
+    site = runtime_root / "python" / "lib" / "python3.13" / "site-packages"
+    removed_bin = 0
+    removed_direct_url = 0
+    removed_sboms = 0
+    bin_dir = site / "bin"
+    if bin_dir.is_symlink():
+        bin_dir.unlink()
+        removed_bin = 1
+    elif bin_dir.is_dir():
+        removed_bin = sum(1 for item in bin_dir.iterdir() if item.is_file() or item.is_symlink())
+        shutil.rmtree(bin_dir)
+    for dist_info in site.glob("*.dist-info"):
+        direct_url = dist_info / "direct_url.json"
+        if direct_url.is_file():
+            direct_url.unlink()
+            removed_direct_url += 1
+        sboms = dist_info / "sboms"
+        if sboms.is_dir():
+            removed_sboms += sum(1 for item in sboms.rglob("*") if item.is_file())
+            shutil.rmtree(sboms)
+    leaks: list[str] = []
+    for path in runtime_root.rglob("*"):
+        if not path.is_file() or path.is_symlink() or path.stat().st_size >= 2 * 1024 * 1024:
+            continue
+        try:
+            data = path.read_bytes()
+        except OSError:
+            continue
+        if data[:4] in MACHO_MAGICS:
+            continue
+        if any(marker in data for marker in HOST_PATH_TEXT_MARKERS):
+            leaks.append(str(path.relative_to(runtime_root)))
+    if leaks:
+        raise SystemExit("runtime payload still contains host-specific paths:\n  " + "\n  ".join(leaks[:40]))
+    return {
+        "removed_console_scripts": removed_bin,
+        "removed_direct_url": removed_direct_url,
+        "removed_sbom_files": removed_sboms,
+    }
+
+
 def remove_optional_runtime_parts(runtime_root: Path) -> None:
     python_root = runtime_root / "python"
     for rel in FORBIDDEN_RUNTIME_PARTS:
@@ -189,6 +240,19 @@ def prepare_payload(output: Path, metadata_path: Path, cache: Path) -> None:
     lock = load_lock()
     runtime_info = lock["runtime"]
     packages = lock["packages"]
+    try:
+        _normalize_spdx_expression(str(runtime_info.get("license") or ""))
+    except ValueError as exc:
+        raise SystemExit("Python runtime has an invalid SPDX license expression: %s" % exc)
+    package_license_exprs: list[str] = []
+    for pkg in packages:
+        try:
+            package_license_exprs.append(_normalize_spdx_expression(str(pkg.get("license") or "")))
+        except ValueError as exc:
+            raise SystemExit(
+                "locked Python package %s@%s has an invalid SPDX license expression: %s"
+                % (pkg.get("name"), pkg.get("version"), exc)
+            )
     if runtime_info.get("runtime_layout") != "python":
         raise SystemExit("unsupported runtime layout in lock file")
     if not sys.platform == "darwin":
@@ -271,6 +335,7 @@ def prepare_payload(output: Path, metadata_path: Path, cache: Path) -> None:
         prune_tree(runtime_root, prune_tests=False)
         # Wheel tests are not runtime dependencies; tests/ and test/ are pruned in site-packages.
         prune_tree(runtime_site, prune_tests=True)
+        runtime_sanitize = sanitize_runtime_host_paths(runtime_root)
 
         licenses_root = staging / "licenses"
         (licenses_root / "python").mkdir(parents=True, exist_ok=True)
@@ -281,9 +346,22 @@ def prepare_payload(output: Path, metadata_path: Path, cache: Path) -> None:
             runtime_license_src,
             licenses_root / ("Python-%s-LICENSE.txt" % runtime_info["version"]),
         )
-        for pkg, wheel in zip(packages, wheel_paths):
-            pkg_dir = licenses_root / "python" / pkg["name"]
-            extract_wheel_licenses(wheel, pkg_dir)
+        python_license_stats = {"packages": 0, "license_files": 0, "metadata_files": 0}
+        for pkg, wheel, license_expr in zip(packages, wheel_paths, package_license_exprs):
+            pkg_dir = licenses_root / "python" / _python_license_dir_name(pkg["name"])
+            copied = extract_wheel_licenses(wheel, pkg_dir)
+            python_license_stats["packages"] += 1
+            if copied:
+                python_license_stats["license_files"] += len(copied)
+            else:
+                pkg_dir.mkdir(parents=True, exist_ok=True)
+                (pkg_dir / "LICENSE-METADATA.txt").write_text(
+                    "Package: %s %s\nDeclared-License: %s\nSource: %s\nSHA256: %s\n"
+                    "Note: The pinned wheel contains no separate LICENSE*/COPYING*/NOTICE*/COPYRIGHT* file.\n"
+                    % (pkg["name"], pkg["version"], license_expr, pkg.get("url", ""), pkg.get("sha256", "")),
+                    encoding="utf-8",
+                )
+                python_license_stats["metadata_files"] += 1
 
         # Copy only runtime source/assets needed by the packaged backend.
         src_backend = APP_DIR / "backend" / "warfire_asset_studio"
@@ -346,6 +424,8 @@ def prepare_payload(output: Path, metadata_path: Path, cache: Path) -> None:
             "lock_sha256": sha256_file(LOCK_PATH),
             "runtime": runtime_info,
             "packages": packages,
+            "python_license_summary": python_license_stats,
+            "runtime_sanitize": runtime_sanitize,
             "excluded": [
                 ".venv",
                 "pyvenv.cfg",
@@ -394,6 +474,28 @@ def _copy_license_files(source_dir: Path, target_dir: Path) -> list[str]:
     return copied
 
 
+def _python_license_dir_name(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", name)
+
+
+def _npm_license_dir_name(name: str, version: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", "%s-%s" % (name, version))
+
+
+def _write_npm_license_metadata(target: Path, component: dict[str, Any]) -> None:
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "LICENSE-METADATA.txt").write_text(
+        "Package: %s %s\nDeclared-License: %s\nSource: %s\nIntegrity: %s\n"
+        "Note: The installed npm package contains no separate LICENSE*/COPYING*/NOTICE*/COPYRIGHT* file; "
+        "the declared SPDX expression above comes from package-lock.json/package.json.\n"
+        % (
+            component["name"], component["version"], component["license"],
+            component.get("url", ""), component.get("integrity", ""),
+        ),
+        encoding="utf-8",
+    )
+
+
 def _npm_components() -> list[dict]:
     package_lock = APP_DIR / "frontend" / "package-lock.json"
     if not package_lock.is_file():
@@ -416,11 +518,17 @@ def _npm_components() -> list[dict]:
                 license_value = pj.get("license") or license_value
             except Exception:
                 pass
+        try:
+            license_expr = _normalize_spdx_expression(str(license_value))
+        except ValueError as exc:
+            raise SystemExit(
+                "npm package %s@%s has an invalid SPDX license expression: %s" % (name, version, exc)
+            )
         components.append({
             "ecosystem": "npm",
             "name": name,
             "version": version,
-            "license": str(license_value),
+            "license": license_expr,
             "url": info.get("resolved") or "https://registry.npmjs.org/%s/%s" % (name, version),
             "integrity": info.get("integrity") or "",
             "source_dir": str(pkg_dir) if pkg_dir.is_dir() else "",
@@ -526,10 +634,10 @@ def _cargo_toml_package_fields(text: str) -> dict:
 
 def _normalize_spdx_expression(raw: str) -> str:
     if not isinstance(raw, str) or not raw.strip():
-        raise ValueError("empty Cargo license expression")
+        raise ValueError("empty SPDX license expression")
     value = raw.strip()
     if value.upper() in {"NOASSERTION", "NONE"}:
-        raise ValueError("Cargo license is %s" % value)
+        raise ValueError("SPDX license is %s" % value)
     # Cargo historically accepted slash-separated disjunctions in crate
     # manifests. Convert that legacy syntax to its documented OR meaning.
     value = re.sub(r"\s*/\s*", " OR ", value)
@@ -541,6 +649,8 @@ def _normalize_spdx_expression(raw: str) -> str:
         token = match.group(0)
         if token.upper() in {"AND", "OR", "WITH"}:
             token = token.upper()
+        if token.upper() in {"NOASSERTION", "NONE"}:
+            raise ValueError("SPDX license expression contains %s" % token.upper())
         tokens.append(token)
         position = match.end()
     if value[position:].strip() or not tokens:
@@ -568,6 +678,8 @@ def _normalize_spdx_expression(raw: str) -> str:
             return
         if token is None or token in {"AND", "OR", "WITH", ")"}:
             raise ValueError("invalid SPDX license expression")
+        if token.upper() in {"NOASSERTION", "NONE"}:
+            raise ValueError("SPDX license expression contains %s" % token.upper())
         consume()
         if peek() == "WITH":
             consume("WITH")
@@ -737,7 +849,8 @@ def _materialize_cargo_licenses(was: Path, components: list[dict]) -> dict:
                 "Crate: %s %s\n"
                 "Declared-License: %s\n"
                 "Provenance: Cargo.toml from checksum-verified Cargo registry archive (%s)\n"
-                "Note: The upstream crate archive contains no separate LICENSE*/COPYING*/NOTICE*/COPYRIGHT* file.\n"
+                "Note: The checksum-verified upstream crate archive contains no separate LICENSE*/COPYING*/NOTICE*/COPYRIGHT* file; "
+                "this declaration is preserved as license evidence.\n"
             ) % (
                 component["name"],
                 component["version"],
@@ -763,12 +876,27 @@ def _cargo_spdx_package(pkg: dict, index: int) -> dict:
         "filesAnalyzed": False,
         "licenseConcluded": pkg["license"],
         "licenseDeclared": pkg["license"],
-        "copyrightText": "See bundled license files under licenses/rust/%s" % _cargo_license_dir_name(pkg["name"], pkg["version"]),
+        "copyrightText": "See bundled license evidence under licenses/rust/%s" % _cargo_license_dir_name(pkg["name"], pkg["version"]),
         "primaryPackagePurpose": "LIBRARY",
     }
     if pkg.get("checksum"):
         package["checksums"] = [{"algorithm": "SHA256", "checksumValue": pkg["checksum"]}]
     return package
+
+
+def _python_license_stats(was: Path, packages: list[dict]) -> dict[str, int]:
+    root = was / "licenses" / "python"
+    stats = {"packages": len(packages), "license_files": 0, "metadata_files": 0}
+    for pkg in packages:
+        pkg_dir = root / _python_license_dir_name(str(pkg.get("name") or ""))
+        if not pkg_dir.is_dir():
+            continue
+        files = [path for path in pkg_dir.rglob("*") if path.is_file() and path.stat().st_size > 0]
+        metadata_files = [path for path in files if path.name == "LICENSE-METADATA.txt"]
+        license_files = [path for path in files if path.name != "LICENSE-METADATA.txt"]
+        stats["license_files"] += len(license_files)
+        stats["metadata_files"] += len(metadata_files)
+    return stats
 
 
 def finalize_bundle(bundle: Path, metadata_path: Path) -> None:
@@ -783,6 +911,27 @@ def finalize_bundle(bundle: Path, metadata_path: Path) -> None:
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     runtime = metadata["runtime"]
     packages = metadata["packages"]
+    try:
+        runtime_license_expr = _normalize_spdx_expression(str(runtime.get("license") or ""))
+    except ValueError as exc:
+        raise SystemExit("Python runtime has an invalid SPDX license expression: %s" % exc)
+    package_license_exprs = []
+    for pkg in packages:
+        try:
+            package_license_exprs.append(_normalize_spdx_expression(str(pkg.get("license") or "")))
+        except ValueError as exc:
+            raise SystemExit(
+                "Python package %s@%s has an invalid SPDX license expression: %s"
+                % (pkg.get("name"), pkg.get("version"), exc)
+            )
+    # Re-run the cleanup in finalize so payloads prepared by older tooling are
+    # also stripped before SBOM/manifest sealing; remaining leaks still abort.
+    finalize_sanitize = sanitize_runtime_host_paths(was / "runtime")
+    prepare_sanitize = metadata.get("runtime_sanitize")
+    runtime_sanitize = {
+        key: finalize_sanitize[key] + (int(prepare_sanitize.get(key, 0)) if isinstance(prepare_sanitize, dict) else 0)
+        for key in finalize_sanitize
+    }
 
     # Copy project notices and machine-readable lock files into the bundle.
     credits = APP_DIR / "THIRD_PARTY_NOTICES.md"
@@ -801,11 +950,23 @@ def finalize_bundle(bundle: Path, metadata_path: Path) -> None:
     cargo_components = _cargo_components()
     npm_components = _npm_components()
     licenses_root = was / "licenses"
-    (licenses_root / "javascript").mkdir(parents=True, exist_ok=True)
-    for component in npm_components:
+    js_root = licenses_root / "javascript"
+    if js_root.exists():
+        shutil.rmtree(js_root)
+    js_root.mkdir(parents=True, exist_ok=True)
+    npm_license_stats = {"packages": 0, "license_files": 0, "metadata_files": 0}
+    npm_license_dirs: dict[int, str] = {}
+    for index, component in enumerate(npm_components):
+        target = js_root / _npm_license_dir_name(component["name"], component["version"])
         source_dir = Path(component["source_dir"]) if component.get("source_dir") else None
-        if source_dir:
-            _copy_license_files(source_dir, licenses_root / "javascript" / re.sub(r"[^A-Za-z0-9_.-]", "_", component["name"]))
+        copied = _copy_license_files(source_dir, target) if source_dir else []
+        npm_license_stats["packages"] += 1
+        if copied:
+            npm_license_stats["license_files"] += len(copied)
+        else:
+            _write_npm_license_metadata(target, component)
+            npm_license_stats["metadata_files"] += 1
+        npm_license_dirs[index] = target.name
     cargo_license_stats = _materialize_cargo_licenses(was, cargo_components)
 
     app_id = "SPDXRef-Package-WarfireAssetStudio"
@@ -829,8 +990,8 @@ def finalize_bundle(bundle: Path, metadata_path: Path) -> None:
             "downloadLocation": runtime["url"],
             "filesAnalyzed": False,
             "checksums": [{"algorithm": "SHA256", "checksumValue": runtime["sha256"]}],
-            "licenseConcluded": runtime.get("license", "NOASSERTION"),
-            "licenseDeclared": runtime.get("license", "NOASSERTION"),
+            "licenseConcluded": runtime_license_expr,
+            "licenseDeclared": runtime_license_expr,
             "copyrightText": "Python Software Foundation and contributors",
             "primaryPackagePurpose": "RUNTIME",
             "externalRefs": [
@@ -842,6 +1003,7 @@ def finalize_bundle(bundle: Path, metadata_path: Path) -> None:
                      {"spdxElementId": app_id, "relationshipType": "DEPENDS_ON", "relatedSpdxElement": runtime_id}]
     for index, pkg in enumerate(packages):
         spdx_id = _spdx_id("Py", pkg["name"], pkg["version"], index)
+        license_expr = package_license_exprs[index]
         spdx_packages.append({
             "SPDXID": spdx_id,
             "name": pkg["name"],
@@ -849,9 +1011,9 @@ def finalize_bundle(bundle: Path, metadata_path: Path) -> None:
             "downloadLocation": pkg["url"],
             "filesAnalyzed": False,
             "checksums": [{"algorithm": "SHA256", "checksumValue": pkg["sha256"]}],
-            "licenseConcluded": pkg.get("license", "NOASSERTION"),
-            "licenseDeclared": pkg.get("license", "NOASSERTION"),
-            "copyrightText": "See bundled license files under licenses/python/%s" % pkg["name"],
+            "licenseConcluded": license_expr,
+            "licenseDeclared": license_expr,
+            "copyrightText": "See bundled license evidence under licenses/python/%s" % _python_license_dir_name(pkg["name"]),
             "primaryPackagePurpose": "LIBRARY",
             "externalRefs": [
                 {"referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:pypi/%s@%s" % (pkg["name"], pkg["version"])}
@@ -860,15 +1022,23 @@ def finalize_bundle(bundle: Path, metadata_path: Path) -> None:
         relationships.append({"spdxElementId": runtime_id, "relationshipType": "CONTAINS", "relatedSpdxElement": spdx_id})
     for index, pkg in enumerate(npm_components):
         spdx_id = _spdx_id("Npm", pkg["name"], pkg["version"], index)
+        try:
+            npm_license_expr = _normalize_spdx_expression(str(pkg.get("license") or ""))
+        except ValueError as exc:
+            raise SystemExit(
+                "npm package %s@%s has an invalid SPDX license expression: %s"
+                % (pkg.get("name"), pkg.get("version"), exc)
+            )
         package = {
             "SPDXID": spdx_id,
             "name": pkg["name"],
             "versionInfo": pkg["version"],
             "downloadLocation": pkg.get("url") or "NOASSERTION",
             "filesAnalyzed": False,
-            "licenseConcluded": pkg.get("license") or "NOASSERTION",
-            "licenseDeclared": pkg.get("license") or "NOASSERTION",
-            "copyrightText": "See bundled license files under licenses/javascript when present",
+            "licenseConcluded": npm_license_expr,
+            "licenseDeclared": npm_license_expr,
+            "copyrightText": "See bundled license evidence under licenses/javascript/%s" % npm_license_dirs.get(index, _npm_license_dir_name(pkg["name"], pkg["version"])),
+            "comment": "License evidence is a bundled upstream license file or LICENSE-METADATA.txt when the installed package ships none.",
             "primaryPackagePurpose": "LIBRARY",
         }
         integrity = pkg.get("integrity") or ""
@@ -904,6 +1074,9 @@ def finalize_bundle(bundle: Path, metadata_path: Path) -> None:
             "comment": "Python runtime archive and wheels are pinned by SHA-256 in scripts/package_runtime_lock.json; frontend and Rust lockfiles are bundled under package-locks/.",
         }],
     }
+    python_license_stats = metadata.get("python_license_summary")
+    if not isinstance(python_license_stats, dict):
+        python_license_stats = _python_license_stats(was, packages)
     manifest = {
         "schema_version": 1,
         "app": metadata["app"],
@@ -912,6 +1085,12 @@ def finalize_bundle(bundle: Path, metadata_path: Path) -> None:
         "python_packages": [{"name": p["name"], "version": p["version"], "sha256": p["sha256"]} for p in packages],
         "package_locks": sorted(p.name for p in locks_dir.iterdir() if p.is_file()),
         "runtime_license": "licenses/Python-%s-LICENSE.txt" % runtime["version"],
+        "license_summary": {
+            "python": python_license_stats,
+            "javascript": npm_license_stats,
+            "rust": cargo_license_stats,
+        },
+        "runtime_sanitize": runtime_sanitize,
     }
     (was / "SBOM.spdx.json").write_text(json.dumps(sbom, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (was / "PACKAGE_MANIFEST.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

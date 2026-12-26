@@ -14,7 +14,7 @@ from contextlib import ExitStack, asynccontextmanager
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
@@ -24,7 +24,7 @@ from .config import Settings, load_settings
 from .environment import ToolConfigError, probe_environment, tool_paths_config, update_tool_path_overrides
 from .glb_inspect import inspect_glb, sha256_file
 from .importer import ImportRejected, import_glb_bytes
-from .pipeline import JobRunner, compact_inspection, promote_version, reconcile_workspace_state
+from .pipeline import JobRunner, compact_inspection, promote_version, reconcile_workspace_state, resolve_render_action_profile
 from .templates import load_templates
 
 ALLOWED_IMPORT_KINDS = {"humanoid", "unit", "character", "building", "static", "environment", "mount", "vehicle", "chariot", "equipment"}
@@ -80,10 +80,10 @@ class RowRoundBody(BaseModel):
 class RenderCreateBody(BaseModel):
     source_version: str | None = None
     action: str | None = None
-    fps: int = Field(default=12, ge=1, le=60)
+    fps: int | None = Field(default=None, ge=1, le=60)
     frame_size: int = Field(default=128, ge=32, le=512)
     supersample: int = Field(default=1, ge=1, le=3)
-    loop: bool = True
+    loop: bool | None = None
     frame_count: int | None = Field(default=None, ge=1, le=240)
     directions: list[str] | None = None
     mask_mode: Literal["material", "z_band", "combined"] = "combined"
@@ -99,12 +99,15 @@ class MaskEditBody(BaseModel):
     direction: str
     frame: int = Field(ge=0)
     action: str | None = None
+    source_version: str | None = None
     mask_png_base64: str
 
 
 class TimelinePutBody(BaseModel):
     action: str
     events: list[dict[str, Any]] = Field(default_factory=list)
+    expected_revision: int | None = Field(default=None, ge=0)
+    revision: int | None = Field(default=None, ge=0)
 
 
 class GenerationGroupBody(BaseModel):
@@ -289,7 +292,16 @@ def _job_public(settings: Settings, job: dict[str, Any], *, detail: bool = False
 
 def _render_public(settings: Settings, record: dict[str, Any], *, detail: bool = False) -> dict[str, Any]:
     item = dict(record)
-    manifest = _read_json_file(record.get("manifest_path"))
+    if item.get("loop") is not None:
+        item["loop"] = bool(item["loop"])
+    manifest_path = record.get("manifest_path")
+    if manifest_path and Path(str(manifest_path)).is_file():
+        from .render_events import render_edit_lock
+
+        with render_edit_lock(Path(str(manifest_path)).resolve().parent):
+            manifest = _read_json_file(manifest_path)
+    else:
+        manifest = _read_json_file(manifest_path)
     if isinstance(manifest, dict):
         if detail:
             item["manifest"] = manifest
@@ -375,10 +387,42 @@ def _stage_render_dir(out_dir: Path) -> Path:
     return staging
 
 
+def _swap_journal_path(out_dir: Path) -> Path:
+    return out_dir.parent / f".was-render-swap-{out_dir.name}.json"
+
+
+def _write_swap_journal(out_dir: Path, payload: dict[str, Any]) -> None:
+    journal = _swap_journal_path(out_dir)
+    journal.parent.mkdir(parents=True, exist_ok=True)
+    temp = journal.with_name(f".{journal.name}.{time.time_ns()}.tmp")
+    temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with temp.open("rb") as handle:
+        os.fsync(handle.fileno())
+    os.replace(temp, journal)
+
+
 def _swap_render_dir(out_dir: Path, staging_dir: Path) -> Path:
     backup = Path(tempfile.mkdtemp(prefix=f".{out_dir.name}.backup-", dir=str(out_dir.parent)))
     backup.rmdir()
-    os.replace(out_dir, backup)
+    journal_path = _swap_journal_path(out_dir)
+    journal = {
+        "schema_version": 1,
+        "out_dir": str(out_dir.resolve()),
+        "staging_dir": str(staging_dir.resolve()),
+        "backup_dir": str(backup.resolve()),
+        "phase": "prepared",
+    }
+    _write_swap_journal(out_dir, journal)
+    try:
+        os.replace(out_dir, backup)
+    except Exception:
+        try:
+            journal_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+    journal["phase"] = "backed_up"
+    _write_swap_journal(out_dir, journal)
     try:
         os.replace(staging_dir, out_dir)
     except Exception:
@@ -386,8 +430,31 @@ def _swap_render_dir(out_dir: Path, staging_dir: Path) -> Path:
             os.replace(backup, out_dir)
         except Exception:
             pass
+        else:
+            try:
+                journal_path.unlink(missing_ok=True)
+            except OSError:
+                pass
         raise
+    journal["phase"] = "installed"
+    _write_swap_journal(out_dir, journal)
     return backup
+
+
+def _finish_render_swap(out_dir: Path, backup_dir: Path) -> None:
+    journal_path = _swap_journal_path(out_dir)
+    payload = _read_json_file(journal_path) if journal_path.is_file() else None
+    if isinstance(payload, dict):
+        payload["phase"] = "committed"
+        _write_swap_journal(out_dir, payload)
+    if backup_dir.is_dir():
+        try:
+            shutil.rmtree(backup_dir)
+        except OSError:
+            # Leave the committed journal in place so startup recovery retries
+            # cleanup instead of leaking a backup directory.
+            return
+    journal_path.unlink(missing_ok=True)
 
 
 def _restore_render_dir(out_dir: Path, backup_dir: Path) -> None:
@@ -402,6 +469,103 @@ def _restore_render_dir(out_dir: Path, backup_dir: Path) -> None:
     finally:
         if failed.is_dir():
             shutil.rmtree(failed, ignore_errors=True)
+        _swap_journal_path(out_dir).unlink(missing_ok=True)
+
+
+def recover_render_swaps(workspace_root: Path) -> dict[str, int]:
+    """Recover interrupted directory swaps before serving render files again."""
+    from .render_events import render_edit_lock
+
+    root = Path(workspace_root).resolve()
+    renders_root = root / "renders"
+    result = {"journals": 0, "rolled_back": 0, "committed_cleaned": 0, "ignored": 0, "orphans_cleaned": 0}
+    if not renders_root.is_dir():
+        return result
+    referenced: set[Path] = set()
+    for journal_path in sorted(renders_root.rglob(".was-render-swap-*.json")):
+        result["journals"] += 1
+        try:
+            payload = _read_json_file(journal_path)
+            if not isinstance(payload, dict) or payload.get("schema_version") != 1:
+                raise ValueError("journal schema invalid")
+            out_dir = Path(str(payload.get("out_dir") or "")).resolve()
+            staging_dir = Path(str(payload.get("staging_dir") or "")).resolve()
+            backup_dir = Path(str(payload.get("backup_dir") or "")).resolve()
+            for candidate in (out_dir, staging_dir, backup_dir):
+                candidate.relative_to(root)
+            if journal_path.resolve().parent != out_dir.parent:
+                raise ValueError("journal path mismatch")
+            phase = str(payload.get("phase") or "")
+            with render_edit_lock(out_dir):
+                if phase == "committed":
+                    if not out_dir.is_dir():
+                        raise ValueError("committed swap lost output directory")
+                    if backup_dir.is_dir():
+                        shutil.rmtree(backup_dir)
+                    if staging_dir.is_dir():
+                        shutil.rmtree(staging_dir)
+                    result["committed_cleaned"] += 1
+                elif backup_dir.is_dir():
+                    if out_dir.is_dir():
+                        failed = Path(tempfile.mkdtemp(prefix=f".{out_dir.name}.recovered-", dir=str(out_dir.parent)))
+                        failed.rmdir()
+                        os.replace(out_dir, failed)
+                        os.replace(backup_dir, out_dir)
+                        shutil.rmtree(failed, ignore_errors=True)
+                    else:
+                        os.replace(backup_dir, out_dir)
+                    result["rolled_back"] += 1
+                    if staging_dir.is_dir():
+                        shutil.rmtree(staging_dir)
+                elif out_dir.is_dir():
+                    # Crash happened before the first rename: the original
+                    # output directory is intact and only staging is orphaned.
+                    if staging_dir.is_dir():
+                        shutil.rmtree(staging_dir)
+                    result["committed_cleaned"] += 1
+                else:
+                    raise ValueError("swap recovery lost both current and backup directories")
+                journal_path.unlink(missing_ok=True)
+        except Exception:  # noqa: BLE001
+            result["ignored"] += 1
+            try:
+                payload = _read_json_file(journal_path) if journal_path.is_file() else None
+                if isinstance(payload, dict):
+                    for key in ("out_dir", "staging_dir", "backup_dir"):
+                        value = payload.get(key)
+                        if value:
+                            referenced.add(Path(str(value)).resolve())
+            except Exception:  # noqa: BLE001
+                pass
+
+    # Interrupted journal writes and staging/backup directories created before
+    # a journal existed must not accumulate across restarts.
+    for temp_journal in renders_root.rglob(".was-render-swap-*.tmp"):
+        try:
+            if temp_journal.is_file():
+                temp_journal.unlink()
+        except OSError:
+            pass
+    tags = (".edit-", ".backup-", ".cow-", ".failed-", ".recovered-")
+    for directory in sorted(renders_root.rglob(".*"), key=lambda item: len(item.parts), reverse=True):
+        if not directory.is_dir() or directory.resolve() in referenced:
+            continue
+        parent = directory.parent
+        matched_out_dir = False
+        for sibling in parent.iterdir():
+            if not sibling.is_dir() or sibling.name.startswith("."):
+                continue
+            if any(directory.name.startswith(f".{sibling.name}{tag}") for tag in tags):
+                matched_out_dir = True
+                break
+        if not matched_out_dir:
+            continue
+        try:
+            shutil.rmtree(directory)
+            result["orphans_cleaned"] += 1
+        except OSError:
+            pass
+    return result
 
 
 def _atomic_render_json(path: Path, payload: Any) -> None:
@@ -438,6 +602,232 @@ def _audit_render_edit(
         pass
 
 
+def _validate_mask_edit_identity(
+    record: dict[str, Any],
+    manifest: Any,
+    *,
+    render_id: str,
+    expected_action: str | None,
+    expected_version: str | None,
+    require_owner: bool = False,
+) -> None:
+    """Reject mask edits whose action/version/ownership disagree with the manifest."""
+    if not isinstance(manifest, dict):
+        raise HTTPException(status_code=409, detail="渲染尚未完成或 manifest 不存在")
+    manifest_action = str(manifest.get("action") or "").strip()
+    if not manifest_action:
+        raise HTTPException(status_code=409, detail="渲染 manifest 缺少 action")
+    record_action = str(record.get("action") or "").strip()
+    if record_action != manifest_action:
+        raise HTTPException(status_code=409, detail="渲染记录的 action 与 manifest 不一致")
+    if expected_action is not None and str(expected_action) != manifest_action:
+        raise HTTPException(status_code=400, detail="遮罩编辑 action 与渲染 manifest 不一致")
+    manifest_version = str(manifest.get("source_version") or "").strip()
+    record_version = str(record.get("source_version") or "").strip()
+    if not manifest_version or manifest_version != record_version:
+        raise HTTPException(status_code=409, detail="渲染 manifest 的 source_version 与记录不一致")
+    if expected_version is not None and str(expected_version) != manifest_version:
+        raise HTTPException(status_code=400, detail="遮罩编辑 source_version 与渲染 manifest 不一致")
+    manifest_asset = str(manifest.get("asset_id") or "").strip()
+    record_asset = str(record.get("asset_id") or "").strip()
+    if not manifest_asset or manifest_asset != record_asset:
+        raise HTTPException(status_code=409, detail="渲染 manifest 的 asset_id 与记录不一致")
+    manifest_render_id = str(manifest.get("render_id") or "").strip()
+    if not manifest_render_id:
+        raise HTTPException(status_code=409, detail="渲染 manifest 缺少 render_id")
+    if require_owner and manifest_render_id != render_id:
+        raise HTTPException(status_code=409, detail="渲染目录归其他记录所有，无法原地编辑缓存别名")
+
+
+def _update_render_record_paths(settings: Settings, render_id: str, target_dir: Path, manifest: dict[str, Any]) -> None:
+    atlas = manifest.get("atlas") if isinstance(manifest.get("atlas"), dict) else {}
+    mask_atlas = manifest.get("mask_atlas") if isinstance(manifest.get("mask_atlas"), dict) else {}
+    godot = manifest.get("godot") if isinstance(manifest.get("godot"), dict) else {}
+    fields: dict[str, Any] = {"manifest_path": str(target_dir / "manifest.json")}
+    if atlas.get("path"):
+        fields["atlas_path"] = str(_render_rel_path(target_dir, atlas["path"]))
+    if mask_atlas.get("path"):
+        fields["mask_atlas_path"] = str(_render_rel_path(target_dir, mask_atlas["path"]))
+    report_name = str(godot.get("report") or "godot_sprite_report.json")
+    fields["report_path"] = str(_render_rel_path(target_dir, report_name))
+    db.update_render_export(settings, render_id, **fields)
+
+
+def _recompute_render_cache_key(
+    settings: Settings,
+    record: dict[str, Any],
+    *,
+    asset_id: str,
+    version_name: str,
+    action: str,
+    manifest: dict[str, Any],
+) -> str | None:
+    """Recompute a synced render's content key after its timeline changed.
+
+    The render cache key includes the normalized event/sound/template dependency
+    fingerprint.  Timeline synchronization rewrites ``events.json`` and the
+    manifest, so the DB record must move to the new key or the next identical
+    render misses the cache and re-runs Blender needlessly.
+    """
+    job_id = str(record.get("job_id") or "")
+    if not job_id:
+        return None
+    job = db.get_job(settings, job_id)
+    version = db.get_version(settings, asset_id, version_name)
+    if not job or not version:
+        return None
+    params = job.get("params") if isinstance(job.get("params"), dict) else {}
+    if not params:
+        return None
+    try:
+        from . import pipeline as pipeline_module
+
+        glb_path = Path(str(version.get("glb_path") or ""))
+        if not glb_path.is_file():
+            return None
+        parent_artifact_sha256 = str(
+            version.get("resolved_artifact_sha256")
+            or pipeline_module._version_artifact_sha256(version, glb_path)
+        )
+        static_flag = bool(params.get("static"))
+        record_action = str(params.get("action") or record.get("action") or action)
+        if static_flag:
+            record_action = "static"
+        requested_loop = bool(params["loop"]) if params.get("loop") is not None else None
+        try:
+            effective_profile = pipeline_module.resolve_render_action_profile(
+                settings, record_action, static=static_flag, requested_loop=requested_loop,
+            )
+        except ValueError:
+            return None
+        if static_flag:
+            fps = 1
+            loop_flag = False
+        else:
+            fps = int(params.get("fps") or effective_profile.get("fps") or record.get("fps") or 12)
+            loop_flag = bool(effective_profile["loop"])
+        frame_size = int(params.get("frame_size") or record.get("frame_size") or 128)
+        supersample = int(params.get("supersample") or 1)
+        if supersample not in {1, 2, 3}:
+            return None
+        directions = params.get("directions") if isinstance(params.get("directions"), list) and params.get("directions") else None
+        if static_flag:
+            directions = [str(params.get("static_direction") or "S").upper()]
+        elif not directions:
+            directions = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+        directions = [str(d).upper() for d in directions]
+        normalize = {
+            "action": record_action, "static": static_flag, "fps": fps, "loop": loop_flag,
+            "frame_size": frame_size, "supersample": supersample, "directions": directions,
+            "mask_mode": str(params.get("mask_mode") or "combined"),
+            "mask_material_indices": [int(x) for x in (params.get("mask_material_indices") or [])],
+            "mask_material_names": [str(x) for x in (params.get("mask_material_names") or [])],
+            "mask_z_min_frac": float(params.get("mask_z_min_frac", 0.34)),
+            "mask_z_max_frac": float(params.get("mask_z_max_frac", 0.68)),
+            "include_equipment_in_mask": bool(params.get("include_equipment_in_mask", False)),
+            "samples": int(params.get("samples") or 8),
+            "frame_count": int(params["frame_count"]) if params.get("frame_count") is not None else None,
+        }
+        events_list = manifest.get("events") if isinstance(manifest.get("events"), list) else []
+        dependencies, sounds = pipeline_module._render_cache_dependencies(settings, events_list)
+        dependency_sha = str(dependencies["sha256"])
+        declared_dependency_sha = str(manifest.get("render_dependencies_sha256") or "").lower()
+        if declared_dependency_sha and declared_dependency_sha != dependency_sha.lower():
+            return None
+        normalize["events_sha256"] = dependencies["events_sha256"]
+        normalize["sounds_sha256"] = pipeline_module._fingerprint(sounds)
+        normalize["templates_sha256"] = dependencies["templates_sha256"]
+        normalize["render_dependencies_sha256"] = dependency_sha
+        return pipeline_module.make_cache_key(
+            "render", parent_artifact_sha256, normalize,
+            parent_version=str(version.get("version") or version_name),
+        )
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _materialize_render_alias(
+    settings: Settings,
+    record: dict[str, Any],
+    *,
+    render_id: str,
+    source_manifest_path: Path,
+    expected_action: str | None,
+    expected_version: str | None,
+) -> dict[str, Any]:
+    """Copy a legacy cache-alias render into its own directory before editing."""
+    from .render_events import render_edit_lock
+
+    asset_id = str(record.get("asset_id") or "")
+    if not asset_id:
+        raise HTTPException(status_code=409, detail="渲染记录缺少 asset_id")
+    asset_root = (settings.workspace_root / "renders" / asset_id).resolve()
+    target_dir = (asset_root / render_id).resolve()
+    try:
+        target_dir.relative_to(asset_root)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail="缓存副本目标目录非法") from exc
+    source_dir = source_manifest_path.parent.resolve()
+    if source_dir == target_dir:
+        raise HTTPException(status_code=409, detail="渲染 manifest 的 render_id 与记录不一致")
+    target_dir.parent.mkdir(parents=True, exist_ok=True)
+    with ExitStack() as stack:
+        for lock_root in sorted({source_dir, target_dir}, key=str):
+            stack.enter_context(render_edit_lock(lock_root))
+        fresh = db.get_render_export(settings, render_id) or record
+        fresh_manifest_path = Path(str(fresh.get("manifest_path") or "")).resolve()
+        fresh_dir = fresh_manifest_path.parent
+        fresh_manifest = _read_json_file(fresh_manifest_path) if fresh_manifest_path.is_file() else None
+        _validate_mask_edit_identity(
+            fresh, fresh_manifest, render_id=render_id,
+            expected_action=expected_action, expected_version=expected_version,
+        )
+        if fresh_dir == target_dir and str(fresh_manifest.get("render_id") or "") == render_id:
+            return fresh
+        target_manifest_path = target_dir / fresh_manifest_path.name
+        if target_manifest_path.is_file():
+            target_manifest = _read_json_file(target_manifest_path)
+            if isinstance(target_manifest, dict) and str(target_manifest.get("render_id") or "") == render_id:
+                _update_render_record_paths(settings, render_id, target_dir, target_manifest)
+                return db.get_render_export(settings, render_id) or fresh
+        if target_dir.exists():
+            raise HTTPException(status_code=409, detail="目标渲染目录已存在且不属于当前缓存副本")
+        staging = Path(tempfile.mkdtemp(prefix=f".{target_dir.name}.cow-", dir=str(target_dir.parent)))
+        try:
+            shutil.copytree(fresh_dir, staging, dirs_exist_ok=True)
+            (staging / "edit_audit.jsonl").unlink(missing_ok=True)
+            staged_manifest_path = staging / fresh_manifest_path.name
+            staged_manifest = _read_json_file(staged_manifest_path)
+            if not isinstance(staged_manifest, dict):
+                raise HTTPException(status_code=409, detail="渲染 manifest 非法，无法复制缓存")
+            previous_owner = str(staged_manifest.get("render_id") or "")
+            staged_manifest["render_id"] = render_id
+            if previous_owner and previous_owner != render_id:
+                staged_manifest["cached_from"] = previous_owner
+            godot = staged_manifest.get("godot")
+            if isinstance(godot, dict):
+                report_name = str(godot.get("report") or "")
+                if report_name:
+                    report_path = _render_rel_path(staging, report_name)
+                    report_payload = _read_json_file(report_path) if report_path.is_file() else None
+                    if isinstance(report_payload, dict):
+                        report_payload["source_manifest"] = str(target_manifest_path)
+                        report_payload["render_id"] = render_id
+                        _atomic_render_json(report_path, report_payload)
+                        godot["report_sha256"] = sha256_file(report_path)
+            _atomic_render_json(staged_manifest_path, staged_manifest)
+            os.replace(staging, target_dir)
+            staging = None
+        finally:
+            if staging is not None and staging.exists():
+                shutil.rmtree(staging, ignore_errors=True)
+        copied_manifest = _read_json_file(target_manifest_path)
+        if not isinstance(copied_manifest, dict):
+            raise HTTPException(status_code=409, detail="复制后的渲染 manifest 非法")
+        _update_render_record_paths(settings, render_id, target_dir, copied_manifest)
+        return db.get_render_export(settings, render_id) or fresh
+
+
 def _sync_render_timeline_events(
     settings: Settings,
     asset_id: str,
@@ -450,29 +840,49 @@ def _sync_render_timeline_events(
     from .godot_sprite_verify import reverify_render_after_edit
     from .render_events import RenderTimelineError, render_edit_lock, sync_render_timeline
 
-    targets: list[tuple[dict[str, Any], Path]] = []
+    groups: dict[Path, dict[str, Any]] = {}
     for record in db.list_render_exports(settings, asset_id, source_version=version_name, action=action):
+        if str(record.get("state") or "") != "passed":
+            continue
         manifest_raw = str(record.get("manifest_path") or "")
         if not manifest_raw:
             continue
         manifest_path = Path(manifest_raw).resolve()
-        if manifest_path.is_file():
-            targets.append((record, manifest_path))
-    if not targets:
+        if not manifest_path.is_file():
+            continue
+        manifest = _read_json_file(manifest_path)
+        if not isinstance(manifest, dict):
+            raise RenderTimelineError("渲染 manifest 非法，无法同步时间轴", code="manifest_invalid", status_code=409)
+        if str(manifest.get("action") or "").strip() != action:
+            # Never rewrite a directory owned by a different action.
+            continue
+        manifest_version = str(manifest.get("source_version") or "").strip()
+        if manifest_version and manifest_version != version_name:
+            raise RenderTimelineError("渲染 manifest 的 source_version 与时间轴版本不一致", code="manifest_version_mismatch", status_code=409)
+        manifest_asset = str(manifest.get("asset_id") or "").strip()
+        if manifest_asset and manifest_asset != asset_id:
+            raise RenderTimelineError("渲染 manifest 的 asset_id 与时间轴资产不一致", code="manifest_asset_mismatch", status_code=409)
+        out_dir = manifest_path.parent
+        group = groups.setdefault(out_dir, {"manifest_path": manifest_path, "records": []})
+        group["records"].append(record)
+    if not groups:
         return 0
     # Deterministic lock order prevents ABBA deadlocks when two edits touch
     # overlapping render sets.
-    targets.sort(key=lambda item: str(item[1].parent))
-    staged: list[tuple[dict[str, Any], Path, Path]] = []
-    old_report_paths = {str(record["id"]): record.get("report_path") for record, _ in targets}
+    target_dirs = sorted(groups, key=str)
+    staged: list[tuple[Path, Path, Path]] = []
+    old_record_fields = {
+        str(record["id"]): {"report_path": record.get("report_path"), "cache_key": record.get("cache_key")}
+        for group in groups.values() for record in group["records"]
+    }
     try:
         with ExitStack() as stack:
-            for _record, manifest_path in targets:
-                stack.enter_context(render_edit_lock(manifest_path.parent))
-            for record, manifest_path in targets:
-                out_dir = manifest_path.parent
+            for out_dir in target_dirs:
+                stack.enter_context(render_edit_lock(out_dir))
+            for out_dir in target_dirs:
+                manifest_path = groups[out_dir]["manifest_path"]
                 staging = _stage_render_dir(out_dir)
-                staged.append((record, out_dir, staging))
+                staged.append((out_dir, staging, manifest_path))
                 staged_manifest = staging / manifest_path.name
                 sync_render_timeline(
                     settings, manifest_path=staged_manifest, events=events, action=action,
@@ -483,6 +893,7 @@ def _sync_render_timeline_events(
                     out_dir=staging,
                     update_manifest=True,
                     operation="timeline_update",
+                    report_manifest_path=out_dir / manifest_path.name,
                 )
                 if not report.get("ok"):
                     failures = report.get("errors") or ["Godot 重验失败"]
@@ -491,51 +902,66 @@ def _sync_render_timeline_events(
                         code="render_timeline_godot_failed",
                         status_code=409,
                     )
-            backups: list[tuple[dict[str, Any], Path, Path]] = []
+            backups: list[tuple[Path, Path]] = []
             try:
-                for record, out_dir, staging in staged:
-                    backups.append((record, out_dir, _swap_render_dir(out_dir, staging)))
-                for record, out_dir, _backup in backups:
-                    db.update_render_export(
-                        settings, record["id"],
-                        report_path=str(out_dir / "godot_sprite_report.json"),
-                        error_message=None,
-                    )
-                for record, out_dir, backup in backups:
-                    shutil.rmtree(backup, ignore_errors=True)
-                    _audit_render_edit(
-                        out_dir,
-                        render_id=str(record["id"]),
-                        kind="timeline_update",
-                        status="passed",
-                        detail={"action": action, "events_count": len(events)},
-                    )
+                for out_dir, staging, _manifest_path in staged:
+                    backups.append((out_dir, _swap_render_dir(out_dir, staging)))
+                for out_dir, _backup in backups:
+                    synced_manifest = _read_json_file(out_dir / groups[out_dir]["manifest_path"].name)
+                    if not isinstance(synced_manifest, dict):
+                        raise RenderTimelineError("时间轴同步后的渲染 manifest 无法读取", code="manifest_invalid", status_code=409)
+                    for record in groups[out_dir]["records"]:
+                        next_cache_key = _recompute_render_cache_key(
+                            settings, record, asset_id=asset_id, version_name=version_name,
+                            action=action, manifest=synced_manifest,
+                        )
+                        db.update_render_export(
+                            settings, record["id"],
+                            report_path=str(out_dir / "godot_sprite_report.json"),
+                            error_message=None,
+                            **(
+                                {"cache_key": next_cache_key}
+                                if next_cache_key is not None
+                                else {}
+                            ),
+                        )
+                for out_dir, backup in backups:
+                    _finish_render_swap(out_dir, backup)
+                    for record in groups[out_dir]["records"]:
+                        _audit_render_edit(
+                            out_dir,
+                            render_id=str(record["id"]),
+                            kind="timeline_update",
+                            status="passed",
+                            detail={"action": action, "events_count": len(events)},
+                        )
                 return len(staged)
             except Exception:
-                for record, out_dir, backup in reversed(backups):
+                for out_dir, backup in reversed(backups):
                     try:
                         _restore_render_dir(out_dir, backup)
                     except Exception:  # noqa: BLE001
                         pass
-                for record_id, old_report in old_report_paths.items():
+                for record_id, old_fields in old_record_fields.items():
                     try:
-                        db.update_render_export(settings, record_id, report_path=old_report)
+                        db.update_render_export(settings, record_id, **old_fields)
                     except Exception:  # noqa: BLE001
                         pass
                 raise
     except Exception as exc:
-        for record, manifest_path in targets:
-            _audit_render_edit(
-                manifest_path.parent,
-                render_id=str(record["id"]),
-                kind="timeline_update",
-                status="failed",
-                errors=[str(exc)],
-                detail={"action": action},
-            )
+        for out_dir in target_dirs:
+            for record in groups[out_dir]["records"]:
+                _audit_render_edit(
+                    out_dir,
+                    render_id=str(record["id"]),
+                    kind="timeline_update",
+                    status="failed",
+                    errors=[str(exc)],
+                    detail={"action": action},
+                )
         raise
     finally:
-        for _record, _out_dir, staging in staged:
+        for _out_dir, staging, _manifest_path in staged:
             if staging.exists():
                 shutil.rmtree(staging, ignore_errors=True)
 
@@ -606,8 +1032,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         db.init_db(settings)
+        recover_render_swaps(settings.workspace_root)
         reconcile_workspace_state(settings)
         db.recover_interrupted_jobs(settings)
+        mounts.recover_compose_state(settings)
         generation.recover_generation(settings)
         runner = JobRunner(settings)
         app.state.runner = runner
@@ -959,14 +1387,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if action not in clips:
                 raise HTTPException(status_code=409, detail=f"当前版本不含动作: {action}")
         directions_all = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+        try:
+            effective_profile = resolve_render_action_profile(
+                settings, action, static=static, requested_loop=body.loop,
+            )
+        except ValueError as exc:
+            message = str(exc)
+            status_code = 409 if "缺少循环语义" in message else 400
+            code = "unknown_action_loop_required" if status_code == 409 else "action_loop_conflict"
+            raise HTTPException(status_code=status_code, detail={"code": code, "message": message}) from exc
         if static:
             directions = ["S"]
             fps = 1
-            loop = False
+            loop = bool(effective_profile.get("loop", False))
             frame_count = 1
+            duration = float(effective_profile.get("duration_seconds") or 0.0)
         else:
-            fps = int(body.fps)
-            loop = bool(body.loop)
+            fps = int(body.fps if body.fps is not None else (effective_profile.get("fps") or 12))
+            loop = bool(effective_profile["loop"])
             directions = [str(d).upper() for d in (body.directions or directions_all)]
             invalid_dirs = [d for d in directions if d not in directions_all]
             if invalid_dirs:
@@ -976,7 +1414,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 if item.get("name") == action:
                     duration = float(item.get("duration_seconds") or 0.0)
                     break
-            duration = duration or 1.0
+            if duration <= 0:
+                duration = float(effective_profile.get("duration_seconds") or 1.0) or 1.0
             if body.frame_count is not None:
                 frame_count = int(body.frame_count)
             elif loop:
@@ -986,7 +1425,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         job_params = {
             "source_version": version["version"], "action": action, "static": static,
             "fps": fps, "frame_size": body.frame_size, "supersample": body.supersample,
-            "loop": loop, "frame_count": frame_count, "directions": directions,
+            "loop": loop, "loop_source": str(effective_profile.get("loop_source") or ""),
+            "duration_seconds": duration, "frame_count": frame_count, "directions": directions,
             "mask_mode": body.mask_mode, "mask_material_indices": body.mask_material_indices,
             "mask_material_names": body.mask_material_names,
             "mask_z_min_frac": body.mask_z_min_frac, "mask_z_max_frac": body.mask_z_max_frac,
@@ -1018,31 +1458,64 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         record = db.get_render_export(settings, render_id)
         if not record:
             raise HTTPException(status_code=404, detail="渲染记录不存在")
-        if kind == "atlas":
-            path_str = record.get("atlas_path")
-        elif kind == "mask_atlas":
-            path_str = record.get("mask_atlas_path")
-        elif kind in {"frame", "mask_frame"}:
+        from .render_events import render_edit_lock
+
+        manifest_raw = record.get("manifest_path")
+        lock_dir = Path(str(manifest_raw)).resolve().parent if manifest_raw else Path(str(record.get("atlas_path") or settings.workspace_root)).resolve().parent
+        with render_edit_lock(lock_dir):
+            record = db.get_render_export(settings, render_id)
+            if not record:
+                raise HTTPException(status_code=404, detail="渲染记录不存在")
             manifest_path = record.get("manifest_path")
+            if not manifest_path:
+                raise HTTPException(status_code=404, detail="渲染 manifest 不存在")
             manifest = _read_json_file(manifest_path)
             if not isinstance(manifest, dict):
-                raise HTTPException(status_code=404, detail="渲染 manifest 不存在")
-            act = action or record.get("action") or "static"
-            if not direction or frame is None:
-                raise HTTPException(status_code=400, detail="帧文件需要 direction 与 frame")
-            entry = next((x for x in (manifest.get("frames") or {}).get(direction, []) if int(x.get("frame", -1)) == int(frame)), None)
-            if not entry:
-                raise HTTPException(status_code=404, detail="帧不存在")
-            rel = entry["beauty"]["path"] if kind == "frame" else entry["mask"]["path"]
-            path_str = str(Path(manifest_path).parent / rel)
-        else:
-            raise HTTPException(status_code=400, detail="不支持的渲染文件类型")
-        if not path_str:
-            raise HTTPException(status_code=404, detail="渲染文件不存在")
-        path = _inside_workspace(settings, Path(path_str))
-        if not path.is_file():
-            raise HTTPException(status_code=404, detail="渲染文件缺失")
-        return FileResponse(path, media_type="image/png")
+                raise HTTPException(status_code=409, detail="渲染 manifest 非法")
+            manifest_action = str(manifest.get("action") or "")
+            if str(manifest.get("asset_id") or "") != str(record.get("asset_id") or "") or str(manifest.get("source_version") or "") != str(record.get("source_version") or ""):
+                raise HTTPException(status_code=409, detail="渲染 manifest 身份与记录不一致")
+            if str(record.get("action") or "") != manifest_action:
+                raise HTTPException(status_code=409, detail="渲染记录的 action 与 manifest 不一致")
+            if action is not None and str(action) != manifest_action:
+                raise HTTPException(status_code=400, detail="action 与渲染 manifest 不一致")
+            artifact: Any
+            if kind == "atlas":
+                path_str = record.get("atlas_path")
+                artifact = manifest.get("atlas")
+            elif kind == "mask_atlas":
+                path_str = record.get("mask_atlas_path")
+                artifact = manifest.get("mask_atlas")
+            elif kind in {"frame", "mask_frame"}:
+                if not direction or frame is None:
+                    raise HTTPException(status_code=400, detail="帧文件需要 direction 与 frame")
+                entry = next((x for x in (manifest.get("frames") or {}).get(direction.upper(), []) if int(x.get("frame", -1)) == int(frame)), None)
+                if not entry:
+                    raise HTTPException(status_code=404, detail="帧不存在")
+                artifact = entry.get("beauty") if kind == "frame" else entry.get("mask")
+                if not isinstance(artifact, dict) or not artifact.get("path"):
+                    raise HTTPException(status_code=409, detail="帧产物元数据缺失")
+                rel = artifact["path"]
+                path_str = str(Path(manifest_path).parent / rel)
+            else:
+                raise HTTPException(status_code=400, detail="不支持的渲染文件类型")
+            if not path_str:
+                raise HTTPException(status_code=404, detail="渲染文件不存在")
+            path = _inside_workspace(settings, Path(path_str))
+            if not path.is_file():
+                raise HTTPException(status_code=404, detail="渲染文件缺失")
+            payload = path.read_bytes()
+            expected_sha = str((artifact or {}).get("sha256") or "").lower() if isinstance(artifact, dict) else ""
+            expected_bytes = artifact.get("bytes") if isinstance(artifact, dict) else None
+            if (
+                len(expected_sha) != 64
+                or not isinstance(expected_bytes, int)
+                or isinstance(expected_bytes, bool)
+                or len(payload) != expected_bytes
+                or hashlib.sha256(payload).hexdigest() != expected_sha
+            ):
+                raise HTTPException(status_code=409, detail="渲染产物校验失败：SHA-256 或字节数不一致")
+        return Response(content=payload, media_type="image/png")
 
     @api.post("/renders/{render_id}/retry")
     def retry_render(render_id: str):
@@ -1069,8 +1542,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         manifest_path_raw = record.get("manifest_path")
         if not manifest_path_raw:
             raise HTTPException(status_code=409, detail="渲染尚未完成或 manifest 不存在")
-        manifest_path = Path(str(manifest_path_raw)).resolve()
-        out_dir = manifest_path.parent
         try:
             raw = body.mask_png_base64.split(",", 1)[-1]
             png = base64.b64decode(raw, validate=True)
@@ -1087,13 +1558,43 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         from .godot_sprite_verify import reverify_render_after_edit
         from .render_events import RenderTimelineError, render_edit_lock
 
+        # Preflight action/version/ownership before any staging, copy or audit
+        # write.  A rejected request must leave every render directory intact.
+        initial_manifest_path = Path(str(manifest_path_raw)).resolve()
+        with render_edit_lock(initial_manifest_path.parent):
+            fresh = db.get_render_export(settings, render_id) or record
+            fresh_manifest_path = Path(str(fresh.get("manifest_path") or "")).resolve()
+            fresh_manifest = _read_json_file(fresh_manifest_path) if fresh_manifest_path.is_file() else None
+            _validate_mask_edit_identity(
+                fresh, fresh_manifest, render_id=render_id,
+                expected_action=body.action, expected_version=body.source_version,
+            )
+            needs_materialize = str(fresh_manifest.get("render_id") or "").strip() != render_id
+        if needs_materialize:
+            record = _materialize_render_alias(
+                settings, fresh, render_id=render_id,
+                source_manifest_path=fresh_manifest_path,
+                expected_action=body.action, expected_version=body.source_version,
+            )
+            manifest_path = Path(str(record.get("manifest_path") or "")).resolve()
+            out_dir = manifest_path.parent
+        else:
+            record = fresh
+            manifest_path = fresh_manifest_path
+            out_dir = manifest_path.parent
+
         staging: Path | None = None
         try:
             with render_edit_lock(out_dir):
                 record = db.get_render_export(settings, render_id) or record
-                manifest = _read_json_file(manifest_path)
-                if not isinstance(manifest, dict):
-                    raise HTTPException(status_code=409, detail="渲染尚未完成或 manifest 不存在")
+                manifest_path = Path(str(record.get("manifest_path") or "")).resolve()
+                out_dir = manifest_path.parent
+                manifest = _read_json_file(manifest_path) if manifest_path.is_file() else None
+                _validate_mask_edit_identity(
+                    record, manifest, render_id=render_id,
+                    expected_action=body.action, expected_version=body.source_version,
+                    require_owner=True,
+                )
                 direction = body.direction.upper()
                 items = (manifest.get("frames") or {}).get(direction) or []
                 entry = next((x for x in items if int(x.get("frame", -1)) == int(body.frame)), None)
@@ -1158,6 +1659,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     out_dir=staging,
                     update_manifest=True,
                     operation="mask_edit",
+                    report_manifest_path=out_dir / manifest_path.name,
                 )
                 if not reverify.get("ok"):
                     raise HTTPException(
@@ -1179,7 +1681,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 except Exception:
                     _restore_render_dir(out_dir, backup)
                     raise
-                shutil.rmtree(backup, ignore_errors=True)
+                _finish_render_swap(out_dir, backup)
                 _audit_render_edit(
                     out_dir,
                     render_id=render_id,
@@ -1226,7 +1728,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not events:
             events = _default_timeline_events(settings, asset_id, version, action)
             source = "manifest_default"
-        return {"asset_id": asset_id, "version": version, "action": action, "duration_seconds": duration, "events": events, "source": source, "sounds": _sound_library_public(settings)}
+        return {
+            "asset_id": asset_id, "version": version, "action": action, "duration_seconds": duration,
+            "revision": db.get_timeline_revision(settings, asset_id, version, action),
+            "events": events, "source": source, "sounds": _sound_library_public(settings),
+        }
 
     @api.put("/assets/{asset_id}/versions/{version}/timeline")
     def put_timeline(asset_id: str, version: str, body: TimelinePutBody):
@@ -1257,27 +1763,79 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "target": raw.get("target") if isinstance(raw.get("target"), dict) else {},
                 "metadata": raw.get("metadata") if isinstance(raw.get("metadata"), dict) else {},
             })
-        previous = db.list_timeline_events(settings, asset_id, version, body.action)
-        saved = db.replace_timeline_events(settings, asset_id=asset_id, version=version, action=body.action, events=normalized)
-        try:
-            synced = _sync_render_timeline_events(
-                settings,
-                asset_id,
-                version,
-                body.action,
-                saved,
-                previous_events=previous,
-            )
-        except Exception as exc:  # noqa: BLE001
-            db.replace_timeline_events(settings, asset_id=asset_id, version=version, action=body.action, events=previous)
-            from .render_events import RenderTimelineError
-            if isinstance(exc, RenderTimelineError):
+        from .render_events import RenderTimelineError, timeline_edit_lock
+
+        if body.expected_revision is not None and body.revision is not None and body.expected_revision != body.revision:
+            raise HTTPException(status_code=400, detail="expected_revision 与 revision 冲突")
+        client_expected = body.expected_revision if body.expected_revision is not None else body.revision
+        with timeline_edit_lock(settings, asset_id, version, body.action):
+            previous = db.list_timeline_events(settings, asset_id, version, body.action)
+            current_revision = db.get_timeline_revision(settings, asset_id, version, body.action)
+            if client_expected is not None and int(client_expected) != int(current_revision):
                 raise HTTPException(
-                    status_code=exc.status_code,
-                    detail={"code": exc.code, "message": str(exc)},
+                    status_code=409,
+                    detail={
+                        "code": "timeline_revision_conflict",
+                        "message": f"时间轴版本已变化: expected={client_expected}, current={current_revision}",
+                    },
+                )
+            try:
+                saved = db.replace_timeline_events(
+                    settings, asset_id=asset_id, version=version, action=body.action,
+                    events=normalized, expected_revision=current_revision,
+                )
+            except db.TimelineRevisionConflict as exc:
+                raise HTTPException(
+                    status_code=409,
+                    detail={"code": "timeline_revision_conflict", "message": str(exc)},
                 ) from exc
-            raise HTTPException(status_code=500, detail=f"渲染时间轴同步失败: {exc}") from exc
-        return {"asset_id": asset_id, "version": version, "action": body.action, "duration_seconds": duration, "events": saved, "sounds": _sound_library_public(settings), "source": "stored", "synced_renders": synced}
+            new_revision = current_revision + 1
+            try:
+                synced = _sync_render_timeline_events(
+                    settings,
+                    asset_id,
+                    version,
+                    body.action,
+                    saved,
+                    previous_events=previous,
+                )
+            except Exception as exc:  # noqa: BLE001
+                try:
+                    db.replace_timeline_events(
+                        settings, asset_id=asset_id, version=version, action=body.action,
+                        events=previous, expected_revision=new_revision,
+                    )
+                except db.TimelineRevisionConflict as rollback_exc:
+                    # Another writer (or replica) already committed a newer
+                    # revision.  Never overwrite that successful write with the
+                    # stale ``previous`` snapshot captured at request start.
+                    raise HTTPException(
+                        status_code=409,
+                        detail={
+                            "code": "timeline_revision_conflict",
+                            "message": f"时间轴同步失败且检测到并发更新，已保留较新的成功写入: {exc}",
+                        },
+                    ) from rollback_exc
+                except Exception as rollback_exc:  # noqa: BLE001
+                    raise HTTPException(
+                        status_code=500,
+                        detail={
+                            "code": "timeline_rollback_failed",
+                            "message": f"时间轴同步失败且数据库回滚失败: {exc}; rollback={rollback_exc}",
+                        },
+                    ) from rollback_exc
+                if isinstance(exc, RenderTimelineError):
+                    raise HTTPException(
+                        status_code=exc.status_code,
+                        detail={"code": exc.code, "message": str(exc)},
+                    ) from exc
+                raise HTTPException(status_code=500, detail=f"渲染时间轴同步失败: {exc}") from exc
+            final_revision = db.get_timeline_revision(settings, asset_id, version, body.action)
+        return {
+            "asset_id": asset_id, "version": version, "action": body.action, "duration_seconds": duration,
+            "revision": final_revision, "events": saved, "sounds": _sound_library_public(settings),
+            "source": "stored", "synced_renders": synced,
+        }
 
     # ------------------------------------------------------------------
     # P4 static-model generation (simulated by default; live gated)

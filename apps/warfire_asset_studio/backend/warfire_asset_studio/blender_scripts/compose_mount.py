@@ -33,6 +33,7 @@ WHEEL_SYNC_TOLERANCE_RATIO = 0.01
 WHEEL_SYNC_MIN_TOLERANCE_DEG = 0.5
 WHEEL_STEP_EPSILON_DEG = 0.05
 SAMPLE_COUNT = 25
+POSE_COMPOSITION_TOLERANCE_DEG = 0.5
 
 VALID_RIDER_POSES = ("cross_saddle", "seated_elephant", "standing_chariot")
 POSE_OFFSETS_DEG: dict[str, dict[str, tuple[float, float]]] = {
@@ -342,7 +343,11 @@ def apply_pose_to_action(action: bpy.types.Action, pose_name: str) -> dict[str, 
     """Compose the selected posture into real rotation channels of a copied rider clip."""
     offsets = rider_pose_offsets(pose_name)
     fcurves = list(iter_action_fcurves(action))
+    start, end = action_frame_range(action)
+    sample_keys = [round(float(value), 6) for value in sample_times(start, end)]
     modified_curves = 0
+    expected_samples: dict[str, list[list[float]]] = {}
+    expected_angles: dict[str, list[float]] = {}
     for bone_name, offset in offsets.items():
         path = f'pose.bones["{bone_name}"].rotation_quaternion'
         curves = {int(fc.array_index): fc for fc in fcurves if str(fc.data_path) == path}
@@ -351,13 +356,14 @@ def apply_pose_to_action(action: bpy.types.Action, pose_name: str) -> dict[str, 
             raise RuntimeError(
                 f"动作 {action.name} 缺少姿态骨骼 {bone_name} 的四元数通道: {missing}"
             )
-        frames: set[float] = set()
-        for fc in curves.values():
-            for key in fc.keyframe_points:
-                frames.add(round(float(key.co.x), 6))
-        if not frames:
-            frames.add(float(action_frame_range(action)[0]))
-        for frame in sorted(frames):
+        existing_frames = {
+            round(float(point.co.x), 6)
+            for curve in curves.values()
+            for point in curve.keyframe_points
+        }
+        frames = sorted(existing_frames | set(sample_keys))
+        expected_by_frame: dict[float, Quaternion] = {}
+        for frame in frames:
             raw_values = [float(curves[index].evaluate(frame)) for index in range(4)]
             base = Quaternion(raw_values)
             if base.magnitude <= 1e-8:
@@ -365,6 +371,9 @@ def apply_pose_to_action(action: bpy.types.Action, pose_name: str) -> dict[str, 
             composed = (offset @ base.normalized()).normalized()
             if composed.w < 0.0:
                 composed = Quaternion((-composed.w, -composed.x, -composed.y, -composed.z))
+            expected_by_frame[frame] = composed
+        for frame in frames:
+            composed = expected_by_frame[frame]
             for index in range(4):
                 curve = curves[index]
                 existing = next(
@@ -378,6 +387,14 @@ def apply_pose_to_action(action: bpy.types.Action, pose_name: str) -> dict[str, 
                 modified_curves += 1
         for curve in curves.values():
             curve.update()
+        expected_samples[bone_name] = [
+            [round(float(value), 8) for value in expected_by_frame[frame]]
+            for frame in sample_keys
+        ]
+        expected_angles[bone_name] = [
+            round(pose_angle_deg(expected_by_frame[frame]), 6)
+            for frame in sample_keys
+        ]
     return {
         "applied": True,
         "pose": pose_name,
@@ -387,6 +404,9 @@ def apply_pose_to_action(action: bpy.types.Action, pose_name: str) -> dict[str, 
             for bone, quat in offsets.items()
         },
         "modified_curves": modified_curves,
+        "sample_count": len(sample_keys),
+        "expected_samples": expected_samples,
+        "expected_angles_from_rest_deg": expected_angles,
     }
 
 
@@ -396,16 +416,30 @@ def evaluate_rider_pose_transform(
     action: bpy.types.Action,
     slot_identifier: str | None,
     pose_name: str,
+    pose_apply: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Read the evaluated pose-bone transforms back from the real selected action."""
+    """Read evaluated pose rotations and compare every sample to the composed target."""
     offsets = rider_pose_offsets(pose_name)
     activate_action(arm, action, slot_identifier)
     start, end = action_frame_range(action)
     times = sample_times(start, end)
+    expected_samples = pose_apply.get("expected_samples") if isinstance(pose_apply, dict) else None
+    if expected_samples is not None:
+        if not isinstance(expected_samples, dict):
+            raise RuntimeError("姿态合成样本格式非法")
+        for bone_name in offsets:
+            values = expected_samples.get(bone_name)
+            if not isinstance(values, list) or len(values) != len(times):
+                raise RuntimeError(
+                    f"姿态 {pose_name} 骨骼 {bone_name} 的期望样本数量不一致: "
+                    f"{len(values) if isinstance(values, list) else 'null'} != {len(times)}"
+                )
     evaluated: dict[str, Any] = {}
     max_angles = {bone_name: 0.0 for bone_name in offsets}
     max_quats: dict[str, Quaternion] = {}
-    for frame in times:
+    sample_angles: dict[str, list[float]] = {bone_name: [] for bone_name in offsets}
+    composition_errors: dict[str, float] = {bone_name: 0.0 for bone_name in offsets}
+    for sample_index, frame in enumerate(times):
         set_scene_frame(scene, frame)
         for bone_name in sorted(offsets):
             pb = arm.pose.bones.get(bone_name)
@@ -413,13 +447,50 @@ def evaluate_rider_pose_transform(
                 raise RuntimeError(f"骑手骨架缺少姿态骨骼: {bone_name}")
             actual = pb.matrix_basis.to_quaternion().normalized()
             angle = pose_angle_deg(actual)
+            sample_angles[bone_name].append(round(angle, 6))
             if angle >= max_angles[bone_name]:
                 max_angles[bone_name] = angle
                 max_quats[bone_name] = actual
+            if expected_samples is not None:
+                sample = expected_samples[bone_name][sample_index]
+                if not isinstance(sample, (list, tuple)) or len(sample) != 4:
+                    raise RuntimeError(
+                        f"姿态 {pose_name} 骨骼 {bone_name} 的期望四元数样本格式非法: sample={sample!r}"
+                    )
+                try:
+                    expected_values = [float(value) for value in sample]
+                except (TypeError, ValueError) as exc:
+                    raise RuntimeError(
+                        f"姿态 {pose_name} 骨骼 {bone_name} 的期望四元数样本非数值"
+                    ) from exc
+                if not all(math.isfinite(value) for value in expected_values):
+                    raise RuntimeError(
+                        f"姿态 {pose_name} 骨骼 {bone_name} 的期望四元数样本含非有限值"
+                    )
+                expected_quat = Quaternion(expected_values)
+                if expected_quat.magnitude <= 1e-8:
+                    raise RuntimeError(
+                        f"姿态 {pose_name} 骨骼 {bone_name} 的期望四元数样本为零向量"
+                    )
+                expected = expected_quat.normalized()
+                actual_angle = float(actual.rotation_difference(expected).angle)
+                if actual_angle > math.pi:
+                    actual_angle = 2.0 * math.pi - actual_angle
+                composition_errors[bone_name] = max(
+                    composition_errors[bone_name], math.degrees(max(0.0, actual_angle))
+                )
+    deactivate_action(arm)
+    max_composition_error = max(composition_errors.values(), default=0.0)
+    if expected_samples is not None and max_composition_error > POSE_COMPOSITION_TOLERANCE_DEG:
+        raise RuntimeError(
+            f"姿态 {pose_name} 合成结果与期望四元数不一致: max_error={max_composition_error:.5f}°"
+        )
     for bone_name in sorted(offsets):
         evaluated[bone_name] = {
             "quaternion": [round(float(value), 8) for value in max_quats[bone_name]],
             "angle_from_rest_deg": round(max_angles[bone_name], 6),
+            "max_composition_error_deg": round(composition_errors[bone_name], 6),
+            "sample_angles_deg": sample_angles[bone_name],
         }
     min_angle = min(max_angles.values())
     max_angle = max(max_angles.values())
@@ -435,6 +506,8 @@ def evaluate_rider_pose_transform(
         "min_angle_from_rest_deg": round(min_angle, 6),
         "max_angle_from_rest_deg": round(max_angle, 6),
         "sample_count": len(times),
+        "composition_verified": expected_samples is not None,
+        "max_composition_error_deg": round(max_composition_error, 6),
     }
 
 
@@ -947,26 +1020,43 @@ def evaluate_mount_actions(
 
     wheel_verification: dict[str, Any]
     best_wheels: dict[str, Any] = {}
+    rolling_wheel_action_checks: dict[str, Any] = {}
     if wheel_specs:
-        candidates = [
-            (action_name, data)
-            for action_name, data in action_results.items()
-            if data["wheel_verification"].get("ok")
-            and all(
-                float((data["wheel_verification"].get("wheels") or {}).get(spec["bone"], {}).get("total_turn_deg") or 0.0)
-                >= WHEEL_MIN_TURN_DEG
+        rolling_failures: dict[str, Any] = {}
+        for action_name, data in action_results.items():
+            verification = data["wheel_verification"]
+            reports = verification.get("wheels") or {}
+            rotates = any(
+                float(report.get("total_turn_deg") or 0.0) >= WHEEL_MIN_TURN_DEG
+                for report in reports.values()
+            )
+            if not rotates:
+                continue
+            rolling_wheel_action_checks[action_name] = verification
+            all_wheels_turn = all(
+                float(reports.get(spec["bone"], {}).get("total_turn_deg") or 0.0) >= WHEEL_MIN_TURN_DEG
                 for spec in wheel_specs
             )
-        ]
-        if not candidates:
+            if verification.get("ok") is not True or not all_wheels_turn:
+                rolling_failures[action_name] = verification.get("errors") or ["联合门禁未通过"]
+        if rolling_failures:
+            raise RuntimeError(
+                "载具轮轴逐动作验收失败（每个应滚动动作都必须满足轴/方向/比例/同步）: "
+                + json.dumps(rolling_failures, ensure_ascii=False)[:1600]
+            )
+        if not rolling_wheel_action_checks:
             failures = {
                 action_name: data["wheel_verification"].get("errors") or ["联合门禁未通过"]
                 for action_name, data in action_results.items()
             }
             raise RuntimeError(
-                "载具轮轴联合验收失败（旋转轴/方向/滚动比/左右同步/同一动作）: "
+                "载具轮轴联合验收失败（缺少符合最低转角的滚动动作）: "
                 + json.dumps(failures, ensure_ascii=False)[:1600]
             )
+        candidates = [
+            (action_name, action_results[action_name])
+            for action_name in rolling_wheel_action_checks
+        ]
         selected_action, selected_data = max(
             candidates,
             key=lambda item: min(
@@ -1053,6 +1143,7 @@ def evaluate_mount_actions(
     return {
         "wheel_rotation_deg": best_wheels,
         "wheel_verification": wheel_verification,
+        "rolling_wheel_action_checks": rolling_wheel_action_checks,
         "seat_verification": {
             "action": seat_action,
             "sample_count": sample_count,
@@ -1186,6 +1277,7 @@ def main() -> int:
 
             mapped_actions: list[dict[str, Any]] = []
             mapped_by_source: dict[str, tuple[bpy.types.Action, str | None]] = {}
+            pose_applications: dict[str, dict[str, Any]] = {}
             if rider_arm.animation_data is not None:
                 rider_arm.animation_data.action = None
             for imported, source_name in action_pairs:
@@ -1203,6 +1295,10 @@ def main() -> int:
                     if is_root_motion_location_path(str(fc.data_path))
                 )
                 pose_apply = apply_pose_to_action(copied, pose_name)
+                pose_check = evaluate_rider_pose_transform(
+                    scene, rider_arm, copied, slot_id, pose_name, pose_apply=pose_apply
+                )
+                pose_applications[source_name] = pose_apply
                 mapped_fingerprint = action_fingerprint(copied)
                 stash_action_track(rider_arm, copied, slot_id)
                 mapped_by_source[source_name] = (copied, slot_id)
@@ -1222,6 +1318,12 @@ def main() -> int:
                     "pose": pose_name,
                     "pose_transform_bones": pose_apply["target_bones"],
                     "pose_modified_curves": int(pose_apply["modified_curves"]),
+                    "pose_expected_samples_deg": pose_apply.get("expected_angles_from_rest_deg") or {},
+                    "pose_verification": {
+                        "composition_verified": bool(pose_check.get("composition_verified")),
+                        "max_composition_error_deg": float(pose_check.get("max_composition_error_deg") or 0.0),
+                        "sample_count": int(pose_check.get("sample_count") or 0),
+                    },
                 })
             # Keep the untouched imported actions in the editable .blend as named
             # source archives; only the mapped copies are exported to glTF.
@@ -1251,6 +1353,7 @@ def main() -> int:
 
             selected_mapped, selected_slot = mapped_by_source[requested_action]
             selected_meta = next(item for item in mapped_actions if item["source_action"] == requested_action)
+            selected_pose_apply = pose_applications.get(requested_action) or {}
             activate_action(rider_arm, selected_mapped, selected_slot or selected_slot_id)
 
             hips = rider_arm.data.bones.get("hips")
@@ -1302,7 +1405,7 @@ def main() -> int:
                 "selected_slot": selected_slot or selected_slot_id,
                 "pose": pose_name,
                 "pose_offsets": {name: [round(float(v), 8) for v in quat] for name, quat in pose_offsets.items()},
-                "pose_apply": pose_apply,
+                "pose_apply": selected_pose_apply,
                 "rider_bones": len(rider_arm.data.bones),
                 "mapped_actions": mapped_actions,
                 "selected_meta": selected_meta,
@@ -1330,6 +1433,7 @@ def main() -> int:
             rest_offset_m = (rest_hips_pos - seat_translation).length
             pose_transform = evaluate_rider_pose_transform(
                 scene, arm, internal["selected_action"], internal["selected_slot"], internal["pose"],
+                pose_apply=internal.get("pose_apply"),
             )
             eval_result = evaluate_rider_action(scene, arm, internal["selected_action"], internal["selected_slot"])
             duplicate_root = bool(eval_result["duplicate_root_motion"])
@@ -1433,6 +1537,7 @@ def main() -> int:
             "wheel_bones": wheel_bones,
             "wheel_rotation_deg": mount_eval["wheel_rotation_deg"],
             "wheel_verification": mount_eval["wheel_verification"],
+            "rolling_wheel_action_checks": mount_eval["rolling_wheel_action_checks"],
             "seat_verification": mount_eval["seat_verification"],
             "mount_action_details": mount_eval["action_details"],
             "duplicate_seat_used": duplicate_seat_used or bool(mount_eval["seat_verification"]["pair_distance_min_m"] and min(mount_eval["seat_verification"]["pair_distance_min_m"].values()) <= POSITION_TOLERANCE_M),

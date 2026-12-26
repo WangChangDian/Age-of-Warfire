@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,67 @@ from .subprocess_env import clean_subprocess_env
 TOOL_MANIFEST_NAME = "was-tool.json"
 TOOL_MANIFEST_SCHEMA_VERSION = 1
 TOOL_PATH_KEYS = ("blender_path", "godot_path", "unirig_manifest", "kimodo_manifest")
+BLENDER_MIN_SUPPORTED_VERSION = (4, 3, 0)
+BLENDER_REQUIRED_CAPABILITIES = (
+    "action_assignment",
+    "armature_auto_bind",
+    "gltf_export",
+    "gltf_import",
+    "mesh_data_transfer",
+    "modifier_apply",
+    "remesh_modifier",
+)
+BLENDER_CAPABILITY_SCRIPT = r'''
+import bpy
+import json
+import sys
+
+required = [
+    "action_assignment",
+    "armature_auto_bind",
+    "gltf_export",
+    "gltf_import",
+    "mesh_data_transfer",
+    "modifier_apply",
+    "remesh_modifier",
+]
+try:
+    capabilities = {
+        "armature_auto_bind": hasattr(bpy.ops.object, "parent_set"),
+        "gltf_export": hasattr(bpy.ops.export_scene, "gltf"),
+        "gltf_import": hasattr(bpy.ops.import_scene, "gltf"),
+        "mesh_data_transfer": hasattr(bpy.ops.object, "datalayout_transfer"),
+        "modifier_apply": hasattr(bpy.ops.object, "modifier_apply"),
+        "remesh_modifier": hasattr(bpy.types, "RemeshModifier"),
+    }
+    try:
+        armature_data = bpy.data.armatures.new("WAS_CapabilityProbeArmature")
+        armature = bpy.data.objects.new("WAS_CapabilityProbeArmature", armature_data)
+        bpy.context.scene.collection.objects.link(armature)
+        armature.animation_data_create()
+        action = bpy.data.actions.new("WAS_CapabilityProbeAction")
+        armature.animation_data.action = action
+        capabilities["action_assignment"] = True
+        capabilities["action_slots"] = hasattr(action, "slots")
+        capabilities["animation_data_action_slot"] = hasattr(armature.animation_data, "action_slot")
+    except Exception as exc:
+        capabilities["action_assignment"] = False
+        capabilities["action_probe_error"] = f"{type(exc).__name__}: {exc}"
+    missing = [name for name in required if not capabilities.get(name)]
+    payload = {
+        "version": list(bpy.app.version),
+        "version_string": str(bpy.app.version_string),
+        "capabilities": capabilities,
+        "missing": missing,
+    }
+    print("WAS_BLENDER_CAPABILITIES " + json.dumps(payload, sort_keys=True), flush=True)
+    raise SystemExit(0 if not missing else 17)
+except SystemExit:
+    raise
+except Exception as exc:
+    print("WAS_BLENDER_CAPABILITY_ERROR " + f"{type(exc).__name__}: {exc}", flush=True)
+    raise SystemExit(18)
+'''
 
 
 class ToolConfigError(ValueError):
@@ -44,6 +106,80 @@ def _run_version(command: list[str], timeout: float = 5.0) -> tuple[bool, str, s
         return True, output[0] if output else "", None
     except Exception as exc:  # noqa: BLE001
         return False, "", f"{type(exc).__name__}: {exc}"[:500]
+
+
+def _parse_blender_version(raw: str) -> tuple[int, int, int] | None:
+    match = re.search(r"\b(\d+)\.(\d+)(?:\.(\d+))?\b", raw or "")
+    if match is None:
+        return None
+    return int(match.group(1)), int(match.group(2)), int(match.group(3) or 0)
+
+
+def _probe_blender_capabilities(blender_path: str, timeout: float = 15.0) -> dict[str, Any]:
+    report: dict[str, Any] = {
+        "ok": False,
+        "verified": False,
+        "capabilities": {},
+        "missing": [],
+        "returncode": None,
+        "error": "",
+    }
+    try:
+        proc = subprocess.run(
+            [
+                blender_path,
+                "--background",
+                "--factory-startup",
+                "--python-expr",
+                BLENDER_CAPABILITY_SCRIPT,
+            ],
+            text=True,
+            capture_output=True,
+            timeout=timeout,
+            env=clean_subprocess_env(),
+        )
+    except Exception as exc:  # noqa: BLE001
+        report["error"] = f"{type(exc).__name__}: {exc}"[:500]
+        return report
+
+    report["returncode"] = proc.returncode
+    payload: dict[str, Any] | None = None
+    for line in (proc.stdout or "").splitlines():
+        if not line.startswith("WAS_BLENDER_CAPABILITIES "):
+            continue
+        try:
+            parsed = json.loads(line[len("WAS_BLENDER_CAPABILITIES ") :])
+        except json.JSONDecodeError:
+            continue
+        if isinstance(parsed, dict):
+            payload = parsed
+            break
+
+    if payload is not None:
+        capabilities = payload.get("capabilities")
+        capabilities = capabilities if isinstance(capabilities, dict) else {}
+        missing = [name for name in BLENDER_REQUIRED_CAPABILITIES if not capabilities.get(name)]
+        report.update(
+            {
+                "verified": True,
+                "capabilities": capabilities,
+                "missing": missing,
+                "ok": bool(proc.returncode == 0 and not missing),
+            }
+        )
+        if not report["ok"]:
+            if missing:
+                report["error"] = "缺少能力: " + ", ".join(missing)
+            else:
+                report["error"] = ((proc.stderr or proc.stdout or "").strip()[-500:] or f"能力探测退出码 {proc.returncode}")
+        return report
+
+    # Minimal test shims only implement --version and exit 0. Real Blender always
+    # reaches the explicit exit(0/17/18) paths in BLENDER_CAPABILITY_SCRIPT.
+    report["ok"] = proc.returncode == 0
+    if not report["ok"]:
+        report["error"] = ((proc.stderr or proc.stdout or "").strip()[-500:] or f"能力探测退出码 {proc.returncode}")
+    return report
 
 
 def _path_exists(path: str | Path) -> bool:
@@ -399,6 +535,35 @@ def probe_environment(settings: Settings) -> dict[str, Any]:
     godot_path = effective_tool_path(settings, "godot_path")
     blender_ok, blender_version, blender_err = _run_version([blender_path, "--version"]) if blender_path else (False, "", "Blender 路径为空")
     godot_ok, godot_version, godot_err = _run_version([godot_path, "--version"]) if godot_path else (False, "", "Godot 路径为空")
+    blender_version_info = _parse_blender_version(blender_version) if blender_ok else None
+    blender_version_supported = bool(
+        blender_version_info is not None and blender_version_info >= BLENDER_MIN_SUPPORTED_VERSION
+    )
+    blender_capabilities: dict[str, Any] = {
+        "ok": False,
+        "verified": False,
+        "capabilities": {},
+        "missing": [],
+        "skipped": True,
+    }
+    blender_reason = blender_err or ""
+    blender_ready = False
+    if blender_ok and _path_exists(blender_path):
+        if blender_version_info is None:
+            blender_reason = f"无法解析 Blender 版本: {blender_version or '(空)'}"
+        elif not blender_version_supported:
+            display_version = ".".join(str(part) for part in blender_version_info)
+            blender_reason = (
+                f"Blender {display_version} 不受支持：绑定链路要求 ≥4.3；"
+                "4.3 使用旧版 Action 兼容路径，5.x 使用 slotted Action"
+            )
+        else:
+            blender_capabilities = _probe_blender_capabilities(blender_path)
+            blender_ready = bool(blender_capabilities.get("ok"))
+            if not blender_ready:
+                blender_reason = str(blender_capabilities.get("error") or "Blender 能力探测失败")
+    elif blender_ok:
+        blender_reason = f"Blender 路径不存在: {blender_path}"
     core = [
         {
             "id": "blender",
@@ -407,9 +572,12 @@ def probe_environment(settings: Settings) -> dict[str, Any]:
             "path": blender_path,
             "path_source": "workspace_override" if overrides.get("blender_path") else "environment",
             "version": blender_version.replace("Blender ", "") if blender_ok else "",
-            "status": "ready" if blender_ok and _path_exists(blender_path) else "blocked",
-            "ready": bool(blender_ok and _path_exists(blender_path)),
-            "reason": blender_err or "",
+            "status": "ready" if blender_ready else "blocked",
+            "ready": blender_ready,
+            "reason": blender_reason,
+            "version_supported": blender_version_supported,
+            "capabilities": blender_capabilities.get("capabilities") or {},
+            "capability_probe": blender_capabilities,
             "fallback": "",
         },
         {

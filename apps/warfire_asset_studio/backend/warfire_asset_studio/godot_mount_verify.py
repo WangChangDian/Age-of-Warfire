@@ -41,6 +41,7 @@ const WHEEL_SYNC_MIN_TOLERANCE_DEG := 0.5
 const WHEEL_STEP_EPSILON_DEG := 0.05
 const RIDER_POSE_TARGET_BONES := ["thigh.L", "thigh.R", "shin.L", "shin.R"]
 const RIDER_POSE_MIN_DELTA_DEG := 2.0
+const RIDER_POSE_SAMPLE_TOLERANCE_DEG := 0.5
 const SAMPLE_COUNT := 25
 
 var expected_riders: int = __EXPECTED_RIDERS__
@@ -50,6 +51,7 @@ var expected_wheels: Array = __EXPECTED_WHEELS__
 var expected_wheel_specs: Array = __EXPECTED_WHEEL_SPECS__
 var expected_mount_actions: Array = __EXPECTED_MOUNT_ACTIONS__
 var expected_preserved_clips: Array = __EXPECTED_PRESERVED_CLIPS__
+var expected_rolling_actions: Array = __EXPECTED_ROLLING_ACTIONS__
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -536,7 +538,8 @@ func evaluate_rider_clip(
 	clip_name: String,
 	expected_seat: String,
 	track_info: Dictionary,
-	expected_pose: String = ""
+	expected_pose: String = "",
+	expected_pose_samples: Dictionary = {}
 ) -> Dictionary:
 	var clip := find_clip(players, clip_name)
 	if clip.is_empty():
@@ -547,6 +550,7 @@ func evaluate_rider_clip(
 	var pose_skeleton: Skeleton3D = null
 	var pose_bone_indices: Dictionary = {}
 	var pose_max_delta: Dictionary = {}
+	var pose_sample_angles: Dictionary = {}
 	if expected_pose != "" and rider_runtime.has(expected_seat):
 		var target_group: Dictionary = rider_runtime[expected_seat]
 		pose_skeleton = target_group["skeleton"] as Skeleton3D
@@ -561,6 +565,7 @@ func evaluate_rider_clip(
 			if pose_idx >= 0:
 				pose_bone_indices[str(bone_name)] = pose_idx
 				pose_max_delta[str(bone_name)] = 0.0
+				pose_sample_angles[str(bone_name)] = []
 	stop_and_reset(players, skeletons)
 	await process_frame
 	var start_root: Dictionary = {}
@@ -603,6 +608,8 @@ func evaluate_rider_clip(
 				var pose_delta := quat_shortest_delta(rest_q, pose_q)
 				var pose_angle_deg := rad_to_deg(2.0 * acos(clampf(pose_delta.w, -1.0, 1.0)))
 				pose_max_delta[bone_name] = max(float(pose_max_delta[bone_name]), pose_angle_deg)
+				if pose_sample_angles.has(bone_name):
+					(pose_sample_angles[bone_name] as Array).append(pose_angle_deg)
 		for seat in rider_runtime.keys():
 			var group: Dictionary = rider_runtime[seat]
 			var skeleton := group["skeleton"] as Skeleton3D
@@ -621,6 +628,25 @@ func evaluate_rider_clip(
 				max_upper_deg[seat][key] = max(float(max_upper_deg[seat][key]), angle_deg)
 				max_upper_pos[seat][key] = max(float(max_upper_pos[seat][key]), pos_delta)
 	stop_and_reset(players, skeletons)
+
+	var pose_samples_checked := false
+	var pose_samples_ok := true
+	var pose_sample_max_error := 0.0
+	if expected_pose != "" and not expected_pose_samples.is_empty():
+		pose_samples_checked = true
+		for bone_name in RIDER_POSE_TARGET_BONES:
+			var expected_angles: Array = expected_pose_samples.get(str(bone_name), [])
+			var actual_angles: Array = pose_sample_angles.get(str(bone_name), [])
+			if expected_angles.is_empty() or expected_angles.size() != actual_angles.size():
+				pose_samples_ok = false
+				continue
+			for sample_index in range(expected_angles.size()):
+				pose_sample_max_error = max(
+					pose_sample_max_error,
+					abs(float(expected_angles[sample_index]) - float(actual_angles[sample_index]))
+				)
+		if pose_sample_max_error > RIDER_POSE_SAMPLE_TOLERANCE_DEG:
+			pose_samples_ok = false
 
 	var per_seat := {}
 	var overall_root := 0.0
@@ -703,6 +729,8 @@ func evaluate_rider_clip(
 			pose_min_delta = min(pose_min_delta, delta_value)
 			if delta_value < RIDER_POSE_MIN_DELTA_DEG:
 				pose_transform_applied = false
+		if pose_samples_checked and not pose_samples_ok:
+			pose_transform_applied = false
 	var expected_result := {
 		"clip": clip_name,
 		"seat_id": expected_seat,
@@ -725,6 +753,10 @@ func evaluate_rider_clip(
 		"pose_transform_applied": pose_transform_applied,
 		"pose_max_delta_deg": pose_max_delta,
 		"pose_min_delta_deg": pose_min_delta,
+		"pose_samples_checked": pose_samples_checked,
+		"pose_samples_ok": pose_samples_ok,
+		"pose_sample_max_error_deg": pose_sample_max_error,
+		"pose_sample_angles_deg": pose_sample_angles,
 		"seats": per_seat,
 		"sampled_frames": times.size(),
 	}
@@ -933,6 +965,7 @@ func run() -> void:
 	for item in expected_rider_clips:
 		rider_clip_names.append(str(item["clip"]))
 	var rider_action_checks: Dictionary = {}
+	var rider_action_checks_by_clip: Dictionary = {}
 	var rider_root_nonconstant_tracks := 0
 	var max_rider_root := 0.0
 	for item in expected_rider_clips:
@@ -948,12 +981,15 @@ func run() -> void:
 		var anim := clip["animation"] as Animation
 		var track_info := collect_track_info(ap, anim, skeletons)
 		var expected_pose := str(item.get("pose", ""))
-		var eval_result := await evaluate_rider_clip(players, skeletons, rider_runtime, clip_name, seat_id, track_info, expected_pose)
+		var expected_pose_samples: Dictionary = item.get("pose_expected_samples_deg", {}) if item.get("pose_expected_samples_deg", {}) is Dictionary else {}
+		var eval_result := await evaluate_rider_clip(players, skeletons, rider_runtime, clip_name, seat_id, track_info, expected_pose, expected_pose_samples)
 		if not bool(eval_result.get("ok", false)):
 			result["errors"].append(str(eval_result.get("error", "rider clip evaluation failed")))
 			continue
 		var data: Dictionary = eval_result["data"]
-		rider_action_checks[seat_id] = data
+		rider_action_checks_by_clip[clip_name] = data
+		if bool(item.get("selected", false)) or not rider_action_checks.has(seat_id):
+			rider_action_checks[seat_id] = data
 		rider_root_nonconstant_tracks += int(data["root_hips_nonconstant_position_tracks"])
 		max_rider_root = max(max_rider_root, float(data["root_motion_max_displacement_m"]))
 		if int(data["bone_tracks"]) <= 0:
@@ -973,6 +1009,7 @@ func run() -> void:
 		if expected_pose != "" and not bool(data.get("pose_transform_applied", false)):
 			result["errors"].append("rider pose transform not applied in Godot: pose=" + expected_pose + " clip=" + clip_name)
 	result["rider_action_checks"] = rider_action_checks
+	result["rider_action_checks_by_clip"] = rider_action_checks_by_clip
 	result["rider_root_translation_tracks"] = rider_root_nonconstant_tracks
 	result["rider_root_motion_max_displacement_m"] = max_rider_root
 
@@ -1092,6 +1129,40 @@ func run() -> void:
 			"hips_positions": hips_positions,
 			"sample_count": times.size(),
 		}
+
+	var rolling_wheel_action_checks: Dictionary = {}
+	var rolling_wheel_failures: Dictionary = {}
+	if not wheel_specs.is_empty():
+		for clip_name in mount_samples.keys():
+			var verification: Dictionary = mount_samples[clip_name]["wheel_verification"]
+			var reports: Dictionary = verification.get("wheels", {})
+			var rotates := false
+			for spec in wheel_specs:
+				var bone := str((spec as Dictionary)["bone"])
+				var turn := absf(float((reports.get(bone, {}) as Dictionary).get("total_turn_deg", 0.0)))
+				if turn >= WHEEL_MIN_TURN_DEG:
+					rotates = true
+			if not rotates:
+				continue
+			rolling_wheel_action_checks[clip_name] = verification
+			var all_turn := true
+			for spec in wheel_specs:
+				var bone := str((spec as Dictionary)["bone"])
+				var turn := absf(float((reports.get(bone, {}) as Dictionary).get("total_turn_deg", 0.0)))
+				if turn < WHEEL_MIN_TURN_DEG:
+					all_turn = false
+			if not bool(verification.get("ok", false)) or not all_turn:
+				rolling_wheel_failures[clip_name] = verification.get("errors", [])
+		for expected_action in expected_rolling_actions:
+			var expected_name := str(expected_action)
+			if not mount_samples.has(expected_name):
+				rolling_wheel_failures[expected_name] = ["缺失应滚动动作片段"]
+				continue
+			if not rolling_wheel_action_checks.has(expected_name):
+				rolling_wheel_failures[expected_name] = ["应滚动动作未产生满足最低阈值的轮轴旋转"]
+		if not rolling_wheel_failures.is_empty():
+			result["errors"].append("wheel rolling action checks failed in Godot: " + JSON.stringify(rolling_wheel_failures))
+	result["rolling_wheel_action_checks"] = rolling_wheel_action_checks
 
 	var wheel_rotation_deg: Dictionary = {}
 	if wheel_specs.is_empty():
@@ -1322,6 +1393,7 @@ def verify_mount_glb(
     expected_rider_clips: list[dict[str, Any]] | None = None,
     expected_mount_actions: list[str] | None = None,
     expected_preserved_clips: list[str] | None = None,
+    expected_rolling_actions: list[str] | None = None,
     timeout: int = 120,
 ) -> dict[str, Any]:
     project_dir = out_dir / "godot_mount_project"
@@ -1367,6 +1439,7 @@ def verify_mount_glb(
         .replace("__EXPECTED_WHEEL_SPECS__", json.dumps(wheel_specs, ensure_ascii=False))
         .replace("__EXPECTED_MOUNT_ACTIONS__", json.dumps(list(expected_mount_actions or []), ensure_ascii=False))
         .replace("__EXPECTED_PRESERVED_CLIPS__", json.dumps(list(expected_preserved_clips or []), ensure_ascii=False))
+        .replace("__EXPECTED_ROLLING_ACTIONS__", json.dumps(list(expected_rolling_actions or []), ensure_ascii=False))
     )
     (project_dir / "verify_mount.gd").write_text(script, encoding="utf-8")
     temp_dir = project_dir / ".tmp"

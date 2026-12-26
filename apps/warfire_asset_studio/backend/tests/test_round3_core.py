@@ -121,7 +121,7 @@ class Round3CoreTests(unittest.TestCase):
     # R3-03 render cache validation
     # ------------------------------------------------------------------
     def _render_cache_fixture(self) -> tuple[Path, dict, dict]:
-        out = self.root / "render_cache_case"
+        out = self.workspace / "render_cache_case"
         (out / "atlases").mkdir(parents=True)
         (out / "frames" / "static" / "S").mkdir(parents=True)
         (out / "sounds").mkdir(parents=True)
@@ -137,11 +137,20 @@ class Round3CoreTests(unittest.TestCase):
         sound.write_bytes(b"RIFFsound")
         events_path = out / "events.json"
         events_path.write_text(json.dumps({"schema_version": 1, "action": "static", "events": []}) + "\n", encoding="utf-8")
+        manifest_path = out / "manifest.json"
         report_path = out / "godot_sprite_report.json"
-        report_path.write_text('{"ok": true}\n', encoding="utf-8")
+        report_payload = {
+            "ok": True,
+            "errors": [],
+            "source_manifest": str(manifest_path.resolve()),
+            "render_id": "render_cached",
+            "godot_result": {"ok": True, "cells_checked": 1},
+        }
+        report_path.write_text(json.dumps(report_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        dependency_sha256 = "b" * 64
         manifest = {
             "schema_version": 1,
-            "render_id": "render_cache_case",
+            "render_id": "render_cached",
             "asset_id": "asset_cache_case",
             "source_version": "v0001",
             "operation": "sprite_render",
@@ -169,12 +178,21 @@ class Round3CoreTests(unittest.TestCase):
             "events": [],
             "events_manifest": "events.json",
             "events_manifest_sha256": sha256_file(events_path),
+            "render_dependencies_sha256": dependency_sha256,
             "sounds": [{"id": "sound.step", "path": "sounds/sound_step.wav", "sha256": sha256_file(sound), "bytes": sound.stat().st_size}],
             "quality": {"ok": True, "checks": [{"id": "dimensions", "status": "pass", "detail": "ok"}]},
-            "godot": {"ok": True, "report": "godot_sprite_report.json", "result": {"cells_checked": 1}},
+            "godot": {
+                "ok": True,
+                "report": "godot_sprite_report.json",
+                "report_sha256": sha256_file(report_path),
+                "result": {"ok": True, "cells_checked": 1},
+            },
             "files": [],
         }
-        manifest_path = out / "manifest.json"
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        report_payload["source_manifest"] = str(manifest_path.resolve())
+        report_path.write_text(json.dumps(report_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        manifest["godot"]["report_sha256"] = sha256_file(report_path)
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         cached = {
             "id": "render_cached", "state": "passed", "source_version": "v0001", "action": "static",
@@ -195,7 +213,7 @@ class Round3CoreTests(unittest.TestCase):
                 asset_id="asset_cache_case",
                 source_version={"version": "v0001"},
                 action="static", static=True, fps=1, frame_size=32, loop=False,
-                directions=["S"], supersample=1,
+                directions=["S"], supersample=1, dependency_sha256="b" * 64,
             )
 
         ok, _manifest, reason = validate()
@@ -219,6 +237,10 @@ class Round3CoreTests(unittest.TestCase):
             ("frames_missing", lambda m: m["frames"].update({"S": []}), "frames_count_mismatch"),
             ("atlas_traversal", lambda m: m["atlas"].update({"path": "../escape.png"}), "atlas_artifact_outside_output_dir"),
             ("events_sha", lambda m: m.update({"events_manifest_sha256": "0" * 64}), "events_manifest_sha256_mismatch"),
+            ("events_sha_missing", lambda m: m.pop("events_manifest_sha256", None), "events_manifest_sha256_missing"),
+            ("dependencies", lambda m: m.update({"render_dependencies_sha256": "c" * 64}), "render_dependencies_mismatch"),
+            ("godot_report_sha", lambda m: m["godot"].update({"report_sha256": "d" * 64}), "godot_report_sha256_mismatch"),
+            ("godot_result", lambda m: m["godot"].update({"result": {"ok": True, "cells_checked": 2}}), "godot_report_result_mismatch"),
             ("sound_bytes_type", lambda m: m["sounds"][0].update({"bytes": "not-int"}), "sound_artifact_bytes_invalid"),
         ]
         for label, mutate, expected_reason in mutations:
@@ -238,23 +260,88 @@ class Round3CoreTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("atlas_artifact_sha256_mismatch", reason)
         atlas.write_bytes(b"atlas-bytes")
-        mask_frame = self.root / "render_cache_case" / "frames" / "static" / "S" / "frame_000_mask.png"
+        out_dir = Path(cached["manifest_path"]).parent
+        mask_frame = out_dir / "frames" / "static" / "S" / "frame_000_mask.png"
         mask_frame.write_bytes(b"mask-framX")
         ok, _payload, reason = validate()
         self.assertFalse(ok)
         self.assertIn("frame_mask_artifact_sha256_mismatch", reason)
         mask_frame.write_bytes(b"mask-frame")
-        events_path = self.root / "render_cache_case" / "events.json"
+        events_path = out_dir / "events.json"
         events_path.write_text("{broken", encoding="utf-8")
         ok, _payload, reason = validate()
         self.assertFalse(ok)
         self.assertIn("events_manifest", reason)
         events_path.write_text(json.dumps({"schema_version": 1, "action": "static", "events": []}) + "\n", encoding="utf-8")
+        # A different, syntactically valid events.json must not reuse the cache.
+        events_path.write_text(
+            json.dumps({"schema_version": 1, "action": "static", "events": [{"event_type": "audio_step"}]}) + "\n",
+            encoding="utf-8",
+        )
+        ok, _payload, reason = validate()
+        self.assertFalse(ok)
+        self.assertIn("events_manifest_sha256_mismatch", reason)
+        events_path.write_text(json.dumps({"schema_version": 1, "action": "static", "events": []}) + "\n", encoding="utf-8")
+        # Even a forged matching file hash must match manifest.events and action.
+        tampered_manifest = copy.deepcopy(original_manifest)
+        events_payload = {"schema_version": 1, "action": "static", "events": [{"event_type": "audio_step"}]}
+        events_path.write_text(json.dumps(events_payload) + "\n", encoding="utf-8")
+        tampered_manifest["events_manifest_sha256"] = sha256_file(events_path)
+        manifest_path.write_text(json.dumps(tampered_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        ok, _payload, reason = validate()
+        self.assertFalse(ok)
+        self.assertIn("events_manifest_payload_mismatch", reason)
+        manifest_path.write_text(json.dumps(original_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        events_path.write_text(json.dumps({"schema_version": 1, "action": "static", "events": []}) + "\n", encoding="utf-8")
+        # Valid JSON report that says ok=false is rejected even if its SHA matches.
         report = Path(cached["report_path"])
+        bad_report = {"ok": False, "errors": ["forged"], "source_manifest": str(manifest_path.resolve()), "godot_result": {"ok": False}}
+        report.write_text(json.dumps(bad_report) + "\n", encoding="utf-8")
+        forged_manifest = copy.deepcopy(original_manifest)
+        forged_manifest["godot"]["report_sha256"] = sha256_file(report)
+        manifest_path.write_text(json.dumps(forged_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        ok, _payload, reason = validate()
+        self.assertFalse(ok)
+        self.assertIn("godot_report_not_ok", reason)
+        manifest_path.write_text(json.dumps(original_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         report.unlink()
         ok, _payload, reason = validate()
         self.assertFalse(ok)
         self.assertEqual(reason, "godot_report_mismatch")
+
+    def test_render_dependency_fingerprint_tracks_templates_and_sound_bytes(self) -> None:
+        fake_repo = self.root / "fake_render_dependencies"
+        resources = fake_repo / "apps" / "warfire_asset_studio" / "resources"
+        (resources / "sounds").mkdir(parents=True)
+        shutil.copy2(REPO / "apps" / "warfire_asset_studio" / "resources" / "templates.json", resources / "templates.json")
+        for source in (REPO / "apps" / "warfire_asset_studio" / "resources" / "sounds").glob("*.wav"):
+            shutil.copy2(source, resources / "sounds" / source.name)
+        settings = load_settings(
+            repo_root=fake_repo,
+            workspace_root=self.root / "dependency_ws",
+            api_token=TOKEN,
+            blender_path="/Applications/Blender.app/Contents/MacOS/Blender",
+            godot_path="/Applications/Godot.app/Contents/MacOS/Godot",
+        )
+        db.init_db(settings)
+        events = [{
+            "id": "evt_dependency", "action": "idle", "time_seconds": 0.25,
+            "event_type": "audio_step", "label": "依赖测试", "sound_id": "sound.step", "target": {},
+        }]
+        first, sounds = pipeline._render_cache_dependencies(settings, events)
+        self.assertTrue(sounds)
+        same, _ = pipeline._render_cache_dependencies(settings, events)
+        self.assertEqual(first["sha256"], same["sha256"])
+        sound_file = resources / "sounds" / "step.wav"
+        sound_file.write_bytes(sound_file.read_bytes() + b"\x00")
+        changed_sound, _ = pipeline._render_cache_dependencies(settings, events)
+        self.assertNotEqual(first["sha256"], changed_sound["sha256"])
+        shutil.copy2(REPO / "apps" / "warfire_asset_studio" / "resources" / "sounds" / "hit_metal.wav", sound_file)
+        document = json.loads((resources / "templates.json").read_text(encoding="utf-8"))
+        document["actions"][0]["description"] = "依赖指纹变化测试"
+        (resources / "templates.json").write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        changed_template, _ = pipeline._render_cache_dependencies(settings, events)
+        self.assertNotEqual(changed_sound["sha256"], changed_template["sha256"])
 
     # ------------------------------------------------------------------
     # R3-07 concurrent activation / aborted outbox

@@ -488,7 +488,14 @@ class P3RenderTests(unittest.TestCase):
             cached_done = self.wait_job(client, cached["job"]["id"], timeout=30)
             self.assertEqual(cached_done["state"], "passed", cached_done.get("error_message"))
             self.assertTrue(cached_done["result"]["cache_hit"])
-            self.assertEqual(Path(cached_done["result"]["atlas_path"]).resolve(), (self.workspace / "renders" / asset_id / render_id / "atlases" / "idle_atlas.png").resolve())
+            cached_render_id = cached["render"]["id"]
+            self.assertEqual(
+                Path(cached_done["result"]["atlas_path"]).resolve(),
+                (self.workspace / "renders" / asset_id / cached_render_id / "atlases" / "idle_atlas.png").resolve(),
+            )
+            cached_detail = client.get(f"/api/renders/{cached_render_id}", headers=AUTH).json()
+            self.assertEqual(cached_detail["manifest"]["render_id"], cached_render_id)
+            self.assertNotEqual(cached_detail["manifest_path"], detail["manifest_path"])
 
             invalid_time = client.put(f"/api/assets/{asset_id}/versions/{version}/timeline", headers=AUTH, json={
                 "action": "idle", "events": [{"time_seconds": 3.0, "event_type": "bad"}],

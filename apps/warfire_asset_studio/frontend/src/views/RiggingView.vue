@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import GlbViewer from '../components/GlbViewer.vue'
 import Icon from '../components/Icon.vue'
@@ -31,6 +31,15 @@ const redoStrokes = ref<WeightStroke[]>([])
 const weightPreviewVersionId = ref('')
 const weightPreviewFingerprint = ref('')
 const weightSummary = ref<Record<string, any> | null>(null)
+const keydownActive = ref(false)
+let componentActive = false
+let componentMounted = false
+let storeReady = false
+let lifecycleEpoch = 0
+
+function rigActive(epoch: number): boolean {
+  return componentMounted && componentActive && epoch === lifecycleEpoch
+}
 
 interface WeightStroke {
   bone: string
@@ -148,6 +157,7 @@ function clearWeightStrokes(): void {
 }
 
 function onWeightKeydown(event: KeyboardEvent): void {
+  if (!componentActive || !componentMounted) return
   const target = event.target as HTMLElement | null
   if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
   if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'z') return
@@ -158,6 +168,7 @@ function onWeightKeydown(event: KeyboardEvent): void {
 
 async function previewWeights(): Promise<void> {
   if (!asset.value || !version.value || !weightStrokes.value.length || busy.value) return
+  const epoch = lifecycleEpoch
   busy.value = true
   busyText.value = '正在生成权重预览并复检…'
   playingTest.value = false
@@ -167,15 +178,17 @@ async function previewWeights(): Promise<void> {
       strokes: weightStrokes.value,
       preview: true,
     })
+    if (!rigActive(epoch)) return
     if (job.state !== 'passed') throw new Error(job.error_message || '权重预览任务未通过')
     const result = (job.result || {}) as Record<string, any>
     weightPreviewVersionId.value = String(result.version || '')
     weightPreviewFingerprint.value = weightStrokesFingerprint.value
     weightSummary.value = (result.weight_edit || {}) as Record<string, any>
     await loadAsset(asset.value.id)
+    if (!rigActive(epoch)) return
     pushToast(`权重候选 ${result.version || ''} 已通过归一化与变形复检，尚未发布`, 'success')
   } catch (error) {
-    pushToast(error instanceof Error ? error.message : String(error), 'error', 5600)
+    if (rigActive(epoch)) pushToast(error instanceof Error ? error.message : String(error), 'error', 5600)
   } finally {
     busy.value = false
     busyText.value = ''
@@ -184,6 +197,7 @@ async function previewWeights(): Promise<void> {
 
 async function applyWeights(showSuccess = true): Promise<boolean> {
   if (!asset.value || !version.value || !weightStrokes.value.length || busy.value) return false
+  const epoch = lifecycleEpoch
   busy.value = true
   busyText.value = '正在应用权重并复检…'
   playingTest.value = false
@@ -193,6 +207,7 @@ async function applyWeights(showSuccess = true): Promise<boolean> {
       strokes: weightStrokes.value,
       preview: false,
     })
+    if (!rigActive(epoch)) return false
     if (job.state !== 'passed') throw new Error(job.error_message || '权重修正未通过')
     const result = (job.result || {}) as Record<string, any>
     weightSummary.value = (result.weight_edit || {}) as Record<string, any>
@@ -200,11 +215,12 @@ async function applyWeights(showSuccess = true): Promise<boolean> {
     redoStrokes.value = []
     invalidateWeightPreview()
     await loadAsset(asset.value.id)
+    if (!rigActive(epoch)) return false
     viewerKey.value += 1
     if (showSuccess) pushToast(`权重修正版本 ${result.version || ''} 已通过复检并发布`, 'success')
     return true
   } catch (error) {
-    pushToast(error instanceof Error ? error.message : String(error), 'error', 5600)
+    if (rigActive(epoch)) pushToast(error instanceof Error ? error.message : String(error), 'error', 5600)
     return false
   } finally {
     busy.value = false
@@ -214,6 +230,7 @@ async function applyWeights(showSuccess = true): Promise<boolean> {
 
 async function performBind(): Promise<void> {
   if (!asset.value || busy.value || isStatic.value) return
+  const epoch = lifecycleEpoch
   busy.value = true
   busyText.value = '正在模板绑定、自动权重、导出与 Godot 验证…'
   playingTest.value = false
@@ -224,14 +241,16 @@ async function performBind(): Promise<void> {
     }
     if (store.preprocessDefaults.normalizeSize) params.target_height = targetHeight.value
     const job = await runJob('rig', asset.value.id, params)
+    if (!rigActive(epoch)) return
     if (job.state !== 'passed') throw new Error(job.error_message || '绑定任务未通过')
     await loadAsset(asset.value.id)
+    if (!rigActive(epoch)) return
     showSkeleton.value = true
     viewerKey.value += 1
     selectedBone.value = 'forearm.R'
     pushToast(reusedExisting.value ? '已复用原骨架与动作，并发布新版本' : '绑定已完成，动态 GLB 通过 Godot 验证', 'success')
   } catch (error) {
-    pushToast(error instanceof Error ? error.message : String(error), 'error', 5200)
+    if (rigActive(epoch)) pushToast(error instanceof Error ? error.message : String(error), 'error', 5200)
   } finally {
     busy.value = false
     busyText.value = ''
@@ -240,16 +259,19 @@ async function performBind(): Promise<void> {
 
 async function exportStatic(): Promise<void> {
   if (!asset.value || busy.value) return
+  const epoch = lifecycleEpoch
   busy.value = true
   busyText.value = '正在执行静态导出与 Godot 导入验证…'
   try {
     const job = await runJob('static_export', asset.value.id, {})
+    if (!rigActive(epoch)) return
     if (job.state !== 'passed') throw new Error(job.error_message || '静态导出未通过')
     await loadAsset(asset.value.id)
+    if (!rigActive(epoch)) return
     viewerKey.value += 1
     pushToast('静态资产已跳过绑骨并导出，Godot 验证通过', 'success')
   } catch (error) {
-    pushToast(error instanceof Error ? error.message : String(error), 'error', 5200)
+    if (rigActive(epoch)) pushToast(error instanceof Error ? error.message : String(error), 'error', 5200)
   } finally {
     busy.value = false
     busyText.value = ''
@@ -300,21 +322,48 @@ useTabGuard({
   },
 })
 
-onMounted(async () => {
+function attachWeightKeydown(): void {
+  if (!componentMounted) return
+  componentActive = true
+  keydownActive.value = true
   window.addEventListener('keydown', onWeightKeydown)
-  await initializeStore()
+}
+
+function detachWeightKeydown(): void {
+  componentActive = false
+  keydownActive.value = false
+  lifecycleEpoch += 1
+  window.removeEventListener('keydown', onWeightKeydown)
+}
+
+function syncRigActivation(): void {
+  if (!componentMounted || !componentActive || !storeReady) return
   if (tab.assetId.value) openAssetTab(tab.assetId.value)
   const templates = templateOptions.value
   if (templates.length && !templates.some((t) => t.id === selectedTemplate.value)) selectedTemplate.value = String(templates[0].id)
+}
+
+onMounted(async () => {
+  componentMounted = true
+  attachWeightKeydown()
+  await initializeStore()
+  storeReady = true
+  syncRigActivation()
 })
 
+onActivated(() => {
+  attachWeightKeydown()
+  syncRigActivation()
+})
+onDeactivated(() => detachWeightKeydown())
 onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onWeightKeydown)
+  componentMounted = false
+  detachWeightKeydown()
 })
 </script>
 
 <template>
-  <div class="rig-shell">
+  <div class="rig-shell" :data-keydown-active="keydownActive ? 'true' : 'false'" :data-weight-strokes="weightStrokes.length">
     <ModelSubnav />
     <div class="page rig-page">
       <template v-if="asset">

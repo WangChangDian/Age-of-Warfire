@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import threading
 import time
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,10 +26,10 @@ from .godot_sprite_verify import verify_sprite_atlas
 from .subprocess_env import clean_subprocess_env
 from .templates import load_templates, template_by_id
 
-TOOLCHAIN_SIGNATURE = "was-p2-blender53-godot48-r2"
+TOOLCHAIN_SIGNATURE = "was-p2-blender53-godot48-r6"
 EQUIPMENT_ALGORITHM = "apply-equipment-v2-preserve"
 ACTION_ALGORITHM = "apply-actions-v2"
-RENDER_ALGORITHM = "render-sprites-v2"
+RENDER_ALGORITHM = "render-sprites-v3"
 MESH_REPAIR_ALGORITHM = "mesh-repair-v1"
 WEIGHT_EDIT_ALGORITHM = "weight-edit-v1"
 WAIT_SECONDS = 0.15
@@ -131,6 +131,36 @@ def normalize_params(params: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def resolve_render_action_profile(
+    settings: Settings,
+    action: str,
+    *,
+    static: bool,
+    requested_loop: bool | None,
+) -> dict[str, Any]:
+    """Resolve one effective loop policy for API, renderer, cache and playback."""
+    if static:
+        return {"loop": False, "loop_source": "static", "fps": 1, "duration_seconds": 1.0}
+    definition = next(
+        (item for item in load_templates(settings.templates_path).get("actions", []) if str(item.get("id")) == action),
+        None,
+    )
+    template_loop = definition.get("loop") if isinstance(definition, dict) and isinstance(definition.get("loop"), bool) else None
+    if template_loop is None:
+        if requested_loop is None:
+            raise ValueError(f"未知外部 GLB 动作 {action!r} 缺少循环语义，必须显式选择 loop=true/false")
+        loop = bool(requested_loop)
+        source = "explicit"
+    else:
+        loop = bool(template_loop)
+        source = "template"
+        if requested_loop is not None and bool(requested_loop) != loop:
+            raise ValueError(f"动作 {action!r} 的循环语义由动作模板定义为 loop={str(loop).lower()}，拒绝覆盖为 {str(bool(requested_loop)).lower()}")
+    fps = int((definition or {}).get("fps") or 12) if isinstance(definition, dict) else 12
+    duration = float((definition or {}).get("duration_seconds") or 0.0) if isinstance(definition, dict) else 0.0
+    return {"loop": loop, "loop_source": source, "fps": max(1, fps), "duration_seconds": max(0.0, duration)}
+
+
 def make_cache_key(
     operation: str,
     source_sha256: str,
@@ -216,6 +246,7 @@ def compact_inspection(report: dict[str, Any]) -> dict[str, Any]:
         "topology": report.get("topology", {}),
         "normals": report.get("normals", {}),
         "materials": report.get("materials", {}),
+        "uv": report.get("uv", {}),
         "rig": report.get("rig", {}),
         "animations": report.get("animations", {}),
         "checks": report.get("checks", []),
@@ -534,6 +565,10 @@ def _activate_version_consistent_locked(
         glb_sha256=glb_sha256,
     )
     previous_pointer = _read_current_pointer(settings, asset_id)
+    asset_snapshot = db.get_asset(settings, asset_id)
+    if not asset_snapshot:
+        raise KeyError(f"资产不存在: {asset_id}")
+    previous_latest_version = asset_snapshot.get("latest_version")
     outbox = db.create_activation_outbox(
         settings,
         asset_id=asset_id,
@@ -543,6 +578,9 @@ def _activate_version_consistent_locked(
         action=action,
         actor=actor,
         reason=reason,
+        # Empty string is an explicit CAS snapshot for a brand-new asset;
+        # NULL remains reserved for legacy/direct outboxes without a snapshot.
+        previous_latest_version=previous_latest_version if previous_latest_version is not None else "",
     )
     outbox_id = int(outbox["id"])
     try:
@@ -599,14 +637,19 @@ def _activate_version_consistent_locked(
     return activation
 
 
-def _latest_activation_outbox_status(settings: Settings, asset_id: str, version: str) -> str | None:
+def _latest_activation_outbox(settings: Settings, asset_id: str, version: str) -> dict[str, Any] | None:
     rows = [
         row for row in db.list_activation_outbox(settings, asset_id=asset_id)
         if str(row.get("version") or "") == str(version)
     ]
     if not rows:
         return None
-    return str(max(rows, key=lambda row: int(row.get("id") or 0)).get("status") or "")
+    return max(rows, key=lambda row: int(row.get("id") or 0))
+
+
+def _latest_activation_outbox_status(settings: Settings, asset_id: str, version: str) -> str | None:
+    row = _latest_activation_outbox(settings, asset_id, version)
+    return str(row.get("status") or "") if row else None
 
 
 def _reconcile_activation_outbox(settings: Settings, asset_id: str | None = None) -> None:
@@ -726,6 +769,20 @@ def _manifest_matches_version(
                     return False
             if operation == "static_export" and manifest.get("rig_skipped") is not True and not isinstance(manifest.get("rig"), dict):
                 return False
+            # Reuse and promotion share the same artifact rules as fresh
+            # inspection.  A self-consistent manifest and matching GLB hash
+            # cannot make invalid skinning, UVs or topology reusable.
+            artifact_report = inspect_glb(glb_path)
+            if not artifact_report.get("ok"):
+                return False
+            if operation in {"rig", "equip", "actions", "action", "weight_edit"}:
+                artifact_rig = artifact_report.get("rig") or {}
+                if not artifact_rig.get("has_skin") or artifact_rig.get("unweighted_vertices") != 0:
+                    return False
+                if artifact_rig.get("invalid_weight_components", 0) != 0 or artifact_rig.get("invalid_joint_references", 0) != 0:
+                    return False
+            if operation == "static_export" and (artifact_report.get("rig") or {}).get("has_skin"):
+                return False
         else:
             if manifest.get("version") not in {None, version.get("version")}:
                 return False
@@ -834,35 +891,43 @@ def _recover_publishing_versions(settings: Settings, asset_id: str) -> None:
         _reconcile_activation_outbox(settings, asset_id=asset_id)
         for row in db.list_versions_by_state(settings, asset_id=asset_id, state="publishing"):
             version = str(row["version"])
-            # An aborted outbox means a failed activation must never be
-            # silently published by a later restart/reconciliation.
-            if _latest_activation_outbox_status(settings, asset_id, version) == "aborted":
-                db.delete_version_if_state(settings, asset_id, version, ("publishing",))
-                version_dir = Path(str(row.get("glb_path") or "")).parent
-                if str(version_dir).startswith(str(settings.workspace_root / "versions" / asset_id)) and version_dir.is_dir():
-                    shutil.rmtree(version_dir, ignore_errors=True)
-                continue
-            if _publishing_row_recoverable(row):
+            outbox = _latest_activation_outbox(settings, asset_id, version)
+            outbox_status = str(outbox.get("status") or "") if outbox else ""
+            # Only an outbox that already reached pointer_written proves this
+            # process got past the irreversible publish step. Files renamed
+            # before outbox creation (or with an aborted/completed stale row)
+            # must never be auto-published by a later restart.
+            if outbox_status == "pointer_written" and _publishing_row_recoverable(row):
                 try:
-                    _activate_version_consistent(
+                    db.activate_version(
                         settings,
-                        asset_id=asset_id,
-                        version=version,
-                        glb_path=row.get("glb_path"),
-                        manifest_path=row.get("manifest_path"),
-                        glb_sha256=sha256_file(Path(str(row["glb_path"]))),
-                        action="publish_recovery",
-                        actor="system",
-                        reason="恢复上次已写入文件但未完成状态更新的发布",
+                        asset_id,
+                        version,
+                        action=str(outbox.get("action") or "publish_recovery"),
+                        actor=str(outbox.get("actor") or "system"),
+                        reason=outbox.get("reason") or "恢复上次已写入文件但未完成状态更新的发布",
+                        outbox_id=int(outbox["id"]),
+                    )
+                    _mark_manifest_publication_state(row.get("manifest_path"), "published")
+                    continue
+                except Exception as exc:  # noqa: BLE001
+                    db.update_activation_outbox(
+                        settings, int(outbox["id"]), status="pointer_written",
+                        error_message=f"publish_recovery_failed: {exc}"[:1000],
                     )
                     continue
+            if outbox and outbox_status not in {"aborted", "completed"}:
+                try:
+                    db.update_activation_outbox(
+                        settings, int(outbox["id"]), status="aborted",
+                        error_message="recovery: 未完成 pointer_written 的发布不自动激活",
+                    )
                 except Exception:  # noqa: BLE001
-                    # Keep the recoverable reservation for the next reconciliation.
-                    continue
+                    pass
+            db.delete_version_if_state(settings, asset_id, version, ("publishing",))
             version_dir = Path(str(row.get("glb_path") or "")).parent
             if str(version_dir).startswith(str(settings.workspace_root / "versions" / asset_id)) and version_dir.is_dir():
                 shutil.rmtree(version_dir, ignore_errors=True)
-            db.delete_version_if_state(settings, asset_id, version, ("publishing",))
         _quarantine_orphan_version_dirs(settings, asset_id)
 
 
@@ -2425,6 +2490,31 @@ def _timeline_events_for_render(settings: Settings, asset_id: str, version: str,
 
 
 
+def _render_cache_dependencies(
+    settings: Settings,
+    events: list[dict[str, Any]],
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Hash every non-asset dependency that changes rendered event/sound outputs."""
+    from .render_events import RenderTimelineError, _build_sound_entries
+
+    try:
+        packaged_sounds, _sound_files = _build_sound_entries(settings, events)
+    except RenderTimelineError as exc:
+        raise RuntimeError(f"渲染音效打包失败[{exc.code}]: {exc}") from exc
+    templates = load_templates(settings.templates_path)
+    dependency_payload = {
+        "events": events,
+        "sounds": packaged_sounds,
+        "templates_sha256": _fingerprint(templates),
+    }
+    return {
+        "sha256": _fingerprint(dependency_payload),
+        "templates_sha256": dependency_payload["templates_sha256"],
+        "events_sha256": _fingerprint(events),
+        "sounds": packaged_sounds,
+    }, packaged_sounds
+
+
 def _render_cache_artifact_ok(out_dir: Path, entry: Any) -> tuple[bool, str]:
     if not isinstance(entry, dict):
         return False, "artifact_entry_not_object"
@@ -2468,6 +2558,7 @@ def _validate_render_cache_candidate(
     loop: bool,
     directions: list[str],
     supersample: int,
+    dependency_sha256: str,
 ) -> tuple[bool, dict[str, Any] | None, str]:
     """Validate a render cache hit end-to-end before trusting it.
 
@@ -2511,6 +2602,7 @@ def _validate_render_cache_candidate(
         return False, None, "manifest_not_object"
     checks = [
         ("schema_version", manifest.get("schema_version") == 1, "manifest_schema_version"),
+        ("render_id", str(manifest.get("render_id") or "") == str(cached.get("id") or ""), "manifest_render_id_mismatch"),
         ("operation", manifest.get("operation") == "sprite_render", "manifest_operation"),
         ("asset_id", str(manifest.get("asset_id") or "") == str(asset_id), "manifest_asset_id_mismatch"),
         ("source_version", str(manifest.get("source_version") or "") == str(source_version.get("version") or ""), "manifest_source_version_mismatch"),
@@ -2520,6 +2612,8 @@ def _validate_render_cache_candidate(
     for _key, ok, reason in checks:
         if not ok:
             return False, None, reason
+    if str(manifest.get("render_dependencies_sha256") or "").lower() != str(dependency_sha256).lower():
+        return False, None, "render_dependencies_mismatch"
 
     profile = manifest.get("profile")
     if not isinstance(profile, dict):
@@ -2556,14 +2650,43 @@ def _validate_render_cache_candidate(
     godot = manifest.get("godot")
     if not isinstance(godot, dict) or godot.get("ok") is not True:
         return False, None, "godot_not_passed"
-    godot_report_name = godot.get("report")
-    if godot_report_name:
-        report_path_raw = str(cached.get("report_path") or "")
-        if not report_path_raw:
-            return False, None, "godot_report_path_missing"
-        report_path = Path(report_path_raw).resolve()
-        if not report_path.is_file() or report_path.name != str(godot_report_name):
-            return False, None, "godot_report_mismatch"
+    godot_report_name = str(godot.get("report") or "")
+    godot_report_sha256 = str(godot.get("report_sha256") or "").lower()
+    if not godot_report_name or len(godot_report_sha256) != 64:
+        return False, None, "godot_report_integrity_missing"
+    report_path_raw = str(cached.get("report_path") or "")
+    if not report_path_raw:
+        return False, None, "godot_report_path_missing"
+    report_path = Path(report_path_raw).resolve()
+    try:
+        report_path.relative_to(settings.workspace_root.resolve())
+    except ValueError:
+        return False, None, "godot_report_outside_workspace"
+    if not report_path.is_file() or report_path.name != godot_report_name:
+        return False, None, "godot_report_mismatch"
+    if sha256_file(report_path).lower() != godot_report_sha256:
+        return False, None, "godot_report_sha256_mismatch"
+    try:
+        godot_report = _read_json(report_path)
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"godot_report_unreadable:{type(exc).__name__}"
+    if not isinstance(godot_report, dict) or godot_report.get("ok") is not True:
+        return False, None, "godot_report_not_ok"
+    if str(godot_report.get("render_id") or "") != str(cached.get("id") or ""):
+        return False, None, "godot_report_render_id_mismatch"
+    if godot_report.get("errors"):
+        return False, None, "godot_report_has_errors"
+    try:
+        reported_source = Path(str(godot_report.get("source_manifest") or "")).resolve()
+    except OSError:
+        reported_source = Path("")
+    if reported_source != manifest_path.resolve():
+        return False, None, "godot_report_manifest_mismatch"
+    godot_result = godot_report.get("godot_result")
+    if not isinstance(godot_result, dict) or godot_result.get("ok") is not True:
+        return False, None, "godot_report_result_not_ok"
+    if godot.get("result") != godot_result:
+        return False, None, "godot_report_result_mismatch"
 
     for db_key, manifest_key in (("atlas_path", "atlas"), ("mask_atlas_path", "mask_atlas")):
         entry = manifest.get(manifest_key)
@@ -2613,12 +2736,22 @@ def _validate_render_cache_candidate(
     events_path = out_dir / "events.json"
     if not events_path.is_file():
         return False, None, "events_manifest_missing"
+    declared_events_sha = str(manifest.get("events_manifest_sha256") or "").lower()
+    if len(declared_events_sha) != 64:
+        return False, None, "events_manifest_sha256_missing"
+    if sha256_file(events_path).lower() != declared_events_sha:
+        return False, None, "events_manifest_sha256_mismatch"
     try:
-        _read_json(events_path)
+        events_payload = _read_json(events_path)
     except Exception as exc:  # noqa: BLE001
         return False, None, f"events_manifest_unreadable:{type(exc).__name__}"
-    if "events_manifest_sha256" in manifest and sha256_file(events_path).lower() != str(manifest.get("events_manifest_sha256") or "").lower():
-        return False, None, "events_manifest_sha256_mismatch"
+    if (
+        not isinstance(events_payload, dict)
+        or events_payload.get("schema_version") != 1
+        or str(events_payload.get("action") or "") != action
+        or events_payload.get("events") != manifest.get("events")
+    ):
+        return False, None, "events_manifest_payload_mismatch"
 
     sounds = manifest.get("sounds")
     if sounds is not None:
@@ -2641,6 +2774,85 @@ def _validate_render_cache_candidate(
     return True, manifest, ""
 
 
+def _materialize_render_cache_hit(
+    settings: Settings,
+    *,
+    cached: dict[str, Any],
+    cached_manifest: dict[str, Any],
+    asset_id: str,
+    render_id: str,
+) -> dict[str, Path]:
+    """Copy a validated cache hit into its own immutable render directory.
+
+    Cache hits are read-only aliases during validation but become independent
+    render records before they are exposed to API clients.  Editing one render
+    can therefore never rewrite another render's manifest, atlas or report.
+    """
+    from .render_events import render_edit_lock
+
+    source_manifest_path = Path(str(cached["manifest_path"])).resolve()
+    source_dir = source_manifest_path.parent
+    target_dir = settings.workspace_root / "renders" / asset_id / render_id
+    target_dir.parent.mkdir(parents=True, exist_ok=True)
+    if target_dir.exists():
+        raise RuntimeError(f"缓存命中的独立渲染目录已存在: {target_dir}")
+    staging: Path | None = None
+    with ExitStack() as stack:
+        for lock_dir in sorted({source_dir, target_dir}, key=str):
+            stack.enter_context(render_edit_lock(lock_dir))
+        try:
+            staging = Path(tempfile.mkdtemp(prefix=f".{render_id}.cache-", dir=str(target_dir.parent)))
+            shutil.copytree(
+                source_dir, staging, dirs_exist_ok=True,
+                ignore=shutil.ignore_patterns("edit_audit.jsonl"),
+            )
+            staged_manifest = staging / source_manifest_path.name
+            manifest = _read_json(staged_manifest)
+            if not isinstance(manifest, dict) or str(manifest.get("render_id") or "") != str(cached.get("id") or ""):
+                raise RuntimeError("缓存源 manifest 归属与缓存记录不一致")
+            manifest["render_id"] = render_id
+            manifest["cache_source_render_id"] = str(cached["id"])
+            godot = manifest.get("godot")
+            if not isinstance(godot, dict):
+                raise RuntimeError("缓存命中 manifest 缺少 Godot 报告信息")
+            report_name = str(godot.get("report") or "")
+            staged_report = staging / report_name
+            source_report = Path(str(cached.get("report_path") or "")).resolve()
+            if not report_name or not source_report.is_file():
+                raise RuntimeError("缓存命中缺少 Godot 报告文件")
+            # Production renders keep the Godot report in jobs/<id>; the
+            # materialized copy owns a report beside its manifest instead.
+            shutil.copy2(source_report, staged_report)
+            report = _read_json(staged_report)
+            if not isinstance(report, dict) or report.get("ok") is not True:
+                raise RuntimeError("缓存命中 Godot 报告未通过")
+            report["render_id"] = render_id
+            report["source_manifest"] = str(target_dir / source_manifest_path.name)
+            _write_json(staged_report, report)
+            godot["report_sha256"] = sha256_file(staged_report)
+            manifest["godot"] = godot
+            _write_json(staged_manifest, manifest)
+            os.replace(staging, target_dir)
+            staging = None
+            dir_fd = os.open(target_dir.parent, os.O_RDONLY)
+            try:
+                os.fsync(dir_fd)
+            finally:
+                os.close(dir_fd)
+        finally:
+            if staging is not None and staging.exists():
+                shutil.rmtree(staging, ignore_errors=True)
+    manifest_path = target_dir / source_manifest_path.name
+    final_manifest = _read_json(manifest_path)
+    return {
+        "manifest_path": manifest_path,
+        "manifest": final_manifest,
+        "atlas_path": target_dir / str(final_manifest["atlas"]["path"]),
+        "mask_atlas_path": target_dir / str(final_manifest["mask_atlas"]["path"]),
+        "report_path": target_dir / str(final_manifest["godot"]["report"]),
+    }
+
+
 def _execute_render_pipeline(
     settings: Settings,
     asset: dict[str, Any],
@@ -2661,13 +2873,17 @@ def _execute_render_pipeline(
     static = bool(params.get("static"))
     if static:
         action = "static"
-    fps = int(params.get("fps") or record.get("fps") or 12)
+    requested_loop = bool(params["loop"]) if "loop" in params and params.get("loop") is not None else None
+    effective_profile = resolve_render_action_profile(
+        settings, action, static=static, requested_loop=requested_loop,
+    )
+    loop = bool(effective_profile["loop"]) if not static else False
+    fps = int(params.get("fps") or effective_profile.get("fps") or record.get("fps") or 12)
     frame_size = int(params.get("frame_size") or record.get("frame_size") or 128)
     supersample = int(params.get("supersample") or 1)
     if supersample not in {1, 2, 3}:
         raise RuntimeError("supersample 仅支持 1..3")
     render_size = frame_size * supersample
-    loop = bool(params.get("loop", True)) and not static
     directions = (params.get("directions") if isinstance(params.get("directions"), list) and params.get("directions") else None)
     if static:
         directions = [str(params.get("static_direction") or "S").upper()]
@@ -2690,56 +2906,93 @@ def _execute_render_pipeline(
         source_version.get("resolved_artifact_sha256")
         or _version_artifact_sha256(source_version, source_glb)
     )
-    cache_key = make_cache_key(
-        "render",
-        parent_artifact_sha256,
-        normalize,
-        parent_version=str(source_version.get("version") or ""),
-    )
-    db.update_render_export(settings, render_id, cache_key=cache_key)
-    cached = db.find_cached_render(settings, asset["id"], cache_key)
-    cached_manifest: dict[str, Any] | None = None
-    if cached:
-        cache_ok, cached_manifest, cache_reason = _validate_render_cache_candidate(
-            settings,
-            cached=cached,
-            asset_id=asset["id"],
-            source_version=source_version,
-            action=action,
-            static=static,
-            fps=fps,
-            frame_size=frame_size,
-            loop=loop,
-            directions=directions,
-            supersample=supersample,
+    from .render_events import RenderTimelineError, sync_render_timeline, timeline_edit_lock
+    from .godot_sprite_verify import reverify_render_after_edit
+
+    timeline_action = action if not static else "static"
+
+    def build_dependency_key(events_input: list[dict[str, Any]]) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any], str]:
+        dependencies, sounds = _render_cache_dependencies(settings, events_input)
+        dependency_sha = str(dependencies["sha256"])
+        normalized = dict(normalize)
+        normalized["events_sha256"] = dependencies["events_sha256"]
+        normalized["sounds_sha256"] = _fingerprint(sounds)
+        normalized["templates_sha256"] = dependencies["templates_sha256"]
+        normalized["render_dependencies_sha256"] = dependency_sha
+        key = make_cache_key(
+            "render",
+            parent_artifact_sha256,
+            normalized,
+            parent_version=str(source_version.get("version") or ""),
         )
-        if not cache_ok:
+        return dependencies, sounds, normalized, key
+
+    cached_manifest: dict[str, Any] | None = None
+    with timeline_edit_lock(settings, asset["id"], source_version["version"], timeline_action):
+        timeline_revision = db.get_timeline_revision(settings, asset["id"], source_version["version"], timeline_action)
+        events = _timeline_events_for_render(
+            settings, asset["id"], source_version["version"], timeline_action, source_version
+        )
+        render_dependencies, packaged_sounds, normalize, cache_key = build_dependency_key(events)
+        render_dependencies_sha256 = str(render_dependencies["sha256"])
+        db.update_render_export(settings, render_id, cache_key=cache_key)
+        cached = db.find_cached_render(settings, asset["id"], cache_key)
+        if cached:
+            cache_ok, cached_manifest, cache_reason = _validate_render_cache_candidate(
+                settings,
+                cached=cached,
+                asset_id=asset["id"],
+                source_version=source_version,
+                action=action,
+                static=static,
+                fps=fps,
+                frame_size=frame_size,
+                loop=loop,
+                directions=directions,
+                supersample=supersample,
+                dependency_sha256=render_dependencies_sha256,
+            )
+            if not cache_ok:
+                db.update_render_export(
+                    settings, cached["id"], state="failed", cache_key=None,
+                    error_message=f"render_cache_rejected: {cache_reason}"[:2000],
+                )
+                emit(
+                    job_id, event_type="cache_rejected",
+                    message=f"渲染缓存校验失败，已淘汰并重新渲染: {cache_reason}",
+                    level="warning",
+                    data={"render_id": cached["id"], "reason": cache_reason},
+                    progress=8, step="渲染缓存校验失败",
+                )
+                cached = None
+                cached_manifest = None
+        if cached and cached_manifest is not None:
+            emit(job_id, event_type="cache_hit", message=f"命中渲染缓存 {cached['id']}，写时复制独立产物", data={"render_id": cached["id"], "cache_key": cache_key}, progress=96, step="缓存命中")
+            materialized = _materialize_render_cache_hit(
+                settings,
+                cached=cached,
+                cached_manifest=cached_manifest,
+                asset_id=asset["id"],
+                render_id=render_id,
+            )
+            owned_manifest = materialized["manifest"]
+            profile = owned_manifest["profile"]
             db.update_render_export(
-                settings, cached["id"], state="failed", cache_key=None,
-                error_message=f"render_cache_rejected: {cache_reason}"[:2000],
+                settings, render_id, state="passed", cache_key=cache_key,
+                atlas_path=str(materialized["atlas_path"]), mask_atlas_path=str(materialized["mask_atlas_path"]),
+                manifest_path=str(materialized["manifest_path"]), report_path=str(materialized["report_path"]),
+                error_message=None,
             )
-            emit(
-                job_id, event_type="cache_rejected",
-                message=f"渲染缓存校验失败，已淘汰并重新渲染: {cache_reason}",
-                level="warning",
-                data={"render_id": cached["id"], "reason": cache_reason},
-                progress=8, step="渲染缓存校验失败",
-            )
-            cached = None
-            cached_manifest = None
-    if cached and cached_manifest is not None:
-        emit(job_id, event_type="cache_hit", message=f"命中渲染缓存 {cached['id']}", data={"render_id": cached["id"], "cache_key": cache_key}, progress=96, step="缓存命中")
-        profile = cached_manifest["profile"]
-        return {
-            "render_id": render_id, "cached_from": cached["id"], "cache_hit": True,
-            "atlas_path": cached["atlas_path"], "mask_atlas_path": cached["mask_atlas_path"],
-            "manifest_path": cached["manifest_path"],
-            "godot_ok": bool(cached_manifest["godot"]["ok"]),
-            "quality_ok": bool(cached_manifest["quality"]["ok"]),
-            "frame_count": profile["frame_count"], "direction_count": profile["direction_count"],
-            "frame_size": profile["frame_size"], "fps": profile["fps"],
-            "action": cached_manifest["action"], "godot_report_path": cached.get("report_path"),
-        }
+            return {
+                "render_id": render_id, "cached_from": cached["id"], "cache_hit": True,
+                "atlas_path": str(materialized["atlas_path"]), "mask_atlas_path": str(materialized["mask_atlas_path"]),
+                "manifest_path": str(materialized["manifest_path"]),
+                "godot_ok": bool(owned_manifest["godot"]["ok"]),
+                "quality_ok": bool(owned_manifest["quality"]["ok"]),
+                "frame_count": profile["frame_count"], "direction_count": profile["direction_count"],
+                "frame_size": profile["frame_size"], "fps": profile["fps"],
+                "action": owned_manifest["action"], "godot_report_path": str(materialized["report_path"]),
+            }
     source_inspect = _inspection_step(settings, steps, source_glb, job_dir, "source_inspect", 4)
     inspection = source_inspect["inspection"]
     rig_info = inspection.get("rig") or {}
@@ -2760,7 +3013,7 @@ def _execute_render_pipeline(
                 duration_seconds = float(item.get("duration_seconds") or 0.0)
                 break
         if duration_seconds <= 0:
-            duration_seconds = 1.0
+            duration_seconds = float(effective_profile.get("duration_seconds") or 1.0) or 1.0
         if params.get("frame_count"):
             frame_count = max(2, int(params["frame_count"]))
         else:
@@ -2788,7 +3041,6 @@ def _execute_render_pipeline(
         return {"render_report_path": str(render_report_path), "marker": str(marker_path), "frame_count": frame_count, "directions": directions}
     raw_step = steps.run("blender_render", progress=18, step="Blender 八方向双通道渲染", fn=render_raw, outputs=lambda r: [r["render_report_path"], r["marker"]])
     out_dir = settings.workspace_root / "renders" / asset["id"] / render_id
-    events = _timeline_events_for_render(settings, asset["id"], source_version["version"], action if not static else "static", source_version)
     def pack() -> dict[str, Any]:
         raw_report = _read_json(Path(raw_step["render_report_path"]))
         manifest = rendering.pack_sprites(
@@ -2798,12 +3050,11 @@ def _execute_render_pipeline(
         # Package referenced local sound files and a standalone event index
         # without touching beauty/mask pixel outputs. Missing/unknown sound
         # resources are a hard render failure, never silently skipped.
-        from .render_events import RenderTimelineError, _build_sound_entries
+        from .render_events import _build_sound_entries
 
-        try:
-            packaged_sounds, sound_files = _build_sound_entries(settings, events)
-        except RenderTimelineError as exc:
-            raise RuntimeError(f"渲染音效打包失败[{exc.code}]: {exc}") from exc
+        current_sounds, sound_files = _build_sound_entries(settings, events)
+        if current_sounds != packaged_sounds:
+            raise RuntimeError("渲染依赖在任务运行期间发生变化，请重新提交渲染")
         for rel_path, payload in sound_files.items():
             dest = out_dir / rel_path
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -2814,6 +3065,8 @@ def _execute_render_pipeline(
         _write_json(events_path, {"schema_version": 1, "action": manifest["action"], "events": events})
         manifest["sounds"] = packaged_sounds
         manifest["events_manifest"] = "events.json"
+        manifest["events_manifest_sha256"] = sha256_file(events_path)
+        manifest["render_dependencies_sha256"] = render_dependencies_sha256
         manifest["source_glb"] = {"version": source_version["version"], "sha256": source_version.get("source_sha256"), "glb_version_sha": source_version.get("source_sha256")}
         manifest_path = out_dir / "manifest.json"
         _write_json(manifest_path, manifest)
@@ -2836,17 +3089,58 @@ def _execute_render_pipeline(
             raise RuntimeError("Godot 图集验收失败: " + "；".join(report.get("errors") or ["未知错误"]))
         manifest_path = Path(packed["manifest_path"])
         manifest = _read_json(manifest_path)
-        manifest["godot"] = {"ok": True, "result": report.get("godot_result", {}), "report": godot_report_path.name}
+        manifest["godot"] = {
+            "ok": True,
+            "result": report.get("godot_result", {}),
+            "report": godot_report_path.name,
+            "report_sha256": sha256_file(godot_report_path),
+        }
         _write_json(manifest_path, manifest)
         return {"godot_report_path": str(godot_report_path), "godot_ok": True}
     godot = steps.run("godot_sprite_verify", progress=84, step="Godot 图集导入/循环/阵营色验收", fn=godot_check, outputs=lambda r: [r["godot_report_path"]])
+    final_manifest_path = Path(packed["manifest_path"])
+    final_report_path = Path(godot["godot_report_path"])
+    final_cache_key = cache_key
+    final_quality_ok = bool(packed["quality_ok"])
+    with timeline_edit_lock(settings, asset["id"], source_version["version"], timeline_action):
+        current_revision = db.get_timeline_revision(settings, asset["id"], source_version["version"], timeline_action)
+        if current_revision != timeline_revision:
+            latest_events = _timeline_events_for_render(
+                settings, asset["id"], source_version["version"], timeline_action, source_version
+            )
+            try:
+                sync_render_timeline(
+                    settings, manifest_path=final_manifest_path, events=latest_events, action=timeline_action,
+                )
+            except RenderTimelineError as exc:
+                raise RuntimeError(f"渲染期间时间轴发生变化且同步失败[{exc.code}]: {exc}") from exc
+            reverify = reverify_render_after_edit(
+                settings, manifest_path=final_manifest_path, out_dir=out_dir,
+                update_manifest=True, operation="timeline_update",
+            )
+            if not reverify.get("ok"):
+                errors = reverify.get("errors") or ["Godot 重验失败"]
+                raise RuntimeError("渲染期间时间轴发生变化且重验失败: " + "；".join(str(x) for x in errors[:4]))
+            latest_dependencies, latest_sounds, latest_normalize, final_cache_key = build_dependency_key(latest_events)
+            final_report_path = out_dir / "godot_sprite_report.json"
+            final_quality_ok = bool(reverify.get("quality", {}).get("ok"))
+            _ = latest_dependencies, latest_sounds, latest_normalize
+        final_manifest = _read_json(final_manifest_path)
+        db.update_render_export(
+            settings, render_id, state="passed", cache_key=final_cache_key,
+            atlas_path=str(out_dir / final_manifest["atlas"]["path"]),
+            mask_atlas_path=str(out_dir / final_manifest["mask_atlas"]["path"]),
+            manifest_path=str(final_manifest_path), report_path=str(final_report_path),
+            error_message=None,
+        )
     return {
         "render_id": render_id, "cache_hit": False,
         "atlas_path": packed["atlas_path"], "mask_atlas_path": packed["mask_atlas_path"],
-        "manifest_path": packed["manifest_path"], "godot_report_path": godot["godot_report_path"],
+        "manifest_path": packed["manifest_path"], "godot_report_path": str(final_report_path),
         "atlas_width": packed["atlas_width"], "atlas_height": packed["atlas_height"],
         "frame_count": packed["frame_count"], "direction_count": packed["direction_count"],
-        "frame_size": frame_size, "fps": fps, "action": action, "godot_ok": True, "quality_ok": packed["quality_ok"],
+        "frame_size": frame_size, "fps": fps, "action": action, "godot_ok": True,
+        "quality_ok": final_quality_ok,
     }
 
 
@@ -3162,39 +3456,48 @@ class JobRunner:
                 godot_path=effective_tool_path(self.settings, "godot_path"),
             )
             result = execute_job(job_settings, job, self.emit)
-            db.update_job(
-                self.settings,
-                job_id,
-                state="passed",
-                progress=100.0,
-                step="已完成",
-                result_json=json.dumps(result, ensure_ascii=False, separators=(",", ":")),
-                finished_at=_now(),
-            )
+            # mount_compose commits its job row and combination pointer in the
+            # same SQLite transaction inside execute_compose_job.
+            if job.get("type") != "mount_compose":
+                db.update_job(
+                    self.settings,
+                    job_id,
+                    state="passed",
+                    progress=100.0,
+                    step="已完成",
+                    result_json=json.dumps(result, ensure_ascii=False, separators=(",", ":")),
+                    finished_at=_now(),
+                )
             if job.get("type") == "batch_item":
                 db.finish_batch_row(self.settings, job_id=job_id, state="passed", result=result)
             if job.get("type") == "render":
                 db.finish_render_job(self.settings, job_id=job_id, state="passed", result=result)
-            if job.get("type") == "mount_compose":
-                from . import mounts
-                mounts.finish_compose_job(self.settings, job_id=job_id, state="passed", result=result)
             self.emit(job_id, event_type="completed", message="任务已完成", data={"result": result}, progress=100.0, step="已完成")
         except CancelledJob as exc:
             db.finalize_cancelled_job(self.settings, job_id=job_id, error=str(exc))
+            if job.get("type") == "mount_compose":
+                from . import mounts
+                mounts.fail_compose_job_atomic(
+                    self.settings, job_id=job_id, error=str(exc), state="cancelled", error_code="cancelled",
+                )
             self.emit(job_id, event_type="cancelled", message="任务已取消", level="warning", data={"error": str(exc)}, progress=0.0, step="已取消")
         except Exception as exc:  # noqa: BLE001
             message = str(exc) or type(exc).__name__
-            db.update_job(
-                self.settings, job_id, state="failed", error_code=type(exc).__name__,
-                error_message=message[:2000], finished_at=_now(), step="失败",
-            )
+            if job.get("type") == "mount_compose":
+                from . import mounts
+                mounts.fail_compose_job_atomic(
+                    self.settings, job_id=job_id, error=message,
+                    error_code=type(exc).__name__,
+                )
+            else:
+                db.update_job(
+                    self.settings, job_id, state="failed", error_code=type(exc).__name__,
+                    error_message=message[:2000], finished_at=_now(), step="失败",
+                )
             if job.get("type") == "batch_item":
                 db.finish_batch_row(self.settings, job_id=job_id, state="failed", error=message)
             if job.get("type") == "render":
                 db.finish_render_job(self.settings, job_id=job_id, state="failed", error=message)
-            if job.get("type") == "mount_compose":
-                from . import mounts
-                mounts.finish_compose_job(self.settings, job_id=job_id, state="failed", error=message)
             self.emit(job_id, event_type="failed", message=f"任务失败：{message[:800]}", level="error", data={"error": message[:2000]}, step="失败")
 
     def emit(

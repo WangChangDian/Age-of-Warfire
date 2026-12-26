@@ -206,17 +206,45 @@ def normalize_and_validate(mesh_objects: list[bpy.types.Object], arm: bpy.types.
     }
 
 
-def deformation_check(mesh_objects: list[bpy.types.Object], arm: bpy.types.Object, bone_name: str) -> dict:
-    pose_bone = arm.pose.bones.get(bone_name)
-    if pose_bone is None:
-        raise RuntimeError(f"测试骨骼不存在: {bone_name}")
-    if arm.animation_data:
-        arm.animation_data.action = None
+def reset_pose(arm: bpy.types.Object) -> None:
     for bone in arm.pose.bones:
-        bone.rotation_mode = "XYZ"
+        bone.rotation_mode = bone.rotation_mode
+        bone.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
         bone.rotation_euler = (0.0, 0.0, 0.0)
         bone.location = (0.0, 0.0, 0.0)
         bone.scale = (1.0, 1.0, 1.0)
+
+
+def restore_action(arm: bpy.types.Object, action: bpy.types.Action | None, slot: object = None) -> None:
+    if action is None:
+        return
+    if arm.animation_data is None:
+        arm.animation_data_create()
+    arm.animation_data.action = action
+    if hasattr(arm.animation_data, "action_slot"):
+        slots = list(getattr(action, "slots", ()) or ())
+        chosen = slot if slot in slots else (slots[0] if slots else None)
+        if chosen is not None:
+            arm.animation_data.action_slot = chosen
+
+
+def deformation_check(
+    mesh_objects: list[bpy.types.Object],
+    arm: bpy.types.Object,
+    bone_name: str,
+    *,
+    restore_original_action: bool = True,
+) -> dict:
+    pose_bone = arm.pose.bones.get(bone_name)
+    if pose_bone is None:
+        raise RuntimeError(f"测试骨骼不存在: {bone_name}")
+    saved_mode = pose_bone.rotation_mode
+    anim = arm.animation_data
+    saved_action = anim.action if anim is not None else None
+    saved_slot = getattr(anim, "action_slot", None) if anim is not None else None
+    if anim is not None:
+        anim.action = None
+    reset_pose(arm)
     bpy.context.view_layer.update()
     depsgraph = bpy.context.evaluated_depsgraph_get()
 
@@ -228,6 +256,7 @@ def deformation_check(mesh_objects: list[bpy.types.Object], arm: bpy.types.Objec
         return result
 
     rest = evaluated(mesh_objects)
+    pose_bone.rotation_mode = "XYZ"
     pose_bone.rotation_euler = Euler((math.radians(25.0), 0.0, 0.0), "XYZ")
     bpy.context.view_layer.update()
     posed = evaluated(mesh_objects)
@@ -240,6 +269,10 @@ def deformation_check(mesh_objects: list[bpy.types.Object], arm: bpy.types.Objec
                 continue
             max_disp = max(max_disp, float((posed_point - rest_point).length))
     pose_bone.rotation_euler = (0.0, 0.0, 0.0)
+    pose_bone.rotation_mode = saved_mode
+    reset_pose(arm)
+    if restore_original_action:
+        restore_action(arm, saved_action, saved_slot)
     bpy.context.view_layer.update()
     all_points = [point for mesh in rest for point in mesh]
     if not all_points:
@@ -286,13 +319,13 @@ def main() -> int:
         scene = bpy.context.scene
         arm = choose_armature()
         skinned = find_meshes(scene, arm, None)
+        original_action = arm.animation_data.action if arm.animation_data else None
+        original_slot = getattr(arm.animation_data, "action_slot", None) if arm.animation_data else None
         if arm.animation_data:
             arm.animation_data.action = None
-        for bone in arm.pose.bones:
-            bone.rotation_mode = "XYZ"
-            bone.rotation_euler = (0.0, 0.0, 0.0)
-            bone.location = (0.0, 0.0, 0.0)
-            bone.scale = (1.0, 1.0, 1.0)
+        # Preserve each bone's imported rotation mode.  Editing is evaluated at
+        # the rest pose, but export must retain quaternion/slot action channels.
+        reset_pose(arm)
         bpy.context.view_layer.update()
 
         stroke_results: list[dict] = []
@@ -316,9 +349,12 @@ def main() -> int:
         if validation["max_weight_error"] > 1e-5:
             raise RuntimeError(f"权重归一化误差超限：{validation['max_weight_error']}")
         target_bone = str(raw_strokes[-1].get("bone") or "")
-        deformation = deformation_check(skinned, arm, target_bone)
+        deformation = deformation_check(skinned, arm, target_bone, restore_original_action=False)
         if not deformation["passed"]:
             raise RuntimeError("权重修正后测试骨骼未驱动任何变形，目标骨权重可能未命中")
+        restore_action(arm, original_action, original_slot)
+        bpy.context.scene.frame_set(0)
+        bpy.context.view_layer.update()
 
         if source_blend:
             try:

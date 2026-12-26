@@ -1,7 +1,7 @@
 # ADR-0028：轻量化 Warfire Asset Studio V1.0
 
 - 状态：**已批准（ACTIVE）**
-- 状态标签：**TARGET / CURRENT（轻量版本地能力已落地；监督者第四轮独立复验确认本机内部 V1.0 主流程验收通过、未发现剩余 S0/S1，R3-01/02/03 已关闭；R4-01～R4-06 为非阻断 S2/S3 加固项。ad-hoc 包仅本机内部使用；真实付费调用、正式复杂美术人工审核与 Tauri 原生桌面人工验收仍未执行，不得表述为零缺陷、已公证或可对外分发）**
+- 状态标签：**TARGET / CURRENT（第六轮 R6-01 / R5-01 残余整改中 / 待监督独立复验，未 commit/push；监督方第六轮已确认 R5-02～R5-08、R5-10、R5-11 与 R4-01～R4-05 通过，R5-09 本机路径通过、真实 4.3.2 跨版本实机未验证；R6-01/R5-01 不得写“完成/关闭”。第四轮“内部核心验收通过”仅历史时点结论。R4-06 对外分发/公证/正式许可合规暂缓，仍仅本机内部使用；真实付费、正式复杂美术人工审核与人工桌面验收未执行）**
 - 日期：2026-12-25
 - 批准人：项目负责人
 - 关联文档：[WAS 交接包 README](../../WarfireAssetStudio/README.md)、[P0 复用审计](../warfire_asset_studio/P0_REUSE_AUDIT.md)、[进度记录](../warfire_asset_studio/PROGRESS.md)、[ADR-0019](0019-2p5d-blender-art-pipeline.md)、[ADR-0026](0026-player-in-game-map-editor-and-ugc-review.md)

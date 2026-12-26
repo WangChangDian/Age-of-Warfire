@@ -627,7 +627,7 @@ watch(() => route.path, (path) => {
       <div class="mock-lights" aria-hidden="true"><i /><i /><i /></div>
       <button ref="drawerToggle" class="btn btn-ghost btn-icon drawer-toggle" type="button" title="打开主导航" aria-label="打开主导航" aria-controls="primary-navigation" :aria-expanded="drawerOpen" @click="toggleDrawer"><Icon name="menu" :size="18" /></button>
       <div class="brand-mark"><span class="brand-w">W</span><span>Warfire Asset Studio</span></div>
-      <div class="project-name">终末纪元</div>
+      <div class="project-name">烽火纪元</div>
       <div class="title-actions" :inert="drawerBlocksBackground || undefined" :aria-hidden="drawerBlocksBackground ? 'true' : undefined">
         <button class="btn btn-ghost btn-icon" type="button" disabled title="当前顶栏未绑定撤销；请使用页面内撤销入口" aria-label="撤销（未开放）"><Icon name="undo" :size="17" /></button>
         <button class="btn btn-ghost btn-icon" type="button" disabled title="当前顶栏未绑定重做；请使用页面内重做入口" aria-label="重做（未开放）"><Icon name="redo" :size="17" /></button>

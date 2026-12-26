@@ -308,16 +308,23 @@ export async function uploadGlb(file: File, params: Record<string, string>): Pro
   return await response.json()
 }
 
-export async function downloadBlob(path: string, filename: string): Promise<void> {
-  const blob = await apiBlob(path)
+/** Save one loose export file. The studio currently exports individual files only. */
+export function saveBlobAs(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
   a.download = filename
+  a.rel = 'noopener'
   document.body.appendChild(a)
   a.click()
   a.remove()
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export async function downloadBlob(path: string, filename: string): Promise<void> {
+  const blob = await apiBlob(path)
+  if (!blob || blob.size <= 0) throw new Error(`下载文件为空：${filename}`)
+  saveBlobAs(blob, filename)
 }
 
 export async function buildWebSocketUrl(afterId = 0): Promise<string> {

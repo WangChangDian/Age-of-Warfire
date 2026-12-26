@@ -1,6 +1,7 @@
 """P5 mount/vehicle composition: independent quadruped/vehicle rigs, seats and capacity gates."""
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -41,6 +42,11 @@ WHEELED_MOUNT_TYPES = {"vehicle", "chariot"}
 WHEEL_MIN_TURN_DEG = 5.0
 WHEEL_AXIS_TOLERANCE_DEG = 5.0
 WHEEL_ROLL_RATIO_TOLERANCE = 0.02
+WHEEL_SYNC_TOLERANCE_RATIO = 0.01
+WHEEL_SYNC_MIN_TOLERANCE_DEG = 0.5
+POSE_COMPOSITION_TOLERANCE_DEG = 0.5
+GODOT_POSE_SAMPLE_TOLERANCE_DEG = 0.5
+PROFILE_SNAPSHOT_SCHEMA_VERSION = 1
 
 
 def validate_rider_pose(pose: Any, *, rider_name: str = "") -> str:
@@ -82,6 +88,35 @@ def validate_rider_action(action: str, available_actions: list[str], *, rider_na
 
 def _now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def _stable_sha256(value: Any) -> str:
+    return hashlib.sha256(
+        json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+def _profile_snapshot(validated: dict[str, Any]) -> dict[str, Any]:
+    """Return the semantic profile payload frozen into a compose job.
+
+    Timestamps and other bookkeeping columns are excluded so that re-seeding an
+    identical fixture profile does not invalidate a queued job, while any change
+    to the declared mount profile or normalized wheel specs does.
+    """
+    profile = validated.get("mount_profile") or {}
+    return {
+        "schema": PROFILE_SNAPSHOT_SCHEMA_VERSION,
+        "asset_id": str(profile.get("asset_id") or ""),
+        "mount_type": str(profile.get("mount_type") or ""),
+        "rig_template_id": str(profile.get("rig_template_id") or ""),
+        "root_bone": str(profile.get("root_bone") or "root"),
+        "seats": profile.get("seats") or [],
+        "wheels": profile.get("wheels") or [],
+        "fixture": bool(profile.get("fixture")),
+        "limitations": profile.get("limitations") or [],
+        "wheel_specs": validated.get("wheel_specs") or [],
+        "wheeled_mount": bool(validated.get("wheeled_mount")),
+    }
 
 
 def _json(value: Any) -> str:
@@ -156,6 +191,45 @@ def _upsert_profile(
     fixture: bool,
     limitations: list[str],
 ) -> None:
+    wheeled_profile = str(mount_type or "").strip().lower() in WHEELED_MOUNT_TYPES
+    if wheels is None:
+        wheels = []
+    if not isinstance(wheels, list):
+        raise MountError("轮轴配置 wheels 必须是数组", code="invalid_wheel_config", status=409)
+    if not wheels:
+        if wheeled_profile:
+            raise MountError(
+                "vehicle/chariot 必须配置非空 wheels，空轮轴配置不能通过门禁",
+                code="wheel_config_required", status=409,
+            )
+    else:
+        seen_wheel_bones: set[str] = set()
+        sides: set[str] = set()
+        for index, raw in enumerate(wheels):
+            if not isinstance(raw, dict):
+                raise MountError(
+                    f"第 {index + 1} 个轮轴配置格式非法", code="invalid_wheel_config", status=409,
+                )
+            bone = str(raw.get("bone") or "").strip()
+            side = str(raw.get("side") or "").strip().upper()
+            if not bone:
+                raise MountError(
+                    f"第 {index + 1} 个轮轴配置缺少 bone", code="invalid_wheel_config", status=409,
+                )
+            if bone in seen_wheel_bones:
+                raise MountError(f"轮轴骨骼重复配置: {bone}", code="duplicate_wheel_bone", status=409)
+            seen_wheel_bones.add(bone)
+            if side not in {"L", "R"}:
+                raise MountError(
+                    f"轮轴 {bone} 的 side 必须显式填写 L/R", code="invalid_wheel_config", status=409,
+                    details={"bone": bone, "side": side},
+                )
+            sides.add(side)
+        if len(wheels) >= 2 and sides != {"L", "R"}:
+            raise MountError(
+                "多个轮轴必须同时包含显式左轮(L)和右轮(R)", code="invalid_wheel_config", status=409,
+                details={"sides": sorted(sides)},
+            )
     now = _now()
     with db.get_conn(settings) as conn:
         conn.execute(
@@ -378,6 +452,21 @@ def validate_combination(
             code="wheel_config_required", status=409,
             details={"mount_type": profile.get("mount_type"), "asset_kind": mount_asset.get("kind")},
         )
+    if wheel_specs:
+        missing_sides = [str(spec["bone"]) for spec in wheel_specs if str(spec.get("side") or "") not in {"L", "R"}]
+        if missing_sides:
+            raise MountError(
+                "轮轴必须显式标注 side=L/R: " + ", ".join(missing_sides),
+                code="invalid_wheel_config", status=409,
+                details={"bones": missing_sides},
+            )
+        side_values = {str(spec.get("side") or "") for spec in wheel_specs}
+        if len(wheel_specs) >= 2 and side_values != {"L", "R"}:
+            raise MountError(
+                "多个轮轴必须同时包含显式左轮(L)和右轮(R)",
+                code="invalid_wheel_config", status=409,
+                details={"sides": sorted(side_values)},
+            )
     required_mount_bones = {str(profile.get("root_bone") or "root")}
     if wheeled_mount:
         required_mount_bones.add("chassis")
@@ -676,16 +765,40 @@ def _publish_release_bundle(
     }
 
 
-def _validate_wheel_verification(report: dict[str, Any], wheel_specs: list[dict[str, Any]], *, source: str) -> None:
-    """Require one action to satisfy axis, direction, ratio and synchronization gates for every wheel."""
+def _validate_wheel_verification(
+    report: dict[str, Any],
+    wheel_specs: list[dict[str, Any]],
+    *,
+    source: str,
+    require_rolling: bool = True,
+) -> None:
+    """Require every rolling action to satisfy axis/direction/ratio/sync gates."""
     expected_bones = [str(spec["bone"]) for spec in wheel_specs]
     if not expected_bones:
         return
+    def wheel_radius(spec: dict[str, Any]) -> float:
+        try:
+            radius = float(spec.get("radius") or 1.0)
+            if math.isfinite(radius) and radius > 0.0:
+                return radius
+        except (TypeError, ValueError):
+            pass
+        return 1.0
+
+    reference_bone = expected_bones[0]
+    expected_pairs: dict[str, float] = {}
+    for spec in wheel_specs[1:]:
+        expected_pairs[f"{spec['bone']}|{reference_bone}"] = wheel_radius(wheel_specs[0]) / wheel_radius(spec)
     verification = report.get("wheel_verification")
     if not isinstance(verification, dict):
         raise RuntimeError(f"{source} 轮轴验收缺少 wheel_verification 证据")
     errors = [str(item) for item in (verification.get("errors") or []) if str(item)]
     fail_reasons: list[str] = []
+    sides = [str(spec.get("side") or "").upper() for spec in wheel_specs]
+    if any(side not in {"L", "R"} for side in sides):
+        fail_reasons.append("轮轴配置 side 未显式标注 L/R")
+    elif len(expected_bones) >= 2 and set(sides) != {"L", "R"}:
+        fail_reasons.append("多个轮轴必须同时包含左轮(L)和右轮(R)")
     if not verification.get("ok"):
         fail_reasons.append("联合门禁未通过")
     action = str(verification.get("action") or "").strip()
@@ -716,6 +829,7 @@ def _validate_wheel_verification(report: dict[str, Any], wheel_specs: list[dict[
             fail_reasons.append(f"同步误差超限: {sync_max:.5f} > {sync_tolerance:.5f}")
     except (TypeError, ValueError):
         fail_reasons.append("缺少有效同步误差证据")
+    wheel_totals: dict[str, float] = {}
 
     wheels = verification.get("wheels")
     if not isinstance(wheels, dict) or set(wheels) != set(expected_bones):
@@ -735,6 +849,23 @@ def _validate_wheel_verification(report: dict[str, Any], wheel_specs: list[dict[
             total = 0.0
         if not math.isfinite(total) or total < WHEEL_MIN_TURN_DEG:
             fail_reasons.append(f"{bone} 旋转不足: {total}")
+        wheel_totals[bone] = total
+        spec_side = str(next((spec.get("side") for spec in wheel_specs if str(spec["bone"]) == bone), "") or "").upper()
+        evidence_side = str(evidence.get("side") or "").upper()
+        if spec_side in {"L", "R"} and evidence_side != spec_side:
+            fail_reasons.append(f"{bone} 轮轴 side 与配置不一致: {evidence_side or '<empty>'} != {spec_side}")
+        try:
+            signed_total = float(evidence.get("signed_turn_deg"))
+            direction_flag = int(evidence.get("direction"))
+        except (TypeError, ValueError):
+            fail_reasons.append(f"{bone} 缺少滚动方向数值证据")
+        else:
+            if not math.isfinite(signed_total):
+                fail_reasons.append(f"{bone} 滚动方向数值非有限值")
+            else:
+                expected_direction = 1 if signed_total >= 0.0 else -1
+                if direction_flag not in {1, -1} or direction_flag != expected_direction:
+                    fail_reasons.append(f"{bone} 滚动方向数值与方向标记不一致")
         axis = evidence.get("axis")
         if not isinstance(axis, list) or len(axis) != 3:
             fail_reasons.append(f"{bone} 旋转轴向量缺失")
@@ -795,19 +926,30 @@ def _validate_wheel_verification(report: dict[str, Any], wheel_specs: list[dict[
 
     roll_ratios = verification.get("roll_ratios")
     expected_ratios = verification.get("expected_roll_ratios")
-    if len(expected_bones) > 1:
+    if expected_pairs:
         if not isinstance(roll_ratios, dict) or not isinstance(expected_ratios, dict):
             fail_reasons.append("缺少左右轮滚动比证据")
         else:
-            for key, expected_value in expected_ratios.items():
+            if set(roll_ratios) != set(expected_pairs):
+                fail_reasons.append("滚动比证据键与轮轴配置不一致")
+            if set(expected_ratios) != set(expected_pairs):
+                fail_reasons.append("期望滚动比键与轮轴配置不一致")
+            for key, expected_ratio in expected_pairs.items():
                 try:
                     ratio = float(roll_ratios.get(key))
-                    expected_ratio = float(expected_value)
+                    reported_expected = float(expected_ratios.get(key))
                 except (TypeError, ValueError):
                     fail_reasons.append(f"滚动比 {key} 非数值")
                     continue
                 tolerance = max(0.0001, abs(expected_ratio) * WHEEL_ROLL_RATIO_TOLERANCE)
-                if not math.isfinite(ratio) or not math.isfinite(expected_ratio) or abs(ratio - expected_ratio) > tolerance:
+                if not math.isfinite(ratio) or not math.isfinite(reported_expected):
+                    fail_reasons.append(f"滚动比 {key} 非有限数值")
+                    continue
+                if abs(reported_expected - expected_ratio) > 1e-6:
+                    fail_reasons.append(
+                        f"滚动比 {key} 期望值与配置不一致: {reported_expected} != {expected_ratio}"
+                    )
+                if abs(ratio - expected_ratio) > tolerance:
                     fail_reasons.append(f"滚动比 {key} 超限: {ratio} != {expected_ratio}")
 
     left_right = verification.get("left_right")
@@ -830,6 +972,81 @@ def _validate_wheel_verification(report: dict[str, Any], wheel_specs: list[dict[
                 fail_reasons.append("左右轮 left_bone 与配置不一致")
             if expected_right and str(left_right.get("right_bone") or "") != expected_right:
                 fail_reasons.append("左右轮 right_bone 与配置不一致")
+            left_spec = next((spec for spec in wheel_specs if str(spec["bone"]) == expected_left), None)
+            right_spec = next((spec for spec in wheel_specs if str(spec["bone"]) == expected_right), None)
+            if left_spec is not None and right_spec is not None:
+                expected_pair_ratio = wheel_radius(left_spec) / wheel_radius(right_spec)
+                try:
+                    lr_ratio = float(left_right.get("roll_ratio"))
+                    lr_expected_ratio = float(left_right.get("expected_roll_ratio"))
+                    lr_sync_max = float(left_right.get("sync_max_error_deg"))
+                    lr_sync_tolerance = float(left_right.get("sync_tolerance_deg"))
+                except (TypeError, ValueError):
+                    fail_reasons.append("左右轮同步数值证据缺失")
+                else:
+                    if not all(math.isfinite(value) for value in (lr_ratio, lr_expected_ratio, lr_sync_max, lr_sync_tolerance)):
+                        fail_reasons.append("左右轮同步数值证据非有限值")
+                    else:
+                        if abs(lr_expected_ratio - expected_pair_ratio) > 1e-6:
+                            fail_reasons.append(
+                                f"左右轮期望滚动比与配置不一致: {lr_expected_ratio} != {expected_pair_ratio}"
+                            )
+                        lr_ratio_tolerance = max(0.0001, abs(expected_pair_ratio) * WHEEL_ROLL_RATIO_TOLERANCE)
+                        if abs(lr_ratio - expected_pair_ratio) > lr_ratio_tolerance:
+                            fail_reasons.append(
+                                f"左右轮滚动比超限: {lr_ratio} != {expected_pair_ratio}"
+                            )
+                        if lr_sync_tolerance < 0.0 or lr_sync_max > lr_sync_tolerance + 1e-6:
+                            fail_reasons.append(
+                                f"左右轮同步误差超限: {lr_sync_max:.5f} > {lr_sync_tolerance:.5f}"
+                            )
+
+    if expected_pairs and wheel_totals:
+        reference_total = wheel_totals.get(reference_bone, 0.0)
+        side_totals = [
+            wheel_totals.get(str(spec["bone"]), 0.0)
+            for spec in wheel_specs
+            if str(spec.get("side") or "").upper() in {"L", "R"}
+        ]
+        allowed_tolerance = max(
+            WHEEL_SYNC_MIN_TOLERANCE_DEG,
+            WHEEL_SYNC_TOLERANCE_RATIO * max([reference_total, *side_totals]),
+        )
+        try:
+            reported_tolerance = float(verification.get("sync_tolerance_deg"))
+        except (TypeError, ValueError):
+            reported_tolerance = 0.0
+        if math.isfinite(reported_tolerance) and reported_tolerance > allowed_tolerance + 1e-4:
+            fail_reasons.append(
+                f"同步容差超出上限: {reported_tolerance:.5f} > {allowed_tolerance:.5f}"
+            )
+
+    if require_rolling:
+        rolling_checks = report.get("rolling_wheel_action_checks")
+        if not isinstance(rolling_checks, dict) or not rolling_checks:
+            fail_reasons.append("缺少所有应滚动动作的逐动作轮轴证据")
+        else:
+            if action and action not in rolling_checks:
+                fail_reasons.append(f"联合动作 {action} 不在逐动作轮轴证据清单中")
+            for action_name, entry in sorted(rolling_checks.items()):
+                if not isinstance(entry, dict):
+                    fail_reasons.append(f"应滚动动作 {action_name} 证据格式非法")
+                    continue
+                entry_action = str(entry.get("action") or entry.get("clip") or "").strip()
+                if entry_action != str(action_name):
+                    fail_reasons.append(
+                        f"应滚动动作 {action_name} 证据动作名不一致: {entry_action or '<empty>'}"
+                    )
+                synthetic = {
+                    "wheel_verification": entry,
+                    "wheel_rotation_deg": entry.get("wheels") if isinstance(entry.get("wheels"), dict) else {},
+                }
+                try:
+                    _validate_wheel_verification(
+                        synthetic, wheel_specs, source=f"{source}[{action_name}]", require_rolling=False,
+                    )
+                except RuntimeError as exc:
+                    fail_reasons.append(str(exc))
 
     if errors:
         fail_reasons.extend(errors)
@@ -941,6 +1158,17 @@ def execute_compose_job(settings: Settings, job: dict[str, Any], job_dir: Path, 
         options=row.get("options") or {}, mount_version=saved_mount_version,
         require_current_mount_version=bool(saved_mount_version),
     )
+    expected_profile_sha = str(params.get("profile_sha256") or "")
+    stored_snapshot = params.get("profile_snapshot")
+    if not expected_profile_sha or not isinstance(stored_snapshot, dict):
+        raise RuntimeError("组合任务缺少创建时固化的骑乘配置快照")
+    if _stable_sha256(stored_snapshot) != expected_profile_sha:
+        raise RuntimeError("组合任务内的骑乘配置快照哈希不一致")
+    current_snapshot = _profile_snapshot(validated)
+    if _stable_sha256(current_snapshot) != expected_profile_sha:
+        raise RuntimeError("坐骑/载具配置在任务创建后发生变化；请重新创建组合任务")
+    if current_snapshot != stored_snapshot:
+        raise RuntimeError("组合任务的骑乘配置快照与当前配置不一致")
     profile = validated["mount_profile"]
     wheel_specs = validated.get("wheel_specs") or []
     wheel_bones = [str(spec["bone"]) for spec in wheel_specs]
@@ -1001,10 +1229,38 @@ def execute_compose_job(settings: Settings, job: dict[str, Any], job_dir: Path, 
                     max_pose_delta = max(max_pose_delta, float(pose_evidence.get("angle_from_rest_deg") or 0.0))
                 except (TypeError, ValueError):
                     continue
-            if actual.get("pose_transform_applied") is not True or pose_transform.get("applied") is not True or max_pose_delta < 2.0:
+            if (
+                actual.get("pose_transform_applied") is not True
+                or pose_transform.get("applied") is not True
+                or pose_transform.get("composition_verified") is not True
+                or float(pose_transform.get("max_composition_error_deg") or 0.0) > POSE_COMPOSITION_TOLERANCE_DEG
+                or max_pose_delta < 2.0
+            ):
                 raise RuntimeError(
-                    f"乘员 {expected['seat_id']} 姿态变换未真实作用到动作/骨架: pose={expected['pose']} max_delta={max_pose_delta}"
+                    f"乘员 {expected['seat_id']} 姿态变换未精确作用到动作/骨架: "
+                    f"pose={expected['pose']} max_delta={max_pose_delta} "
+                    f"composition_error={pose_transform.get('max_composition_error_deg')}"
                 )
+            mapped_actions = actual.get("mapped_actions")
+            if not isinstance(mapped_actions, list) or not mapped_actions:
+                raise RuntimeError(f"乘员 {expected['seat_id']} 缺少全部映射动作清单")
+            for mapped_item in mapped_actions:
+                mapped_pose = mapped_item.get("pose_verification") if isinstance(mapped_item, dict) else None
+                if (
+                    not isinstance(mapped_pose, dict)
+                    or mapped_pose.get("composition_verified") is not True
+                    or float(mapped_pose.get("max_composition_error_deg") or 0.0) > POSE_COMPOSITION_TOLERANCE_DEG
+                ):
+                    raise RuntimeError(
+                        f"乘员 {expected['seat_id']} 映射动作姿态复验失败: "
+                        f"{mapped_item.get('exported_action') if isinstance(mapped_item, dict) else mapped_item}"
+                    )
+                samples = mapped_item.get("pose_expected_samples_deg")
+                if not isinstance(samples, dict) or not samples:
+                    raise RuntimeError(
+                        f"乘员 {expected['seat_id']} 映射动作缺少姿态样本: "
+                        f"{mapped_item.get('exported_action') if isinstance(mapped_item, dict) else mapped_item}"
+                    )
             if not actual.get("available_actions") or expected["action"] not in actual.get("available_actions", []):
                 raise RuntimeError(f"乘员 {expected['seat_id']} 的真实动作清单缺失")
             if not actual.get("upper_body_preserved"):
@@ -1041,10 +1297,16 @@ def execute_compose_job(settings: Settings, job: dict[str, Any], job_dir: Path, 
         rider_actions = [r["action"] for r in composed_riders]
         rider_clips = [
             {
-                "seat_id": r["seat_id"], "clip": r["action"],
-                "source_action": r.get("source_action"), "pose": r.get("pose"),
+                "seat_id": r["seat_id"],
+                "clip": str(item.get("exported_action") or ""),
+                "source_action": item.get("source_action") or r.get("source_action"),
+                "pose": r.get("pose"),
+                "pose_expected_samples_deg": item.get("pose_expected_samples_deg") or {},
+                "selected": str(item.get("exported_action") or "") == str(r.get("action") or ""),
             }
             for r in composed_riders
+            for item in (r.get("mapped_actions") or [])
+            if item.get("exported_action")
         ]
         preserved_clips = [
             str(item["exported_action"])
@@ -1052,6 +1314,9 @@ def execute_compose_job(settings: Settings, job: dict[str, Any], job_dir: Path, 
             for item in (r.get("mapped_actions") or [])
             if item.get("exported_action")
         ]
+        rolling_actions = sorted(
+            str(name) for name in (compose_report.get("rolling_wheel_action_checks") or {})
+        )
         report = verify_mount_glb(
             settings, glb_path=staged_glb, out_dir=job_dir / "godot_mount",
             expected_riders=len(validated["riders"]), expected_seats=[r["seat_id"] for r in validated["riders"]],
@@ -1060,12 +1325,39 @@ def execute_compose_job(settings: Settings, job: dict[str, Any], job_dir: Path, 
             expected_rider_clips=rider_clips,
             expected_mount_actions=[str(name) for name in compose_report.get("mount_actions") or []],
             expected_preserved_clips=preserved_clips,
+            expected_rolling_actions=rolling_actions,
         )
         _write_json(godot_path, report)
         if not report.get("ok"):
             raise RuntimeError("Godot 骑乘组合验收失败: " + "；".join(report.get("errors") or []))
         godot_result = report.get("godot_result") or {}
+        checks_by_clip = godot_result.get("rider_action_checks_by_clip")
+        if not isinstance(checks_by_clip, dict):
+            raise RuntimeError("Godot 骑乘验收缺少逐映射动作检查表")
+        for expected_clip in rider_clips:
+            clip_name = str(expected_clip.get("clip") or "")
+            check = checks_by_clip.get(clip_name)
+            if not isinstance(check, dict):
+                raise RuntimeError(f"Godot 未验收映射骑手动作: {clip_name}")
+            if str(check.get("seat_id") or "") != str(expected_clip.get("seat_id") or ""):
+                raise RuntimeError(f"Godot 映射动作座位不一致: {clip_name}")
+            if (
+                check.get("pose_transform_applied") is not True
+                or check.get("pose_samples_checked") is not True
+                or check.get("pose_samples_ok") is not True
+                or float(check.get("pose_sample_max_error_deg") or 0.0) > GODOT_POSE_SAMPLE_TOLERANCE_DEG
+            ):
+                raise RuntimeError(
+                    f"Godot 骑手姿态逐样本复验失败: clip={clip_name} "
+                    f"error={check.get('pose_sample_max_error_deg')}"
+                )
         _validate_wheel_verification(godot_result, wheel_specs, source="Godot")
+        godot_rolling = godot_result.get("rolling_wheel_action_checks") or {}
+        missing_rolling = [name for name in rolling_actions if name not in godot_rolling]
+        if missing_rolling:
+            raise RuntimeError(
+                "Godot 未验收 Blender 观测到的应滚动动作: " + ", ".join(missing_rolling)
+            )
         return {"report_path": str(godot_path), "godot_ok": True, "godot_result": godot_result}
 
     godot = steps.run("godot_mount_verify", progress=78, step="Godot 组合多骨架/座位/动作/轮轴验收", fn=godot_verify, outputs=lambda r: [r["report_path"]])
@@ -1105,7 +1397,9 @@ def execute_compose_job(settings: Settings, job: dict[str, Any], job_dir: Path, 
             "wheel_bones": wheel_bones,
             "wheel_rotation_deg": compose_report.get("wheel_rotation_deg") or {},
             "wheel_verification": compose_report.get("wheel_verification") or {},
+            "rolling_wheel_action_checks": compose_report.get("rolling_wheel_action_checks") or {},
             "godot_wheel_verification": godot_result.get("wheel_verification") or {},
+            "godot_rolling_wheel_action_checks": godot_result.get("rolling_wheel_action_checks") or {},
             "seat_verification": compose_report.get("seat_verification") or {},
             "mount_actions": compose_report.get("mount_actions") or [],
             "riders": compose_report.get("riders") or [],
@@ -1155,33 +1449,203 @@ def execute_compose_job(settings: Settings, job: dict[str, Any], job_dir: Path, 
 
 
 def finish_compose_job(settings: Settings, *, job_id: str, state: str, result: dict[str, Any] | None = None, error: str | None = None) -> None:
+    if state != "passed":
+        normalized = "cancelled" if str(state or "").strip().lower() == "cancelled" else "failed"
+        fail_compose_job_atomic(
+            settings,
+            job_id=job_id,
+            error=error or ("任务已取消" if normalized == "cancelled" else "组合失败"),
+            state=normalized,
+            error_code="cancelled" if normalized == "cancelled" else "compose_failed",
+        )
+        return
     with db.get_conn(settings) as conn:
         row = conn.execute("SELECT id, state, preview_glb_path FROM mount_combinations WHERE job_id=?", (job_id,)).fetchone()
         if not row:
             return
-        combo_id = row["id"]
-        if state == "passed" and result:
+        if row["state"] == "passed" and row["preview_glb_path"]:
+            conn.execute(
+                "UPDATE jobs SET state='passed', step='已完成', progress=100.0, error_code=NULL, error_message=NULL, "
+                "finished_at=COALESCE(finished_at, ?) WHERE id=?",
+                (_now(), job_id),
+            )
+            conn.commit()
+            return
+        if result:
             conn.execute(
                 "UPDATE mount_combinations SET state='passed', preview_glb_path=?, report_path=?, error_message=NULL, updated_at=? "
                 "WHERE id=? AND job_id=?",
-                (result.get("glb_path"), result.get("report_path"), _now(), combo_id, job_id),
+                (result.get("glb_path"), result.get("report_path"), _now(), row["id"], job_id),
             )
-        elif state != "passed":
-            if row["state"] == "passed" and row["preview_glb_path"]:
-                # The atomic publish transaction already finalized both rows.
-                # Do not let a late runner error downgrade a committed release.
+            conn.commit()
+
+
+def fail_compose_job_atomic(
+    settings: Settings,
+    *,
+    job_id: str,
+    error: str,
+    state: str = "failed",
+    error_code: str = "compose_failed",
+) -> None:
+    """Finalize job + combination in one SQLite transaction."""
+    now = _now()
+    message = (error or "组合失败")[:2000]
+    normalized_state = "cancelled" if str(state or "").strip().lower() == "cancelled" else "failed"
+    normalized_code = error_code or ("cancelled" if normalized_state == "cancelled" else "compose_failed")
+    if normalized_state == "cancelled" and normalized_code == "compose_failed":
+        normalized_code = "cancelled"
+    with db.get_conn(settings) as conn:
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            combo = conn.execute(
+                "SELECT id, state, preview_glb_path FROM mount_combinations WHERE job_id=?", (job_id,)
+            ).fetchone()
+            job = conn.execute("SELECT id, state FROM jobs WHERE id=?", (job_id,)).fetchone()
+            if job is not None and str(job["state"]) not in {"passed", "failed", "interrupted", "cancelled"}:
                 conn.execute(
-                    "UPDATE jobs SET state='passed', step='已完成', progress=100.0, error_code=NULL, error_message=NULL, "
-                    "finished_at=COALESCE(finished_at, ?) WHERE id=?",
-                    (_now(), job_id),
+                    "UPDATE jobs SET state=?, step=?, progress=0.0, error_code=?, error_message=?, finished_at=? "
+                    "WHERE id=? AND state IN ('queued','running')",
+                    (normalized_state, "已取消" if normalized_state == "cancelled" else "失败", normalized_code, message, now, job_id),
                 )
-                conn.commit()
-                return
-            conn.execute(
-                "UPDATE mount_combinations SET state='failed', error_message=?, updated_at=? WHERE id=? AND job_id=?",
-                ((error or "组合失败")[:2000], _now(), combo_id, job_id),
-            )
+            if combo is not None and str(combo["state"]) != "passed":
+                conn.execute(
+                    "UPDATE mount_combinations SET state='failed', error_message=?, updated_at=? WHERE id=? AND job_id=?",
+                    (message, now, combo["id"], job_id),
+                )
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+
+
+def recover_compose_state(settings: Settings) -> dict[str, Any]:
+    """Reconcile interrupted combo jobs and remove unreferenced release directories."""
+    now = _now()
+    workspace_root = settings.workspace_root.resolve()
+    with db.get_conn(settings) as conn:
+        combo_rows = [dict(row) for row in conn.execute("SELECT * FROM mount_combinations").fetchall()]
+        reconciled = 0
+        for combo in combo_rows:
+            job_id = str(combo.get("job_id") or "")
+            combo_state = str(combo.get("state") or "")
+            if not job_id or combo_state not in {"queued", "running"}:
+                continue
+            job = conn.execute("SELECT state, error_message FROM jobs WHERE id=?", (job_id,)).fetchone()
+            if not job:
+                conn.execute(
+                    "UPDATE mount_combinations SET state='failed', error_message=?, updated_at=? WHERE id=?",
+                    ("后台重启：组合任务记录丢失", now, combo["id"]),
+                )
+                reconciled += 1
+                continue
+            job_state = str(job["state"] or "")
+            if job_state in {"failed", "interrupted", "cancelled"}:
+                conn.execute(
+                    "UPDATE mount_combinations SET state='failed', error_message=?, updated_at=? WHERE id=?",
+                    (str(job["error_message"] or f"组合任务{job_state}"), now, combo["id"]),
+                )
+                reconciled += 1
+            elif job_state == "passed":
+                if combo.get("preview_glb_path"):
+                    conn.execute(
+                        "UPDATE mount_combinations SET state='passed', error_message=NULL, updated_at=? WHERE id=?",
+                        (now, combo["id"]),
+                    )
+                else:
+                    conn.execute(
+                        "UPDATE mount_combinations SET state='failed', error_message=?, updated_at=? WHERE id=?",
+                        ("组合任务已完成但缺少发布产物", now, combo["id"]),
+                    )
+                reconciled += 1
         conn.commit()
+        combo_rows = [dict(row) for row in conn.execute("SELECT * FROM mount_combinations").fetchall()]
+        active_combo_ids = {
+            str(row["id"])
+            for row in combo_rows
+            if str(row.get("state") or "") in {"queued", "running"}
+        }
+        referenced: set[Path] = set()
+        for combo in combo_rows:
+            preview = str(combo.get("preview_glb_path") or "")
+            if not preview:
+                continue
+            try:
+                candidate = Path(preview).resolve().parent
+                candidate.relative_to(workspace_root)
+                referenced.add(candidate)
+            except (OSError, ValueError):
+                continue
+        for job_row in conn.execute(
+            "SELECT result_json FROM jobs WHERE type='mount_compose' AND state='passed'"
+        ).fetchall():
+            try:
+                payload = json.loads(job_row["result_json"] or "{}")
+            except (TypeError, ValueError):
+                continue
+            if not isinstance(payload, dict):
+                continue
+            candidates: list[Path] = []
+            release_dir = str(payload.get("release_dir") or "").strip()
+            if release_dir:
+                candidates.append(Path(release_dir))
+            for key in ("glb_path", "report_path", "inspect_report_path", "godot_report_path"):
+                raw = str(payload.get(key) or "").strip()
+                if raw:
+                    candidates.append(Path(raw).parent)
+            for candidate in candidates:
+                try:
+                    resolved = candidate.resolve()
+                    resolved.relative_to(workspace_root)
+                except (OSError, ValueError):
+                    continue
+                referenced.add(resolved)
+
+    removed = 0
+    removed_staging = 0
+    combinations_root = settings.workspace_root / "combinations"
+    if combinations_root.is_dir():
+        for combo_root in combinations_root.iterdir():
+            if not combo_root.is_dir() or combo_root.name in active_combo_ids:
+                continue
+            releases = combo_root / "releases"
+            if releases.is_dir():
+                for release_dir in list(releases.iterdir()):
+                    if not release_dir.is_dir():
+                        continue
+                    try:
+                        resolved = release_dir.resolve()
+                        resolved.relative_to(workspace_root)
+                    except (OSError, ValueError):
+                        continue
+                    if resolved in referenced:
+                        continue
+                    quarantine = releases / f".orphan-{release_dir.name}-{uuid.uuid4().hex[:8]}"
+                    try:
+                        release_dir.rename(quarantine)
+                        shutil.rmtree(quarantine, ignore_errors=True)
+                        _fsync_dir(releases)
+                        removed += 1
+                    except OSError:
+                        continue
+            for staging_dir in list(combo_root.glob(".publish-*.tmp")):
+                if not staging_dir.is_dir():
+                    continue
+                try:
+                    staging_dir.resolve().relative_to(workspace_root)
+                except (OSError, ValueError):
+                    continue
+                try:
+                    shutil.rmtree(staging_dir, ignore_errors=True)
+                    removed_staging += 1
+                except OSError:
+                    continue
+            _fsync_dir(combo_root)
+    return {
+        "reconciled_combinations": reconciled,
+        "removed_orphan_releases": removed,
+        "removed_staging_dirs": removed_staging,
+    }
 
 
 def create_compose_job(settings: Settings, combo_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -1210,6 +1674,8 @@ def create_compose_job(settings: Settings, combo_id: str) -> tuple[dict[str, Any
         _json(row.get("riders") or []),
         _json(row.get("options") or {}),
     )
+    profile_snapshot = _profile_snapshot(validated)
+    profile_sha256 = _stable_sha256(profile_snapshot)
     job_id = db.new_id("job")
     now = _now()
     with db.get_conn(settings) as conn:
@@ -1242,7 +1708,12 @@ def create_compose_job(settings: Settings, combo_id: str) -> tuple[dict[str, Any
             conn.execute(
                 "INSERT INTO jobs(id, asset_id, type, state, params_json, checkpoint_json, result_json, created_at) "
                 "VALUES(?, NULL, 'mount_compose', 'queued', ?, '{}', '{}', ?)",
-                (job_id, _json({"combination_id": combo_id}), now),
+                (job_id, _json({
+                    "combination_id": combo_id,
+                    "mount_version": resolved_mount_version,
+                    "profile_sha256": profile_sha256,
+                    "profile_snapshot": profile_snapshot,
+                }), now),
             )
             cur = conn.execute(
                 "UPDATE mount_combinations SET mount_version=COALESCE(mount_version, ?), state='queued', job_id=?, "

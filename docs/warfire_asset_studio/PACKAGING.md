@@ -1,13 +1,13 @@
 # Warfire Asset Studio 打包、自包含运行时与进程安全
 
-本文记录 P6 内部 macOS 交付包的当前事实。监督者第四轮独立复验已确认核心内部 V1.0 主流程验收通过、无剩余 S0/S1，并关闭 R3-01/02/03；R4-02/R4-06 等安装器与许可/包卫生项仍是非阻断 S2/S3 生产加固。ad-hoc 签名包仅本机内部使用，不是 Developer ID/公证对外发行物。
+本文记录 P6 内部 macOS 交付包的当前事实。**第六轮 R6-01（R5-01 残余，S1）整改中 / 待监督独立复验，未 commit/push**：R6-01 仅改后端 `glb_inspect.py`/`pipeline.py` 与测试，R6 源码已统一重建 Release 并安装，完成前端构建、严格签名/搬迁启动/源码一致性/清理检查；R6-01/R5-01 均不得写“完成/关闭”。下面第五轮及更早数据仅历史。ad-hoc 签名包仅本机内部使用，不是 Developer ID/公证对外发行物。
 
 ## 1. 产物与原则
 
 - 构建入口：`apps/warfire_asset_studio/scripts/build_app.sh debug|release`
 - 安装入口：`apps/warfire_asset_studio/scripts/install_app.sh [target-dir] [--no-build]`
 - 目标：`apps/warfire_asset_studio/src-tauri/target/release/bundle/macos/Warfire Asset Studio.app`
-- 当前 release **85.16 MiB（磁盘 92M；2382 文件/98 Mach-O/514 SBOM packages/377 Cargo crates）**；内部 ad-hoc 签名，不需要 Apple Developer ID、公证或上架。
+- 当前 release **85.13 MiB（磁盘 92M；2400 文件/98 Mach-O/514 SBOM packages/377 Cargo crates；`WAS_BUNDLE_VERIFY_OK` bytes=90292683）**，对应 2026-12-27 R6-01 整改源码；内部 ad-hoc 签名，不需要 Apple Developer ID、公证或上架。
 - `.app` 只携带运行所需内容：Python 独立运行时与依赖、Warfire 后端包、资源模板/音效/夹具、交接契约与复用的 `tools/art_pipeline` 相机/图集脚本、SBOM/许可证/锁文件。
 - `backend/.venv`、`pyvenv.cfg`、`tests/`、`test_*.py`、`__pycache__`、`*.pyc`、`.DS_Store`、`.git` 不进入 bundle。
 
@@ -102,3 +102,17 @@ python3 apps/warfire_asset_studio/tests/package_source_sync.py
 - 监督者 `ROUND4_REPORT.md` / `ROUND4_ISSUES.md`：核心内部 V1.0 主流程验收通过、未发现剩余 S0/S1；R3-01/02/03 已关闭。包体验证通过 `WAS_BUNDLE_VERIFY_OK files=2382 macho=98 sbom_packages=514`、严格签名、`WAS_RELOCATED_SMOKE_OK`、源码/Release/安装包后端 30/30 哈希一致，无孤儿后端/端口。
 - 非阻断后续加固 R4-02/R4-06：安装器停止旧后端的时机与 `.previous` 轮换/SIGKILL 恢复窗口；SPDX 表达式 token 级校验、Python/npm 许可文件覆盖、包内绝对路径文本/失效 shebang 清理；`package_verify --smoke` 尚未启动完整 Tauri 主程序。当前包只用于本机内部验收，不用于 Gatekeeper 对外分发。
 - 真实付费调用、正式复杂资产/人工美术审核与 Tauri 原生桌面人工验收边界继续保留。
+
+## 9. 第五轮最终重建与安装记录（2026-12-26，开发自测/待独立复验）
+
+- `scripts/build_app.sh release`：`WAS_BUNDLE_FINALIZED packages=514`；`WAS_CARGO_LICENSES crates=377 files=613 metadata_only=36`；`WAS_CODESIGN_OK unsigned_macho=97 nested_bundles=0 removed_rpaths=1`；`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 symlinks=0 sbom_packages=514 bytes=90274433`；`WAS_RELOCATED_SMOKE_OK`；严格 `codesign` valid；Tauri 报告 85.11 MiB，磁盘 92M。
+- `scripts/install_app.sh "$HOME/Applications" --no-build`：staging/最终验签与 package_verify 全过，仅 staging 全过后停止旧后端一次，安装到 `~/Applications/Warfire Asset Studio.app` 并保留 `.previous`；安装副本 `package_verify --smoke` 通过。
+- `package_source_sync.py`：自测4/4；工作树/Release/安装包后端30/30文件 SHA-256一致，`generation.py=402dd04d…d3888e5`。`package_cleanup --all --verify-none` found=0/residual=0，目标端口无监听、无PPID=1 Python、无 staging/journal 残留。
+- 主机路径/失效 shebang 内部清理：真实构建 finalize 移除 console scripts/direct_url/sboms 并扫描 `/Users/`、`/private/tmp/`、`/opt/homebrew/` 为0；Python/npm/Cargo metadata-only 证据均随包可审计。R4-06 对外分发许可/公证仍暂缓，不宣称可对外 Gatekeeper 分发。
+
+## 10. 第六轮 R6-01 重建与安装记录（2026-12-27，开发自测/待独立复验）
+
+- `scripts/build_app.sh release`：`npm ci`；`vue-tsc --noEmit && vite build` → built in 1.67s（0 错误，仅既有 `GlbViewer` 690.06 kB chunk 提示）；`WAS_RUNTIME_IMPORT_OK`；`WAS_PAYLOAD_READY`；`WAS_BUNDLE_FINALIZED packages=514`；`WAS_CARGO_LICENSES crates=377 files=613 metadata_only=36`；`WAS_CODESIGN_OK unsigned_macho=97 nested_bundles=0 removed_rpaths=1`；`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 symlinks=0 sbom_packages=514 bytes=90292683`；`WAS_RELOCATED_SMOKE_OK`；严格 `codesign --verify --deep --strict` valid；Tauri 85.13 MiB，磁盘 92M。
+- `scripts/install_app.sh "$HOME/Applications" --no-build`：staging 与最终安装副本均 `WAS_BUNDLE_VERIFY_OK files=2400 macho=98 sbom_packages=514 bytes=90292683`、严格签名有效；`WAS_SIDECAR_CLEANUP scope=installed found=0 terminated=0 residual=0`；安装到 `~/Applications/Warfire Asset Studio.app`（92M），`.previous` 保留；`WAS_INSTALLED`。
+- 安装副本 `package_verify.py --smoke` → `WAS_BUNDLE_VERIFY_OK files=2400 macho=98 sbom_packages=514 bytes=90292683` + `WAS_RELOCATED_SMOKE_OK`；`package_source_sync.py` 自测 `4/4`，工作树/Release/安装包后端 **30/30** SHA-256 一致（`generation.py=402dd04d788238a6d8845c4c773f98351e2b1c8ec748eb077a9606de0d3888e5`）；`package_cleanup.py --all --verify-none` → `found=0 terminated=0 residual=0 verify=ok`，无目标端口监听/无 PPID=1 Python 后端。
+- 本包仅为本机内部交付；R6-01/R5-01 仍为**整改中/待复验**，等待监督方基于新冻结快照独立复验源码、探针、用户 GLB、真实 UI 与全量回归后决定是否关闭。方案 A 不支持多组 `JOINTS_n/WEIGHTS_n` 影响（数值合法多组也显式拒绝），未做旧历史坏版本追溯清理；R4-06 对外分发/公证/正式许可合规仍暂缓。

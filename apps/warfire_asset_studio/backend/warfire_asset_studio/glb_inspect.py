@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 import struct
 from collections import Counter
 from pathlib import Path
@@ -69,7 +70,30 @@ def _validate_texture_info(value: Any, texture_count: int, label: str) -> int:
         _require_int(value["texCoord"], f"{label}.texCoord", minimum=0)
     if "extensions" in value and not isinstance(value["extensions"], dict):
         raise ValueError(f"{label}.extensions 必须是对象")
+    extensions = value.get("extensions") if isinstance(value.get("extensions"), dict) else {}
+    transform = extensions.get("KHR_texture_transform")
+    if transform is not None:
+        if not isinstance(transform, dict):
+            raise ValueError(f"{label}.extensions.KHR_texture_transform 必须是对象")
+        if "texCoord" in transform:
+            _require_int(transform["texCoord"], f"{label}.extensions.KHR_texture_transform.texCoord", minimum=0)
     return index
+
+
+def _effective_texture_coord(value: Any) -> int:
+    """Resolve textureInfo.texCoord with the standard KHR_texture_transform override."""
+    if not isinstance(value, dict):
+        return 0
+    coordinate = value.get("texCoord", 0)
+    if not _is_int(coordinate) or coordinate < 0:
+        return -1
+    extensions = value.get("extensions") if isinstance(value.get("extensions"), dict) else {}
+    transform = extensions.get("KHR_texture_transform")
+    if isinstance(transform, dict) and "texCoord" in transform:
+        coordinate = transform.get("texCoord")
+        if not _is_int(coordinate) or coordinate < 0:
+            return -1
+    return int(coordinate)
 
 
 def _require_finite(value: Any, label: str) -> float:
@@ -758,22 +782,63 @@ def inspect_glb(path: str | Path) -> dict[str, Any]:
 
 def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any]:
     primitive_positions: dict[tuple[int, int], list[tuple[float, float, float]]] = {}
+    primitive_skin: dict[tuple[int, int], dict[str, Any]] = {}
     total_verts = total_tris = total_prims = 0
     topo = {"degenerate_triangles": 0, "invalid_indices": 0, "boundary_edges": 0, "non_manifold_edges": 0, "loose_vertices": 0, "triangles": 0}
     normal_count = normal_zero = normal_nonfinite = 0
     material_indices: set[int] = set()
     weight_rows: list[Any] = []
-    joint_rows: list[Any] = []
-    invalid_weight_joint_refs = 0
+    invalid_weight_components = 0
+    invalid_weight_rows = 0
+    weight_error_details_logged = 0
+    extra_weight_error_details_logged = 0
+    cross_weight_error_details_logged = 0
+    duplicate_joint_details_logged = 0
+    node_weight_error_details_logged = 0
+    max_influences = 0
+    unweighted = 0
+    max_weight_error = 0.0
+    max_influence_sets_per_primitive = 0
+    unsupported_influence_set_count = 0
+    duplicate_joint_references = 0
     primitive_errors: list[str] = []
     resource_errors: list[str] = []
     animation_errors: list[str] = []
+    uv_errors: list[str] = []
+    uv_bindings: list[dict[str, Any]] = []
+    required_uv_sets: set[int] = set()
+    present_uv_sets: set[int] = set()
+    textured_primitives = 0
+    untextured_primitives = 0
+    default_material_primitives = 0
+    invalid_material_references = 0
     materials = doc.doc.get("materials", [])
 
     for mesh_index, mesh in enumerate(doc.doc.get("meshes", [])):
         for prim_index, prim in enumerate(mesh.get("primitives", [])):
             total_prims += 1
             attrs = prim.get("attributes", {})
+            # glTF allows JOINTS_n/WEIGHTS_n influence sets (n >= 0) where each
+            # set carries up to four influences.  WAS consumes only set 0 today,
+            # so any extra set must be rejected explicitly instead of silently
+            # ignored.  Collect all sets first so pairing, type, count, weight,
+            # normalization, duplicate-joint and skin-local-index diagnostics
+            # can still be reported precisely for malformed extra sets.
+            influence_attrs: dict[int, dict[str, str]] = {}
+            for semantic in attrs:
+                if not isinstance(semantic, str) or not semantic.startswith(("JOINTS_", "WEIGHTS_")):
+                    continue
+                match = re.fullmatch(r"(JOINTS|WEIGHTS)_([0-9]+)", semantic)
+                if match is None:
+                    primitive_errors.append(
+                        f"mesh[{mesh_index}] primitive[{prim_index}] 蒙皮属性 {semantic} 语义名非法"
+                    )
+                    continue
+                kind, raw_set_index = match.groups()
+                influence_attrs.setdefault(int(raw_set_index), {})[kind] = semantic
+            max_influence_sets_per_primitive = max(max_influence_sets_per_primitive, len(influence_attrs))
+            extra_set_indices = sorted(index for index in influence_attrs if index >= 1)
+            has_extra_influence_sets = bool(extra_set_indices)
             if "POSITION" not in attrs:
                 primitive_errors.append(f"mesh {mesh_index} primitive {prim_index} 缺少 POSITION")
                 continue
@@ -795,6 +860,12 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
                     t = (float(p[0]), float(p[1]), float(p[2]))
                     pos_clean.append(t)
             primitive_positions[(mesh_index, prim_index)] = pos_clean
+            for semantic in attrs:
+                if isinstance(semantic, str) and semantic.startswith("TEXCOORD_"):
+                    try:
+                        present_uv_sets.add(int(semantic.split("_", 1)[1]))
+                    except ValueError:
+                        uv_errors.append(f"mesh[{mesh_index}] primitive[{prim_index}] 含非法 UV 语义名 {semantic}")
             if nonfinite_pos:
                 primitive_errors.append(f"mesh {mesh_index} primitive {prim_index} 发现 {nonfinite_pos} 个非有限顶点坐标")
             total_verts += len(positions)
@@ -824,9 +895,68 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
             if "material" in prim:
                 material_index = prim["material"]
                 if not _is_int(material_index) or material_index < 0 or material_index >= len(materials):
+                    invalid_material_references += 1
                     primitive_errors.append(f"mesh {mesh_index} primitive {prim_index} 材质索引越界: {material_index!r}")
                 else:
                     material_indices.add(material_index)
+
+            # Resolve material -> textureInfo -> effective texCoord -> UV
+            # accessor instead of trusting the mere presence of TEXCOORD_0.
+            primitive_materials: list[int] = []
+            if "material" in prim and _is_int(prim.get("material")) and 0 <= int(prim["material"]) < len(materials):
+                primitive_materials.append(int(prim["material"]))
+            prim_ext = prim.get("extensions") if isinstance(prim.get("extensions"), dict) else {}
+            variant_mappings = (prim_ext.get("KHR_materials_variants") or {}).get("mappings") if isinstance(prim_ext, dict) else None
+            for mapping in variant_mappings if isinstance(variant_mappings, list) else []:
+                if isinstance(mapping, dict) and _is_int(mapping.get("material")) and 0 <= int(mapping["material"]) < len(materials):
+                    if int(mapping["material"]) not in primitive_materials:
+                        primitive_materials.append(int(mapping["material"]))
+            if not primitive_materials:
+                default_material_primitives += 1
+            primitive_textured = False
+            for material_index in primitive_materials:
+                material = materials[material_index]
+                for texture_path, texture_info in _material_texture_values(material):
+                    primitive_textured = True
+                    coord = _effective_texture_coord(texture_info)
+                    prefix = f"material[{material_index}].{texture_path}"
+                    if coord < 0:
+                        uv_errors.append(f"{prefix} 的 texCoord 非法，mesh[{mesh_index}] primitive[{prim_index}] 无法解析 UV 集")
+                        continue
+                    required_uv_sets.add(coord)
+                    uv_bindings.append({
+                        "mesh": mesh_index, "primitive": prim_index,
+                        "material": material_index, "texture_path": texture_path,
+                        "tex_coord": coord,
+                    })
+                    uv_semantic = f"TEXCOORD_{coord}"
+                    if uv_semantic not in attrs:
+                        uv_errors.append(
+                            f"{prefix} 引用 texCoord={coord}，但 mesh[{mesh_index}] primitive[{prim_index}] 缺少 {uv_semantic}"
+                        )
+                        continue
+                    try:
+                        uv_index = attrs[uv_semantic]
+                        uv_acc = doc.doc["accessors"][uv_index]
+                        if uv_acc.get("type") not in {"VEC2", "VEC3"}:
+                            raise ValueError(f"{uv_semantic} accessor 必须为 VEC2 或 VEC3")
+                        component_type = uv_acc.get("componentType")
+                        if component_type not in (5126, 5121, 5123) or (component_type != 5126 and not uv_acc.get("normalized")):
+                            raise ValueError(f"{uv_semantic} 必须为 FLOAT 或 normalized 无符号整数 accessor")
+                        uv_values = doc.accessor(uv_index)
+                        if len(uv_values) != len(positions):
+                            raise ValueError(f"{uv_semantic} 顶点数量 {len(uv_values)} 与 POSITION {len(positions)} 不一致")
+                        for vertex_index, value in enumerate(uv_values):
+                            if not isinstance(value, tuple) or len(value) not in {2, 3} or any(not math.isfinite(float(x)) for x in value):
+                                raise ValueError(f"{uv_semantic} vertex {vertex_index} 含非有限 UV 分量")
+                    except Exception as exc:
+                        uv_errors.append(
+                            f"{prefix} 引用 texCoord={coord}，mesh[{mesh_index}] primitive[{prim_index}] 的 {uv_semantic} 非法: {exc}"
+                        )
+            if primitive_textured:
+                textured_primitives += 1
+            else:
+                untextured_primitives += 1
             if "NORMAL" in attrs:
                 try:
                     normal_accessor = doc.doc["accessors"][attrs["NORMAL"]]
@@ -841,7 +971,21 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
                             normal_zero += 1
                 except Exception as exc:
                     primitive_errors.append(f"mesh {mesh_index} primitive {prim_index} NORMAL 非法: {exc}")
+            skin_record: dict[str, Any] = {
+                "vertex_count": len(positions), "attributes": attrs,
+                "weights": None, "joints": None,
+                "extra_sets": [],
+                "unsupported_influence_sets": [
+                    (
+                        influence_attrs[index].get("JOINTS", f"JOINTS_{index}"),
+                        influence_attrs[index].get("WEIGHTS", f"WEIGHTS_{index}"),
+                    )
+                    for index in extra_set_indices
+                ],
+            }
+            primitive_skin[(mesh_index, prim_index)] = skin_record
             if ("WEIGHTS_0" in attrs) != ("JOINTS_0" in attrs):
+                skin_record["attribute_error"] = "WEIGHTS_0 与 JOINTS_0 必须成对出现"
                 primitive_errors.append(f"mesh {mesh_index} primitive {prim_index} WEIGHTS_0 与 JOINTS_0 必须成对出现")
             elif "WEIGHTS_0" in attrs and "JOINTS_0" in attrs:
                 try:
@@ -859,36 +1003,359 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
                     if len(weights) != len(positions) or len(joints_for_primitive) != len(positions):
                         raise ValueError("WEIGHTS_0/JOINTS_0 顶点数量与 POSITION 不一致")
                     weight_rows.extend(weights)
-                    joint_rows.extend(joints_for_primitive)
+                    skin_record["weights"] = weights
+                    skin_record["joints"] = joints_for_primitive
+                    for vertex_index, row in enumerate(weights):
+                        if not isinstance(row, tuple) or len(row) != 4:
+                            invalid_weight_rows += 1
+                            primitive_errors.append(
+                                f"mesh {mesh_index} primitive {prim_index} vertex {vertex_index} WEIGHTS_0 必须含 4 个分量"
+                            )
+                            continue
+                        values = [float(value) for value in row]
+                        row_invalid = False
+                        if any(not math.isfinite(value) or value < -1e-6 or value > 1.0 + 1e-6 for value in values):
+                            invalid_weight_components += sum(
+                                1 for value in values if not math.isfinite(value) or value < -1e-6 or value > 1.0 + 1e-6
+                            )
+                            invalid_weight_rows += 1
+                            row_invalid = True
+                            if weight_error_details_logged < 8:
+                                weight_error_details_logged += 1
+                                primitive_errors.append(
+                                    f"mesh {mesh_index} primitive {prim_index} vertex {vertex_index} WEIGHTS_0 分量必须有限且位于 0..1: {values}"
+                                )
+                        max_influences = max(max_influences, sum(1 for value in values if math.isfinite(value) and value > 1e-6))
+                        row_sum = sum(value for value in values if math.isfinite(value))
+                        # With additional influence sets the normalization
+                        # rule applies to the per-vertex sum across all sets,
+                        # which is evaluated below once every set is parsed.
+                        if not has_extra_influence_sets:
+                            max_weight_error = max(max_weight_error, abs(row_sum - 1.0))
+                            if row_sum <= 1e-6:
+                                unweighted += 1
+                            if not row_invalid and abs(row_sum - 1.0) > 1e-4:
+                                invalid_weight_rows += 1
+                                if weight_error_details_logged < 8:
+                                    weight_error_details_logged += 1
+                                    primitive_errors.append(
+                                        f"mesh {mesh_index} primitive {prim_index} vertex {vertex_index} WEIGHTS_0 行和 {row_sum:.8g} 未归一化"
+                                    )
                 except Exception as exc:
                     primitive_errors.append(f"mesh {mesh_index} primitive {prim_index} 蒙皮 accessor 非法: {exc}")
 
-    joints = []
-    has_skin = False
+            if has_extra_influence_sets:
+                extra_sets: list[dict[str, Any]] = []
+                for set_index in extra_set_indices:
+                    unsupported_influence_set_count += 1
+                    names = influence_attrs.get(set_index, {})
+                    joints_name = names.get("JOINTS", f"JOINTS_{set_index}")
+                    weights_name = names.get("WEIGHTS", f"WEIGHTS_{set_index}")
+                    if "JOINTS" in names and "WEIGHTS" in names:
+                        primitive_errors.append(
+                            f"multiple_skin_influence_sets_unsupported: mesh[{mesh_index}] primitive[{prim_index}] "
+                            f"属性 {joints_name}/{weights_name}（当前管线仅支持第 0 组 4 个影响）"
+                        )
+                    else:
+                        present_name = joints_name if "JOINTS" in names else weights_name
+                        missing_name = weights_name if "JOINTS" in names else joints_name
+                        primitive_errors.append(
+                            f"multiple_skin_influence_sets_unsupported: mesh[{mesh_index}] primitive[{prim_index}] "
+                            f"属性 {present_name} 缺少配对的 {missing_name}（当前管线仅支持第 0 组 4 个影响）"
+                        )
+                    parsed_set: dict[str, Any] = {
+                        "index": set_index,
+                        "joints_name": joints_name,
+                        "weights_name": weights_name,
+                        "joints": None,
+                        "weights": None,
+                    }
+                    if "JOINTS" in names:
+                        try:
+                            extra_joint_accessor = doc.doc["accessors"][attrs[joints_name]]
+                            if extra_joint_accessor.get("type") != "VEC4":
+                                raise ValueError(f"{joints_name} 必须为 VEC4 accessor")
+                            if extra_joint_accessor.get("componentType") not in (5121, 5123):
+                                raise ValueError(f"{joints_name} 必须为无符号整数 accessor")
+                            if extra_joint_accessor.get("normalized"):
+                                raise ValueError(f"{joints_name} 不得声明 normalized")
+                            extra_joints = doc.accessor(attrs[joints_name])
+                            if len(extra_joints) != len(positions):
+                                raise ValueError(f"{joints_name} 顶点数量 {len(extra_joints)} 与 POSITION {len(positions)} 不一致")
+                            parsed_set["joints"] = extra_joints
+                        except Exception as exc:
+                            primitive_errors.append(
+                                f"mesh[{mesh_index}] primitive[{prim_index}] {joints_name} 非法: {exc}"
+                            )
+                    if "WEIGHTS" in names:
+                        try:
+                            extra_weight_accessor = doc.doc["accessors"][attrs[weights_name]]
+                            if extra_weight_accessor.get("type") != "VEC4":
+                                raise ValueError(f"{weights_name} 必须为 VEC4 accessor")
+                            extra_weight_component = extra_weight_accessor.get("componentType")
+                            if extra_weight_component not in (5126, 5121, 5123) or (
+                                extra_weight_component != 5126 and not extra_weight_accessor.get("normalized")
+                            ):
+                                raise ValueError(f"{weights_name} 必须为 FLOAT 或 normalized 无符号整数 accessor")
+                            extra_weights = doc.accessor(attrs[weights_name])
+                            if len(extra_weights) != len(positions):
+                                raise ValueError(f"{weights_name} 顶点数量 {len(extra_weights)} 与 POSITION {len(positions)} 不一致")
+                            parsed_set["weights"] = extra_weights
+                            for vertex_index, row in enumerate(extra_weights):
+                                if not isinstance(row, tuple) or len(row) != 4:
+                                    invalid_weight_rows += 1
+                                    if extra_weight_error_details_logged < 8:
+                                        extra_weight_error_details_logged += 1
+                                        primitive_errors.append(
+                                            f"mesh[{mesh_index}] primitive[{prim_index}] vertex {vertex_index} {weights_name} 必须含 4 个分量"
+                                        )
+                                    continue
+                                values = [float(value) for value in row]
+                                bad_components = [
+                                    value for value in values
+                                    if not math.isfinite(value) or value < -1e-6 or value > 1.0 + 1e-6
+                                ]
+                                if bad_components:
+                                    invalid_weight_components += len(bad_components)
+                                    invalid_weight_rows += 1
+                                    if extra_weight_error_details_logged < 8:
+                                        extra_weight_error_details_logged += 1
+                                        primitive_errors.append(
+                                            f"mesh[{mesh_index}] primitive[{prim_index}] vertex {vertex_index} "
+                                            f"{weights_name} 分量必须有限且位于 0..1: {values}"
+                                        )
+                        except Exception as exc:
+                            primitive_errors.append(
+                                f"mesh[{mesh_index}] primitive[{prim_index}] {weights_name} 非法: {exc}"
+                            )
+                    extra_sets.append(parsed_set)
+                skin_record["extra_sets"] = extra_sets
+
+                base_weights = skin_record.get("weights")
+                base_joints = skin_record.get("joints")
+                weight_streams: list[tuple[str, list[Any]]] = []
+                joint_streams: list[tuple[str, list[Any]]] = []
+                streams_complete = isinstance(base_weights, list) and len(base_weights) == len(positions)
+                if streams_complete:
+                    weight_streams.append(("WEIGHTS_0", base_weights))
+                    if isinstance(base_joints, list) and len(base_joints) == len(positions):
+                        joint_streams.append(("JOINTS_0", base_joints))
+                for extra in extra_sets:
+                    extra_weights = extra.get("weights")
+                    if not isinstance(extra_weights, list) or len(extra_weights) != len(positions):
+                        streams_complete = False
+                        continue
+                    weight_streams.append((str(extra.get("weights_name")), extra_weights))
+                    extra_joints = extra.get("joints")
+                    if isinstance(extra_joints, list) and len(extra_joints) == len(positions):
+                        joint_streams.append((str(extra.get("joints_name")), extra_joints))
+                if streams_complete and weight_streams:
+                    joints_complete = len(joint_streams) == len(weight_streams)
+                    weights_names = "/".join(name for name, _stream in weight_streams)
+                    for vertex_index in range(len(positions)):
+                        total_weight = 0.0
+                        influence_count = 0
+                        vertex_invalid_component = False
+                        for _stream_name, stream in weight_streams:
+                            row = stream[vertex_index]
+                            if not isinstance(row, tuple) or len(row) != 4:
+                                vertex_invalid_component = True
+                                continue
+                            for raw_value in row:
+                                value = float(raw_value)
+                                if not math.isfinite(value) or value < -1e-6 or value > 1.0 + 1e-6:
+                                    vertex_invalid_component = True
+                                if math.isfinite(value):
+                                    total_weight += value
+                                    if value > 1e-6:
+                                        influence_count += 1
+                        max_influences = max(max_influences, influence_count)
+                        if math.isfinite(total_weight):
+                            max_weight_error = max(max_weight_error, abs(total_weight - 1.0))
+                        if total_weight <= 1e-6:
+                            unweighted += 1
+                        if not vertex_invalid_component and math.isfinite(total_weight) and abs(total_weight - 1.0) > 1e-4:
+                            invalid_weight_rows += 1
+                            if cross_weight_error_details_logged < 8:
+                                cross_weight_error_details_logged += 1
+                                primitive_errors.append(
+                                    f"mesh[{mesh_index}] primitive[{prim_index}] vertex {vertex_index} "
+                                    f"跨组权重和 {total_weight!r} 未归一化（容差 1e-4；属性 {weights_names}）"
+                                )
+                        if joints_complete:
+                            seen_joint_slots: dict[int, str] = {}
+                            duplicate_reported = False
+                            for (_weights_name, weight_stream), (joints_name, joint_stream) in zip(
+                                weight_streams, joint_streams
+                            ):
+                                weights_row = weight_stream[vertex_index]
+                                joints_row = joint_stream[vertex_index]
+                                if not isinstance(weights_row, tuple) or len(weights_row) != 4:
+                                    continue
+                                if not isinstance(joints_row, tuple) or len(joints_row) != 4:
+                                    continue
+                                for component_index, raw_joint in enumerate(joints_row):
+                                    raw_weight = weights_row[component_index]
+                                    try:
+                                        weight_value = float(raw_weight)
+                                    except (TypeError, ValueError):
+                                        continue
+                                    if not math.isfinite(weight_value) or weight_value <= 1e-6 or not _is_int(raw_joint):
+                                        continue
+                                    joint_value = int(raw_joint)
+                                    slot = f"{joints_name}[{component_index}]"
+                                    if joint_value in seen_joint_slots:
+                                        duplicate_joint_references += 1
+                                        if not duplicate_reported and duplicate_joint_details_logged < 8:
+                                            duplicate_joint_details_logged += 1
+                                            duplicate_reported = True
+                                            primitive_errors.append(
+                                                f"duplicate_nonzero_joint_reference: mesh[{mesh_index}] primitive[{prim_index}] vertex {vertex_index} "
+                                                f"非零权重重复引用局部关节 {joint_value}: {seen_joint_slots[joint_value]} 与 {slot}"
+                                            )
+                                    else:
+                                        seen_joint_slots[joint_value] = slot
+
+    # Skin validity is a node/mesh/primitive binding property.  A JOINTS_0
+    # index is local to the skin attached to the node that instantiates the
+    # mesh; merging all skins into one global joint list both mis-validates
+    # cross-skin references and treats detached weight streams as a valid rig.
     nodes = doc.doc.get("nodes", [])
-    for skin in doc.doc.get("skins", []):
-        has_skin = True
-        for node_index in skin.get("joints", []):
-            joints.append(_safe_name(nodes[node_index].get("name"), f"joint_{node_index}"))
-    joint_count = len(joints)
-    if joint_rows:
-        for row in joint_rows:
-            for idx in row:
-                if not _is_int(idx) or (joint_count and (idx < 0 or idx >= joint_count)):
-                    invalid_weight_joint_refs += 1
-    max_influences = 0
-    unweighted = 0
-    max_weight_error = 0.0
-    for row in weight_rows:
-        if not isinstance(row, tuple) or len(row) != 4:
-            primitive_errors.append("WEIGHTS_0 含非四分量权重")
-            continue
-        vals = [float(v) for v in row if float(v) > 1e-6]
-        max_influences = max(max_influences, len(vals))
-        s = sum(float(v) for v in row)
-        max_weight_error = max(max_weight_error, abs(s - 1.0))
-        if s <= 1e-6:
-            unweighted += 1
+    skins = doc.doc.get("skins", [])
+    mesh_nodes: dict[int, list[int]] = {}
+    for node_index, node in enumerate(nodes):
+        if "skin" in node and "mesh" not in node:
+            primitive_errors.append(f"nodes[{node_index}] 声明 skin 但未引用 mesh，蒙皮绑定脱链")
+        if "mesh" in node:
+            mesh_nodes.setdefault(int(node["mesh"]), []).append(node_index)
+    referenced_skins: set[int] = set()
+    skin_binding_errors: list[str] = []
+    invalid_weight_joint_refs = 0
+    valid_bound_primitives = 0
+    joints: list[str] = []
+    for mesh_index, primitives in ((i, m.get("primitives", [])) for i, m in enumerate(doc.doc.get("meshes", []))):
+        users = mesh_nodes.get(mesh_index, [])
+        if not users:
+            users = []
+        skinned_users = [n for n in users if "skin" in nodes[n]]
+        unskinned_users = [n for n in users if "skin" not in nodes[n]]
+        for prim_index, _prim in enumerate(primitives):
+            record = primitive_skin.get((mesh_index, prim_index), {})
+            attrs = record.get("attributes") if isinstance(record.get("attributes"), dict) else {}
+            has_weight_attrs = any(str(name).startswith(("JOINTS_", "WEIGHTS_")) for name in attrs)
+            if has_weight_attrs and not skinned_users:
+                user = unskinned_users[0] if unskinned_users else -1
+                location = f"nodes[{user}]" if user >= 0 else "无节点引用"
+                skin_binding_errors.append(
+                    f"skin_detached: {location} mesh[{mesh_index}] primitive[{prim_index}] 含 JOINTS_0/WEIGHTS_0 但节点未绑定 skin"
+                )
+            if has_weight_attrs and skinned_users and unskinned_users:
+                skin_binding_errors.append(
+                    f"nodes[{unskinned_users[0]}] mesh[{mesh_index}] primitive[{prim_index}] 同时被绑定与未绑定节点复用，混合蒙皮语义不支持"
+                )
+            if skinned_users and not ("JOINTS_0" in attrs and "WEIGHTS_0" in attrs):
+                node_index = skinned_users[0]
+                skin_index = int(nodes[node_index]["skin"])
+                missing = [name for name in ("JOINTS_0", "WEIGHTS_0") if name not in attrs]
+                skin_binding_errors.append(
+                    f"weights_absent: nodes[{node_index}] -> skins[{skin_index}] mesh[{mesh_index}] primitive[{prim_index}] 缺少 {'/'.join(missing)}"
+                )
+            for node_index in skinned_users:
+                skin_index = int(nodes[node_index]["skin"])
+                referenced_skins.add(skin_index)
+                skin = skins[skin_index]
+                local_joint_nodes = list(skin.get("joints") or [])
+                local_joint_count = len(local_joint_nodes)
+                if local_joint_count <= 0:
+                    skin_binding_errors.append(f"nodes[{node_index}] -> skins[{skin_index}] 没有 joints")
+                for joint_node in local_joint_nodes:
+                    joint_name = _safe_name(nodes[int(joint_node)].get("name"), f"joint_{int(joint_node)}")
+                    if joint_name not in joints:
+                        joints.append(joint_name)
+                row_weights = record.get("weights")
+                row_joints = record.get("joints")
+                primitive_ok = isinstance(row_weights, list) and isinstance(row_joints, list)
+                if primitive_ok:
+                    for vertex_index, (weights_row, joints_row) in enumerate(zip(row_weights, row_joints)):
+                        if not isinstance(joints_row, tuple) or len(joints_row) != 4:
+                            skin_binding_errors.append(
+                                f"nodes[{node_index}] -> skins[{skin_index}] mesh[{mesh_index}] primitive[{prim_index}] vertex {vertex_index} JOINTS_0 必须含 4 个关节索引"
+                            )
+                            primitive_ok = False
+                            continue
+                        if not isinstance(weights_row, tuple) or len(weights_row) != 4:
+                            primitive_ok = False
+                            continue
+                        row_values = [float(value) for value in weights_row]
+                        if any(not math.isfinite(value) or value < -1e-6 or value > 1.0 + 1e-6 for value in row_values):
+                            primitive_ok = False
+                            if node_weight_error_details_logged < 8:
+                                node_weight_error_details_logged += 1
+                                skin_binding_errors.append(
+                                    f"nodes[{node_index}] -> skins[{skin_index}] mesh[{mesh_index}] primitive[{prim_index}] vertex {vertex_index} "
+                                    f"WEIGHTS_0 分量必须有限且位于 0..1: {row_values}"
+                                )
+                        for component_index, raw_index in enumerate(joints_row):
+                            weight_value = float(weights_row[component_index]) if component_index < len(weights_row) else 0.0
+                            if not _is_int(raw_index) or raw_index < 0 or raw_index >= local_joint_count:
+                                invalid_weight_joint_refs += 1
+                                primitive_ok = False
+                                if invalid_weight_joint_refs <= 8:
+                                    skin_binding_errors.append(
+                                        f"nodes[{node_index}] -> skins[{skin_index}] mesh[{mesh_index}] primitive[{prim_index}] vertex {vertex_index} "
+                                        f"JOINTS_0[{component_index}]={raw_index!r} 超出局部关节范围 0..{max(0, local_joint_count - 1)}（权重 {weight_value:g}）"
+                                    )
+                extra_sets = record.get("extra_sets") if isinstance(record.get("extra_sets"), list) else []
+                if extra_sets:
+                    # Scheme A deliberately rejects every n >= 1 influence
+                    # stream, but still binds the diagnostics to the node's
+                    # actual skin so invalid indices and weight issues are
+                    # counted accurately before the file is refused.
+                    primitive_ok = False
+                    for extra in extra_sets:
+                        if not isinstance(extra, dict):
+                            continue
+                        extra_joints = extra.get("joints")
+                        extra_weights = extra.get("weights")
+                        if not isinstance(extra_joints, list) or not isinstance(extra_weights, list):
+                            continue
+                        joints_name = str(extra.get("joints_name") or f"JOINTS_{extra.get('index')}")
+                        weights_name = str(extra.get("weights_name") or f"WEIGHTS_{extra.get('index')}")
+                        for vertex_index, (weights_row, joints_row) in enumerate(zip(extra_weights, extra_joints)):
+                            if not isinstance(joints_row, tuple) or len(joints_row) != 4:
+                                skin_binding_errors.append(
+                                    f"nodes[{node_index}] -> skins[{skin_index}] mesh[{mesh_index}] primitive[{prim_index}] vertex {vertex_index} {joints_name} 必须含 4 个关节索引"
+                                )
+                                continue
+                            if not isinstance(weights_row, tuple) or len(weights_row) != 4:
+                                continue
+                            row_values = [float(value) for value in weights_row]
+                            if any(not math.isfinite(value) or value < -1e-6 or value > 1.0 + 1e-6 for value in row_values):
+                                if node_weight_error_details_logged < 8:
+                                    node_weight_error_details_logged += 1
+                                    skin_binding_errors.append(
+                                        f"nodes[{node_index}] -> skins[{skin_index}] mesh[{mesh_index}] primitive[{prim_index}] vertex {vertex_index} "
+                                        f"{weights_name} 分量必须有限且位于 0..1: {row_values}"
+                                    )
+                            for component_index, raw_index in enumerate(joints_row):
+                                weight_value = float(weights_row[component_index]) if component_index < len(weights_row) else 0.0
+                                if not _is_int(raw_index) or raw_index < 0 or raw_index >= local_joint_count:
+                                    invalid_weight_joint_refs += 1
+                                    if invalid_weight_joint_refs <= 8:
+                                        skin_binding_errors.append(
+                                            f"nodes[{node_index}] -> skins[{skin_index}] mesh[{mesh_index}] primitive[{prim_index}] vertex {vertex_index} "
+                                            f"{joints_name}[{component_index}]={raw_index!r} 超出局部关节范围 0..{max(0, local_joint_count - 1)}（权重 {weight_value:g}）"
+                                        )
+                if primitive_ok:
+                    valid_bound_primitives += 1
+    for skin_index, skin in enumerate(skins):
+        if skin_index not in referenced_skins:
+            skin_binding_errors.append(f"skins[{skin_index}] 未被任何含网格节点引用（skin_detached）")
+    # Multiple independent skins are valid for composed assets (mount + riders):
+    # each mesh node was validated above against only the skin it names.
+    has_skin = valid_bound_primitives > 0 and not skin_binding_errors and not primitive_errors
+    joint_count = len(joints) if has_skin or skins else 0
+    primitive_errors.extend(skin_binding_errors)
     if weight_rows and max_influences > 4:
         report["warnings"].append(f"单顶点最大有效骨骼影响数为 {max_influences}，超过 4")
 
@@ -940,6 +1407,9 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
         "image_count": len(images),
         "animation_count": len(animations),
         "skin_count": len(doc.doc.get("skins", [])),
+        "textured_primitive_count": textured_primitives,
+        "untextured_primitive_count": untextured_primitives,
+        "default_material_primitive_count": default_material_primitives,
     }
     report["bounds"] = {"min": mins, "max": maxs, "size": size, "center": center, "height": size[1], "ground_y": mins[1]}
     report["materials"] = {
@@ -947,6 +1417,21 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
         "used_material_indices": sorted(material_indices),
         "textures": len(textures),
         "images": images,
+        "default_material_used": len(materials) == 0 or default_material_primitives > 0,
+        "untextured_primitives": untextured_primitives,
+        "textured_primitives": textured_primitives,
+    }
+    uv_ok = not uv_errors
+    report["uv"] = {
+        "ok": uv_ok,
+        "required_sets": sorted(required_uv_sets),
+        "present_sets": sorted(present_uv_sets),
+        "textured_primitives": textured_primitives,
+        "untextured_primitives": untextured_primitives,
+        "default_material_primitives": default_material_primitives,
+        "bindings": uv_bindings,
+        "errors": uv_errors,
+        "policy": "constant_or_default_material_requires_no_uv",
     }
     report["topology"] = topo
     report["normals"] = {"normal_records": normal_count, "zero_normals": normal_zero, "non_finite_normals": normal_nonfinite}
@@ -959,6 +1444,14 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
         "max_influences": max_influences,
         "max_weight_error": max_weight_error,
         "invalid_joint_references": invalid_weight_joint_refs,
+        "invalid_weight_components": invalid_weight_components,
+        "invalid_weight_rows": invalid_weight_rows,
+        "duplicate_joint_references": duplicate_joint_references,
+        "influence_set_count": max_influence_sets_per_primitive,
+        "unsupported_influence_set_count": unsupported_influence_set_count,
+        "skinned_primitive_count": valid_bound_primitives,
+        "binding_mode": "single_skin" if len(referenced_skins) == 1 else ("multi_skin" if len(referenced_skins) > 1 else "none"),
+        "rule_version": "skin-binding-v3",
     }
     report["animations"] = {"count": len(animations), "items": animations, "names": [a["name"] for a in animations]}
 
@@ -976,14 +1469,24 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
             f"退化面 {topo['degenerate_triangles']}，松散顶点 {topo['loose_vertices']}"
         ),
     })
-    normals_ok = normal_count == total_verts and normal_zero == 0 and normal_nonfinite == 0 and not primitive_errors
-    mat_ok = len(materials) > 0 and all(0 <= index < len(materials) for index in material_indices)
+    normals_ok = normal_count == total_verts and normal_zero == 0 and normal_nonfinite == 0
+    mat_ok = invalid_material_references == 0 and all(0 <= index < len(materials) for index in material_indices)
     norm_status = "pass" if normals_ok and mat_ok else ("fail" if not mat_ok or normal_nonfinite > 0 else "warn")
     report["checks"].append({
         "id": "normals_materials",
         "label": "法线与材质",
         "status": norm_status,
         "detail": f"法线 {normal_count} 条，零法线 {normal_zero}；材质 {len(materials)}，贴图 {len(images)}",
+    })
+    report["checks"].append({
+        "id": "uv",
+        "label": "UV / 纹理坐标",
+        "status": "pass" if uv_ok else "fail",
+        "detail": (
+            f"贴图图元 {textured_primitives}；所需 UV 集 {sorted(required_uv_sets) or '无'}；"
+            f"默认/常量材质图元 {untextured_primitives}"
+            if uv_ok else "；".join(uv_errors[:6])
+        ),
     })
     ground_ok = -0.03 <= mins[1] <= 0.12
     bounds_ok = size[1] > 0 and size[0] > 0 and size[2] > 0 and all(math.isfinite(v) for v in mins + maxs)
@@ -993,15 +1496,34 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
         "status": "pass" if bounds_ok and ground_ok else ("fail" if not bounds_ok else "warn"),
         "detail": f"高 {size[1]:.4f} m，宽 {size[0]:.4f} m，深 {size[2]:.4f} m；最低点 Y={mins[1]:.4f} m（glTF Y-up）",
     })
-    if not has_skin:
+    skin_present = bool(skins) or any(
+        isinstance(record.get("attributes"), dict)
+        and any(str(name).startswith(("JOINTS_", "WEIGHTS_")) for name in record["attributes"])
+        for record in primitive_skin.values()
+    )
+    if not has_skin and not skin_present:
         rig_check = {"id": "rig", "label": "骨骼与蒙皮", "status": "skipped", "detail": "源文件没有蒙皮；静态资产可跳过绑骨，人形等待模板绑定"}
     else:
-        rig_ok = joint_count > 0 and unweighted == 0 and max_weight_error <= 1e-4 and invalid_weight_joint_refs == 0
+        rig_ok = (
+            has_skin and joint_count > 0 and valid_bound_primitives > 0 and unweighted == 0
+            and invalid_weight_components == 0 and invalid_weight_rows == 0
+            and max_weight_error <= 1e-4 and invalid_weight_joint_refs == 0
+            and duplicate_joint_references == 0 and unsupported_influence_set_count == 0
+            and not skin_binding_errors and len(referenced_skins) >= 1
+        )
         rig_check = {
             "id": "rig",
             "label": "骨骼与蒙皮",
             "status": "pass" if rig_ok else "fail",
-            "detail": f"{joint_count} 骨；未绑定顶点 {unweighted}；最大权重和误差 {max_weight_error:.6g}；最大影响 {max_influences}",
+            "detail": (
+                f"{joint_count} 骨；已绑定图元 {valid_bound_primitives}；未绑定顶点 {unweighted}；"
+                f"非法权重分量 {invalid_weight_components}；最大权重和误差 {max_weight_error:.6g}；最大影响 {max_influences}"
+                + (f"；绑定错误: {'；'.join(skin_binding_errors[:3])}" if skin_binding_errors else "")
+                + (
+                    f"；不支持的蒙皮影响集 {unsupported_influence_set_count} 组（仅支持 JOINTS_0/WEIGHTS_0）"
+                    if unsupported_influence_set_count else ""
+                )
+            ),
         }
     report["checks"].append(rig_check)
     if not animations:
@@ -1028,13 +1550,18 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
         report["warnings"].append(f"网格存在 {topo['non_manifold_edges']} 条非流形边")
     if topo["degenerate_triangles"]:
         report["warnings"].append(f"网格存在 {topo['degenerate_triangles']} 个退化三角面")
-    if not images:
+    if not materials:
+        report["warnings"].append("未声明材质：使用 glTF 默认材质（无贴图白模），可进入绑定/修复但不会推断屏幕颜色")
+    elif not images:
         report["warnings"].append("未发现内嵌贴图（仅常量材质时可接受）")
-    if not has_skin:
+    if not skin_present:
         report["warnings"].append("GLB 没有骨架/蒙皮")
+    elif not has_skin:
+        report["warnings"].append("存在蒙皮数据但节点/图元绑定无效，禁止复用、缓存或发布")
     report["errors"].extend(primitive_errors)
     report["errors"].extend(resource_errors)
     report["errors"].extend(animation_errors)
+    report["errors"].extend(uv_errors)
     report["ok"] = all(c["status"] != "fail" for c in report["checks"])
     return report
 

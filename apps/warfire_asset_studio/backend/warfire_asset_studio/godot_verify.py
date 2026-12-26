@@ -22,6 +22,12 @@ var expected_bones: int = __EXPECTED_BONES__
 var expected_action: String = "__EXPECTED_ACTION__"
 var require_bend: bool = __REQUIRE_BEND__
 var expected_actions: Array = __EXPECTED_ACTIONS__
+const DEFORM_SAMPLE_LIMIT := 128
+const DEFORM_SAMPLE_FRAMES := 17
+const DEFORM_EPSILON_M := 0.00001
+const ROOT_MOTION_EPSILON_M := 0.0001
+const LOCAL_POSE_EPSILON_DEG := 0.001
+const LOCAL_POSE_EPSILON_M := 0.000001
 
 func _initialize() -> void:
     call_deferred("run")
@@ -32,6 +38,165 @@ func finish(ok: bool, reason: String = "") -> void:
     result["mode"] = mode
     print("WAS_VERIFY_JSON ", JSON.stringify(result))
     quit(0 if ok else 1)
+
+func deformation_exempt(clip_name: String) -> bool:
+    var lower := clip_name.to_lower()
+    if lower.begins_with("root_") or lower.begins_with("rigid_") or lower.begins_with("wheel_"):
+        return true
+    if lower.begins_with("axle_") or lower.begins_with("chariot_roll") or lower == "rigid" or lower == "root_only":
+        return true
+    return false
+
+func sampled_vertex_indices(vertex_count: int) -> PackedInt32Array:
+    var indices := PackedInt32Array()
+    if vertex_count <= 0:
+        return indices
+    var sample_count: int = mini(vertex_count, DEFORM_SAMPLE_LIMIT)
+    if sample_count == 1:
+        indices.append(0)
+        return indices
+    var previous := -1
+    for sample_index in range(sample_count):
+        var vertex_index := int(round(float(sample_index) * float(vertex_count - 1) / float(sample_count - 1)))
+        if vertex_index != previous:
+            indices.append(vertex_index)
+            previous = vertex_index
+    return indices
+
+func skin_sampled_vertices(mi: MeshInstance3D, sk: Skeleton3D, indices: PackedInt32Array) -> PackedVector3Array:
+    var output := PackedVector3Array()
+    if mi.mesh == null or mi.skin == null or indices.is_empty():
+        return output
+    var skin: Skin = mi.skin
+    var bind_poses: Array = []
+    bind_poses.resize(sk.get_bone_count())
+    for bone_index in range(sk.get_bone_count()):
+        bind_poses[bone_index] = Transform3D.IDENTITY
+    for bind_index in range(skin.get_bind_count()):
+        var bind_name := str(skin.get_bind_name(bind_index))
+        var bone_index := sk.find_bone(bind_name) if bind_name != "" else skin.get_bind_bone(bind_index)
+        if bone_index >= 0 and bone_index < bind_poses.size():
+            bind_poses[bone_index] = skin.get_bind_pose(bind_index)
+    var global_poses: Array = []
+    global_poses.resize(sk.get_bone_count())
+    for bone_index in range(sk.get_bone_count()):
+        global_poses[bone_index] = sk.get_bone_global_pose(bone_index)
+    for surface_index in range(mi.mesh.get_surface_count()):
+        var arrays := mi.mesh.surface_get_arrays(surface_index)
+        if arrays.size() <= Mesh.ARRAY_WEIGHTS or arrays.size() <= Mesh.ARRAY_BONES:
+            continue
+        var vertices = arrays[Mesh.ARRAY_VERTEX]
+        var bones = arrays[Mesh.ARRAY_BONES]
+        var weights = arrays[Mesh.ARRAY_WEIGHTS]
+        if vertices == null or bones == null or weights == null:
+            continue
+        if weights.size() < vertices.size() * 4 or bones.size() < vertices.size() * 4:
+            continue
+        for vertex_index in indices:
+            if vertex_index < 0 or vertex_index >= vertices.size():
+                continue
+            var vertex: Vector3 = vertices[vertex_index]
+            var skinned := Vector3.ZERO
+            for influence in range(4):
+                var weight := float(weights[vertex_index * 4 + influence])
+                if weight <= 0.0000001:
+                    continue
+                var bone_index := int(bones[vertex_index * 4 + influence])
+                if bone_index < 0 or bone_index >= sk.get_bone_count():
+                    continue
+                var skin_transform: Transform3D = global_poses[bone_index] * bind_poses[bone_index]
+                skinned += (skin_transform * vertex) * weight
+            output.append(skinned)
+    return output
+
+func max_pair_distance_delta(rest: PackedVector3Array, posed: PackedVector3Array) -> float:
+    var maximum := 0.0
+    var count: int = mini(rest.size(), posed.size())
+    for left in range(count):
+        for right in range(left + 1, count):
+            var rest_distance := rest[left].distance_to(rest[right])
+            var posed_distance := posed[left].distance_to(posed[right])
+            maximum = max(maximum, abs(rest_distance - posed_distance))
+    return maximum
+
+func analyze_clip_deformation(ap: AnimationPlayer, skinned: Array, sk: Skeleton3D, clip_name: String) -> Dictionary:
+    var clip := ap.get_animation(clip_name)
+    var evidence := {
+        "clip": clip_name, "deform_required": not deformation_exempt(clip_name),
+        "duration_seconds": clip.length, "sample_frames": DEFORM_SAMPLE_FRAMES,
+        "sampled_vertices": 0, "max_deformation_m": 0.0,
+        "max_raw_displacement_m": 0.0, "moved_vertices": 0,
+        "non_root_local_pose_changed": false, "pure_root_motion": false,
+        "passed": false, "reason": "",
+    }
+    if not evidence["deform_required"]:
+        evidence["passed"] = true
+        evidence["reason"] = "rigid_or_root_motion_action_exempt"
+        return evidence
+    ap.play(clip_name)
+    ap.seek(0.0, true)
+    sk.force_update_all_bone_transforms()
+    var rest_meshes: Array = []
+    var vertex_count := 0
+    for item in skinned:
+        var mi := item["mesh"] as MeshInstance3D
+        var mesh_sk := item["skeleton"] as Skeleton3D
+        var arrays_count := 0
+        for surface_index in range(mi.mesh.get_surface_count()):
+            var arr := mi.mesh.surface_get_arrays(surface_index)
+            if arr.size() > Mesh.ARRAY_VERTEX and arr[Mesh.ARRAY_VERTEX] != null:
+                arrays_count = max(arrays_count, arr[Mesh.ARRAY_VERTEX].size())
+        var indices := sampled_vertex_indices(arrays_count)
+        vertex_count = max(vertex_count, arrays_count)
+        rest_meshes.append({"mesh": mi, "skeleton": mesh_sk, "indices": indices, "rest": skin_sampled_vertices(mi, mesh_sk, indices)})
+    evidence["sampled_vertices"] = vertex_count
+    var rest_pose_rotation: Array = []
+    var rest_pose_position: Array = []
+    rest_pose_rotation.resize(sk.get_bone_count())
+    rest_pose_position.resize(sk.get_bone_count())
+    for bone_index in range(sk.get_bone_count()):
+        rest_pose_rotation[bone_index] = sk.get_bone_pose_rotation(bone_index)
+        rest_pose_position[bone_index] = sk.get_bone_pose_position(bone_index)
+    var non_root_changed := false
+    var maximum_raw := 0.0
+    var moved := 0
+    var maximum_deformation := 0.0
+    for frame_index in range(DEFORM_SAMPLE_FRAMES):
+        var time := 0.0 if DEFORM_SAMPLE_FRAMES <= 1 else clip.length * float(frame_index) / float(DEFORM_SAMPLE_FRAMES - 1)
+        ap.seek(time, true)
+        sk.force_update_all_bone_transforms()
+        for bone_index in range(sk.get_bone_count()):
+            if sk.get_bone_parent(bone_index) < 0:
+                continue
+            var rotation_delta := rad_to_deg((rest_pose_rotation[bone_index] as Quaternion).angle_to(sk.get_bone_pose_rotation(bone_index)))
+            var position_delta := (rest_pose_position[bone_index] as Vector3).distance_to(sk.get_bone_pose_position(bone_index))
+            if rotation_delta > LOCAL_POSE_EPSILON_DEG or position_delta > LOCAL_POSE_EPSILON_M:
+                non_root_changed = true
+        for item in rest_meshes:
+            var posed := skin_sampled_vertices(item["mesh"] as MeshInstance3D, item["skeleton"] as Skeleton3D, item["indices"] as PackedInt32Array)
+            var rest: PackedVector3Array = item["rest"]
+            maximum_deformation = max(maximum_deformation, max_pair_distance_delta(rest, posed))
+            var local_raw := 0.0
+            for vertex_index in range(min(rest.size(), posed.size())):
+                var delta := rest[vertex_index].distance_to(posed[vertex_index])
+                local_raw = max(local_raw, delta)
+                if delta > DEFORM_EPSILON_M:
+                    moved += 1
+            maximum_raw = max(maximum_raw, local_raw)
+    evidence["max_deformation_m"] = maximum_deformation
+    evidence["max_raw_displacement_m"] = maximum_raw
+    evidence["moved_vertices"] = moved
+    evidence["non_root_local_pose_changed"] = non_root_changed
+    var deformed := maximum_deformation > DEFORM_EPSILON_M
+    var pure_root := maximum_raw > ROOT_MOTION_EPSILON_M and not non_root_changed
+    evidence["pure_root_motion"] = pure_root
+    evidence["passed"] = deformed or pure_root
+    if not evidence["passed"]:
+        evidence["reason"] = "zero_skin_deformation: action=%s max_deformation=%.8fm max_raw_displacement=%.8fm moved_vertices=%d non_root_pose_changed=%s" % [
+            clip_name, maximum_deformation, maximum_raw, moved, str(non_root_changed)
+        ]
+    ap.stop()
+    return evidence
 
 func run() -> void:
     if not ResourceLoader.exists("res://asset.glb"):
@@ -81,11 +246,18 @@ func run() -> void:
     var bone_count := sk.get_bone_count()
     var bind_count := 0
     var skinned_meshes := 0
+    var skinned_entries: Array = []
     for mesh_candidate in meshes:
         var candidate := mesh_candidate as MeshInstance3D
         if candidate.skin != null:
             skinned_meshes += 1
             bind_count = max(bind_count, candidate.skin.get_bind_count())
+            var entry_sk: Skeleton3D = null
+            if candidate.skeleton != NodePath(""):
+                entry_sk = candidate.get_node_or_null(candidate.skeleton) as Skeleton3D
+            if entry_sk == null:
+                entry_sk = sk
+            skinned_entries.append({"mesh": candidate, "skeleton": entry_sk})
     result["bones"] = bone_count
     result["binds"] = bind_count
     result["skinned_meshes"] = skinned_meshes
@@ -104,17 +276,39 @@ func run() -> void:
         if not ap.has_animation(str(expected_name)):
             finish(false, "缺少预期动作: " + str(expected_name))
             return
+    if clips.is_empty():
+        finish(false, "动态资产没有任何动作片段")
+        return
+    if skinned_entries.is_empty():
+        finish(false, "动态资产没有可求值的蒙皮网格")
+        return
+    var clips_to_check: Array = []
+    if expected_actions.is_empty():
+        if expected_action != "" and ap.has_animation(expected_action):
+            clips_to_check.append(expected_action)
+        else:
+            clips_to_check = clips.duplicate()
+    else:
+        clips_to_check = expected_actions.duplicate()
+    var deformation_checks: Dictionary = {}
+    var deformation_failures: Array = []
+    for clip_name in clips_to_check:
+        var clip_key := str(clip_name)
+        if not ap.has_animation(clip_key):
+            continue
+        var evidence := analyze_clip_deformation(ap, skinned_entries, sk, clip_key)
+        deformation_checks[clip_key] = evidence
+        if not bool(evidence["passed"]):
+            deformation_failures.append(str(evidence["reason"]))
+    result["deformation_checks"] = deformation_checks
+    if not deformation_failures.is_empty():
+        finish(false, "蒙皮形变门禁失败: " + "；".join(deformation_failures))
+        return
     if not require_bend:
-        if clips.is_empty():
-            finish(false, "动态资产没有任何动作片段")
-            return
         var sample_name: String = str(clips[0])
         var sample_anim := ap.get_animation(sample_name)
         result["sampled_clip"] = sample_name
         result["clip_duration"] = sample_anim.length
-        ap.play(sample_name)
-        ap.seek(0.0, true)
-        ap.seek(min(0.5, sample_anim.length * 0.5), true)
         finish(true, "")
         return
     if not ap.has_animation(expected_action):

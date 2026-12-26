@@ -14,6 +14,19 @@
 
 ## 2. 近期摘要
 
+### 2026-12-27（Warfire Asset Studio 第六轮 R6-01 / R5-01 残余整改，整改中/待独立复验）
+
+- 按 `.supervision/ROUND6_ISSUES.md` / `HANDOFF_ROUND6.md` 暂停 P3/P5 新功能，仅处理唯一未关闭 S1：R6-01（R5-01 残余）多组 `JOINTS_n/WEIGHTS_n` 被静默忽略。监督方第六轮独立复验已确认 R5-02～R5-08、R5-10、R5-11 与 R4-01～R4-05 通过（R5-09 本机路径通过、真实 4.3.2 跨版本实机未验证）；R5-01/R6-01 均保持**整改中/待复验**，不得写“完成/关闭”，等待监督方新冻结快照独立复验。
+- 采用方案 A 显式拒绝任意 `JOINTS_n/WEIGHTS_n`（n≥1）：`glb_inspect.py` 扫描全部影响集，校验成对/VEC4/类型与 normalized/数量/有限性/0..1/跨组归一化/非零权重重复关节/绑定 skin 局部索引，额外组存在即报 `multiple_skin_influence_sets_unsupported` 并定位 mesh/primitive/属性/顶点，`has_skin=false`、`rig_ok=false`、`skinned_primitive_count=0`，新增 `influence_set_count/unsupported_influence_set_count/duplicate_joint_references`，`rig.rule_version=skin-binding-v3`；`pipeline.py` 将 `TOOLCHAIN_SIGNATURE` 提升为 `was-p2-blender53-godot48-r6` 定向失效旧 r5 派生缓存，源检查/产物检查/复用缓存共用同一规则。
+- 实测：新增 `backend/tests/test_round6_skin_sets.py` 8 项回归，修复前初始 5 项 `FAILED (failures=12)`，修复后 `Ran 8 tests in 1.483s OK`；完整后端 **159/159 OK（300.746s）**（原 151 项全部保留，含真实 Blender 5.3.1 + Godot 4.8 绑定/形变/P5 及用户 `textured_mesh.glb`/`white_mesh.glb` 正例）；将监督第六轮探针复制到 `/tmp` 复跑两个变体均 `inspect.ok=false`、`has_skin=false`、导入 HTTP 400、`unexpected_acceptance=false`，`invalid_joint_index_in_set_1` 报 `JOINTS_1[0]=255` 且 `invalid_joint_references=4089`；真实 Chrome 导出 UI 回归 13/13 PASS。未降低任何阈值，原夹具/用户 GLB 只读且 SHA 不变。
+- 交付同步：`build_app.sh release` 完成 `vue-tsc --noEmit && vite build`（1.67s）、`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 sbom_packages=514 bytes=90292683`、`WAS_RELOCATED_SMOKE_OK`；`install_app.sh "$HOME/Applications" --no-build` 安装 `~/Applications/Warfire Asset Studio.app`（92M）；源码/Release/安装包后端 30/30 一致；`package_cleanup.py --all --verify-none` found=0/residual=0。未 commit/push、未修改 `.supervision/`、未调用收费 API/上传资产/安装 TRELLIS.2；方案 A 不支持多组影响、未追溯清理历史坏版本、真实 4.3.2 跨版本/正式复杂美术/付费 Provider/桌面人工验收仍未执行。详见 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`。
+
+### 2026-12-26（Warfire Asset Studio 第五轮监督整改，整改中/待独立复验）
+
+- 第五轮监督基于冻结提交 `c8fc778` 独立复现 4 个 S1（R5-01 蒙皮、R5-02 零形变、R5-03 UV、R5-04 非循环语义）、真实贴图人形绑定失败 R5-10 及导出/缓存/环境/前端/发布残余。开发方未 commit/push、未修改 `.supervision`、未调用收费 API、原始 GLB 只读。
+- 最终开发自测（待监督复验）：完整后端 **151/151 OK（377.013s）**，前端 typecheck/build、Rust 8/8、真实128px UI smoke 18图/0错误、frontend remediation/Generation/a11y、导出13/13/生命周期6/6、P0完整性/形变、R5渲染17/17、真实用户人形绑定/发布、安装器19/19+7/7、SBOM内部安全46 checks均通过；Release/API安装重建 `files=2400/macho=98/sbom=514/bytes=90274433`，源码/Release/安装包后端30/30一致。
+- 已实现并开发自测：逐节点/局部 skin 权重与 UV 门禁、Godot CPU 蒙皮形变采样、effective loop profile、导出有效输出/本次 render 归属/散件边界、缓存写时复制与 identity/hash/依赖校验、时间轴 CAS/锁/journal/逐帧校验、A-pose+体素代理真实人形绑定、Blender 4.3+能力探测、outbox CAS/aborted 门禁、P5 全滚动动作/pose/profile 快照、安装器 journal 与前端生命周期；详细逐项证据与残余见 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`。状态统一为**待监督独立复验**。
+
 ### 2026-12-26（Warfire Asset Studio 第四轮独立复验通过核心内部验收，非阻断加固项归档）
 
 - 监督者 `ROUND4_REPORT.md`（16:59 冻结）确认：**本机内部 V1.0 主流程验收通过，未发现剩余 S0/S1**；R3-01（源码/Release/安装包后端 30/30 哈希一致）、R3-02（staging 失败保留旧 App）与 R3-03（渲染缓存篡改不再命中）已由独立复验关闭。R4-01～R4-06 为非阻断 S2/S3 加固项，涉及渲染缓存内容完整性、安装器非事务窗口、P3 并发/交换、发布/P5 崩溃窗口、前端异步残余与交付许可/包卫生，进入后续生产加固，不阻断本机内部验收。

@@ -15,6 +15,9 @@ from warfire_asset_studio.environment import probe_environment
 
 REPO = Path(__file__).resolve().parents[4]
 TEMPLATES_PATH = REPO / "apps" / "warfire_asset_studio" / "resources" / "templates.json"
+REAL_BLENDER = Path(
+    os.environ.get("WAS_BLENDER_PATH") or "/Applications/Blender.app/Contents/MacOS/Blender"
+)
 
 
 class OptionalToolProbeTests(unittest.TestCase):
@@ -154,6 +157,155 @@ class OptionalToolProbeTests(unittest.TestCase):
         self.assertEqual(item["status"], "blocked")
         self.assertEqual(item["reason_code"], "manifest_invalid")
         self.assertIn("无法解析", item["reason"])
+
+
+class BlenderCompatibilityProbeTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory(prefix="was_blender_probe_")
+        self.root = Path(self.temp.name)
+        self.workspace = self.root / "workspace"
+        true_bin = shutil.which("true") or "/usr/bin/true"
+        self.godot = true_bin
+        for name in ("unirig", "kimodo"):
+            (self.root / name).mkdir()
+        self.env_patch = patch.dict(
+            os.environ,
+            {
+                "WAS_UNIRIG_HOME": str(self.root / "unirig"),
+                "WAS_KIMODO_HOME": str(self.root / "kimodo"),
+                "WAS_UNIRIG_MANIFEST": "",
+                "WAS_KIMODO_MANIFEST": "",
+            },
+            clear=False,
+        )
+        self.env_patch.start()
+
+    def tearDown(self) -> None:
+        self.env_patch.stop()
+        self.temp.cleanup()
+
+    def _write_blender(
+        self,
+        version_line: str,
+        *,
+        capabilities: dict[str, bool] | None = None,
+        exit_code: int = 0,
+    ) -> Path:
+        path = self.root / "blender"
+        if capabilities is None:
+            probe_body = "echo 'capability probe should not run' >&2\nexit 99"
+        else:
+            missing = [name for name, supported in capabilities.items() if not supported]
+            payload = {"capabilities": capabilities, "missing": missing}
+            probe_body = (
+                "printf '%s\\n' '"
+                + "WAS_BLENDER_CAPABILITIES "
+                + json.dumps(payload, separators=(",", ":"), sort_keys=True)
+                + "'\n"
+                + f"exit {exit_code}"
+            )
+        path.write_text(
+            "#!/bin/sh\n"
+            "if [ \"$1\" = \"--version\" ]; then\n"
+            f"  printf '%s\\n' '{version_line}'\n"
+            "  exit 0\n"
+            "fi\n"
+            f"{probe_body}\n",
+            encoding="utf-8",
+        )
+        path.chmod(0o755)
+        return path
+
+    def _blender_core(self, blender_path: Path) -> dict:
+        settings = Settings(
+            repo_root=REPO,
+            workspace_root=self.workspace,
+            db_path=self.workspace / "was.sqlite3",
+            blender_path=str(blender_path),
+            godot_path=self.godot,
+            api_token="",
+        )
+        response = probe_environment(settings)
+        return next(item for item in response["core_tools"] if item["id"] == "blender")
+
+    def _capabilities(self, *, action_slots: bool) -> dict[str, bool]:
+        return {
+            "action_assignment": True,
+            "action_slots": action_slots,
+            "animation_data_action_slot": action_slots,
+            "armature_auto_bind": True,
+            "gltf_export": True,
+            "gltf_import": True,
+            "mesh_data_transfer": True,
+            "modifier_apply": True,
+            "remesh_modifier": True,
+        }
+
+    def test_blender_4_3_legacy_action_capabilities_are_ready(self) -> None:
+        blender = self._write_blender(
+            "Blender 4.3.2",
+            capabilities=self._capabilities(action_slots=False),
+        )
+        core = self._blender_core(blender)
+        self.assertTrue(core["ready"], core)
+        self.assertEqual(core["status"], "ready")
+        self.assertEqual(core["version"], "4.3.2")
+        self.assertTrue(core["version_supported"])
+        probe = core["capability_probe"]
+        self.assertTrue(probe["ok"], probe)
+        self.assertTrue(probe["verified"], probe)
+        self.assertEqual(probe["missing"], [])
+        self.assertFalse(core["capabilities"]["action_slots"])
+        self.assertTrue(core["capabilities"]["action_assignment"])
+
+    def test_blender_5_3_slotted_action_capabilities_are_ready(self) -> None:
+        blender = self._write_blender(
+            "Blender 5.3.1",
+            capabilities=self._capabilities(action_slots=True),
+        )
+        core = self._blender_core(blender)
+        self.assertTrue(core["ready"], core)
+        self.assertTrue(core["capability_probe"]["verified"])
+        self.assertTrue(core["capabilities"]["action_slots"])
+        self.assertTrue(core["capabilities"]["animation_data_action_slot"])
+
+    def test_blender_below_4_3_is_blocked_before_capability_probe(self) -> None:
+        blender = self._write_blender("Blender 4.2.10", capabilities=None)
+        core = self._blender_core(blender)
+        self.assertFalse(core["ready"])
+        self.assertEqual(core["status"], "blocked")
+        self.assertFalse(core["version_supported"])
+        self.assertIn("4.3", core["reason"])
+        self.assertTrue(core["capability_probe"].get("skipped"))
+
+    def test_missing_blender_capability_blocks_ready(self) -> None:
+        capabilities = self._capabilities(action_slots=True)
+        capabilities["gltf_export"] = False
+        blender = self._write_blender("Blender 5.3.1", capabilities=capabilities, exit_code=17)
+        settings = Settings(
+            repo_root=REPO,
+            workspace_root=self.workspace,
+            db_path=self.workspace / "was.sqlite3",
+            blender_path=str(blender),
+            godot_path=self.godot,
+            api_token="",
+        )
+        response = probe_environment(settings)
+        core = next(item for item in response["core_tools"] if item["id"] == "blender")
+        self.assertFalse(core["ready"])
+        self.assertEqual(core["status"], "blocked")
+        self.assertIn("gltf_export", core["reason"])
+        self.assertFalse(response["offline_ready"])
+
+    @unittest.skipUnless(REAL_BLENDER.is_file(), f"本机无 Blender: {REAL_BLENDER}")
+    def test_local_blender_capability_probe_is_verified(self) -> None:
+        core = self._blender_core(REAL_BLENDER)
+        self.assertTrue(core["ready"], core)
+        self.assertTrue(core["version_supported"], core)
+        probe = core["capability_probe"]
+        self.assertTrue(probe["ok"], probe)
+        self.assertTrue(probe["verified"], probe)
+        self.assertEqual(probe["missing"], [])
 
 
 class TemplateLoaderTests(unittest.TestCase):

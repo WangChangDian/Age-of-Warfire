@@ -1,7 +1,58 @@
 # Warfire Asset Studio · 测试结果记录
 
-> 最近更新：2026-12-26。只记录实际执行过的命令与结果；未执行项明确标注。测试通过不等于监督问题已关闭。
-> 当前监督状态（第四轮，16:59 冻结）：监督者独立复验确认本机内部 V1.0 主流程验收通过、无剩余 S0/S1；R3-01/02/03 已关闭。R4-01～R4-06 为非阻断 S2/S3 加固项；真实付费、正式复杂美术与人工桌面验收边界仍未测。以下第三轮开发方证据保留为历史实测记录。
+> 最近更新：2026-12-27。只记录实际执行过的命令与结果；未执行项明确标注。测试通过不等于监督问题已关闭。
+> 当前监督状态：**第六轮 R6-01（R5-01 残余，S1）整改中/待监督独立复验；R5-01 与 R6-01 均不得写“完成/关闭”**。监督方第六轮独立复验已确认 R5-02～R5-08、R5-10、R5-11 与 R4-01～R4-05 通过（以 `.supervision/ROUND6_ISSUES.md` 为准）；R5-09 本机路径通过、真实 4.3.2 跨版本实机未验证；R4-06 对外分发/公证/正式许可合规暂缓。未 commit/push；以下第一至五轮记录保留为历史实测。
+
+## 第六轮监督整改实跑记录（2026-12-27，开发自测 / R6-01、R5-01 待复验）
+
+> 基线：HEAD `c8fc7788a9a7280a3fd7c4e063b6491b93da9e6d` 之上的未提交整改工作树。以下均为本次实际执行结果；未 commit/push、未修改 `.supervision/`、未调用收费 API/上传资产/安装 TRELLIS.2，原夹具及用户 GLB 只读，测试均在临时 workspace/临时 GLB 副本中进行。
+
+| 范围 | 命令 | 实际结果 | 证据 |
+|---|---|---|---|
+| R6-01 新回归修复前 | `PYTHONPATH="$PWD/apps/warfire_asset_studio/backend" apps/warfire_asset_studio/backend/.venv/bin/python -m unittest apps.warfire_asset_studio.backend.tests.test_round6_skin_sets -v` | 初始 5 项回归：`Ran 5 tests in 0.291s`、`FAILED (failures=12)`；两个原反例检查器仍 `ok=true`，额外组畸形未被拒绝 | `/tmp/was_r6_pre_fix.log` |
+| R6-01 新回归修复后 | 同上（最终 8 项） | **`Ran 8 tests in 1.483s`、`OK`**：duplicate_weight_sum_2/valid_joint_255 拒绝并计数；仅 JOINTS_1/仅 WEIGHTS_1 拒绝；WEIGHTS_1 类型/数量/未 normalized/NaN/Inf/负数/>1/行和全部拒绝；JOINTS_1 类型/数量/有符号/normalized 全部拒绝；非零权重重复关节被报 `duplicate_nonzero_joint_reference`；总权重=1 的数值合法多组仍按方案 A 报 `multiple_skin_influence_sets_unsupported`；单组正例通过且 `rule_version=skin-binding-v3`、`TOOLCHAIN_SIGNATURE` 升 r6 | `/tmp/was_r6_post_fix_final.log`、`test_round6_skin_sets.py` |
+| R6-01 监督探针同源复跑 | 将 `.supervision/evidence/round6/r6_extra_weight_set_probe2.py` 复制至 `/tmp` 并仅改 `BASE`/`OUT` 后执行；未改 `.supervision/` | 两变体均 `inspect.ok=false`、`has_skin=false`、导入 HTTP **400**、`unexpected_acceptance=false`：`duplicate_weight_sum_2` 报 `multiple_skin_influence_sets_unsupported: mesh[0] primitive[0] 属性 JOINTS_1/WEIGHTS_1`、`跨组权重和 2.0 未归一化`、重复关节；`invalid_joint_index_in_set_1` 报 `JOINTS_1[0]=255 超出局部关节范围 0..1` 且 `invalid_joint_references=4089` | `/tmp/was_r6_extra_weight_set_result_dev.json`、`/tmp/was_r6_probe_dev.log` |
+| R5 完整性/形变定向回归 | `PYTHONPATH=... .venv/bin/python -m unittest apps.warfire_asset_studio.backend.tests.test_round5_integrity -v` | `Ran 10 tests in 26.910s`、`OK`：旧坏蒙皮/负权重/脱链/skin 交叉引用、UV、白模与真实 Godot 形变门禁均保持；`all_root` 真实 rig job failed 仅留 v0001 | `/tmp/was_r6_round5_integrity.log` |
+| 完整后端回归 | `PYTHONPATH="$PWD/apps/warfire_asset_studio/backend" apps/warfire_asset_studio/backend/.venv/bin/python -m unittest discover -s apps/warfire_asset_studio/backend/tests -v` | **`Ran 159 tests in 300.746s`、`OK`**；原 151 项全部保留且通过，新增 R6 8 项；含真实 Blender 5.3.1 + Godot 4.8：`textured_mesh.glb` 真实绑定/发布、`mannequin_rig/blender_rig` 正例、P5 组合/轮轴/pose 真实回归、`white_mesh.glb` 白模正例 | `/tmp/was_r6_backend_full_final.log` |
+| 真实 UI 回归 | `PYTHONPATH=... .venv/bin/python apps/warfire_asset_studio/tests/round5_export_ui_regression.py` | **`ROUND5_EXPORT_UI_OK`，13/13 checks**（23.6s）：GLB-only/atlas-only/空选择、attack 非循环、walk/draw、未知动作显式覆盖、静态、刷新失败不沿用旧结果、重试与散件文案全部通过；真实 Chrome 浏览器错误 0 | `/tmp/was_r6_export_ui.log` |
+| 前端构建 | `apps/warfire_asset_studio/scripts/build_app.sh release` 内 `npm ci && npm run build` | `vue-tsc --noEmit && vite build` → **built in 1.67s**，0 错误（仅既有 chunk 体积警告）；未改前端源码 | `/tmp/was_r6_build.log` |
+| Release 重建 | `apps/warfire_asset_studio/scripts/build_app.sh release` | `WAS_RUNTIME_IMPORT_OK`；`WAS_BUNDLE_FINALIZED packages=514`；`WAS_CODESIGN_OK unsigned_macho=97 nested_bundles=0 removed_rpaths=1`；`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 symlinks=0 sbom_packages=514 bytes=90292683`；`WAS_RELOCATED_SMOKE_OK`；严格 `codesign valid`；Tauri 85.13 MiB / 磁盘 92M | `/tmp/was_r6_build.log` |
+| 安装到 `~/Applications` | `apps/warfire_asset_studio/scripts/install_app.sh "$HOME/Applications" --no-build` | staging 与最终安装副本 `WAS_BUNDLE_VERIFY_OK files=2400 macho=98 sbom_packages=514 bytes=90292683`、严格签名有效；`WAS_INSTALLED /Users/wangchangdian/Applications/Warfire Asset Studio.app`（92M）；`.previous` 保留；`WAS_SIDECAR_CLEANUP scope=installed found=0 residual=0` | `/tmp/was_r6_install.log` |
+| 源码/包同步 | `python3 apps/warfire_asset_studio/tests/package_source_sync.py --self-test; python3 apps/warfire_asset_studio/tests/package_source_sync.py` | `WAS_SOURCE_SYNC_SELFTEST_OK cases=4`；`WAS_SOURCE_SYNC_OK files=30 release=30/30 installed=30/30 generation_sha256=402dd04d788238a6d8845c4c773f98351e2b1c8ec748eb077a9606de0d3888e5` | 本次输出 |
+| 安装副本验证与清理 | `/usr/bin/python3 .../package_verify.py "$HOME/Applications/Warfire Asset Studio.app" --smoke`；`package_cleanup.py --all --verify-none`；`lsof`/`ps` | 安装副本 `WAS_BUNDLE_VERIFY_OK files=2400 macho=98 sbom_packages=514 bytes=90292683` + `WAS_RELOCATED_SMOKE_OK`；cleanup `found=0 terminated=0 residual=0 verify=ok`；无 PPID=1 Python 后端、目标端口无监听 | 本次输出 |
+
+**兼容与阈值说明**：未删除/跳过/xfail 任何既有测试，未降低 0 未绑定顶点、权重和 1e-4、UV、形变、循环等阈值；`rig_control/static_control/blender_rig.glb/mannequin_rig.glb` 及用户 `textured_mesh.glb`（SHA `31ba6714…58efe8`）/`white_mesh.glb`（SHA `22699fb8…af1291`）原文件只读且 SHA 不变。`glb_inspect.py` 仅对额外 `JOINTS_n/WEIGHTS_n`（n≥1）收紧为显式拒绝；单组合法资产行为不变。`TOOLCHAIN_SIGNATURE` r5→r6 与 `skin-binding-v3` 使旧 r5 派生缓存定向失效；对同一 rig 输入分别按 r5/r6 签名计算 cache_key 得不同哈希（`855c679d…` vs `d09f16b1…`），确认旧 r5 键失配；旧单组导入/发布路径保持。
+
+**未验证项与残余风险**：方案 A 不支持多组影响，需完整支持时应另立方案 B 并打通 Godot/Blender 实际采样；未追溯清理旧工作区中 R6 前历史已发布的坏版本；真实 Blender 4.3.2 跨版本实机、正式复杂 GLB/人工美术审核、真实付费 Provider、Tauri 原生桌面人工逐项验收未执行；ad-hoc 包仅本机内部使用。
+
+**监督状态**：**等待监督方基于新的冻结快照重新运行原探针、`r6_extra_weight_set_probe2.py`、两份用户 GLB、真实 UI 与全量回归后，决定是否关闭 R6-01/R5-01；当前 R6-01 与 R5-01 均为“整改中/待复验”。**
+
+## 第五轮监督整改实跑记录（2026-12-26 开发自测历史；监督方第六轮已确认除 R5-01 外通过）
+
+> 基线冻结提交 `c8fc7788a9a7280a3fd7c4e063b6491b93da9e6d`；当前工作树未 commit/push，未改 `.supervision/`，未调用收费 API，原始用户 GLB 只读。以下只记录实际执行结果，不自行关闭监督问题。
+
+| 范围 | 命令 | 实际结果 | 证据 |
+|---|---|---|---|
+| R5-01/02/03 完整性 | `PYTHONPATH=... .venv/bin/python -m unittest apps.warfire_asset_studio.backend.tests.test_round5_integrity -v` | 8/8 PASS（43.561s）后再补 2 项集成反例并各自 PASS：weights_absent/negative_weights/skin_detached/second_skin_cross_reference、uv_missing/uv_wrong_set/rig_uv_missing/transform set1 全拒绝；all_root 真实 rig job failed 且只留 v0001；中点回静置、纯根运动、刚性 wheel_roll 正例通过 | 本次输出；`test_round5_integrity.py` |
+| R5-11 白模 | 同上 + 直接 import `white_mesh.glb` 临时 workspace | 检查 ok=true 且 mesh warn（边界3/退化3）；默认材质可见；导入分配 v0001；原 SHA `22699f…af1291` 不变 | 本次输出 |
+| R5-10 真实贴图人形 | `test_round5_binding.py` 对 `/Users/wangchangdian/Downloads/textured_mesh.glb` 临时副本真实 Blender 5.3.1 + Godot 4.8 | 24,696 顶点、18 骨、0 未绑定、Top4、最大和误差 4.84e-08；体素代理 10,740 顶点；右肘位移 0.487882m、重导入 1955 顶点 >1mm；Godot 64.99999°+形变通过；真实 API 发布 v0002；原 SHA `31ba67…8efe8` 不变 | 本次输出；`/tmp/was_r5_*` 探针日志 |
+| R5-09 Blender 兼容 | `test_round5_binding` + `test_supervision_environment` + R5-04 4 项 | 29/29 PASS（54.848s）；5.3.1 真实绑定/动作/装备/骑乘通过；旧无 slots Action 模拟通过；<4.3/缺能力 blocked；真实 4.3.2 二进制本机未安装 | 本次输出 |
+| R5-08/R4-03/R4-01/R5-04 后端 | `unittest apps.warfire_asset_studio.backend.tests.test_round5_render -v` | **17/17 PASS（31.614s）**：缓存命中写时复制独立目录且编辑 B 不改 A；错误 action/version 拒绝；时间轴 CAS/统一锁/回滚安全；交换 journal 恢复；逐帧篡改拒绝；events/render_id/report 身份校验；attack 非循环 10 帧、idle/walk 12 帧、未知动作显式 loop | `/tmp/was_main_test_round5_render2.log` |
+| R4-04 outbox/CAS | `unittest apps.warfire_asset_studio.backend.tests.test_round5_publish -v` + 监督 outbox 脚本当前树复跑 | 3/3 PASS：aborted/非 pointer_written 永不激活、expected_latest CAS 冲突不改变状态、无 outbox publishing 重启隔离且幂等；独立探针 `aborted_outbox_was_rejected=true` | 本次输出；`/tmp/was_r5_outbox_recheck.json` |
+| P5 全动作/pose/profile | 子代理 `unittest tests.test_round5_mounts -v`；主代理真实多 skin 组合回归 | 新回归 8/8 PASS（约47.8s）；profile 快照/篡改/变更拒绝、side必填L/R、逐滚动动作轴/方向/比例/同步、pose 0.5°精确、atomic fail/recover；旧 P5 正例真实战车/马/象 1 项 PASS（43.919s），多 skin 合法组合不被误拒 | 子代理输出；本次 P5 回归输出 |
+| 权重笔刷新形变门禁 | `test_p6_remediation.P6RemediationTests.test_weight_brush_preview_normalizes_weights_and_rejects_miss` | 首次失败：导出 GLB 丢弃有效动作姿态轨道，新门禁报 `action=elbow_test max_deformation=0.0m moved=0`；修 `edit_weights.py` 恢复原 Action/slot/旋转模式后 PASS（5.977s） | 本次输出 |
+| R4-02 安装器 | `installer_round5.py` + `package_install_rollback.py` | **19/19 + 7/7 PASS**：staging ditto/codesign/verify 失败 cleanup_calls=0 旧 App/服务连续；成功只停 1 次；SIGKILL/孤儿 `.previous-new.*`/轮换失败恢复通过 | 本次输出 |
+| R4-06 内部安全 | `PATH=$HOME/.cargo/bin:$PATH package_sbom_licenses.py` | **46 checks PASS**：377/377 Cargo cache、SPDX token 级 NOASSERTION/NONE 拒绝覆盖 Python/npm/Cargo/runtime/app、metadata 证据核对、主机路径/shebang 清理；对外分发/公证暂缓 | 本次输出 |
+| 前端构建 | `PATH=$HOME/.nvm/versions/node/v24.15.0/bin:$PATH npm --prefix ... run typecheck && npm ... run build` | PASS；vue-tsc 0 错误，Vite built 1.94s，仅既有 GlbViewer 690.06kB chunk warning | 本次输出 |
+| R5-04/05/06/07 真实 UI | `PYTHONPATH=... .venv/bin/python apps/warfire_asset_studio/tests/round5_export_ui_regression.py` | **ROUND5_EXPORT_UI_OK，13/13 checks**（27.98s）：关图集 GLB-only 0 `/renders`、atlas-only、空选择 disabled、attack loop=false/walk true/draw false、未知门禁/显式覆盖、静态、刷新失败零旧文件请求/无成功 toast、重试正确 render/SHA、详情错配拒绝、散件范围文案 | `/tmp/was_main_round5_export_ui.log` |
+| R4-05 真实生命周期 UI | `round5_lifecycle_ui_regression.py` | **ROUND5_LIFECYCLE_UI_OK，6/6**（22.08s）：Generation 刷新失败 warning 非成功、patch 乱序不覆盖且失败回滚、Batch 失活不刷新/重激活刷新、Rigging 失活 Ctrl+Z 无响应、Animation 失活旧响应不写回/重激活刷新、失活错误不泄漏 | `/tmp/was_main_round5_lifecycle_ui.log` |
+| 旧 UI 正例 | `frontend_remediation_ui.py`；`generation_ui_regression.py`；`a11y_ui.py` | `FRONTEND_REMEDIATION_UI_OK`（480px 13路由、rAF 93/93最终0、0浏览器错误）；`GENERATION_UI_REGRESSION_OK`（5图、0错误）且无成功误报旧断言保持；`A11Y_UI_OK`（0错误） | `/tmp/was_main_round5_{frontend_remediation,generation_regression,a11y}.log` |
+| Rust/Tauri | `cargo test --locked --manifest-path apps/warfire_asset_studio/src-tauri/Cargo.toml` | **8/8 PASS** | 本次输出 |
+| 最终完整后端回归 | `PYTHONPATH=... .venv/bin/python -m unittest discover -s apps/warfire_asset_studio/backend/tests -v` | **Ran 151 tests in 377.013s — OK**；原有 100 项全部保留，新增第五轮 51 项（P0 完整性/形变、真实绑定、P5、发布 outbox、缓存/导出并发、Blender 探测等） | `/tmp/was_main_round5_backend_final2.log` |
+| 真实 128px UI 冒烟 | `PYTHONPATH=... .venv/bin/python apps/warfire_asset_studio/tests/ui_smoke.py` | **UI_SMOKE_OK**：18 张截图、6 资产卡片、浏览器错误 0；真实多帧图集预览与遮罩/时间轴/任务流通过 | `/tmp/was_main_round5_ui_smoke.log` |
+| 最终 Release 构建 | `apps/warfire_asset_studio/scripts/build_app.sh release` | `WAS_BUNDLE_FINALIZED packages=514`；`WAS_CARGO_LICENSES crates=377 files=613 metadata_only=36`；`WAS_CODESIGN_OK unsigned_macho=97 nested_bundles=0 removed_rpaths=1`；`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 symlinks=0 sbom_packages=514 bytes=90274433`；`WAS_RELOCATED_SMOKE_OK`；严格 codesign valid；`WAS_APP_READY`，Tauri 报告 85.11 MiB/磁盘 92M | `/tmp/was_main_round5_build.log` |
+| 最终安装 | `install_app.sh "$HOME/Applications" --no-build` | 新安装器 staging/最终验签与 `package_verify` 通过；仅在 staging 全过后停止旧后端 1 次（`pid=74857`）；`WAS_INSTALLED ~/Applications/...`，`.previous` 保留，磁盘 92M | `/tmp/was_main_round5_install.log` |
+| 最终源码/安装包/进程 | `package_source_sync.py --self-test` + `--repo...`；安装副本 `package_verify --smoke`；`package_cleanup --all --verify-none`；lsof/ps | 自测 4/4；工作树/Release/安装 App 后端 **30/30 SHA-256 一致**，`generation.py=402dd04d…d3888e5`；安装副本 `files=2400 macho=98 sbom_packages=514 bytes=90274433` + relocated smoke OK；cleanup found=0 residual=0；目标端口无监听、无 PPID=1 Python、无 staging 残留 | 本次输出 |
 
 ## 首轮监督整改（2026-12-26）
 

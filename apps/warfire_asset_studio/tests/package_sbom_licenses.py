@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Regression tests for Cargo license materialization and package_verify gating."""
+"""Regression tests for package SPDX/license evidence, host-path hygiene, and package_verify gating."""
 from __future__ import annotations
 
+import base64
 import hashlib
 import importlib.util
 import io
@@ -29,6 +30,9 @@ def load_module(name: str, path: Path):
 
 PAYLOAD = load_module("package_payload_r3_test", SCRIPTS / "package_payload.py")
 VERIFY = load_module("package_verify_r3_test", SCRIPTS / "package_verify.py")
+
+FIXTURE_NPM_INTEGRITY = "sha512-" + base64.b64encode(bytes(range(64))).decode("ascii")
+FIXTURE_NPM_SHA512 = bytes(range(64)).hex()
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -180,6 +184,30 @@ def test_synthetic_cargo_licenses() -> str:
         metadata_text = metadata_file.read_text(encoding="utf-8")
         assert "Declared-License: MIT OR Apache-2.0" in metadata_text
         assert "checksum-verified Cargo registry archive" in metadata_text
+        for bad_expression in (
+            "NOASSERTION",
+            "NONE",
+            "MIT OR NOASSERTION",
+            "Apache-2.0 AND NONE",
+            "(MIT OR NOASSERTION)",
+            "MIT WITH NOASSERTION",
+            "MIT WITH NONE",
+            "MIT/Apache-2.0/NONE",
+        ):
+            try:
+                PAYLOAD._normalize_spdx_expression(bad_expression)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("embedded NOASSERTION/NONE was accepted: %s" % bad_expression)
+        for good_expression in (
+            "MIT",
+            "MIT OR Apache-2.0",
+            "(MIT OR Apache-2.0) AND BSD-3-Clause",
+            "GPL-2.0-only WITH Classpath-exception-2.0",
+            "LicenseRef-Warfire-Internal",
+        ):
+            assert PAYLOAD._normalize_spdx_expression(good_expression)
     return "PASS synthetic_materialize licenses=3 metadata_only=1 sbom_fields=spdx"
 
 
@@ -200,6 +228,9 @@ def test_cargo_failure_modes() -> list[str]:
         assert_inspect_issue("license_file_only", lambda text: "only license-file" in text, license_value=None, license_file="LICENSE"),
         assert_inspect_issue("invalid_expression", lambda text: "invalid SPDX" in text, license_value="MIT OR"),
         assert_inspect_issue("noassertion_rejected", lambda text: "NOASSERTION" in text, license_value="NOASSERTION"),
+        assert_inspect_issue("embedded_noassertion", lambda text: "NOASSERTION" in text, license_value="MIT OR NOASSERTION"),
+        assert_inspect_issue("embedded_none", lambda text: "NONE" in text, license_value="MIT AND NONE"),
+        assert_inspect_issue("with_noassertion", lambda text: "NOASSERTION" in text, license_value="MIT WITH NOASSERTION"),
     ]
     with tempfile.TemporaryDirectory(prefix="was-cargo-strict-") as temp:
         root = Path(temp)
@@ -231,6 +262,121 @@ def test_cargo_failure_modes() -> list[str]:
     return results
 
 
+def test_spdx_token_validation_matrix() -> list[str]:
+    bad_expressions = (
+        "NOASSERTION",
+        "NONE",
+        "MIT OR NOASSERTION",
+        "MIT AND NONE",
+        "(NOASSERTION)",
+        "MIT WITH NOASSERTION",
+        "MIT WITH NONE",
+    )
+    good_expressions = (
+        "MIT",
+        "MIT OR Apache-2.0",
+        "(MIT OR Apache-2.0) AND BSD-3-Clause",
+        "GPL-2.0-only WITH Classpath-exception-2.0",
+        "LicenseRef-Warfire-Internal",
+    )
+    payload_rejected = 0
+    for expression in bad_expressions:
+        try:
+            PAYLOAD._normalize_spdx_expression(expression)
+        except ValueError:
+            payload_rejected += 1
+        else:
+            raise AssertionError("payload accepted embedded SPDX sentinel: %s" % expression)
+    try:
+        PAYLOAD._normalize_spdx_expression("MIT/Apache-2.0/NONE")
+    except ValueError as exc:
+        assert "NONE" in str(exc), str(exc)
+        payload_rejected += 1
+    else:
+        raise AssertionError("payload accepted legacy slash expression containing NONE")
+    for expression in good_expressions:
+        assert PAYLOAD._normalize_spdx_expression(expression)
+
+    verify_rejected = 0
+    for expression in bad_expressions:
+        try:
+            VERIFY.validate_spdx_expression(expression)
+        except ValueError:
+            verify_rejected += 1
+        else:
+            raise AssertionError("verifier accepted embedded SPDX sentinel: %s" % expression)
+    for expression in good_expressions:
+        assert VERIFY.validate_spdx_expression(expression)
+
+    def npm_rejection(lock_license: str, package_json_license: str | None) -> str:
+        with tempfile.TemporaryDirectory(prefix="was-npm-spdx-negative-") as temp:
+            app = Path(temp) / "app"
+            pkg_dir = app / "frontend" / "node_modules" / "bad-npm"
+            pkg_dir.mkdir(parents=True)
+            if package_json_license is not None:
+                (pkg_dir / "package.json").write_text(
+                    json.dumps({"name": "bad-npm", "version": "1.0.0", "license": package_json_license}),
+                    encoding="utf-8",
+                )
+            (app / "frontend" / "package-lock.json").write_text(json.dumps({
+                "packages": {
+                    "node_modules/bad-npm": {
+                        "version": "1.0.0",
+                        "license": lock_license,
+                        "resolved": "https://registry.npmjs.org/bad-npm/-/bad-npm-1.0.0.tgz",
+                        "integrity": FIXTURE_NPM_INTEGRITY,
+                    }
+                }
+            }), encoding="utf-8")
+            old_app_dir = PAYLOAD.APP_DIR
+            try:
+                PAYLOAD.APP_DIR = app
+                try:
+                    PAYLOAD._npm_components()
+                except SystemExit as exc:
+                    message = str(exc)
+                    assert "bad-npm@1.0.0" in message, message
+                    return message
+                else:
+                    raise AssertionError("npm component accepted invalid SPDX license")
+            finally:
+                PAYLOAD.APP_DIR = old_app_dir
+
+    package_json_message = npm_rejection("MIT", "MIT OR NOASSERTION")
+    assert "NOASSERTION" in package_json_message, package_json_message
+    lock_message = npm_rejection("NONE", None)
+    assert "NONE" in lock_message, lock_message
+
+    with tempfile.TemporaryDirectory(prefix="was-npm-spdx-positive-") as temp:
+        app = Path(temp) / "app"
+        pkg_dir = app / "frontend" / "node_modules" / "good-npm"
+        pkg_dir.mkdir(parents=True)
+        (app / "frontend" / "package-lock.json").write_text(json.dumps({
+            "packages": {
+                "node_modules/good-npm": {
+                    "version": "1.0.0",
+                    "license": "MIT OR Apache-2.0",
+                    "resolved": "https://registry.npmjs.org/good-npm/-/good-npm-1.0.0.tgz",
+                    "integrity": FIXTURE_NPM_INTEGRITY,
+                }
+            }
+        }), encoding="utf-8")
+        old_app_dir = PAYLOAD.APP_DIR
+        try:
+            PAYLOAD.APP_DIR = app
+            components = PAYLOAD._npm_components()
+        finally:
+            PAYLOAD.APP_DIR = old_app_dir
+        assert len(components) == 1 and components[0]["license"] == "MIT OR Apache-2.0", components
+
+    return [
+        "PASS payload_spdx_tokens     rejected=%d valid=%d" % (payload_rejected, len(good_expressions)),
+        "PASS verifier_spdx_tokens    rejected=%d valid=%d" % (verify_rejected, len(good_expressions)),
+        "PASS npm_spdx_rejected       package_json_and_lock=yes",
+        "PASS npm_spdx_accepted       expression=MIT OR Apache-2.0",
+    ]
+
+
 def test_real_lock_and_cache_coverage() -> tuple[str, list[dict], list[str]]:
     lock = APP_DIR / "src-tauri" / "Cargo.lock"
     cargo_home = Path(os.environ.get("CARGO_HOME") or (Path.home() / ".cargo"))
@@ -260,7 +406,8 @@ def test_real_lock_and_cache_coverage() -> tuple[str, list[dict], list[str]]:
     )
 
 
-def test_finalize_integration() -> str:
+def test_finalize_integration() -> list[str]:
+    results: list[str] = []
     with tempfile.TemporaryDirectory(prefix="was-finalize-integration-") as temp:
         root = Path(temp)
         app_dir = root / "app"
@@ -292,8 +439,11 @@ def test_finalize_integration() -> str:
         bundle = root / "Fixture.app"
         was = bundle / "Contents" / "Resources" / "was"
         (was / "runtime" / "python" / "lib" / "python3.13" / "site-packages").mkdir(parents=True)
+        python_license_dir = was / "licenses" / "python" / "demo-py"
+        python_license_dir.mkdir(parents=True)
+        (python_license_dir / "LICENSE").write_text("Python demo license fixture\n", encoding="utf-8")
         metadata = root / "package_metadata.json"
-        metadata.write_text(json.dumps({
+        metadata_payload = {
             "schema_version": 1,
             "app": "Warfire Asset Studio",
             "version": "1.0.0",
@@ -313,7 +463,9 @@ def test_finalize_integration() -> str:
                 "url": "https://example.invalid/demo-py.whl",
                 "license": "MIT",
             }],
-        }), encoding="utf-8")
+            "python_license_summary": {"packages": 1, "license_files": 1, "metadata_files": 0},
+        }
+        metadata.write_text(json.dumps(metadata_payload), encoding="utf-8")
         old_app_dir = PAYLOAD.APP_DIR
         old_lock_path = PAYLOAD.LOCK_PATH
         old_cargo_home = os.environ.get("CARGO_HOME")
@@ -322,6 +474,49 @@ def test_finalize_integration() -> str:
             PAYLOAD.LOCK_PATH = runtime_lock
             os.environ["CARGO_HOME"] = str(root / "cargo")
             PAYLOAD.finalize_bundle(bundle, metadata)
+            sbom = json.loads((was / "SBOM.spdx.json").read_text(encoding="utf-8"))
+            assert len(sbom["packages"]) == 5, len(sbom["packages"])
+            cargo = [pkg for pkg in sbom["packages"] if pkg.get("SPDXID", "").startswith("SPDXRef-Cargo-")]
+            assert len(cargo) == 1
+            assert cargo[0]["licenseDeclared"] == "MIT OR Apache-2.0"
+            assert cargo[0]["licenseConcluded"] == "MIT OR Apache-2.0"
+            python_pkg = next(pkg for pkg in sbom["packages"] if pkg.get("SPDXID", "").startswith("SPDXRef-Py-"))
+            assert python_pkg["licenseDeclared"] == "MIT" and python_pkg["licenseConcluded"] == "MIT"
+            assert (was / "licenses" / "rust" / "demo-crate-1.0.0" / "LICENSE-MIT").is_file()
+            assert (was / "licenses" / "javascript" / "demo-npm-1.2.3" / "LICENSE").is_file()
+            assert (was / "THIRD_PARTY_NOTICES.md").is_file()
+            assert (was / "package-locks" / "Cargo.lock").is_file()
+            assert (was / "package-locks" / "package-lock.json").is_file()
+            manifest = json.loads((was / "PACKAGE_MANIFEST.json").read_text(encoding="utf-8"))
+            assert manifest["license_summary"]["python"]["packages"] == 1
+            assert manifest["license_summary"]["javascript"] == {"packages": 1, "license_files": 1, "metadata_files": 0}
+            assert manifest["license_summary"]["rust"]["crates"] == 1
+            assert manifest["runtime_sanitize"]["removed_console_scripts"] == 0
+            results.append("PASS finalize_integration     packages=5 cargo_spdx=2 rust_files=present")
+
+            bad_python_metadata = json.loads(json.dumps(metadata_payload))
+            bad_python_metadata["packages"][0]["license"] = "MIT OR NOASSERTION"
+            metadata.write_text(json.dumps(bad_python_metadata), encoding="utf-8")
+            try:
+                PAYLOAD.finalize_bundle(bundle, metadata)
+            except SystemExit as exc:
+                message = str(exc)
+                assert "demo-py@1.0.0" in message and "NOASSERTION" in message, message
+                results.append("PASS finalize_python_spdx   rejected=yes token=NOASSERTION")
+            else:
+                raise AssertionError("finalize accepted Python package NOASSERTION token")
+
+            bad_runtime_metadata = json.loads(json.dumps(metadata_payload))
+            bad_runtime_metadata["runtime"]["license"] = "NONE"
+            metadata.write_text(json.dumps(bad_runtime_metadata), encoding="utf-8")
+            try:
+                PAYLOAD.finalize_bundle(bundle, metadata)
+            except SystemExit as exc:
+                message = str(exc)
+                assert "Python runtime" in message and "NONE" in message, message
+                results.append("PASS finalize_runtime_spdx  rejected=yes token=NONE")
+            else:
+                raise AssertionError("finalize accepted runtime NONE license")
         finally:
             PAYLOAD.APP_DIR = old_app_dir
             PAYLOAD.LOCK_PATH = old_lock_path
@@ -329,17 +524,55 @@ def test_finalize_integration() -> str:
                 os.environ.pop("CARGO_HOME", None)
             else:
                 os.environ["CARGO_HOME"] = old_cargo_home
-        sbom = json.loads((was / "SBOM.spdx.json").read_text(encoding="utf-8"))
-        assert len(sbom["packages"]) == 5, len(sbom["packages"])
-        cargo = [pkg for pkg in sbom["packages"] if pkg.get("SPDXID", "").startswith("SPDXRef-Cargo-")]
-        assert len(cargo) == 1
-        assert cargo[0]["licenseDeclared"] == "MIT OR Apache-2.0"
-        assert cargo[0]["licenseConcluded"] == "MIT OR Apache-2.0"
-        assert (was / "licenses" / "rust" / "demo-crate-1.0.0" / "LICENSE-MIT").is_file()
-        assert (was / "THIRD_PARTY_NOTICES.md").is_file()
-        assert (was / "package-locks" / "Cargo.lock").is_file()
-        assert (was / "package-locks" / "package-lock.json").is_file()
-    return "PASS finalize_integration     packages=5 cargo_spdx=2 rust_files=present"
+    return results
+
+
+def test_runtime_host_path_sanitize() -> list[str]:
+    results: list[str] = []
+    with tempfile.TemporaryDirectory(prefix="was-runtime-sanitize-") as temp:
+        runtime = Path(temp) / "runtime"
+        site = runtime / "python" / "lib" / "python3.13" / "site-packages"
+        runtime_bin = runtime / "python" / "bin"
+        runtime_bin.mkdir(parents=True)
+        (runtime_bin / "python3.13").write_text("runtime interpreter placeholder\n", encoding="utf-8")
+        site.mkdir(parents=True)
+        (site / "demo.py").write_text("VALUE = 1\n", encoding="utf-8")
+        console_dir = site / "bin"
+        console_dir.mkdir()
+        (console_dir / "fastapi").write_text("#!/Users/example/.was-payload-123/runtime/python/bin/python3.13\n", encoding="utf-8")
+        dist_info = site / "demo-1.0.dist-info"
+        dist_info.mkdir()
+        (dist_info / "direct_url.json").write_text('{"url": "file:///Users/example/demo.whl"}\n', encoding="utf-8")
+        sboms = dist_info / "sboms"
+        sboms.mkdir()
+        (sboms / "demo.cyclonedx.json").write_text('{"tool": "/private/tmp/build"}\n', encoding="utf-8")
+
+        stats = PAYLOAD.sanitize_runtime_host_paths(runtime)
+        assert stats == {
+            "removed_console_scripts": 1,
+            "removed_direct_url": 1,
+            "removed_sbom_files": 1,
+        }, stats
+        assert not console_dir.exists()
+        assert not (dist_info / "direct_url.json").exists()
+        assert not sboms.exists()
+        results.append("PASS runtime_sanitize_cleanup  console_scripts=1 direct_url=1 sbom_files=1")
+
+        assert (runtime_bin / "python3.13").is_file()
+        assert (site / "demo.py").read_text(encoding="utf-8") == "VALUE = 1\n"
+        results.append("PASS runtime_sanitize_preserved runtime_python=yes module=yes")
+
+        (site / "leak.py").write_text('BUILD_ROOT = "/private/tmp/was-payload"\n', encoding="utf-8")
+        try:
+            PAYLOAD.sanitize_runtime_host_paths(runtime)
+        except SystemExit as exc:
+            message = str(exc)
+            assert "runtime payload still contains host-specific paths" in message, message
+            assert "leak.py" in message, message
+            results.append("PASS runtime_sanitize_rejects   remaining_leak=detected")
+        else:
+            raise AssertionError("runtime sanitizer accepted remaining host path text")
+    return results
 
 
 def python_stub() -> str:
@@ -375,7 +608,7 @@ def build_verify_bundle(root: Path, cargo_keys: list[tuple[str, str]]) -> Path:
         encoding="utf-8",
     )
     for index in range(20):
-        license_path = was / "licenses" / "python" / ("py-pkg-%02d" % index) / "LICENSE"
+        license_path = was / "licenses" / "python" / ("fixture-%d" % index) / "LICENSE"
         license_path.parent.mkdir(parents=True, exist_ok=True)
         license_path.write_text("Python package license fixture\n", encoding="utf-8")
     for name, version in cargo_keys:
@@ -383,6 +616,24 @@ def build_verify_bundle(root: Path, cargo_keys: list[tuple[str, str]]) -> Path:
         crate_dir.mkdir(parents=True, exist_ok=True)
         (crate_dir / "LICENSE").write_text("Cargo crate license fixture\n", encoding="utf-8")
     write_lock(was / "package-locks" / "Cargo.lock", [(name, version, "c" * 64) for name, version in cargo_keys])
+    (was / "package-locks" / "package_runtime_lock.json").write_text(json.dumps({
+        "schema_version": 1,
+        "packages": [{"name": "fixture-%d" % index, "version": "1.0.0"} for index in range(20)],
+    }), encoding="utf-8")
+    (was / "package-locks" / "package-lock.json").write_text(json.dumps({
+        "lockfileVersion": 3,
+        "packages": {
+            "": {"name": "fixture", "version": "1.0.0"},
+            **{
+                "node_modules/npm-filler-%d" % index: {
+                    "version": "1.0.0",
+                    "resolved": "https://registry.npmjs.org/npm-filler-%d/-/npm-filler-%d-1.0.0.tgz" % (index, index),
+                    "integrity": FIXTURE_NPM_INTEGRITY,
+                }
+                for index in range(3)
+            },
+        },
+    }), encoding="utf-8")
     runtime_sha = "a" * 64
     runtime_license = "licenses/Python-3.13.18-LICENSE.txt"
     manifest = {
@@ -419,12 +670,18 @@ def build_verify_bundle(root: Path, cargo_keys: list[tuple[str, str]]) -> Path:
             "licenseConcluded": "MIT",
         })
     for index in range(3):
+        npm_name = "npm-filler-%d" % index
+        npm_license_dir = was / "licenses" / "javascript" / VERIFY._npm_license_dir_name(npm_name, "1.0.0")
+        npm_license_dir.mkdir(parents=True, exist_ok=True)
+        (npm_license_dir / "LICENSE").write_text("npm package license fixture\n", encoding="utf-8")
         spdx_packages.append({
             "SPDXID": "SPDXRef-Npm-filler-%d" % index,
-            "name": "npm-filler-%d" % index,
+            "name": npm_name,
             "versionInfo": "1.0.0",
             "licenseDeclared": "MIT",
             "licenseConcluded": "MIT",
+            "downloadLocation": "https://registry.npmjs.org/%s/-/%s-1.0.0.tgz" % (npm_name, npm_name),
+            "checksums": [{"algorithm": "SHA512", "checksumValue": FIXTURE_NPM_SHA512}],
         })
     for index, (name, version) in enumerate(cargo_keys):
         spdx_packages.append({
@@ -433,6 +690,7 @@ def build_verify_bundle(root: Path, cargo_keys: list[tuple[str, str]]) -> Path:
             "versionInfo": version,
             "licenseDeclared": "MIT OR Apache-2.0",
             "licenseConcluded": "MIT OR Apache-2.0",
+            "checksums": [{"algorithm": "SHA256", "checksumValue": "c" * 64}],
         })
     sbom = {"spdxVersion": "SPDX-2.3", "packages": spdx_packages, "relationships": []}
     (was / "SBOM.spdx.json").write_text(json.dumps(sbom), encoding="utf-8")
@@ -449,6 +707,88 @@ def resign(bundle: Path) -> None:
     )
     if proc.returncode != 0:
         raise AssertionError("codesign fixture failed: %s" % (proc.stdout + proc.stderr))
+
+
+def _write_npm_metadata_fixture(bundle: Path, name: str, integrity: str) -> Path:
+    npm_dir = bundle / "Contents" / "Resources" / "was" / "licenses" / "javascript" / VERIFY._npm_license_dir_name(name, "1.0.0")
+    for path in npm_dir.iterdir():
+        path.unlink()
+    PAYLOAD._write_npm_license_metadata(npm_dir, {
+        "name": name,
+        "version": "1.0.0",
+        "license": "MIT",
+        "url": "https://registry.npmjs.org/%s/-/%s-1.0.0.tgz" % (name, name),
+        "integrity": integrity,
+    })
+    return npm_dir
+
+
+def _write_cargo_metadata_fixture(bundle: Path, name: str, version: str, declared: str, checksum: str) -> Path:
+    crate_dir = bundle / "Contents" / "Resources" / "was" / "licenses" / "rust" / VERIFY._cargo_license_dir_name(name, version)
+    for path in crate_dir.iterdir():
+        path.unlink()
+    with tempfile.TemporaryDirectory(prefix="was-cargo-metadata-gen-") as temp:
+        PAYLOAD._materialize_cargo_licenses(Path(temp), [{
+            "name": name,
+            "version": version,
+            "license": declared,
+            "checksum": checksum,
+            "license_files": [],
+        }])
+        generated = Path(temp) / "licenses" / "rust" / VERIFY._cargo_license_dir_name(name, version) / "LICENSE-METADATA.txt"
+        (crate_dir / "LICENSE-METADATA.txt").write_text(generated.read_text(encoding="utf-8"), encoding="utf-8")
+    return crate_dir
+
+
+def test_metadata_only_evidence() -> list[str]:
+    output: list[str] = []
+    cargo_keys = [("demo-crate", "1.0.0")]
+    with tempfile.TemporaryDirectory(prefix="was-metadata-only-valid-") as temp:
+        bundle = build_verify_bundle(Path(temp), cargo_keys)
+        python_dir = bundle / "Contents" / "Resources" / "was" / "licenses" / "python" / "fixture-0"
+        for path in python_dir.iterdir():
+            path.unlink()
+        (python_dir / "LICENSE-METADATA.txt").write_text(
+            "Package: fixture-0 1.0.0\nDeclared-License: MIT\nSource: https://example.invalid/fixture-0.whl\nSHA256: %s\n"
+            "Note: fixture metadata-only evidence\n" % ("f" * 64),
+            encoding="utf-8",
+        )
+        npm_dir = _write_npm_metadata_fixture(bundle, "npm-filler-0", FIXTURE_NPM_INTEGRITY)
+        crate_dir = _write_cargo_metadata_fixture(bundle, "demo-crate", "1.0.0", "MIT OR Apache-2.0", "c" * 64)
+        assert [path.name for path in python_dir.iterdir()] == ["LICENSE-METADATA.txt"]
+        assert [path.name for path in npm_dir.iterdir()] == ["LICENSE-METADATA.txt"]
+        assert [path.name for path in crate_dir.iterdir()] == ["LICENSE-METADATA.txt"]
+        resign(bundle)
+        evidence = VERIFY.verify_tree(bundle)
+        assert evidence["sbom_packages"] == 26, evidence
+        output.append("PASS metadata_only_evidence     python=1 npm=1 cargo=1 verified=yes")
+
+    def reject_metadata(label: str, mutate, expected: str) -> str:
+        with tempfile.TemporaryDirectory(prefix="was-metadata-only-%s-" % label) as temp:
+            bundle = build_verify_bundle(Path(temp), cargo_keys)
+            mutate(bundle)
+            resign(bundle)
+            try:
+                VERIFY.verify_tree(bundle)
+            except SystemExit as exc:
+                message = str(exc)
+                if expected not in message:
+                    raise AssertionError("%s: expected %r in verifier error, got: %s" % (label, expected, message))
+                return "PASS %-24s rejected=yes" % label
+            raise AssertionError("%s: verifier accepted invalid metadata evidence" % label)
+
+    def mutate_bad_cargo_checksum(bundle: Path) -> None:
+        _write_cargo_metadata_fixture(bundle, "demo-crate", "1.0.0", "MIT OR Apache-2.0", "e" * 64)
+
+    def mutate_bad_npm_integrity(bundle: Path) -> None:
+        wrong = "sha512-" + base64.b64encode(b"wrong-integrity").decode("ascii")
+        _write_npm_metadata_fixture(bundle, "npm-filler-0", wrong)
+
+    output.extend([
+        reject_metadata("bad_cargo_metadata", mutate_bad_cargo_checksum, "does not match locked crate provenance"),
+        reject_metadata("bad_npm_metadata_integrity", mutate_bad_npm_integrity, "does not match SBOM declaration"),
+    ])
+    return output
 
 
 def test_package_verify_gates() -> list[str]:
@@ -503,12 +843,103 @@ def test_package_verify_gates() -> list[str]:
         sbom_path.write_text(json.dumps(sbom), encoding="utf-8")
         resign(bundle)
 
+    def mutate_drop_npm(bundle: Path) -> None:
+        sbom_path = bundle / "Contents" / "Resources" / "was" / "SBOM.spdx.json"
+        sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
+        sbom["packages"] = [pkg for pkg in sbom["packages"] if pkg.get("name") != "npm-filler-0"]
+        sbom_path.write_text(json.dumps(sbom), encoding="utf-8")
+        resign(bundle)
+
+    def mutate_drop_python(bundle: Path) -> None:
+        sbom_path = bundle / "Contents" / "Resources" / "was" / "SBOM.spdx.json"
+        sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
+        sbom["packages"] = [pkg for pkg in sbom["packages"] if pkg.get("name") != "fixture-0"]
+        sbom_path.write_text(json.dumps(sbom), encoding="utf-8")
+        resign(bundle)
+
+    def mutate_package_field(prefix: str, field: str, value: str):
+        def mutate(bundle: Path) -> None:
+            sbom_path = bundle / "Contents" / "Resources" / "was" / "SBOM.spdx.json"
+            sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
+            pkg = next(pkg for pkg in sbom["packages"] if pkg.get("SPDXID", "").startswith(prefix))
+            pkg[field] = value
+            sbom_path.write_text(json.dumps(sbom), encoding="utf-8")
+            resign(bundle)
+        return mutate
+
+    def mutate_third_party_expression(prefix: str, expression: str = "MIT OR NOASSERTION"):
+        return mutate_package_field(prefix, "licenseDeclared", expression)
+
+    def mutate_missing_python_evidence(bundle: Path) -> None:
+        python_root = bundle / "Contents" / "Resources" / "was" / "licenses" / "python"
+        first_dir = next(path for path in sorted(python_root.iterdir()) if path.is_dir())
+        for path in first_dir.iterdir():
+            path.unlink()
+        resign(bundle)
+
+    def mutate_bad_python_metadata(bundle: Path) -> None:
+        python_root = bundle / "Contents" / "Resources" / "was" / "licenses" / "python"
+        first_dir = next(path for path in sorted(python_root.iterdir()) if path.is_dir())
+        for path in first_dir.iterdir():
+            path.unlink()
+        (first_dir / "LICENSE-METADATA.txt").write_text(
+            "Package: wrong-python 1.0.0\nDeclared-License: MIT\nSource: https://example.invalid/wrong.whl\nSHA256: %s\n" % ("f" * 64),
+            encoding="utf-8",
+        )
+        resign(bundle)
+
+    def mutate_missing_npm_evidence(bundle: Path) -> None:
+        npm_root = bundle / "Contents" / "Resources" / "was" / "licenses" / "javascript"
+        first_dir = next(path for path in sorted(npm_root.iterdir()) if path.is_dir())
+        for path in first_dir.iterdir():
+            path.unlink()
+        resign(bundle)
+
+    def mutate_bad_npm_metadata(bundle: Path) -> None:
+        npm_root = bundle / "Contents" / "Resources" / "was" / "licenses" / "javascript"
+        first_dir = next(path for path in sorted(npm_root.iterdir()) if path.is_dir())
+        for path in first_dir.iterdir():
+            path.unlink()
+        (first_dir / "LICENSE-METADATA.txt").write_text("Package: wrong-package\nDeclared-License: MIT\n", encoding="utf-8")
+        resign(bundle)
+
+    def mutate_host_path_text(bundle: Path) -> None:
+        target = bundle / "Contents" / "Resources" / "was" / "host-path-leak.txt"
+        target.write_text("#!/Users/example/build/python\n", encoding="utf-8")
+        resign(bundle)
+
+    def mutate_runtime_shebang(bundle: Path) -> None:
+        target = bundle / "Contents" / "Resources" / "was" / "runtime" / "python" / "lib" / "python3.13" / "site-packages" / "bin" / "fastapi"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("#!/private/tmp/was-payload-123/runtime/python/bin/python3.13\n", encoding="utf-8")
+        resign(bundle)
+
+    def mutate_homebrew_text(bundle: Path) -> None:
+        target = bundle / "Contents" / "Resources" / "was" / "homebrew-path-leak.txt"
+        target.write_text("/opt/homebrew/bin/python3\n", encoding="utf-8")
+        resign(bundle)
+
     output.extend([
         reject_case("cargo_declared_noassert", mutate_sbom_field("licenseDeclared"), "NOASSERTION"),
         reject_case("cargo_concluded_noassert", mutate_sbom_field("licenseConcluded"), "NOASSERTION"),
+        reject_case("cargo_embedded_noassert", mutate_third_party_expression("SPDXRef-Cargo-"), "contains NOASSERTION"),
+        reject_case("cargo_embedded_none", mutate_third_party_expression("SPDXRef-Cargo-", "MIT AND NONE"), "contains NONE"),
+        reject_case("npm_embedded_noassert", mutate_third_party_expression("SPDXRef-Npm-"), "contains NOASSERTION"),
+        reject_case("python_embedded_noassert", mutate_third_party_expression("SPDXRef-Py-"), "contains NOASSERTION"),
+        reject_case("runtime_embedded_noassert", mutate_third_party_expression("SPDXRef-Package-PythonRuntime", "PSF-2.0 OR NOASSERTION"), "contains NOASSERTION"),
+        reject_case("app_declared_noassert", mutate_package_field("SPDXRef-Package-WarfireAssetStudio", "licenseDeclared", "NOASSERTION"), "NOASSERTION"),
         reject_case("empty_rust_directory", mutate_empty_rust, "licenses/rust"),
         reject_case("missing_crate_license", mutate_missing_crate_file, "has no license file"),
+        reject_case("missing_npm_evidence", mutate_missing_npm_evidence, "has no npm license evidence"),
+        reject_case("missing_python_evidence", mutate_missing_python_evidence, "has no Python license evidence"),
+        reject_case("bad_npm_metadata", mutate_bad_npm_metadata, "does not match SBOM declaration"),
+        reject_case("bad_python_metadata", mutate_bad_python_metadata, "does not match SBOM declaration"),
+        reject_case("host_path_leak", mutate_host_path_text, "forbidden host path /Users/"),
+        reject_case("private_tmp_shebang", mutate_runtime_shebang, "forbidden host path /private/tmp/"),
+        reject_case("homebrew_path_leak", mutate_homebrew_text, "forbidden host path /opt/homebrew/"),
         reject_case("cargo_missing_from_sbom", mutate_drop_cargo, "missing locked packages"),
+        reject_case("npm_missing_from_sbom", mutate_drop_npm, "npm SBOM is missing locked packages"),
+        reject_case("python_missing_from_sbom", mutate_drop_python, "Python SBOM is missing locked packages"),
     ])
     return output
 
@@ -516,9 +947,12 @@ def test_package_verify_gates() -> list[str]:
 def main() -> int:
     results = [test_synthetic_cargo_licenses()]
     results.extend(test_cargo_failure_modes())
+    results.extend(test_spdx_token_validation_matrix())
     coverage_line, _, _ = test_real_lock_and_cache_coverage()
     results.append(coverage_line)
-    results.append(test_finalize_integration())
+    results.extend(test_finalize_integration())
+    results.extend(test_runtime_host_path_sanitize())
+    results.extend(test_metadata_only_evidence())
     results.extend(test_package_verify_gates())
     for line in results:
         print(line)

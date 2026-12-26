@@ -25,7 +25,7 @@ const loading = ref(false)
 const busy = ref(false)
 const errorText = ref('')
 const selectedRowId = ref('')
-const initialized = ref(false)
+const runtimeAttached = ref(false)
 
 const stepRig = ref(true)
 const stepEquip = ref(false)
@@ -49,7 +49,15 @@ const savedRowFingerprint = ref('')
 let unsubscribeEvents: (() => void) | null = null
 let refreshTimer: number | null = null
 let componentActive = false
+let componentMounted = false
 let visibilityAttached = false
+let lifecycleEpoch = 0
+let reloadOnActivate = false
+let initializePromise: Promise<void> | null = null
+
+function canCommit(epoch: number): boolean {
+  return componentMounted && componentActive && epoch === lifecycleEpoch
+}
 
 const templates = computed(() => store.library?.rig_templates ?? [])
 const actionsLibrary = computed(() => store.library?.actions ?? [])
@@ -176,10 +184,12 @@ function buildOptions() {
 async function loadSnapshot(id?: string): Promise<void> {
   const target = id || snapshot.value?.id || ''
   if (!target) return
+  const epoch = lifecycleEpoch
   loading.value = true
   errorText.value = ''
   try {
     const data = await apiRequest<BatchSnapshot>(`/api/batches/${encodeURIComponent(target)}`)
+    if (!canCommit(epoch)) return
     snapshot.value = data
     rememberBatch(data.id)
     syncControls(data)
@@ -188,15 +198,17 @@ async function loadSnapshot(id?: string): Promise<void> {
     }
     syncRowEditor(selectedRow.value, !rowEditorDirty.value)
   } catch (error) {
+    if (!canCommit(epoch)) return
     errorText.value = error instanceof Error ? error.message : String(error)
     snapshot.value = null
   } finally {
-    loading.value = false
+    if (componentMounted) loading.value = false
   }
 }
 
 async function createDraftSnapshot(): Promise<void> {
   if (!store.assets.length) return
+  const epoch = lifecycleEpoch
   const chosen = store.batchSelectionIds.filter((id) => store.assets.some((asset) => asset.id === id))
   const assetIds = store.assets.map((asset) => asset.id)
   const selectedIds = chosen.length ? chosen : []
@@ -221,36 +233,42 @@ async function createDraftSnapshot(): Promise<void> {
         },
       },
     })
+    if (!canCommit(epoch)) return
     snapshot.value = data
     rememberBatch(data.id)
     syncControls(data)
     selectedRowId.value = data.rows[0]?.asset_id || ''
     syncRowEditor(selectedRow.value, true)
   } catch (error) {
+    if (!canCommit(epoch)) return
     errorText.value = error instanceof Error ? error.message : String(error)
   } finally {
-    loading.value = false
+    if (componentMounted) loading.value = false
   }
 }
 
 async function applyOptions(): Promise<boolean> {
   if (!snapshot.value || busy.value) return false
+  const epoch = lifecycleEpoch
   busy.value = true
   errorText.value = ''
   try {
-    snapshot.value = await apiRequest<BatchSnapshot>(`/api/batches/${encodeURIComponent(snapshot.value.id)}`, {
+    const data = await apiRequest<BatchSnapshot>(`/api/batches/${encodeURIComponent(snapshot.value.id)}`, {
       method: 'PUT',
       body: { revision: snapshot.value.revision, options: buildOptions() },
     })
+    if (!canCommit(epoch)) return false
+    snapshot.value = data
     syncControls(snapshot.value)
     syncRowEditor(selectedRow.value, !rowEditorDirty.value)
     return true
   } catch (error) {
+    if (!canCommit(epoch)) return false
     errorText.value = error instanceof Error ? error.message : String(error)
     await loadSnapshot()
     return false
   } finally {
-    busy.value = false
+    if (componentMounted) busy.value = false
   }
 }
 
@@ -268,45 +286,54 @@ function toggleAction(actionId: string): void {
 
 async function updateRowSelection(assetId: string, value: boolean): Promise<void> {
   if (!snapshot.value) return
+  const epoch = lifecycleEpoch
   const selectedIds = snapshot.value.rows
     .map((row) => row.asset_id === assetId ? (value ? row.asset_id : '') : (row.selected ? row.asset_id : ''))
     .filter(Boolean)
   busy.value = true
   errorText.value = ''
   try {
-    snapshot.value = await apiRequest<BatchSnapshot>(`/api/batches/${encodeURIComponent(snapshot.value.id)}`, {
+    const data = await apiRequest<BatchSnapshot>(`/api/batches/${encodeURIComponent(snapshot.value.id)}`, {
       method: 'PUT',
       body: { revision: snapshot.value.revision, selected_asset_ids: selectedIds },
     })
+    if (!canCommit(epoch)) return
+    snapshot.value = data
   } catch (error) {
+    if (!canCommit(epoch)) return
     errorText.value = error instanceof Error ? error.message : String(error)
   } finally {
-    busy.value = false
+    if (componentMounted) busy.value = false
   }
 }
 
 async function toggleAllRows(): Promise<void> {
   if (!snapshot.value) return
+  const epoch = lifecycleEpoch
   const next = !allSelected.value
   busy.value = true
   errorText.value = ''
   try {
-    snapshot.value = await apiRequest<BatchSnapshot>(`/api/batches/${encodeURIComponent(snapshot.value.id)}`, {
+    const data = await apiRequest<BatchSnapshot>(`/api/batches/${encodeURIComponent(snapshot.value.id)}`, {
       method: 'PUT',
       body: {
         revision: snapshot.value.revision,
         selected_asset_ids: next ? snapshot.value.rows.map((row) => row.asset_id) : [],
       },
     })
+    if (!canCommit(epoch)) return
+    snapshot.value = data
   } catch (error) {
+    if (!canCommit(epoch)) return
     errorText.value = error instanceof Error ? error.message : String(error)
   } finally {
-    busy.value = false
+    if (componentMounted) busy.value = false
   }
 }
 
 async function saveRowOverride(deriveRound = false): Promise<boolean> {
   if (!snapshot.value || !selectedRow.value) return false
+  const epoch = lifecycleEpoch
   const equipment: Record<string, any> = {
     'hand.R': rowRight.value || null,
     'hand.L': rowLeft.value || null,
@@ -321,16 +348,20 @@ async function saveRowOverride(deriveRound = false): Promise<boolean> {
   errorText.value = ''
   try {
     if (deriveRound || frozen.value) {
-      snapshot.value = await apiRequest<BatchSnapshot>(
+      const data = await apiRequest<BatchSnapshot>(
         `/api/batches/${encodeURIComponent(snapshot.value.id)}/row-rounds`,
         { method: 'POST', body: { asset_id: selectedRow.value.asset_id, patch } },
       )
+      if (!canCommit(epoch)) return false
+      snapshot.value = data
       pushToast('已创建单行复检快照，原批次保持不变', 'success')
     } else {
-      snapshot.value = await apiRequest<BatchSnapshot>(`/api/batches/${encodeURIComponent(snapshot.value.id)}`, {
+      const data = await apiRequest<BatchSnapshot>(`/api/batches/${encodeURIComponent(snapshot.value.id)}`, {
         method: 'PUT',
         body: { revision: snapshot.value.revision, row_overrides: { [selectedRow.value.asset_id]: patch } },
       })
+      if (!canCommit(epoch)) return false
+      snapshot.value = data
     }
     rememberBatch(snapshot.value.id)
     syncControls(snapshot.value)
@@ -338,30 +369,36 @@ async function saveRowOverride(deriveRound = false): Promise<boolean> {
     syncRowEditor(selectedRow.value, true)
     return true
   } catch (error) {
+    if (!canCommit(epoch)) return false
     errorText.value = error instanceof Error ? error.message : String(error)
     return false
   } finally {
-    busy.value = false
+    if (componentMounted) busy.value = false
   }
 }
 
 async function refreshPrecheck(): Promise<void> {
   if (!snapshot.value) return
+  const epoch = lifecycleEpoch
   busy.value = true
   try {
-    snapshot.value = await apiRequest<BatchSnapshot>(`/api/batches/${encodeURIComponent(snapshot.value.id)}/precheck`, { method: 'POST' })
+    const data = await apiRequest<BatchSnapshot>(`/api/batches/${encodeURIComponent(snapshot.value.id)}/precheck`, { method: 'POST' })
+    if (!canCommit(epoch)) return
+    snapshot.value = data
     syncControls(snapshot.value)
     syncRowEditor(selectedRow.value, !rowEditorDirty.value)
     pushToast('预检已刷新', 'info')
   } catch (error) {
+    if (!canCommit(epoch)) return
     errorText.value = error instanceof Error ? error.message : String(error)
   } finally {
-    busy.value = false
+    if (componentMounted) busy.value = false
   }
 }
 
 async function runBatch(previewOnly: boolean): Promise<void> {
   if (!snapshot.value) return
+  const epoch = lifecycleEpoch
   busy.value = true
   errorText.value = ''
   try {
@@ -370,39 +407,47 @@ async function runBatch(previewOnly: boolean): Promise<void> {
       `/api/batches/${encodeURIComponent(snapshot.value.id)}/${endpoint}`,
       { method: 'POST', body: { revision: snapshot.value.revision } },
     )
+    if (!canCommit(epoch)) return
     snapshot.value = result.batch
     rememberBatch(result.batch.id)
     pushToast(previewOnly ? '首件预览任务已排队' : `已派发 ${result.jobs.length} 个模型任务`, 'info')
     selectedRowId.value = result.batch.preview_row_id || selectedRowId.value
     await Promise.all(result.jobs.map((job) => waitForJob(job.id)))
+    if (!canCommit(epoch)) return
     await loadSnapshot(result.batch.id)
   } catch (error) {
+    if (!canCommit(epoch)) return
     errorText.value = error instanceof Error ? error.message : String(error)
   } finally {
-    busy.value = false
+    if (componentMounted) busy.value = false
   }
 }
 
 async function retryFailedRow(row: BatchRow): Promise<void> {
   if (!snapshot.value || !row.job_id) return
+  const epoch = lifecycleEpoch
   busy.value = true
   try {
     const result = await apiRequest<{ batch: BatchSnapshot; job: { id: string } }>(
       `/api/batches/${encodeURIComponent(snapshot.value.id)}/rows/${encodeURIComponent(row.asset_id)}/retry`,
       { method: 'POST' },
     )
+    if (!canCommit(epoch)) return
     snapshot.value = result.batch
     await waitForJob(result.job.id)
+    if (!canCommit(epoch)) return
     await loadSnapshot(result.batch.id)
   } catch (error) {
+    if (!canCommit(epoch)) return
     errorText.value = error instanceof Error ? error.message : String(error)
   } finally {
-    busy.value = false
+    if (componentMounted) busy.value = false
   }
 }
 
 async function forkNewRound(): Promise<void> {
   if (!snapshot.value) return
+  const epoch = lifecycleEpoch
   busy.value = true
   try {
     const data = await apiRequest<BatchSnapshot>('/api/batches', {
@@ -416,6 +461,7 @@ async function forkNewRound(): Promise<void> {
         parent_snapshot_id: snapshot.value.id,
       },
     })
+    if (!canCommit(epoch)) return
     snapshot.value = data
     rememberBatch(data.id)
     syncControls(data)
@@ -423,9 +469,10 @@ async function forkNewRound(): Promise<void> {
     syncRowEditor(selectedRow.value, true)
     pushToast('已创建新快照，可调整配置后重新预检', 'success')
   } catch (error) {
+    if (!canCommit(epoch)) return
     errorText.value = error instanceof Error ? error.message : String(error)
   } finally {
-    busy.value = false
+    if (componentMounted) busy.value = false
   }
 }
 
@@ -494,6 +541,7 @@ function onVisibilityChange(): void {
 
 function attachBatchRuntime(): void {
   componentActive = true
+  runtimeAttached.value = true
   if (!visibilityAttached) {
     document.addEventListener('visibilitychange', onVisibilityChange)
     visibilityAttached = true
@@ -503,6 +551,9 @@ function attachBatchRuntime(): void {
 
 function detachBatchRuntime(): void {
   componentActive = false
+  runtimeAttached.value = false
+  lifecycleEpoch += 1
+  if (componentMounted) reloadOnActivate = true
   stopEventSubscription()
   clearRefreshTimer()
   if (visibilityAttached) {
@@ -512,21 +563,29 @@ function detachBatchRuntime(): void {
 }
 
 async function initialize(): Promise<void> {
-  if (initialized.value) return
-  initialized.value = true
-  if (!store.library) await loadLibrary().catch(() => undefined)
-  if (!store.assets.length) await loadAssets().catch(() => undefined)
-  const queryId = typeof route.query.snapshot === 'string' ? route.query.snapshot : ''
-  const target = queryId || store.activeBatchId
-  if (target) {
-    try {
+  if (snapshot.value) return
+  if (initializePromise) return initializePromise
+  const epoch = lifecycleEpoch
+  const task = (async () => {
+    if (!store.library) await loadLibrary().catch(() => undefined)
+    if (!canCommit(epoch)) return
+    if (!store.assets.length) await loadAssets().catch(() => undefined)
+    if (!canCommit(epoch)) return
+    const queryId = typeof route.query.snapshot === 'string' ? route.query.snapshot : ''
+    const target = queryId || store.activeBatchId
+    if (target) {
       await loadSnapshot(target)
-      return
-    } catch {
-      // stale local snapshot id: fall through to create/empty state
+      if (snapshot.value) return
     }
+    if (!canCommit(epoch)) return
+    if (store.batchSelectionIds.length) await createDraftSnapshot()
+  })()
+  initializePromise = task
+  try {
+    await task
+  } finally {
+    if (initializePromise === task) initializePromise = null
   }
-  if (store.batchSelectionIds.length) await createDraftSnapshot()
 }
 
 watch(selectedRow, (row) => syncRowEditor(row, !rowEditorDirty.value))
@@ -542,18 +601,36 @@ watch(
   { immediate: true },
 )
 
-onActivated(() => attachBatchRuntime())
+onActivated(() => {
+  attachBatchRuntime()
+  if (!componentMounted) return
+  if (reloadOnActivate) {
+    reloadOnActivate = false
+    if (snapshot.value) {
+      scheduleReload()
+    } else {
+      void initialize().then(() => {
+        if (componentMounted && componentActive && snapshot.value) scheduleReload()
+      })
+    }
+  }
+})
 
 onDeactivated(() => detachBatchRuntime())
 
 onMounted(async () => {
+  componentMounted = true
   componentActive = true
   await initialize()
+  if (!componentMounted || !componentActive) return
   attachBatchRuntime()
   if (snapshot.value) scheduleReload()
 })
 
-onBeforeUnmount(() => detachBatchRuntime())
+onBeforeUnmount(() => {
+  componentMounted = false
+  detachBatchRuntime()
+})
 
 useTabGuard({
   key: 'batch',
@@ -566,7 +643,7 @@ useTabGuard({
 </script>
 
 <template>
-  <div class="page batch-page">
+  <div class="page batch-page" :data-runtime-active="runtimeAttached ? 'true' : 'false'">
     <div class="batch-title-row">
       <h1>批量制作</h1>
       <span class="badge" :class="snapshot?.state === 'passed' ? 'badge-accent' : snapshot?.state === 'partial' ? 'badge-warning' : ''">{{ snapshot ? snapshot.state : '未创建' }}</span>

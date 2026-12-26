@@ -1,6 +1,7 @@
 """Real Godot 4.8 playback/event/audio acceptance for P3 sprite atlases."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -83,6 +84,7 @@ def _prepare_project(
     if not isinstance(manifest, dict):
         report["errors"].append("manifest 根节点必须是对象")
         return False
+    report["render_id"] = manifest.get("render_id")
 
     timeline_validation = validate_render_timeline(content_dir, manifest)
     report["timeline_validation"] = timeline_validation
@@ -229,6 +231,7 @@ def reverify_render_after_edit(
     timeout: int = 180,
     report_filename: str = "godot_sprite_report.json",
     operation: str = "edit",
+    report_manifest_path: Path | str | None = None,
 ) -> dict[str, Any]:
     """Re-run Pillow quality gates and real Godot acceptance after a render edit.
 
@@ -242,8 +245,16 @@ def reverify_render_after_edit(
     label = {"mask_edit": "遮罩编辑", "timeline_update": "时间轴更新"}.get(operation, "渲染编辑")
     manifest_path = Path(manifest_path).expanduser().resolve()
     out_dir = Path(out_dir).expanduser().resolve() if out_dir is not None else manifest_path.parent
+    reported_manifest = (
+        str(Path(report_manifest_path).expanduser().resolve())
+        if report_manifest_path is not None
+        else str(manifest_path)
+    )
     report: dict[str, Any] = {
         "ok": False,
+        "source_manifest": reported_manifest,
+        "render_id": None,
+        "godot_result": None,
         "manifest_path": str(manifest_path),
         "out_dir": str(out_dir),
         "quality": None,
@@ -260,6 +271,7 @@ def reverify_render_after_edit(
     if not isinstance(manifest, dict):
         report["errors"].append("manifest 根节点必须是对象")
         return report
+    report["render_id"] = manifest.get("render_id")
 
     from . import rendering
 
@@ -296,6 +308,8 @@ def reverify_render_after_edit(
                     timeout=timeout,
                 )
             report["godot"] = godot_report
+            if isinstance(report["godot"], dict):
+                report["godot"]["source_manifest"] = reported_manifest
             report["ok"] = bool(godot_report.get("ok"))
             if not report["ok"]:
                 report["errors"].extend(str(x) for x in (godot_report.get("errors") or ["Godot 图集验收失败"]))
@@ -311,14 +325,21 @@ def reverify_render_after_edit(
     if update_manifest:
         try:
             godot_result = (report.get("godot") or {}).get("godot_result")
-            manifest["godot"] = {
-                "ok": bool(report.get("ok")),
-                "result": godot_result if isinstance(godot_result, dict) else {},
-                "report": report_filename,
-            }
+            result_payload = godot_result if isinstance(godot_result, dict) else {}
+            report["source_manifest"] = reported_manifest
+            report["render_id"] = manifest.get("render_id")
+            report["godot_result"] = result_payload
             if manifest_path.read_bytes() != manifest_original_bytes:
                 raise RuntimeError("manifest.json 在 Godot 重验期间被其他操作修改，已取消写回")
-            _atomic_write_json(out_dir / report_filename, report)
+            report_path = out_dir / report_filename
+            _atomic_write_json(report_path, report)
+            report_sha256 = hashlib.sha256(report_path.read_bytes()).hexdigest()
+            manifest["godot"] = {
+                "ok": bool(report.get("ok")),
+                "result": result_payload,
+                "report": report_filename,
+                "report_sha256": report_sha256,
+            }
             _atomic_write_json(manifest_path, manifest)
         except Exception as exc:  # noqa: BLE001
             report["ok"] = False

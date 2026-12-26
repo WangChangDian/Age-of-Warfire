@@ -12,7 +12,7 @@ from typing import Any, Iterator
 from .config import Settings, ensure_workspace
 from .templates import TemplateBundle, load_template_bundle
 
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -223,6 +223,15 @@ CREATE INDEX IF NOT EXISTS idx_renders_job ON render_exports(job_id);
 CREATE INDEX IF NOT EXISTS idx_renders_cache ON render_exports(asset_id, cache_key, state);
 CREATE INDEX IF NOT EXISTS idx_timeline_asset_action ON timeline_events(asset_id, version, action, time_seconds);
 
+CREATE TABLE IF NOT EXISTS timeline_revisions (
+  asset_id TEXT NOT NULL,
+  version TEXT NOT NULL,
+  action TEXT NOT NULL,
+  revision INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (asset_id, version, action)
+);
+
 CREATE TABLE IF NOT EXISTS generation_groups (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
@@ -382,6 +391,7 @@ CREATE TABLE IF NOT EXISTS version_activation_outbox (
   version TEXT NOT NULL,
   pointer_json TEXT NOT NULL,
   previous_pointer_json TEXT,
+  previous_latest_version TEXT,
   action TEXT NOT NULL,
   actor TEXT NOT NULL,
   reason TEXT,
@@ -480,6 +490,9 @@ def init_db(settings: Settings) -> None:
         reference_columns = {row[1] for row in conn.execute("PRAGMA table_info(generation_references)").fetchall()}
         if "source_url" not in reference_columns:
             conn.execute("ALTER TABLE generation_references ADD COLUMN source_url TEXT")
+        outbox_columns = {row[1] for row in conn.execute("PRAGMA table_info(version_activation_outbox)").fetchall()}
+        if "previous_latest_version" not in outbox_columns:
+            conn.execute("ALTER TABLE version_activation_outbox ADD COLUMN previous_latest_version TEXT")
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_versions_cache ON versions(asset_id, cache_key, state)"
         )
@@ -852,6 +865,9 @@ def _append_version_audit_in_conn(
     return int(cur.lastrowid)
 
 
+_UNSET_EXPECTED_LATEST = object()
+
+
 def activate_version(
     settings: Settings,
     asset_id: str,
@@ -861,6 +877,7 @@ def activate_version(
     actor: str = "local-user",
     reason: str | None = None,
     outbox_id: int | None = None,
+    expected_latest_version: str | None | object = _UNSET_EXPECTED_LATEST,
 ) -> dict[str, Any]:
     """Make an existing version current without changing historical files."""
     now = utc_now()
@@ -891,23 +908,49 @@ def activate_version(
                     "audit_event_id": int(outbox["audit_event_id"]) if outbox["audit_event_id"] is not None else None,
                     "created_at": str(outbox["created_at"]),
                 }
+            if outbox["status"] == "aborted":
+                conn.rollback()
+                raise RuntimeError("版本激活 outbox 已中止，禁止激活")
+            if outbox["status"] != "pointer_written":
+                conn.rollback()
+                raise RuntimeError(f"版本激活 outbox 状态不允许激活: {outbox['status']}")
+            if expected_latest_version is _UNSET_EXPECTED_LATEST:
+                # NULL means a legacy/direct outbox created without a latest
+                # snapshot; an explicit empty string records "no latest yet".
+                stored_latest = outbox["previous_latest_version"]
+                if stored_latest is not None:
+                    expected_latest_version = stored_latest
         asset = conn.execute("SELECT latest_version FROM assets WHERE id=?", (asset_id,)).fetchone()
         if asset is None:
+            conn.rollback()
             raise KeyError("资产不存在")
         row = conn.execute(
             "SELECT state FROM versions WHERE asset_id=? AND version=?", (asset_id, version)
         ).fetchone()
         if row is None:
+            conn.rollback()
             raise KeyError("版本不存在")
         previous = asset["latest_version"]
+        if expected_latest_version is not _UNSET_EXPECTED_LATEST:
+            expected_value = str(expected_latest_version) if expected_latest_version is not None else ""
+            actual_value = str(previous) if previous is not None else ""
+            if actual_value != expected_value:
+                conn.rollback()
+                raise RuntimeError(
+                    f"版本激活 CAS 冲突: expected_latest={expected_latest_version!r}, actual_latest={previous!r}"
+                )
         conn.execute(
             "UPDATE versions SET state='published', updated_at=? WHERE asset_id=? AND version=?",
             (now, asset_id, version),
         )
-        conn.execute(
-            "UPDATE assets SET latest_version=?, status='ready', updated_at=? WHERE id=?",
-            (version, now, asset_id),
+        asset_update = conn.execute(
+            "UPDATE assets SET latest_version=?, status='ready', updated_at=? "
+            "WHERE id=? AND COALESCE(latest_version, '')=?",
+            (version, now, asset_id, str(previous) if previous is not None else ""),
         )
+        if asset_update.rowcount != 1:
+            conn.rollback()
+            raise RuntimeError("版本激活 CAS 冲突：资产 latest_version 已变化")
         event_id = _append_version_audit_in_conn(
             conn,
             asset_id=asset_id,
@@ -919,11 +962,14 @@ def activate_version(
             now=now,
         )
         if outbox is not None:
-            conn.execute(
+            outbox_update = conn.execute(
                 "UPDATE version_activation_outbox SET status='completed', audit_event_id=?, "
-                "error_message=NULL, updated_at=? WHERE id=?",
+                "error_message=NULL, updated_at=? WHERE id=? AND status='pointer_written'",
                 (event_id, now, int(outbox_id)),
             )
+            if outbox_update.rowcount != 1:
+                conn.rollback()
+                raise RuntimeError("版本激活 outbox 状态在提交前发生变化")
         conn.commit()
     return {
         "asset_id": asset_id,
@@ -947,17 +993,19 @@ def create_activation_outbox(
     action: str,
     actor: str,
     reason: str | None,
+    previous_latest_version: str | None = None,
 ) -> dict[str, Any]:
     now = utc_now()
     with get_conn(settings) as conn:
         cur = conn.execute(
-            "INSERT INTO version_activation_outbox(asset_id, version, pointer_json, previous_pointer_json, "
-            "action, actor, reason, status, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)",
+            "INSERT INTO version_activation_outbox(asset_id, version, pointer_json, previous_pointer_json, previous_latest_version, "
+            "action, actor, reason, status, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)",
             (
                 asset_id,
                 version,
                 _json(pointer),
                 _json(previous_pointer) if previous_pointer is not None else None,
+                previous_latest_version,
                 action,
                 actor or "local-user",
                 reason,
@@ -1094,7 +1142,7 @@ def list_jobs(settings: Settings, state: str | None = None, asset_id: str | None
         args.append(asset_id)
     if clauses:
         sql += " WHERE " + " AND ".join(clauses)
-    sql += " ORDER BY created_at DESC"
+    sql += " ORDER BY created_at DESC, id DESC"
     with get_conn(settings) as conn:
         return [_decode_json_fields(dict(r)) for r in conn.execute(sql, args).fetchall()]
 
@@ -1894,7 +1942,7 @@ def list_render_exports(settings: Settings, asset_id: str, source_version: str |
     if action:
         sql += " AND action=?"
         args.append(action)
-    sql += " ORDER BY created_at DESC"
+    sql += " ORDER BY created_at DESC, id DESC"
     with get_conn(settings) as conn:
         return [_decode_json_fields(dict(r)) for r in conn.execute(sql, args).fetchall()]
 
@@ -1902,7 +1950,7 @@ def list_render_exports(settings: Settings, asset_id: str, source_version: str |
 def find_cached_render(settings: Settings, asset_id: str, cache_key: str) -> dict[str, Any] | None:
     with get_conn(settings) as conn:
         row = conn.execute(
-            "SELECT * FROM render_exports WHERE asset_id=? AND cache_key=? AND state='passed' ORDER BY created_at DESC LIMIT 1",
+            "SELECT * FROM render_exports WHERE asset_id=? AND cache_key=? AND state='passed' ORDER BY created_at DESC, id DESC LIMIT 1",
             (asset_id, cache_key),
         ).fetchone()
         return _decode_json_fields(dict(row)) if row else None
@@ -1940,6 +1988,24 @@ def finish_render_job(settings: Settings, *, job_id: str, state: str, result: di
     update_render_export(settings, record["id"], **fields)
 
 
+class TimelineRevisionConflict(RuntimeError):
+    """Raised when a timeline CAS write observes a newer revision."""
+
+
+def get_timeline_revision(
+    settings: Settings,
+    asset_id: str,
+    version: str,
+    action: str,
+) -> int:
+    with get_conn(settings) as conn:
+        row = conn.execute(
+            "SELECT revision FROM timeline_revisions WHERE asset_id=? AND version=? AND action=?",
+            (asset_id, version, action),
+        ).fetchone()
+        return int(row["revision"]) if row else 0
+
+
 def replace_timeline_events(
     settings: Settings,
     *,
@@ -1947,14 +2013,26 @@ def replace_timeline_events(
     version: str,
     action: str,
     events: list[dict[str, Any]],
+    expected_revision: int | None = None,
 ) -> list[dict[str, Any]]:
     now = utc_now()
     with get_conn(settings) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute(
+            "SELECT revision FROM timeline_revisions WHERE asset_id=? AND version=? AND action=?",
+            (asset_id, version, action),
+        ).fetchone()
+        current_revision = int(row["revision"]) if row else 0
+        if expected_revision is not None and current_revision != int(expected_revision):
+            conn.rollback()
+            raise TimelineRevisionConflict(
+                f"时间轴版本已变化: expected={expected_revision}, current={current_revision}"
+            )
         conn.execute(
             "DELETE FROM timeline_events WHERE asset_id=? AND version=? AND action=?",
             (asset_id, version, action),
         )
-        for index, event in enumerate(sorted(events, key=lambda e: (float(e.get("time_seconds", 0.0)), str(e.get("event_type", ""))))):
+        for event in sorted(events, key=lambda e: (float(e.get("time_seconds", 0.0)), str(e.get("event_type", "")))):
             event_id = str(event.get("id") or new_id("evt"))
             conn.execute(
                 "INSERT INTO timeline_events(id, asset_id, version, action, time_seconds, event_type, label, sound_id, target_json, metadata_json, created_at, updated_at) "
@@ -1970,6 +2048,13 @@ def replace_timeline_events(
                     now, now,
                 ),
             )
+        conn.execute(
+            "INSERT INTO timeline_revisions(asset_id, version, action, revision, updated_at) "
+            "VALUES(?, ?, ?, ?, ?) "
+            "ON CONFLICT(asset_id, version, action) DO UPDATE SET "
+            "revision=excluded.revision, updated_at=excluded.updated_at",
+            (asset_id, version, action, current_revision + 1, now),
+        )
         conn.commit()
     return list_timeline_events(settings, asset_id, version, action)
 

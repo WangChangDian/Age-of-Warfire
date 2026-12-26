@@ -307,8 +307,7 @@ _LOCK_STATE = threading.local()
 
 
 @contextmanager
-def _timeline_lock(out_dir: Path):
-    key = str(Path(out_dir).resolve())
+def _named_lock(key: str):
     lock = _thread_lock(key)
     with lock:
         active = getattr(_LOCK_STATE, "active", None)
@@ -335,6 +334,12 @@ def _timeline_lock(out_dir: Path):
                 fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
 
+@contextmanager
+def _timeline_lock(out_dir: Path):
+    with _named_lock(f"render-dir:{Path(out_dir).resolve()}"):
+        yield
+
+
 def render_edit_lock(out_dir: Path | str):
     """Public per-render-directory advisory lock shared by timeline/mask edits.
 
@@ -342,6 +347,17 @@ def render_edit_lock(out_dir: Path | str):
     invoking ``sync_render_timeline`` (which takes the same lock internally).
     """
     return _timeline_lock(Path(out_dir).resolve())
+
+
+def timeline_edit_lock(
+    settings: Settings,
+    asset_id: str,
+    version: str,
+    action: str,
+):
+    """Serialize DB timeline CAS and render synchronization for one timeline."""
+    workspace = Path(settings.workspace_root).resolve()
+    return _named_lock(f"timeline:{workspace}:{asset_id}:{version}:{action}")
 
 
 def append_render_edit_audit(
@@ -502,6 +518,17 @@ def sync_render_timeline(
         new_manifest["sounds"] = sound_entries
         new_manifest["sounds_count"] = len(sound_entries)
         new_manifest["events_updated_at"] = _now()
+        try:
+            from .pipeline import _render_cache_dependencies
+
+            dependency_snapshot, _ = _render_cache_dependencies(settings, canonical_events)
+            new_manifest["render_dependencies_sha256"] = dependency_snapshot["sha256"]
+        except Exception as exc:  # noqa: BLE001
+            raise RenderTimelineError(
+                f"渲染依赖指纹计算失败: {exc}",
+                code="render_dependency_invalid",
+                status_code=409,
+            ) from exc
         manifest_bytes = _json_bytes(new_manifest)
         manifest_sha256 = _sha256_bytes(manifest_bytes)
 

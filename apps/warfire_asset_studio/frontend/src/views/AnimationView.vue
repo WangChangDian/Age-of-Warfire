@@ -67,6 +67,7 @@ let timelineRequestSequence = 0
 let timelineLoadedKey = ''
 let timelineStale = true
 let audioRequestSequence = 0
+let lifecycleEpoch = 0
 const soundUrlCache = new Map<string, string>()
 const selectedEvent = computed(() => timelineEvents.value.find((event) => event.id === selectedEventId.value) || null)
 const timelineDirty = computed(() => JSON.stringify(timelineEvents.value) !== JSON.stringify(savedTimelineEvents.value))
@@ -268,6 +269,10 @@ function onViewerTime(value: number): void {
 }
 
 async function loadTimeline(): Promise<void> {
+  if (!componentMounted || !componentActive) {
+    timelineStale = true
+    return
+  }
   const requestSequence = ++timelineRequestSequence
   timelineStale = false
   stopEventDrag()
@@ -290,7 +295,10 @@ async function loadTimeline(): Promise<void> {
     const response = await apiRequest<{ events: TimelineEvent[]; sounds: SoundItem[]; source: string }>(
       `/api/assets/${encodeURIComponent(targetAsset.id)}/versions/${encodeURIComponent(targetVersion.version)}/timeline?action=${encodeURIComponent(targetClip)}`,
     )
-    if (requestSequence !== timelineRequestSequence || timelineKey() !== key) return
+    if (!componentMounted || !componentActive || requestSequence !== timelineRequestSequence || timelineKey() !== key) {
+      if (!componentActive) timelineStale = true
+      return
+    }
     timelineEvents.value = response.events.map((event) => ({ ...event, id: event.id || `draft_${++eventSequence}` }))
     savedTimelineEvents.value = cloneTimeline(timelineEvents.value)
     sounds.value = response.sounds || []
@@ -300,6 +308,7 @@ async function loadTimeline(): Promise<void> {
     if (requestSequence !== timelineRequestSequence) return
     timelineLoadedKey = ''
     timelineStale = true
+    if (!componentMounted || !componentActive) return
     timelineError.value = error instanceof Error ? error.message : String(error)
   }
 }
@@ -333,6 +342,7 @@ function deleteSelectedEvent(): void {
 
 async function saveTimeline(): Promise<boolean> {
   if (!asset.value || !version.value || !selectedClip.value || timelineBusy.value) return false
+  const epoch = lifecycleEpoch
   const targetAsset = asset.value
   const targetVersion = version.value
   const targetClip = selectedClip.value
@@ -351,6 +361,10 @@ async function saveTimeline(): Promise<boolean> {
       `/api/assets/${encodeURIComponent(targetAsset.id)}/versions/${encodeURIComponent(targetVersion.version)}/timeline`,
       { method: 'PUT', body: { action: targetClip, events: payloadEvents } },
     )
+    if (!componentMounted || !componentActive || epoch !== lifecycleEpoch) {
+      timelineStale = true
+      return false
+    }
     if (timelineKey() !== key) return false
     const responseEvents = response.events.map((event) => ({ ...event, target: { ...(event.target || {}) } }))
     const currentSignature = JSON.stringify(serializedTimelineEvents(timelineEvents.value))
@@ -363,6 +377,10 @@ async function saveTimeline(): Promise<boolean> {
     pushToast('事件与音效已保存；不会触发图集重新渲染', 'success')
     return true
   } catch (error) {
+    if (!componentMounted || !componentActive || epoch !== lifecycleEpoch) {
+      timelineStale = true
+      return false
+    }
     timelineError.value = error instanceof Error ? error.message : String(error)
     return false
   } finally {
@@ -505,6 +523,7 @@ onActivated(() => {
 
 onDeactivated(() => {
   componentActive = false
+  lifecycleEpoch += 1
   audioRequestSequence += 1
   detachVisibilityListener()
   playing.value = false
@@ -515,6 +534,7 @@ onDeactivated(() => {
 onBeforeUnmount(() => {
   componentMounted = false
   componentActive = false
+  lifecycleEpoch += 1
   timelineRequestSequence += 1
   audioRequestSequence += 1
   stopEventDrag()
@@ -560,7 +580,7 @@ useTabGuard({
 </script>
 
 <template>
-  <div class="page animation-page" :data-audio-active="audioActive ? 'true' : 'false'">
+  <div class="page animation-page" :data-audio-active="audioActive ? 'true' : 'false'" :data-save-busy="timelineBusy ? 'true' : 'false'" :data-event-count="timelineEvents.length">
     <template v-if="asset">
       <aside class="animation-library panel">
         <div class="panel-head">公共动作库</div>

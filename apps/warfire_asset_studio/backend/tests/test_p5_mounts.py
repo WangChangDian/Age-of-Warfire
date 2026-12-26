@@ -714,26 +714,32 @@ bpy.ops.export_scene.gltf(
             self.assertEqual(disabled_sync.json()["detail"]["code"], "wheel_sync_required")
 
             for mount_type in ("chariot", "vehicle"):
-                mounts._upsert_profile(
-                    self.settings,
-                    asset_id=mounts_catalog["chariot"]["asset_id"],
-                    mount_type=mount_type,
-                    rig_template_id="vehicle_chassis_4",
-                    root_bone="root",
-                    seats=mounts_catalog["chariot"]["seats"],
-                    wheels=[],
-                    fixture=True,
-                    limitations=[],
-                )
-                empty_wheels = client.post("/api/mounts/combinations", headers=AUTH, json={
-                    "name": "空轮轴", "mount_asset_id": mounts_catalog["chariot"]["asset_id"],
-                    "riders": [
-                        {"seat_id": "seat_0", "asset_id": rider_id, "action": "elbow_test", "pose": "standing_chariot"},
-                        {"seat_id": "seat_1", "asset_id": rider_id, "action": "elbow_test", "pose": "standing_chariot"},
-                    ],
-                })
-                self.assertEqual(empty_wheels.status_code, 409, empty_wheels.text)
-                self.assertEqual(empty_wheels.json()["detail"]["code"], "wheel_config_required")
+                with self.assertRaises(mounts.MountError) as empty_profile:
+                    mounts._upsert_profile(
+                        self.settings,
+                        asset_id=mounts_catalog["chariot"]["asset_id"],
+                        mount_type=mount_type,
+                        rig_template_id="vehicle_chassis_4",
+                        root_bone="root",
+                        seats=mounts_catalog["chariot"]["seats"],
+                        wheels=[],
+                        fixture=True,
+                        limitations=[],
+                    )
+                self.assertEqual(empty_profile.exception.code, "wheel_config_required")
+                with self.assertRaises(mounts.MountError) as missing_side:
+                    mounts._upsert_profile(
+                        self.settings,
+                        asset_id=mounts_catalog["chariot"]["asset_id"],
+                        mount_type=mount_type,
+                        rig_template_id="vehicle_chassis_4",
+                        root_bone="root",
+                        seats=mounts_catalog["chariot"]["seats"],
+                        wheels=[{"bone": "wheel_L", "side": ""}, {"bone": "wheel_R", "side": "R"}],
+                        fixture=True,
+                        limitations=[],
+                    )
+                self.assertEqual(missing_side.exception.code, "invalid_wheel_config")
 
     def test_wheel_evidence_rejects_axis_direction_ratio_sync_action_and_length_mismatches(self) -> None:
         specs = [
@@ -769,8 +775,9 @@ bpy.ops.export_scene.gltf(
             "errors": [],
         }
         base = {
-            "wheel_verification": verification,
+            "wheel_verification": copy.deepcopy(verification),
             "wheel_rotation_deg": {"wheel_L": copy.deepcopy(wheel_l), "wheel_R": copy.deepcopy(wheel_r)},
+            "rolling_wheel_action_checks": {"wheel_roll": copy.deepcopy(verification)},
         }
         mounts._validate_wheel_verification(base, specs, source="unit")
 
@@ -815,6 +822,14 @@ bpy.ops.export_scene.gltf(
         broken = copy.deepcopy(base)
         broken["wheel_verification"]["left_right"]["ok"] = False
         cases.append((broken, "左右轮同步"))
+
+        broken = copy.deepcopy(base)
+        broken["rolling_wheel_action_checks"]["wheel_roll"]["wheels"]["wheel_R"]["total_turn_deg"] = 0.0
+        cases.append((broken, "wheel_R 旋转不足"))
+
+        broken = copy.deepcopy(base)
+        broken["rolling_wheel_action_checks"]["wheel_roll"]["sync_ok"] = False
+        cases.append((broken, "左右轮逐帧同步"))
 
         for broken, expected in cases:
             with self.subTest(expected=expected):

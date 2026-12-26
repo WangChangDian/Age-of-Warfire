@@ -2,12 +2,12 @@
 
 开发期本地资产生产工作台，技术栈为 **Tauri 2 + Vue 3/TypeScript + Three.js + 本地 FastAPI/WebSocket + SQLite**。生产处理使用本机 Blender CLI、模板/动作库与 Godot 4.8 验证，不依赖云端服务或 Codex 运行时。
 
-## 当前状态（第四轮独立复验核心内部验收通过）
+## 当前状态（第五轮监督整改进行中 / 待独立复验）
 
-- 监督者 `ROUND4_REPORT.md`（2026-12-26 16:59 冻结）确认：**本机内部 V1.0 主流程验收通过、未发现剩余 S0/S1；R3-01、R3-02、R3-03 已由监督者独立复验关闭**。开发方自测与监督独立实测均为后端 **100/100**、前端 typecheck/build、Rust **8/8**、UI smoke 18 图、Generation 5 图、P6 remediation **4/4**、a11y/memory/perf、自包含包验签/迁移启动/源码同步 30/30 通过。
-- `ROUND4_ISSUES.md` 中 R4-01～R4-06 为**非阻断 S2/S3 生产加固项**（缓存内容完整性、安装器非事务窗口、P3 并发/交换、发布/P5 崩溃窗口、前端异步残余、SBOM/包卫生），当前未宣称已修复，也不得描述为零缺陷。
-- 真实 Ark/fal 付费单件、正式复杂 GLB/人工美术审核、Tauri 原生桌面逐按钮人工验收、Retina 2×/长时浸泡/GPU 独立显存仍未执行。ad-hoc 签名包仅本机内部使用，不是 Developer ID/公证对外发行物。
-- 架构依据：[ADR-0028](../../docs/adr/0028-lightweight-warfire-asset-studio.md)；详细证据见 [开发进度](../../docs/warfire_asset_studio/PROGRESS.md)、[QA 结果](../../docs/warfire_asset_studio/QA_RESULTS.md) 与 [打包说明](../../docs/warfire_asset_studio/PACKAGING.md)。
+- 第五轮监督在冻结提交 `c8fc778` 上独立复现了无效蒙皮/负权重、全 root 零形变、缺 UV、非循环动作被强制循环、缓存共享目录编辑污染、导出异步错配、真实贴图人形自动绑定失败等反例。当前正在按 `.supervision/ROUND5_ISSUES.md` 修复并补真实回归，所有修复只可标记**待复验**。
+- 已完成开发自测的能力包括严格节点级蒙皮/UV 检查、Godot 蒙皮形变门禁、effective loop profile、导出散件与本次 render 归属校验、缓存写时复制与内容完整性、时间轴并发/恢复、真实 `textured_mesh.glb` 临时副本自动绑定、Blender ≥4.3 能力探测、P5 全滚动动作/pose/profile 快照与安装器事务恢复。
+- 第四轮“核心内部验收通过”仅保留为历史时点结论。R4-06 对外分发、公证与正式许可合规本轮明确暂缓；ad-hoc 签名包仅本机内部使用。真实付费调用、正式复杂美术人工审核与 Tauri 桌面逐按钮人工验收仍未执行。
+- 架构依据：[ADR-0028](../../docs/adr/0028-lightweight-warfire-asset-studio.md)；证据与残余见 [开发进度](../../docs/warfire_asset_studio/PROGRESS.md) 与 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`。
 
 ## 目录
 
@@ -128,7 +128,7 @@ PATH="$HOME/.cargo/bin:$HOME/.nvm/versions/node/v24.15.0/bin:$PATH" \
   cargo test --locked --manifest-path apps/warfire_asset_studio/src-tauri/Cargo.toml
 ```
 
-最新独立复验（监督者第四轮）：后端 **100/100（204.007s）**、前端 typecheck/Vite build、Rust **8/8**、9 组对抗/回归探针、UI 18 图、P6 4/4、a11y/memory/perf、`package_verify --smoke`、清理及源码/包同步 **30/30** 均通过；R4-01～R4-06 为非阻断 S2/S3 加固项。
+当前第五轮整改开发自测：完整后端、前端 typecheck/build、真实 Chrome 导出/生命周期回归、真实用户 GLB 绑定、P5/安装器/许可回归与最终包重建正在统一记录于 `.development/TEST_RESULTS.md`；所有结论状态为待监督独立复验。
 
 ## macOS 安装包与安装
 
@@ -141,7 +141,7 @@ apps/warfire_asset_studio/scripts/install_app.sh
 apps/warfire_asset_studio/scripts/install_app.sh "$HOME/Applications" --no-build
 ```
 
-- 构建产物：`apps/warfire_asset_studio/src-tauri/target/release/bundle/macos/Warfire Asset Studio.app`（当前 85.16 MiB，磁盘 92M；2382 文件/98 Mach-O/514 SBOM packages/377 Cargo crates；613 个 Cargo 许可文件 + 36 个 metadata 记录）。
+- 构建产物：`apps/warfire_asset_studio/src-tauri/target/release/bundle/macos/Warfire Asset Studio.app`（第五轮最终 85.11 MiB，磁盘 92M；`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 sbom_packages=514 bytes=90274433`；377 Cargo crates、613 个 Cargo 许可文件 + 36 个 metadata 记录；状态待复验）。
 - 安装位置：`~/Applications/Warfire Asset Studio.app`（本机内部使用，ad-hoc 签名，不需要上架/公证）。
 - **自包含运行时**：`.app` 内置 pinned python-build-standalone（CPython 3.13.18，release 20261215）及 24 个固定哈希 wheel；不再携带 `.venv`、`pyvenv.cfg`、测试或 `__pycache__`，也不依赖 `/opt/homebrew` 的 Python framework/dylib。精确 URL、SHA-256、许可证、SBOM 与锁文件位于 bundle 的 `Contents/Resources/was/package-locks/`、`SBOM.spdx.json`、`THIRD_PARTY_NOTICES.md` 与 `licenses/`。
 - **构建即验签**：`build_app.sh` 先按 Mach-O 嵌套二进制由内到外 ad-hoc 签名，再执行 `codesign --verify --deep --strict`；`install_app.sh` 对源包、临时安装副本和最终安装副本都强制验签，任何失败都会回滚旧版本，绝不使用 `|| true`。
@@ -201,4 +201,4 @@ export WAS_ALLOW_PAID_GENERATION=1
 - 四足/战象/战车使用明确标记的 `development_fixture` 夹具验证路线；没有使用正式复杂美术 GLB 做人工视觉验收，象鼻自动控制不承诺。
 - 上述新功能的自动化验证基于真实 Chrome + 同一 FastAPI/Blender/Godot 链路；Tauri `WKWebView` 原生目录选择器、桌面关闭确认弹窗和逐按钮人工体验仍待负责人在安装版中验收。
 - Apple Silicon 使用统一内存；Chrome 沙箱不暴露按进程/GPU 隔离的显存分配，性能探针已记录 JS 堆、Chrome/后端进程组 RSS、切换延迟和四窗 60fps，但未做长时间浸泡或 Retina 2× 全页压力。
-- 监督者第四轮核心内部验收已通过并关闭 R3-01/02/03；R4-01～R4-06 为非阻断 S2/S3 加固项。完整边界见 `docs/warfire_asset_studio/QA_RESULTS.md`、`docs/warfire_asset_studio/PERFORMANCE.md`、`docs/warfire_asset_studio/PACKAGING.md` 与 `acceptance_results.csv`；ad-hoc 包仅本机内部使用。
+- 当前第五轮监督整改进行中，R5-01～R5-11 与复评 R4-01～R4-05 全部待监督独立复验，未 commit/push；第四轮核心内部验收结论仅为历史。完整边界见 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`、`docs/warfire_asset_studio/QA_RESULTS.md` 与 `PACKAGING.md`；ad-hoc 包仅本机内部使用。

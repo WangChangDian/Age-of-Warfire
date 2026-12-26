@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import queue
@@ -30,7 +31,9 @@ MACHO_MAGICS = {
 }
 SYSTEM_PREFIXES = ("/usr/lib/", "/System/Library/", "/Library/Apple/System/Library/")
 FORBIDDEN_LINK_MARKERS = ("/opt/homebrew/", "/usr/local/", "/Users/", "/private/tmp/", "/tmp/")
+FORBIDDEN_TEXT_MARKERS = (b"/opt/homebrew/", b"/Users/", b"/private/tmp/")
 FORBIDDEN_PATH_PARTS = {".venv", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".git"}
+SPDX_TOKEN_RE = re.compile(r"\(|\)|[A-Za-z0-9][A-Za-z0-9.+:-]*")
 REQUIRED_RELATIVE = (
     "Contents/MacOS/warfire-asset-studio",
     "Contents/Resources/was/runtime/python/bin/python3.13",
@@ -142,6 +145,101 @@ def _cargo_license_dir_name(name: str, version: str) -> str:
     return re.sub(r"[^A-Za-z0-9_.-]", "_", "%s-%s" % (name, version))
 
 
+def _python_license_dir_name(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", name)
+
+
+def _npm_license_dir_name(name: str, version: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", "%s-%s" % (name, version))
+
+
+def validate_spdx_expression(raw: object) -> str:
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError("empty SPDX license expression")
+    value = raw.strip()
+    if value.upper() in {"NOASSERTION", "NONE"}:
+        raise ValueError("SPDX license is %s" % value)
+    tokens: list[str] = []
+    position = 0
+    for match in SPDX_TOKEN_RE.finditer(value):
+        if value[position : match.start()].strip():
+            raise ValueError("invalid SPDX token")
+        token = match.group(0)
+        if token.upper() in {"AND", "OR", "WITH"}:
+            token = token.upper()
+        if token.upper() in {"NOASSERTION", "NONE"}:
+            raise ValueError("SPDX expression contains %s" % token.upper())
+        tokens.append(token)
+        position = match.end()
+    if value[position:].strip() or not tokens:
+        raise ValueError("invalid SPDX license expression")
+    index = 0
+
+    def peek() -> str | None:
+        return tokens[index] if index < len(tokens) else None
+
+    def consume(expected: str | None = None) -> str:
+        nonlocal index
+        token = peek()
+        if token is None or (expected is not None and token != expected):
+            raise ValueError("invalid SPDX license expression")
+        index += 1
+        return token
+
+    def parse_factor() -> None:
+        token = peek()
+        if token == "(":
+            consume("(")
+            parse_or()
+            consume(")")
+            return
+        if token is None or token in {"AND", "OR", "WITH", ")"}:
+            raise ValueError("invalid SPDX license expression")
+        consume()
+        if peek() == "WITH":
+            consume("WITH")
+            exception = peek()
+            if exception is None or exception in {"AND", "OR", "WITH", "(", ")"}:
+                raise ValueError("invalid SPDX WITH expression")
+            consume()
+
+    def parse_and() -> None:
+        parse_factor()
+        while peek() == "AND":
+            consume("AND")
+            parse_factor()
+
+    def parse_or() -> None:
+        parse_and()
+        while peek() == "OR":
+            consume("OR")
+            parse_and()
+
+    parse_or()
+    if index != len(tokens):
+        raise ValueError("invalid SPDX license expression")
+    return " ".join(tokens)
+
+
+def _license_evidence_files(directory: Path) -> list[Path]:
+    if not directory.is_dir():
+        return []
+    return [
+        path for path in directory.rglob("*")
+        if path.is_file() and path.stat().st_size > 0
+    ]
+
+
+def _metadata_fields(text: str) -> dict[str, str]:
+    fields: dict[str, str] = {}
+    for line in text.splitlines():
+        if ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        fields.setdefault(key.strip(), value.strip())
+    return fields
+
+
 def _locked_cargo_packages(lock_file: Path) -> list[tuple[str, str]]:
     packages: list[tuple[str, str]] = []
     current: dict[str, str] = {}
@@ -161,6 +259,31 @@ def _locked_cargo_packages(lock_file: Path) -> list[tuple[str, str]]:
             current[match.group(1)] = match.group(2)
     flush_current()
     return packages
+
+
+def _locked_python_packages(lock_file: Path) -> list[tuple[str, str]]:
+    data = json.loads(lock_file.read_text(encoding="utf-8"))
+    packages = data.get("packages")
+    if not isinstance(packages, list):
+        raise ValueError("package_runtime_lock.json has no packages list")
+    locked: list[tuple[str, str]] = []
+    for pkg in packages:
+        if isinstance(pkg, dict) and pkg.get("name") and pkg.get("version"):
+            locked.append((str(pkg["name"]), str(pkg["version"])))
+    return locked
+
+
+def _locked_npm_packages(lock_file: Path) -> list[tuple[str, str]]:
+    data = json.loads(lock_file.read_text(encoding="utf-8"))
+    packages = data.get("packages")
+    if not isinstance(packages, dict):
+        raise ValueError("package-lock.json has no packages map")
+    locked: list[tuple[str, str]] = []
+    for rel, info in sorted(packages.items()):
+        if not rel.startswith("node_modules/") or not isinstance(info, dict) or not info.get("version"):
+            continue
+        locked.append((rel.split("node_modules/")[-1], str(info["version"])))
+    return locked
 
 
 def rpath_bases(rpath: str, path: Path, macos_dir: Path) -> list[Path]:
@@ -291,8 +414,12 @@ def verify_tree(bundle: Path) -> dict:
                     data = path.read_bytes()
                 except OSError:
                     data = b""
-                if b"/opt/homebrew/" in data:
-                    forbidden_hits.append("%s (contains forbidden Homebrew path)" % path.relative_to(bundle))
+                for marker in FORBIDDEN_TEXT_MARKERS:
+                    if marker in data:
+                        forbidden_hits.append(
+                            "%s (contains forbidden host path %s)" % (path.relative_to(bundle), marker.decode("ascii"))
+                        )
+                        break
     if forbidden_hits:
         raise SystemExit("bundle contains forbidden or non-runtime files/paths:\n  " + "\n  ".join(forbidden_hits[:40]))
 
@@ -315,54 +442,186 @@ def verify_tree(bundle: Path) -> dict:
     if len(python_licenses) < 15:
         raise SystemExit("per-package Python license texts are missing")
 
+    sbom_errors: list[str] = []
+    for pkg in sbom.get("packages") or []:
+        if not isinstance(pkg, dict):
+            sbom_errors.append("SBOM package entry is not an object")
+            continue
+        spdx_id = str(pkg.get("SPDXID") or "")
+        name = str(pkg.get("name") or "<missing-name>")
+        version = str(pkg.get("versionInfo") or "<missing-version>")
+        label = "%s@%s (%s)" % (name, version, spdx_id or "<missing-spdxid>")
+        for field in ("licenseDeclared", "licenseConcluded"):
+            value = pkg.get(field)
+            if spdx_id == "SPDXRef-Package-WarfireAssetStudio" and field == "licenseConcluded" and value == "NOASSERTION":
+                continue
+            try:
+                validate_spdx_expression(value)
+            except ValueError as exc:
+                sbom_errors.append("%s %s invalid: %s" % (label, field, exc))
+
+    python_packages = [
+        pkg for pkg in (sbom.get("packages") or [])
+        if isinstance(pkg, dict) and str(pkg.get("SPDXID") or "").startswith("SPDXRef-Py-")
+    ]
+    if not python_packages:
+        sbom_errors.append("SBOM is missing Python wheel packages")
+    try:
+        locked_python = _locked_python_packages(bundle / "Contents/Resources/was/package-locks/package_runtime_lock.json")
+    except Exception as exc:
+        sbom_errors.append("Python package_runtime_lock.json is invalid: %s" % exc)
+    else:
+        python_keys = [(str(pkg.get("name") or ""), str(pkg.get("versionInfo") or "")) for pkg in python_packages]
+        if sorted(python_keys) != sorted(locked_python):
+            missing = sorted(set(locked_python) - set(python_keys))
+            unexpected = sorted(set(python_keys) - set(locked_python))
+            if missing:
+                sbom_errors.append("Python SBOM is missing locked packages: %s" % ", ".join("%s@%s" % item for item in missing[:20]))
+            if unexpected:
+                sbom_errors.append("Python SBOM has packages absent from package_runtime_lock.json: %s" % ", ".join("%s@%s" % item for item in unexpected[:20]))
+            if not missing and not unexpected:
+                sbom_errors.append("Python SBOM package multiplicity does not match package_runtime_lock.json")
+    python_license_root = bundle / "Contents/Resources/was/licenses/python"
+    for pkg in python_packages:
+        name = str(pkg.get("name") or "")
+        version = str(pkg.get("versionInfo") or "")
+        declared = str(pkg.get("licenseDeclared") or "")
+        pkg_dir = python_license_root / _python_license_dir_name(name)
+        files = _license_evidence_files(pkg_dir)
+        if not name or not files:
+            sbom_errors.append("%s@%s has no Python license evidence under licenses/python/%s" % (
+                name or "<missing-name>", version or "<missing-version>", _python_license_dir_name(name) or "<missing-name>"
+            ))
+            continue
+        if len(files) == 1 and files[0].name == "LICENSE-METADATA.txt":
+            fields = _metadata_fields(files[0].read_text(encoding="utf-8", errors="replace"))
+            if (
+                fields.get("Package") != "%s %s" % (name, version)
+                or fields.get("Declared-License") != declared
+                or not fields.get("Source")
+                or not fields.get("SHA256")
+            ):
+                sbom_errors.append("%s@%s Python LICENSE-METADATA.txt does not match SBOM declaration or provenance" % (name, version))
+    npm_packages = [
+        pkg for pkg in (sbom.get("packages") or [])
+        if isinstance(pkg, dict) and str(pkg.get("SPDXID") or "").startswith("SPDXRef-Npm-")
+    ]
+    if not npm_packages:
+        sbom_errors.append("SBOM is missing npm packages")
+    try:
+        locked_npm = _locked_npm_packages(bundle / "Contents/Resources/was/package-locks/package-lock.json")
+    except Exception as exc:
+        sbom_errors.append("npm package-lock.json is invalid: %s" % exc)
+    else:
+        npm_keys = [(str(pkg.get("name") or ""), str(pkg.get("versionInfo") or "")) for pkg in npm_packages]
+        if sorted(npm_keys) != sorted(locked_npm):
+            missing = sorted(set(locked_npm) - set(npm_keys))
+            unexpected = sorted(set(npm_keys) - set(locked_npm))
+            if missing:
+                sbom_errors.append("npm SBOM is missing locked packages: %s" % ", ".join("%s@%s" % item for item in missing[:20]))
+            if unexpected:
+                sbom_errors.append("npm SBOM has packages absent from package-lock.json: %s" % ", ".join("%s@%s" % item for item in unexpected[:20]))
+            if not missing and not unexpected:
+                sbom_errors.append("npm SBOM package multiplicity does not match package-lock.json")
+    npm_license_root = bundle / "Contents/Resources/was/licenses/javascript"
+    for pkg in npm_packages:
+        name = str(pkg.get("name") or "")
+        version = str(pkg.get("versionInfo") or "")
+        declared = str(pkg.get("licenseDeclared") or "")
+        pkg_dir = npm_license_root / _npm_license_dir_name(name, version)
+        files = _license_evidence_files(pkg_dir)
+        if not files:
+            sbom_errors.append("%s@%s has no npm license evidence under licenses/javascript/%s" % (
+                name or "<missing-name>", version or "<missing-version>", _npm_license_dir_name(name, version)
+            ))
+            continue
+        if len(files) == 1 and files[0].name == "LICENSE-METADATA.txt":
+            fields = _metadata_fields(files[0].read_text(encoding="utf-8", errors="replace"))
+            download_location = str(pkg.get("downloadLocation") or "")
+            expected_source = "" if download_location in {"", "NOASSERTION"} else download_location
+            integrity = fields.get("Integrity") or ""
+            sbom_sha512 = [
+                str(item.get("checksumValue") or "")
+                for item in (pkg.get("checksums") or [])
+                if isinstance(item, dict) and item.get("algorithm") == "SHA512"
+            ]
+            integrity_error = False
+            if integrity.startswith("sha512-"):
+                try:
+                    decoded = base64.b64decode(integrity.split("-", 1)[1], validate=True).hex()
+                except Exception:
+                    decoded = ""
+                integrity_error = not decoded or decoded not in sbom_sha512
+            else:
+                integrity_error = True
+            if (
+                fields.get("Package") != "%s %s" % (name, version)
+                or fields.get("Declared-License") != declared
+                or not expected_source
+                or fields.get("Source") != expected_source
+                or not integrity
+                or integrity_error
+            ):
+                sbom_errors.append("%s@%s npm LICENSE-METADATA.txt does not match SBOM declaration or provenance" % (name, version))
+
     cargo_packages = [
         pkg for pkg in (sbom.get("packages") or [])
-        if str(pkg.get("SPDXID") or "").startswith("SPDXRef-Cargo-")
+        if isinstance(pkg, dict) and str(pkg.get("SPDXID") or "").startswith("SPDXRef-Cargo-")
     ]
     if not cargo_packages:
         raise SystemExit("SBOM is missing Cargo packages")
     cargo_license_root = bundle / "Contents/Resources/was/licenses/rust"
-    cargo_license_files = []
-    if cargo_license_root.is_dir():
-        cargo_license_files = [
-            path for path in cargo_license_root.rglob("*")
-            if path.is_file() and path.stat().st_size > 0
-        ]
+    cargo_license_files = _license_evidence_files(cargo_license_root)
     if not cargo_license_files:
         raise SystemExit("per-crate Cargo license directory is missing or empty: licenses/rust")
 
-    cargo_errors: list[str] = []
     cargo_keys: list[tuple[str, str]] = []
     for pkg in cargo_packages:
         name = str(pkg.get("name") or "")
         version = str(pkg.get("versionInfo") or "")
         label = "%s@%s" % (name or "<missing-name>", version or "<missing-version>")
         cargo_keys.append((name, version))
-        for field in ("licenseDeclared", "licenseConcluded"):
-            value = pkg.get(field)
-            if not isinstance(value, str) or not value.strip() or value.strip().upper() == "NOASSERTION":
-                cargo_errors.append("%s %s is missing or NOASSERTION" % (label, field))
         crate_dir = cargo_license_root / _cargo_license_dir_name(name, version)
-        if name and version and not any(
-            path.is_file() and path.stat().st_size > 0 for path in crate_dir.rglob("*")
-        ):
-            cargo_errors.append("%s has no license file under licenses/rust/%s" % (label, _cargo_license_dir_name(name, version)))
+        files = _license_evidence_files(crate_dir)
+        if not name or not version or not files:
+            sbom_errors.append("%s has no license file/evidence under licenses/rust/%s" % (
+                label, _cargo_license_dir_name(name, version)
+            ))
+            continue
+        if len(files) == 1 and files[0].name == "LICENSE-METADATA.txt":
+            fields = _metadata_fields(files[0].read_text(encoding="utf-8", errors="replace"))
+            declared = str(pkg.get("licenseDeclared") or "")
+            checksums = [
+                str(item.get("checksumValue") or "")
+                for item in (pkg.get("checksums") or [])
+                if isinstance(item, dict) and item.get("algorithm") == "SHA256"
+            ]
+            valid_provenance = any(
+                checksum and fields.get("Provenance") == "Cargo.toml from checksum-verified Cargo registry archive (%s)" % checksum
+                for checksum in checksums
+            )
+            if (
+                fields.get("Crate") != "%s %s" % (name, version)
+                or fields.get("Declared-License") != declared
+                or not valid_provenance
+            ):
+                sbom_errors.append("%s LICENSE-METADATA.txt does not match locked crate provenance" % label)
 
     locked_cargo = _locked_cargo_packages(bundle / "Contents/Resources/was/package-locks/Cargo.lock")
     if sorted(cargo_keys) != sorted(locked_cargo):
         missing = sorted(set(locked_cargo) - set(cargo_keys))
         unexpected = sorted(set(cargo_keys) - set(locked_cargo))
         if missing:
-            cargo_errors.append("Cargo SBOM is missing locked packages: %s" % ", ".join("%s@%s" % item for item in missing[:20]))
+            sbom_errors.append("Cargo SBOM is missing locked packages: %s" % ", ".join("%s@%s" % item for item in missing[:20]))
         if unexpected:
-            cargo_errors.append("Cargo SBOM has packages absent from Cargo.lock: %s" % ", ".join("%s@%s" % item for item in unexpected[:20]))
+            sbom_errors.append("Cargo SBOM has packages absent from Cargo.lock: %s" % ", ".join("%s@%s" % item for item in unexpected[:20]))
         if not missing and not unexpected:
-            cargo_errors.append("Cargo SBOM package multiplicity does not match Cargo.lock")
-    if cargo_errors:
-        details = "\n  ".join(cargo_errors[:80])
-        if len(cargo_errors) > 80:
-            details += "\n  ... and %d more Cargo license errors" % (len(cargo_errors) - 80)
-        raise SystemExit("Cargo SBOM/license validation failed:\n  %s" % details)
+            sbom_errors.append("Cargo SBOM package multiplicity does not match Cargo.lock")
+    if sbom_errors:
+        details = "\n  ".join(sbom_errors[:80])
+        if len(sbom_errors) > 80:
+            details += "\n  ... and %d more SBOM/license errors" % (len(sbom_errors) - 80)
+        raise SystemExit("SBOM/license validation failed:\n  %s" % details)
 
     cs = run(["/usr/bin/codesign", "--verify", "--deep", "--strict", "--verbose=2", str(bundle)], check=False)
     if cs.returncode != 0:

@@ -2,7 +2,10 @@
 
 > 逐项工作副本：`docs/warfire_asset_studio/acceptance_results.csv`（原约束文件 `WarfireAssetStudio/ui/checks/acceptance.csv` 与 `docs/04_QA.csv` 保持只读）。以下状态只基于实际执行证据，不用界面存在代替功能通过。
 >
-> **当前监督结论（2026-12-26 16:59 第四轮独立复验）**：核心内部 V1.0 主流程验收通过、未发现剩余 S0/S1；R3-01/02/03 已由监督者关闭。R4-01～R4-06 为非阻断 S2/S3 加固项，不能表述为零缺陷；ad-hoc 包仅本机内部使用。以下第三轮开发方自动化记录保留为历史证据。
+> **当前状态（2026-12-27，第六轮 R6-01 / R5-01 残余整改中 / 待复验）**：监督方第六轮独立复验确认 R5-02～R5-08、R5-10、R5-11 与 R4-01～R4-05 通过（R5-09 本机路径通过、真实 4.3.2 跨版本实机未验证）；唯一未关闭 S1 为多组 `JOINTS_n/WEIGHTS_n` 被静默忽略的 R6-01（R5-01 残余）。R5-01/R6-01 均标记为**整改中/待复验**，不得写“完成/关闭”，等待监督方新冻结快照独立复验；未 commit/push，开发自测不替代监督签收。第四轮/第五轮历史结论仅作历史记录。
+
+- **第六轮 R6-01 开发自测（待监督独立复验）**：采用方案 A 显式拒绝任意 `JOINTS_n/WEIGHTS_n`（n≥1）额外影响集；`glb_inspect.py` 增加多组配对/VEC4/类型与 normalized/数量/有限性/0..1/跨组归一化/非零权重重复关节/绑定 skin 局部索引校验与定位诊断，`has_skin=false`、`rig_ok=false`，`rig.rule_version=skin-binding-v3`；`pipeline.py` 的 `TOOLCHAIN_SIGNATURE` 升为 `was-p2-blender53-godot48-r6` 定向失效旧 r5 缓存。新增 8 项回归，修复前 `FAILED (failures=12)`、修复后 `Ran 8 tests in 1.483s OK`；完整后端 **159/159 OK（300.746s）**（原151全部保留，含真实 Blender 5.3.1 + Godot 4.8 正例与用户 `textured_mesh.glb`/`white_mesh.glb`）；监督探针 `/tmp` 同源复跑两变体均 `inspect.ok=false`、`has_skin=false`、导入 HTTP 400、`unexpected_acceptance=false`（`invalid_joint_references=4089` 且报 `JOINTS_1[0]=255`）；真实 Chrome 导出 UI 回归 **13/13 PASS**。R6 源码已重建/安装 App：`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 symlinks=0 sbom_packages=514 bytes=90292683`、`WAS_RELOCATED_SMOKE_OK`、严格签名，源码/Release/安装包后端 30/30 一致。R6-01/R5-01 仍为**整改中/待复验**。
+- **第五轮最终开发自测（历史，2026-12-26）**：完整后端 **151/151 OK（377.013s）**（原100全部保留）；前端 typecheck/Vite build、Rust 8/8、真实128px `UI_SMOKE_OK` 18图/0错误、`FRONTEND_REMEDIATION_UI_OK`、`GENERATION_UI_REGRESSION_OK`、`A11Y_UI_OK`、`ROUND5_EXPORT_UI_OK` 13/13、`ROUND5_LIFECYCLE_UI_OK` 6/6、P0完整性/形变、R5渲染17/17、P5真实Blender/Godot、真实 `textured_mesh.glb` 绑定/发布、安装器19/19+7/7、SBOM内部安全46 checks均通过。当时包 `WAS_BUNDLE_VERIFY_OK files=2400 macho=98 sbom_packages=514 bytes=90274433`；该结果为第五轮历史自测，其中除 R5-01 外已由监督方第六轮独立复验通过，R5-01 残余见 R6-01。
 
 ## 第三轮开发方隔离自测证据（2026-12-26；R4 已复验核心通过）
 
@@ -54,4 +57,4 @@
 2. **正式复杂美术与人工审核**：四足/战象/战车使用明确标记的 `development_fixture` 夹具验证，不用作正式美术；所有样例 `formal_gameplay_asset=false`、人工美术审核 pending，未进入正式 Godot 游戏资源目录。
 3. **Tauri 桌面窗口人工验收**：上述新功能已在真实 Chrome + 同一构建/API 链路逐项验证；Tauri `WKWebView` 原生文件夹选择器、关闭弹窗及逐按钮桌面人工体验仍待负责人验收。
 4. **性能边界**：Apple Silicon 使用统一内存，本次已实测 JS 堆、Chrome/后端进程组 RSS、切换延迟、四窗 60fps 与生命周期；Chrome 沙箱不暴露独立 GPU 显存分配，长时间浸泡与 Retina 2× 全页压力仍未测量。
-5. **监督状态**：监督者第四轮（`ROUND4_REPORT.md`）确认本机内部 V1.0 主流程验收通过、无剩余 S0/S1，R3-01/02/03 已独立关闭；R4-01～R4-06 为非阻断 S2/S3 加固项。真实付费、正式复杂美术与人工桌面验收仍未测，ad-hoc 包不用于对外 Gatekeeper 分发。
+5. **监督状态**：当前为第六轮 R6-01（R5-01 残余）整改中/待监督独立复验；R6-01 与 R5-01 均不得写“完成/关闭”。监督方第六轮独立复验已确认 R5-02～R5-08、R5-10、R5-11 及 R4-01～R4-05 通过（R5-09 本机路径通过、真实 4.3.2 跨版本实机未验证），开发方不自行关闭；第四轮/第五轮结论仅为历史时点。方案 A 不支持多组蒙皮影响，数值合法多组也显式拒绝；真实付费、正式复杂美术、真实 4.3.2 跨版本与人工桌面验收仍未测，ad-hoc 包仅本机内部使用。

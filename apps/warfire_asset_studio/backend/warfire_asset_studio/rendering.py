@@ -279,15 +279,82 @@ def validate_render_output(out_dir: Path, manifest: dict[str, Any]) -> dict[str,
     empty_count = 0
     edge_count = 0
     grayscale_ok = True
+    frame_metadata_errors = 0
+    frame_hash_errors = 0
+    frame_dimension_errors = 0
+    frame_layout_errors = 0
+    frame_decode_errors = 0
+    root_resolved = out_dir.resolve()
+    expected_frame_count = int(manifest["profile"]["frame_count"])
+
+    def _frame_file(entry: Any) -> tuple[Path | None, str]:
+        if not isinstance(entry, dict):
+            return None, "frame_file_entry_invalid"
+        rel = entry.get("path")
+        digest = entry.get("sha256")
+        size = entry.get("bytes")
+        if not isinstance(rel, str) or not rel.strip() or Path(rel).is_absolute():
+            return None, "frame_path_invalid"
+        if not isinstance(digest, str) or len(digest) != 64:
+            return None, "frame_sha256_invalid"
+        if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+            return None, "frame_bytes_invalid"
+        try:
+            target = (root_resolved / rel).resolve()
+            target.relative_to(root_resolved)
+        except (OSError, ValueError):
+            return None, "frame_path_outside_output_dir"
+        if not target.is_file():
+            return None, "frame_file_missing"
+        if target.stat().st_size != size or sha256_file(target).lower() != digest.lower():
+            return target, "frame_hash_mismatch"
+        return target, ""
+
     for direction in directions:
-        for item in frames.get(direction, []):
-            frame_path = out_dir / item["beauty"]["path"]
-            mask_path = out_dir / item["mask"]["path"]
-            if not frame_path.is_file() or not mask_path.is_file():
+        items = frames.get(direction)
+        if not isinstance(items, list) or len(items) != expected_frame_count:
+            frame_layout_errors += 1
+            continue
+        seen_frame_indices: list[int] = []
+        for item in items:
+            if not isinstance(item, dict):
+                frame_layout_errors += 1
+                frame_metadata_errors += 1
                 empty_count += 1
                 continue
-            beauty = Image.open(frame_path).convert("RGBA")
-            mask = Image.open(mask_path).convert("RGBA")
+            frame_index = item.get("frame")
+            if (
+                not isinstance(frame_index, int)
+                or isinstance(frame_index, bool)
+                or not (0 <= frame_index < expected_frame_count)
+            ):
+                frame_layout_errors += 1
+                frame_index = None
+            else:
+                seen_frame_indices.append(frame_index)
+            frame_path, beauty_reason = _frame_file(item.get("beauty") if isinstance(item, dict) else None)
+            mask_path, mask_reason = _frame_file(item.get("mask") if isinstance(item, dict) else None)
+            for reason in (beauty_reason, mask_reason):
+                if not reason:
+                    continue
+                if reason == "frame_hash_mismatch":
+                    frame_hash_errors += 1
+                else:
+                    frame_metadata_errors += 1
+            if frame_path is None or mask_path is None:
+                empty_count += 1
+                continue
+            try:
+                beauty = Image.open(frame_path).convert("RGBA")
+                mask = Image.open(mask_path).convert("RGBA")
+            except Exception:  # noqa: BLE001
+                frame_decode_errors += 1
+                empty_count += 1
+                continue
+            if beauty.size != (frame_size, frame_size) or mask.size != (frame_size, frame_size):
+                frame_dimension_errors += 1
+                empty_count += 1
+                continue
             if _coverage(beauty) == 0 or _coverage(mask) == 0:
                 empty_count += 1
             bb = _alpha_bbox(beauty)
@@ -309,11 +376,20 @@ def validate_render_output(out_dir: Path, manifest: dict[str, Any]) -> dict[str,
                     elif a > 0 and (abs(r - g) > 1 or abs(r - b) > 1):
                         grayscale_ok = False
             # Verify atlas cell matches normalized frame alpha/content.
-            col = int(item["frame"])
+            if frame_index is None:
+                continue
+            col = frame_index
             row = directions.index(direction)
             cell = atlas_img.crop((col * frame_size, row * frame_size, (col + 1) * frame_size, (row + 1) * frame_size))
             if _coverage(cell) == 0:
                 empty_count += 1
+        if sorted(seen_frame_indices) != list(range(expected_frame_count)):
+            frame_layout_errors += 1
+    check("frame_manifest_layout", frame_layout_errors == 0, f"方向帧数/索引错误 {frame_layout_errors}")
+    check("frame_manifest_files", frame_metadata_errors == 0, f"帧路径/元数据错误 {frame_metadata_errors}")
+    check("frame_manifest_hashes", frame_hash_errors == 0, f"帧 SHA-256/字节错误 {frame_hash_errors}")
+    check("frame_dimensions", frame_dimension_errors == 0, f"帧尺寸错误 {frame_dimension_errors}")
+    check("frame_decode", frame_decode_errors == 0, f"帧 PNG 解析失败 {frame_decode_errors}")
     check("non_empty_frames", empty_count == 0, f"空白/缺失帧 {empty_count}")
     check("no_clipping", edge_count == 0, f"触边裁切帧 {edge_count}")
     anchor_y = int(manifest["profile"]["anchor"]["y"])

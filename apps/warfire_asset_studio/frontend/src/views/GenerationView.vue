@@ -310,7 +310,12 @@ let componentMounted = false
 let visibilityAttached = false
 let refUrlEpoch = 0
 let refUrlSerial = 0
+let groupsRefreshPending = false
+let providersRefreshPending = false
 const pendingRefUrlTokens = new Map<string, number>()
+const patchRequestSequences = new Map<string, number>()
+const patchControllers = new Map<string, AbortController>()
+const persistedGroups = new Map<string, GenerationGroup>()
 
 const providers = computed(() => providersData.value?.providers ?? [])
 const providersReady = computed(() => providersLoaded.value && !providersLoading.value && !providersError.value && providers.value.length > 0)
@@ -787,7 +792,10 @@ async function loadProviders(): Promise<void> {
   providersError.value = ''
   try {
     const response = await apiRequest<ProvidersResponse>('/api/generation/providers', { signal: controller.signal })
-    if (!componentMounted || requestSequence !== providersRequestSequence || controller.signal.aborted) return
+    if (!componentMounted || !componentActive || requestSequence !== providersRequestSequence || controller.signal.aborted) {
+      if (!componentActive && componentMounted) providersRefreshPending = true
+      return
+    }
     providersData.value = response
     if (!response.providers?.length) {
       providersLoaded.value = false
@@ -797,6 +805,10 @@ async function loadProviders(): Promise<void> {
     providersLoaded.value = true
   } catch (error) {
     if (!componentMounted || requestSequence !== providersRequestSequence || controller.signal.aborted || isAbortError(error)) return
+    if (!componentActive) {
+      providersRefreshPending = true
+      return
+    }
     const message = errorMessage(error)
     providersLoaded.value = false
     providersError.value = message
@@ -809,8 +821,8 @@ async function loadProviders(): Promise<void> {
   }
 }
 
-async function loadGroups(preferId?: string): Promise<void> {
-  if (!componentMounted) return
+async function loadGroups(preferId?: string): Promise<boolean> {
+  if (!componentMounted) return false
   const requestSequence = ++groupsRequestSequence
   groupsAbortController?.abort()
   const controller = new AbortController()
@@ -820,8 +832,13 @@ async function loadGroups(preferId?: string): Promise<void> {
   errorText.value = ''
   try {
     const list = await apiRequest<GenerationGroup[]>('/api/generation/groups', { signal: controller.signal })
-    if (!componentMounted || requestSequence !== groupsRequestSequence || controller.signal.aborted) return
+    if (!componentMounted || !componentActive || requestSequence !== groupsRequestSequence || controller.signal.aborted) {
+      if (!componentActive && componentMounted) groupsRefreshPending = true
+      return false
+    }
     groups.value = list
+    persistedGroups.clear()
+    for (const group of list) persistedGroups.set(group.id, { ...group })
     groupsLoaded.value = true
     groupsError.value = ''
     const liveRefIds = new Set(list.flatMap((group) => group.references.map((ref) => ref.id)))
@@ -833,11 +850,17 @@ async function loadGroups(preferId?: string): Promise<void> {
     else if (!activeGroupId.value || !list.some((group) => group.id === activeGroupId.value)) activeGroupId.value = list[0]?.id || ''
     preview.value = null
     hydrateReferenceUrls()
+    return true
   } catch (error) {
-    if (!componentMounted || requestSequence !== groupsRequestSequence || controller.signal.aborted || isAbortError(error)) return
+    if (!componentMounted || requestSequence !== groupsRequestSequence || controller.signal.aborted || isAbortError(error)) return false
+    if (!componentActive) {
+      groupsRefreshPending = true
+      return false
+    }
     const message = errorMessage(error)
     groupsError.value = message
     errorText.value = message
+    return false
   } finally {
     if (requestSequence === groupsRequestSequence) {
       loading.value = false
@@ -877,10 +900,12 @@ async function createGroup(): Promise<void> {
       method: 'POST',
       body: { name: nextName, model_id: modelId, prompt: '', target_kind: 'static' },
     })
-    await loadGroups(group.id)
-    pushToast('已创建参考图分组', 'success')
+    const refreshed = await loadGroups(group.id)
+    if (!componentMounted || !componentActive) return
+    if (refreshed) pushToast('已创建参考图分组', 'success')
+    else pushToast('分组已创建，但列表刷新失败，请手动刷新', 'warning', 5200)
   } catch (error) {
-    errorText.value = error instanceof Error ? error.message : String(error)
+    if (componentMounted && componentActive) errorText.value = error instanceof Error ? error.message : String(error)
   } finally {
     busy.value = false
   }
@@ -894,25 +919,56 @@ async function deleteActiveGroup(): Promise<void> {
     await apiRequest(`/api/generation/groups/${encodeURIComponent(activeGroup.value.id)}`, { method: 'DELETE' })
     for (const ref of activeGroup.value.references) revokeRefUrl(ref.id)
     activeGroupId.value = ''
-    await loadGroups()
+    const refreshed = await loadGroups()
+    if (!componentMounted || !componentActive) return
+    if (!refreshed) pushToast('分组已删除，但列表刷新失败', 'warning', 5200)
   } catch (error) {
-    errorText.value = error instanceof Error ? error.message : String(error)
+    if (componentMounted && componentActive) errorText.value = error instanceof Error ? error.message : String(error)
   } finally {
     busy.value = false
   }
 }
 
-async function patchActive(fields: Record<string, any>, showError = true): Promise<void> {
-  if (!activeGroup.value || !generationReady.value || actionBusy.value) return
+function restoreGroupFields(groupId: string, fields: Record<string, any>, baseline: GenerationGroup | undefined): void {
+  if (!baseline) return
+  const index = groups.value.findIndex((item) => item.id === groupId)
+  if (index < 0) return
+  const restored: Record<string, any> = { ...groups.value[index] }
+  for (const key of Object.keys(fields)) {
+    if (key in baseline) restored[key] = (baseline as Record<string, any>)[key]
+  }
+  groups.value[index] = restored as GenerationGroup
+}
+
+async function patchActive(fields: Record<string, any>, showError = true): Promise<boolean> {
+  const group = activeGroup.value
+  if (!group || !generationReady.value || actionBusy.value) return false
+  const groupId = group.id
+  const requestSequence = (patchRequestSequences.get(groupId) || 0) + 1
+  patchRequestSequences.set(groupId, requestSequence)
+  const baseline = persistedGroups.get(groupId)
+  patchControllers.get(groupId)?.abort()
+  const controller = new AbortController()
+  patchControllers.set(groupId, controller)
   try {
-    const updated = await apiRequest<GenerationGroup>(`/api/generation/groups/${encodeURIComponent(activeGroup.value.id)}`, {
-      method: 'PUT', body: fields,
+    const updated = await apiRequest<GenerationGroup>(`/api/generation/groups/${encodeURIComponent(groupId)}`, {
+      method: 'PUT', body: fields, signal: controller.signal,
     })
-    const index = groups.value.findIndex((group) => group.id === updated.id)
+    if (!componentMounted || !componentActive || controller.signal.aborted || patchRequestSequences.get(groupId) !== requestSequence) return false
+    persistedGroups.set(updated.id, { ...updated })
+    const index = groups.value.findIndex((item) => item.id === updated.id)
     if (index >= 0) groups.value.splice(index, 1, updated)
-    preview.value = null
+    if (activeGroupId.value === groupId) preview.value = null
+    return true
   } catch (error) {
+    if (controller.signal.aborted || isAbortError(error)) return false
+    if (patchRequestSequences.get(groupId) !== requestSequence) return false
+    if (!componentMounted || !componentActive) return false
+    restoreGroupFields(groupId, fields, baseline)
     if (showError) errorText.value = error instanceof Error ? error.message : String(error)
+    return false
+  } finally {
+    if (patchControllers.get(groupId) === controller) patchControllers.delete(groupId)
   }
 }
 
@@ -943,15 +999,31 @@ function toggleGroupSelection(group: GenerationGroup): void {
   patchActiveForGroup(group.id, { selected: next })
 }
 
-async function patchActiveForGroup(groupId: string, fields: Record<string, any>): Promise<void> {
-  if (!generationReady.value || actionBusy.value) return
+async function patchActiveForGroup(groupId: string, fields: Record<string, any>): Promise<boolean> {
+  if (!generationReady.value || actionBusy.value) return false
+  const requestSequence = (patchRequestSequences.get(groupId) || 0) + 1
+  patchRequestSequences.set(groupId, requestSequence)
+  const baseline = persistedGroups.get(groupId)
+  patchControllers.get(groupId)?.abort()
+  const controller = new AbortController()
+  patchControllers.set(groupId, controller)
   try {
-    const updated = await apiRequest<GenerationGroup>(`/api/generation/groups/${encodeURIComponent(groupId)}`, { method: 'PUT', body: fields })
+    const updated = await apiRequest<GenerationGroup>(`/api/generation/groups/${encodeURIComponent(groupId)}`, { method: 'PUT', body: fields, signal: controller.signal })
+    if (!componentMounted || !componentActive || controller.signal.aborted || patchRequestSequences.get(groupId) !== requestSequence) return false
+    persistedGroups.set(updated.id, { ...updated })
     const index = groups.value.findIndex((group) => group.id === groupId)
     if (index >= 0) groups.value.splice(index, 1, updated)
     preview.value = null
+    return true
   } catch (error) {
+    if (controller.signal.aborted || isAbortError(error)) return false
+    if (patchRequestSequences.get(groupId) !== requestSequence) return false
+    if (!componentMounted || !componentActive) return false
+    restoreGroupFields(groupId, fields, baseline)
     errorText.value = error instanceof Error ? error.message : String(error)
+    return false
+  } finally {
+    if (patchControllers.get(groupId) === controller) patchControllers.delete(groupId)
   }
 }
 
@@ -1133,17 +1205,28 @@ async function importReferenceFiles(files: File[], mode: 'files' | 'directory'):
       }
     }
     const touchedGroups = [...touchedGroupIds]
-    await loadGroups(touchedGroups.length === 1 ? touchedGroups[0] : sourceGroupId)
+    const refreshed = await loadGroups(touchedGroups.length === 1 ? touchedGroups[0] : sourceGroupId)
+    if (!componentMounted || !componentActive) return
+    if (!refreshed) {
+      failures.push({
+        fileName: '分组列表刷新', groupName: sourceGroup.name,
+        message: groupsError.value || '导入结果已保存，但分组列表刷新失败',
+      })
+    }
     const failed = failures.length
     importReport.value = {
       kind: 'import',
-      title: failed ? `批量导入完成，${failed} 项失败` : `已导入 ${succeeded} 张参考图`,
+      title: !refreshed
+        ? `已导入 ${succeeded} 张参考图，但分组列表刷新失败`
+        : failed ? `批量导入完成，${failed} 项失败` : `已导入 ${succeeded} 张参考图`,
       succeeded,
       failed,
       groupsCreated,
       failures,
     }
-    if (failed) {
+    if (!refreshed) {
+      pushToast('导入操作已完成，但分组列表刷新失败；请手动刷新后核对', 'warning', 5600)
+    } else if (failed) {
       pushToast(`导入完成：成功 ${succeeded} 项，失败 ${failed} 项；详情见结果汇总`, succeeded > 0 ? 'warning' : 'error', 5600)
     } else {
       pushToast(`已导入 ${succeeded} 张参考图${groupsCreated ? `，新建 ${groupsCreated} 个资产组` : ''}`, 'success', 4200)
@@ -1214,7 +1297,12 @@ async function submitReferenceUrl(): Promise<void> {
       method: 'POST',
       body: { url, view_label: referenceUrlLabel.value.trim() || undefined },
     })
-    await loadGroups(group.id)
+    const refreshed = await loadGroups(group.id)
+    if (!componentMounted || !componentActive) return
+    if (!refreshed) {
+      referenceUrlError.value = '参考图已保存，但分组列表刷新失败；请关闭后手动刷新再核对'
+      return
+    }
     pushToast('已安全下载参考图并保存本地副本；真实 Ark 请求会优先使用该 HTTPS 源地址', 'success')
     referenceUrlOpen.value = false
   } catch (error) {
@@ -1352,21 +1440,32 @@ async function splitSelectedReferences(): Promise<void> {
       pushToast('拆分失败，原参考图保持不变', 'error', 5200)
       return
     }
-    await loadGroups(createdGroup.id)
-    const failed = outcome.failures.length
+    const refreshed = await loadGroups(createdGroup.id)
+    if (!componentMounted || !componentActive) return
+    const splitFailures = [...outcome.failures]
+    if (!refreshed) {
+      splitFailures.push({
+        fileName: '分组列表刷新', groupName: createdGroup.name,
+        message: groupsError.value || '拆分结果已保存，但分组列表刷新失败',
+      })
+    }
+    const failed = splitFailures.length
     importReport.value = {
       kind: 'split',
-      title: failed
-        ? `已拆出 ${outcome.moved} 张到「${createdGroup.name}」，${failed} 项需检查`
-        : `已拆出 ${outcome.moved} 张参考图到「${createdGroup.name}」`,
+      title: !refreshed
+        ? `已拆出 ${outcome.moved} 张到「${createdGroup.name}」，但列表刷新失败`
+        : failed
+          ? `已拆出 ${outcome.moved} 张到「${createdGroup.name}」，${failed} 项需检查`
+          : `已拆出 ${outcome.moved} 张参考图到「${createdGroup.name}」`,
       succeeded: outcome.moved,
       failed,
       groupsCreated: 1,
-      failures: outcome.failures,
+      failures: splitFailures,
     }
     selectedRefIds.value = []
     splitGroupName.value = `${createdGroup.name} 拆分`
-    if (failed) pushToast(`拆分完成：成功 ${outcome.moved} 张，${failed} 项需检查；详情见结果汇总`, 'warning', 5600)
+    if (!refreshed) pushToast('拆分操作已完成，但分组列表刷新失败；请手动刷新核对', 'warning', 5600)
+    else if (failed) pushToast(`拆分完成：成功 ${outcome.moved} 张，${failed} 项需检查；详情见结果汇总`, 'warning', 5600)
     else pushToast(`已拆出 ${outcome.moved} 张参考图到新资产组`, 'success', 4200)
   } catch (error) {
     const reason = errorMessage(error)
@@ -1378,6 +1477,7 @@ async function splitSelectedReferences(): Promise<void> {
       }
     }
     await loadGroups(source.id)
+    if (!componentMounted || !componentActive) return
     importReport.value = {
       kind: 'split',
       title: '拆分未完成',
@@ -1413,25 +1513,37 @@ async function mergeSelectedReferences(): Promise<void> {
   try {
     const outcome = await transferReferences(source, target, refs)
     const anyTransferred = outcome.moved + outcome.copiedOnly > 0
-    await loadGroups(anyTransferred ? target.id : source.id)
-    const failed = outcome.failures.length
+    const refreshed = await loadGroups(anyTransferred ? target.id : source.id)
+    if (!componentMounted || !componentActive) return
+    const mergeFailures = [...outcome.failures]
+    if (!refreshed) {
+      mergeFailures.push({
+        fileName: '分组列表刷新', groupName: target.name,
+        message: groupsError.value || '合并结果已保存，但分组列表刷新失败',
+      })
+    }
+    const failed = mergeFailures.length
     importReport.value = {
       kind: 'merge',
-      title: anyTransferred
-        ? (failed ? `已移入 ${outcome.moved} 张到「${target.name}」，${failed} 项需检查` : `已将 ${outcome.moved} 张参考图合并到「${target.name}」`)
-        : `合并失败，未移动任何参考图到「${target.name}」`,
+      title: !refreshed && anyTransferred
+        ? `已移入 ${outcome.moved} 张到「${target.name}」，但列表刷新失败`
+        : anyTransferred
+          ? (failed ? `已移入 ${outcome.moved} 张到「${target.name}」，${failed} 项需检查` : `已将 ${outcome.moved} 张参考图合并到「${target.name}」`)
+          : `合并失败，未移动任何参考图到「${target.name}」`,
       succeeded: outcome.moved,
       failed,
       groupsCreated: 0,
-      failures: outcome.failures,
+      failures: mergeFailures,
     }
     selectedRefIds.value = []
     if (!anyTransferred) pushToast('合并失败，原参考图保持不变', 'error', 5200)
+    else if (!refreshed) pushToast('合并操作已完成，但分组列表刷新失败；请手动刷新核对', 'warning', 5600)
     else if (failed) pushToast(`合并完成：成功 ${outcome.moved} 张，${failed} 项需检查；详情见结果汇总`, 'warning', 5600)
     else pushToast(`已将 ${outcome.moved} 张参考图合并到目标组`, 'success', 4200)
   } catch (error) {
     const reason = errorMessage(error)
     await loadGroups(source.id)
+    if (!componentMounted || !componentActive) return
     importReport.value = {
       kind: 'merge',
       title: '合并未完成',
@@ -1732,6 +1844,7 @@ async function confirmSheetSlice(): Promise<void> {
   let uploadedNow = 0
   let processed = 0
   let cleanupRemoved = false
+  let listRefreshFailed = false
   sheetUploading.value = true
   sheetUploadError.value = ''
   sheetFailures.value = []
@@ -1768,13 +1881,18 @@ async function confirmSheetSlice(): Promise<void> {
         })
       }
     }
-    if (uploadedNow > 0 || cleanupRemoved) await loadGroups(groupId)
+    if (uploadedNow > 0 || cleanupRemoved) {
+      const refreshed = await loadGroups(groupId)
+      if (!componentMounted || !componentActive) return
+      if (!refreshed) listRefreshFailed = true
+    }
   } catch (error) {
     cleanupFailures.push({ fileName: '拼版切分', groupName, message: errorMessage(error) })
   } finally {
     sheetUploading.value = false
     operationProgress.value = { active: false, label: '', current: 0, total: 0, name: '' }
   }
+  if (!componentMounted || !componentActive) return
   const totalUploaded = sheetSlices.value.filter((slice) => slice.uploaded).length
   if (uploadFailures.length) {
     sheetFailures.value = uploadFailures
@@ -1788,6 +1906,21 @@ async function confirmSheetSlice(): Promise<void> {
       failures: uploadFailures,
     }
     pushToast('部分切片上传失败，整张拼版引用暂未移除；详情见弹窗', 'warning', 5600)
+    return
+  }
+  if (listRefreshFailed) {
+    importReport.value = {
+      kind: 'slice',
+      title: `已加入 ${totalUploaded} 个切片，但分组列表刷新失败`,
+      succeeded: totalUploaded,
+      failed: 1,
+      groupsCreated: 0,
+      failures: [{
+        fileName: '分组列表刷新', groupName,
+        message: groupsError.value || '切片结果已保存，但分组列表刷新失败',
+      }],
+    }
+    pushToast('切片已加入，但分组列表刷新失败；请手动刷新核对', 'warning', 5600)
     return
   }
   if (cleanupFailures.length) {
@@ -2093,7 +2226,7 @@ async function pollBatch(batchId: string): Promise<void> {
       }, 600)
     }
   } catch (error) {
-    if (requestSequence === pollSequence) errorText.value = error instanceof Error ? error.message : String(error)
+    if (componentMounted && componentActive && requestSequence === pollSequence) errorText.value = error instanceof Error ? error.message : String(error)
   }
 }
 
@@ -2122,6 +2255,12 @@ function detachVisibilityListener(): void {
   refUrlEpoch += 1
   pendingRefUrlTokens.clear()
   clearPollTimer()
+  if (componentMounted) {
+    groupsRefreshPending = true
+    providersRefreshPending = true
+    groupsAbortController?.abort()
+    providersAbortController?.abort()
+  }
   if (visibilityAttached) {
     document.removeEventListener('visibilitychange', onVisibilityChange)
     visibilityAttached = false
@@ -2169,7 +2308,18 @@ watch(() => [groups.value.length, selectedGroups.value.length, preview.value?.ca
   setStatusLeft(`AI 建模 · ${groups.value.length} 组 · 已选 ${selectedGroups.value.length} 组 · ${totalSelectedImages.value} 张参考图 · 真实调用默认关闭`)
 }, { immediate: true })
 
-onActivated(() => attachVisibilityListener())
+onActivated(() => {
+  attachVisibilityListener()
+  if (!componentMounted) return
+  if (providersRefreshPending) {
+    providersRefreshPending = false
+    void loadProviders()
+  }
+  if (groupsRefreshPending) {
+    groupsRefreshPending = false
+    void loadGroups()
+  }
+})
 
 onDeactivated(() => detachVisibilityListener())
 
@@ -2190,8 +2340,12 @@ onBeforeUnmount(() => {
   groupsRequestSequence += 1
   providersAbortController?.abort()
   groupsAbortController?.abort()
+  for (const controller of patchControllers.values()) controller.abort()
   providersAbortController = null
   groupsAbortController = null
+  patchRequestSequences.clear()
+  patchControllers.clear()
+  persistedGroups.clear()
   detachVisibilityListener()
   clearConfirmationTimer()
   clearSheetPreviewTimer()
