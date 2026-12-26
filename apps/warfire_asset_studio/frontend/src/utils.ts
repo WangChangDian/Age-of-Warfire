@@ -17,6 +17,11 @@ export const JOB_TYPE_LABELS: Record<string, string> = {
   inspect: '模型检查',
   rig: '模板绑定',
   static_export: '静态导出',
+  equip: '装备装配',
+  action: '动作适配',
+  actions: '动作适配',
+  batch_item: '批量条目',
+  render: '图集渲染',
 }
 
 export const JOB_STATE_LABELS: Record<string, string> = {
@@ -33,6 +38,9 @@ export const OPERATION_LABELS: Record<string, string> = {
   inspect: '模型检查',
   rig: '骨骼绑定',
   static_export: '静态导出',
+  equip: '装备装配',
+  action: '动作适配',
+  actions: '动作适配',
 }
 
 export function kindLabel(kind: string | null | undefined): string {

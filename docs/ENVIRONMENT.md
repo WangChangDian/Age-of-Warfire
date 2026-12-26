@@ -1,6 +1,6 @@
 # 烽火纪元开发环境现状
 
-> 更新时间：2026-12-25（旧 Warfire Asset Studio / Asset Pipeline 技术栈及其专用依赖、缓存、Skill、构建产物与远端独立 MySQL 库/角色已清理；保留 Blender 5.3.1 / Godot 4.8 / Python / Node / Rust 等共享基础工具与既有系统/Android/iOS 工具链；未改变现有玩法/内容包/地图/权威模拟与正式游戏资源）
+> 更新时间：2026-12-26（轻量版 Warfire Asset Studio V1.0 **监督者第四轮独立复验确认本机内部主流程验收通过、无剩余 S0/S1，R3-01/02/03 已关闭**；`~/Applications/Warfire Asset Studio.app` 自包含 85.16 MiB / 磁盘 92M 内部包，R4-01～R4-06 为非阻断 S2/S3 加固项；Tauri 原生桌面人工验收与外部付费/正式复杂美术边界仍未测。使用既有 Blender 5.3.1 / Godot 4.8 / Python 3.13 / Node 24 / Rust 1.99 / cargo-tauri 2.12；Release 内置固定 CPython 3.13.18 运行时、24 个锁定 wheel 与 377 个 Cargo crate 离线许可，不依赖 Homebrew Python；本轮未新增全局安装或模型权重，未安装 TRELLIS.2/UniRig/Kimodo 权重，旧重型栈仍保持清理状态）
 > 2026-12-22 历史环境：M1B-R3-E 地表自然过渡/水岸布局/视图表 MISSING 修复收口：未新增安装/依赖，最终证据目录 `~/.warfire/smoke/m1b-r3e-egypt-art-20261222/`；BLD-CAP-03 与 BLD-CAP-01/02 工具仍保持验证后卸载；产品代码基线未变
 > 适用阶段：Godot 4.8 完整客户端 App（ADR-0013）；当前开发调试标识 `com.warfire.game`，正式 Android applicationId / iOS Bundle ID 与发布签名未配置。
 > 架构边界（M0）：当前 P1 联机为 Godot Headless + Spring Boot 控制面 + ENet/UDP + 20 Tick/s（TRANSITIONAL）；TARGET 为 Java 21 + Netty + 纯 Java Simulation Core + 30 Tick/s/15 Hz 初始测试基线 + WSS/TLS/Protobuf（ADR-0015），尚未迁移。当前环境只记录本机真实工具链，不把目标依赖写成已安装。
@@ -111,6 +111,26 @@ Android 构建使用 Godot `Android` 导出预设；当前开发包名为 `com.w
 | M1B-R3-E 最终美术证据 | 2026-12-22 全新从零生成 `~/.warfire/smoke/m1b-r3e-egypt-art-20261222/`（`EVIDENCE.md` 状态 IN_REVIEW）：无新增安装/依赖（Blender 5.3.1、Godot 4.8、系统 Python 3.9 + Pillow/NumPy 沿用），`~/.warfire/env/` 仍不存在；Validator v3 291/291、`test_art_pipeline.py` 19 个负向夹具、Godot 6 clean + 6 annotated、`tools/ci.sh` 快速门禁一次 PASS（未跑 `--full`）；旧 `~/.warfire/smoke/m1b-r3-egypt-art-20261222/` 等只读保留 |
 | 真机工具 | `adb` 1.0.41（`~/Library/Android/sdk/platform-tools/adb`）、`idevice_id`（`/opt/homebrew/bin/idevice_id`）、`xcrun devicectl` / `xcrun xctrace` 可用；2026-12-22 连接事实见 §2 与 [STATUS.md](STATUS.md) §3 |
 | 项目管理台账 | [docs/management/README.md](management/README.md)（GOV-001 建立；任务/缺陷/评审/决策） |
+
+### 1.8 轻量版 Warfire Asset Studio 本机环境
+
+| 项目 | 当前值 |
+|---|---|
+| 架构 | Tauri 2 + Vue 3/TypeScript + Three.js + 本地 FastAPI/WebSocket + SQLite（ADR-0028） |
+| 应用目录 | `apps/warfire_asset_studio/`（开发态使用 `backend/.venv`，Node 依赖 `frontend/node_modules`，Rust 构建 `src-tauri/target/`；Release 不携带 `.venv`） |
+| Python 后端 | 开发态 `.venv` 内 FastAPI/Uvicorn/httpx/websockets（Python 3.13.16）；Release 固定内置 `python-build-standalone` CPython 3.13.18 + 24 个固定 SHA-256 wheel（见 `scripts/package_runtime_lock.json`），无 Homebrew Python 动态依赖 |
+| 前端构建 | Node v24.15.0（`~/.nvm/versions/node/v24.15.0/bin`）、Vue 3.5、Vite 7.3、Three.js 0.188 |
+| 桌面壳 | Rust/Cargo 1.99.0、cargo-tauri 2.12.1、Tauri 2；内部 ad-hoc 签名，无 Developer ID/公证；窗口最小宽度 480、最小高度 640；sidecar 令牌由 `/dev/urandom` 生成并通过 `WAS_API_TOKEN` 环境变量传递，随机源失败拒绝启动 |
+| 复用工具 | Blender 5.3.1、Godot 4.8、既有 `tools/art_pipeline` 脚本与 `game/godot` 验证工程；未安装 TRELLIS.2、UniRig、Kimodo 权重 |
+| 默认工作区 | `build/warfire_asset_studio_workspace/`（SQLite + assets/versions/jobs/published/logs/tmp，均被 gitignore） |
+| 本机启动/测试 | `scripts/run_backend.sh`、`scripts/run_frontend.sh`、`scripts/run_tests.sh`、`scripts/build_app.sh debug|release`、`scripts/install_app.sh` |
+| Release 构建产物（当前内部最终，第四轮已复验） | `apps/warfire_asset_studio/src-tauri/target/release/bundle/macos/Warfire Asset Studio.app`（ad-hoc 内部签名，**85.16 MiB / 磁盘 92M**；2382 文件、98 Mach-O、514 SBOM packages、377 Cargo crates；自包含 CPython 3.13.18 运行时、24 个 wheel、SBOM/许可/锁文件、613 个 Cargo 许可文件 + 36 个 metadata 记录，无 `.venv`/`pyvenv.cfg`/测试/字节码、无 `/opt/homebrew` 动态依赖；已安装到 `~/Applications/Warfire Asset Studio.app` 并保留 `.previous`；工作树/Release/安装包后端 30/30 文件 SHA-256 一致；严格 `codesign --verify --deep --strict`、迁移路径真实后端启动、安装回滚 7/7 与安装副本验签通过） |
+| 最新独立复验（监督者第四轮） | 后端 **100/100（204.007s）** + Vue typecheck/Vite build；Rust **8/8**；9 组独立对抗/回归探针通过；`UI_SMOKE_OK` 18 截图/0 错误；P6 remediation **4/4**（各 6 图）；`A11Y_UI_OK`；`MEMORY_PROBE_OK`（堆 +314,900 B、rAF 66/66 最终 0）；性能探针渲染 15.295s、compose 3.5s、峰值 RSS 80.6MB；`package_verify --smoke`、源码/包同步 30/30 与清理通过；未发起付费 API 请求。核心内部验收通过，R4-01～R4-06 为非阻断 S2/S3 加固项。 |
+| 安装版默认工作区 | `~/Library/Application Support/Warfire Asset Studio/workspace/`（可用 `WARFIRE_ASSET_STUDIO_WORKSPACE` 覆盖；开发脚本仍用仓内 `build/warfire_asset_studio_workspace/`） |
+| 外部 AI 配置 | `ARK_API_KEY` 仅进程环境读取，不写入仓库或日志；默认 Provider 为本地模拟。真实 Ark 仅允许用户当次确认的参考图→静态 GLB（纯文字拒绝），需 `WAS_ALLOW_PAID_GENERATION=1` + `ARK_API_KEY`；查询与下载不信任任意远端 locator。支持从公网 HTTPS 参考图 URL 安全下载本地副本，Ark live 请求优先使用原始 HTTPS `image_url`；本地上传的 `data:` 图片兼容性仍标记待实测。开发/自动测试不发起真实计费请求。 |
+| 可选工具探测 | UniRig/Kimodo 不再凭空目录判 ready；需 `was-tool.json`（或 `WAS_UNIRIG_MANIFEST`/`WAS_KIMODO_MANIFEST`）声明版本、可执行入口、非空权重与许可证，缺失时返回 `blocked` 和降级方案。 |
+| 模板事实源 | `apps/warfire_asset_studio/resources/templates.json` 经 schema 校验与规范化 SHA-256 后作为 DB 资源库唯一来源，不存在代码内第二份模板副本。 |
+| 本地会话安全 | `/api/health` 公开但仅返回非敏感 ok/version；其余 API 需 Bearer；WebSocket 需先鉴权调用 `POST /api/ws/ticket` 获取 30 秒一次性票据，不接受长期 token 查询参数。 |
 
 注意：Blender、Godot、`/usr/bin/python3` 与默认 `python3` 已存在，不要为了美术脚本额外做全局安装；任何隔离工具只能位于仓外 `~/.warfire/env/` 或临时隔离目录，并保留卸载记录。
 

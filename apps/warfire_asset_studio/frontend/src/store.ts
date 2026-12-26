@@ -29,6 +29,9 @@ export const store = reactive({
   settings: {} as Record<string, any>,
   queuePaused: false,
   openAssetIds: [] as string[],
+  assetRouteMemory: {} as Record<string, string>,
+  batchSelectionIds: [] as string[],
+  activeBatchId: '' as string,
   toasts: [] as ToastMessage[],
   statusLeft: '已选 0 项',
   wsConnected: false,
@@ -57,6 +60,9 @@ let ws: WebSocket | null = null
 let wsReconnectTimer: number | null = null
 let wsRefreshTimer: number | null = null
 let wsConnectionGeneration = 0
+let initializeInFlight: Promise<void> | null = null
+let assetsRequestGeneration = 0
+const assetRequestGenerations = new Map<string, number>()
 const jobListeners = new Set<(event: JobEvent) => void>()
 
 export function subscribeJobEvents(listener: (event: JobEvent) => void): () => void {
@@ -83,7 +89,10 @@ export function applyTheme(theme: 'dark' | 'light'): void {
 }
 
 export async function loadAssets(): Promise<void> {
+  const generation = ++assetsRequestGeneration
   const assets = await apiRequest<AssetRecord[]>('/api/assets')
+  // A slow list response from startup/refresh must never overwrite a newer import or refresh.
+  if (generation !== assetsRequestGeneration) return
   store.assets = assets
   if (store.selectedAssetId) {
     const match = assets.find((a) => a.id === store.selectedAssetId)
@@ -91,11 +100,14 @@ export async function loadAssets(): Promise<void> {
       store.selectedAsset = match
       return
     }
+    store.selectedAssetId = null
+    store.selectedAsset = null
   }
   if (assets.length) {
     const first = assets[0]
     store.selectedAssetId = first.id
-    await loadAsset(first.id)
+    store.selectedAsset = first
+    localStorage.setItem('was-selected-asset', first.id)
   } else {
     store.selectedAssetId = null
     store.selectedAsset = null
@@ -103,7 +115,12 @@ export async function loadAssets(): Promise<void> {
 }
 
 export async function loadAsset(assetId: string): Promise<AssetRecord | null> {
+  const generation = (assetRequestGenerations.get(assetId) ?? 0) + 1
+  assetRequestGenerations.set(assetId, generation)
   const asset = await apiRequest<AssetRecord>(`/api/assets/${encodeURIComponent(assetId)}`)
+  if (generation !== assetRequestGenerations.get(assetId)) {
+    return store.assets.find((item) => item.id === assetId) ?? null
+  }
   const index = store.assets.findIndex((a) => a.id === assetId)
   if (index >= 0) store.assets.splice(index, 1, asset)
   else store.assets.unshift(asset)
@@ -113,6 +130,7 @@ export async function loadAsset(assetId: string): Promise<AssetRecord | null> {
 
 export async function selectAsset(assetId: string): Promise<void> {
   store.selectedAssetId = assetId
+  localStorage.setItem('was-selected-asset', assetId)
   const cached = store.assets.find((a) => a.id === assetId)
   if (cached) store.selectedAsset = cached
   await loadAsset(assetId)
@@ -125,7 +143,38 @@ export function openAssetTab(assetId: string): void {
 
 export function closeAssetTab(assetId: string): void {
   store.openAssetIds = store.openAssetIds.filter((id) => id !== assetId)
+  delete store.assetRouteMemory[assetId]
   localStorage.setItem('was-open-assets', JSON.stringify(store.openAssetIds))
+  localStorage.setItem('was-asset-routes', JSON.stringify(store.assetRouteMemory))
+}
+
+export function rememberAssetRoute(assetId: string, path: string): void {
+  if (!assetId || !path) return
+  if (store.assetRouteMemory[assetId] === path) return
+  store.assetRouteMemory[assetId] = path
+  localStorage.setItem('was-asset-routes', JSON.stringify(store.assetRouteMemory))
+}
+
+export function toggleBatchSelection(assetId: string): void {
+  const index = store.batchSelectionIds.indexOf(assetId)
+  if (index >= 0) store.batchSelectionIds.splice(index, 1)
+  else store.batchSelectionIds.push(assetId)
+  localStorage.setItem('was-batch-selection', JSON.stringify(store.batchSelectionIds))
+}
+
+export function setBatchSelection(assetIds: string[]): void {
+  store.batchSelectionIds = Array.from(new Set(assetIds))
+  localStorage.setItem('was-batch-selection', JSON.stringify(store.batchSelectionIds))
+}
+
+export function clearBatchSelection(): void {
+  store.batchSelectionIds = []
+  localStorage.removeItem('was-batch-selection')
+}
+
+export function rememberBatch(snapshotId: string): void {
+  store.activeBatchId = snapshotId
+  localStorage.setItem('was-active-batch', snapshotId)
 }
 
 export async function loadJobs(): Promise<void> {
@@ -150,7 +199,8 @@ export async function runJob(type: string, assetId: string, params: Record<strin
     body: { type, asset_id: assetId, params },
   })
   store.jobs.unshift(job)
-  pushToast(`${type === 'rig' ? '模板绑定' : type === 'static_export' ? '静态导出' : '模型检查'}任务已排队`, 'info')
+  const labels: Record<string, string> = { rig: '模板绑定', static_export: '静态导出', inspect: '模型检查', equip: '装备装配', actions: '动作适配', action: '动作适配', mesh_repair: '网格修复', weight_edit: '权重修正' }
+  pushToast(`${labels[type] ?? '资产处理'}任务已排队`, 'info')
   return waitForJob(job.id)
 }
 
@@ -182,10 +232,11 @@ export async function loadEnvironment(): Promise<void> {
 }
 
 export async function loadLibrary(): Promise<void> {
-  store.library = await apiRequest<LibraryResponse>('/api/library')
-  // /api/library returns flat list; templates are served separately.
-  const templates = await apiRequest<LibraryResponse>('/api/templates')
-  store.library = templates
+  const [items, templates] = await Promise.all([
+    apiRequest<Array<Record<string, any>>>('/api/library'),
+    apiRequest<LibraryResponse>('/api/templates'),
+  ])
+  store.library = { ...templates, items }
 }
 
 export async function loadSettings(): Promise<void> {
@@ -283,28 +334,68 @@ export function disconnectEventStream(): void {
   store.wsConnected = false
 }
 
-export async function initializeStore(): Promise<void> {
-  store.loading = true
-  store.bootError = ''
+function readStoredUiState(): void {
   try {
-    await Promise.all([resolveConnection(), loadEnvironment(), loadLibrary(), loadSettings(), loadQueueState()])
-    await Promise.all([loadAssets(), loadJobs()])
+    const savedRoutes = localStorage.getItem('was-asset-routes')
+    if (savedRoutes) {
+      const parsedRoutes = JSON.parse(savedRoutes)
+      if (parsedRoutes && typeof parsedRoutes === 'object') store.assetRouteMemory = parsedRoutes as Record<string, string>
+    }
+  } catch {
+    // ignore stale route memory
+  }
+  try {
+    const savedSelection = localStorage.getItem('was-selected-asset')
+    if (savedSelection) store.selectedAssetId = savedSelection
+  } catch {
+    // ignore stale selection
+  }
+  try {
+    const savedBatch = localStorage.getItem('was-batch-selection')
+    if (savedBatch) {
+      const parsed = JSON.parse(savedBatch)
+      if (Array.isArray(parsed)) store.batchSelectionIds = parsed.filter((x) => typeof x === 'string')
+    }
+    store.activeBatchId = localStorage.getItem('was-active-batch') || ''
+  } catch {
+    // ignore stale local batch selection
+  }
+  try {
     const savedTabs = localStorage.getItem('was-open-assets')
     if (savedTabs) {
-      try {
-        const ids = JSON.parse(savedTabs)
-        if (Array.isArray(ids)) store.openAssetIds = ids.filter((x) => typeof x === 'string')
-      } catch {
-        // ignore stale local UI state
-      }
+      const ids = JSON.parse(savedTabs)
+      if (Array.isArray(ids)) store.openAssetIds = [...new Set(ids.filter((x): x is string => typeof x === 'string'))]
     }
-    store.booted = true
-    connectEventStream()
-  } catch (error) {
-    store.bootError = error instanceof Error ? error.message : String(error)
-    store.booted = true
+  } catch {
+    // ignore stale local UI state
+  }
+}
+
+export async function initializeStore(): Promise<void> {
+  if (initializeInFlight) return initializeInFlight
+  if (store.booted && !store.bootError && !store.loading) return
+
+  const run = (async () => {
+    store.loading = true
+    store.bootError = ''
+    if (!store.booted) readStoredUiState()
+    try {
+      await Promise.all([resolveConnection(), loadEnvironment(), loadLibrary(), loadSettings(), loadQueueState()])
+      await Promise.all([loadAssets(), loadJobs()])
+      store.booted = true
+      connectEventStream()
+    } catch (error) {
+      store.bootError = error instanceof Error ? error.message : String(error)
+      store.booted = true
+    } finally {
+      store.loading = false
+    }
+  })()
+  initializeInFlight = run
+  try {
+    await run
   } finally {
-    store.loading = false
+    if (initializeInFlight === run) initializeInFlight = null
   }
 }
 

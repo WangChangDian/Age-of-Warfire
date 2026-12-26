@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { apiRequest } from '../api'
 import GlbViewer from '../components/GlbViewer.vue'
@@ -18,16 +18,43 @@ import {
   subscribeJobEvents,
   toggleQueuePause,
 } from '../store'
-import type { JobEvent, JobRecord } from '../types'
+import type { AssetRecord, JobEvent, JobRecord } from '../types'
+
+interface GenerationItem {
+  id: string
+  batch_id: string
+  group_name_snapshot: string
+  model_id: string
+  provider: string
+  display_state: string
+  submit_state: string
+  remote_state: string
+  download_state: string
+  quality_state: string
+  asset_id?: string | null
+  version?: string | null
+  safe_error_message?: string | null
+  request_fingerprint?: string
+  updated_at?: string
+}
 import { formatTime, jobStateLabel, jobTone, jobTypeLabel, latestVersion } from '../utils'
 
 const router = useRouter()
-const filter = ref<'all' | 'running' | 'pending' | 'done' | 'queued'>('all')
+type TaskFilter = 'all' | 'running' | 'pending' | 'done' | 'queued'
+const filter = ref<TaskFilter>('all')
 const selectedJobId = ref('')
 const onlyErrors = ref(false)
 const busyAction = ref('')
+const generationItems = ref<GenerationItem[]>([])
+const selectedGenerationId = ref('')
+const generationEvents = ref<Array<{ id: number; ts: string; level: string; message: string; event_type: string }>>([])
+const selectedGeneration = computed(() => generationItems.value.find((item) => item.id === selectedGenerationId.value) || null)
 let timer: number | null = null
 let unsubscribe: (() => void) | null = null
+let componentActive = false
+let componentMounted = false
+let lifecycleEpoch = 0
+let visibilityAttached = false
 const assetCache = computed(() => new Map(store.assets.map((a) => [a.id, a])))
 
 const counts = computed(() => ({
@@ -37,6 +64,14 @@ const counts = computed(() => ({
   done: store.jobs.filter((j) => j.state === 'passed').length,
   queued: store.jobs.filter((j) => j.state === 'queued').length,
 }))
+
+const filterItems = computed<Array<{ key: TaskFilter; label: string; count: number }>>(() => [
+  { key: 'all', label: '全部', count: counts.value.all },
+  { key: 'running', label: '执行中', count: counts.value.running },
+  { key: 'pending', label: '待处理', count: counts.value.pending },
+  { key: 'done', label: '已完成', count: counts.value.done },
+  { key: 'queued', label: '排队中', count: counts.value.queued },
+])
 
 const filteredJobs = computed(() => {
   if (filter.value === 'all') return store.jobs
@@ -78,7 +113,23 @@ function progressValue(job: JobRecord): number {
 }
 
 function assetName(job: JobRecord): string {
-  return job.asset_name || (job.asset_id ? assetCache.value.get(job.asset_id)?.name : '') || '未命名资产'
+  return job.asset_name || assetForJob(job)?.name || '未命名资产'
+}
+
+function assetForJob(job: JobRecord): AssetRecord | null {
+  return job.asset_id ? assetCache.value.get(job.asset_id) ?? null : null
+}
+
+function jobAssetIcon(job: JobRecord | null | undefined): string {
+  if (!job) return 'model'
+  const kind = assetForJob(job)?.kind || ''
+  return ['building', 'static', 'environment'].includes(kind) ? 'cube' : 'model'
+}
+
+function onJobRowKeydown(event: KeyboardEvent, job: JobRecord): void {
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  event.preventDefault()
+  void chooseJob(job)
 }
 
 function shortId(id: string): string {
@@ -132,8 +183,56 @@ async function locateAndFix(): Promise<void> {
   await router.push('/model/inspect')
 }
 
+async function loadGeneration(): Promise<void> {
+  try {
+    generationItems.value = await apiRequest<GenerationItem[]>('/api/generation/items')
+    if (selectedGenerationId.value && !generationItems.value.some((item) => item.id === selectedGenerationId.value)) selectedGenerationId.value = ''
+    if (selectedGeneration.value?.batch_id) {
+      generationEvents.value = await apiRequest<Array<{ id: number; ts: string; level: string; message: string; event_type: string }>>(`/api/generation/batches/${encodeURIComponent(selectedGeneration.value.batch_id)}/events`)
+    } else generationEvents.value = []
+  } catch {
+    // Generation task projection is optional until the generation domain has records in this workspace.
+  }
+}
+
+async function selectGeneration(item: GenerationItem): Promise<void> {
+  selectedGenerationId.value = item.id
+  await loadGeneration()
+}
+
+async function redownloadGeneration(item: GenerationItem): Promise<void> {
+  busyAction.value = `gen-redownload-${item.id}`
+  try {
+    await apiRequest(`/api/generation/items/${encodeURIComponent(item.id)}/redownload`, { method: 'POST' })
+    pushToast('已重新下载同一远端结果，不会重新提交生成', 'info')
+    await loadGeneration()
+  } catch (error) {
+    pushToast(error instanceof Error ? error.message : String(error), 'error')
+  } finally { busyAction.value = '' }
+}
+
+async function cancelGeneration(item: GenerationItem): Promise<void> {
+  busyAction.value = `gen-cancel-${item.id}`
+  try {
+    await apiRequest(`/api/generation/items/${encodeURIComponent(item.id)}/cancel`, { method: 'POST' })
+    pushToast('已请求取消；最终状态以远端为准', 'info')
+    await loadGeneration()
+  } catch (error) {
+    pushToast(error instanceof Error ? error.message : String(error), 'error')
+  } finally { busyAction.value = '' }
+}
+
+async function openGeneratedAsset(item: GenerationItem): Promise<void> {
+  if (!item.asset_id) return
+  await loadAssets()
+  await selectAsset(item.asset_id)
+  openAssetTab(item.asset_id)
+  await router.push('/model/inspect')
+}
+
 async function refreshAll(): Promise<void> {
   await loadJobs()
+  await loadGeneration()
   if (selectedJobId.value) await refreshJob(selectedJobId.value)
 }
 
@@ -155,22 +254,72 @@ watch(
   { immediate: true },
 )
 
-onMounted(async () => {
-  await refreshAll()
-  if (!selectedJobId.value && store.jobs.length) selectedJobId.value = store.jobs[0].id
-  if (selectedJobId.value) await refreshJob(selectedJobId.value)
+function stopLiveUpdates(): void {
+  if (timer !== null) {
+    window.clearInterval(timer)
+    timer = null
+  }
+  unsubscribe?.()
+  unsubscribe = null
+}
+
+function startLiveUpdates(): void {
+  if (!componentActive || document.hidden || timer !== null) return
   timer = window.setInterval(() => {
-    if (document.visibilityState === 'visible') refreshAll().catch(() => undefined)
+    if (componentActive && !document.hidden) refreshAll().catch(() => undefined)
   }, 1600)
   unsubscribe = subscribeJobEvents((event) => {
+    if (!componentActive || document.hidden) return
     if (event.job_id === selectedJobId.value) refreshJob(event.job_id).catch(() => undefined)
     loadJobs().catch(() => undefined)
   })
+}
+
+function onVisibilityChange(): void {
+  if (document.hidden) stopLiveUpdates()
+  else startLiveUpdates()
+}
+
+function attachLiveUpdates(): void {
+  componentActive = true
+  if (!visibilityAttached) {
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    visibilityAttached = true
+  }
+  startLiveUpdates()
+}
+
+function detachLiveUpdates(): void {
+  componentActive = false
+  lifecycleEpoch += 1
+  if (visibilityAttached) {
+    document.removeEventListener('visibilitychange', onVisibilityChange)
+    visibilityAttached = false
+  }
+  stopLiveUpdates()
+}
+
+onActivated(() => attachLiveUpdates())
+
+onDeactivated(() => detachLiveUpdates())
+
+onMounted(async () => {
+  componentMounted = true
+  componentActive = true
+  const mountedEpoch = lifecycleEpoch
+  await refreshAll()
+  if (!componentMounted || !componentActive || mountedEpoch !== lifecycleEpoch) return
+  if (!selectedJobId.value && store.jobs.length) selectedJobId.value = store.jobs[0].id
+  if (selectedJobId.value) {
+    await refreshJob(selectedJobId.value)
+    if (!componentMounted || !componentActive || mountedEpoch !== lifecycleEpoch) return
+  }
+  startLiveUpdates()
 })
 
 onBeforeUnmount(() => {
-  if (timer !== null) window.clearInterval(timer)
-  unsubscribe?.()
+  componentMounted = false
+  detachLiveUpdates()
 })
 </script>
 
@@ -179,11 +328,11 @@ onBeforeUnmount(() => {
     <div class="tasks-main">
       <div class="tasks-header">
         <h1>任务中心</h1>
-        <button class="btn queue-button" type="button" @click="toggleQueuePause"><Icon :name="store.queuePaused ? 'play' : 'pause'" :size="15" /> {{ store.queuePaused ? '恢复队列' : '暂停队列' }}</button>
+        <button class="btn queue-button" type="button" :aria-pressed="store.queuePaused" @click="toggleQueuePause"><Icon :name="store.queuePaused ? 'play' : 'pause'" :size="15" /> {{ store.queuePaused ? '恢复队列' : '暂停队列' }}</button>
       </div>
 
-      <div class="task-filters">
-        <button v-for="item in [{ key: 'all', label: '全部', count: counts.all }, { key: 'running', label: '执行中', count: counts.running }, { key: 'pending', label: '待处理', count: counts.pending }, { key: 'done', label: '已完成', count: counts.done }, { key: 'queued', label: '排队中', count: counts.queued }]" :key="item.key" class="filter-pill" :class="{ active: filter === item.key }" type="button" @click="filter = item.key as any">
+      <div class="task-filters" role="group" aria-label="任务筛选">
+        <button v-for="item in filterItems" :key="item.key" class="filter-pill" :class="{ active: filter === item.key }" type="button" :aria-pressed="filter === item.key" @click="filter = item.key">
           {{ item.label }} <span>{{ item.count }}</span>
         </button>
         <span class="spacer" />
@@ -191,27 +340,57 @@ onBeforeUnmount(() => {
       </div>
 
       <section class="jobs-panel panel">
-        <table class="table jobs-table">
+        <p id="jobs-table-hint" class="sr-only">使用 Tab 聚焦任务行，按 Enter 或空格选择。</p>
+        <table class="table jobs-table" aria-label="任务列表" aria-describedby="jobs-table-hint">
           <thead><tr><th>资产名称</th><th>任务 / 当前步骤</th><th style="width: 170px">进度</th><th style="width: 116px">状态</th></tr></thead>
           <tbody>
             <tr v-if="!filteredJobs.length"><td colspan="4"><div class="empty-state mini-empty"><p>{{ store.jobs.length ? '当前筛选下没有任务' : '还没有任务记录。导入 GLB 后运行检查、绑定或导出。' }}</p></div></td></tr>
-            <tr v-for="job in filteredJobs" :key="job.id" :class="{ selected: selectedJob?.id === job.id }" @click="chooseJob(job)">
+            <tr
+              v-for="job in filteredJobs"
+              :key="job.id"
+              :class="{ selected: selectedJob?.id === job.id }"
+              tabindex="0"
+              :aria-current="selectedJob?.id === job.id ? 'true' : undefined"
+              @click="chooseJob(job)"
+              @keydown="onJobRowKeydown($event, job)"
+            >
               <td>
                 <div class="job-asset-cell">
-                  <div class="job-thumb"><Icon :name="selectedAsset?.kind === 'building' ? 'cube' : 'model'" :size="21" /></div>
+                  <div class="job-thumb" aria-hidden="true"><Icon :name="jobAssetIcon(job)" :size="21" /></div>
                   <div><b class="ellipsis">{{ assetName(job) }}</b><small class="mono muted">{{ shortId(job.asset_id || job.id) }}</small></div>
                 </div>
               </td>
               <td><b>{{ jobTypeLabel(job.type) }}</b><small class="job-step">{{ job.step || '等待调度' }}</small></td>
-              <td><div class="progress job-progress" :class="{ 'is-info': job.state === 'running', 'is-warning': jobTone(job) === 'warn' }"><span :style="{ width: `${progressValue(job)}%` }" /></div><span class="progress-number mono">{{ progressValue(job).toFixed(0) }}%</span></td>
+              <td><div class="progress job-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progressValue(job)" :aria-label="`${assetName(job)} 进度`" :class="{ 'is-info': job.state === 'running', 'is-warning': jobTone(job) === 'warn' }"><span :style="{ width: `${progressValue(job)}%` }" /></div><span class="progress-number mono">{{ progressValue(job).toFixed(0) }}%</span></td>
               <td><span class="status-pill" :class="jobTone(job)"><Icon :name="stateIcon(job)" :size="15" /> {{ jobStateLabel(job.state) }}</span></td>
             </tr>
           </tbody>
         </table>
       </section>
 
-      <section class="logs-panel panel">
-        <div class="logs-head"><span class="section-title">执行日志</span><span class="spacer" /><span class="small muted">仅看异常</span><button class="toggle mini-toggle" :class="{ 'is-on': onlyErrors }" type="button" aria-label="仅看异常" @click="onlyErrors = !onlyErrors" /></div>
+      <section v-if="generationItems.length" class="generation-panel panel">
+        <div class="panel-head"><span>AI 建模生成项</span><span class="badge">私有队列 · 默认模拟</span><span class="spacer" /><span class="small muted">真实调用前必须人工确认</span></div>
+        <div class="generation-list">
+          <div v-for="item in generationItems" :key="item.id" class="generation-row" :class="{ active: selectedGenerationId === item.id }">
+            <button class="generation-select" type="button" :aria-pressed="selectedGenerationId === item.id" @click="selectGeneration(item)">
+              <span class="generation-copy"><b>{{ item.group_name_snapshot }}</b><small class="mono">{{ item.model_id }} · {{ item.provider }} · {{ shortId(item.id) }}</small><span v-if="item.safe_error_message" class="generation-error">{{ item.safe_error_message }}</span></span>
+              <span class="status-pill" :class="item.quality_state === 'passed' ? 'pass' : ['提交结果未知','下载失败','质检未通过','远端失败','提交被拒绝'].some(x => item.display_state.includes(x)) ? 'warn' : 'info'">{{ item.display_state }}</span>
+            </button>
+            <div class="generation-actions">
+              <button v-if="item.remote_state === 'completed' && item.download_state === 'failed'" class="btn btn-sm" type="button" :disabled="busyAction === `gen-redownload-${item.id}`" @click="redownloadGeneration(item)">仅重新下载</button>
+              <button v-if="['待提交','远端排队','远端执行'].includes(item.display_state)" class="btn btn-sm" type="button" :disabled="busyAction === `gen-cancel-${item.id}`" @click="cancelGeneration(item)">取消</button>
+              <button v-if="item.quality_state === 'passed' && item.asset_id" class="btn btn-sm btn-primary" type="button" @click="openGeneratedAsset(item)">打开检查</button>
+              <span v-if="item.submit_state === 'unknown'" class="small muted">需人工核对，禁止自动重发</span>
+            </div>
+          </div>
+        </div>
+        <div v-if="generationEvents.length" class="generation-events">
+          <div v-for="event in generationEvents.slice(-5)" :key="event.id" class="log-line" :class="event.level"><span class="log-time mono">{{ formatTime(event.ts) }}</span><span class="log-message">{{ event.message }}</span></div>
+        </div>
+      </section>
+
+      <section class="logs-panel panel" aria-label="执行日志">
+        <div class="logs-head"><span class="section-title">执行日志</span><span class="spacer" /><span class="small muted">仅看异常</span><button class="toggle mini-toggle" :class="{ 'is-on': onlyErrors }" type="button" role="switch" :aria-checked="onlyErrors" aria-label="仅看异常" @click="onlyErrors = !onlyErrors" /></div>
         <div class="logs-list">
           <div v-if="!visibleEvents.length" class="empty-state mini-empty"><p>{{ selectedJob ? (onlyErrors ? '当前任务没有异常日志' : '任务还没有日志事件') : '选择一个任务查看日志' }}</p></div>
           <div v-for="event in visibleEvents" :key="event.id" class="log-line" :class="event.level">
@@ -223,7 +402,7 @@ onBeforeUnmount(() => {
       </section>
     </div>
 
-    <aside class="task-detail panel">
+    <aside class="task-detail panel" aria-label="任务详情">
       <div class="panel-head">任务详情<span class="spacer" /><span v-if="selectedJob" class="badge" :class="stateBadge(selectedJob)">{{ jobStateLabel(selectedJob.state) }}</span></div>
       <template v-if="selectedJob">
         <div class="task-preview">
@@ -231,7 +410,7 @@ onBeforeUnmount(() => {
           <div v-else class="task-preview-empty"><Icon name="cube" :size="32" /><span>暂无资产预览</span></div>
         </div>
         <div class="task-info">
-          <div class="task-asset-line"><Icon :name="selectedAsset?.kind === 'building' ? 'cube' : 'model'" :size="17" /><b>{{ assetName(selectedJob) }}</b><span class="muted small">{{ selectedJob.id }}</span></div>
+          <div class="task-asset-line"><Icon :name="jobAssetIcon(selectedJob)" :size="17" /><b>{{ assetName(selectedJob) }}</b><span class="muted small">{{ selectedJob.id }}</span></div>
           <div v-if="selectedJob.error_message" class="task-error"><Icon name="warning" :size="15" /><span>{{ selectedJob.error_message }}</span></div>
           <div v-if="selectedJob.state === 'passed' && selectedJob.result?.version" class="task-success"><Icon name="check" :size="15" /><span>任务完成，版本 {{ selectedJob.result.version }} 已发布{{ selectedJob.result.cache_hit ? '（缓存命中）' : '' }}</span></div>
           <div class="task-steps">
@@ -268,19 +447,21 @@ onBeforeUnmount(() => {
 .tasks-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: 9px; }
 .tasks-header { display: flex; align-items: center; padding: 2px 4px 2px 0; }
 .tasks-header h1 { margin: 0; font-size: 25px; line-height: 1.2; letter-spacing: -0.01em; }
-.queue-button { margin-left: auto; height: 36px; color: var(--text-secondary); background: #1b222c; }
+.queue-button { margin-left: auto; height: 36px; color: var(--text-secondary); background: var(--surface-subtle-strong); }
 .task-filters { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .filter-pill { height: 32px; padding: 0 13px; border-radius: 6px; border: 1px solid var(--stroke); background: var(--panel); color: var(--text-secondary); font-size: 12.5px; }
 .filter-pill span { margin-left: 5px; font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
 .filter-pill:hover { color: var(--text); background: var(--raised); }
 .filter-pill.active { background: var(--accent); border-color: transparent; color: var(--on-accent); font-weight: 700; }
-.filter-pill.active span { color: rgba(4, 42, 33, 0.65); }
+.filter-pill.active span { color: var(--on-accent-muted); }
 .jobs-panel { flex: none; max-height: 44%; overflow: auto; }
 .jobs-table { min-width: 560px; }
 .jobs-table th { padding-top: 9px; padding-bottom: 9px; }
 .jobs-table td { padding-top: 7px; padding-bottom: 7px; }
 .jobs-table tbody tr { cursor: pointer; }
 .jobs-table tbody tr.selected { background: var(--selection); }
+.jobs-table tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--selection); }
+.jobs-table tbody tr:focus-visible .job-thumb { border-color: var(--accent); }
 .job-asset-cell { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .job-asset-cell > div:last-child { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .job-thumb { width: 37px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 5px; color: var(--accent); background: var(--raised); border: 1px solid var(--stroke-soft); flex: none; }
@@ -305,7 +486,7 @@ onBeforeUnmount(() => {
 .log-line.warning .log-message { color: var(--warning); }
 .mini-empty { min-height: 78px; padding: 12px; }
 .task-detail { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.task-preview { height: 242px; flex: none; margin: 10px 10px 0; border-radius: 5px; overflow: hidden; border: 1px solid var(--stroke-soft); background: #171d26; }
+.task-preview { height: 242px; flex: none; margin: 10px 10px 0; border-radius: 5px; overflow: hidden; border: 1px solid var(--stroke-soft); background: var(--surface-viewer); }
 .task-preview-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--text-muted); font-size: 12px; }
 .task-info { padding: 11px 13px; overflow: auto; flex: 1; min-height: 0; }
 .task-asset-line { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; }
@@ -330,4 +511,32 @@ onBeforeUnmount(() => {
 .detail-empty { flex: 1; min-height: 0; }
 @media (max-width: 1080px) { .tasks-page { grid-template-columns: minmax(0, 1fr) 300px; } }
 @media (max-width: 900px) { .tasks-page { grid-template-columns: 1fr; } .task-detail { display: none; } }
+@media (max-width: 720px) {
+  .tasks-page { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; padding: 8px; }
+  .tasks-header { flex-wrap: wrap; gap: 8px; }
+  .task-filters { gap: 5px; }
+  .jobs-panel { max-height: none; }
+  .jobs-table { min-width: 520px; }
+  .task-detail { display: flex; min-height: 420px; overflow: visible; }
+  .task-preview { height: 220px; }
+  .logs-panel { min-height: 210px; }
+  .log-line { grid-template-columns: 52px minmax(0, 1fr); }
+  .log-asset { display: none; }
+  .generation-row { grid-template-columns: minmax(0, 1fr); }
+  .generation-select { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .generation-actions { justify-content: flex-start; flex-wrap: wrap; }
+}
+
+.generation-panel { flex: none; overflow: hidden; }
+.generation-list { max-height: 190px; overflow: auto; padding: 0 10px 6px; }
+.generation-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px; border-bottom: 1px solid var(--stroke-soft); }
+.generation-row.active { background: var(--selection); }
+.generation-select { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.generation-select:hover .generation-copy b { color: var(--accent); }
+.generation-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.generation-copy b { font-size: 12px; }
+.generation-copy small { font-size: 10.5px; color: var(--text-muted); }
+.generation-error { font-size: 10.5px; color: var(--warning); }
+.generation-actions { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.generation-events { padding: 6px 10px 9px; border-top: 1px solid var(--stroke-soft); background: var(--input-bg); }
 </style>

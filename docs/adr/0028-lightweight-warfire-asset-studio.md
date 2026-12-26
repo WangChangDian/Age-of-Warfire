@@ -1,7 +1,7 @@
 # ADR-0028：轻量化 Warfire Asset Studio V1.0
 
 - 状态：**已批准（ACTIVE）**
-- 状态标签：**TARGET / CURRENT（P0-P1 实施中）**
+- 状态标签：**TARGET / CURRENT（轻量版本地能力已落地；监督者第四轮独立复验确认本机内部 V1.0 主流程验收通过、未发现剩余 S0/S1，R3-01/02/03 已关闭；R4-01～R4-06 为非阻断 S2/S3 加固项。ad-hoc 包仅本机内部使用；真实付费调用、正式复杂美术人工审核与 Tauri 原生桌面人工验收仍未执行，不得表述为零缺陷、已公证或可对外分发）**
 - 日期：2026-12-25
 - 批准人：项目负责人
 - 关联文档：[WAS 交接包 README](../../WarfireAssetStudio/README.md)、[P0 复用审计](../warfire_asset_studio/P0_REUSE_AUDIT.md)、[进度记录](../warfire_asset_studio/PROGRESS.md)、[ADR-0019](0019-2p5d-blender-art-pipeline.md)、[ADR-0026](0026-player-in-game-map-editor-and-ugc-review.md)
@@ -62,7 +62,7 @@
 
 - P0：交接包离线检查、Godot 基线、仓库现有冒烟、复用清单与运行环境写入 [P0_REUSE_AUDIT.md](../warfire_asset_studio/P0_REUSE_AUDIT.md) 与 [PROGRESS.md](../warfire_asset_studio/PROGRESS.md)。
 - P1：真实人偶静态 GLB 经 UI/API 入库、检查、模板绑定、动作生成、动态 GLB 导出、Godot 4.8 实例化播放（18 骨/18 bind/`elbow_test` 0.5s 65°），静态建筑旁路，失败重试、缓存与重启恢复。
-- P2-P6：按 `docs/05_TASKS.md` 递进：批量三独立步骤与资源库、图集/遮罩/音效双产物、fal 模拟/真实单件入口（默认关）、骑乘/复杂资产、13 页验收与离线安装包。
+- P2-P6：按 `docs/05_TASKS.md` 递进：批量三独立步骤与资源库、图集/遮罩/音效双产物、fal 队列与 Rodin/TRELLIS/Ark 模拟及需用户当次确认的真实单件入口（默认关）、骑乘/复杂资产、13 页验收与自包含离线安装包；真实付费调用与正式美术人工验收另列，不随自动化测试自动通过。
 
 ## 7. UNSET / DEFERRED / 后续任务
 

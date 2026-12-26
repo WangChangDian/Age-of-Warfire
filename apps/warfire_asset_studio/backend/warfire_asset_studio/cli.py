@@ -8,7 +8,7 @@ from typing import Any
 
 from . import __version__, db
 from .config import Settings, load_settings
-from .environment import probe_environment
+from .environment import effective_tool_path, probe_environment
 from .godot_verify import verify_glb
 from .importer import ImportRejected, import_glb_bytes
 from .pipeline import JobRunner, compact_inspection
@@ -113,7 +113,7 @@ def cmd_status(args: argparse.Namespace) -> int:
 def cmd_verify_godot(args: argparse.Namespace) -> int:
     settings = _settings(args)
     report = verify_glb(
-        godot_path=settings.godot_path, glb_path=args.glb, out_dir=args.out,
+        godot_path=effective_tool_path(settings, "godot_path"), glb_path=args.glb, out_dir=args.out,
         mode=args.mode, expected_bones=args.bones, expected_action=args.action,
         require_bend=(args.mode == "rig" and not args.no_bend_check),
     )

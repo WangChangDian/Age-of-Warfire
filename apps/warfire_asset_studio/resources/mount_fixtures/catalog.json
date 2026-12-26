@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "fixtures": [
+    {
+      "mount_type": "horse",
+      "name": "战马（开发夹具）",
+      "glb": "horse.glb",
+      "kind": "mount",
+      "rig_template_id": "standard_quadruped_14",
+      "bones": [
+        "root",
+        "spine",
+        "neck",
+        "head",
+        "tail_0",
+        "tail_1",
+        "leg_FL_upper",
+        "leg_FL_lower",
+        "leg_FR_upper",
+        "leg_FR_lower",
+        "leg_BL_upper",
+        "leg_BL_lower",
+        "leg_BR_upper",
+        "leg_BR_lower"
+      ],
+      "actions": [
+        "quadruped_idle",
+        "quadruped_walk"
+      ],
+      "seats": [
+        {
+          "id": "seat_0",
+          "name": "骑手位",
+          "bone": "spine",
+          "offset": [
+            0.0,
+            0.0,
+            0.46
+          ],
+          "rotation_deg": [
+            0,
+            0,
+            0
+          ],
+          "pose": "cross_saddle"
+        }
+      ],
+      "wheels": [],
+      "root_bone": "root",
+      "fixture": true,
+      "data_grade": "development_fixture",
+      "origin": "WAS 项目自有 procedural fixture",
+      "license": "项目自有开发夹具，不是正式游戏美术资产",
+      "limitations": []
+    },
+    {
+      "mount_type": "elephant",
+      "name": "战象（开发夹具）",
+      "glb": "elephant.glb",
+      "kind": "mount",
+      "rig_template_id": "standard_quadruped_14",
+      "bones": [
+        "root",
+        "spine",
+        "neck",
+        "head",
+        "tail_0",
+        "tail_1",
+        "leg_FL_upper",
+        "leg_FL_lower",
+        "leg_FR_upper",
+        "leg_FR_lower",
+        "leg_BL_upper",
+        "leg_BL_lower",
+        "leg_BR_upper",
+        "leg_BR_lower"
+      ],
+      "actions": [
+        "quadruped_idle",
+        "quadruped_walk"
+      ],
+      "seats": [
+        {
+          "id": "seat_0",
+          "name": "驭手位",
+          "bone": "spine",
+          "offset": [
+            0.0,
+            -0.25,
+            0.48
+          ],
+          "rotation_deg": [
+            0,
+            0,
+            0
+          ],
+          "pose": "seated_elephant"
+        },
+        {
+          "id": "seat_1",
+          "name": "乘员位",
+          "bone": "spine",
+          "offset": [
+            0.0,
+            0.28,
+            0.48
+          ],
+          "rotation_deg": [
+            0,
+            0,
+            0
+          ],
+          "pose": "seated_elephant"
+        }
+      ],
+      "wheels": [],
+      "root_bone": "root",
+      "fixture": true,
+      "data_grade": "development_fixture",
+      "origin": "WAS 项目自有 procedural fixture",
+      "license": "项目自有开发夹具，不是正式游戏美术资产",
+      "limitations": [
+        "象鼻不承诺自动可动骨骼控制"
+      ]
+    },
+    {
+      "mount_type": "chariot",
+      "name": "战车（开发夹具）",
+      "glb": "chariot.glb",
+      "kind": "chariot",
+      "rig_template_id": "vehicle_chassis_4",
+      "bones": [
+        "root",
+        "chassis",
+        "wheel_L",
+        "wheel_R"
+      ],
+      "actions": [
+        "chariot_idle",
+        "chariot_roll"
+      ],
+      "seats": [
+        {
+          "id": "seat_0",
+          "name": "驾驶员/弓箭手位",
+          "bone": "chassis",
+          "offset": [
+            0.0,
+            -0.1,
+            0.55
+          ],
+          "rotation_deg": [
+            0,
+            0,
+            0
+          ],
+          "pose": "standing_chariot"
+        },
+        {
+          "id": "seat_1",
+          "name": "乘员位",
+          "bone": "chassis",
+          "offset": [
+            0.0,
+            0.38,
+            0.55
+          ],
+          "rotation_deg": [
+            0,
+            0,
+            0
+          ],
+          "pose": "standing_chariot"
+        }
+      ],
+      "wheels": [
+        {
+          "bone": "wheel_L",
+          "side": "L"
+        },
+        {
+          "bone": "wheel_R",
+          "side": "R"
+        }
+      ],
+      "root_bone": "root",
+      "fixture": true,
+      "data_grade": "development_fixture",
+      "origin": "WAS 项目自有 procedural fixture",
+      "license": "项目自有开发夹具，不是正式游戏美术资产",
+      "limitations": []
+    }
+  ]
+}

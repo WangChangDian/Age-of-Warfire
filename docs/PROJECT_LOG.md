@@ -14,6 +14,55 @@
 
 ## 2. 近期摘要
 
+### 2026-12-26（Warfire Asset Studio 第四轮独立复验通过核心内部验收，非阻断加固项归档）
+
+- 监督者 `ROUND4_REPORT.md`（16:59 冻结）确认：**本机内部 V1.0 主流程验收通过，未发现剩余 S0/S1**；R3-01（源码/Release/安装包后端 30/30 哈希一致）、R3-02（staging 失败保留旧 App）与 R3-03（渲染缓存篡改不再命中）已由独立复验关闭。R4-01～R4-06 为非阻断 S2/S3 加固项，涉及渲染缓存内容完整性、安装器非事务窗口、P3 并发/交换、发布/P5 崩溃窗口、前端异步残余与交付许可/包卫生，进入后续生产加固，不阻断本机内部验收。
+- 第四轮独立实测：后端 **100/100（204.007s）** + 前端 typecheck/build；Rust **8/8**；9 组对抗/回归探针通过；UI smoke 18 图、Generation 5 图、P6 remediation **4/4**（每次 6 图）；`A11Y_UI_OK`；内存堆 +314,900 B、rAF 66/66 最终 0；性能探针渲染 15.295s、compose 3.5s、峰值 RSS 80.6MB；`package_verify --smoke`、严格签名、源码同步 30/30、无孤儿后端/端口均通过。
+- 最终交付仍保持边界：ad-hoc 签名 `.app` 仅本机内部使用，不是 Developer ID/公证对外发行物；真实 Ark/fal 付费单件、正式复杂 GLB/人工美术审核、Tauri 原生桌面人工逐项操作、Retina 2×/长时间浸泡/GPU 独立显存未执行。开发侧完成本地提交、未 push。详见 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md` 与 `.supervision/ROUND4_REPORT.md`。
+
+### 2026-12-26（Warfire Asset Studio 第三轮监督整改与全新隔离复验，开发自测/待独立复验）
+
+- 按 `.supervision/HANDOFF_ROUND3.md` / `ROUND3_ISSUES.md` 完成 R3-01～R3-13 开发方整改：最终 Release/安装包与工作树后端 30/30 文件哈希一致（新增 `tests/package_source_sync.py`）；`install_app.sh` staging/回滚故障注入 7/7；渲染缓存命中前全量校验 record/manifest/quality/Godot/文件与帧哈希；P3 时间轴重跑 Godot、遮罩 staging 验证后原子替换并可回滚；P5 pose/轮轴/空 wheels/组合发布事务与并发一致性；P6 Generation 上传/分组可观察完成态并连续 4/4；发布 per-asset 锁/指针 CAS/唯一临时文件与 aborted outbox 保护；action 缓存纳入 `manual_ids`/source metadata；外部装备替换、旧 `id` 别名、派生 manifest/glTF 扩展索引严格校验；模板音效统一同步与缺失硬失败；Cargo SBOM 377 个锁定 crate 离线许可与验证器阻断；前端 KeepAlive/资源清理、saving Undo 守卫、Generation 初始化/拆并锁、移动抽屉/键盘/Toast、Settings recheck 错误处理；`subprocess_env` 拒绝 `FAL_KEY` 及全部 `*_KEY`/`*_TOKEN`。
+- 在全新隔离副本 `/tmp/was_round3_isolated_20261226_a`（重建 CPython 3.13.16 venv + `npm ci`）实测：后端 **100/100（198.737s）** + 前端 typecheck/build；Rust **8/8**；监督探针 **9/9**；Cargo 许可 **16/16**；安装回滚 **7/7**；源码/包同步自测 **4/4** 且 **30/30** 匹配；`UI_SMOKE_OK` 18 截图/0 错误；`FRONTEND_REMEDIATION_UI_OK` 13 路由/0 错误；`GENERATION_UI_REGRESSION_OK` 5 截图/0 错误；`P6_REMEDIATION_UI_OK` **4/4**；`A11Y_UI_OK`；`MEMORY_PROBE_OK` 堆 +313,072 B、循环 65/65、blob 5/5；性能探针渲染 8×12×2 共 15.363s、峰值 RSS 80.6MB；隔离副本 Release **85.16 MiB / 92M**、2382 文件/98 Mach-O/514 SBOM/377 Cargo crates，严格签名、迁移启动、临时安装与清理通过。
+- 主工作区 Release 与 `~/Applications/Warfire Asset Studio.app` 已按最终源码重建/安装并保留 `.previous`；`generation.py` SHA-256 `402dd04d788238a6d8845c4c773f98351e2b1c8ec748eb077a9606de0d3888e5`；目标端口无监听、无 PPID=1 Python。R3-01～R3-13 与历史 WAS/SUP2 问题仍 OPEN，等待监督独立复验；未修改 `.supervision/`，未 commit/push；真实付费调用、正式复杂美术人工审核与 Tauri 原生桌面人工验收仍未执行。详见 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`。
+
+### 2026-12-26（Warfire Asset Studio 第二轮监督整改与全新隔离复验，开发自测/待独立复验）
+
+- 按 `.supervision/HANDOFF_ROUND2.md` / `ROUND2_ISSUES.md` 完成残余整改：`actions` 缓存键纳入 sockets 依赖并校验 manifest files/哈希；语义损坏 manifest 阻断与 glTF 嵌套索引全量校验；外部装备持久化与发布 outbox/指针一致性；running 取消单事务原子收口与重启恢复；P3 时间轴/音效/`events.json`/打包音频同步、非循环不 fmod、Godot 真实播放/事件/音频与遮罩重验；P4 fal 队列传输（可注入 HTTP client）、Rodin v2/TRELLIS.2 契约、一次性服务端 nonce/快照/闸门/退避/`not_submitted` 恢复；P5 真实骑手动作保留/校验/root-hips evaluator/座位轮轴/组合版本锁定/原子发布；P6 `initializeStore` single-flight、拆并组最终态等待、多标签隔离/动态 KeepAlive、`activateTab` 立即推路由防旧导航覆盖、>8 缓存视图草稿保持、失败与竞态；子进程 env 白名单；正式 `a11y_ui.py`；模板运行时重播种与交叉校验；文档口径修正。
+- 在全新隔离副本（`/tmp/was_round2_isolated_20261226_a`，排除生成物、新建 CPython 3.13.16 venv 并 `pip install -r requirements.lock`、`npm ci`）实测：后端 **85/85（172.150s）** + 前端 typecheck/build；Rust **8/8**；监督定向/对抗探针 **8/8**；`UI_SMOKE_OK` 18 截图/0 错误；`FRONTEND_REMEDIATION_UI_OK` 13 路由@480px/0 错误；`P6_REMEDIATION_UI_OK` **2/2**（各 6 截图/0 错误；修复首跑暴露的拆并组中间态等待竞态）；`MEMORY_PROBE_OK` 堆 +332,868 B、循环 61/61、活跃 0、blob 5/5；`performance_probe` 8×12×2 渲染 15.667s、峰值 RSS 80.2MB；`A11Y_UI_OK`；隔离副本 Release **82.18 MiB / 87M**、1733 文件/98 Mach-O/514 SBOM、严格签名、迁移启动与临时安装/清理通过。
+- 最终包已重构建并安装到 `~/Applications/Warfire Asset Studio.app`（保留 `.previous`）；包内自包含 CPython 3.13.18 + 24 wheel、SBOM/许可证/锁文件齐全，无 Homebrew Python 依赖或 `.venv`/测试/字节码；`package_cleanup --all --verify-none` found=0/residual=0，目标端口无监听。所有 WAS/SUP2 监督问题仍 OPEN，等待监督独立复验；未修改 `.supervision/`，未 commit/push；真实付费调用、正式复杂美术与 Tauri 原生桌面人工验收仍未执行。详见 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`。
+
+
+### 2026-12-26（Warfire Asset Studio P6 验收缺口补齐与性能复核，仍待独立复验）
+
+- 补齐原 7 个“部分通过”项：资产库文件夹/多 GLB 导入与批量选择；AI 建模参考图按目录/命名归并与视图标签规范化、勾选拆分/合并、Canvas 拼版切分确认门禁；GlbViewer 三维射线权重笔刷与撤销/重做，Blender Top-4/归一化/25°变形复检；收剑 `socket_switch` 固定辅助骨逐帧烘焙（切换帧保持世界姿态、随后对齐 sheath.R）并修复多动作导出残留姿态污染；闭孔修复/法线重算/安全减面候选预览与确认发布；Compare 真实四窗、A–D 独立选择与真实帧耗时降级；性能探针扩展统一内存/进程组 RSS/切换延迟。
+- 实际验证：`run_tests.sh` → 后端 **61 tests OK（106.751s）** + Vue typecheck/Vite build；`UI_SMOKE_OK`、`FRONTEND_REMEDIATION_UI_OK`、`P6_REMEDIATION_UI_OK` 三条真实 Chrome 回归浏览器错误均为 0；`test_p6_remediation` 4/4 覆盖破洞 4→0 边界边、减面 5504→3026 三角面、权重笔刷命中/归一化/未命中失败、收剑辅助骨候选及 Blender 重导入（切换帧误差约 5×10⁻⁷、其他动作跟手约 2×10⁻⁷）。Apple M5 / 24GB 统一内存四窗 Metal 实测 16.7ms/约60fps（74 帧样本）。
+- 5 标签×20 次 `memory_probe.py`：JS 堆 10,115,308→10,628,424 bytes（+513,116）、Chrome 进程组 RSS 1164.59→1176.47 MB（+11.88 MB，共享页可能重复计）、后端 RSS 66.34→66.36 MB、切换平均 28.56ms/最大 208.32ms、循环 61/61 最终 0、音频 0/0、blob 5/5、浏览器错误 0。Chrome 不暴露独立 GPU 显存分配，未做长时间浸泡/Retina 2× 压力。
+- 最终 Release `.app` 64.15 MiB / 磁盘 71M，已重装 `~/Applications/Warfire Asset Studio.app`；安装副本包含新 Blender 适配脚本并完成后端导入复核。`docs/warfire_asset_studio/acceptance_results.csv` 由 47 通过/7 部分通过更新为 54 通过（边界与未人工/未付费项另列 QA/STATUS）；所有监督问题 WAS-001–018 仍为 OPEN 等待独立复验，未发起任何真实付费 AI 请求，未修改 `.supervision/`。
+
+### 2026-12-26（Warfire Asset Studio SUP2-01/02/09 打包与运行态安全整改，开发自测/待独立复验）
+
+- 将 release `.app` 改为 pinned python-build-standalone CPython 3.13.18 + 24 个固定 SHA-256 wheel 的自包含载荷，移除 `.venv`/`pyvenv.cfg`/测试/字节码；构建执行 `npm ci`、Cargo `--locked`、载荷清理、SBOM/许可证生成、由内到外签名和 `codesign --verify --deep --strict`，`install_app.sh` 严格验签并支持 staging 失败回滚。
+- sidecar 改用最小环境白名单（`WAS_API_TOKEN` 只走 env、日志脱敏、`WAS_PARENT_PID`、进程组回收），新增仅按 Python + 精确模块签名安全清理旧后端的 `package_cleanup.py`；自测 Rust 8/8、迁移路径启动冒烟、两次临时安装、安装失败回滚、PPID=1 清理与父进程死亡回收均通过。SUP2-01/02/09 及监督问题仍待独立复验；未提交、未推送、未修改 `.supervision/`。详见 [docs/warfire_asset_studio/PACKAGING.md](warfire_asset_studio/PACKAGING.md) 与 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`。
+
+### 2026-12-26（Warfire Asset Studio 首轮监督整改开发自测，状态 OPEN/待独立复验）
+
+- 读取 `.supervision/HANDOFF.md` / `ISSUES.md` 后优先整改 WAS-001–018，未修改 `.supervision/`，未自行关闭问题；P2 保持“整改中/待复验”，P3 标为进行中并暂停扩新功能。
+- 修复父产物内容哈希缓存碰撞、批量装备合并/清除、预览候选隔离、发布恢复与版本回滚审计；修复排队取消/批量 PUT 原子性/显式版本/损坏 manifest/畸形 GLB/节点世界变换；补齐 480px 抽屉、浅色语义变量、后台停 RAF/音频/监听、一次性 WebSocket 票据、环境变量令牌与构建卫生、模板单一事实源与可选工具真实探测。
+- 开发自测包括后端 57 项 unittest、监督对抗脚本、前端类型检查/生产构建、真实 Chrome 整改专项及 5 标签 ×20 次 JS 堆/生命周期探针（最终 +443,808 bytes、循环 61/61、活跃 0、blob 5/5）；追加核对 Hyper3D Gen2 官方调用示例后，收紧为仅参考图→静态 GLB（纯文字拒绝），补齐 Ark 公网 HTTPS 参考图 URL 安全下载/本地副本、原始 HTTPS `image_url` 优先、固定查询源、无 Bearer 结果下载、SSRF/大小/哈希校验和无网络协议测试。真实付费 AI、正式复杂美术、人工桌面逐项验收与监督独立复验仍待完成。详见 [warfire_asset_studio/PROGRESS.md](warfire_asset_studio/PROGRESS.md)、`.development/FIX_LOG.md`、`.development/TEST_RESULTS.md`。
+
+### 2026-12-26（轻量版 Warfire Asset Studio V1.0 基线交付，阶段验收待独立复验）
+
+- 在 `apps/warfire_asset_studio/` 建立 P0–P6 可运行基线（不得据此宣称阶段验收通过）：P1 单件绑定/Godot，P2 批量三步骤/装备/动作/对比，P3 八方向 12fps 双通道图集/遮罩/事件时间轴/Godot 验收，P4 模拟静态生成与火山引擎 Ark Hyper3D Gen2 闸门适配，P5 独立四足/战象/战车/双座组合与根运动抑制，P6 安装包/KeepAlive 标签/帮助键盘焦点/主题与响应式检查。
+- 交付 release `.app` 并安装到 `~/Applications/Warfire Asset Studio.app`；包内打包后端/隔离 Python 环境/资源夹具/交接契约/复用工具，安装版工作区为 `~/Library/Application Support/Warfire Asset Studio/workspace`。后端自动化测试、前端构建、UI 冒烟、性能探针与安装版包内自启动已验证；测试/性能/验收结果见 [warfire_asset_studio/PROGRESS.md](warfire_asset_studio/PROGRESS.md)、[QA_RESULTS.md](warfire_asset_studio/QA_RESULTS.md)、[PERFORMANCE.md](warfire_asset_studio/PERFORMANCE.md)。
+- 安全/成本边界：ARK_API_KEY 只从运行环境读取，未写入仓库、SQLite、API 或日志；开发/自动测试未发起真实付费请求。真实 Ark/fal 单件调用、正式复杂美术与人工视觉验收保留未实测/待授权；未修改 `art_assets/**` 或正式游戏内容包/地图/权威模拟。
+
+### 2026-12-26（轻量版 Warfire Asset Studio V1.0 P0/P1 完成，状态 DONE_P0_P1）
+
+- 按 ADR-0028 与 `WarfireAssetStudio/` 交接包实现独立本地工作台 `apps/warfire_asset_studio/`：FastAPI/WebSocket + SQLite 控制面、Vue 3/TypeScript/Three.js 中文 UI、Tauri 2 单 sidecar 壳、Blender 模板绑定/Godot 4.8 导入验证与独立 CLI；未重建旧重型生产引擎，原件只读、版本只增不改。
+- P1 实测：后端 9/9 端到端通过；前端 typecheck/build 通过；真实浏览器 UI 冒烟 `UI_SMOKE_OK` 零浏览器错误；Tauri `cargo test` 2/2 与 debug `.app` 启动/关闭确认/后台继续/退出清理通过。证据与启动方式见 [warfire_asset_studio/PROGRESS.md](warfire_asset_studio/PROGRESS.md)。
+- 边界：UniRig/Kimodo 未安装、TRELLIS.2 未安装、无真实付费请求；复杂资产与人工美术审核未验收；P2–P6 继续进行。保留此前的 `WarfireAssetStudio/START_CODEX.md` 用户改动、`art_assets/**` 与其他无关未跟踪文件，未修改其内容。
+
 ### 2026-12-25（清理旧 Warfire Asset Studio / Asset Pipeline 技术栈，状态 DONE）
 
 - 负责人确认废弃旧桌面资产生产栈；已删除仓库内 `tools/asset_studio`、`tools/asset_pipeline`、专用文档/ADR、构建产物、旧 Godot 测试导入产物与 3 个亚述战车临时脚本；保留 `art_assets/**`、`tools/art_pipeline` 基线、`tools/blender_capability`、根 `.venv`、旧 Warfire Studio 归档与共享基础工具。

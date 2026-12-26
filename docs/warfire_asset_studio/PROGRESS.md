@@ -2,51 +2,174 @@
 
 > 唯一进度入口。每个阶段记录实际完成、测试证据、启动方式、已知问题与下一阶段任务；不把计划写成已完成。
 
-- 当前阶段：**P0 完成；P1 实施中**
-- 最近更新：2026-12-25
+- 当前阶段：**监督者第四轮独立复验（16:59 冻结）确认本机内部 V1.0 主流程验收通过、未发现剩余 S0/S1；R3-01/02/03 已关闭。R4-01～R4-06 为非阻断 S2/S3 生产加固项；真实付费单件、正式复杂美术人工审核与 Tauri 原生桌面人工验收仍未执行，ad-hoc 包仅本机内部使用**
+- 最近更新：2026-12-26
 - 现行架构：[ADR-0028](../adr/0028-lightweight-warfire-asset-studio.md)
 - 复用审计：[P0_REUSE_AUDIT.md](P0_REUSE_AUDIT.md)
+- 应用说明：[apps/warfire_asset_studio/README.md](../../apps/warfire_asset_studio/README.md)
 
 ## 阶段总览
 
 | 阶段 | 状态 | 完成标准摘要 |
 |---|---|---|
-| P0 复用检查 | **完成** | 环境/既有模块/移交基线/离线测试记录在 `P0_REUSE_AUDIT.md` |
-| P1 离线单件 | **进行中** | 静态人偶→检查→模板绑定→动作→动态 GLB→Godot；建筑旁路；失败重试/恢复/版本 |
-| P2 批量核心 | 待开始 | 04/09/12，三种勾选、模板覆盖、资源库、批量样例 |
-| P3 双产物 | 待开始 | 07/08/06，遮罩、八方向图集、音效事件、Godot 导入 |
-| P4 线上静态建模 | 待开始 | 仅静态图生 GLB，fal 队列/模拟响应/计费保护；真实调用不自动发起 |
-| P5 骑乘与复杂资产 | 待开始 | 05，战马/战象/战车，座位/乘员/根运动 |
-| P6 交付 | 待开始 | 13 页验收、安装包、性能/兼容/恢复记录 |
+| P0 复用检查 | **已完成并通过独立复核** | 环境/既有模块/交接基线/离线测试记录在 `P0_REUSE_AUDIT.md` |
+| P1 离线单件 | **核心验证通过** | 静态人偶纵切、真实 Blender 绑定/动作、Godot 导入与版本恢复测试通过 |
+| P2 批量核心 | **核心验证通过** | 批量快照/预检/执行、装备组合/清空、缓存父版本隔离、原子更新与取消恢复通过 |
+| P3 双产物 | **第四轮条件通过；R4-03 非阻断加固待办** | 八方向双通道图集/遮罩、时间轴/音效、Godot 真实播放/事件/音频与缓存主门禁通过；并发/交换原子性列 R4-03 |
+| P4 线上静态建模 | **第四轮条件通过；真实付费未测** | 仅静态图生 GLB；Ark/fal 传输契约、闸门、幂等与恢复测试通过；开发/自动测试未发真实请求 |
+| P5 骑乘与复杂资产 | **第四轮条件通过；R4-04 非阻断加固待办** | 四足/战象/战车夹具、骑手真实动作、pose/轮轴/版本锁定与基础发布通过；正式复杂 GLB 未验收 |
+| P6 交付 | **监督者第四轮核心内部验收通过（无 S0/S1）；R4-02/R4-06 等非阻断加固待办** | Release **85.16 MiB / 磁盘 92M**；2382 文件/98 Mach-O/514 SBOM/377 Cargo crates；严格签名/迁移启动/安装回滚/清理与源码 30/30 哈希通过；ad-hoc 包仅本机内部使用 |
+
+## 第四轮监督独立复验（2026-12-26 16:59 冻结，监督方报告）
+
+- `.supervision/ROUND4_REPORT.md` 结论：**本机内部 V1.0 主流程验收通过，未发现剩余 S0/S1**；`ROUND4_ISSUES.md` 中 R4-01～R4-06 为非阻断 S2/S3 加固项，不等同于零缺陷。
+- R3-01/02/03 已由监督方独立关闭：源码/Release/安装包后端 30/30 哈希一致（`generation.py=402dd04d…d3888e5`）；staging 失败保留旧 App，开发者 7/7 故障注入与监督独立注入通过；渲染缓存篡改 atlas/quality/Godot 后不再命中并重新渲染。
+- 第四轮独立实测：后端 **100/100（204.007s）** + 前端 typecheck/build；Rust **8/8**；9 组对抗/回归探针通过；UI smoke 18 图、Generation 5 图、P6 remediation **4/4**（每次 6 图）；`A11Y_UI_OK`；内存堆 +314,900 B、rAF 66/66 最终 0；性能 render 15.295s、compose 3.5s、峰值 RSS 80.6MB；`package_verify --smoke`、严格签名、清理与无孤儿进程通过。
+- R4-01～R4-06 后续生产加固范围：缓存 events/Godot 报告内容完整性；安装器切停与 `.previous` 事务边界；P3 并发与目录交换/逐帧校验；发布/outbox CAS、P5 全动作轮轴与 profile 快照；前端异步错误/快捷键/48dp 残余；SPDX token 级校验、npm/Cargo 许可证据与包内绝对路径/shebang 卫生。ad-hoc 包不得作为对外 Gatekeeper 分发物。
+- 未测边界保持：真实 Ark/fal 付费单件、正式复杂 GLB/人工美术审核、Tauri 原生桌面逐按钮人工验收、Retina 2×/长时浸泡/GPU 独立显存。
+
+## 第三轮监督整改与最终隔离复验（历史开发证据）
+
+- 已读取 `.supervision/HANDOFF_ROUND3.md`、`ROUND3_ISSUES.md` 及第三轮探针；未修改 `.supervision/`、未自行关闭问题、未 commit/push。
+- R3-01～R3-13 整改摘要：最终 Release/安装与工作树后端 30/30 文件哈希一致；`install_app.sh` 备份就绪前不触碰旧 App，staging/rename/最终校验故障注入 7/7 保留旧版；渲染缓存命中前校验 record/manifest/quality/Godot/profile/路径/全部文件与帧 SHA-256/bytes，失败淘汰重渲染；P3 时间轴重跑 Godot、遮罩 staging 验证后原子替换并可回滚；P5 pose/轮轴/空 wheels/组合事务；P6 Generation 上传/分组可观察完成态、P6 连续 4/4；per-asset 发布锁/CAS、唯一临时文件+fsync、aborted outbox 禁止重启自动发布；action 缓存纳入 manual/source 元数据并校验保护逻辑；外部装备替换/旧 id 别名/派生 manifest/glTF 扩展索引严格校验；模板音效统一同步并硬失败；Cargo 377 个锁定 crate 离线许可与验证器阻断；前端 KeepAlive/资源清理、saving Undo、Generation 初始化/拆并锁、48dp/inert/键盘/Toast/Settings 错误处理；`subprocess_env` 拒绝 `FAL_KEY` 等敏感变量。
+- 在全新隔离副本 `/tmp/was_round3_isolated_20261226_a`（重建 CPython 3.13.16 venv + `npm ci`）实测：后端 **100/100（198.737s）** + 前端 typecheck/build；Rust **8/8**；监督探针 **9/9**；Cargo 许可 **16/16**；安装回滚 **7/7**；源码/包同步自测 **4/4** 且 **30/30** 匹配；`UI_SMOKE_OK` 18 截图/0 错误；`FRONTEND_REMEDIATION_UI_OK` 480px 13 路由/0 错误；`GENERATION_UI_REGRESSION_OK` 5 截图/0 错误；`P6_REMEDIATION_UI_OK` **4/4**（每次 6 截图/0 错误）；`A11Y_UI_OK`；`MEMORY_PROBE_OK` 堆 +313,072 B、RAF 65/65 最终 0、blob 5/5；性能探针 8×12×2 渲染 15.363s、峰值 RSS 80.6MB；隔离 Release 85.16 MiB/92M、2382 文件/98 Mach-O/514 SBOM/377 Cargo crates，严格签名/迁移启动/临时安装/清理通过。
+- 主工作区 Release 与 `~/Applications/Warfire Asset Studio.app` 已按最终源码重建/安装并保留 `.previous`；`package_cleanup.py --all --verify-none` found=0/residual=0，目标端口无监听；工作树、Release、安装包后端 30/30 文件 SHA-256 一致（`generation.py=402dd04d…d3888e5`）。
+- **第三轮交付时点边界**：真实 Ark/fal 付费单件、正式复杂 GLB/人工美术审核、Tauri 原生桌面窗口逐项人工体验、长时间浸泡/Retina 2×/GPU 独立显存未执行；当时 R3-01～R3-13 待独立复验，后续由第四轮关闭 R3-01/02/03 并转列 R4-01～R4-06 非阻断加固。此前第二轮章节的 85 tests/82.18 MiB/1733 files 等为历史记录。
+
+## 第二轮监督整改与最终隔离复验（2026-12-26，待独立复验）
+
+- 本轮已读取 `.supervision/HANDOFF_ROUND2.md`、`ROUND2_ISSUES.md` 与对应探针；未修改 `.supervision/`，未 commit/push，未自行关闭任何监督问题。
+- 已完成 SUP2-01～10 与 WAS 残余整改（详见 `.development/FIX_LOG.md` 第二轮表格）：action socket 缓存依赖、running 取消原子/恢复、语义 manifest 与 glTF 全量索引、外部装备持久化、发布 outbox/指针一致性、P3 原子时间轴与真实 Godot 音视频、P4 fal 队列/确认 nonce/闸门/退避、P5 真实骑手动作与 evaluator、P6 initializeStore/拆并组最终态等待/多标签隔离/动态 KeepAlive、子进程 env 白名单、A11y 与模板重播种、文档口径修正。
+- 在全新隔离副本 `/tmp/was_round2_isolated_20261226_a`（重建 CPython 3.13.16 venv + `npm ci`）实测：后端 **85/85（172.150s）** + 前端 typecheck/build；Rust **8/8**；监督探针 **8/8**；`UI_SMOKE_OK` 18 截图/0 错误；`FRONTEND_REMEDIATION_UI_OK` 13 路由@480px/0 错误；`P6_REMEDIATION_UI_OK` **2/2**（各 6 截图/0 错误）；`MEMORY_PROBE_OK`（堆 +332,868 B、循环 61/61、活跃 0、blob 5/5）；性能探针（8×12×2 渲染 15.667s、峰值 RSS 80.2MB、四窗 16.7ms/约60fps）；`A11Y_UI_OK`；Release 82.18 MiB/87M、1733 文件/98 Mach-O/514 SBOM、严格签名、迁移启动与临时安装/清理通过。
+- 最终包已安装到 `~/Applications/Warfire Asset Studio.app`（保留 `.previous`）；`package_cleanup --all --verify-none` found=0/residual=0，目标端口无监听。
+- **未执行**：真实 Ark/fal 付费单件、正式复杂 GLB/人工美术审核、Tauri 原生桌面窗口人工逐项验收、长时间浸泡/Retina 2×、监督独立复验。以下首轮记录中的 61 tests、64.15 MiB、KeepAlive max=8 等为历史快照，已被本节取代。
+
+## 首轮监督整改状态（2026-12-26，待独立复验）
+
+- 已读取 `.supervision/HANDOFF.md` 与 `.supervision/ISSUES.md`，未修改 `.supervision/`，未自行关闭任何监督问题。
+- 已修复并开发自测：WAS-001 父版本内容哈希缓存、WAS-002 批量装备合并/清除、WAS-003 顶栏假保存、WAS-004 排队取消状态同步、WAS-005 原子批量更新、WAS-006 显式版本严格解析、WAS-007 损坏清单阻断、WAS-008 畸形 GLB 受控拒绝、WAS-009 节点世界变换包围盒、WAS-010 禁用假控件、WAS-011 生命周期/资源释放、WAS-012 语义主题与 480 窄窗、WAS-013 可恢复发布、WAS-014 候选预览隔离、WAS-015 版本提升/回滚审计与前端入口、WAS-016 公开健康检查、WAS-017 令牌传递/一次性 WebSocket 票据/构建卫生、WAS-018 模板单一事实源与可选工具真实探测。
+- 以上是开发方自测结论，不是监督关闭记录；状态统一为 **OPEN / 待监督独立复验**。详细修复与证据见 `.development/FIX_LOG.md`。
 
 ## P0 记录（2026-12-25）
 
 - 已完整读取 `WarfireAssetStudio/`（README、START_CODEX、docs、ui specs/13 张图、contracts、baseline、examples、tests）。
-- 已执行：`tests/offline.py` 通过；`tests/engine.py` 通过 `MANNEQUIN_OK`；`game/godot/tests/run_art_pipeline_tests.gd` 通过 3932 checks。
+- 已执行：`tests/offline.py` 通过（`OFFLINE_OK | UI 13 | GLB 7+2 | payload contract | batch fixture`）；`tests/engine.py` 通过 `MANNEQUIN_OK`（18 骨/18 bind/`elbow_test`，右前臂约 65°）；`game/godot/tests/run_art_pipeline_tests.gd` 通过 3932 checks。
 - 已发现既有基线问题：`tools/ci.sh quick` 在 `check_p1d_age_budget` 缺 `tools/fixtures/p1d_age_budget_scenario.json`；根 `.venv` 缺 numpy 导致旧 `tools/art_pipeline/test_art_pipeline.py` 无法运行；不阻塞本 App，已记录。
 - 交接包 `SHA256SUMS` 仅 `START_CODEX.md` 因负责人写入绝对路径而失配，未覆盖该文件。
 
-## P1 实施日志
+## P1 基线记录（2026-12-26，待独立复验）
 
-- 待填：App 骨架、SQLite API、Blender 绑定、Godot 验证、UI 页面、自动化测试与启动方式。
+### 已交付
 
-## 启动方式（P1 完成后补充准确命令）
+- 本地 FastAPI + WebSocket 控制面（仅 `127.0.0.1`、随机会话令牌、Bearer/Origin 校验）；SQLite 持久化资产、版本、任务、事件、设置与资源库。
+- 纯标准库 GLB 检查器：文件头/分块/accessor 边界、顶点有限性、焊接拓扑/边界边/非流形/退化面、法线、材质/贴图、尺度/贴地、骨骼/权重/未绑定顶点、动画时长。
+- Blender 5.3.1 后台绑定适配器：按包络映射 18 骨标准模板、自动权重、Top-4 归一化、未绑定顶点阻断、`elbow_test` 动作（0s 0° → 0.5s 65° → 1s 0°）、实际变形评估、保存可编辑 `.blend` 与新 GLB；原件不覆盖。
+- 既有绑定/动画 GLB 默认复用且字节不变；静态建筑/环境自动跳过绑定与动作，支持一方向静态导出。
+- Godot 4.8 真实导入/实例化验证：临时工程导入 GLB、禁用动画优化复验 18 骨/18 bind/`elbow_test` 0.5s 65°±0.5°；校验失败阻断新版本发布。
+- 任务器：独立队列线程、断点检查点、失败隔离、重试累加 attempt、内容哈希缓存、增量复用、取消、队列暂停、重启中断标记；版本只增不改。
+- Vue 3 + TypeScript + Three.js 中文工作台：标题/标签/导航骨架、资产库、模型检查、骨骼绑定、动画、渲染导出、任务中心、系统设置及真实 Three.js 预览；其余高级页明确标注阶段状态。
+- Tauri 2 桌面壳：单 Python sidecar 进程组，随机端口/令牌，关闭确认弹窗（后台继续运行 / 终止任务并退出），窗口恢复，最小能力与 CSP。
+- 资源模板配置 `resources/templates.json`、统一 CLI、开发/构建/测试脚本与 `README.md`。
 
-- 后端：`apps/warfire_asset_studio/scripts/run_backend.sh`
-- 前端开发：`apps/warfire_asset_studio/scripts/run_frontend.sh`
-- 全链路验证：`apps/warfire_asset_studio/scripts/run_tests.sh`
-- 桌面 App（P1/P6）：`apps/warfire_asset_studio/scripts/build_app.sh`
+### 实际验证
 
-## 已知问题 / 未验证
+- 后端 P1 端到端：`apps/warfire_asset_studio/scripts/run_tests.sh` → **9/9 通过**（30.7s）；覆盖静态人偶完整绑定/导出/Godot、已有绑定跳过重绑并保留字节、带贴图已有动画基线、静态建筑旁路、版本递增、缓存命中、Godot 失败后检查点恢复重试不重复发布、损坏 GLB 拒绝、开放边告警。
+- 前端：`vue-tsc --noEmit` 与 Vite 生产构建通过（92 modules；Three.js 单 chunk >500KB 为已知非阻断警告）。
+- UI 真实浏览器冒烟：`tests/ui_smoke.py` → `UI_SMOKE_OK`，零浏览器错误；真实导入 `mannequin_static.glb`、检查、绑定、播放、八方向预览、导出、任务中心、设置；截图位于 `build/warfire_asset_studio_ui/screens/`（01/03/06/08/10/11/13）。
+- CLI 冒烟：导入 `mannequin_static.glb` → `run rig` → `version=v0002`、`godot=True`。
+- Tauri：`cargo test` 2/2 通过；`cargo check` 通过；debug `.app` 构建并真实启动，验证 close 弹窗、“后台继续运行”后 sidecar 存活与窗口恢复、“终止任务并退出”后进程/端口清理。
+- P0 复用检查：`tests/offline.py`、`tests/engine.py`、既有 Godot 美术测试通过（详见上文）。
 
-- 交接包测试未在真实付费云服务上执行（约束要求开发/测试禁止发起收费请求）。
-- UniRig/Kimodo 未安装，TRELLIS.2 不在 MacBook 安装；P1 使用模板 + Blender 自动权重降级。
-- 既有 `tools/ci.sh quick` 在 `check_p1d_age_budget` 因缺旧 fixture 提前退出，不能宣称仓库全量 quick 通过。
-- P2-P6 尚未实现；其余页面的占位必须在界面明确标注阶段状态，不伪造完成状态。
+### 已知问题 / 未验证（P1 边界）
 
-## 下一阶段任务
+- UniRig/Kimodo 未安装；TRELLIS.2 按约束不在 MacBook 安装；当前使用模板 + Blender 自动权重降级，不宣称外部 Provider 推理可用。
+- 外部付费建模未调用（P4 范围；开发/测试禁止真实付费请求）。
+- 正式体量复杂资产（四足/骑乘/战车/机械）与人工美术审核未验收；样例资产 `formal_gameplay_asset=false`。
+- 既有 `tools/ci.sh quick` 在缺失旧 fixture 处提前退出，不能宣称仓库全量 quick 通过。
+- Tauri 当前为本地 ad-hoc/开发构建，未做 Developer ID 签名与公证（本项目只需要本机使用）。
+- P2–P6 尚未完成；各阶段完成后在此逐项补充实测证据。
 
-1. 完成 P1 后端 API/SQLite/Job runner：导入、检查、绑定、静态旁路、重试、恢复、版本。
-2. 完成 P1 前端高保真中文工作台（优先 01/13/03/06/08/10/11）与真实 Three.js 预览。
-3. 跑通 `mannequin_static.glb`、`mannequin_rig.glb`、静态样本的端到端测试与 Chrome/桌面截图。
-4. 完成 Tauri 本地服务壳最小启动验证；更新 P1 证据后进入 P2（批量核心）。
+## P2 整改记录（2026-12-26，待独立复验）
+
+- 后端：批量快照/预检/冻结、三步骤显式开关、单行覆盖与锁定、单位/文明模板解析与歧义阻断、首件独立预览、缓存复用正式执行、失败行检查点重试、`row-rounds` 单行新轮次、同资产版本写入串行保护。
+- 装备：SQLite 装配草稿与不可变装配记录；内置 8 件项目自有 procedural fixture（明确 `development_fixture`），左右手/剑鞘/背/腰挂点校验；真实静态装备 GLB 路径导入分支；Blender 刚性 100% 权重跟随与 follow-check；Godot `skin` 模式真实导入；替换显示旧件、不允许盾牌挂武器位。
+- 动作：动作库 `elbow_test/idle/walk/attack/block/draw_weapon`；Blender 多动作生成与导出；动作策略 `only_missing/keep/replace`；手工片段保护；`attack_peak` 与 `socket_switch` 事件写入 manifest；72% 缩放骨架复用同一动作通过 Godot。
+- 前端：01 资产库跨筛选勾选持久化并进入 09；04 装备挂点真实拖放/局部变换/保存/应用；09 服务端预检计数、三步骤、行覆盖、预览/执行/重试；12 双视口独立资产+版本选择、镜头轨道同步、播放时间轴与保存对比组。
+- 测试：`test_p2_batch.py` 6 项通过（含 batch.json 6/5/3/2/1、排除保持、QA10 指纹只影响单行、首件缓存不重复版本、失败行只补失败阶段、不同身高动作复用、剑鞘挂点与事件）；扩展 `ui_smoke.py` 真实完成 01→09 预览执行→04→12，输出 `04_equipment.png`、`09_batch.png`、`12_compare.png`，零浏览器错误。
+
+## P3 既有实现记录（2026-12-26，进行中/待复验）
+
+- 实现可复用的 Blender 批渲染器 `render_sprites.py`：复用 `tools/art_pipeline/blender_batch_render/camera_rig.py` 的正交相机（Yaw 45°/Elevation 30°）、主光+冷补光+背光、AgX、透明背景；支持 8 方向、12 FPS、Beauty+同位灰度遮罩双通道。
+- 使用 Pillow + 既有 `tools/art_pipeline/atlas_builder/build_atlases.py` 完成自动裁切、统一缩放/锚点、图集/遮罩图集打包和机器质量门禁；动态 1s 循环验证 96 帧 + 96 遮罩帧（各 8×12 单元格），静态建筑验证 1 方向 1 帧。
+- 遮罩语义：灰度 RGB（白=全染、黑=禁染、灰=过渡）× 覆盖 Alpha；Godot 4.8 验收场景真实导入图集并验证 96 单元格、12fps 循环帧映射、暂停/逐帧、八方向、8 阵营色共享图集、事件单次触发与锚点。
+- 前端：08 图集/遮罩预览与独立输出选择、07 灰度遮罩像素编辑/50 步撤销重做并重打包保存、06 音效/事件时间轴真实持久化与本地 WAV 试听，事件条支持指针拖拽及键盘微调；仅改音效同步 manifest，不重建图集。
+- 实测：P3 后端 2 项测试通过（动态 96 帧含遮罩编辑/事件同步/缓存；静态 1 帧含失败重试只重跑 Godot 门禁不重渲染）；UI 冒烟产出 `07_team_color.png`、`08_export_atlas.png`、更新后的 `06_animation.png`。
+
+## P4 模拟与闸门记录（2026-12-26，待复验）
+
+- 新增独立生成域表（groups/references/batches/items/remote_refs/events），默认 `simulated`、`auto_resubmit=false`、`dispatch_attempt<=1`；不复用本地 Blender 任务的重试语义。
+- 统一 Provider 契约：交接包 Rodin/TRELLIS.2 + 新增**火山引擎 Hyper3D Gen2**（Ark 接入点 `ep-20261226002922-4wkgv`）适配器。付费边界收紧为仅参考图 → 静态 GLB（至少 1 张，纯文字拒绝）；Ark 请求体按 `model + content[text,image_url...]` 构建；新增公网 HTTPS 参考图 URL 入口（SSRF 公网校验、20MB 上限、本地副本；live 请求优先使用原始 HTTPS `image_url`，本地上传才回退 `data:` URL）。查询不信任 DB 中的任意状态 URL，结果下载实现为仅 HTTPS 公网地址、无 Bearer 转发、流式限长与哈希校验。**ARK_API_KEY 仅从运行环境读取，未写入仓库/SQLite/日志/API；开发与自动测试未发出任何真实 Ark/fal 请求。**
+- 实现草稿/多视角上传排序/预检/幂等提交/本地模拟传输/严格 GLB+贴图质检/隔离失败候选生成 `generation_download` 版本（`formal_gameplay_asset=false`、人工审核 pending）；切换 Provider 不清空提示词、图片与姿势草稿。
+- 防重恢复：重复 Idempotency-Key 返回同批次；提交超时进入「提交结果未知」禁止自动重发；已保存 remote_id 后重启只查询/下载原任务；下载失败仅重新下载同一结果；真实 Ark 调用被 `WAS_ALLOW_PAID_GENERATION=1` + 当次用户确认双重闸门阻塞（当前未实测）。
+- 前端 02 AI 建模、11 系统设置、10 任务中心均接入真实 Provider/组/参考图/确认清单/模拟状态；任务中心仅提供取消/仅重新下载/打开检查，未知状态无重发按钮。
+- 实测：P4 后端 6/6 测试通过（新增 Ark 请求体/HTTPS 参考图 URL/规范化查询/安全下载/纯文字拒绝的无网络回归）；完整 UI 冒烟新增 02 生成组→确认清单→本地模拟→可进入检查，共 14 张真实截图且零浏览器错误。真实 Ark 单件与 `data:` 图片上传格式仍未实测。
+
+## P5 开发夹具路线记录（2026-12-26，待复验）
+
+- 模板/资源：新增独立 `standard_quadruped_14` 四足模板（root/spine/neck/head/腿尾，共 14 骨，无 humanoid hips/arm）与 `vehicle_chassis_4`（root/chassis/wheel_L/wheel_R），四足动作 `quadruped_idle/quadruped_walk`、车辆动作 `chariot_idle/chariot_roll` 与人形动作库分离；资源库新增夹具元数据。
+- 开发夹具：可复现 Blender 脚本生成 horse/elephant/chariot GLB（明确 `development_fixture`，非正式美术）；注册独立骑手夹具；战马 1 座、战象 2 座、战车 2 座 + 两轮轴；象鼻自动控制明确列为未承诺边界。
+- 组合能力：同一骑手可分别创建战马/战象/战车组合；组合只引用不可变资产版本，不修改骑手/坐骑/车辆源 GLB；每组合最多 2 名乘员，第三名与重复占座/超过座位数均被后端拒绝；不同组合座位/姿态独立保存。
+- 合成链路：Blender `compose_mount.py` 将骑手定位到座位骨骼并保留独立骨骼/蒙皮与上身动作，强制抑制 root/hips 位移动画；战车保留独立轮轴骨骼动作；报告记录座位世界坐标与 `root_motion_suppressed/duplicate_root_motion=false`。
+- 验证：Godot 4.8 对组合 GLB 做真实导入，校验多网格、骨骼（根/hips）、骑手动作、座位元数据、轮轴骨骼与骑手 zero root-translation tracks；3 项 P5 测试通过；UI 05 完成车型选择、双人座位、满员提示、保存与合成预览，截图 `05_mounts.png`。
+
+## P6 内部包基线记录（2026-12-26，第一轮历史，已被第二轮结果取代）
+
+- 交付形态：首轮整改后 Release Tauri `.app` 重新构建成功（63.92 MiB / 磁盘约 69M，构建脚本清除 `VITE_WAS_*` 并确认生产包不含开发令牌），把后端源码、隔离 `.venv`、模板/夹具/音效/Godot 验收资源、交接契约和 `tools/art_pipeline` 复用脚本打包进 `Contents/Resources/was/`；sidecar 优先解析包内资源，安装版默认工作区迁至 `~/Library/Application Support/Warfire Asset Studio/workspace`（可由环境变量覆盖）。已重新安装到 `~/Applications/Warfire Asset Studio.app`；安装版本轮桌面启动/关闭交互仍待人工复验。
+- 可用性/状态：工具环境页支持经确认后配置 Blender/Godot 可执行路径与 UniRig/Kimodo 清单路径，保存后重检并仅影响后续新启动任务；App 关闭确认弹窗（后台继续/终止并退出）已验证；通用标签守卫已覆盖动画事件、Settings 默认值、TeamColor 遮罩、Equipment 装配、Mounts 组合与 Batch 行覆盖，支持未保存标记及保存/放弃/取消关闭弹窗；KeepAlive 最多缓存 8 个视图、停用离屏渲染循环并在返回时恢复镜头/时间轴/草稿状态；资产标签记录上次步骤；全局帮助按钮支持 focus → Enter 打开 → Esc 关闭并焦点返回。
+- 视觉/主题/尺寸：13 页真实截图（`build/warfire_asset_studio_ui/screens/`）、浅色主题截图、1280×800 / 1440×900 / 1920×1080 视口溢出检查通过；所有页面中文化，未用整页静态截图冒充功能。
+- 测试/性能/文档：首轮整改后后端全量 57 项 unittest 通过；前端 typecheck/build 通过；真实浏览器整改专项（480px/浅色/生命周期/一次性 WebSocket 票据/版本回滚）、完整 `ui_smoke.py` 与 5 标签 ×20 次 `memory_probe.py` 均通过（JS 堆 +443,808 bytes，循环 61/61，最终活跃 0，blob 5/5，浏览器错误 0）；Tauri Rust 单测 3/3 通过并重新构建内部 `.app`；性能探针与历史验收记录保留在 `PERFORMANCE.md`、`QA_RESULTS.md` / `acceptance_results.csv`，GPU VRAM/真实付费/正式美术与人工 GUI 仍待验收。
+
+## P6 验收缺口补齐（2026-12-26，第一轮历史，已被第二轮结果取代）
+
+- **资产库批量导入（WAS-003 验收行）**：新增 `webkitdirectory + multiple` 文件夹选择、多 GLB 选择与目录递归拖放；逐个真实上传、显示进度/失败明细，成功后刷新资产并合并进批量选择。真实浏览器 2 文件导入后底部显示“批量制作 2 项”。
+- **AI 建模参考图整理（WAS-006 验收行）**：按目录/文件名/中英文视图后缀自动归并并规范 `view_label`；支持参考图勾选拆分到新组、合并到目标组（真实复制校验后清理原引用）；拼版切分使用浏览器 Canvas 真实预览 2×2 切片，只有点击确认才上传 4 个切片，整张拼版不冒充单图上传。
+- **手工权重笔刷（WAS-009 验收行）**：GlbViewer 增加真实三维射线拾取和笔刷光标；支持增加/减少/平滑、半径/强度、落笔、本地撤销/重做、500 笔上限和未保存守卫。`edit_weights.py` 在 Blender 中对世界空间球形笔刷范围内顶点实际改权重，随后强制 Top-4/归一化/未绑定顶点阻断与 25°变形复检；候选预览不改变 latest，确认后复用候选发布并播放 `elbow_test`。
+- **收剑父级切换烘焙（WAS-012 验收行）**：`apply_actions.py` 为待切换装备建立 `WAS_Bake_*` 辅助骨并在每个动作中烘焙轨迹；普通动作继续跟手，`draw_weapon` 在切换帧保持世界姿态后逐帧对齐 `sheath.R`。同时修复 Blender 多动作导出时未动画骨骼残留上一动作姿态的问题（为每个动作补默认 rest 通道）。独立 Blender 重导入验证切换帧误差约 5×10⁻⁷、其他动作跟手误差约 2×10⁻⁷。
+- **网格修复与安全减面（WAS-039 验收行）**：新增 `mesh_repair.py`/`mesh_repair` 任务：闭孔填补、法线重算、Decimate 安全减面，输出前后拓扑、材质/UV/蒙皮检查与贴图重检提示；未确认前只写 candidate。真实回归破洞边界边 4→0，5500 级人偶减面 5504→3026 三角面且 Godot 验证通过。
+- **四窗对照与性能降级（WAS-036 验收行）**：Compare 重做为真实 2/4 窗、A–D 独立资产/版本、统一方向和镜头/播放、最大活动高度真实比例；四窗用真实 `requestAnimationFrame` 滑窗采样，连续两窗平均帧耗时 >50ms 自动降回双窗，保留 C/D 选择并可恢复。本机 Apple M5 ANGLE Metal 实测 16.7ms/约60fps（74 帧样本）。
+- **性能与资源证据（WAS-049 验收行）**：`memory_probe.py` 补充硬件/统一内存、视口、Chrome/后端进程组 RSS 与切换延迟。5 标签×20 次实测 JS 堆 +513,116 bytes、Chrome RSS +11.88 MB（共享页可能重复计）、切换平均 28.56ms、循环 61/61 最终 0、音频 0/0、blob 5/5、浏览器错误 0；Chrome 沙箱不暴露独立 GPU 显存分配，仍不宣称长时间浸泡或 Retina 2× 压力已完成。
+- **最终验证与安装包**：`run_tests.sh` 后端 61 tests OK（106.751s）+ Vue typecheck/Vite build；`UI_SMOKE_OK`、`FRONTEND_REMEDIATION_UI_OK`、`P6_REMEDIATION_UI_OK`；最终 Release 64.15 MiB / 磁盘 71M，已重装到 `~/Applications/Warfire Asset Studio.app`，安装副本可导入新后端脚本。所有监督问题仍为 OPEN，等待独立复验。
+
+
+## SUP2 打包与运行态安全整改（2026-12-26，第一轮历史；最终数据见顶部第二轮）
+
+- Release 已从 Homebrew `.venv` 改为固定 `python-build-standalone` release `20261215` / CPython `3.13.18` 与 24 个固定 SHA-256 wheel 的自包含载荷（`scripts/package_runtime_lock.json`）；删去 `.venv`、`pyvenv.cfg`、测试、`__pycache__`、字节码与 `.DS_Store`，bundle 约 82.16 MiB / 磁盘 87M。
+- `build_app.sh` 强制 `npm ci`、Cargo `--locked`、干净资源 override、由内到外 ad-hoc 签名与 `codesign --verify --deep --strict`；`install_app.sh` 对源包/staging/最终副本强制验签，失败回滚旧版本，不再用 `|| true` 吞签错；临时目标连续两次安装、最终校验故障注入回滚均通过。
+- `sidecar.rs` 使用最小环境白名单、令牌只走 `WAS_API_TOKEN`（argv/日志不含）、`WAS_PARENT_PID`、`PYTHONDONTWRITEBYTECODE=1` 与进程组回收；`package_cleanup.py` 只匹配 Python + 精确模块签名，验证了 PPID=1 清理、workspace 定向清理、无关 Python 存活与父进程退出后的后端自动回收。
+- 包内已有 `SBOM.spdx.json`、`PACKAGE_MANIFEST.json`、`THIRD_PARTY_NOTICES.md`、`licenses/` 与 `package-locks/`；`package_verify.py --smoke` 在复制到新路径的载荷上以最小环境启动真实后端并通过 health 检查。详细说明见 [PACKAGING.md](PACKAGING.md)。
+- 未修改 `.supervision/`，未自行关闭任何监督问题；SUP2-01/02/09 与最终 `~/Applications` 重装、完整 61+ 后端/前端/Rust/UI 隔离复跑仍待主代理与监督者独立复验。主代理已在后端接入 `subprocess_env.py` 清理 Blender/Godot 子进程环境，打包侧不修改后端 Python 文件。
+
+## 启动与验证方式
+
+```bash
+cd /Users/wangchangdian/Desktop/gitee/Age-of-Warfire
+# 后端
+apps/warfire_asset_studio/scripts/run_backend.sh
+# 前端开发
+apps/warfire_asset_studio/scripts/run_frontend.sh
+# 端到端测试 + 前端类型/构建
+apps/warfire_asset_studio/scripts/run_tests.sh
+# 桌面 App（debug|release）
+apps/warfire_asset_studio/scripts/build_app.sh debug
+# 独立 CLI
+apps/warfire_asset_studio/scripts/warfire-asset-studio --help
+```
+
+## 当前未解决 / 待人工验收项
+
+1. 真实 Ark Hyper3D Gen2 / fal 计费单件调用尚未在开发/测试阶段触发执行；当前完成离线契约、模拟集成、安全闸门与 Ark 无网络协议/下载回归。ARK_API_KEY 未写入项目，真实 Ark 单件及 `data:` 图片上传兼容性仍待用户在界面主动确认后验收。
+2. UniRig/Kimodo/TRELLIS.2 本机权重与推理不可用，继续使用免费 Blender 模板/库/渲染降级；外部 Provider 不影响已有本地核心路线。
+3. 上述新功能的真实 Chrome 自动化已通过；Tauri `WKWebView` 原生文件夹选择器、桌面窗口逐按钮体验和关闭确认弹窗仍待项目负责人人工验收。
+4. Apple Silicon 统一内存/进程组 RSS/JS 堆与四窗实帧已记录；Chrome 不暴露独立 GPU 显存分配，Retina 2× 全页压力与长时间浸泡未测。
+5. 四足/战象/战车及人形样例均为开发夹具或非正式验收资产；人工美术审核 pending，未写入正式 Godot 游戏资源目录。
+6. macOS 包为本机内部 ad-hoc 签名，不做上架/公证。

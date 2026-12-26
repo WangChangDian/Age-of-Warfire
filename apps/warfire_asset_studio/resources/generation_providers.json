@@ -1,0 +1,113 @@
+{
+  "schema_version": 2,
+  "default_mode": "simulated",
+  "paid_operation": "static_model_generation_only",
+  "auto_resubmit": false,
+  "live_gate_env": "WAS_ALLOW_PAID_GENERATION",
+  "providers": {
+    "ark_hyper3d": {
+      "label": "火山引擎 Hyper3D Gen2",
+      "provider": "volcengine-ark",
+      "transport_enabled": true,
+      "endpoint_id": "ep-20261226002922-4wkgv",
+      "api_base": "https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks",
+      "model": "ep-20261226002922-4wkgv",
+      "min_images": 1,
+      "max_images": 5,
+      "prompt_limit": 2000,
+      "prompt_required": true,
+      "supports_pose": false,
+      "live_env_keys": ["ARK_API_KEY"],
+      "live_upload_mode": "data_url_unverified",
+      "live_upload_modes": ["https_url", "data_url_unverified"],
+      "supported_reference_sources": ["https_url", "local_upload_data_url_unverified"],
+      "modes": ["image_to_static_glb", "multi_image_to_static_glb"],
+      "pricing": {
+        "mode": "provider_account_billed",
+        "currency": "USD",
+        "estimated_amount": null,
+        "maximum": null,
+        "note": "按火山方舟推理接入点账单计费；本地不估算、不自动续费，单次调用仅限参考图生成静态 GLB。"
+      },
+      "note": "仅允许参考图生成静态 GLB；纯文字不可提交。真实调用仅供用户当次明确确认；开发/自动测试禁止发起。ARK_API_KEY 只由运行环境提供，不写入仓库或日志。"
+    },
+    "rodin": {
+      "label": "Rodin v2（fal 队列）",
+      "provider": "fal",
+      "transport_enabled": true,
+      "api_base": "https://queue.fal.run",
+      "endpoint": "fal-ai/hyper3d/rodin/v2",
+      "endpoint_id": "fal-ai/hyper3d/rodin/v2",
+      "model": "fal-ai/hyper3d/rodin/v2",
+      "image_field": "input_image_urls",
+      "image_field_mode": "list",
+      "min_images": 1,
+      "max_images": 5,
+      "prompt_limit": 1024,
+      "prompt_required": false,
+      "supports_pose": true,
+      "live_env_keys": ["FAL_KEY"],
+      "live_upload_mode": "data_url_unverified",
+      "live_upload_modes": ["https_url", "data_url_unverified"],
+      "supported_reference_sources": ["https_url", "local_upload_data_url_unverified"],
+      "modes": ["image_to_static_glb", "multi_image_to_static_glb"],
+      "fixed": {
+        "geometry_file_format": "glb",
+        "material": "PBR",
+        "quality_mesh_option": "20K Triangle",
+        "enable_safety_checker": true
+      },
+      "result_path": "model_mesh.url",
+      "pricing": {
+        "mode": "per_call",
+        "currency": "USD",
+        "estimated_amount": 0.40,
+        "maximum": 0.40,
+        "forbidden_options": ["HighPack"],
+        "note": "基础每次 $0.40；禁用 HighPack（基线文档注明为三倍价格）。上线前必须复核价格与商用条款。"
+      },
+      "note": "按交接包 contracts/generation.json 的 Rodin v2 能力声明；只允许参考图生成静态 GLB，真实调用需环境闸门与一次性服务端确认。"
+    },
+    "trellis": {
+      "label": "TRELLIS.2 512（fal 队列）",
+      "provider": "fal",
+      "transport_enabled": true,
+      "api_base": "https://queue.fal.run",
+      "endpoint": "fal-ai/trellis-2",
+      "endpoint_id": "fal-ai/trellis-2",
+      "model": "fal-ai/trellis-2",
+      "image_field": "image_url",
+      "image_field_mode": "scalar",
+      "min_images": 1,
+      "max_images": 1,
+      "prompt_limit": 0,
+      "prompt_required": false,
+      "supports_pose": false,
+      "live_env_keys": ["FAL_KEY"],
+      "live_upload_mode": "data_url_unverified",
+      "live_upload_modes": ["https_url", "data_url_unverified"],
+      "supported_reference_sources": ["https_url", "local_upload_data_url_unverified"],
+      "modes": ["image_to_static_glb"],
+      "fixed": {
+        "resolution": 512,
+        "decimation_target": 40000,
+        "texture_size": 1024
+      },
+      "result_path": "model_glb.url",
+      "pricing": {
+        "mode": "per_call",
+        "currency": "USD",
+        "selection_field": "resolution",
+        "tiers": [
+          {"resolution": 512, "amount": 0.25},
+          {"resolution": 1024, "amount": 0.30},
+          {"resolution": 1536, "amount": 0.35}
+        ],
+        "maximum": 0.35,
+        "forbidden_options": [],
+        "note": "512/1024/1536 分别 $0.25/$0.30/$0.35；本配置固定 512，上限取全档最大值 $0.35，上线前复核。"
+      },
+      "note": "TRELLIS.2 仅线上 fal 队列，不在 MacBook 安装；无联合提示词字段，仅允许单张参考图生成静态 GLB。"
+    }
+  }
+}

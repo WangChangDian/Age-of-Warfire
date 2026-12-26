@@ -16,8 +16,8 @@
         "title": "Warfire Asset Studio",
         "width": 1440,
         "height": 900,
-        "minWidth": 1120,
-        "minHeight": 720,
+        "minWidth": 480,
+        "minHeight": 640,
         "resizable": true,
         "fullscreen": false,
         "center": true,
@@ -32,7 +32,9 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["app"],
+    "targets": [
+      "app"
+    ],
     "category": "DeveloperTool",
     "icon": [
       "icons/32x32.png",
@@ -43,6 +45,14 @@
     ],
     "macOS": {
       "minimumSystemVersion": "13.0"
+    },
+    "resources": {
+      "../backend": "was/apps/warfire_asset_studio/backend",
+      "../resources": "was/apps/warfire_asset_studio/resources",
+      "../../../WarfireAssetStudio/contracts": "was/WarfireAssetStudio/contracts",
+      "../../../WarfireAssetStudio/examples": "was/WarfireAssetStudio/examples",
+      "../../../WarfireAssetStudio/baseline/cases": "was/WarfireAssetStudio/baseline/cases",
+      "../../../tools/art_pipeline": "was/tools/art_pipeline"
     }
   }
 }

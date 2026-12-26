@@ -42,6 +42,7 @@ class Settings:
     allowed_origins: tuple[str, ...] = field(default_factory=tuple)
     max_upload_bytes: int = 256 * 1024 * 1024
     startup_timeout_seconds: float = 10.0
+    generation_runner_enabled: bool = True
 
     @property
     def app_root(self) -> Path:
@@ -90,6 +91,7 @@ def load_settings(
         godot_path=godot,
         api_token=token,
         allowed_origins=origins,
+        generation_runner_enabled=os.environ.get("WAS_DISABLE_GENERATION_RUNNER", "") != "1",
     )
 
 

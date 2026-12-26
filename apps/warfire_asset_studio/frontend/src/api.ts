@@ -1,4 +1,5 @@
 import { reactive } from 'vue'
+import { markBlobLeaseReleased, markBlobUrlCreated, markBlobUrlRevoked } from './lifecycle'
 
 export interface ConnectionInfo {
   baseUrl: string
@@ -132,6 +133,10 @@ function markOnline(): void {
   connectionState.lastCheckedAt = new Date().toISOString()
 }
 
+export function isAbortError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'name' in error && (error as { name?: unknown }).name === 'AbortError'
+}
+
 function markOffline(error: unknown): ApiError {
   if (error instanceof ApiError) return error
   const message = error instanceof Error ? error.message : String(error)
@@ -178,6 +183,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       credentials: 'omit',
     })
   } catch (error) {
+    if (options.signal?.aborted || isAbortError(error)) throw error
     throw markOffline(error)
   }
   if (!response.ok) {
@@ -195,15 +201,22 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   return (await response.text()) as T
 }
 
-export async function apiBlob(path: string): Promise<Blob> {
-  const conn = await resolveConnection()
+export async function apiBlob(path: string, signal?: AbortSignal): Promise<Blob> {
+  let conn: ConnectionInfo
+  try {
+    conn = await resolveConnection()
+  } catch (error) {
+    throw markOffline(error)
+  }
   let response: Response
   try {
     response = await fetch(`${conn.baseUrl}${path}`, {
       headers: { Authorization: `Bearer ${conn.token}`, Accept: '*/*' },
       credentials: 'omit',
+      signal,
     })
   } catch (error) {
+    if (signal?.aborted || isAbortError(error)) throw error
     throw markOffline(error)
   }
   if (!response.ok) throw await parseError(response)
@@ -211,27 +224,65 @@ export async function apiBlob(path: string): Promise<Blob> {
   return await response.blob()
 }
 
-const blobUrlCache = new Map<string, Promise<string>>()
+interface BlobLease {
+  refs: number
+  settled: boolean
+  controller: AbortController
+  promise: Promise<string>
+}
 
-export function getCachedBlobUrl(path: string): Promise<string> {
-  const existing = blobUrlCache.get(path)
-  if (existing) return existing
-  const created = apiBlob(path)
-    .then((blob) => URL.createObjectURL(blob))
-    .catch((error) => {
-      blobUrlCache.delete(path)
-      throw error
-    })
-  blobUrlCache.set(path, created)
-  return created
+const blobUrlCache = new Map<string, BlobLease>()
+
+function revokeWhenReady(promise: Promise<string>): void {
+  promise.then((url) => {
+    URL.revokeObjectURL(url)
+    markBlobUrlRevoked()
+  }).catch(() => undefined)
+}
+
+export function acquireCachedBlobUrl(path: string): Promise<string> {
+  let entry = blobUrlCache.get(path)
+  if (!entry) {
+    const controller = new AbortController()
+    let created!: BlobLease
+    const promise = apiBlob(path, controller.signal)
+      .then((blob) => {
+        if (controller.signal.aborted) throw new DOMException('Blob request aborted', 'AbortError')
+        const url = URL.createObjectURL(blob)
+        created.settled = true
+        markBlobUrlCreated()
+        return url
+      })
+      .catch((error) => {
+        created.settled = true
+        if (blobUrlCache.get(path) === created) blobUrlCache.delete(path)
+        throw error
+      })
+    created = { refs: 0, settled: false, controller, promise }
+    entry = created
+    blobUrlCache.set(path, entry)
+  }
+  entry.refs += 1
+  return entry.promise
+}
+
+export function releaseCachedBlobUrl(path: string): void {
+  const entry = blobUrlCache.get(path)
+  if (!entry) return
+  entry.refs = Math.max(0, entry.refs - 1)
+  markBlobLeaseReleased()
+  if (entry.refs > 0) return
+  blobUrlCache.delete(path)
+  if (!entry.settled) entry.controller.abort()
+  revokeWhenReady(entry.promise)
 }
 
 export function invalidateBlobUrl(path: string): void {
   const existing = blobUrlCache.get(path)
+  if (!existing) return
   blobUrlCache.delete(path)
-  if (existing) {
-    existing.then((url) => URL.revokeObjectURL(url)).catch(() => undefined)
-  }
+  if (!existing.settled) existing.controller.abort()
+  revokeWhenReady(existing.promise)
 }
 
 export async function uploadGlb(file: File, params: Record<string, string>): Promise<any> {
@@ -271,10 +322,37 @@ export async function downloadBlob(path: string, filename: string): Promise<void
 
 export async function buildWebSocketUrl(afterId = 0): Promise<string> {
   const conn = await resolveConnection()
+  const ticket = await apiRequest<{ ticket: string; expires_in?: number }>('/api/ws/ticket', { method: 'POST' })
+  if (!ticket || typeof ticket.ticket !== 'string' || !ticket.ticket.trim()) {
+    throw new Error('本地服务未返回有效的 WebSocket 一次性票据')
+  }
   const url = new URL(conn.baseUrl)
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
   url.pathname = '/api/ws'
-  url.searchParams.set('token', conn.token)
+  url.searchParams.set('ticket', ticket.ticket.trim())
   url.searchParams.set('after_id', String(afterId))
   return url.toString()
+}
+
+export async function uploadBinary(path: string, file: File | Blob, filename = 'upload.bin'): Promise<any> {
+  const conn = await resolveConnection()
+  let response: Response
+  try {
+    response = await fetch(`${conn.baseUrl}${path}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${conn.token}`,
+        Accept: 'application/json',
+        'Content-Type': file.type || 'application/octet-stream',
+      },
+      body: await file.arrayBuffer(),
+      credentials: 'omit',
+    })
+  } catch (error) {
+    throw markOffline(error)
+  }
+  if (!response.ok) throw await parseError(response)
+  markOnline()
+  const contentType = response.headers.get('content-type') ?? ''
+  return contentType.includes('application/json') ? await response.json() : await response.text()
 }

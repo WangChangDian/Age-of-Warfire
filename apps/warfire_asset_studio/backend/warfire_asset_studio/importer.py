@@ -11,13 +11,53 @@ from . import db
 from .config import Settings
 from .glb_inspect import inspect_glb
 
-ALLOWED_IMPORT_KINDS = {"humanoid", "building", "static", "environment", "mount", "vehicle", "chariot", "equipment"}
+ALLOWED_IMPORT_KINDS = {"humanoid", "unit", "character", "building", "static", "environment", "mount", "vehicle", "chariot", "equipment"}
 
 
 class ImportRejected(ValueError):
     def __init__(self, message: str, report: dict[str, Any] | None = None):
         super().__init__(message)
         self.report = report or {}
+
+
+def _inspection_reason(report: dict[str, Any]) -> str:
+    errors = report.get("errors")
+    if isinstance(errors, list):
+        for error in errors:
+            if str(error).strip():
+                return str(error).strip()
+    checks = report.get("checks")
+    if isinstance(checks, list):
+        for check in checks:
+            if isinstance(check, dict) and check.get("status") == "fail":
+                detail = str(check.get("detail") or "").strip()
+                label = str(check.get("label") or "GLB 检查").strip()
+                return detail or label
+    return "检查器未提供失败详情"
+
+
+def _internal_inspection_report(raw: bytes, exc: Exception) -> dict[str, Any]:
+    return {
+        "schema_version": 1,
+        "bytes": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "ok": False,
+        "checks": [{
+            "id": "inspection_complete",
+            "label": "GLB 检查完成性",
+            "status": "fail",
+            "detail": f"GLB 检查器异常: {type(exc).__name__}: {exc}",
+        }],
+        "errors": [f"GLB 检查器异常: {type(exc).__name__}: {exc}"],
+        "warnings": [],
+        "summary": {},
+        "bounds": {},
+        "topology": {},
+        "normals": {},
+        "materials": {},
+        "rig": {},
+        "animations": {},
+    }
 
 
 def import_glb_bytes(
@@ -46,10 +86,15 @@ def import_glb_bytes(
     temp_dir.mkdir(parents=True, exist_ok=True)
     temp_path = temp_dir / f"{db.new_id('upload')}.glb"
     temp_path.write_bytes(raw)
-    report = inspect_glb(temp_path)
+    try:
+        report = inspect_glb(temp_path)
+    except Exception as exc:
+        report = _internal_inspection_report(raw, exc)
+    if not isinstance(report, dict):
+        report = _internal_inspection_report(raw, TypeError(f"检查器返回了无效报告类型 {type(report).__name__}"))
     if not report.get("ok"):
         temp_path.unlink(missing_ok=True)
-        raise ImportRejected("GLB 检查未通过", report)
+        raise ImportRejected(f"GLB 检查未通过：{_inspection_reason(report)}", report)
     report["filename"] = safe_name
     report["path"] = safe_name
     sha = report.get("sha256") or hashlib.sha256(raw).hexdigest()

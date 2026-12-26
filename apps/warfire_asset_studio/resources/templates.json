@@ -1,0 +1,1655 @@
+{
+  "schema_version": 2,
+  "rig_templates": [
+    {
+      "id": "standard_humanoid_18",
+      "name": "标准人形",
+      "version": "1.0.0",
+      "description": "18 骨标准人形模板（基础绑定/肘部回归；示例骨架，不替代正式游戏骨架）",
+      "bones": [
+        {
+          "name": "hips",
+          "head": [
+            0.0,
+            0.0,
+            0.493
+          ],
+          "tail": [
+            0.0,
+            0.0,
+            0.617
+          ],
+          "parent": null
+        },
+        {
+          "name": "spine",
+          "head": [
+            0.0,
+            0.0,
+            0.617
+          ],
+          "tail": [
+            0.0,
+            0.0,
+            0.77
+          ],
+          "parent": "hips"
+        },
+        {
+          "name": "neck",
+          "head": [
+            0.0,
+            0.0,
+            0.77
+          ],
+          "tail": [
+            0.0,
+            0.0,
+            0.858
+          ],
+          "parent": "spine"
+        },
+        {
+          "name": "head",
+          "head": [
+            0.0,
+            0.0,
+            0.858
+          ],
+          "tail": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "parent": "neck"
+        },
+        {
+          "name": "clavicle.L",
+          "head": [
+            0.0,
+            0.0,
+            0.77
+          ],
+          "tail": [
+            0.244,
+            0.0,
+            0.77
+          ],
+          "parent": "spine"
+        },
+        {
+          "name": "upper_arm.L",
+          "head": [
+            0.244,
+            0.0,
+            0.77
+          ],
+          "tail": [
+            0.583,
+            0.0,
+            0.77
+          ],
+          "parent": "clavicle.L"
+        },
+        {
+          "name": "forearm.L",
+          "head": [
+            0.583,
+            0.0,
+            0.77
+          ],
+          "tail": [
+            0.881,
+            0.0,
+            0.77
+          ],
+          "parent": "upper_arm.L"
+        },
+        {
+          "name": "hand.L",
+          "head": [
+            0.881,
+            0.0,
+            0.77
+          ],
+          "tail": [
+            1.0,
+            0.0,
+            0.77
+          ],
+          "parent": "forearm.L"
+        },
+        {
+          "name": "clavicle.R",
+          "head": [
+            0.0,
+            0.0,
+            0.77
+          ],
+          "tail": [
+            -0.244,
+            0.0,
+            0.77
+          ],
+          "parent": "spine"
+        },
+        {
+          "name": "upper_arm.R",
+          "head": [
+            -0.244,
+            0.0,
+            0.77
+          ],
+          "tail": [
+            -0.583,
+            0.0,
+            0.77
+          ],
+          "parent": "clavicle.R"
+        },
+        {
+          "name": "forearm.R",
+          "head": [
+            -0.583,
+            0.0,
+            0.77
+          ],
+          "tail": [
+            -0.881,
+            0.0,
+            0.77
+          ],
+          "parent": "upper_arm.R"
+        },
+        {
+          "name": "hand.R",
+          "head": [
+            -0.881,
+            0.0,
+            0.77
+          ],
+          "tail": [
+            -1.0,
+            0.0,
+            0.77
+          ],
+          "parent": "forearm.R"
+        },
+        {
+          "name": "thigh.L",
+          "head": [
+            0.157,
+            0.0,
+            0.458
+          ],
+          "tail": [
+            0.179,
+            0.0,
+            0.239
+          ],
+          "parent": "hips"
+        },
+        {
+          "name": "shin.L",
+          "head": [
+            0.179,
+            0.0,
+            0.239
+          ],
+          "tail": [
+            0.208,
+            0.0,
+            0.013
+          ],
+          "parent": "thigh.L"
+        },
+        {
+          "name": "foot.L",
+          "head": [
+            0.208,
+            0.0,
+            0.013
+          ],
+          "tail": [
+            0.208,
+            -0.78,
+            0.0
+          ],
+          "parent": "shin.L"
+        },
+        {
+          "name": "thigh.R",
+          "head": [
+            -0.157,
+            0.0,
+            0.458
+          ],
+          "tail": [
+            -0.179,
+            0.0,
+            0.239
+          ],
+          "parent": "hips"
+        },
+        {
+          "name": "shin.R",
+          "head": [
+            -0.179,
+            0.0,
+            0.239
+          ],
+          "tail": [
+            -0.208,
+            0.0,
+            0.013
+          ],
+          "parent": "thigh.R"
+        },
+        {
+          "name": "foot.R",
+          "head": [
+            -0.208,
+            0.0,
+            0.013
+          ],
+          "tail": [
+            -0.208,
+            -0.78,
+            0.0
+          ],
+          "parent": "shin.R"
+        }
+      ],
+      "x_normalizer": 1.0,
+      "y_normalizer": 1.0,
+      "z_min_frac": 0.013
+    },
+    {
+      "id": "standard_quadruped_14",
+      "name": "标准四足",
+      "version": "1.0.0",
+      "description": "14 骨四足骨架模板（root/spine/neck/head/双腿四组/双尾段）；与人形骨架和动作库完全分离",
+      "kind_class": "quadruped",
+      "compatible_kinds": [
+        "mount"
+      ],
+      "bones": [
+        {
+          "name": "root",
+          "head": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tail": [
+            0.0,
+            0.0,
+            0.1
+          ],
+          "parent": null
+        },
+        {
+          "name": "spine",
+          "head": [
+            0.0,
+            0.6,
+            0.9
+          ],
+          "tail": [
+            0.0,
+            -0.6,
+            0.9
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "neck",
+          "head": [
+            0.0,
+            -0.6,
+            0.9
+          ],
+          "tail": [
+            0.0,
+            -1.0,
+            1.3
+          ],
+          "parent": "spine"
+        },
+        {
+          "name": "head",
+          "head": [
+            0.0,
+            -1.0,
+            1.3
+          ],
+          "tail": [
+            0.0,
+            -1.35,
+            1.15
+          ],
+          "parent": "neck"
+        },
+        {
+          "name": "tail_0",
+          "head": [
+            0.0,
+            0.6,
+            0.9
+          ],
+          "tail": [
+            0.0,
+            0.9,
+            0.85
+          ],
+          "parent": "spine"
+        },
+        {
+          "name": "tail_1",
+          "head": [
+            0.0,
+            0.9,
+            0.85
+          ],
+          "tail": [
+            0.0,
+            1.15,
+            0.7
+          ],
+          "parent": "tail_0"
+        },
+        {
+          "name": "leg_FL_upper",
+          "head": [
+            -0.28,
+            -0.45,
+            0.85
+          ],
+          "tail": [
+            -0.28,
+            -0.45,
+            0.45
+          ],
+          "parent": "spine"
+        },
+        {
+          "name": "leg_FL_lower",
+          "head": [
+            -0.28,
+            -0.45,
+            0.45
+          ],
+          "tail": [
+            -0.28,
+            -0.45,
+            0.05
+          ],
+          "parent": "leg_FL_upper"
+        },
+        {
+          "name": "leg_FR_upper",
+          "head": [
+            0.28,
+            -0.45,
+            0.85
+          ],
+          "tail": [
+            0.28,
+            -0.45,
+            0.45
+          ],
+          "parent": "spine"
+        },
+        {
+          "name": "leg_FR_lower",
+          "head": [
+            0.28,
+            -0.45,
+            0.45
+          ],
+          "tail": [
+            0.28,
+            -0.45,
+            0.05
+          ],
+          "parent": "leg_FR_upper"
+        },
+        {
+          "name": "leg_BL_upper",
+          "head": [
+            -0.28,
+            0.45,
+            0.85
+          ],
+          "tail": [
+            -0.28,
+            0.45,
+            0.45
+          ],
+          "parent": "spine"
+        },
+        {
+          "name": "leg_BL_lower",
+          "head": [
+            -0.28,
+            0.45,
+            0.45
+          ],
+          "tail": [
+            -0.28,
+            0.45,
+            0.05
+          ],
+          "parent": "leg_BL_upper"
+        },
+        {
+          "name": "leg_BR_upper",
+          "head": [
+            0.28,
+            0.45,
+            0.85
+          ],
+          "tail": [
+            0.28,
+            0.45,
+            0.45
+          ],
+          "parent": "spine"
+        },
+        {
+          "name": "leg_BR_lower",
+          "head": [
+            0.28,
+            0.45,
+            0.45
+          ],
+          "tail": [
+            0.28,
+            0.45,
+            0.05
+          ],
+          "parent": "leg_BR_upper"
+        }
+      ]
+    },
+    {
+      "id": "vehicle_chassis_4",
+      "name": "战车底盘",
+      "version": "1.0.0",
+      "description": "4 骨战车底盘模板：root/chassis/wheel_L/wheel_R；座位由组合配置提供",
+      "kind_class": "vehicle",
+      "compatible_kinds": [
+        "chariot",
+        "vehicle"
+      ],
+      "bones": [
+        {
+          "name": "root",
+          "head": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tail": [
+            0.0,
+            0.0,
+            0.1
+          ],
+          "parent": null
+        },
+        {
+          "name": "chassis",
+          "head": [
+            0.0,
+            0.4,
+            0.35
+          ],
+          "tail": [
+            0.0,
+            -0.4,
+            0.35
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "wheel_L",
+          "head": [
+            -0.78,
+            0.0,
+            0.38
+          ],
+          "tail": [
+            -0.98,
+            0.0,
+            0.38
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "wheel_R",
+          "head": [
+            0.78,
+            0.0,
+            0.38
+          ],
+          "tail": [
+            0.98,
+            0.0,
+            0.38
+          ],
+          "parent": "root"
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "elbow_test",
+      "name": "肘部测试",
+      "label": "肘部测试",
+      "version": "1.0.0",
+      "duration_seconds": 1.0,
+      "fps": 12,
+      "frame_end": 12,
+      "loop": false,
+      "rig_templates": [
+        "standard_humanoid_18"
+      ],
+      "description": "右前臂 0.5s 屈曲 65° 的绑定回归动作",
+      "tracks": [
+        {
+          "bone": "forearm.R",
+          "rotation_euler_deg": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              32.5,
+              0,
+              0
+            ],
+            [
+              65,
+              0,
+              0
+            ],
+            [
+              32.5,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "frames": [
+            0,
+            3,
+            6,
+            9,
+            12
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "idle",
+      "name": "待机",
+      "label": "待机",
+      "version": "1.0.0",
+      "duration_seconds": 1.0,
+      "fps": 12,
+      "frame_end": 12,
+      "loop": true,
+      "rig_templates": [
+        "standard_humanoid_18"
+      ],
+      "description": "轻量待机呼吸与躯干摆动",
+      "tracks": [
+        {
+          "bone": "spine",
+          "rotation_euler_deg": [
+            [
+              0,
+              0,
+              1.5
+            ],
+            [
+              0,
+              0,
+              -1.5
+            ],
+            [
+              0,
+              0,
+              1.5
+            ]
+          ],
+          "frames": [
+            0,
+            6,
+            12
+          ]
+        },
+        {
+          "bone": "upper_arm.L",
+          "rotation_euler_deg": [
+            [
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ],
+          "frames": [
+            0,
+            6,
+            12
+          ]
+        },
+        {
+          "bone": "upper_arm.R",
+          "rotation_euler_deg": [
+            [
+              0,
+              0,
+              -2
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              -2
+            ]
+          ],
+          "frames": [
+            0,
+            6,
+            12
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "walk",
+      "name": "行走",
+      "label": "行走",
+      "version": "1.0.0",
+      "duration_seconds": 1.0,
+      "fps": 12,
+      "frame_end": 12,
+      "loop": true,
+      "rig_templates": [
+        "standard_humanoid_18"
+      ],
+      "description": "原地行走循环（根运动由游戏权威逻辑控制）",
+      "tracks": [
+        {
+          "bone": "thigh.L",
+          "rotation_euler_deg": [
+            [
+              25,
+              0,
+              0
+            ],
+            [
+              -25,
+              0,
+              0
+            ],
+            [
+              25,
+              0,
+              0
+            ]
+          ],
+          "frames": [
+            0,
+            6,
+            12
+          ]
+        },
+        {
+          "bone": "thigh.R",
+          "rotation_euler_deg": [
+            [
+              -25,
+              0,
+              0
+            ],
+            [
+              25,
+              0,
+              0
+            ],
+            [
+              -25,
+              0,
+              0
+            ]
+          ],
+          "frames": [
+            0,
+            6,
+            12
+          ]
+        },
+        {
+          "bone": "upper_arm.L",
+          "rotation_euler_deg": [
+            [
+              -16,
+              0,
+              0
+            ],
+            [
+              16,
+              0,
+              0
+            ],
+            [
+              -16,
+              0,
+              0
+            ]
+          ],
+          "frames": [
+            0,
+            6,
+            12
+          ]
+        },
+        {
+          "bone": "upper_arm.R",
+          "rotation_euler_deg": [
+            [
+              16,
+              0,
+              0
+            ],
+            [
+              -16,
+              0,
+              0
+            ],
+            [
+              16,
+              0,
+              0
+            ]
+          ],
+          "frames": [
+            0,
+            6,
+            12
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "attack",
+      "name": "攻击",
+      "label": "攻击",
+      "version": "1.0.0",
+      "duration_seconds": 0.75,
+      "fps": 12,
+      "frame_end": 9,
+      "loop": false,
+      "rig_templates": [
+        "standard_humanoid_18"
+      ],
+      "requires_equipment_slots": [
+        "hand.R"
+      ],
+      "description": "右手武器挥击占位动作，命中判定由权威模拟控制",
+      "tracks": [
+        {
+          "bone": "upper_arm.R",
+          "rotation_euler_deg": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              35,
+              0,
+              -35
+            ],
+            [
+              55,
+              0,
+              25
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "frames": [
+            0,
+            3,
+            6,
+            9
+          ]
+        },
+        {
+          "bone": "forearm.R",
+          "rotation_euler_deg": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              45,
+              0,
+              0
+            ],
+            [
+              25,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "frames": [
+            0,
+            3,
+            6,
+            9
+          ]
+        }
+      ],
+      "events": [
+        {
+          "time": 0.42,
+          "type": "attack_peak",
+          "label": "挥击峰值"
+        }
+      ]
+    },
+    {
+      "id": "block",
+      "name": "格挡",
+      "label": "格挡",
+      "version": "1.0.0",
+      "duration_seconds": 1.0,
+      "fps": 12,
+      "frame_end": 12,
+      "loop": true,
+      "rig_templates": [
+        "standard_humanoid_18"
+      ],
+      "requires_equipment_slots": [
+        "hand.L"
+      ],
+      "description": "左手盾牌格挡姿态循环",
+      "tracks": [
+        {
+          "bone": "upper_arm.L",
+          "rotation_euler_deg": [
+            [
+              0,
+              0,
+              25
+            ],
+            [
+              0,
+              0,
+              35
+            ],
+            [
+              0,
+              0,
+              25
+            ]
+          ],
+          "frames": [
+            0,
+            6,
+            12
+          ]
+        },
+        {
+          "bone": "forearm.L",
+          "rotation_euler_deg": [
+            [
+              30,
+              0,
+              0
+            ],
+            [
+              45,
+              0,
+              0
+            ],
+            [
+              30,
+              0,
+              0
+            ]
+          ],
+          "frames": [
+            0,
+            6,
+            12
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "draw_weapon",
+      "name": "收剑",
+      "label": "收剑",
+      "version": "1.0.0",
+      "duration_seconds": 1.0,
+      "fps": 12,
+      "frame_end": 12,
+      "loop": false,
+      "rig_templates": [
+        "standard_humanoid_18"
+      ],
+      "requires_equipment_slots": [
+        "hand.R"
+      ],
+      "description": "收剑动作与右手/剑鞘挂点事件标记",
+      "tracks": [
+        {
+          "bone": "upper_arm.R",
+          "rotation_euler_deg": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              -20,
+              0,
+              -20
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "frames": [
+            0,
+            6,
+            12
+          ]
+        },
+        {
+          "bone": "forearm.R",
+          "rotation_euler_deg": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              30,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "frames": [
+            0,
+            6,
+            12
+          ]
+        }
+      ],
+      "events": [
+        {
+          "time": 0.5,
+          "type": "socket_switch",
+          "label": "手部→剑鞘",
+          "from": "hand.R",
+          "to": "sheath.R"
+        }
+      ]
+    },
+    {
+      "id": "quadruped_idle",
+      "name": "四足待机",
+      "label": "四足待机",
+      "version": "1.0.0",
+      "duration_seconds": 1.0,
+      "fps": 12,
+      "frame_end": 12,
+      "loop": true,
+      "rig_templates": [
+        "standard_quadruped_14"
+      ],
+      "description": "四足呼吸/重心微动，独立于人类 idle",
+      "events": []
+    },
+    {
+      "id": "quadruped_walk",
+      "name": "四足行走",
+      "label": "四足行走",
+      "version": "1.0.0",
+      "duration_seconds": 1.0,
+      "fps": 12,
+      "frame_end": 12,
+      "loop": true,
+      "rig_templates": [
+        "standard_quadruped_14"
+      ],
+      "description": "四足原地行走循环（根运动由游戏权威逻辑控制）",
+      "events": []
+    },
+    {
+      "id": "chariot_idle",
+      "name": "战车待机",
+      "label": "战车待机",
+      "version": "1.0.0",
+      "duration_seconds": 1.0,
+      "fps": 12,
+      "frame_end": 12,
+      "loop": true,
+      "rig_templates": [
+        "vehicle_chassis_4"
+      ],
+      "description": "战车底盘微动",
+      "events": []
+    },
+    {
+      "id": "chariot_roll",
+      "name": "战车滚动",
+      "label": "战车滚动",
+      "version": "1.0.0",
+      "duration_seconds": 1.0,
+      "fps": 12,
+      "frame_end": 12,
+      "loop": true,
+      "rig_templates": [
+        "vehicle_chassis_4"
+      ],
+      "description": "车轮原地滚动（车辆位移由权威移动系统控制）",
+      "events": []
+    }
+  ],
+  "equipment": [
+    {
+      "id": "equipment.bronze_sword",
+      "name": "青铜短剑",
+      "equipment_type": "weapon",
+      "allowed_slots": [
+        "hand.R",
+        "sheath.R"
+      ],
+      "mesh_shape": "sword",
+      "version": "1.0.0",
+      "grip_calibrated": true,
+      "grip_transform": {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "material_color": [
+        0.72,
+        0.45,
+        0.18,
+        1.0
+      ],
+      "origin": "WAS 内置自制占位几何",
+      "license": "项目自有 procedural fixture",
+      "fixture": true,
+      "data_grade": "development_fixture"
+    },
+    {
+      "id": "equipment.roman_sword",
+      "name": "罗马短剑",
+      "equipment_type": "weapon",
+      "allowed_slots": [
+        "hand.R",
+        "sheath.R"
+      ],
+      "mesh_shape": "sword",
+      "version": "1.0.0",
+      "grip_calibrated": true,
+      "grip_transform": {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.05,
+          1.05,
+          0.9
+        ]
+      },
+      "material_color": [
+        0.68,
+        0.68,
+        0.7,
+        1.0
+      ],
+      "origin": "WAS 内置自制占位几何",
+      "license": "项目自有 procedural fixture",
+      "fixture": true,
+      "data_grade": "development_fixture"
+    },
+    {
+      "id": "equipment.iron_sword",
+      "name": "铁剑",
+      "equipment_type": "weapon",
+      "allowed_slots": [
+        "hand.R",
+        "sheath.R"
+      ],
+      "mesh_shape": "sword",
+      "version": "1.0.0",
+      "grip_calibrated": true,
+      "grip_transform": {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1.15,
+          1.1
+        ]
+      },
+      "material_color": [
+        0.5,
+        0.54,
+        0.6,
+        1.0
+      ],
+      "origin": "WAS 内置自制占位几何",
+      "license": "项目自有 procedural fixture",
+      "fixture": true,
+      "data_grade": "development_fixture"
+    },
+    {
+      "id": "equipment.obsidian_sword",
+      "name": "黑曜石剑",
+      "equipment_type": "weapon",
+      "allowed_slots": [
+        "hand.R",
+        "sheath.R"
+      ],
+      "mesh_shape": "sword",
+      "version": "1.0.0",
+      "grip_calibrated": true,
+      "grip_transform": {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.9,
+          1.0,
+          1.0
+        ]
+      },
+      "material_color": [
+        0.12,
+        0.12,
+        0.16,
+        1.0
+      ],
+      "origin": "WAS 内置自制占位几何",
+      "license": "项目自有 procedural fixture",
+      "fixture": true,
+      "data_grade": "development_fixture"
+    },
+    {
+      "id": "equipment.saber",
+      "name": "弯刀",
+      "equipment_type": "weapon",
+      "allowed_slots": [
+        "hand.R",
+        "sheath.R"
+      ],
+      "mesh_shape": "saber",
+      "version": "1.0.0",
+      "grip_calibrated": true,
+      "grip_transform": {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "material_color": [
+        0.62,
+        0.58,
+        0.42,
+        1.0
+      ],
+      "origin": "WAS 内置自制占位几何",
+      "license": "项目自有 procedural fixture",
+      "fixture": true,
+      "data_grade": "development_fixture"
+    },
+    {
+      "id": "equipment.bronze_shield",
+      "name": "太阳圆盾",
+      "equipment_type": "shield",
+      "allowed_slots": [
+        "hand.L",
+        "back"
+      ],
+      "mesh_shape": "round_shield",
+      "version": "1.0.0",
+      "grip_calibrated": true,
+      "grip_transform": {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "material_color": [
+        0.78,
+        0.58,
+        0.22,
+        1.0
+      ],
+      "origin": "WAS 内置自制占位几何",
+      "license": "项目自有 procedural fixture",
+      "fixture": true,
+      "data_grade": "development_fixture"
+    },
+    {
+      "id": "equipment.long_shield",
+      "name": "长盾",
+      "equipment_type": "shield",
+      "allowed_slots": [
+        "hand.L",
+        "back"
+      ],
+      "mesh_shape": "long_shield",
+      "version": "1.0.0",
+      "grip_calibrated": true,
+      "grip_transform": {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "material_color": [
+        0.55,
+        0.13,
+        0.1,
+        1.0
+      ],
+      "origin": "WAS 内置自制占位几何",
+      "license": "项目自有 procedural fixture",
+      "fixture": true,
+      "data_grade": "development_fixture"
+    },
+    {
+      "id": "equipment.wooden_shield",
+      "name": "木盾",
+      "equipment_type": "shield",
+      "allowed_slots": [
+        "hand.L",
+        "back"
+      ],
+      "mesh_shape": "round_shield",
+      "version": "1.0.0",
+      "grip_calibrated": true,
+      "grip_transform": {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.95,
+          0.95,
+          1
+        ]
+      },
+      "material_color": [
+        0.42,
+        0.28,
+        0.12,
+        1.0
+      ],
+      "origin": "WAS 内置自制占位几何",
+      "license": "项目自有 procedural fixture",
+      "fixture": true,
+      "data_grade": "development_fixture"
+    }
+  ],
+  "sockets": [
+    {
+      "id": "socket.hand.R",
+      "name": "右手武器位",
+      "slot": "hand.R",
+      "bone": "hand.R",
+      "allowed_types": [
+        "weapon",
+        "ranged_weapon",
+        "tool"
+      ],
+      "version": "1.0.0",
+      "local_transform": {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fixture": true
+    },
+    {
+      "id": "socket.hand.L",
+      "name": "左手盾牌位",
+      "slot": "hand.L",
+      "bone": "hand.L",
+      "allowed_types": [
+        "shield",
+        "weapon",
+        "ranged_weapon",
+        "tool"
+      ],
+      "version": "1.0.0",
+      "local_transform": {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fixture": true
+    },
+    {
+      "id": "socket.sheath.R",
+      "name": "右侧剑鞘位",
+      "slot": "sheath.R",
+      "bone": "hips",
+      "allowed_types": [
+        "weapon"
+      ],
+      "version": "1.0.0",
+      "local_transform": {
+        "offset": [
+          0.22,
+          0.05,
+          0.0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          -12
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fixture": true
+    },
+    {
+      "id": "socket.back",
+      "name": "背部挂点",
+      "slot": "back",
+      "bone": "spine",
+      "allowed_types": [
+        "shield",
+        "ranged_weapon"
+      ],
+      "version": "1.0.0",
+      "local_transform": {
+        "offset": [
+          0,
+          -0.12,
+          0.0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fixture": true
+    },
+    {
+      "id": "socket.waist",
+      "name": "腰侧挂点",
+      "slot": "waist",
+      "bone": "hips",
+      "allowed_types": [
+        "weapon",
+        "shield",
+        "tool"
+      ],
+      "version": "1.0.0",
+      "local_transform": {
+        "offset": [
+          0.18,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "fixture": true
+    }
+  ],
+  "mounts": [
+    {
+      "id": "mount.horse",
+      "name": "战马",
+      "mount_type": "quadruped",
+      "seats": 1,
+      "rig_template_id": "standard_quadruped",
+      "status": "p5_pending",
+      "version": "0.1.0"
+    },
+    {
+      "id": "mount.elephant",
+      "name": "战象",
+      "mount_type": "quadruped",
+      "seats": 2,
+      "rig_template_id": "standard_quadruped",
+      "status": "p5_pending",
+      "version": "0.1.0"
+    },
+    {
+      "id": "mount.chariot",
+      "name": "战车",
+      "mount_type": "vehicle",
+      "seats": 2,
+      "rig_template_id": "vehicle_chassis",
+      "status": "p5_pending",
+      "version": "0.1.0"
+    }
+  ],
+  "sounds": [
+    {
+      "id": "sound.step",
+      "name": "脚步",
+      "event_key": "footstep",
+      "status": "ready",
+      "version": "1.0.0",
+      "path": "resources/sounds/step.wav",
+      "origin": "WAS 项目自有合成音",
+      "license": "项目自有 procedural fixture"
+    },
+    {
+      "id": "sound.hit_metal",
+      "name": "金属命中",
+      "event_key": "hit_metal",
+      "status": "ready",
+      "version": "1.0.0",
+      "path": "resources/sounds/hit_metal.wav",
+      "origin": "WAS 项目自有合成音",
+      "license": "项目自有 procedural fixture"
+    },
+    {
+      "id": "sound.block",
+      "name": "格挡",
+      "event_key": "block",
+      "status": "ready",
+      "version": "1.0.0",
+      "path": "resources/sounds/block.wav",
+      "origin": "WAS 项目自有合成音",
+      "license": "项目自有 procedural fixture"
+    }
+  ],
+  "static_categories": [
+    "building",
+    "static",
+    "environment"
+  ],
+  "humanoid_categories": [
+    "humanoid",
+    "unit",
+    "character"
+  ],
+  "compatible_kinds": {
+    "standard_humanoid_18": [
+      "humanoid",
+      "unit",
+      "character"
+    ],
+    "standard_quadruped_14": [
+      "mount"
+    ],
+    "vehicle_chassis_4": [
+      "chariot",
+      "vehicle"
+    ]
+  }
+}

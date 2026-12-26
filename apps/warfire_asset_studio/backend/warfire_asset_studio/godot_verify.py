@@ -6,6 +6,8 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from .subprocess_env import clean_subprocess_env
+
 PROJECT_FILE = """config_version=5
 [application]
 config/name=\"WAS local verification\"
@@ -19,6 +21,7 @@ var mode: String = "__MODE__"
 var expected_bones: int = __EXPECTED_BONES__
 var expected_action: String = "__EXPECTED_ACTION__"
 var require_bend: bool = __REQUIRE_BEND__
+var expected_actions: Array = __EXPECTED_ACTIONS__
 
 func _initialize() -> void:
     call_deferred("run")
@@ -71,23 +74,36 @@ func run() -> void:
             finish(false, "静态资产不应包含骨架或动画播放器")
         return
 
-    if skeletons.is_empty() or players.is_empty():
+    if skeletons.is_empty() or (mode != "skin" and players.is_empty()):
         finish(false, "动态资产缺少 Skeleton3D 或 AnimationPlayer")
         return
     var sk := skeletons[0] as Skeleton3D
-    var ap := players[0] as AnimationPlayer
-    var mesh_node := meshes[0] as MeshInstance3D
     var bone_count := sk.get_bone_count()
-    var bind_count := mesh_node.skin.get_bind_count() if mesh_node.skin != null else 0
-    var clips: Array = []
-    for clip in ap.get_animation_list():
-        clips.append(str(clip))
+    var bind_count := 0
+    var skinned_meshes := 0
+    for mesh_candidate in meshes:
+        var candidate := mesh_candidate as MeshInstance3D
+        if candidate.skin != null:
+            skinned_meshes += 1
+            bind_count = max(bind_count, candidate.skin.get_bind_count())
     result["bones"] = bone_count
     result["binds"] = bind_count
-    result["clips"] = clips
+    result["skinned_meshes"] = skinned_meshes
     if bone_count != expected_bones or bind_count != expected_bones:
         finish(false, "骨骼或 bind 数量不匹配")
         return
+    if mode == "skin":
+        finish(true, "")
+        return
+    var ap := players[0] as AnimationPlayer
+    var clips: Array = []
+    for clip in ap.get_animation_list():
+        clips.append(str(clip))
+    result["clips"] = clips
+    for expected_name in expected_actions:
+        if not ap.has_animation(str(expected_name)):
+            finish(false, "缺少预期动作: " + str(expected_name))
+            return
     if not require_bend:
         if clips.is_empty():
             finish(false, "动态资产没有任何动作片段")
@@ -135,6 +151,7 @@ def _run_godot(godot: str, project_dir: Path, *args: str, timeout: int = 120) ->
         text=True,
         capture_output=True,
         timeout=timeout,
+        env=clean_subprocess_env(temp_dir=project_dir / ".tmp"),
     )
 
 
@@ -165,6 +182,7 @@ def verify_glb(
     expected_action: str = "elbow_test",
     timeout: int = 120,
     require_bend: bool = True,
+    expected_actions: list[str] | None = None,
 ) -> dict[str, Any]:
     """Run a real Godot 4.8 headless import/instantiate/animation check."""
     godot = str(godot_path)
@@ -196,6 +214,7 @@ def verify_glb(
         .replace("__EXPECTED_BONES__", str(int(expected_bones)))
         .replace("__EXPECTED_ACTION__", expected_action)
         .replace("__REQUIRE_BEND__", "true" if require_bend else "false")
+        .replace("__EXPECTED_ACTIONS__", json.dumps(list(expected_actions or []), ensure_ascii=False))
     )
     (project_dir / "verify.gd").write_text(script, encoding="utf-8")
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import signal
 import socket
 import sys
@@ -19,7 +20,6 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Warfire Asset Studio local control API")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=0)
-    parser.add_argument("--token", default="")
     parser.add_argument("--workspace", type=Path, default=None)
     parser.add_argument("--db", type=Path, default=None)
     parser.add_argument("--blender", default=None)
@@ -32,12 +32,11 @@ def main(argv: list[str] | None = None) -> int:
     settings = load_settings(
         workspace_root=args.workspace,
         db_path=args.db,
-        api_token=args.token or None,
         blender_path=args.blender,
         godot_path=args.godot,
     )
     if not settings.api_token:
-        print("错误：需要 --token 或 WAS_API_TOKEN（仅本地会话令牌）", file=sys.stderr)
+        print("错误：需要通过 WAS_API_TOKEN 环境变量提供本地会话令牌", file=sys.stderr)
         return 2
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -64,9 +63,28 @@ def main(argv: list[str] | None = None) -> int:
     if not server.started:
         print("错误：本地服务启动失败", file=sys.stderr)
         return 1
-    print("WAS_READY " + json.dumps({"url": f"http://127.0.0.1:{actual_port}", "token": settings.api_token, "workspace": str(settings.workspace_root)}, separators=(",", ":")), flush=True)
+    print("WAS_READY " + json.dumps({"url": f"http://127.0.0.1:{actual_port}", "workspace": str(settings.workspace_root)}, separators=(",", ":")), flush=True)
 
     stop = threading.Event()
+    parent_pid_raw = os.environ.get("WAS_PARENT_PID", "").strip()
+    try:
+        parent_pid = int(parent_pid_raw) if parent_pid_raw else 0
+    except ValueError:
+        parent_pid = 0
+    if parent_pid > 1:
+        def watch_parent() -> None:
+            while not stop.wait(0.5):
+                if os.getppid() != parent_pid:
+                    stop.set()
+                    server.should_exit = True
+                    return
+                try:
+                    os.kill(parent_pid, 0)
+                except OSError:
+                    stop.set()
+                    server.should_exit = True
+                    return
+        threading.Thread(target=watch_parent, name="was-parent-watch", daemon=True).start()
 
     def request_stop(*_args) -> None:
         stop.set()

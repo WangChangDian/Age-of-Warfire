@@ -1,14 +1,19 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import GlbViewer from '../components/GlbViewer.vue'
 import Icon from '../components/Icon.vue'
 import ToggleSwitch from '../components/ToggleSwitch.vue'
-import { openAssetTab, pushToast, setStatusLeft, store } from '../store'
+import { apiBlob, apiRequest } from '../api'
+import { initializeStore, openAssetTab, pushToast, setStatusLeft } from '../store'
+import { markAudioStarted, markAudioStopped, markBlobUrlCreated, markBlobUrlRevoked } from '../lifecycle'
+import { useTabAsset } from '../tabAsset'
+import { useTabGuard } from '../tabGuards'
 import { latestVersion } from '../utils'
 
 const router = useRouter()
-const asset = computed(() => store.selectedAsset)
+const tab = useTabAsset()
+const asset = tab.asset
 const version = computed(() => latestVersion(asset.value))
 const inspection = computed(() => version.value?.inspection ?? null)
 const previewUrl = computed(() => version.value?.glb_url ?? null)
@@ -29,6 +34,66 @@ const time = ref(0)
 const duration = ref(0)
 const showGrid = ref(true)
 const wireframe = ref(false)
+interface TimelineEvent {
+  id?: string | null
+  action: string
+  time_seconds: number
+  event_type: string
+  label?: string | null
+  sound_id?: string | null
+  target?: Record<string, any>
+  [key: string]: any
+}
+interface SoundItem { id: string; name: string }
+
+const timelineEvents = ref<TimelineEvent[]>([])
+const savedTimelineEvents = ref<TimelineEvent[]>([])
+const sounds = ref<SoundItem[]>([])
+const selectedEventId = ref<string>('')
+const timelineBusy = ref(false)
+const timelineError = ref('')
+const eventTrack = ref<HTMLElement | null>(null)
+const draggingEventKey = ref('')
+let eventSequence = 0
+let lastTimelineTime = 0
+let firedEventKeys = new Set<string>()
+let activeAudio: HTMLAudioElement | null = null
+let dragEvent: TimelineEvent | null = null
+const audioActive = ref(false)
+let componentActive = false
+let componentMounted = false
+let visibilityAttached = false
+let timelineRequestSequence = 0
+let timelineLoadedKey = ''
+let timelineStale = true
+let audioRequestSequence = 0
+const soundUrlCache = new Map<string, string>()
+const selectedEvent = computed(() => timelineEvents.value.find((event) => event.id === selectedEventId.value) || null)
+const timelineDirty = computed(() => JSON.stringify(timelineEvents.value) !== JSON.stringify(savedTimelineEvents.value))
+
+function cloneTimeline(events: TimelineEvent[]): TimelineEvent[] {
+  return events.map((event) => ({ ...event, target: { ...(event.target || {}) } }))
+}
+
+function timelineKey(): string {
+  return `${asset.value?.id || ''}|${version.value?.version || ''}|${selectedClip.value || ''}`
+}
+
+function serializedTimelineEvents(events: TimelineEvent[]): Array<Record<string, unknown>> {
+  return events.map((event) => ({
+    id: event.id && !String(event.id).startsWith('draft_') ? event.id : undefined,
+    time_seconds: Number(event.time_seconds || 0),
+    event_type: event.event_type || 'event',
+    label: event.label || '',
+    sound_id: event.sound_id || null,
+    target: event.target || {},
+  }))
+}
+
+function ensureTimelineCurrent(): void {
+  if (!componentActive || !timelineStale) return
+  void loadTimeline()
+}
 
 function actionLabel(name: string): string {
   if (name === 'elbow_test') return '肘部测试'
@@ -74,7 +139,61 @@ watch(selectedClip, (name) => {
 
 function selectClip(name: string): void {
   if (selectedClip.value === name) return
+  if (timelineBusy.value) return
+  if (timelineDirty.value) {
+    pushToast('当前动作事件有未保存修改，请先保存后再切换动作', 'warning')
+    return
+  }
   selectedClip.value = name
+}
+
+function eventMaxTime(): number {
+  return Math.max(0.05, duration.value || clipDuration(selectedClip.value) || 1)
+}
+
+function setEventTime(event: TimelineEvent, seconds: number): void {
+  event.time_seconds = Math.round(Math.max(0, Math.min(eventMaxTime(), seconds)) * 100) / 100
+  time.value = event.time_seconds
+}
+
+function timeFromPointer(clientX: number): number {
+  const track = eventTrack.value
+  if (!track) return 0
+  const rect = track.getBoundingClientRect()
+  if (!rect.width) return 0
+  return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * eventMaxTime()
+}
+
+function onEventDragMove(event: PointerEvent): void {
+  if (!dragEvent) return
+  setEventTime(dragEvent, timeFromPointer(event.clientX))
+}
+
+function stopEventDrag(): void {
+  window.removeEventListener('pointermove', onEventDragMove)
+  window.removeEventListener('pointerup', stopEventDrag)
+  window.removeEventListener('pointercancel', stopEventDrag)
+  dragEvent = null
+  draggingEventKey.value = ''
+}
+
+function startEventDrag(event: TimelineEvent, pointerEvent: PointerEvent): void {
+  if (timelineBusy.value) return
+  if (pointerEvent.button !== 0 && pointerEvent.pointerType === 'mouse') return
+  selectEvent(event)
+  stopEventDrag()
+  dragEvent = event
+  draggingEventKey.value = String(event.id || '')
+  window.addEventListener('pointermove', onEventDragMove)
+  window.addEventListener('pointerup', stopEventDrag)
+  window.addEventListener('pointercancel', stopEventDrag)
+  pointerEvent.preventDefault()
+}
+
+function nudgeEvent(event: TimelineEvent, delta: number): void {
+  if (timelineBusy.value) return
+  selectEvent(event)
+  setEventTime(event, Number(event.time_seconds || 0) + delta)
 }
 
 function toggleChecked(name: string, event?: Event): void {
@@ -100,10 +219,17 @@ function togglePlay(): void {
     return
   }
   if (!playing.value && duration.value > 0 && time.value >= duration.value - 0.01) time.value = 0
+  firedEventKeys = new Set<string>()
+  lastTimelineTime = time.value
   playing.value = !playing.value
 }
 
 function playClip(name: string): void {
+  if (timelineBusy.value) return
+  if (selectedClip.value !== name && timelineDirty.value) {
+    pushToast('当前动作事件有未保存修改，请先保存后再切换动作', 'warning')
+    return
+  }
   selectedClip.value = name
   time.value = 0
   playing.value = true
@@ -112,8 +238,10 @@ function playClip(name: string): void {
 function stepFrame(direction: -1 | 1): void {
   if (!duration.value) return
   playing.value = false
+  firedEventKeys = new Set<string>()
   const step = 1 / 12
   time.value = Math.max(0, Math.min(duration.value, time.value + direction * step))
+  lastTimelineTime = time.value
 }
 
 function onDuration(value: number): void {
@@ -121,7 +249,223 @@ function onDuration(value: number): void {
 }
 
 function onViewerTime(value: number): void {
-  time.value = Number.isFinite(value) ? value : 0
+  const nextTime = Number.isFinite(value) ? value : 0
+  if (playing.value && timelineEvents.value.length) {
+    if (nextTime + 0.05 < lastTimelineTime) firedEventKeys = new Set<string>()
+    for (const event of timelineEvents.value) {
+      const eventTime = Number(event.time_seconds || 0)
+      const key = String(event.id || `${event.event_type}@${eventTime}`)
+      if (firedEventKeys.has(key)) continue
+      const crossed = eventTime === 0 ? nextTime >= 0 : (lastTimelineTime <= eventTime && nextTime >= eventTime)
+      if (crossed) {
+        firedEventKeys.add(key)
+        if (event.sound_id) playSound(event.sound_id)
+      }
+    }
+  }
+  time.value = nextTime
+  lastTimelineTime = nextTime
+}
+
+async function loadTimeline(): Promise<void> {
+  const requestSequence = ++timelineRequestSequence
+  timelineStale = false
+  stopEventDrag()
+  stopActiveAudio()
+  playing.value = false
+  timelineError.value = ''
+  const targetAsset = asset.value
+  const targetVersion = version.value
+  const targetClip = selectedClip.value
+  const key = timelineKey()
+  timelineEvents.value = []
+  savedTimelineEvents.value = []
+  sounds.value = []
+  selectedEventId.value = ''
+  if (!targetAsset || !targetVersion || !targetClip || !hasAnimations.value) {
+    timelineLoadedKey = key
+    return
+  }
+  try {
+    const response = await apiRequest<{ events: TimelineEvent[]; sounds: SoundItem[]; source: string }>(
+      `/api/assets/${encodeURIComponent(targetAsset.id)}/versions/${encodeURIComponent(targetVersion.version)}/timeline?action=${encodeURIComponent(targetClip)}`,
+    )
+    if (requestSequence !== timelineRequestSequence || timelineKey() !== key) return
+    timelineEvents.value = response.events.map((event) => ({ ...event, id: event.id || `draft_${++eventSequence}` }))
+    savedTimelineEvents.value = cloneTimeline(timelineEvents.value)
+    sounds.value = response.sounds || []
+    selectedEventId.value = timelineEvents.value[0]?.id || ''
+    timelineLoadedKey = key
+  } catch (error) {
+    if (requestSequence !== timelineRequestSequence) return
+    timelineLoadedKey = ''
+    timelineStale = true
+    timelineError.value = error instanceof Error ? error.message : String(error)
+  }
+}
+
+function selectEvent(event: TimelineEvent): void {
+  selectedEventId.value = String(event.id || '')
+  playing.value = false
+  time.value = Math.max(0, Math.min(duration.value || 1, Number(event.time_seconds || 0)))
+}
+
+function addTimelineEvent(): void {
+  if (!selectedClip.value) return
+  const event: TimelineEvent = {
+    id: `draft_${++eventSequence}`,
+    action: selectedClip.value,
+    time_seconds: Math.max(0, Math.min(duration.value || 1, time.value || 0)),
+    event_type: 'event',
+    label: '新事件',
+    sound_id: sounds.value[0]?.id || '',
+    target: {},
+  }
+  timelineEvents.value.push(event)
+  selectedEventId.value = event.id || ''
+}
+
+function deleteSelectedEvent(): void {
+  if (!selectedEvent.value) return
+  timelineEvents.value = timelineEvents.value.filter((event) => event.id !== selectedEventId.value)
+  selectedEventId.value = timelineEvents.value[0]?.id || ''
+}
+
+async function saveTimeline(): Promise<boolean> {
+  if (!asset.value || !version.value || !selectedClip.value || timelineBusy.value) return false
+  const targetAsset = asset.value
+  const targetVersion = version.value
+  const targetClip = selectedClip.value
+  const key = timelineKey()
+  if (!key || timelineLoadedKey !== key) {
+    timelineError.value = '当前动作事件尚未从服务端成功加载，不能把旧/空时间轴保存到新版本'
+    return false
+  }
+  timelineBusy.value = true
+  stopEventDrag()
+  timelineError.value = ''
+  const payloadEvents = serializedTimelineEvents(timelineEvents.value)
+  const sentSignature = JSON.stringify(payloadEvents)
+  try {
+    const response = await apiRequest<{ events: TimelineEvent[]; sounds: SoundItem[] }>(
+      `/api/assets/${encodeURIComponent(targetAsset.id)}/versions/${encodeURIComponent(targetVersion.version)}/timeline`,
+      { method: 'PUT', body: { action: targetClip, events: payloadEvents } },
+    )
+    if (timelineKey() !== key) return false
+    const responseEvents = response.events.map((event) => ({ ...event, target: { ...(event.target || {}) } }))
+    const currentSignature = JSON.stringify(serializedTimelineEvents(timelineEvents.value))
+    savedTimelineEvents.value = cloneTimeline(responseEvents)
+    if (currentSignature === sentSignature) {
+      timelineEvents.value = responseEvents
+      selectedEventId.value = responseEvents.find((event) => event.id === selectedEventId.value)?.id || responseEvents[0]?.id || ''
+    }
+    sounds.value = response.sounds || sounds.value
+    pushToast('事件与音效已保存；不会触发图集重新渲染', 'success')
+    return true
+  } catch (error) {
+    timelineError.value = error instanceof Error ? error.message : String(error)
+    return false
+  } finally {
+    timelineBusy.value = false
+  }
+}
+
+function discardTimelineChanges(): void {
+  stopEventDrag()
+  timelineEvents.value = cloneTimeline(savedTimelineEvents.value)
+  selectedEventId.value = timelineEvents.value[0]?.id || ''
+  timelineError.value = ''
+  playing.value = false
+}
+
+function stopActiveAudio(reset = false): void {
+  if (!activeAudio) return
+  const audio = activeAudio
+  activeAudio = null
+  audio.pause()
+  if (reset) audio.currentTime = 0
+  if (audioActive.value) {
+    audioActive.value = false
+    markAudioStopped()
+  }
+}
+
+async function playSound(soundId: string | null | undefined): Promise<void> {
+  if (!soundId || !componentMounted || !componentActive || document.hidden) return
+  const requestSequence = ++audioRequestSequence
+  try {
+    let url = soundUrlCache.get(soundId)
+    if (!url) {
+      const blob = await apiBlob(`/api/sounds/${encodeURIComponent(soundId)}/file`)
+      if (requestSequence !== audioRequestSequence || !componentMounted || !componentActive || document.hidden) return
+      url = URL.createObjectURL(blob)
+      markBlobUrlCreated()
+      if (requestSequence !== audioRequestSequence || !componentMounted || !componentActive || document.hidden) {
+        URL.revokeObjectURL(url)
+        markBlobUrlRevoked()
+        return
+      }
+      soundUrlCache.set(soundId, url)
+    }
+    if (requestSequence !== audioRequestSequence || !componentMounted || !componentActive || document.hidden) return
+    stopActiveAudio(true)
+    const audio = new Audio(url)
+    activeAudio = audio
+    audioActive.value = true
+    markAudioStarted()
+    audio.addEventListener('ended', () => {
+      if (activeAudio === audio) stopActiveAudio()
+    }, { once: true })
+    try {
+      await audio.play()
+    } catch {
+      if (activeAudio === audio) stopActiveAudio()
+      return
+      // Audio playback can be blocked before a user gesture; event data remains saved.
+    }
+    if (requestSequence !== audioRequestSequence || !componentMounted || !componentActive || document.hidden) {
+      if (activeAudio === audio) stopActiveAudio(true)
+    }
+  } catch {
+    // Keep saved event data available even if the sound blob cannot be fetched.
+  }
+}
+
+function onDocumentVisibility(): void {
+  if (document.hidden && componentActive) {
+    playing.value = false
+    audioRequestSequence += 1
+    stopActiveAudio()
+  }
+}
+
+function attachVisibilityListener(): void {
+  if (visibilityAttached || !componentActive) return
+  document.addEventListener('visibilitychange', onDocumentVisibility)
+  visibilityAttached = true
+}
+
+function detachVisibilityListener(): void {
+  if (!visibilityAttached) return
+  document.removeEventListener('visibilitychange', onDocumentVisibility)
+  visibilityAttached = false
+}
+
+function soundLabel(soundId: string | null | undefined): string {
+  return sounds.value.find((sound) => sound.id === soundId)?.name || soundId || '无音效'
+}
+
+function eventPercent(event: TimelineEvent): number {
+  const total = duration.value || clipDuration(selectedClip.value) || 1
+  return Math.max(0, Math.min(100, (Number(event.time_seconds || 0) / total) * 100))
+}
+
+function seekTimeline(seconds: number): void {
+  if (!duration.value) return
+  playing.value = false
+  firedEventKeys = new Set<string>()
+  time.value = Math.max(0, Math.min(duration.value, Number(seconds) || 0))
+  lastTimelineTime = time.value
 }
 
 function seekByEvent(event: MouseEvent): void {
@@ -129,17 +473,63 @@ function seekByEvent(event: MouseEvent): void {
   const rect = target.getBoundingClientRect()
   if (!rect.width || !duration.value) return
   const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width))
-  playing.value = false
-  time.value = ratio * duration.value
+  seekTimeline(ratio * duration.value)
 }
 
-function applySelectedClips(): void {
-  if (!checkedClips.size) {
-    pushToast('请至少勾选一个动作', 'info')
-    return
+watch(
+  () => timelineKey(),
+  (key, previousKey) => {
+    if (key !== previousKey) {
+      timelineRequestSequence += 1
+      timelineStale = true
+      timelineLoadedKey = ''
+      timelineError.value = ''
+      timelineEvents.value = []
+      savedTimelineEvents.value = []
+      sounds.value = []
+      selectedEventId.value = ''
+      playing.value = false
+      audioRequestSequence += 1
+      stopActiveAudio()
+    }
+    ensureTimelineCurrent()
+  },
+  { immediate: true },
+)
+
+onActivated(() => {
+  componentActive = true
+  attachVisibilityListener()
+  ensureTimelineCurrent()
+})
+
+onDeactivated(() => {
+  componentActive = false
+  audioRequestSequence += 1
+  detachVisibilityListener()
+  playing.value = false
+  stopEventDrag()
+  stopActiveAudio()
+})
+
+onBeforeUnmount(() => {
+  componentMounted = false
+  componentActive = false
+  timelineRequestSequence += 1
+  audioRequestSequence += 1
+  stopEventDrag()
+  detachVisibilityListener()
+  stopActiveAudio()
+  for (const url of soundUrlCache.values()) {
+    URL.revokeObjectURL(url)
+    markBlobUrlRevoked()
   }
-  pushToast(`当前版本已包含 ${checkedClips.size} 个真实动作片段；动作库批量编辑在 P2 接入`, 'success')
-}
+  soundUrlCache.clear()
+  timelineEvents.value = []
+  savedTimelineEvents.value = []
+  sounds.value = []
+  selectedEventId.value = ''
+})
 
 watch(
   () => [asset.value?.name, selectedClip.value, checkedClips.size],
@@ -147,13 +537,30 @@ watch(
   { immediate: true },
 )
 
-onMounted(() => {
-  if (asset.value) openAssetTab(asset.value.id)
+onMounted(async () => {
+  componentMounted = true
+  componentActive = true
+  await initializeStore()
+  if (!componentMounted || !componentActive) return
+  if (tab.assetId.value) openAssetTab(tab.assetId.value)
+  attachVisibilityListener()
+  ensureTimelineCurrent()
+})
+
+useTabGuard({
+  key: tab.guardKey('animation'),
+  path: '/animation',
+  tabKey: tab.tabKey,
+  assetId: tab.assetId,
+  label: '动画事件与音效',
+  dirty: timelineDirty,
+  save: saveTimeline,
+  discard: discardTimelineChanges,
 })
 </script>
 
 <template>
-  <div class="page animation-page">
+  <div class="page animation-page" :data-audio-active="audioActive ? 'true' : 'false'">
     <template v-if="asset">
       <aside class="animation-library panel">
         <div class="panel-head">公共动作库</div>
@@ -164,16 +571,19 @@ onMounted(() => {
         </div>
         <div class="action-list">
           <div v-if="!visibleClips.length" class="empty-state small-empty"><div class="empty-icon"><Icon name="animation" :size="22" /></div><p>{{ isStatic ? '静态资产不包含动作' : '尚无动作片段；请先在骨骼绑定中导出动态 GLB' }}</p></div>
-          <div v-for="item in visibleClips" :key="item.name" class="action-row" :class="{ selected: selectedClip === item.name }" role="button" tabindex="0" @click="selectClip(item.name)" @keydown.enter="selectClip(item.name)">
+          <div v-for="item in visibleClips" :key="item.name" class="action-row" :class="{ selected: selectedClip === item.name }" @click="selectClip(item.name)">
             <input type="checkbox" :checked="checkedClips.has(item.name)" :aria-label="`勾选动作 ${actionLabel(item.name)}`" @click="toggleChecked(item.name, $event)" />
-            <span class="action-glyph"><Icon :name="item.name.includes('attack') ? 'sword' : item.name === 'elbow_test' ? 'bone' : 'animation'" :size="21" /></span>
-            <span class="action-copy"><b>{{ actionLabel(item.name) }}</b><small class="mono">{{ item.name }} · {{ item.duration_seconds.toFixed(2) }}s</small></span>
-            <button class="action-play" type="button" title="预览动作" @click.stop="playClip(item.name)"><Icon name="play" :size="14" /></button>
+            <button class="action-select" type="button" :aria-pressed="selectedClip === item.name" :title="`选择动作 ${actionLabel(item.name)}`" @click.stop="selectClip(item.name)" @keydown.enter.prevent="selectClip(item.name)" @keydown.space.prevent="selectClip(item.name)">
+              <span class="action-glyph"><Icon :name="item.name.includes('attack') ? 'sword' : item.name === 'elbow_test' ? 'bone' : 'animation'" :size="21" /></span>
+              <span class="action-copy"><b>{{ actionLabel(item.name) }}</b><small class="mono">{{ item.name }} · {{ item.duration_seconds.toFixed(2) }}s</small></span>
+            </button>
+            <button class="action-play" type="button" title="预览动作" :aria-label="`预览动作 ${actionLabel(item.name)}`" @click.stop="playClip(item.name)"><Icon name="play" :size="14" /></button>
           </div>
-          <div v-if="hasAnimations" class="phase-banner info slim-banner"><Icon name="info" :size="14" /><span>P1 动作来自已导出的动态 GLB；更多标准动作库与编辑在 P2 接入。</span></div>
+          <div v-if="hasAnimations" class="phase-banner info slim-banner"><Icon name="info" :size="14" /><span>动作片段来自真实动态 GLB；应用/替换动作由 03 绑定与 09 批量任务生成。</span></div>
         </div>
         <div class="panel-footer action-footer">
-          <button class="btn btn-primary btn-wide btn-lg" type="button" :disabled="!checkedClips.size || !hasAnimations" @click="applySelectedClips">应用 {{ checkedClips.size }} 个动作</button>
+          <button class="btn btn-primary btn-wide btn-lg" type="button" disabled title="动作写入/应用尚未在本页实现；请在 09 批量制作中执行">应用 {{ checkedClips.size }} 个动作（未开放）</button>
+          <div class="small muted center-note">本页仅预览已有动作并保存事件/音效；动作写入请在 09 批量制作执行。</div>
         </div>
       </aside>
 
@@ -232,7 +642,7 @@ onMounted(() => {
               <div class="track-label"><Icon name="diamond" :size="14" /> 事件</div>
             </div>
             <div class="timeline-tracks">
-              <div class="ruler" role="slider" aria-label="时间轴" @click="seekByEvent">
+              <div class="ruler" role="slider" tabindex="0" aria-label="时间轴" aria-orientation="horizontal" :aria-valuemin="0" :aria-valuemax="duration || 0" :aria-valuenow="Math.min(time, duration || 0)" :aria-valuetext="`${time.toFixed(2)} / ${(duration || 0).toFixed(2)} 秒`" @click="seekByEvent" @keydown.left.prevent="stepFrame(-1)" @keydown.right.prevent="stepFrame(1)" @keydown.up.prevent="stepFrame(1)" @keydown.down.prevent="stepFrame(-1)" @keydown.home.prevent="seekTimeline(0)" @keydown.end.prevent="seekTimeline(duration)">
                 <span v-for="tick in rulerTicks" :key="tick.index" class="tick" :style="{ left: `${tick.percent}%` }"><i /><b v-if="tick.index % 2 === 0">{{ tick.label }}</b></span>
                 <span class="playhead" :style="{ left: `${playheadPercent}%` }"><i /></span>
               </div>
@@ -240,9 +650,18 @@ onMounted(() => {
                 <div v-if="hasAnimations && selectedClip" class="clip-bar action-bar" :style="{ width: `${Math.max(8, (clipDuration(selectedClip) / (duration || clipDuration(selectedClip))) * 100)}%` }"><Icon name="animation" :size="12" /> {{ actionLabel(selectedClip) }}</div>
                 <span v-else class="track-empty">无动作片段</span>
               </div>
-              <div class="track-row"><span class="track-empty">P1 尚未装配装备挂点</span></div>
-              <div class="track-row"><span class="track-empty">P1 未绑定音效事件</span></div>
-              <div class="track-row"><span class="track-empty">P1 没有帧事件</span></div>
+              <div class="track-row">
+                <span v-if="!(version?.manifest?.equipment_items as string[] | undefined)?.length" class="track-empty">当前版本未装配装备（在 04 装备挂点编辑）</span>
+                <div v-else class="clip-bar equipment-bar"><Icon name="sword" :size="12" /> {{ (version?.manifest?.equipment_items as string[]).join(' · ') }}</div>
+              </div>
+              <div class="track-row event-track">
+                <span v-if="!timelineEvents.some((event) => event.sound_id)" class="track-empty">尚未绑定音效</span>
+                <button v-for="event in timelineEvents.filter((item) => item.sound_id)" :key="`sound-${event.id}`" class="timeline-event sound-event" :style="{ left: `${eventPercent(event)}%` }" type="button" :title="`${event.label || event.event_type} · ${soundLabel(event.sound_id)}`" @click="selectEvent(event)"><Icon name="sound" :size="11" /></button>
+              </div>
+              <div ref="eventTrack" class="track-row event-track">
+                <span v-if="!timelineEvents.length" class="track-empty">尚未添加表现事件</span>
+                <button v-for="event in timelineEvents" :key="`event-${event.id}`" class="timeline-event frame-event" :class="{ active: selectedEventId === event.id, dragging: draggingEventKey === String(event.id) }" :style="{ left: `${eventPercent(event)}%` }" :data-event-time="Number(event.time_seconds).toFixed(2)" type="button" :title="`${event.event_type} @ ${Number(event.time_seconds).toFixed(2)}s · 拖拽调整时间`" @pointerdown.stop="startEventDrag(event, $event)" @click="selectEvent(event)" @keydown.left.prevent="nudgeEvent(event, -0.05)" @keydown.right.prevent="nudgeEvent(event, 0.05)"><i /></button>
+              </div>
             </div>
           </div>
         </div>
@@ -253,18 +672,31 @@ onMounted(() => {
         <div class="panel-body">
           <div class="form-field"><label class="field-label" for="anim-name">动作名称</label><input id="anim-name" type="text" :value="currentLabel" readonly /></div>
           <div class="form-row"><label>循环播放</label><ToggleSwitch :model-value="loop" :disabled="!hasAnimations || !selectedClip" @update:model-value="loop = $event" /></div>
-          <div class="form-row"><label>原地播放</label><ToggleSwitch :model-value="true" disabled title="P1 内置肘部动作无根位移，预览保持原地" /></div>
+          <div class="form-row"><label>原地播放</label><ToggleSwitch :model-value="true" disabled title="当前预览不写入根运动配置" /></div>
           <div class="prop-slider"><div class="row"><label>播放速度</label><span class="mono small">{{ speed.toFixed(2) }}×</span></div><input v-model.number="speed" type="range" min="0.25" max="2" step="0.05" :disabled="!hasAnimations || !selectedClip" /></div>
-          <div class="form-row"><label>双手约束</label><ToggleSwitch :model-value="false" disabled title="P2 装备握持约束后开放" /></div>
+          <div class="form-row"><label>双手约束</label><ToggleSwitch :model-value="false" disabled title="双手 IK 约束尚未实现" /></div>
           <div class="divider" />
-          <div class="section-title">选中事件</div>
-          <div class="form-row"><label>音效</label><select disabled><option>P1 未绑定音效</option></select></div>
-          <div class="form-row"><label>触发时间</label><input type="text" value="—" disabled /></div>
-          <div class="test-row"><button class="btn btn-sm" type="button" disabled><Icon name="play" :size="13" /> 试听</button><span class="small muted">P3 音效轨阶段开放</span></div>
-          <div class="phase-banner info compact-banner"><Icon name="info" :size="14" /><span>当前动态 GLB 已通过 Godot 导入与动作校验；保存动作编辑在 P2 动作库完善后启用。</span></div>
+          <div class="section-title event-heading"><span>音效与表现事件（{{ timelineEvents.length }}）</span><span class="spacer" /><button class="btn btn-sm" type="button" :disabled="!hasAnimations || !selectedClip || timelineBusy" @click="addTimelineEvent"><Icon name="plus" :size="12" /> 新增</button></div>
+          <div v-if="timelineError" class="phase-banner error compact-banner" role="alert"><Icon name="warning" :size="14" /><span>{{ timelineError }}</span></div>
+          <div v-if="!timelineEvents.length" class="event-empty small muted">当前片段没有事件。可添加脚步、命中、发射、装备切换等表现事件；不改变权威战斗判定。</div>
+          <div v-else class="event-list">
+            <button v-for="event in timelineEvents" :key="String(event.id)" class="event-item" :class="{ active: selectedEventId === event.id }" type="button" @click="selectEvent(event)">
+              <span class="mono">{{ Number(event.time_seconds).toFixed(2) }}s</span>
+              <b>{{ event.label || event.event_type }}</b>
+              <small>{{ soundLabel(event.sound_id) }}</small>
+            </button>
+          </div>
+          <template v-if="selectedEvent">
+            <div class="form-row"><label>触发时间</label><input v-model.number="selectedEvent.time_seconds" type="number" min="0" :max="duration || 1" step="0.01" :disabled="timelineBusy" /><span class="small muted">s</span></div>
+            <div class="form-row"><label>事件类型</label><input v-model="selectedEvent.event_type" type="text" :disabled="timelineBusy" /></div>
+            <div class="form-row"><label>事件标签</label><input v-model="selectedEvent.label" type="text" :disabled="timelineBusy" /></div>
+            <div class="form-row"><label>音效</label><select v-model="selectedEvent.sound_id" :disabled="timelineBusy"><option value="">无音效</option><option v-for="sound in sounds" :key="sound.id" :value="sound.id">{{ sound.name }}</option></select></div>
+            <div class="test-row"><button class="btn btn-sm" type="button" :disabled="!selectedEvent.sound_id" @click="playSound(selectedEvent.sound_id)"><Icon name="play" :size="13" /> 试听</button><button class="btn btn-sm" type="button" :disabled="timelineBusy" @click="deleteSelectedEvent">删除事件</button></div>
+          </template>
+          <div class="phase-banner info compact-banner"><Icon name="info" :size="14" /><span>事件时间以秒保存；只改音效/标签会同步 manifest，不触发图集重新渲染。循环边界按事件键去重，避免双响。</span></div>
         </div>
         <div class="inspector-footer">
-          <button class="btn btn-primary btn-wide btn-lg" type="button" disabled title="P1 仅预览已导出的动作片段">保存动作（P2 开放编辑）</button>
+          <button class="btn btn-primary btn-wide btn-lg" type="button" :disabled="!hasAnimations || !selectedClip || timelineBusy" @click="saveTimeline"><Icon name="save" :size="14" /> {{ timelineBusy ? '保存中…' : '保存事件与音效' }}</button>
         </div>
       </aside>
     </template>
@@ -290,6 +722,8 @@ onMounted(() => {
 .action-row.selected { background: var(--selection); border-color: rgba(97, 234, 195, 0.28); }
 .action-glyph { display: inline-flex; color: var(--text-secondary); }
 .action-row.selected .action-glyph { color: var(--accent); }
+.action-select { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.action-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .action-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .action-copy b { font-size: 12.5px; font-weight: 600; }
 .action-copy small { font-size: 10.5px; color: var(--text-muted); }
@@ -300,7 +734,7 @@ onMounted(() => {
 .animation-center { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
 .animation-viewer { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .animation-viewer-head { height: 42px; display: flex; align-items: center; padding: 0 14px; font-size: 15px; font-weight: 650; border-bottom: 1px solid var(--stroke-soft); }
-.animation-stage { flex: 1; min-height: 0; border: 0; border-radius: 0; background: #131922; }
+.animation-stage { flex: 1; min-height: 0; border: 0; border-radius: 0; background: var(--surface-stage); }
 .animation-empty { min-height: 100%; }
 .timeline { height: 210px; flex: none; display: flex; flex-direction: column; overflow: hidden; }
 .timeline-head { height: 42px; display: flex; align-items: center; gap: 14px; padding: 0 14px; border-bottom: 1px solid var(--stroke-soft); }
@@ -318,23 +752,54 @@ onMounted(() => {
 .track-label :deep(svg) { color: var(--text-muted); }
 .timeline-tracks { position: relative; min-width: 0; overflow: hidden; }
 .ruler { position: relative; height: 28px; border-bottom: 1px solid var(--stroke-soft); cursor: crosshair; }
+.ruler:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--stroke-soft); }
 .tick i { position: absolute; left: 0; bottom: 0; width: 1px; height: 5px; background: var(--stroke-strong); }
 .tick b { position: absolute; top: 1px; left: 4px; font-size: 9.5px; font-weight: 400; color: var(--text-muted); white-space: nowrap; }
 .playhead { position: absolute; top: 0; bottom: -175px; width: 1px; background: var(--warning); z-index: 5; pointer-events: none; }
 .playhead i { position: absolute; top: -1px; left: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--warning); }
 .track-row { position: relative; height: 32px; border-bottom: 1px solid var(--stroke-soft); display: flex; align-items: center; }
-.clip-bar { height: 21px; display: flex; align-items: center; gap: 6px; padding: 0 9px; border-radius: 4px; color: #06271f; font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.clip-bar { height: 21px; display: flex; align-items: center; gap: 6px; padding: 0 9px; border-radius: 4px; color: var(--on-accent); font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; }
 .action-bar { background: var(--accent); }
+.equipment-bar { background: var(--info); color: var(--on-info); }
 .track-empty { color: var(--text-muted); font-size: 11px; }
 .animation-props .panel-body { padding: 14px 14px 12px; }
 .animation-props .form-field input[readonly] { color: var(--text); background: var(--input-bg); }
 .prop-slider { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; font-size: 12.5px; }
 .prop-slider input { width: 100%; }
 .test-row { display: flex; align-items: center; gap: 9px; margin-top: 8px; }
+.event-heading { display: flex; align-items: center; gap: 6px; }
+.event-list { display: flex; flex-direction: column; gap: 4px; max-height: 150px; overflow: auto; }
+.event-item { display: grid; grid-template-columns: 48px minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 7px; padding: 6px 7px; border: 1px solid var(--stroke-soft); border-radius: 5px; background: var(--input-bg); color: var(--text-secondary); text-align: left; }
+.event-item span { grid-row: 1 / 3; align-self: center; color: var(--accent); font-size: 10.5px; }
+.event-item b { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.event-item small { font-size: 10px; color: var(--text-muted); }
+.event-item.active { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.event-empty { padding: 8px 4px; }
+.event-track { position: relative; }
+.timeline-event { position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 3; border: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; touch-action: none; }
+.timeline-event.frame-event { cursor: ew-resize; }
+.timeline-event.dragging { filter: brightness(1.25); }
+.sound-event { width: 19px; height: 19px; border-radius: 50%; background: var(--info); color: var(--on-info); }
+.frame-event { width: 11px; height: 20px; background: transparent; }
+.frame-event i { width: 2px; height: 100%; background: var(--warning); box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+.frame-event.active i { width: 4px; background: var(--toggle-knob); }
 .compact-banner { margin-top: 16px; padding: 9px 10px; font-size: 11.5px; }
 .full-empty { grid-column: 1 / -1; height: 100%; }
 .small-empty { min-height: 150px; }
 @media (max-width: 1200px) { .animation-page { grid-template-columns: 235px minmax(0, 1fr) 270px; } }
 @media (max-width: 960px) { .animation-page { grid-template-columns: 230px minmax(0, 1fr); } .animation-props { display: none; } }
+@media (max-width: 720px) {
+  .animation-page { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; padding: 8px; overflow-x: hidden; }
+  .animation-library, .animation-center, .animation-props { min-width: 0; }
+  .animation-library { max-height: 280px; }
+  .animation-viewer { min-height: 360px; }
+  .animation-props { display: flex; }
+  .timeline { height: auto; min-height: 250px; }
+  .timeline-head { height: auto; min-height: 42px; flex-wrap: wrap; padding: 6px 10px; gap: 6px; }
+  .timeline-time { min-width: 0; margin-left: auto; }
+  .timeline-content { grid-template-columns: 72px minmax(0, 1fr); padding: 0 6px 8px; }
+  .track-label { font-size: 10px; gap: 4px; }
+  .timeline-controls { flex-wrap: wrap; }
+}
 </style>

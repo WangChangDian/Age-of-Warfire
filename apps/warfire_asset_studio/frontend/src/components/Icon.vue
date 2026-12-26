@@ -22,6 +22,7 @@ const icons: Record<string, string> = {
   filter: '<path d="M4 6h16l-6.2 7v5l-3.6 1.6V13L4 6Z"/>',
   grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
   list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4.4" cy="6" r=".8"/><circle cx="4.4" cy="12" r=".8"/><circle cx="4.4" cy="18" r=".8"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   fullscreen: '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',
   eye: '<path d="M2.8 12s3.3-6 9.2-6 9.2 6 9.2 6-3.3 6-9.2 6-9.2-6-9.2-6Z"/><circle cx="12" cy="12" r="2.5"/>',
   play: '<path d="m8 5 11 7-11 7V5Z"/>',

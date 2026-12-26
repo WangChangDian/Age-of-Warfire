@@ -81,6 +81,7 @@ export interface VersionRecord {
   operation: string
   state: string
   source_sha256: string
+  artifact_sha256?: string | null
   cache_key?: string | null
   glb_path?: string
   manifest_path?: string
@@ -158,6 +159,9 @@ export interface EnvironmentTool {
   name: string
   role: string
   path?: string
+  path_source?: string
+  home?: string
+  manifest_path?: string
   version: string
   status: string
   ready: boolean
@@ -176,6 +180,11 @@ export interface EnvironmentResponse {
   fallback_active: boolean
   fallback_summary: string
   paid_cloud_enabled: boolean
+  tool_paths?: {
+    overrides: Record<string, string>
+    effective: Record<string, string>
+    sources: Record<string, string>
+  }
 }
 
 export interface LibraryItem {
@@ -192,6 +201,12 @@ export interface LibraryResponse {
   schema_version: number
   rig_templates: Array<Record<string, any>>
   actions: Array<Record<string, any>>
+  equipment?: EquipmentDefinition[]
+  sockets?: SocketDefinition[]
+  mounts?: Array<Record<string, any>>
+  sounds?: Array<Record<string, any>>
+  items?: Array<Record<string, any>>
+  compatible_kinds?: Record<string, string[]>
   static_categories: string[]
   humanoid_categories: string[]
 }
@@ -200,4 +215,151 @@ export interface ToastMessage {
   id: number
   message: string
   tone: 'info' | 'success' | 'warning' | 'error'
+}
+
+export interface EquipmentDefinition {
+  id: string
+  name: string
+  equipment_type: string
+  allowed_slots: string[]
+  mesh_shape?: string
+  version?: string
+  grip_calibrated?: boolean
+  grip_transform?: Record<string, any>
+  material_color?: number[]
+  origin?: string
+  license?: string
+  path?: string | null
+  [key: string]: unknown
+}
+
+export interface SocketDefinition {
+  id: string
+  name: string
+  slot: string
+  bone: string
+  allowed_types: string[]
+  version?: string
+  local_transform?: Record<string, any>
+  [key: string]: unknown
+}
+
+export interface ActionDefinition {
+  id: string
+  name: string
+  label?: string
+  duration_seconds: number
+  fps?: number
+  frame_end?: number
+  loop?: boolean
+  rig_templates?: string[]
+  requires_equipment_slots?: string[]
+  description?: string
+  tracks?: Array<Record<string, unknown>>
+  events?: Array<Record<string, unknown>>
+  [key: string]: unknown
+}
+
+export interface BatchOperation {
+  step: 'rig' | 'equip' | 'action'
+  action: string
+  reason_code?: string
+  reason?: string
+  slot?: string
+  equipment_id?: string
+  action_id?: string
+  name?: string
+  replaces?: string | null
+  [key: string]: unknown
+}
+
+export interface BatchPrecheck {
+  state?: string
+  reason_code?: string | null
+  reason?: string
+  reasons?: string[]
+  blocking?: string[]
+  operations?: BatchOperation[]
+  effective?: {
+    steps?: Record<string, boolean>
+    rig_template_id?: string
+    keep_valid_rigs?: boolean
+    required_equipment_slots?: string[]
+    equipment?: Record<string, any>
+    actions?: string[]
+    action_policy?: string
+    required_equipment_slots_source?: string
+    config_hash?: string
+    [key: string]: any
+  }
+  has_rig?: boolean
+  existing_rig_template?: string | null
+  [key: string]: unknown
+}
+
+export interface BatchRow {
+  snapshot_id: string
+  asset_id: string
+  asset_version?: string | null
+  position: number
+  selected: boolean
+  overrides: Record<string, any>
+  state: string
+  reason_code?: string | null
+  reason?: string | null
+  precheck?: BatchPrecheck
+  job_id?: string | null
+  result?: Record<string, any>
+  updated_at?: string
+  asset?: {
+    id: string
+    name: string
+    kind: string
+    civilization?: string | null
+    unit_type?: string | null
+    latest_version?: string | null
+  }
+}
+
+export interface BatchCounts {
+  total: number
+  selected: number
+  excluded: number
+  ready: number
+  pending?: number
+  blocked?: number
+  not_applicable?: number
+  bypassed?: number
+  passed?: number
+  failed?: number
+  running?: number
+}
+
+export interface BatchSnapshot {
+  id: string
+  name: string
+  state: string
+  revision: number
+  options: {
+    steps: { rig: boolean; equip: boolean; action: boolean }
+    rig_template_id: string
+    keep_valid_rigs: boolean
+    actions: string[]
+    action_policy: string
+    allow_replace_manual?: boolean
+    required_equipment_slots: string[]
+    equipment_defaults: Record<string, any>
+    skip_blocked: boolean
+    [key: string]: any
+  }
+  counts: BatchCounts
+  preflight_counts: BatchCounts
+  execution_counts: Record<string, number>
+  rows: BatchRow[]
+  parent_snapshot_id?: string | null
+  preview_row_id?: string | null
+  preview_job_id?: string | null
+  preview_fingerprint?: string | null
+  created_at: string
+  updated_at: string
 }

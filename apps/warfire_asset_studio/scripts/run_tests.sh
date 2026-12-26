@@ -10,4 +10,4 @@ echo "[WAS] frontend typecheck"
 npm --prefix "${APP_DIR}/frontend" run typecheck
 echo "[WAS] frontend build"
 npm --prefix "${APP_DIR}/frontend" run build
-echo "[WAS] P1 tests passed"
+echo "[WAS] backend unittest + frontend typecheck/build passed; Rust/UI/package checks are separate gates"

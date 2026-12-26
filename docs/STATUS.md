@@ -1,9 +1,17 @@
 # 烽火纪元当前状态
 
-> 更新时间：2026-12-25（旧 Warfire Asset Studio / Asset Pipeline 技术栈已清理并释放约 5.37 GiB；保留共享基础工具、原始 `art_assets/**`、旧 Warfire Studio 归档与既有游戏工程；当前无正式启用的内部资产生产桌面 App，后续轻量方案待立 ADR；清理记录见 [ASSET_STUDIO_CLEANUP_INVENTORY.md](../ASSET_STUDIO_CLEANUP_INVENTORY.md)）
+> 更新时间：2026-12-26（轻量版 Warfire Asset Studio V1.0 **监督者第四轮独立复验确认本机内部主流程验收通过、未发现剩余 S0/S1；R3-01/02/03 已关闭**。现有 Tauri 2 + Vue 3/Three.js + FastAPI/WebSocket + SQLite 工作台、自包含内部 `.app`（85.16 MiB / 磁盘 92M）、13 页真实 UI、八方向双通道图集、Godot 4.8 导入与开发夹具路线均已落地；R4-01～R4-06 为非阻断 S2/S3 生产加固项，不能表述为零缺陷或已公证对外发行。未发起真实付费 AI 请求，TRELLIS.2 未安装；真实付费单件、正式复杂美术人工验收和 Tauri 桌面人工逐项验收保留待测。详见 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`、[PROGRESS.md](warfire_asset_studio/PROGRESS.md) 与 `docs/warfire_asset_studio/PACKAGING.md`）
 > 2026-12-23 历史状态：GOV-004 登记 U-D10：解除角色美术试点暂缓、批准 CLI+bpy 权威生产 + Blender MCP GUI 真实雕刻/实时预览双通道路线；DUAL-MCP-01 Phase 0 执行者门禁评估 `PHASE0_PASS`（19/19），待 OpenCode/项目负责人独立复核；R4-B1/B2 PLANNED、Phase 0 独立复核前不启动；M1B-R4-A REWORK；ART-ROUTE-01 `REFERENCE_ONLY` 保留；P0 视觉未通过；未冻结/未批量/未改产品代码/内容包
 > 本文件是项目当前基线、产物、设备安装状态、验收事实和待办的**单一事实源**。其他文档只保留规范、命令或历史快照，不再复制当前包/设备状态。
 > 原始证据统一保留在本机 `~/.warfire/smoke/`，本文件只记录可核对的路径与结论，不复制长日志。历史归档见 [docs/archive/INDEX.md](archive/INDEX.md)。
+
+## 0. Warfire Asset Studio V1.0 第四轮独立复验状态（2026-12-26）
+
+- **状态：监督者第四轮独立复验（16:59 冻结）确认本机内部 V1.0 主流程验收通过，未发现剩余 S0/S1；R3-01、R3-02、R3-03 已由监督者独立复验关闭。** `ROUND4_ISSUES.md` 中 R4-01～R4-06 为非阻断 S2/S3 生产级加固项（渲染缓存内容完整性、安装器非事务窗口、P3 并发/交换、发布/P5 崩溃窗口、前端异步残余与交付许可/包卫生），不得表述为零缺陷；ad-hoc 签名包仅本机内部使用，不是 Developer ID/公证对外发行物。开发方未修改 `.supervision/`，本次交付已本地提交、未 push。
+- 应用：`/Users/wangchangdian/Applications/Warfire Asset Studio.app`（最终内部 ad-hoc 包 **85.16 MiB / 磁盘 92M**；2382 文件、98 Mach-O、514 SBOM packages、377 Cargo crates；自包含 CPython 3.13.18 运行时与 24 个锁定 wheel，无 Homebrew Python 动态依赖、无 `.venv`/`pyvenv.cfg`/测试/字节码；Cargo 许可 613 个文件 + 36 个 metadata 记录；`codesign --verify --deep --strict`、迁移路径启动冒烟、安装回滚 7/7 与安装副本验签均通过；升级保留 `.previous`；`package_cleanup --all --verify-none` found=0/residual=0，目标端口无监听）。
+- **第四轮独立实测**：后端 **100/100（204.007s）** + 前端 typecheck/build；Rust **8/8**；9 组独立对抗/回归探针通过；`UI_SMOKE_OK` 18 截图/0 错误；`FRONTEND_REMEDIATION_UI_OK` 480px 13 路由；`GENERATION_UI_REGRESSION_OK` 5 图；`P6_REMEDIATION_UI_OK` **4/4**（各 6 图、0 错误）；`A11Y_UI_OK`；内存探针堆 +314,900 B、rAF 66/66 最终 0；性能探针渲染 15.295s、compose 3.5s、峰值 RSS 80.6MB；Release/安装包 `WAS_BUNDLE_VERIFY_OK files=2382 macho=98 sbom_packages=514`、严格签名、`WAS_RELOCATED_SMOKE_OK`；源码/Release/安装包后端 **30/30 文件 SHA-256 一致**，`generation.py=402dd04d788238a6d8845c4c773f98351e2b1c8ec748eb077a9606de0d3888e5`。
+- 明确未执行/待验收：真实 Ark/fal 付费单件（仅离线契约、模拟传输与闸门；开发/自动测试禁止真实计费调用）；正式复杂 GLB 与人工美术审核（样例 `formal_gameplay_asset=false`）；Tauri 原生窗口人工逐项点击与关闭确认弹窗；长时间内存浸泡/Retina 2× 全页压力/GPU 独立显存。R4-01～R4-06 不阻断本机内部验收，但正式生产/对外交付前仍需加固。
+- **历史台账警告**：`docs/warfire_asset_studio/acceptance_results.csv` 的 54 行“全部通过”是首轮历史快照，后续监督复验已发现多处残余/新缺口，该结论已被推翻，不得作为当前签收依据；当前证据以 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`、监督者 `.supervision/ROUND4_REPORT.md` 与 `docs/warfire_asset_studio/{PROGRESS,QA_RESULTS,PERFORMANCE,PACKAGING}.md` 为准。
 
 ## 1. 当前基线
 
