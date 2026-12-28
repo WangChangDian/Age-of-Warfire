@@ -34,6 +34,10 @@ const time = ref(0)
 const duration = ref(0)
 const showGrid = ref(true)
 const wireframe = ref(false)
+const showSkeleton = ref(false)
+const skeletonXray = ref(true)
+const translucentModel = ref(false)
+const showBoneLabels = ref(false)
 interface TimelineEvent {
   id?: string | null
   action: string
@@ -609,7 +613,17 @@ useTabGuard({
 
       <section class="animation-center">
         <div class="animation-viewer panel">
-          <div class="animation-viewer-head"><span>动作预览 <span class="muted">/ {{ currentLabel }}</span></span><span class="spacer" /><span class="badge" v-if="selectedClip">{{ selectedClip }}</span></div>
+          <div class="animation-viewer-head">
+            <span>动作预览 <span class="muted">/ {{ currentLabel }}</span></span>
+            <span class="spacer" />
+            <div class="animation-view-bones" role="group" aria-label="骨骼叠加显示设置">
+              <button type="button" :class="{ active: showSkeleton }" :disabled="!hasAnimations" data-action="toggle-animation-skeleton" @click="showSkeleton = !showSkeleton"><Icon name="bone" :size="13" /> 骨骼</button>
+              <button type="button" :class="{ active: skeletonXray }" :disabled="!hasAnimations || !showSkeleton" data-action="toggle-animation-xray" @click="skeletonXray = !skeletonXray">X-ray</button>
+              <button type="button" :class="{ active: translucentModel }" :disabled="!hasAnimations" data-action="toggle-animation-translucent" @click="translucentModel = !translucentModel"><Icon name="layers" :size="13" /> 半透明</button>
+              <button type="button" :class="{ active: showBoneLabels }" :disabled="!hasAnimations || !showSkeleton" data-action="toggle-animation-bone-labels" @click="showBoneLabels = !showBoneLabels">名称</button>
+            </div>
+            <span class="badge" v-if="selectedClip">{{ selectedClip }}</span>
+          </div>
           <div class="animation-stage viewer-frame">
             <template v-if="hasAnimations && selectedClip">
               <GlbViewer
@@ -617,7 +631,11 @@ useTabGuard({
                 :interactive="true"
                 :show-grid="showGrid"
                 :show-axes="true"
-                :show-skeleton="false"
+                :show-skeleton="showSkeleton && hasAnimations"
+                :skeleton-xray="skeletonXray"
+                :skeleton-opacity="0.84"
+                :show-bone-labels="showBoneLabels"
+                :model-opacity="translucentModel ? 0.36 : 1"
                 :wireframe="wireframe"
                 :clip-name="selectedClip"
                 :playing="playing"
@@ -754,6 +772,11 @@ useTabGuard({
 .animation-center { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
 .animation-viewer { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .animation-viewer-head { height: 42px; display: flex; align-items: center; padding: 0 14px; font-size: 15px; font-weight: 650; border-bottom: 1px solid var(--stroke-soft); }
+.animation-view-bones { display: inline-flex; align-items: center; gap: 4px; margin-right: 9px; }
+.animation-view-bones button { height: 26px; display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; border: 1px solid var(--stroke-soft); border-radius: 5px; background: transparent; color: var(--text-secondary); font-size: 11px; }
+.animation-view-bones button:hover:not(:disabled) { color: var(--text); background: var(--raised); }
+.animation-view-bones button.active { color: var(--accent); border-color: rgba(97, 234, 195, 0.38); background: var(--accent-soft); }
+.animation-view-bones button:disabled { opacity: 0.48; }
 .animation-stage { flex: 1; min-height: 0; border: 0; border-radius: 0; background: var(--surface-stage); }
 .animation-empty { min-height: 100%; }
 .timeline { height: 210px; flex: none; display: flex; flex-direction: column; overflow: hidden; }
@@ -814,6 +837,9 @@ useTabGuard({
   .animation-library, .animation-center, .animation-props { min-width: 0; }
   .animation-library { max-height: 280px; }
   .animation-viewer { min-height: 360px; }
+  .animation-viewer-head { height: auto; min-height: 42px; flex-wrap: wrap; gap: 6px; padding: 6px 10px; }
+  .animation-view-bones { order: 3; width: 100%; flex-wrap: wrap; margin-right: 0; }
+  .animation-view-bones button { flex: 1 1 auto; justify-content: center; }
   .animation-props { display: flex; }
   .timeline { height: auto; min-height: 250px; }
   .timeline-head { height: auto; min-height: 42px; flex-wrap: wrap; padding: 6px 10px; gap: 6px; }

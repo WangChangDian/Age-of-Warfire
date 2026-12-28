@@ -171,25 +171,32 @@ def evaluated_world_coords(obj: bpy.types.Object) -> list[Vector]:
 def follow_check(arm: bpy.types.Object, obj: bpy.types.Object, bone_name: str) -> float:
     old_action = arm.animation_data.action if arm.animation_data else None
     old_slot = getattr(arm.animation_data, "action_slot", None) if arm.animation_data else None
+    saved_modes = {pb.name: pb.rotation_mode for pb in arm.pose.bones}
     if arm.animation_data:
         arm.animation_data.action = None
     for pb in arm.pose.bones:
         pb.location = (0, 0, 0)
-        pb.rotation_mode = "XYZ"
+        pb.rotation_quaternion = (1, 0, 0, 0)
         pb.rotation_euler = (0, 0, 0)
         pb.scale = (1, 1, 1)
     bpy.context.view_layer.update()
     rest = evaluated_world_coords(obj)
     pb = arm.pose.bones.get(bone_name)
     if pb is None:
-        return 0.0
-    pb.rotation_mode = "XYZ"
-    pb.rotation_euler = (math.radians(25.0), 0.0, 0.0)
-    bpy.context.view_layer.update()
-    posed = evaluated_world_coords(obj)
-    max_disp = max(((a - b).length for a, b in zip(rest, posed)), default=0.0)
-    pb.rotation_euler = (0, 0, 0)
-    bpy.context.view_layer.update()
+        max_disp = 0.0
+    else:
+        saved_mode = pb.rotation_mode
+        pb.rotation_mode = "XYZ"
+        pb.rotation_euler = (math.radians(25.0), 0.0, 0.0)
+        bpy.context.view_layer.update()
+        posed = evaluated_world_coords(obj)
+        max_disp = max(((a - b).length for a, b in zip(rest, posed)), default=0.0)
+        pb.rotation_euler = (0, 0, 0)
+        pb.rotation_mode = saved_mode
+        bpy.context.view_layer.update()
+    for candidate in arm.pose.bones:
+        if candidate.name in saved_modes:
+            candidate.rotation_mode = saved_modes[candidate.name]
     if arm.animation_data:
         arm.animation_data.action = old_action
         try:
@@ -197,6 +204,7 @@ def follow_check(arm: bpy.types.Object, obj: bpy.types.Object, bone_name: str) -
                 arm.animation_data.action_slot = old_slot
         except Exception:  # noqa: BLE001
             pass
+    bpy.context.view_layer.update()
     return max_disp
 
 
@@ -226,7 +234,7 @@ def main() -> int:
         arm.animation_data.action = None
         for pb in arm.pose.bones:
             pb.location = (0, 0, 0)
-            pb.rotation_mode = "XYZ"
+            pb.rotation_quaternion = (1, 0, 0, 0)
             pb.rotation_euler = (0, 0, 0)
             pb.scale = (1, 1, 1)
         bpy.context.view_layer.update()

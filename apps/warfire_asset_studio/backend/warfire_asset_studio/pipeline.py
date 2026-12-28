@@ -19,19 +19,22 @@ from typing import Any, Callable
 
 from . import db
 from .config import Settings
-from .environment import effective_tool_path
+from .environment import effective_tool_path, require_verified_blender_runtime
 from .glb_inspect import inspect_glb, sha256_file
-from .godot_verify import verify_glb
+from .godot_verify import GODOT_ANIMATION_VERIFY_RULE_VERSION, verify_glb
 from .godot_sprite_verify import verify_sprite_atlas
 from .subprocess_env import clean_subprocess_env
 from .templates import load_templates, template_by_id
 
-TOOLCHAIN_SIGNATURE = "was-p2-blender53-godot48-r6"
+TOOLCHAIN_SIGNATURE = "was-p2-blender53-godot48-r7"
+GODOT_DURATION_TOLERANCE_SECONDS = 0.01
 EQUIPMENT_ALGORITHM = "apply-equipment-v2-preserve"
 ACTION_ALGORITHM = "apply-actions-v2"
 RENDER_ALGORITHM = "render-sprites-v3"
 MESH_REPAIR_ALGORITHM = "mesh-repair-v1"
 WEIGHT_EDIT_ALGORITHM = "weight-edit-v1"
+BONE_EDIT_ALGORITHM = "bone-edit-rest-v1"
+RIG_ANATOMICAL_FIT_RULE_VERSION = "rig-anatomical-fit-v1"
 WAIT_SECONDS = 0.15
 
 
@@ -131,6 +134,55 @@ def normalize_params(params: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def _normalize_bone_edit_params(params: dict[str, Any]) -> dict[str, Any]:
+    raw = dict(params or {})
+    for flag in ("display_only", "visual_only", "only_display"):
+        if bool(raw.get(flag)):
+            raise RuntimeError("仅显示骨骼长度不会写回资产；请进入骨骼编辑并生成候选版本")
+    coordinate_space = str(raw.get("coordinate_space") or "gltf_yup_world").strip()
+    if coordinate_space != "gltf_yup_world":
+        raise RuntimeError("骨骼编辑坐标必须为 gltf_yup_world")
+    raw_edits = raw.get("edits")
+    if not isinstance(raw_edits, list) or not raw_edits:
+        raise RuntimeError("骨骼编辑至少需要一处骨骼坐标修改")
+    if len(raw_edits) > 256:
+        raise RuntimeError("单次骨骼编辑最多 256 个条目，请拆分批次")
+    normalized: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for index, item in enumerate(raw_edits):
+        if not isinstance(item, dict):
+            raise RuntimeError(f"第 {index + 1} 个骨骼编辑条目格式非法")
+        bone = str(item.get("bone") or "").strip()
+        if not bone or len(bone) > 128:
+            raise RuntimeError(f"第 {index + 1} 个编辑目标骨骼非法")
+        if bone in seen:
+            raise RuntimeError(f"编辑目标骨骼重复: {bone}")
+        seen.add(bone)
+        entry: dict[str, Any] = {"bone": bone}
+        for part in ("head", "tail"):
+            value = item.get(part)
+            if value is None:
+                continue
+            if not isinstance(value, (list, tuple)) or len(value) != 3:
+                raise RuntimeError(f"{bone}.{part} 坐标必须为 3 分量")
+            try:
+                coords = [float(component) for component in value]
+            except (TypeError, ValueError) as exc:
+                raise RuntimeError(f"{bone}.{part} 坐标包含非数字参数") from exc
+            if any(isinstance(component, bool) for component in value) or any(not math.isfinite(coord) for coord in coords):
+                raise RuntimeError(f"{bone}.{part} 坐标包含非有限数值")
+            entry[part] = [round(coord, 6) for coord in coords]
+        if "head" not in entry and "tail" not in entry:
+            raise RuntimeError(f"{bone} 缺少 head/tail 坐标")
+        normalized.append(entry)
+    normalized.sort(key=lambda item: item["bone"])
+    return {
+        "coordinate_space": coordinate_space,
+        "edits": normalized,
+        "max_influences": 4,
+    }
+
+
 def resolve_render_action_profile(
     settings: Settings,
     action: str,
@@ -224,6 +276,11 @@ def make_cache_key(
             "max_influences": 4,
             "algorithm": WEIGHT_EDIT_ALGORITHM,
         }
+    elif operation == "bone_edit":
+        normalized = {
+            **_normalize_bone_edit_params(raw),
+            "algorithm": BONE_EDIT_ALGORITHM,
+        }
     else:
         normalized = raw
     payload = {
@@ -253,6 +310,26 @@ def compact_inspection(report: dict[str, Any]) -> dict[str, Any]:
         "warnings": report.get("warnings", []),
         "errors": report.get("errors", []),
     }
+
+
+def _inspection_animation_names(inspection: dict[str, Any]) -> list[str]:
+    animations = inspection.get("animations") if isinstance(inspection.get("animations"), dict) else {}
+    return [str(name) for name in (animations.get("names") or [])]
+
+
+def _inspection_animation_durations(inspection: dict[str, Any]) -> dict[str, float]:
+    animations = inspection.get("animations") if isinstance(inspection.get("animations"), dict) else {}
+    durations: dict[str, float] = {}
+    for item in animations.get("items") or []:
+        if not isinstance(item, dict) or not item.get("name"):
+            continue
+        value = item.get("duration_seconds")
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            continue
+        duration = float(value)
+        if math.isfinite(duration) and duration >= 0.0:
+            durations[str(item["name"])] = duration
+    return durations
 
 
 class CancelledJob(Exception):
@@ -362,6 +439,7 @@ def _godot_step(
     expected_action: str,
     require_bend: bool,
     expected_actions: list[str] | None = None,
+    expected_durations: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     report_path = job_dir / "godot_verify.json"
 
@@ -379,6 +457,40 @@ def _godot_step(
         _write_json(report_path, report)
         if not report.get("ok"):
             raise RuntimeError("Godot 校验失败: " + "；".join(report.get("errors") or ["未知错误"]))
+        if mode == "rig":
+            godot_result = report.get("godot_result") or {}
+            if godot_result.get("rule_version") != GODOT_ANIMATION_VERIFY_RULE_VERSION:
+                raise RuntimeError(
+                    f"Godot 动画验证规则版本不匹配: {godot_result.get('rule_version')!r}"
+                )
+            if godot_result.get("coverage_complete") is not True:
+                raise RuntimeError("Godot 动画片段覆盖未完成，拒绝发布")
+            checks = godot_result.get("deformation_checks")
+            if not isinstance(checks, dict):
+                raise RuntimeError("Godot 检查结果缺少 deformation_checks")
+            loaded_clips = [str(name) for name in (godot_result.get("loaded_clips") or godot_result.get("clips") or [])]
+            declared = [str(name) for name in expected_actions] if expected_actions is not None else loaded_clips
+            if set(checks) != set(declared):
+                raise RuntimeError(
+                    "Godot 动画片段证据不完整: declared=" + repr(declared) + " checked=" + repr(sorted(checks))
+                )
+            failed = [name for name in declared if not bool((checks.get(name) or {}).get("passed"))]
+            if failed:
+                raise RuntimeError("Godot 动画片段未通过: " + ", ".join(failed))
+            if expected_durations is not None:
+                for name in declared:
+                    if name not in expected_durations:
+                        raise RuntimeError(f"缺少动作时长基线: {name}")
+                    actual_raw = (checks.get(name) or {}).get("duration_seconds")
+                    if isinstance(actual_raw, bool) or not isinstance(actual_raw, (int, float)):
+                        raise RuntimeError(f"动作时长证据非法: {name} duration_seconds={actual_raw!r}")
+                    actual = float(actual_raw)
+                    expected_duration = float(expected_durations[name])
+                    if not math.isfinite(actual) or abs(actual - expected_duration) > GODOT_DURATION_TOLERANCE_SECONDS:
+                        raise RuntimeError(
+                            f"动作时长与声明不一致: action={name} expected={expected_duration:.6f}s "
+                            f"actual={actual:.6f}s tolerance={GODOT_DURATION_TOLERANCE_SECONDS:.3f}s"
+                        )
         return {"report_path": str(report_path), "godot_ok": True, "godot_result": report.get("godot_result", {})}
 
     return step.run("godot_verify", progress=progress, step="Godot 导入验证", fn=action, outputs=lambda r: [r["report_path"]])
@@ -760,7 +872,7 @@ def _manifest_matches_version(
                 return False
             if not isinstance(inspection.get("checks"), list) or not isinstance(inspection.get("summary"), dict) or not isinstance(inspection.get("rig"), dict):
                 return False
-            if operation in {"rig", "equip", "actions", "action", "weight_edit"}:
+            if operation in {"rig", "equip", "actions", "action", "weight_edit", "bone_edit"}:
                 rig_payload = manifest.get("rig")
                 if not isinstance(rig_payload, dict):
                     return False
@@ -775,7 +887,7 @@ def _manifest_matches_version(
             artifact_report = inspect_glb(glb_path)
             if not artifact_report.get("ok"):
                 return False
-            if operation in {"rig", "equip", "actions", "action", "weight_edit"}:
+            if operation in {"rig", "equip", "actions", "action", "weight_edit", "bone_edit"}:
                 artifact_rig = artifact_report.get("rig") or {}
                 if not artifact_rig.get("has_skin") or artifact_rig.get("unweighted_vertices") != 0:
                     return False
@@ -783,6 +895,70 @@ def _manifest_matches_version(
                     return False
             if operation == "static_export" and (artifact_report.get("rig") or {}).get("has_skin"):
                 return False
+            artifact_actions = [
+                str(name) for name in ((artifact_report.get("animations") or {}).get("names") or [])
+            ]
+            if artifact_actions and operation in {"rig", "equip", "actions", "action", "weight_edit", "bone_edit", "mesh_repair"}:
+                if len(set(artifact_actions)) != len(artifact_actions):
+                    return False
+                declared_actions = manifest.get("actions")
+                if not isinstance(declared_actions, list) or any(not isinstance(name, str) or not name for name in declared_actions):
+                    return False
+                if sorted(declared_actions) != sorted(artifact_actions):
+                    return False
+                godot_payload = manifest.get("godot")
+                if not isinstance(godot_payload, dict) or godot_payload.get("ok") is not True:
+                    return False
+                if godot_payload.get("rule_version") != GODOT_ANIMATION_VERIFY_RULE_VERSION:
+                    return False
+                godot_result = godot_payload.get("result")
+                if not isinstance(godot_result, dict):
+                    return False
+                if godot_result.get("rule_version") != GODOT_ANIMATION_VERIFY_RULE_VERSION:
+                    return False
+                if godot_result.get("coverage_complete") is not True:
+                    return False
+                checks = godot_result.get("deformation_checks")
+                if not isinstance(checks, dict) or set(str(name) for name in checks) != set(artifact_actions):
+                    return False
+                artifact_durations = _inspection_animation_durations(artifact_report)
+                for action_name in artifact_actions:
+                    evidence = checks.get(action_name)
+                    if not isinstance(evidence, dict) or evidence.get("passed") is not True:
+                        return False
+                    duration = evidence.get("duration_seconds")
+                    if isinstance(duration, bool) or not isinstance(duration, (int, float)):
+                        return False
+                    expected_duration = artifact_durations.get(action_name)
+                    if expected_duration is None or abs(float(duration) - expected_duration) > GODOT_DURATION_TOLERANCE_SECONDS:
+                        return False
+            if operation == "bone_edit":
+                bone_edit = manifest.get("bone_edit")
+                if not isinstance(bone_edit, dict):
+                    return False
+                if bone_edit.get("status") not in {"pending_manual_confirmation", "confirmed"}:
+                    return False
+                if bone_edit.get("coordinate_space") != "gltf_yup_world":
+                    return False
+                rest_pose = bone_edit.get("rest_pose")
+                if not isinstance(rest_pose, dict) or not rest_pose:
+                    return False
+                migration = bone_edit.get("weight_migration")
+                if not isinstance(migration, dict) or migration.get("recalculated") is not True:
+                    return False
+                validation = migration.get("weight_validation")
+                if not isinstance(validation, dict):
+                    return False
+                if validation.get("unweighted_vertices") != 0:
+                    return False
+                max_influences = validation.get("max_influences")
+                if isinstance(max_influences, bool) or not isinstance(max_influences, int) or max_influences > 4:
+                    return False
+                max_error = validation.get("max_weight_error")
+                if isinstance(max_error, bool) or not isinstance(max_error, (int, float)) or float(max_error) > 1e-5:
+                    return False
+                if not bone_edit.get("input_sha256_after"):
+                    return False
         else:
             if manifest.get("version") not in {None, version.get("version")}:
                 return False
@@ -1043,7 +1219,7 @@ def _publish_version(
     versions_root.mkdir(parents=True, exist_ok=True)
     temp_dir = versions_root / f".publish-{job_id}-{time.time_ns()}"
     temp_dir.mkdir(parents=True)
-    glb_name = "model.glb" if operation in {"rig", "equip", "action", "actions", "weight_edit", "mesh_repair"} else "export.glb"
+    glb_name = "model.glb" if operation in {"rig", "equip", "action", "actions", "weight_edit", "bone_edit", "mesh_repair"} else "export.glb"
     glb_target = temp_dir / glb_name
     shutil.copy2(staged_glb, glb_target)
     files: list[dict[str, Any]] = []
@@ -1540,7 +1716,16 @@ def _execute_equipment_pipeline(
             raise RuntimeError("装配产物存在骨架/未绑定顶点问题")
         return {"report_path": str(result_inspect_path), "inspection": compact_inspection(report)}
     inspect_res = steps.run("inspect_result", progress=58, step="检查装配产物", fn=inspect_result, outputs=lambda r: [r["report_path"]])
-    godot_res = _godot_step(settings, steps, glb=staged, job_dir=job_dir, mode="skin", progress=78, expected_bones=expected_bones, expected_action="", require_bend=False)
+    declared_actions = _inspection_animation_names(inspect_res["inspection"])
+    expected_durations = _inspection_animation_durations(source_report)
+    godot_res = _godot_step(
+        settings, steps, glb=staged, job_dir=job_dir,
+        mode="rig" if declared_actions else "skin", progress=78,
+        expected_bones=expected_bones, expected_action=declared_actions[0] if declared_actions else "",
+        require_bend=False,
+        expected_actions=declared_actions if declared_actions else None,
+        expected_durations=expected_durations if declared_actions else None,
+    )
     external_artifacts: dict[str, Path] = {}
     for item in items:
         source_dependency = item.get("source_glb")
@@ -1568,7 +1753,7 @@ def _execute_equipment_pipeline(
             "none" if not items else
             "development_fixture" if (all((x["definition"].get("fixture") is True or x["definition"].get("data_grade") == "development_fixture") for x in items) and not any(x.get("source_glb") for x in items)) else "mixed_or_external"
         ),
-        "godot": {"ok": True, "result": godot_res.get("godot_result", {})},
+        "godot": {"ok": True, "rule_version": GODOT_ANIMATION_VERIFY_RULE_VERSION, "result": godot_res.get("godot_result", {})},
     }
     artifacts: dict[str, Path] = {
         "inspect_report": result_inspect_path,
@@ -1784,7 +1969,21 @@ def _execute_action_pipeline(
         return {"report_path": str(result_inspect_path), "inspection": compact_inspection(report)}
     inspect_res = steps.run("inspect_result", progress=58, step="检查动作产物", fn=inspect_result, outputs=lambda r: [r["report_path"]])
     result_bones = int((inspect_res["inspection"].get("rig") or {}).get("joint_count") or expected_bones)
-    godot_res = _godot_step(settings, steps, glb=staged, job_dir=job_dir, mode="rig", progress=78, expected_bones=result_bones, expected_action=action_ids[0], require_bend=False, expected_actions=action_ids)
+    final_actions = sorted(_inspection_animation_names(inspect_res["inspection"]))
+    expected_durations = _inspection_animation_durations(source_report)
+    for item in action_res.get("created", []):
+        if not isinstance(item, dict) or not item.get("id"):
+            continue
+        duration = item.get("duration_seconds")
+        if isinstance(duration, bool) or not isinstance(duration, (int, float)):
+            continue
+        if math.isfinite(float(duration)) and float(duration) >= 0.0:
+            expected_durations[str(item["id"])] = float(duration)
+    godot_res = _godot_step(
+        settings, steps, glb=staged, job_dir=job_dir, mode="rig", progress=78,
+        expected_bones=result_bones, expected_action=action_ids[0], require_bend=False,
+        expected_actions=final_actions, expected_durations=expected_durations,
+    )
     details_by_id: dict[str, dict[str, Any]] = {}
     for detail in source_manifest.get("action_details") or []:
         if isinstance(detail, dict) and (detail.get("id") or detail.get("name")):
@@ -1793,7 +1992,6 @@ def _execute_action_pipeline(
         details_by_id[str(item["id"])] = {"id": item["id"], "source": "generated", **item}
     for item in action_res.get("preserved", []):
         details_by_id[str(item["id"])] = {"id": item["id"], "source": "manual" if item.get("reason") == "manual_protected" else details_by_id.get(str(item["id"]), {}).get("source", "preserved"), "name": item.get("name")}
-    final_actions = sorted((inspect_res["inspection"].get("animations") or {}).get("names") or [])
     action_details = [details_by_id.get(name, {"id": name, "source": "preserved"}) for name in final_actions]
     event_list = []
     for definition in definitions:
@@ -1818,7 +2016,7 @@ def _execute_action_pipeline(
         "source_action_metadata": source_action_metadata,
         "action_events": event_list,
         "socket_bake": action_res.get("socket_bakes") or [],
-        "godot": {"ok": True, "result": godot_res.get("godot_result", {})},
+        "godot": {"ok": True, "rule_version": GODOT_ANIMATION_VERIFY_RULE_VERSION, "result": godot_res.get("godot_result", {})},
     }
     artifacts = {"inspect_report": result_inspect_path, "actions_report": report_path, "godot_report": Path(godot_res["report_path"])}
     if editable_blend.is_file():
@@ -1986,6 +2184,8 @@ def _execute_mesh_repair_pipeline(
     raw_result = inspect_res.get("raw") or {}
     result_rig = raw_result.get("rig") or {}
     result_clips = (raw_result.get("animations") or {}).get("names") or []
+    declared_actions = [str(name) for name in result_clips]
+    expected_durations = _inspection_animation_durations(source_inspection)
     if result_rig.get("has_skin"):
         mode = "rig" if result_clips else "skin"
         expected_bones = int(result_rig.get("joint_count") or 0)
@@ -2004,6 +2204,8 @@ def _execute_mesh_repair_pipeline(
         expected_bones=expected_bones,
         expected_action=expected_action,
         require_bend=False,
+        expected_actions=declared_actions if mode == "rig" else None,
+        expected_durations=expected_durations if mode == "rig" else None,
     )
     repair_report = _read_json(report_path) if report_path.is_file() else {}
     manifest_repair = {
@@ -2025,7 +2227,8 @@ def _execute_mesh_repair_pipeline(
     manifest_payload = {
         "inspection": inspect_res["inspection"],
         "repair": manifest_repair,
-        "godot": {"ok": True, "result": godot_res.get("godot_result", {})},
+        "actions": declared_actions,
+        "godot": {"ok": True, "rule_version": GODOT_ANIMATION_VERIFY_RULE_VERSION, "result": godot_res.get("godot_result", {})},
     }
     artifacts = {
         "inspect_report": Path(result_inspect_path),
@@ -2267,6 +2470,8 @@ def _execute_weight_edit_pipeline(
     raw_result = inspect_res.get("raw") or {}
     expected_bones = int((raw_result.get("rig") or {}).get("joint_count") or 0)
     result_clips = (raw_result.get("animations") or {}).get("names") or []
+    declared_actions = [str(name) for name in result_clips]
+    expected_durations = _inspection_animation_durations(source_report)
     godot_res = _godot_step(
         settings,
         steps,
@@ -2277,6 +2482,8 @@ def _execute_weight_edit_pipeline(
         expected_bones=expected_bones,
         expected_action=str(result_clips[0]) if result_clips else "",
         require_bend=False,
+        expected_actions=declared_actions if declared_actions else None,
+        expected_durations=expected_durations if declared_actions else None,
     )
     weight_report = _read_json(report_path) if report_path.is_file() else {}
     manifest_weight = {
@@ -2296,7 +2503,7 @@ def _execute_weight_edit_pipeline(
         "rig": {"bones": expected_bones, "template_id": params.get("template_id") or "standard_humanoid_18"},
         "actions": result_clips,
         "weight_edit": manifest_weight,
-        "godot": {"ok": True, "result": godot_res.get("godot_result", {})},
+        "godot": {"ok": True, "rule_version": GODOT_ANIMATION_VERIFY_RULE_VERSION, "result": godot_res.get("godot_result", {})},
     }
     artifacts = {
         "inspect_report": Path(result_inspect_path),
@@ -2338,6 +2545,326 @@ def _execute_weight_edit_pipeline(
         "godot_ok": True,
         "candidate": preview,
     }
+
+
+def _execute_bone_edit_pipeline(
+    settings: Settings,
+    asset: dict[str, Any],
+    source_version: dict[str, Any],
+    source_glb: Path,
+    params: dict[str, Any],
+    job_id: str,
+    job_dir: Path,
+    steps: StepRunner,
+    emit: Callable[..., None],
+) -> dict[str, Any]:
+    normalized_params = _normalize_bone_edit_params(params)
+    edits = normalized_params["edits"]
+    parent_artifact_sha256 = str(
+        source_version.get("resolved_artifact_sha256")
+        or _version_artifact_sha256(source_version, source_glb)
+    )
+    parent_version = str(source_version.get("version") or "")
+    cache_key = make_cache_key(
+        "bone_edit",
+        parent_artifact_sha256,
+        normalized_params,
+        parent_version=parent_version,
+    )
+    # Bone edits are a human-review workflow.  Every new execution is written
+    # as an immutable candidate; publication always requires an explicit
+    # confirmation call, even if the caller passes preview=false.
+    cached = _find_reusable_version(
+        settings,
+        asset_id=asset["id"],
+        cache_key=cache_key,
+        parent_version=parent_version,
+        parent_artifact_sha256=parent_artifact_sha256,
+        preview=True,
+    )
+    if cached:
+        emit(
+            job_id,
+            event_type="cache_hit",
+            message=f"命中骨骼编辑缓存版本 {cached['version']}",
+            data={"version": cached["version"], "cache_key": cache_key},
+            progress=98,
+            step="缓存命中",
+        )
+        manifest = _read_json(Path(str(cached.get("manifest_path")))) if cached.get("manifest_path") and Path(str(cached.get("manifest_path"))).is_file() else {}
+        return {
+            "asset_id": asset["id"],
+            "version": cached["version"],
+            "cache_hit": True,
+            "glb_path": cached.get("glb_path"),
+            "manifest_path": cached.get("manifest_path"),
+            "bone_edit": manifest.get("bone_edit", {}),
+            "godot_ok": True,
+            "candidate": cached.get("state") == "candidate",
+            "publication_state": cached.get("state"),
+        }
+
+    source_inspect = _inspection_step(settings, steps, source_glb, job_dir, "source_inspect", 12)
+    source_report = _read_json(Path(source_inspect["report_path"]))
+    source_rig = source_report.get("rig") or {}
+    if not source_rig.get("has_skin"):
+        raise RuntimeError("骨骼编辑需要带骨架和蒙皮的输入版本")
+    if int(source_rig.get("unweighted_vertices") or 0) != 0:
+        raise RuntimeError("源版本存在未绑定顶点，请先修复蒙皮再手工编辑骨骼")
+    if int(source_rig.get("invalid_weight_components") or 0) != 0 or int(source_rig.get("invalid_joint_references") or 0) != 0:
+        raise RuntimeError("源版本蒙皮权重非法，不能开始骨骼编辑")
+    source_joint_names = sorted(str(name) for name in (source_rig.get("joint_names") or []))
+    unknown_bones = [item["bone"] for item in edits if item["bone"] not in set(source_joint_names)]
+    if unknown_bones:
+        raise RuntimeError("编辑目标骨骼不存在: " + ", ".join(unknown_bones))
+    source_summary = source_report.get("summary") or {}
+    source_topology = source_report.get("topology") or {}
+    source_animations = (source_report.get("animations") or {}).get("names") or []
+    source_artifact_sha = sha256_file(source_glb)
+    staged = job_dir / "staging" / "bones.glb"
+    editable_blend = job_dir / "editable" / "bone_edit.blend"
+    report_path = job_dir / "bone_edit_report.json"
+    config_path = job_dir / "bone_edit_config.json"
+    staged.parent.mkdir(parents=True, exist_ok=True)
+    editable_blend.parent.mkdir(parents=True, exist_ok=True)
+    _write_json(config_path, {
+        "input_glb": str(source_glb),
+        "output_glb": str(staged),
+        "source_blend": str(editable_blend),
+        "report_json": str(report_path),
+        "source_sha256": source_artifact_sha,
+        "edits": edits,
+    })
+
+    def run_bone_edit() -> dict[str, Any]:
+        report = _run_blender_adapter(
+            settings,
+            script_name="bone_edit.py",
+            config_path=config_path,
+            report_path=report_path,
+            job_dir=job_dir,
+            log_prefix="blender_bone_edit",
+            timeout=300,
+        )
+        migration = report.get("weight_migration") or {}
+        validation = migration.get("weight_validation") or {}
+        if not migration.get("recalculated"):
+            raise RuntimeError("骨骼编辑未执行蒙皮权重迁移")
+        if int(validation.get("unweighted_vertices") or 0) != 0:
+            raise RuntimeError("骨骼编辑权重迁移后存在未绑定顶点")
+        if int(validation.get("max_influences") or 0) > 4:
+            raise RuntimeError("骨骼编辑权重迁移后最大影响数超过 4")
+        if float(validation.get("max_weight_error") or 0.0) > 1e-5:
+            raise RuntimeError("骨骼编辑权重迁移归一化误差超限")
+        if not (report.get("changed_bones") or []):
+            raise RuntimeError("骨骼编辑没有改变任何 rest 位置或长度")
+        return {
+            "glb_path": str(staged),
+            "report_path": str(report_path),
+            "editable_blend": str(editable_blend) if editable_blend.is_file() else None,
+            "changed_bones": report.get("changed_bones") or [],
+            "weight_migration": migration,
+            "deformation_check": report.get("deformation_check") or {},
+        }
+
+    bone_res = steps.run(
+        "blender_bone_edit",
+        progress=38,
+        step="Blender 手动骨骼编辑与权重重算",
+        fn=run_bone_edit,
+        outputs=lambda r: [r["glb_path"], r["report_path"]] + ([r["editable_blend"]] if r.get("editable_blend") else []),
+    )
+    result_inspect_path = job_dir / "result_inspect.json"
+
+    def inspect_result() -> dict[str, Any]:
+        report = inspect_glb(staged)
+        _write_json(result_inspect_path, report)
+        if not report.get("ok"):
+            raise RuntimeError("骨骼编辑产物检查未通过: " + "；".join(report.get("errors") or []))
+        if sha256_file(staged) == source_artifact_sha:
+            raise RuntimeError("骨骼编辑未改变输出 GLB 内容")
+        rig = report.get("rig") or {}
+        if not rig.get("has_skin"):
+            raise RuntimeError("骨骼编辑产物丢失骨架/蒙皮")
+        if int(rig.get("unweighted_vertices") or 0) != 0:
+            raise RuntimeError("骨骼编辑产物存在未绑定顶点")
+        if int(rig.get("invalid_joint_references") or 0) != 0 or int(rig.get("invalid_weight_components") or 0) != 0:
+            raise RuntimeError("骨骼编辑产物存在非法骨骼引用或权重分量")
+        if int(rig.get("max_influences") or 0) > 4:
+            raise RuntimeError("骨骼编辑产物最大权重影响数超过 4")
+        if float(rig.get("max_weight_error") or 0.0) > 1e-5:
+            raise RuntimeError("骨骼编辑产物归一化误差超限")
+        if sorted(str(name) for name in (rig.get("joint_names") or [])) != source_joint_names:
+            raise RuntimeError("骨骼编辑改变了骨骼列表")
+        result_topology = report.get("topology") or {}
+        if int(result_topology.get("triangles") or 0) != int(source_topology.get("triangles") or 0):
+            raise RuntimeError("骨骼编辑改变了网格拓扑/三角面数量")
+        result_summary = report.get("summary") or {}
+        for key in ("material_count", "texture_count", "image_count"):
+            if int(result_summary.get(key) or 0) < int(source_summary.get(key) or 0):
+                raise RuntimeError(f"骨骼编辑后 {key} 减少")
+        result_animations = (report.get("animations") or {}).get("names") or []
+        if [str(name) for name in result_animations] != [str(name) for name in source_animations]:
+            raise RuntimeError("骨骼编辑改变了动作片段列表")
+        return {"report_path": str(result_inspect_path), "inspection": compact_inspection(report), "raw": report}
+
+    inspect_res = steps.run(
+        "inspect_result",
+        progress=62,
+        step="复检骨骼、蒙皮与动作清单",
+        fn=inspect_result,
+        outputs=lambda r: [r["report_path"]],
+    )
+    raw_result = inspect_res.get("raw") or {}
+    expected_bones = int((raw_result.get("rig") or {}).get("joint_count") or 0)
+    result_clips = (raw_result.get("animations") or {}).get("names") or []
+    declared_actions = [str(name) for name in result_clips]
+    expected_durations = _inspection_animation_durations(source_report)
+    godot_res = _godot_step(
+        settings,
+        steps,
+        glb=staged,
+        job_dir=job_dir,
+        mode="rig" if result_clips else "skin",
+        progress=80,
+        expected_bones=expected_bones,
+        expected_action=str(result_clips[0]) if result_clips else "",
+        require_bend=False,
+        expected_actions=declared_actions if declared_actions else None,
+        expected_durations=expected_durations if declared_actions else None,
+    )
+    bone_report = _read_json(report_path) if report_path.is_file() else {}
+    source_manifest = _read_version_manifest(source_version) if source_version.get("manifest_path") else {}
+    template_id = str(params.get("template_id") or (source_manifest.get("rig") or {}).get("template_id") or "standard_humanoid_18")
+    manifest_bone = {
+        "status": "pending_manual_confirmation",
+        "coordinate_space": "gltf_yup_world",
+        "source_glb_sha256": bone_report.get("source_glb_sha256"),
+        "input_sha256_before": bone_report.get("input_sha256_before"),
+        "input_sha256_after": bone_report.get("input_sha256_after"),
+        "source_rest_pose": bone_report.get("source_rest_pose") or {},
+        "rest_pose": bone_report.get("rest_pose") or {},
+        "changed_bones": bone_report.get("changed_bones") or [],
+        "requested_edits": edits,
+        "weight_migration": bone_res.get("weight_migration") or {},
+        "deformation_check": bone_res.get("deformation_check") or {},
+        "action_clips": bone_report.get("action_clips") or [],
+        "audit": {
+            "job_id": job_id,
+            "source_version": parent_version,
+            "source_artifact_sha256": parent_artifact_sha256,
+            "candidate_only": True,
+            "manual_confirmation_required": True,
+        },
+    }
+    manifest_payload = {
+        "inspection": inspect_res["inspection"],
+        "rig": {"bones": expected_bones, "template_id": template_id},
+        "actions": declared_actions,
+        "bone_edit": manifest_bone,
+        "godot": {"ok": True, "rule_version": GODOT_ANIMATION_VERIFY_RULE_VERSION, "result": godot_res.get("godot_result", {})},
+    }
+    artifacts = {
+        "inspect_report": Path(result_inspect_path),
+        "bone_edit_report": report_path,
+        "godot_report": Path(godot_res["report_path"]),
+    }
+    if editable_blend.is_file():
+        artifacts["editable_blend"] = editable_blend
+
+    def publish() -> dict[str, Any]:
+        return _publish_version(
+            settings,
+            asset=asset,
+            source_version=source_version,
+            operation="bone_edit",
+            cache_key=cache_key,
+            job_id=job_id,
+            staged_glb=staged,
+            manifest_payload=manifest_payload,
+            artifacts=artifacts,
+            preview=True,
+            parent_artifact_sha256=parent_artifact_sha256,
+        )
+
+    pub = steps.run(
+        "publish_candidate",
+        progress=94,
+        step="保存骨骼编辑候选版本",
+        fn=publish,
+        outputs=lambda r: [r["manifest_path"], r["glb_path"]],
+    )
+    return {
+        "asset_id": asset["id"],
+        "version": pub["version"],
+        "cache_hit": False,
+        "glb_path": pub["glb_path"],
+        "manifest_path": pub["manifest_path"],
+        "bone_edit": manifest_bone,
+        "godot_ok": True,
+        "candidate": True,
+        "publication_state": "candidate",
+    }
+
+
+def confirm_bone_edit_candidate(
+    settings: Settings,
+    asset_id: str,
+    version: str,
+    *,
+    actor: str | None = None,
+    reason: str | None = None,
+) -> dict[str, Any]:
+    asset = db.get_asset(settings, asset_id)
+    if not asset:
+        raise KeyError("资产不存在")
+    row = db.get_version(settings, asset_id, version)
+    if not row:
+        raise KeyError("版本不存在")
+    if row.get("operation") != "bone_edit":
+        raise RuntimeError("只有骨骼编辑候选版本可走人工确认发布")
+    if row.get("state") == "published":
+        return {"activation": None, "version": row}
+    if row.get("state") != "candidate":
+        raise RuntimeError("骨骼编辑版本不是待确认候选，不能确认发布")
+    glb_path = Path(str(row.get("glb_path") or ""))
+    if not glb_path.is_file():
+        raise RuntimeError("候选版本 GLB 文件缺失")
+    actual_sha = sha256_file(glb_path)
+    if row.get("artifact_sha256") and str(row["artifact_sha256"]) != actual_sha:
+        raise RuntimeError("候选版本 GLB 哈希与登记值不一致")
+    manifest_path = row.get("manifest_path")
+    manifest = _read_version_manifest(row) if manifest_path else {}
+    if not manifest or not _manifest_matches_version(
+        row,
+        manifest,
+        expected_cache_key=row.get("cache_key"),
+        expected_parent_version=row.get("parent_version"),
+    ):
+        raise RuntimeError("骨骼编辑候选 manifest 或质量门禁校验失败")
+    bone_edit = manifest.get("bone_edit") or {}
+    if bone_edit.get("status") != "pending_manual_confirmation":
+        raise RuntimeError("骨骼编辑候选不是待人工确认状态")
+    activation = _activate_version_consistent(
+        settings,
+        asset_id=asset_id,
+        version=version,
+        glb_path=str(glb_path),
+        manifest_path=manifest_path,
+        glb_sha256=actual_sha,
+        action="confirm_bone_edit",
+        actor=actor or "local-user",
+        reason=reason or "人工确认骨骼编辑候选版本",
+    )
+    if manifest_path:
+        confirmed = _read_json(Path(str(manifest_path)))
+        confirmed_bone = confirmed.get("bone_edit") if isinstance(confirmed.get("bone_edit"), dict) else {}
+        confirmed_bone["status"] = "confirmed"
+        confirmed_bone["confirmed_at"] = _now()
+        confirmed_bone["confirmed_by"] = actor or "local-user"
+        confirmed["bone_edit"] = confirmed_bone
+        _write_json(Path(str(manifest_path)), confirmed)
+    return {"activation": activation, "version": db.get_version(settings, asset_id, version)}
 
 
 def _execute_batch_item(
@@ -3147,12 +3674,16 @@ def _execute_render_pipeline(
 def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., None], *, stage_namespace: str = "") -> dict[str, Any]:
     job_id = job["id"]
     params = dict(job.get("params") or {})
+    job_type = job.get("type")
+    if job_type in {"rig", "equip", "actions", "action", "weight_edit", "bone_edit", "mesh_repair", "render", "mount_compose", "batch_item"}:
+        # Fail before creating steps, launching Blender, or reusing caches when
+        # the configured Blender is outside the explicitly verified matrix.
+        require_verified_blender_runtime(settings)
     job_dir = settings.workspace_root / "jobs" / job_id
     if stage_namespace:
         job_dir = job_dir / stage_namespace
     job_dir.mkdir(parents=True, exist_ok=True)
     steps = StepRunner(settings, job, emit, namespace=stage_namespace)
-    job_type = job.get("type")
     if job_type == "batch_item":
         return _execute_batch_item(settings, job, emit)
     if job_type == "mount_compose":
@@ -3167,6 +3698,8 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
         return _execute_mesh_repair_pipeline(settings, asset, source_version, source_glb, params, job_id, job_dir, steps, emit)
     if job_type == "weight_edit":
         return _execute_weight_edit_pipeline(settings, asset, source_version, source_glb, params, job_id, job_dir, steps, emit)
+    if job_type == "bone_edit":
+        return _execute_bone_edit_pipeline(settings, asset, source_version, source_glb, params, job_id, job_dir, steps, emit)
     if job_type == "equip":
         return _execute_equipment_pipeline(settings, asset, source_version, source_glb, params, job_id, job_dir, steps, emit)
     if job_type in {"action", "actions"}:
@@ -3230,7 +3763,7 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
             settings, steps, glb=staged, job_dir=job_dir, mode="static", progress=78,
             expected_bones=0, expected_action="", require_bend=False,
         )
-        publish_manifest = {"inspection": inspect_res2["inspection"], "godot": {"ok": True, "result": godot_res.get("godot_result", {})}, "rig_skipped": True, "actions_skipped": True}
+        publish_manifest = {"inspection": inspect_res2["inspection"], "actions": [], "godot": {"ok": True, "rule_version": GODOT_ANIMATION_VERIFY_RULE_VERSION, "result": godot_res.get("godot_result", {})}, "rig_skipped": True, "actions_skipped": True}
 
         def publish() -> dict[str, Any]:
             return _publish_version(
@@ -3263,7 +3796,11 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
     cache_key = make_cache_key(
         "rig",
         parent_artifact_sha256,
-        {**normalized, "template_fingerprint": _fingerprint(template)},
+        {
+            **normalized,
+            "template_fingerprint": _fingerprint(template),
+            "rig_anatomical_fit_rule_version": RIG_ANATOMICAL_FIT_RULE_VERSION,
+        },
         parent_version=str(source_version.get("version") or ""),
     )
     cached = _find_reusable_version(
@@ -3333,13 +3870,45 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
             report = _read_json(bind_report_path) if bind_report_path.is_file() else {"ok": False, "error": "Blender 未生成 bind_report.json"}
             if proc.returncode != 0 or not report.get("ok"):
                 raise RuntimeError(report.get("error") or (proc.stderr or proc.stdout or "Blender 绑定失败")[-800:])
-            return {"glb_path": str(staged_glb), "bind_report_path": str(bind_report_path), "editable_blend": str(editable_blend) if editable_blend.is_file() else None, "bones": report.get("armature", {}).get("bones", 0), "weights": report.get("weights", []), "deformation": report.get("deformation_check", {}), "reused_existing_rig": False}
+            return {
+                "glb_path": str(staged_glb),
+                "bind_report_path": str(bind_report_path),
+                "editable_blend": str(editable_blend) if editable_blend.is_file() else None,
+                "bones": report.get("armature", {}).get("bones", 0),
+                "weights": report.get("weights", []),
+                "deformation": report.get("deformation_check", {}),
+                "anatomical_fit": report.get("anatomical_fit") or {},
+                "reused_existing_rig": False,
+            }
 
         bind_res = steps.run("blender_bind", progress=38, step="模板绑定与自动权重", fn=blender_bind, outputs=lambda r: [r["glb_path"], r["bind_report_path"]] + ([r["editable_blend"]] if r.get("editable_blend") else []))
         expected_bones = int(bind_res.get("bones") or len(template.get("bones", [])))
         expected_action = str(params.get("expected_action") or "elbow_test")
         require_bend = True
-        rig_details = {"reused_existing_rig": False, "bones": expected_bones, "template_id": template.get("id"), "template_version": template.get("version")}
+        anatomical_fit = bind_res.get("anatomical_fit") or {}
+        if anatomical_fit.get("rule_version") != RIG_ANATOMICAL_FIT_RULE_VERSION or anatomical_fit.get("status") != "passed":
+            reason = ", ".join(str(item) for item in (anatomical_fit.get("errors") or ["missing anatomical fit report"]))
+            raise RuntimeError(f"needs_manual_rig_review: 自动绑定未通过解剖贴合度门禁 ({reason})")
+        anatomical_summary = {
+            key: anatomical_fit.get(key)
+            for key in (
+                "rule_version", "status", "confidence", "thresholds",
+                "max_terminal_outside_m", "terminal_outside_m",
+                "min_segment_inside_ratio", "segment_inside_ratio",
+                "max_joint_centerline_deviation_m", "joint_centerline_deviation_m",
+                "max_symmetry_length_error", "symmetry_length_error",
+                "max_mirror_position_error_m", "mirror_position_error_m",
+                "bone_lengths_m", "errors",
+            )
+            if key in anatomical_fit
+        }
+        rig_details = {
+            "reused_existing_rig": False,
+            "bones": expected_bones,
+            "template_id": template.get("id"),
+            "template_version": template.get("version"),
+            "anatomical_fit": anatomical_summary,
+        }
 
     result_inspect_path = job_dir / "result_inspect.json"
 
@@ -3355,16 +3924,18 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
         return {"report_path": str(result_inspect_path), "inspection": compact_inspection(r)}
 
     result_inspect = steps.run("inspect_result", progress=56, step="检查绑定产物", fn=inspect_result_action, outputs=lambda r: [r["report_path"]])
+    actions = [str(name) for name in (result_inspect["inspection"].get("animations", {}).get("names") or [])]
+    expected_durations = _inspection_animation_durations(source_report if reuse else result_inspect["inspection"])
     godot_res = _godot_step(
         settings, steps, glb=staged_glb, job_dir=job_dir, mode="rig", progress=78,
         expected_bones=expected_bones, expected_action=expected_action, require_bend=require_bend,
+        expected_actions=actions, expected_durations=expected_durations,
     )
-    actions = result_inspect["inspection"].get("animations", {}).get("names", [])
     manifest_payload = {
         "inspection": result_inspect["inspection"],
         "rig": rig_details,
         "actions": actions,
-        "godot": {"ok": True, "result": godot_res.get("godot_result", {})},
+        "godot": {"ok": True, "rule_version": GODOT_ANIMATION_VERIFY_RULE_VERSION, "result": godot_res.get("godot_result", {})},
     }
     artifacts = {
         "inspect_report": result_inspect_path,
@@ -3392,6 +3963,7 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
         "reused_existing_rig": reuse,
         "godot_ok": True,
         "actions": actions,
+        "anatomical_fit": rig_details.get("anatomical_fit", {}),
         "candidate": preview,
     }
 

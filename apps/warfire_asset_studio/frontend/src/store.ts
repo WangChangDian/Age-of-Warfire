@@ -199,7 +199,7 @@ export async function runJob(type: string, assetId: string, params: Record<strin
     body: { type, asset_id: assetId, params },
   })
   store.jobs.unshift(job)
-  const labels: Record<string, string> = { rig: '模板绑定', static_export: '静态导出', inspect: '模型检查', equip: '装备装配', actions: '动作适配', action: '动作适配', mesh_repair: '网格修复', weight_edit: '权重修正' }
+  const labels: Record<string, string> = { rig: '模板绑定', static_export: '静态导出', inspect: '模型检查', equip: '装备装配', actions: '动作适配', action: '动作适配', mesh_repair: '网格修复', weight_edit: '权重修正', bone_edit: '骨骼编辑' }
   pushToast(`${labels[type] ?? '资产处理'}任务已排队`, 'info')
   return waitForJob(job.id)
 }

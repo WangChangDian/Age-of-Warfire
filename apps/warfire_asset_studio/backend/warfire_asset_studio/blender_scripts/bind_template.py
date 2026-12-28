@@ -17,6 +17,16 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
+SCRIPT_DIR = str(Path(__file__).resolve().parent)
+if SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, SCRIPT_DIR)
+
+from rig_fit import (  # noqa: E402
+    FIT_RULE_VERSION as ANATOMICAL_FIT_RULE_VERSION,
+    evaluate_anatomical_fit,
+    fit_humanoid_anatomy,
+)
+
 
 def parse_args() -> Path:
     argv = sys.argv
@@ -130,6 +140,17 @@ def weight_stats(obj: bpy.types.Object) -> tuple[int, int, float, int]:
     return unweighted, mixed, max_err, max_influences
 
 
+def weight_group_mass(objects: list[bpy.types.Object]) -> dict[str, float]:
+    totals: dict[str, float] = defaultdict(float)
+    for obj in objects:
+        names = {group.index: group.name for group in obj.vertex_groups}
+        for vertex in obj.data.vertices:
+            for item in vertex.groups:
+                if item.weight > 1e-8:
+                    totals[names.get(item.group, str(item.group))] += float(item.weight)
+    return {name: round(value, 4) for name, value in sorted(totals.items())}
+
+
 def normalize_weights(obj: bpy.types.Object, max_influences: int = 4) -> dict[str, float | int]:
     mesh = obj.data
     all_indices = list(range(len(mesh.vertices)))
@@ -183,104 +204,87 @@ def fit_a_pose_arms(
     mesh_objects: list[bpy.types.Object],
     bone_coords: dict[str, dict[str, list[float]]],
 ) -> dict[str, object]:
-    """Align arm chains to a lowered A-pose while retaining standard template lengths."""
-    mn, mx = bounds
-    height = mx.z - mn.z
-    if height <= 1e-6:
-        return {"applied": False, "sides": {}}
-    cx = (mn.x + mx.x) * 0.5
-    cy = (mn.y + mx.y) * 0.5
-    points = [obj.matrix_world @ v.co for obj in mesh_objects for v in obj.data.vertices]
-    specs = {str(spec["name"]): spec for spec in template.get("bones", [])}
-    reference = height * 0.5
-    planned: dict[str, dict[str, object]] = {}
-    for side, suffix in ((1.0, "L"), (-1.0, "R")):
-        shoulder_spec = specs.get(f"upper_arm.{suffix}")
-        names = [f"upper_arm.{suffix}", f"forearm.{suffix}", f"hand.{suffix}"]
-        if shoulder_spec is None or any(name not in specs for name in names):
-            continue
-        candidates = [
-            point
-            for point in points
-            if 0.36 * height < point.z - mn.z < 0.90 * height
-            and side * (point.x - cx) > 0.12 * height
-        ]
-        if len(candidates) < 12:
-            continue
-        max_dx = max(side * (point.x - cx) for point in candidates)
-        band = [point for point in candidates if side * (point.x - cx) >= max_dx * 0.92]
-        if len(band) < 3:
-            continue
-        endpoint_x = sum(point.x for point in band) / len(band)
-        endpoint_z = sum(point.z for point in band) / len(band)
-        endpoint_z_frac = (endpoint_z - mn.z) / height
-        if endpoint_z_frac >= 0.69:
-            continue
-        shoulder_x = float(shoulder_spec["head"][0]) * reference
-        shoulder_z = mn.z + float(shoulder_spec["head"][2]) * height
-        shoulder = Vector((cx + shoulder_x, cy, shoulder_z))
-        endpoint = Vector((endpoint_x, cy, endpoint_z))
-        vector = endpoint - shoulder
-        if vector.length < 1e-6:
-            continue
-        lengths = [
-            abs(float(specs[name]["tail"][0]) - float(specs[name]["head"][0])) * reference
-            for name in names
-        ]
-        canonical_length = sum(lengths)
-        if canonical_length <= 1e-6:
-            continue
-        fit_scale = max(0.72, min(1.25, vector.length / canonical_length))
-        direction = vector.normalized()
-        planned[suffix] = {
-            "side": side,
-            "shoulder": shoulder,
-            "direction": direction,
-            "lengths": [length * fit_scale for length in lengths],
-            "names": names,
-            "endpoint": endpoint,
-            "scale": fit_scale,
-        }
-    if not planned:
-        return {"applied": False, "sides": {}}
+    """Fit actual shoulder/elbow/wrist/tip and hip/knee/ankle/toe landmarks.
 
+    Fixed template lengths are intentionally not used for limb bones. Each
+    segment is measured between independently fitted joints; arm and leg
+    chains may bend at the elbow/knee.
+    """
+    points = [obj.matrix_world @ v.co for obj in mesh_objects for v in obj.data.vertices]
+    anatomy = fit_humanoid_anatomy(points, bounds, template)
+    anatomy["applied"] = False
+    if anatomy.get("status") == "needs_manual_rig_review" or not anatomy.get("world_bones"):
+        return anatomy
+
+    planned = anatomy["world_bones"]
     bpy.ops.object.select_all(action="DESELECT")
     arm.select_set(True)
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode="EDIT")
     try:
-        for suffix, plan in planned.items():
+        for suffix in ("L", "R"):
             clavicle = arm.data.edit_bones.get(f"clavicle.{suffix}")
-            shoulder = plan["shoulder"]
             if clavicle is not None:
+                shoulder = Vector(planned[f"clavicle.{suffix}"]["tail"])
                 clavicle.tail = shoulder
-                bone_coords[f"clavicle.{suffix}"]["tail"] = [
-                    round(shoulder.x, 6), round(shoulder.y, 6), round(shoulder.z, 6)
-                ]
-            current = shoulder
-            direction = plan["direction"]
-            for name, length in zip(plan["names"], plan["lengths"]):
+                bone_coords[f"clavicle.{suffix}"]["tail"] = [round(v, 6) for v in shoulder]
+            for name in (f"upper_arm.{suffix}", f"forearm.{suffix}", f"hand.{suffix}", f"thigh.{suffix}", f"shin.{suffix}", f"foot.{suffix}"):
+                spec = planned[name]
                 edit_bone = arm.data.edit_bones.get(name)
                 if edit_bone is None:
-                    continue
-                edit_bone.head = current
-                current = current + direction * length
-                edit_bone.tail = current
+                    raise RuntimeError(f"模板缺少待拟合骨骼: {name}")
+                edit_bone.head = Vector(spec["head"])
+                edit_bone.tail = Vector(spec["tail"])
+                edit_bone.use_connect = False
                 bone_coords[name] = {
-                    "head": [round(edit_bone.head.x, 6), round(edit_bone.head.y, 6), round(edit_bone.head.z, 6)],
-                    "tail": [round(edit_bone.tail.x, 6), round(edit_bone.tail.y, 6), round(edit_bone.tail.z, 6)],
+                    "head": [round(float(v), 6) for v in spec["head"]],
+                    "tail": [round(float(v), 6) for v in spec["tail"]],
                 }
     finally:
         bpy.ops.object.mode_set(mode="OBJECT")
-    sides = {
+    anatomy["applied"] = True
+    anatomy["sides"] = {
         suffix: {
-            "shoulder": [round(plan["shoulder"].x, 6), round(plan["shoulder"].y, 6), round(plan["shoulder"].z, 6)],
-            "detected_endpoint": [round(plan["endpoint"].x, 6), round(plan["endpoint"].y, 6), round(plan["endpoint"].z, 6)],
-            "fit_scale": round(float(plan["scale"]), 6),
+            "shoulder": anatomy["arms"][suffix]["world"]["shoulder"],
+            "elbow": anatomy["arms"][suffix]["world"]["elbow"],
+            "wrist": anatomy["arms"][suffix]["world"]["wrist"],
+            "finger_tip": anatomy["arms"][suffix]["world"]["tip"],
+            "hip": anatomy["legs"][suffix]["world"]["hip"],
+            "knee": anatomy["legs"][suffix]["world"]["knee"],
+            "ankle": anatomy["legs"][suffix]["world"]["ankle"],
+            "toe": anatomy["legs"][suffix]["world"]["toe"],
         }
-        for suffix, plan in planned.items()
+        for suffix in ("L", "R")
     }
-    return {"applied": True, "sides": sides}
+    return anatomy
+
+
+def build_rest_bvh(mesh_objects: list[bpy.types.Object]) -> BVHTree:
+    from mathutils.bvhtree import BVHTree
+
+    vertices: list[Vector] = []
+    polygons: list[tuple[int, ...]] = []
+    for obj in mesh_objects:
+        offset = len(vertices)
+        vertices.extend(obj.matrix_world @ v.co for v in obj.data.vertices)
+        polygons.extend(tuple(offset + int(index) for index in poly.vertices) for poly in obj.data.polygons)
+    if not vertices or not polygons:
+        raise RuntimeError("无法为解剖贴合度检查建立网格 BVH")
+    return BVHTree.FromPolygons(vertices, polygons, all_triangles=False)
+
+
+def mesh_inside_parity(bvh: BVHTree, point: Vector, height: float) -> bool:
+    direction = Vector((0.9731, 0.2107, 0.0937)).normalized()
+    origin = point.copy()
+    hits = 0
+    epsilon = max(height * 1e-5, 1e-6)
+    for _ in range(128):
+        location, _normal, _index, _distance = bvh.ray_cast(origin, direction)
+        if location is None:
+            break
+        hits += 1
+        origin = location + direction * epsilon
+    return hits % 2 == 1
 
 
 def clear_binding(mesh_objects: list[bpy.types.Object]) -> None:
@@ -300,9 +304,10 @@ def build_weight_proxy(
     scene: bpy.types.Scene,
     mesh_objects: list[bpy.types.Object],
     height: float,
+    divisors: tuple[float, ...] = (100.0, 160.0, 64.0),
 ) -> bpy.types.Object:
     """Voxel-union disconnected shells so Blender bone heat has one watertight body."""
-    for divisor in (100.0, 160.0, 64.0):
+    for divisor in divisors:
         duplicates: list[bpy.types.Object] = []
         for obj in mesh_objects:
             duplicate = obj.copy()
@@ -365,57 +370,70 @@ def bind_mesh_weights(
             "direct_result": sorted(direct_result),
         }
 
-    clear_binding(mesh_objects)
-    proxy = build_weight_proxy(bpy.context.scene, mesh_objects, height)
-    proxy_vertices = len(proxy.data.vertices)
-    try:
-        bpy.ops.object.select_all(action="DESELECT")
-        proxy.select_set(True)
-        arm.select_set(True)
-        bpy.context.view_layer.objects.active = arm
-        proxy_result = bpy.ops.object.parent_set(type="ARMATURE_AUTO")
-        proxy_unweighted = weight_stats(proxy)[0]
-        if proxy_result != {"FINISHED"} or proxy_unweighted:
-            raise RuntimeError(f"体素代理自动权重失败：仍有 {proxy_unweighted} 个未绑定顶点")
-        for obj in mesh_objects:
-            for group in list(obj.vertex_groups):
-                obj.vertex_groups.remove(group)
-            for group in proxy.vertex_groups:
-                obj.vertex_groups.new(name=group.name)
-            transfer = obj.modifiers.new("WAS_WeightTransfer", "DATA_TRANSFER")
-            transfer.object = proxy
-            transfer.use_vert_data = True
-            transfer.data_types_verts = {"VGROUP_WEIGHTS"}
-            transfer.vert_mapping = "POLYINTERP_NEAREST"
-            transfer.mix_mode = "REPLACE"
-            transfer.mix_factor = 1.0
+    last_unweighted = 0
+    last_error: str | None = None
+    for divisor in (100.0, 80.0, 64.0, 50.0, 40.0):
+        clear_binding(mesh_objects)
+        try:
+            proxy = build_weight_proxy(bpy.context.scene, mesh_objects, height, divisors=(divisor,))
+        except RuntimeError as exc:
+            last_error = str(exc)
+            continue
+        proxy_vertices = len(proxy.data.vertices)
+        try:
             bpy.ops.object.select_all(action="DESELECT")
-            obj.select_set(True)
-            bpy.context.view_layer.objects.active = obj
-            layout_result = bpy.ops.object.datalayout_transfer(modifier=transfer.name)
-            if layout_result != {"FINISHED"}:
-                raise RuntimeError(f"体素代理 Data Transfer 布局失败: {sorted(layout_result)}")
-            transfer_result = bpy.ops.object.modifier_apply(modifier=transfer.name)
-            if transfer_result != {"FINISHED"}:
-                raise RuntimeError(f"体素代理 Data Transfer 应用失败: {sorted(transfer_result)}")
-            world = obj.matrix_world.copy()
-            obj.parent = arm
-            obj.matrix_parent_inverse = arm.matrix_world.inverted()
-            obj.matrix_world = world
-            armature_modifier = obj.modifiers.new("WAS_Armature", "ARMATURE")
-            armature_modifier.object = arm
-    finally:
-        proxy_data = proxy.data
-        bpy.data.objects.remove(proxy, do_unlink=True)
-        if proxy_data.users == 0:
-            bpy.data.meshes.remove(proxy_data)
-    return {
-        "method": "voxel_proxy_heat",
-        "direct_unweighted_vertices": direct_unweighted,
-        "proxy_vertices": proxy_vertices,
-        "direct_error": direct_error,
-        "direct_result": sorted(direct_result) if direct_result is not None else [],
-    }
+            proxy.select_set(True)
+            arm.select_set(True)
+            bpy.context.view_layer.objects.active = arm
+            proxy_result = bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+            proxy_unweighted = weight_stats(proxy)[0]
+            last_unweighted = proxy_unweighted
+            last_error = None
+            if proxy_result != {"FINISHED"} or proxy_unweighted:
+                continue
+            for obj in mesh_objects:
+                for group in list(obj.vertex_groups):
+                    obj.vertex_groups.remove(group)
+                for group in proxy.vertex_groups:
+                    obj.vertex_groups.new(name=group.name)
+                transfer = obj.modifiers.new("WAS_WeightTransfer", "DATA_TRANSFER")
+                transfer.object = proxy
+                transfer.use_vert_data = True
+                transfer.data_types_verts = {"VGROUP_WEIGHTS"}
+                transfer.vert_mapping = "POLYINTERP_NEAREST"
+                transfer.mix_mode = "REPLACE"
+                transfer.mix_factor = 1.0
+                bpy.ops.object.select_all(action="DESELECT")
+                obj.select_set(True)
+                bpy.context.view_layer.objects.active = obj
+                layout_result = bpy.ops.object.datalayout_transfer(modifier=transfer.name)
+                if layout_result != {"FINISHED"}:
+                    raise RuntimeError(f"体素代理 Data Transfer 布局失败: {sorted(layout_result)}")
+                transfer_result = bpy.ops.object.modifier_apply(modifier=transfer.name)
+                if transfer_result != {"FINISHED"}:
+                    raise RuntimeError(f"体素代理 Data Transfer 应用失败: {sorted(transfer_result)}")
+                world = obj.matrix_world.copy()
+                obj.parent = arm
+                obj.matrix_parent_inverse = arm.matrix_world.inverted()
+                obj.matrix_world = world
+                armature_modifier = obj.modifiers.new("WAS_Armature", "ARMATURE")
+                armature_modifier.object = arm
+            return {
+                "method": "voxel_proxy_heat",
+                "direct_unweighted_vertices": direct_unweighted,
+                "proxy_vertices": proxy_vertices,
+                "proxy_voxel_divisor": divisor,
+                "direct_error": direct_error,
+                "direct_result": sorted(direct_result) if direct_result is not None else [],
+            }
+        finally:
+            proxy_data = proxy.data
+            bpy.data.objects.remove(proxy, do_unlink=True)
+            if proxy_data.users == 0:
+                bpy.data.meshes.remove(proxy_data)
+    if last_error:
+        raise RuntimeError(last_error)
+    raise RuntimeError(f"体素代理自动权重失败：仍有 {last_unweighted} 个未绑定顶点")
 
 
 def evaluated_coords(obj: bpy.types.Object) -> list[Vector]:
@@ -529,9 +547,33 @@ def main() -> int:
         template = cfg["template"]
         arm, bone_coords = create_armature(template, bounds)
         pose_fit = fit_a_pose_arms(arm, template, bounds, mesh_objects, bone_coords)
+        if pose_fit.get("status") == "needs_manual_rig_review":
+            report["anatomical_fit"] = {
+                **pose_fit,
+                "rule_version": ANATOMICAL_FIT_RULE_VERSION,
+                "thresholds": pose_fit.get("thresholds", {}),
+            }
+            report["error_code"] = "needs_manual_rig_review"
+            reason = ", ".join(str(item) for item in (pose_fit.get("errors") or [])) or "landmark profiles unavailable"
+            raise RuntimeError(f"needs_manual_rig_review: 自动骨骼拟合置信度不足或肢体不完整 ({reason})")
+        rest_bvh = build_rest_bvh(mesh_objects)
+        anatomical_fit = evaluate_anatomical_fit(
+            pose_fit,
+            float(mx.z - mn.z),
+            inside_point=lambda p: mesh_inside_parity(rest_bvh, Vector(p), float(mx.z - mn.z)),
+            nearest_distance=lambda p: float(rest_bvh.find_nearest(Vector(p))[3]),
+        )
+        report["anatomical_fit"] = anatomical_fit
+        if anatomical_fit.get("status") != "passed":
+            report["error_code"] = "needs_manual_rig_review"
+            reason = ", ".join(str(item) for item in (anatomical_fit.get("errors") or []))
+            raise RuntimeError(f"needs_manual_rig_review: 自动绑定未通过解剖贴合度门禁 ({reason})")
         weight_binding = bind_mesh_weights(arm, mesh_objects, mx.z - mn.z)
+        report["weight_binding"] = weight_binding
 
         weights = [normalize_weights(obj) for obj in mesh_objects]
+        report["weights"] = weights
+        report["weight_group_mass"] = weight_group_mass(mesh_objects)
         for obj in mesh_objects:
             armature_modifiers = [mod for mod in obj.modifiers if mod.type == "ARMATURE"]
             if not armature_modifiers:
@@ -605,6 +647,7 @@ def main() -> int:
             "original_min_z": original_min,
             "armature": {"object": arm.name, "bones": len(arm.data.bones), "bone_names": [b.name for b in arm.data.bones], "coordinates": bone_coords},
             "pose_alignment": pose_fit,
+            "anatomical_fit": anatomical_fit,
             "weight_binding": weight_binding,
             "mesh_objects": len(mesh_objects),
             "weights": weights,

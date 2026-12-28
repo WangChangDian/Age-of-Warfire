@@ -1,6 +1,6 @@
 # 烽火纪元开发环境现状
 
-> 更新时间：2026-12-27（轻量版 Warfire Asset Studio V1.0 **第七轮独立复验通过并关闭 R6-01/R5-01；整改提交 `29f25cb57b415f098af7a38701678ff675f88b58` 后已重建安装并启动，未 push**；本机工具链未变：Blender 5.3.1 / Godot 4.8 / Python 3.13。监督方 `.supervision/ROUND7_REPORT.md` 确认 R6-01/R5-01 关闭、R5-02～R5-08/R5-10/R5-11/R4-01～R4-05 保持关闭；R5-09 本机路径通过、真实 4.3.2 跨版本实机未验证；真实贴图人形绑定与用户白模正例继续通过，原始资产未改；方案 A 显式拒绝多组 `JOINTS_n/WEIGHTS_n`，收费 API/长时压测/对外分发合规暂缓）
+> 更新时间：2026-12-27（轻量版 Warfire Asset Studio V1.0 **R8-01/R8-02/R8-05/R8-06 已由第九轮监督复验确认关闭；R9-01～R9-05 整改中/待监督独立复验；本轮整改已按用户指令本地提交，未 push**；本机唯一正式验证基线仍为 macOS Apple Silicon + Blender 5.3.1 + Godot 4.8 + Python 3.13；环境检测显式验证矩阵仅 5.3.1 ready，其他版本 blocked/unverified。R8-03/R8-04 仅保留第三方 Linux/Blender 4.3.2 审计记录，按用户要求不开发 4.3.2 兼容；R6-01/R5-01 及 R5-02～R5-08/R5-10/R5-11/R4-01～R4-05 的第七轮关闭结论保持有效。原始用户 GLB 未改；收费 API/长时大批量压测/对外分发合规暂缓。R9-03 仅修正前端对后端 `reason_code` 的展示映射与工具权重解释，不改变本机工具环境或自动安装/下载策略。）
 > 2026-12-22 历史环境：M1B-R3-E 地表自然过渡/水岸布局/视图表 MISSING 修复收口：未新增安装/依赖，最终证据目录 `~/.warfire/smoke/m1b-r3e-egypt-art-20261222/`；BLD-CAP-03 与 BLD-CAP-01/02 工具仍保持验证后卸载；产品代码基线未变
 > 适用阶段：Godot 4.8 完整客户端 App（ADR-0013）；当前开发调试标识 `com.warfire.game`，正式 Android applicationId / iOS Bundle ID 与发布签名未配置。
 > 架构边界（M0）：当前 P1 联机为 Godot Headless + Spring Boot 控制面 + ENet/UDP + 20 Tick/s（TRANSITIONAL）；TARGET 为 Java 21 + Netty + 纯 Java Simulation Core + 30 Tick/s/15 Hz 初始测试基线 + WSS/TLS/Protobuf（ADR-0015），尚未迁移。当前环境只记录本机真实工具链，不把目标依赖写成已安装。
@@ -124,13 +124,25 @@ Android 构建使用 Godot `Android` 导出预设；当前开发包名为 `com.w
 | 复用工具 | Blender 5.3.1、Godot 4.8、既有 `tools/art_pipeline` 脚本与 `game/godot` 验证工程；未安装 TRELLIS.2、UniRig、Kimodo 权重 |
 | 默认工作区 | `build/warfire_asset_studio_workspace/`（SQLite + assets/versions/jobs/published/logs/tmp，均被 gitignore） |
 | 本机启动/测试 | `scripts/run_backend.sh`、`scripts/run_frontend.sh`、`scripts/run_tests.sh`、`scripts/build_app.sh debug|release`、`scripts/install_app.sh` |
-| Release 构建产物（提交 `29f25cb` 后重建，独立复验通过） | `apps/warfire_asset_studio/src-tauri/target/release/bundle/macos/Warfire Asset Studio.app`（内部 ad-hoc 签名，Tauri 报告 **85.13 MiB / 磁盘 92M**；`WAS_BUNDLE_VERIFY_OK files=2400 macho=98 symlinks=0 sbom_packages=514 bytes=90292683`；377 Cargo crates、613 许可文件+36 metadata；已安装 `~/Applications/Warfire Asset Studio.app` 并保留 `.previous`；源码/Release/安装 App 后端 30/30 SHA-256 一致；Release 与安装副本严格 `codesign` valid、`package_verify --smoke` + `WAS_RELOCATED_SMOKE_OK`、内部卫生检查通过；仅本机内部使用） |
-| 最新独立复验与提交后构建 | 监督方第七轮冻结快照：后端 **159/159 OK（296.240s）**、R6 回归 8/8、真实 Blender 5.3.1/Godot 4.8、两份用户 GLB、真实浏览器 UI 13/13、前端 typecheck/build、源码同步 30/30 均通过，**R6-01/R5-01 独立复验通过并关闭**；开发方提交 `29f25cb57b415f098af7a38701678ff675f88b58` 后重新构建（前端 build 1.01s、bytes=90292683）并安装启动，App PID 69033 / 内置后端 PID 69047（`127.0.0.1:59885`）健康检查 `ok=true`；未 push。保留边界：方案 A 显式拒绝多组影响、真实 4.3.2 跨版本未实机、未调用收费 API/长时压测、R4-06 对外分发合规暂缓。 |
+| Release 构建产物（第八轮整改工作树内部自测构建，待复验） | `apps/warfire_asset_studio/src-tauri/target/release/bundle/macos/Warfire Asset Studio.app`（内部 ad-hoc 签名，Tauri 报告 **85.16 MiB / 磁盘 92M**；`WAS_BUNDLE_VERIFY_OK files=2401 macho=98 symlinks=0 sbom_packages=514 bytes=90326331`；377 Cargo crates、613 许可文件+36 metadata；已安装 `~/Applications/Warfire Asset Studio.app` 并保留 `.previous`；源码/Release/安装 App 后端 **31/31** SHA-256 一致；Release 与安装副本严格 `codesign` valid、`package_verify --smoke` + `WAS_RELOCATED_SMOKE_OK`、内部卫生检查通过；仅本机内部使用） |
+| 第七轮独立复验与提交后构建（历史） | 监督方第七轮冻结快照：后端 **159/159 OK（296.240s）**、R6 回归 8/8、真实 Blender 5.3.1/Godot 4.8、两份用户 GLB、真实浏览器 UI 13/13、前端 typecheck/build、源码同步 30/30 均通过，**R6-01/R5-01 独立复验通过并关闭**；开发方提交 `29f25cb57b415f098af7a38701678ff675f88b58` 后重新构建（前端 build 1.01s、bytes=90292683）并安装启动，App PID 69033 / 内置后端 PID 69047（`127.0.0.1:59885`）健康检查 `ok=true`；未 push。保留边界：方案 A 显式拒绝多组影响、真实 4.3.2 跨版本未实机、未调用收费 API/长时压测、R4-06 对外分发合规暂缓。 |
+| 第八轮整改历史自测（R8 已由第九轮监督复验关闭）；第九轮 R9（待复验） | 历史：完整后端 **180/180 OK（490.653s）**（旧159全保留+R8 21项），R8 全覆盖/运动分类/动作保留/环境矩阵与用户两份 GLB 正例通过，内部 R8 包31/31同步启动。当前 R9：全量 discover **195/195 OK（656.502s，旧180+R9新15，无skip/fail）**，`test_round9_anatomical_fit` 7/7、`test_round9_bone_edit` 4/4、`test_round9_portable_app_delivery` 4/4；真实 Blender5.3.1/Godot4.8 拟合/骨骼候选/渲染/骑乘/轮轴/姿态与两份用户GLB通过；R9-03 前端 `reason_code` 映射与权重解释由真实浏览器验证，5.3.1/Godot ready 状态未变；R9-05 Release/dist/临时Downloads实际启动见 STATUS 与 PACKAGING。R9-01～R9-05仍为整改中/待复验。 |
 | 安装版默认工作区 | `~/Library/Application Support/Warfire Asset Studio/workspace/`（可用 `WARFIRE_ASSET_STUDIO_WORKSPACE` 覆盖；开发脚本仍用仓内 `build/warfire_asset_studio_workspace/`） |
 | 外部 AI 配置 | `ARK_API_KEY` 仅进程环境读取，不写入仓库或日志；默认 Provider 为本地模拟。真实 Ark 仅允许用户当次确认的参考图→静态 GLB（纯文字拒绝），需 `WAS_ALLOW_PAID_GENERATION=1` + `ARK_API_KEY`；查询与下载不信任任意远端 locator。支持从公网 HTTPS 参考图 URL 安全下载本地副本，Ark live 请求优先使用原始 HTTPS `image_url`；本地上传的 `data:` 图片兼容性仍标记待实测。开发/自动测试不发起真实计费请求。 |
 | 可选工具探测 | UniRig/Kimodo 不再凭空目录判 ready；需 `was-tool.json`（或 `WAS_UNIRIG_MANIFEST`/`WAS_KIMODO_MANIFEST`）声明版本、可执行入口、非空权重与许可证，缺失时返回 `blocked` 和降级方案。 |
 | 模板事实源 | `apps/warfire_asset_studio/resources/templates.json` 经 schema 校验与规范化 SHA-256 后作为 DB 资源库唯一来源，不存在代码内第二份模板副本。 |
 | 本地会话安全 | `/api/health` 公开但仅返回非敏感 ok/version；其余 API 需 Bearer；WebSocket 需先鉴权调用 `POST /api/ws/ticket` 获取 30 秒一次性票据，不接受长期 token 查询参数。 |
+
+### 1.8.1 Warfire Asset Studio Blender 支持矩阵（显式已验证版本，2026-12-27）
+
+| 平台 | Blender 版本 | 状态 | 说明 |
+|---|---|---|---|
+| macOS Apple Silicon（`Darwin/arm64`） | **5.3.1** | **verified / ready（真实能力探测通过）** | 唯一正式验证基线；`probe_environment` 仍执行真实能力探测，5.3.1 本机 `ready=true, version_supported=true, offline_ready=true` |
+| `Darwin/arm64` | 4.3.2、4.4.0、5.2.0、5.3.0、5.3.2、5.4.0 等未登记版本 | **unverified / blocked** | `version_supported=false`、`offline_ready=false`，原因明确为“未完成兼容性复验，当前正式基线 Blender 5.3.1（macOS Apple Silicon）”；渲染/绑定/动作/装配/骑乘等任务在启动前阻断，不运行 Blender |
+| 其他平台 | 任意版本（含 5.3.1） | **unverified / blocked** | 当前矩阵未登记该平台组合；需完成该平台兼容性回归并在 `environment.BLENDER_VERIFIED_MATRIX` 登记 |
+
+- 登记机制：`apps/warfire_asset_studio/backend/warfire_asset_studio/environment.py` 的 `BLENDER_VERIFIED_MATRIX` 是显式白名单；未来升级必须完成兼容性回归、更新矩阵与测试后才可标 ready/offline_ready，禁止再用 `>=4.3` 推断全部高版本可用。
+- **R8-03 / R8-04（第三方 Linux x86_64 + Blender 4.3.2 审计记录）**：仅记录 4.3.2 的 `BLENDER_EEVEE` 枚举失败与 `elbow_test_ProbeSkeleton` 动作名不匹配；本机 macOS 5.3.1 不复现、不增加 4.3.2 渲染/动作名兼容分支；由 R8-06 环境门禁阻断 4.3.2。
 
 注意：Blender、Godot、`/usr/bin/python3` 与默认 `python3` 已存在，不要为了美术脚本额外做全局安装；任何隔离工具只能位于仓外 `~/.warfire/env/` 或临时隔离目录，并保留卸载记录。
 

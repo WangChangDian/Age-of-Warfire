@@ -241,22 +241,22 @@ class BlenderCompatibilityProbeTests(unittest.TestCase):
             "remesh_modifier": True,
         }
 
-    def test_blender_4_3_legacy_action_capabilities_are_ready(self) -> None:
+    def test_blender_4_3_legacy_action_is_blocked_as_unverified(self) -> None:
         blender = self._write_blender(
             "Blender 4.3.2",
             capabilities=self._capabilities(action_slots=False),
         )
         core = self._blender_core(blender)
-        self.assertTrue(core["ready"], core)
-        self.assertEqual(core["status"], "ready")
+        self.assertFalse(core["ready"], core)
+        self.assertEqual(core["status"], "blocked")
         self.assertEqual(core["version"], "4.3.2")
-        self.assertTrue(core["version_supported"])
+        self.assertFalse(core["version_supported"])
+        self.assertIn("未完成兼容性复验", core["reason"])
+        self.assertIn("5.3.1", core["reason"])
         probe = core["capability_probe"]
-        self.assertTrue(probe["ok"], probe)
-        self.assertTrue(probe["verified"], probe)
-        self.assertEqual(probe["missing"], [])
-        self.assertFalse(core["capabilities"]["action_slots"])
-        self.assertTrue(core["capabilities"]["action_assignment"])
+        self.assertTrue(probe["skipped"], probe)
+        self.assertFalse(probe["ok"], probe)
+        self.assertFalse(probe["verified"], probe)
 
     def test_blender_5_3_slotted_action_capabilities_are_ready(self) -> None:
         blender = self._write_blender(
@@ -275,7 +275,8 @@ class BlenderCompatibilityProbeTests(unittest.TestCase):
         self.assertFalse(core["ready"])
         self.assertEqual(core["status"], "blocked")
         self.assertFalse(core["version_supported"])
-        self.assertIn("4.3", core["reason"])
+        self.assertIn("未完成兼容性复验", core["reason"])
+        self.assertIn("5.3.1", core["reason"])
         self.assertTrue(core["capability_probe"].get("skipped"))
 
     def test_missing_blender_capability_blocks_ready(self) -> None:

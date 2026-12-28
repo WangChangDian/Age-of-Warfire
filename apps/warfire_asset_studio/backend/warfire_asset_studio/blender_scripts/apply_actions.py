@@ -178,24 +178,70 @@ def matrix_difference(first: Matrix, second: Matrix) -> float:
     return max(abs(float(first[row][column] - second[row][column])) for row in range(4) for column in range(4))
 
 
-def action_fcurve_paths(action: bpy.types.Action) -> set[str]:
-    paths: set[str] = set()
+def action_fcurves(action: bpy.types.Action) -> list:
+    curves: list = []
+    seen: set[int] = set()
+
+    def collect(candidate) -> None:
+        if candidate is None or id(candidate) in seen:
+            return
+        seen.add(id(candidate))
+        curves.append(candidate)
+
     if hasattr(action, "layers"):
-        for layer in action.layers:
-            for strip in layer.strips:
-                for slot in action.slots:
+        for layer in getattr(action, "layers", []) or []:
+            for strip in getattr(layer, "strips", []) or []:
+                for slot in getattr(action, "slots", []) or []:
                     try:
                         channelbag = strip.channelbag(slot)
                     except Exception:
                         channelbag = None
                     if channelbag is not None:
-                        paths.update(fcurve.data_path for fcurve in channelbag.fcurves)
-    if not paths and hasattr(action, "fcurves"):
+                        for fcurve in getattr(channelbag, "fcurves", []) or []:
+                            collect(fcurve)
+    if not curves and hasattr(action, "fcurves"):
         try:
-            paths.update(fcurve.data_path for fcurve in action.fcurves)
+            for fcurve in action.fcurves:
+                collect(fcurve)
         except Exception:
             pass
-    return paths
+    return curves
+
+
+def action_fcurve_paths(action: bpy.types.Action) -> set[str]:
+    return {fcurve.data_path for fcurve in action_fcurves(action)}
+
+
+def rescale_action_timebase(action: bpy.types.Action, scale: float) -> dict:
+    """Retarget an imported action to the export scene fps without changing time in seconds."""
+    curves = action_fcurves(action)
+    if abs(scale - 1.0) <= 1e-9:
+        return {"fcurves": len(curves), "keyframes": 0, "scale": scale}
+    keyframes = 0
+    for fcurve in curves:
+        for point in fcurve.keyframe_points:
+            point.co.x *= scale
+            point.handle_left.x *= scale
+            point.handle_right.x *= scale
+            keyframes += 1
+        fcurve.update()
+    return {"fcurves": len(curves), "keyframes": keyframes, "scale": scale}
+
+
+def prepare_pose_rotation_modes(arm: bpy.types.Object, action: bpy.types.Action) -> None:
+    """Apply the action's actual rotation channel modes before evaluation/export."""
+    paths = action_fcurve_paths(action)
+    for pose_bone in arm.pose.bones:
+        prefix = f'pose.bones["{pose_bone.name}"]'
+        if f"{prefix}.rotation_euler" in paths:
+            mode = "XYZ"
+        elif f"{prefix}.rotation_quaternion" in paths:
+            mode = "QUATERNION"
+        else:
+            # Missing rotation channels are emitted as explicit quaternion rest
+            # keys for self-contained glTF export.
+            mode = "QUATERNION"
+        pose_bone.rotation_mode = mode
 
 
 def stabilize_actions_for_export(arm: bpy.types.Object, scene: bpy.types.Scene) -> dict:
@@ -209,6 +255,7 @@ def stabilize_actions_for_export(arm: bpy.types.Object, scene: bpy.types.Scene) 
     inserted = 0
     for action in actions:
         assign_action(arm, action)
+        prepare_pose_rotation_modes(arm, action)
         start = int(math.floor(float(action.frame_range[0])))
         end = int(math.ceil(float(action.frame_range[1])))
         scene.frame_set(start)
@@ -229,10 +276,10 @@ def stabilize_actions_for_export(arm: bpy.types.Object, scene: bpy.types.Scene) 
                 f"{prefix}.rotation_axis_angle",
             }
             if not (rotation_paths & paths):
-                pose_bone.rotation_mode = "XYZ"
-                pose_bone.rotation_euler = (0.0, 0.0, 0.0)
+                pose_bone.rotation_mode = "QUATERNION"
+                pose_bone.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
                 for frame in (start, end):
-                    pose_bone.keyframe_insert(data_path="rotation_euler", frame=frame, group=pose_bone.name)
+                    pose_bone.keyframe_insert(data_path="rotation_quaternion", frame=frame, group=pose_bone.name)
                 inserted += 2
             if f"{prefix}.scale" not in paths:
                 pose_bone.scale = (1.0, 1.0, 1.0)
@@ -240,6 +287,65 @@ def stabilize_actions_for_export(arm: bpy.types.Object, scene: bpy.types.Scene) 
                     pose_bone.keyframe_insert(data_path="scale", frame=frame, group=pose_bone.name)
                 inserted += 2
     return {"actions": len(actions), "default_keys_inserted": inserted}
+
+
+def validate_actions_before_export(
+    arm: bpy.types.Object,
+    scene: bpy.types.Scene,
+    export_fps: int,
+    expected_durations: dict[str, float],
+) -> list[dict]:
+    """Verify every action's rotation mode, timebase and actual motion before export."""
+    results: list[dict] = []
+    for action in list(bpy.data.actions):
+        assign_action(arm, action)
+        paths = action_fcurve_paths(action)
+        unsupported = sorted(
+            path for path in paths
+            if path.endswith(".rotation_euler") or path.endswith(".rotation_axis_angle")
+        )
+        if unsupported:
+            raise RuntimeError(
+                f"动作 {action.name} 含非四元数旋转曲线，当前 GLB 动作导出仅支持 QUATERNION: {unsupported[:3]}"
+            )
+        prepare_pose_rotation_modes(arm, action)
+        start_raw, end_raw = (float(value) for value in action.frame_range[:2])
+        if end_raw < start_raw:
+            raise RuntimeError(f"动作 {action.name} 的帧范围无效: {start_raw}..{end_raw}")
+        duration = (end_raw - start_raw) / float(export_fps)
+        expected = expected_durations.get(action.name)
+        if expected is None:
+            raise RuntimeError(f"动作 {action.name} 缺少保留时长基线")
+        if abs(duration - float(expected)) > 0.002:
+            raise RuntimeError(
+                f"动作 {action.name} 时长与保留基线不一致: expected={float(expected):.6f}s actual={duration:.6f}s export_fps={export_fps}"
+            )
+        clear_pose(arm)
+        samples: list[dict[str, Matrix]] = []
+        sample_count = 5
+        for sample_index in range(sample_count):
+            frame = int(round(start_raw + (end_raw - start_raw) * sample_index / float(sample_count - 1)))
+            scene.frame_set(frame)
+            bpy.context.view_layer.update()
+            samples.append({pose_bone.name: pose_bone.matrix.copy() for pose_bone in arm.pose.bones})
+        moved: list[str] = []
+        for pose_bone in arm.pose.bones:
+            baseline = samples[0][pose_bone.name]
+            if any(matrix_difference(baseline, sample[pose_bone.name]) > 1e-6 for sample in samples[1:]):
+                moved.append(pose_bone.name)
+        if not moved:
+            raise RuntimeError(f"动作 {action.name} 导出前复检未产生任何骨骼运动")
+        results.append({
+            "action": action.name,
+            "rotation_mode": "QUATERNION",
+            "export_fps": export_fps,
+            "frame_range": [start_raw, end_raw],
+            "duration_seconds": duration,
+            "expected_duration_seconds": float(expected),
+            "fcurve_count": len(action_fcurves(action)),
+            "moved_bones": moved,
+        })
+    return results
 
 
 def bone_deformation(arm: bpy.types.Object, bone_name: str) -> Matrix:
@@ -276,12 +382,14 @@ def bake_socket_switches(
     results: list[dict] = []
     for action in list(bpy.data.actions):
         assign_action(arm, action)
+        prepare_pose_rotation_modes(arm, action)
         start = int(math.floor(float(action.frame_range[0])))
         end = int(math.ceil(float(action.frame_range[1])))
         if end - start > 1200:
             raise RuntimeError(f"动作 {action.name} 帧范围过大，拒绝逐帧烘焙")
-        spec = action_specs.get(action.name) or {}
-        fps = int(spec.get("fps") or scene.render.fps)
+        # Imported/preserved actions were rescaled to the common export fps;
+        # event times must be mapped with that same timebase.
+        fps = int(scene.render.fps)
         events = switches_by_action.get(action.name) or []
         action_bakes: list[dict] = []
         for binding in bindings:
@@ -377,20 +485,23 @@ def assign_action(arm: bpy.types.Object, action: bpy.types.Action) -> None:
 
 def clear_pose(arm: bpy.types.Object) -> None:
     for pb in arm.pose.bones:
-        pb.rotation_mode = "XYZ"
+        pb.rotation_mode = "QUATERNION"
         pb.location = (0.0, 0.0, 0.0)
         pb.rotation_euler = (0.0, 0.0, 0.0)
         pb.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
         pb.scale = (1.0, 1.0, 1.0)
 
 
-def create_clip(arm: bpy.types.Object, scene: bpy.types.Scene, spec: dict) -> dict:
+def create_clip(arm: bpy.types.Object, scene: bpy.types.Scene, spec: dict, *, export_fps: int) -> dict:
     name = str(spec["id"])
     fps = int(spec.get("fps") or 12)
     frame_end = int(spec.get("frame_end") or round(float(spec.get("duration_seconds", 1.0)) * fps))
-    scene.render.fps = fps
+    frame_scale = float(export_fps) / float(fps)
+    export_frame_end = int(round(frame_end * frame_scale))
+    scene.render.fps = export_fps
+    scene.render.fps_base = 1.0
     scene.frame_start = 0
-    scene.frame_end = frame_end
+    scene.frame_end = export_frame_end
     old = bpy.data.actions.get(name)
     if old is not None:
         if arm.animation_data and arm.animation_data.action == old:
@@ -408,7 +519,7 @@ def create_clip(arm: bpy.types.Object, scene: bpy.types.Scene, spec: dict) -> di
         bone = arm.pose.bones.get(bone_name)
         if bone is None:
             raise RuntimeError(f"动作 {name} 需要缺失骨骼: {bone_name}")
-        bone.rotation_mode = "XYZ"
+        bone.rotation_mode = "QUATERNION"
         frames = track.get("frames") or []
         rotations = track.get("rotation_euler_deg") or []
         if len(frames) != len(rotations) or not frames:
@@ -416,8 +527,13 @@ def create_clip(arm: bpy.types.Object, scene: bpy.types.Scene, spec: dict) -> di
         for frame, deg in zip(frames, rotations):
             if len(deg) != 3:
                 raise RuntimeError(f"动作 {name} 旋转必须为 3 分量")
-            bone.rotation_euler = tuple(math.radians(float(v)) for v in deg)
-            bone.keyframe_insert(data_path="rotation_euler", frame=int(frame), group=bone_name)
+            euler = Euler(tuple(math.radians(float(v)) for v in deg), "XYZ")
+            bone.rotation_quaternion = euler.to_quaternion()
+            bone.keyframe_insert(
+                data_path="rotation_quaternion",
+                frame=int(round(float(frame) * frame_scale)),
+                group=bone_name,
+            )
     try:
         if hasattr(arm.animation_data, "action_slot") and arm.animation_data.action_slot is None and len(action.slots):
             arm.animation_data.action_slot = action.slots[0]
@@ -428,7 +544,7 @@ def create_clip(arm: bpy.types.Object, scene: bpy.types.Scene, spec: dict) -> di
     scene.frame_set(0)
     bpy.context.view_layer.update()
     rest = {pb.name: tuple(round(v, 7) for v in pb.matrix.to_translation()) + tuple(round(v, 7) for v in pb.matrix.to_quaternion()) for pb in arm.pose.bones}
-    mid = max(0, frame_end // 2)
+    mid = max(0, export_frame_end // 2)
     scene.frame_set(mid)
     bpy.context.view_layer.update()
     moved = []
@@ -445,6 +561,8 @@ def create_clip(arm: bpy.types.Object, scene: bpy.types.Scene, spec: dict) -> di
         "fps": fps,
         "frame_end": frame_end,
         "duration_seconds": frame_end / fps,
+        "export_fps": export_fps,
+        "export_frame_end": export_frame_end,
         "loop": bool(spec.get("loop", False)),
         "moved_bones": moved,
     }
@@ -464,6 +582,14 @@ def main() -> int:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=str(input_glb))
         scene = bpy.context.scene
+        original_fps = float(scene.render.fps) / float(scene.render.fps_base or 1.0)
+        existing_actions = list(bpy.data.actions)
+        expected_durations: dict[str, float] = {}
+        original_action_ranges: dict[str, tuple[float, float]] = {}
+        for action in existing_actions:
+            start_raw, end_raw = (float(value) for value in action.frame_range[:2])
+            original_action_ranges[action.name] = (start_raw, end_raw)
+            expected_durations[action.name] = (end_raw - start_raw) / original_fps if original_fps > 0 else 0.0
         arm = choose_armature()
         if arm.animation_data is None:
             arm.animation_data_create()
@@ -475,6 +601,30 @@ def main() -> int:
         }
         action_spec_list = [spec for spec in (cfg.get("actions") or []) if isinstance(spec, dict)]
         action_specs = {str(spec.get("id") or ""): spec for spec in action_spec_list}
+        spec_fps_values = sorted({int(spec.get("fps") or 12) for spec in action_spec_list}) or [12]
+        export_fps = int(cfg.get("export_fps") or (spec_fps_values[0] if len(spec_fps_values) == 1 else math.lcm(*spec_fps_values)))
+        if export_fps <= 0 or export_fps > 120:
+            raise RuntimeError(f"动作导出帧率非法: {export_fps}")
+        time_scale = float(export_fps) / original_fps if original_fps > 0 else 1.0
+        scene.render.fps = export_fps
+        scene.render.fps_base = 1.0
+        timebase_rescale: list[dict] = []
+        for action in existing_actions:
+            before_range = original_action_ranges[action.name]
+            rescaled = rescale_action_timebase(action, time_scale)
+            after_start, after_end = (float(value) for value in action.frame_range[:2])
+            timebase_rescale.append({
+                "action": action.name,
+                "original_fps": original_fps,
+                "export_fps": export_fps,
+                "scale": time_scale,
+                "before_frame_range": [before_range[0], before_range[1]],
+                "after_frame_range": [after_start, after_end],
+                "before_duration_seconds": expected_durations.get(action.name),
+                "after_duration_seconds": (after_end - after_start) / float(export_fps),
+                "fcurves": rescaled["fcurves"],
+                "keyframes": rescaled["keyframes"],
+            })
         switches_by_action = collect_switch_events(action_spec_list)
         helpers = create_switch_helpers(arm, scene, socket_map, switches_by_action)
         policy = str(cfg.get("policy") or "only_missing")
@@ -491,8 +641,9 @@ def main() -> int:
             if should_keep:
                 preserved.append({"id": action_id, "name": spec.get("name", action_id), "reason": "manual_protected" if manual and policy == "replace" and not allow_replace_manual else "existing"})
                 continue
-            info = create_clip(arm, scene, spec)
+            info = create_clip(arm, scene, spec, export_fps=export_fps)
             created.append(info)
+            expected_durations[str(info["id"])] = float(info["duration_seconds"])
             existing_names.add(action_id)
         final_names = sorted(a.name for a in bpy.data.actions)
         stabilization = stabilize_actions_for_export(arm, scene)
@@ -504,6 +655,7 @@ def main() -> int:
             socket_map,
             action_specs,
         )
+        action_validation = validate_actions_before_export(arm, scene, export_fps, expected_durations)
         # Keep an active action so re-importers see a deterministic clip.
         preferred = str(cfg.get("active_action") or (created[-1]["id"] if created else (final_names[0] if final_names else "")))
         target = bpy.data.actions.get(preferred) if preferred else None
@@ -544,6 +696,10 @@ def main() -> int:
             "socket_bakes": socket_bakes,
             "switch_helper_bones": sorted(binding["helper"] for binding in helpers),
             "action_stabilization": stabilization,
+            "original_fps": original_fps,
+            "export_fps": export_fps,
+            "timebase_rescale": timebase_rescale,
+            "action_validation": action_validation,
         })
     except Exception as exc:  # noqa: BLE001
         report.update({"ok": False, "error": str(exc), "traceback": traceback.format_exc()[-4000:]})

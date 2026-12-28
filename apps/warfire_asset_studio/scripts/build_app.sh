@@ -8,11 +8,21 @@ esac
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+DIST_DIR="${APP_DIR}/dist"
+DELIVERABLE_APP="${DIST_DIR}/Warfire Asset Studio.app"
 export PATH="${HOME}/.cargo/bin:${HOME}/.nvm/versions/node/v24.15.0/bin:${PATH}"
 PYTHON_BIN="${WAS_PACKAGE_PYTHON:-/usr/bin/python3}"
 if [ ! -x "${PYTHON_BIN}" ]; then
   PYTHON_BIN="$(command -v python3)"
 fi
+
+PUBLISH_STAGE_DIR=""
+cleanup_publish_stage() {
+  if [ -n "${PUBLISH_STAGE_DIR}" ] && [ -d "${PUBLISH_STAGE_DIR}" ]; then
+    "${PYTHON_BIN}" -c 'import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "${PUBLISH_STAGE_DIR}"
+  fi
+}
+trap cleanup_publish_stage EXIT
 
 # Packaging must never consume developer secrets or embed Vite fallbacks.
 unset VITE_WAS_TOKEN VITE_WAS_API_URL ARK_API_KEY FAL_KEY WAS_API_TOKEN
@@ -89,5 +99,66 @@ fi
 /usr/bin/codesign --verify --deep --strict --verbose=2 "${APP_PATH}"
 "${PYTHON_BIN}" "${SCRIPT_DIR}/package_cleanup.py" --orphans --verify-none
 
-printf 'WAS_APP_READY %s\n' "${APP_PATH}"
-du -sh "${APP_PATH}"
+if [ "${MODE}" = "release" ]; then
+  # Publish the verified bundle as the default no-install deliverable. Stage
+  # on the same filesystem so a failed copy/verification never replaces the
+  # previously published App.
+  mkdir -p "${DIST_DIR}"
+  PUBLISH_STAGE_DIR="$(mktemp -d "${DIST_DIR}/.Warfire Asset Studio.publish.XXXXXX")"
+  PUBLISH_STAGE_APP="${PUBLISH_STAGE_DIR}/Warfire Asset Studio.app"
+  /usr/bin/ditto "${APP_PATH}" "${PUBLISH_STAGE_APP}"
+  "${PYTHON_BIN}" "${SCRIPT_DIR}/package_verify.py" "${PUBLISH_STAGE_APP}"
+  /usr/bin/codesign --verify --deep --strict --verbose=2 "${PUBLISH_STAGE_APP}"
+  "${PYTHON_BIN}" - "${PUBLISH_STAGE_APP}" "${DELIVERABLE_APP}" <<'PY'
+import os
+import shutil
+import sys
+from pathlib import Path
+
+
+staged = Path(sys.argv[1])
+final = Path(sys.argv[2])
+backup = staged.parent / "previous.app"
+
+
+def exists(path: Path) -> bool:
+    return path.exists() or path.is_symlink()
+
+
+had_final = exists(final)
+if had_final:
+    os.replace(final, backup)
+try:
+    os.replace(staged, final)
+except BaseException:
+    if had_final and exists(backup) and not exists(final):
+        os.replace(backup, final)
+    raise
+
+if exists(backup):
+    if backup.is_dir() and not backup.is_symlink():
+        shutil.rmtree(backup)
+    else:
+        backup.unlink()
+
+try:
+    fd = os.open(final.parent, os.O_RDONLY)
+except OSError:
+    pass
+else:
+    try:
+        os.fsync(fd)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)
+PY
+  cleanup_publish_stage
+  PUBLISH_STAGE_DIR=""
+  printf 'WAS_APP_READY %s\n' "${DELIVERABLE_APP}"
+  du -sh "${DELIVERABLE_APP}"
+  printf 'WAS_APP_BUILD_BUNDLE %s\n' "${APP_PATH}"
+else
+  printf 'WAS_APP_READY %s\n' "${APP_PATH}"
+  du -sh "${APP_PATH}"
+fi

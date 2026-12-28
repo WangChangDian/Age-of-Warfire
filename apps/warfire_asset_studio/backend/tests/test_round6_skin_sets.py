@@ -305,7 +305,9 @@ class Round6ExtraSkinInfluenceSetTests(unittest.TestCase):
                     self.assertEqual(rig["influence_set_count"], 1)
                     self.assertEqual(rig["unsupported_influence_set_count"], 0)
                     self.assertEqual(rig["duplicate_joint_references"], 0)
-        self.assertTrue(pipeline.TOOLCHAIN_SIGNATURE.endswith("-r6"), pipeline.TOOLCHAIN_SIGNATURE)
+        # R8 bumps the toolchain cache namespace again; the current signature
+        # must invalidate every older r6/r5 derived cache.
+        self.assertTrue(pipeline.TOOLCHAIN_SIGNATURE.endswith("-r7"), pipeline.TOOLCHAIN_SIGNATURE)
 
 
 if __name__ == "__main__":

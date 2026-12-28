@@ -95,6 +95,31 @@ export interface VersionRecord {
   [key: string]: unknown
 }
 
+export interface BoneRestNode {
+  parent: string | null
+  head: [number, number, number]
+  tail: [number, number, number]
+}
+
+export type BoneRestMap = Record<string, BoneRestNode>
+
+export interface BoneEditEntry {
+  bone: string
+  head?: [number, number, number]
+  tail?: [number, number, number]
+}
+
+export interface BoneEditManifest {
+  status: string
+  coordinate_space: string
+  source_rest_pose?: BoneRestMap
+  rest_pose: BoneRestMap
+  changed_bones: string[]
+  weight_migration?: Record<string, any>
+  deformation_check?: Record<string, any>
+  audit?: Record<string, any>
+}
+
 export interface AssetRecord {
   id: string
   name: string

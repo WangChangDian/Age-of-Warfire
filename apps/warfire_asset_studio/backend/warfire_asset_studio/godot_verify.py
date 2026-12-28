@@ -15,13 +15,16 @@ config/name=\"WAS local verification\"
 renderer/rendering_method=\"gl_compatibility\"
 """
 
+GODOT_ANIMATION_VERIFY_RULE_VERSION = "godot-animation-coverage-v2"
+
 VERIFY_GD = r'''extends SceneTree
 var result: Dictionary = {}
 var mode: String = "__MODE__"
 var expected_bones: int = __EXPECTED_BONES__
 var expected_action: String = "__EXPECTED_ACTION__"
 var require_bend: bool = __REQUIRE_BEND__
-var expected_actions: Array = __EXPECTED_ACTIONS__
+var expected_actions: Variant = __EXPECTED_ACTIONS__
+const RULE_VERSION := "godot-animation-coverage-v2"
 const DEFORM_SAMPLE_LIMIT := 128
 const DEFORM_SAMPLE_FRAMES := 17
 const DEFORM_EPSILON_M := 0.00001
@@ -36,16 +39,9 @@ func finish(ok: bool, reason: String = "") -> void:
     result["ok"] = ok
     result["reason"] = reason
     result["mode"] = mode
+    result["rule_version"] = RULE_VERSION
     print("WAS_VERIFY_JSON ", JSON.stringify(result))
     quit(0 if ok else 1)
-
-func deformation_exempt(clip_name: String) -> bool:
-    var lower := clip_name.to_lower()
-    if lower.begins_with("root_") or lower.begins_with("rigid_") or lower.begins_with("wheel_"):
-        return true
-    if lower.begins_with("axle_") or lower.begins_with("chariot_roll") or lower == "rigid" or lower == "root_only":
-        return true
-    return false
 
 func sampled_vertex_indices(vertex_count: int) -> PackedInt32Array:
     var indices := PackedInt32Array()
@@ -122,17 +118,18 @@ func max_pair_distance_delta(rest: PackedVector3Array, posed: PackedVector3Array
 func analyze_clip_deformation(ap: AnimationPlayer, skinned: Array, sk: Skeleton3D, clip_name: String) -> Dictionary:
     var clip := ap.get_animation(clip_name)
     var evidence := {
-        "clip": clip_name, "deform_required": not deformation_exempt(clip_name),
+        "clip": clip_name, "deform_required": true,
         "duration_seconds": clip.length, "sample_frames": DEFORM_SAMPLE_FRAMES,
         "sampled_vertices": 0, "max_deformation_m": 0.0,
         "max_raw_displacement_m": 0.0, "moved_vertices": 0,
         "non_root_local_pose_changed": false, "pure_root_motion": false,
+        "motion_class": "unclassified", "moved_root_bones": [], "moved_non_root_bones": [],
+        "max_non_root_rotation_deg": 0.0, "max_non_root_translation_m": 0.0,
+        "rigid_mesh_motion": false,
         "passed": false, "reason": "",
     }
-    if not evidence["deform_required"]:
-        evidence["passed"] = true
-        evidence["reason"] = "rigid_or_root_motion_action_exempt"
-        return evidence
+    # Name-independent motion analysis: every clip is sampled from the actual
+    # Godot-imported animation.  There is deliberately no clip-name exemption.
     ap.play(clip_name)
     ap.seek(0.0, true)
     sk.force_update_all_bone_transforms()
@@ -158,6 +155,10 @@ func analyze_clip_deformation(ap: AnimationPlayer, skinned: Array, sk: Skeleton3
         rest_pose_rotation[bone_index] = sk.get_bone_pose_rotation(bone_index)
         rest_pose_position[bone_index] = sk.get_bone_pose_position(bone_index)
     var non_root_changed := false
+    var moved_root_bones: Array = []
+    var moved_non_root_bones: Array = []
+    var max_non_root_rotation_deg := 0.0
+    var max_non_root_translation_m := 0.0
     var maximum_raw := 0.0
     var moved := 0
     var maximum_deformation := 0.0
@@ -166,12 +167,20 @@ func analyze_clip_deformation(ap: AnimationPlayer, skinned: Array, sk: Skeleton3
         ap.seek(time, true)
         sk.force_update_all_bone_transforms()
         for bone_index in range(sk.get_bone_count()):
-            if sk.get_bone_parent(bone_index) < 0:
-                continue
             var rotation_delta := rad_to_deg((rest_pose_rotation[bone_index] as Quaternion).angle_to(sk.get_bone_pose_rotation(bone_index)))
             var position_delta := (rest_pose_position[bone_index] as Vector3).distance_to(sk.get_bone_pose_position(bone_index))
-            if rotation_delta > LOCAL_POSE_EPSILON_DEG or position_delta > LOCAL_POSE_EPSILON_M:
+            if rotation_delta <= LOCAL_POSE_EPSILON_DEG and position_delta <= LOCAL_POSE_EPSILON_M:
+                continue
+            var bone_name := sk.get_bone_name(bone_index)
+            if sk.get_bone_parent(bone_index) < 0:
+                if not moved_root_bones.has(bone_name):
+                    moved_root_bones.append(bone_name)
+            else:
                 non_root_changed = true
+                if not moved_non_root_bones.has(bone_name):
+                    moved_non_root_bones.append(bone_name)
+                max_non_root_rotation_deg = max(max_non_root_rotation_deg, rotation_delta)
+                max_non_root_translation_m = max(max_non_root_translation_m, position_delta)
         for item in rest_meshes:
             var posed := skin_sampled_vertices(item["mesh"] as MeshInstance3D, item["skeleton"] as Skeleton3D, item["indices"] as PackedInt32Array)
             var rest: PackedVector3Array = item["rest"]
@@ -187,13 +196,32 @@ func analyze_clip_deformation(ap: AnimationPlayer, skinned: Array, sk: Skeleton3
     evidence["max_raw_displacement_m"] = maximum_raw
     evidence["moved_vertices"] = moved
     evidence["non_root_local_pose_changed"] = non_root_changed
+    evidence["moved_root_bones"] = moved_root_bones
+    evidence["moved_non_root_bones"] = moved_non_root_bones
+    evidence["max_non_root_rotation_deg"] = max_non_root_rotation_deg
+    evidence["max_non_root_translation_m"] = max_non_root_translation_m
     var deformed := maximum_deformation > DEFORM_EPSILON_M
     var pure_root := maximum_raw > ROOT_MOTION_EPSILON_M and not non_root_changed
+    var rigid_articulated := maximum_raw > ROOT_MOTION_EPSILON_M and maximum_deformation <= DEFORM_EPSILON_M and non_root_changed and not moved_non_root_bones.is_empty()
+    var motion_class := "zero_motion"
+    var passed := false
+    if deformed:
+        motion_class = "skinned_deformation"
+        passed = true
+    elif pure_root:
+        motion_class = "pure_root_motion"
+        passed = true
+    elif rigid_articulated:
+        motion_class = "rigid_articulated_motion"
+        passed = true
+    evidence["motion_class"] = motion_class
+    evidence["rigid_mesh_motion"] = rigid_articulated
+    evidence["deform_required"] = motion_class != "rigid_articulated_motion"
     evidence["pure_root_motion"] = pure_root
-    evidence["passed"] = deformed or pure_root
+    evidence["passed"] = passed
     if not evidence["passed"]:
-        evidence["reason"] = "zero_skin_deformation: action=%s max_deformation=%.8fm max_raw_displacement=%.8fm moved_vertices=%d non_root_pose_changed=%s" % [
-            clip_name, maximum_deformation, maximum_raw, moved, str(non_root_changed)
+        evidence["reason"] = "zero_skin_deformation: action=%s max_deformation=%.8fm max_raw_displacement=%.8fm moved_vertices=%d non_root_pose_changed=%s motion_class=%s" % [
+            clip_name, maximum_deformation, maximum_raw, moved, str(non_root_changed), motion_class
         ]
     ap.stop()
     return evidence
@@ -272,40 +300,63 @@ func run() -> void:
     for clip in ap.get_animation_list():
         clips.append(str(clip))
     result["clips"] = clips
-    for expected_name in expected_actions:
-        if not ap.has_animation(str(expected_name)):
-            finish(false, "缺少预期动作: " + str(expected_name))
+    result["loaded_clips"] = clips.duplicate()
+    var seen_loaded: Dictionary = {}
+    for clip_name in clips:
+        if seen_loaded.has(clip_name):
+            finish(false, "animation_coverage_mismatch: loaded_duplicate=" + str(clip_name))
             return
+        seen_loaded[clip_name] = true
+    var declared_clips: Array = []
+    var declared_provided: bool = typeof(expected_actions) == TYPE_ARRAY
+    if declared_provided:
+        for raw_name in expected_actions:
+            declared_clips.append(str(raw_name))
+    result["declared_clips"] = declared_clips.duplicate()
+    if declared_provided:
+        var seen_declared: Dictionary = {}
+        for declared_name in declared_clips:
+            if seen_declared.has(declared_name):
+                finish(false, "animation_coverage_mismatch: declared_duplicate=" + str(declared_name))
+                return
+            seen_declared[declared_name] = true
+        var loaded_sorted := clips.duplicate()
+        loaded_sorted.sort()
+        var declared_sorted := declared_clips.duplicate()
+        declared_sorted.sort()
+        for loaded_name in loaded_sorted:
+            if not declared_sorted.has(loaded_name):
+                finish(false, "animation_coverage_mismatch: undeclared_loaded_clip=" + str(loaded_name) + " declared=" + str(declared_sorted) + " loaded=" + str(loaded_sorted))
+                return
+        for declared_name in declared_sorted:
+            if not loaded_sorted.has(declared_name):
+                finish(false, "缺少预期动作: " + str(declared_name) + " (animation_coverage_mismatch declared=" + str(declared_sorted) + " loaded=" + str(loaded_sorted) + ")")
+                return
     if clips.is_empty():
         finish(false, "动态资产没有任何动作片段")
         return
     if skinned_entries.is_empty():
         finish(false, "动态资产没有可求值的蒙皮网格")
         return
-    var clips_to_check: Array = []
-    if expected_actions.is_empty():
-        if expected_action != "" and ap.has_animation(expected_action):
-            clips_to_check.append(expected_action)
-        else:
-            clips_to_check = clips.duplicate()
-    else:
-        clips_to_check = expected_actions.duplicate()
+    # Coverage is always the complete set of clips actually loaded by Godot.
+    # expected_action is only an optional extra assertion; it never narrows this list.
+    var clips_to_check: Array = clips.duplicate()
     var deformation_checks: Dictionary = {}
     var deformation_failures: Array = []
     for clip_name in clips_to_check:
         var clip_key := str(clip_name)
-        if not ap.has_animation(clip_key):
-            continue
         var evidence := analyze_clip_deformation(ap, skinned_entries, sk, clip_key)
         deformation_checks[clip_key] = evidence
         if not bool(evidence["passed"]):
             deformation_failures.append(str(evidence["reason"]))
     result["deformation_checks"] = deformation_checks
+    result["checked_clips"] = clips.duplicate()
+    result["coverage_complete"] = deformation_failures.is_empty()
     if not deformation_failures.is_empty():
         finish(false, "蒙皮形变门禁失败: " + "；".join(deformation_failures))
         return
     if not require_bend:
-        var sample_name: String = str(clips[0])
+        var sample_name: String = expected_action if expected_action != "" and ap.has_animation(expected_action) else str(clips[0])
         var sample_anim := ap.get_animation(sample_name)
         result["sampled_clip"] = sample_name
         result["clip_duration"] = sample_anim.length
@@ -386,6 +437,7 @@ def verify_glb(
     report: dict[str, Any] = {
         "ok": False,
         "mode": mode,
+        "rule_version": GODOT_ANIMATION_VERIFY_RULE_VERSION,
         "godot": godot,
         "source_glb": str(source),
         "project_dir": str(project_dir),
@@ -408,7 +460,10 @@ def verify_glb(
         .replace("__EXPECTED_BONES__", str(int(expected_bones)))
         .replace("__EXPECTED_ACTION__", expected_action)
         .replace("__REQUIRE_BEND__", "true" if require_bend else "false")
-        .replace("__EXPECTED_ACTIONS__", json.dumps(list(expected_actions or []), ensure_ascii=False))
+        .replace(
+            "__EXPECTED_ACTIONS__",
+            "null" if expected_actions is None else json.dumps([str(item) for item in expected_actions], ensure_ascii=False),
+        )
     )
     (project_dir / "verify.gd").write_text(script, encoding="utf-8")
 

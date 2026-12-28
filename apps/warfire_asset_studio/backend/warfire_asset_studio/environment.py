@@ -17,7 +17,13 @@ from .subprocess_env import clean_subprocess_env
 TOOL_MANIFEST_NAME = "was-tool.json"
 TOOL_MANIFEST_SCHEMA_VERSION = 1
 TOOL_PATH_KEYS = ("blender_path", "godot_path", "unirig_manifest", "kimodo_manifest")
-BLENDER_MIN_SUPPORTED_VERSION = (4, 3, 0)
+# Explicit verified compatibility matrix. Only versions that completed the
+# compatibility regression on a registered platform may be marked ready.
+# Future upgrades must add a tested tuple here after completing that regression.
+BLENDER_VERIFIED_MATRIX: tuple[tuple[int, int, int, str, str], ...] = (
+    (5, 3, 1, "Darwin", "arm64"),
+)
+BLENDER_BASELINE_DESCRIPTION = "Blender 5.3.1（macOS Apple Silicon）"
 BLENDER_REQUIRED_CAPABILITIES = (
     "action_assignment",
     "armature_auto_bind",
@@ -113,6 +119,68 @@ def _parse_blender_version(raw: str) -> tuple[int, int, int] | None:
     if match is None:
         return None
     return int(match.group(1)), int(match.group(2)), int(match.group(3) or 0)
+
+
+def _blender_support_matrix_payload(matrix: tuple[tuple[int, int, int, str, str], ...] | None = None) -> list[dict[str, str]]:
+    active = BLENDER_VERIFIED_MATRIX if matrix is None else matrix
+    return [
+        {
+            "version": f"{major}.{minor}.{patch}",
+            "system": system,
+            "machine": machine,
+            "status": "verified",
+        }
+        for major, minor, patch, system, machine in active
+    ]
+
+
+def blender_version_supported(
+    version_info: tuple[int, int, int] | None,
+    *,
+    matrix: tuple[tuple[int, int, int, str, str], ...] | None = None,
+    system: str | None = None,
+    machine: str | None = None,
+) -> tuple[bool, str]:
+    """Return whether a Blender build is in the explicitly verified matrix.
+
+    Version/ability heuristics (such as ``>=4.3``) are intentionally not used:
+    a version is either registered after passing the compatibility regression
+    on a specific platform or it is blocked as unverified.
+    """
+    if version_info is None:
+        return False, f"无法解析 Blender 版本；未完成兼容性复验，当前正式基线 {BLENDER_BASELINE_DESCRIPTION}"
+    active = BLENDER_VERIFIED_MATRIX if matrix is None else matrix
+    current_system = platform.system() if system is None else system
+    current_machine = platform.machine() if machine is None else machine
+    version_key = (int(version_info[0]), int(version_info[1]), int(version_info[2]))
+    for major, minor, patch, registered_system, registered_machine in active:
+        if version_key == (major, minor, patch) and current_system == registered_system and current_machine == registered_machine:
+            return True, ""
+    display = f"{version_key[0]}.{version_key[1]}.{version_key[2]}"
+    platform_label = f"{current_system}/{current_machine}"
+    return False, (
+        f"Blender {display} 未完成兼容性复验（平台 {platform_label}），当前正式基线 {BLENDER_BASELINE_DESCRIPTION}；"
+        "该版本标记为 unverified/blocked，禁止用于正式任务"
+    )
+
+
+def require_verified_blender_runtime(settings: Settings) -> str:
+    """Fail-fast preflight for jobs that may launch Blender.
+
+    This runs before any job step, cache reuse, preview or compose process so
+    an unverified Blender version cannot start production work.
+    """
+    blender_path = effective_tool_path(settings, "blender_path")
+    if not blender_path or not Path(blender_path).is_file():
+        raise RuntimeError(f"Blender 不可用: {blender_path or '(空路径)'}")
+    ok, raw_version, error = _run_version([blender_path, "--version"])
+    if not ok:
+        raise RuntimeError(error or "无法读取 Blender 版本")
+    version_info = _parse_blender_version(raw_version)
+    supported, reason = blender_version_supported(version_info)
+    if not supported:
+        raise RuntimeError(reason)
+    return blender_path
 
 
 def _probe_blender_capabilities(blender_path: str, timeout: float = 15.0) -> dict[str, Any]:
@@ -536,9 +604,10 @@ def probe_environment(settings: Settings) -> dict[str, Any]:
     blender_ok, blender_version, blender_err = _run_version([blender_path, "--version"]) if blender_path else (False, "", "Blender 路径为空")
     godot_ok, godot_version, godot_err = _run_version([godot_path, "--version"]) if godot_path else (False, "", "Godot 路径为空")
     blender_version_info = _parse_blender_version(blender_version) if blender_ok else None
-    blender_version_supported = bool(
-        blender_version_info is not None and blender_version_info >= BLENDER_MIN_SUPPORTED_VERSION
-    )
+    blender_version_is_supported = False
+    blender_support_reason = ""
+    if blender_version_info is not None:
+        blender_version_is_supported, blender_support_reason = blender_version_supported(blender_version_info)
     blender_capabilities: dict[str, Any] = {
         "ok": False,
         "verified": False,
@@ -551,12 +620,8 @@ def probe_environment(settings: Settings) -> dict[str, Any]:
     if blender_ok and _path_exists(blender_path):
         if blender_version_info is None:
             blender_reason = f"无法解析 Blender 版本: {blender_version or '(空)'}"
-        elif not blender_version_supported:
-            display_version = ".".join(str(part) for part in blender_version_info)
-            blender_reason = (
-                f"Blender {display_version} 不受支持：绑定链路要求 ≥4.3；"
-                "4.3 使用旧版 Action 兼容路径，5.x 使用 slotted Action"
-            )
+        elif not blender_version_is_supported:
+            blender_reason = blender_support_reason
         else:
             blender_capabilities = _probe_blender_capabilities(blender_path)
             blender_ready = bool(blender_capabilities.get("ok"))
@@ -575,7 +640,10 @@ def probe_environment(settings: Settings) -> dict[str, Any]:
             "status": "ready" if blender_ready else "blocked",
             "ready": blender_ready,
             "reason": blender_reason,
-            "version_supported": blender_version_supported,
+            "version_supported": blender_version_is_supported,
+            "unverified": bool(blender_ok and blender_version_info is not None and not blender_version_is_supported),
+            "baseline": BLENDER_BASELINE_DESCRIPTION,
+            "verified_matrix": _blender_support_matrix_payload(),
             "capabilities": blender_capabilities.get("capabilities") or {},
             "capability_probe": blender_capabilities,
             "fallback": "",
@@ -626,6 +694,7 @@ def probe_environment(settings: Settings) -> dict[str, Any]:
         "core_tools": core,
         "optional_tools": optional,
         "tool_paths": tool_paths_config(settings),
+        "blender_support_matrix": _blender_support_matrix_payload(),
         "offline_ready": all(item["ready"] for item in core),
         "fallback_active": fallback_active,
         "fallback_summary": _fallback_summary(optional),

@@ -1,7 +1,7 @@
 # ADR-0028：轻量化 Warfire Asset Studio V1.0
 
 - 状态：**已批准（ACTIVE）**
-- 状态标签：**TARGET / CURRENT（第七轮独立复验通过并关闭 R6-01/R5-01；整改提交 `29f25cb57b415f098af7a38701678ff675f88b58` 后已重建安装并启动，未 push；监督方 `.supervision/ROUND7_REPORT.md` 确认 R6-01/R5-01 关闭，R5-02～R5-08、R5-10、R5-11 与 R4-01～R4-05 保持关闭；R5-09 本机路径通过、真实 4.3.2 跨版本实机未验证。保留边界：方案 A 显式拒绝多组 `JOINTS_n/WEIGHTS_n`、真实付费/长时大批量压测未做、R4-06 对外分发/公证/正式许可合规暂缓，仍仅本机内部使用；正式复杂美术人工审核与人工桌面验收未执行）**
+- 状态标签：**TARGET / CURRENT（R8-01、R8-02、R8-05、R8-06 已由第九轮监督复验确认关闭；R9-01～R9-05 整改中/待监督独立复验，已按用户指令本地提交、未 push；R8 修复与缓存隔离不回退。当前唯一正式基线 macOS Apple Silicon + Blender 5.3.1 + Godot 4.8，显式已验证版本矩阵仅登记 5.3.1，未验证版本 blocked/unverified；R8-03/R8-04 维持只保留第三方 Linux 4.3.2 审计记录、不开发 4.3.2 兼容。R9 在 ADR 既有本地 App 边界内增加网格驱动解剖拟合/贴合度门禁、人工骨骼编辑候选及默认直接双击的 `dist/Warfire Asset Studio.app` 便携交付；不引入收费/云运行时依赖，不改变原始资产只读、候选/人工确认与正式目录隔离。第七轮已关闭 R6-01/R5-01 及 R5-02～R5-08、R5-10、R5-11、R4-01～R4-05 保持关闭；R5-09 跨版本实机边界保留。保留边界：方案 A 显式拒绝多组 `JOINTS_n/WEIGHTS_n`、真实付费/长时大批量压测未做、R4-06 对外分发/公证/正式许可合规暂缓，仍仅本机内部使用；自动拟合/权重迁移对极端拓扑仍需人工复核，正式复杂美术人工审核与人工桌面验收未执行）**
 - 日期：2026-12-25
 - 批准人：项目负责人
 - 关联文档：[WAS 交接包 README](../../WarfireAssetStudio/README.md)、[P0 复用审计](../warfire_asset_studio/P0_REUSE_AUDIT.md)、[进度记录](../warfire_asset_studio/PROGRESS.md)、[ADR-0019](0019-2p5d-blender-art-pipeline.md)、[ADR-0026](0026-player-in-game-map-editor-and-ugc-review.md)

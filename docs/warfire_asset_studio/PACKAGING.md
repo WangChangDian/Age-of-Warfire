@@ -1,13 +1,14 @@
 # Warfire Asset Studio 打包、自包含运行时与进程安全
 
-本文记录 P6 内部 macOS 交付包的当前事实。**第七轮独立复验已确认 R6-01/R5-01 通过并关闭；整改提交 `29f25cb57b415f098af7a38701678ff675f88b58` 后已从提交后源码重建 Release、重新安装并启动新包（未 push）**：完成前端构建、严格签名、`package_verify --smoke`、源码一致性 30/30、清理与 `/api/health` 启动验证。下面第五轮及更早数据仅历史。ad-hoc 签名包仅本机内部使用，不是 Developer ID/公证对外发行物。
+本文记录 P6 内部 macOS 交付包的当前事实。**R8-01/R8-02/R8-05/R8-06 已由第九轮监督复验确认关闭；R9-01～R9-05 整改中 / 待监督独立复验；本轮已按用户指令本地提交，未 push。** R9-05 默认 release 交付为无需 zip/dmg/解压/安装器或终端的 `apps/warfire_asset_studio/dist/Warfire Asset Studio.app`，直接双击运行；最终 R9 工作树已重建并完成严格签名、`package_verify --smoke`、临时 Downloads 实际启动 `/api/health`、源码/ dist/可选安装副本 33/33 同步（第14节）。下面 R8/第七轮及更早数据仅历史。ad-hoc 签名包仅本机内部使用，不是 Developer ID/公证对外发行物。
 
 ## 1. 产物与原则
 
 - 构建入口：`apps/warfire_asset_studio/scripts/build_app.sh debug|release`
-- 安装入口：`apps/warfire_asset_studio/scripts/install_app.sh [target-dir] [--no-build]`
-- 目标：`apps/warfire_asset_studio/src-tauri/target/release/bundle/macos/Warfire Asset Studio.app`
-- 当前 release **85.13 MiB（磁盘 92M；2400 文件/98 Mach-O/514 SBOM packages/377 Cargo crates；`WAS_BUNDLE_VERIFY_OK` bytes=90292683）**，对应 2026-12-27 整改提交 `29f25cb57b415f098af7a38701678ff675f88b58` 后重建产物；内部 ad-hoc 签名，不需要 Apple Developer ID、公证或上架。
+- **默认交付物（release）**：`apps/warfire_asset_studio/dist/Warfire Asset Studio.app`。`build_app.sh release` 完成后即可在 Finder 直接双击，不需要 zip/dmg、解压、安装器或终端命令。
+- Tauri 构建中间产物：`apps/warfire_asset_studio/src-tauri/target/release/bundle/macos/Warfire Asset Studio.app`；debug 产物保留在对应的 `target/debug/bundle/macos/`。
+- 可选安装/升级/回滚入口：`apps/warfire_asset_studio/scripts/install_app.sh [target-dir] [--no-build]`，默认目标仍是 `~/Applications/Warfire Asset Studio.app`；它不是默认交付链的必需步骤。
+- 历史：第八轮整改工作树内部自测 target bundle 为 **85.16 MiB（磁盘 92M；2401 文件/98 Mach-O/514 SBOM packages/377 Cargo crates；`WAS_BUNDLE_VERIFY_OK` bytes=90326331）**；R9 统一重建会把通过验证的完整包发布到上述 `dist` 默认交付位置。当前为内部 ad-hoc 签名，不是 Developer ID/公证对外发行物。
 - `.app` 只携带运行所需内容：Python 独立运行时与依赖、Warfire 后端包、资源模板/音效/夹具、交接契约与复用的 `tools/art_pipeline` 相机/图集脚本、SBOM/许可证/锁文件。
 - `backend/.venv`、`pyvenv.cfg`、`tests/`、`test_*.py`、`__pycache__`、`*.pyc`、`.DS_Store`、`.git` 不进入 bundle。
 
@@ -33,9 +34,10 @@
 
 1. `build_app.sh` 生成干净载荷并调用 Tauri（`--no-sign`），再运行 `package_payload.py finalize` 写入 `SBOM.spdx.json`、`PACKAGE_MANIFEST.json`、通知与许可证。
 2. `package_sign.py` 按正确顺序签名：先包内所有常规 Mach-O（Python dylib/扩展模块等）由深到浅，再嵌套 bundle，最后主 `.app`；签名前删除 wheel 携带的外部构建机 `LC_RPATH`（当前会移除 Pillow 内 `/Users/runner/...` 的未使用路径）。
-3. 强制 `codesign --verify --deep --strict --verbose=2`；任何非零退出即失败。`install_app.sh` 不使用 `|| true`，也不在安装时重签来掩盖源包问题。
-4. `install_app.sh` 先在目标目录内创建隐藏 staging 目录并用 `ditto` 复制，验证 staging 的签名与自包含结构；验证通过后把旧 App 原子改名为待替换备份、把 staging 移到目标路径，再验证最终副本。只有本调用已成功备份旧 App（`ROLLBACK_READY=1` 且备份存在）时，失败路径才会隔离失败副本并恢复旧 App；staging/`ditto`/验签/付载校验失败绝不触碰现有 `DEST_APP`。EXIT trap 幂等并显式保留原始退出码；成功安装把旧版本轮换为 `.previous`，隐藏 staging 目录在成功或失败后清理。`tests/package_install_rollback.py` 在临时目录覆盖 `ditto`、staging codesign、staging `package_verify`、rename、最终 codesign/`package_verify` 故障注入及成功轮换，不触碰 `~/Applications`。
-5. 安装前后执行 `scripts/package_cleanup.py --installed`（以及 `--verify-none`）确认只读清理无残留。
+3. 对 Tauri 构建产物执行 `package_verify.py --smoke` 与 `codesign --verify --deep --strict --verbose=2`；任何非零退出即失败。`install_app.sh` 不使用 `|| true`，也不在安装时重签来掩盖源包问题。
+4. release 构建随后在 `dist/` 内创建隐藏 staging 目录，用 `ditto` 复制完整 `.app`，再对副本执行 `package_verify.py` 与严格 `codesign` 验签；两者都通过后才把旧 `dist/Warfire Asset Studio.app` 移开并原子替换为已验证副本。复制或副本验证失败时保留上一份默认交付物并清理本轮 staging。
+5. `install_app.sh` 仅在用户选择可选安装时执行：先在目标目录内创建隐藏 staging 目录并用 `ditto` 复制，验证 staging 的签名与自包含结构；验证通过后把旧 App 原子改名为待替换备份、把 staging 移到目标路径，再验证最终副本。只有本调用已成功备份旧 App（`ROLLBACK_READY=1` 且备份存在）时，失败路径才会隔离失败副本并恢复旧 App；staging/`ditto`/验签/负载校验失败绝不触碰现有 `DEST_APP`。EXIT trap 幂等并显式保留原始退出码；成功安装把旧版本轮换为 `.previous`，隐藏 staging 目录在成功或失败后清理。`tests/package_install_rollback.py` 在临时目录覆盖 `ditto`、staging codesign、staging `package_verify`、rename、最终 codesign/`package_verify` 故障注入及成功轮换，不触碰 `~/Applications`。
+6. 安装前后执行 `scripts/package_cleanup.py --installed`（以及 `--verify-none`）确认只读清理无残留。
 
 ## 5. Sidecar 进程生命周期与敏感环境
 
@@ -71,11 +73,11 @@ cd /Users/wangchangdian/Desktop/gitee/Age-of-Warfire
 PATH="$HOME/.cargo/bin:$PATH" cargo fetch --locked --manifest-path apps/warfire_asset_studio/src-tauri/Cargo.toml
 # 1) 构建（内含 npm ci、Cargo --locked、载荷校验、签名、严格验签、迁移路径启动冒烟）
 apps/warfire_asset_studio/scripts/build_app.sh release
-# 2) 独立复核签名、自包含与迁移运行
-APP="apps/warfire_asset_studio/src-tauri/target/release/bundle/macos/Warfire Asset Studio.app"
+# 2) 独立复核默认交付物的签名、自包含与迁移运行
+APP="apps/warfire_asset_studio/dist/Warfire Asset Studio.app"
 codesign --verify --deep --strict --verbose=2 "$APP"
 /usr/bin/python3 apps/warfire_asset_studio/scripts/package_verify.py "$APP" --smoke
-# 3) 安装到临时目标并重复一次验证Previous/原子替换
+# 3) 可选：安装到临时目标并重复一次验证 .previous/原子替换
 apps/warfire_asset_studio/scripts/install_app.sh "$PWD/apps/warfire_asset_studio/build/package_install_probe" --no-build
 apps/warfire_asset_studio/scripts/install_app.sh "$PWD/apps/warfire_asset_studio/build/package_install_probe" --no-build
 # 4) 只检查本 App sidecar 残留（不误杀其它 Python）
@@ -125,3 +127,27 @@ python3 apps/warfire_asset_studio/tests/package_source_sync.py
 - 重新安装与验证：`scripts/install_app.sh "$HOME/Applications" --no-build` → `WAS_INSTALLED /Users/wangchangdian/Applications/Warfire Asset Studio.app`（92M，`.previous` 保留），staging 与最终安装副本均 `WAS_BUNDLE_VERIFY_OK` + 严格签名有效；Release 与安装副本 `codesign --verify --deep --strict` 均 `valid on disk` + `satisfies its Designated Requirement`；安装副本 `package_verify.py --smoke` → `WAS_BUNDLE_VERIFY_OK files=2400 macho=98 sbom_packages=514 bytes=90292683` + `WAS_RELOCATED_SMOKE_OK`；`package_source_sync.py` → `WAS_SOURCE_SYNC_OK files=30 release=30/30 installed=30/30`。证据 `/tmp/was_commit_29f25cb_install.log`、`/tmp/was_commit_29f25cb_package_verify_installed.log`、`/tmp/was_commit_29f25cb_source_sync.json`。
 - 旧进程退出与启动：启动前 `package_cleanup.py --all --verify-none` → `found=0 terminated=0 residual=0 verify=ok`、候选端口无监听；启动后 App 进程 PID 69033（`/Users/wangchangdian/Applications/Warfire Asset Studio.app/Contents/MacOS/warfire-asset-studio`）与内置后端 PID 69047（`127.0.0.1:59885`）运行，`GET /api/health` 返回 `{"ok":true,"name":"Warfire Asset Studio","version":"1.0.0-p1","paid_cloud_enabled":false}`；旧仓库 Release 路径无残留进程。
 - 保留边界：方案 A 显式拒绝任意 n≥1 的 `JOINTS_n/WEIGHTS_n`（含数值合法多组）；不追溯清理旧 workspace 历史坏版本；真实 Blender 4.3.2 未实机；未调用收费 API/未做长时大批量压测；R4-06 对外分发/公证/正式许可合规暂缓。
+
+## 12. 第八轮整改工作树内部重建与安装记录（2026-12-27，待独立复验）
+
+- `scripts/build_app.sh release`（当前整改工作树，含新的 `history_inventory.py`）：`WAS_RUNTIME_IMPORT_OK`；`WAS_PAYLOAD_READY`；`WAS_BUNDLE_FINALIZED packages=514`；`WAS_CARGO_LICENSES crates=377 files=613 metadata_only=36`；`WAS_CODESIGN_OK unsigned_macho=97 nested_bundles=0 removed_rpaths=1`；`WAS_BUNDLE_VERIFY_OK files=2401 macho=98 symlinks=0 sbom_packages=514 bytes=90326331`；`WAS_RELOCATED_SMOKE_OK`；严格 `codesign` valid；Tauri 85.16 MiB / 磁盘 92M。证据 `/tmp/was_r8_build.log`。
+- `scripts/install_app.sh "$HOME/Applications" --no-build`：staging 与最终安装副本 `WAS_BUNDLE_VERIFY_OK files=2401 macho=98 sbom_packages=514 bytes=90326331`、严格签名有效；`WAS_INSTALLED /Users/wangchangdian/Applications/Warfire Asset Studio.app`（92M，`.previous` 保留）；安装副本 `package_verify.py --smoke` → `WAS_BUNDLE_VERIFY_OK` + `WAS_RELOCATED_SMOKE_OK`。证据 `/tmp/was_r8_install.log`、`/tmp/was_r8_package_verify_installed.log`。
+- `package_source_sync.py` → `WAS_SOURCE_SYNC_OK files=31 release=31/31 installed=31/31`（新增 `history_inventory.py` 使比对文件数从 30→31）；Release 与安装副本严格 `codesign --verify --deep --strict` 均 `valid on disk` + `satisfies its Designated Requirement`；启动前清理 found=0/residual=0；新安装包进程 PID 58960、内置后端 PID 58966（`127.0.0.1:52784`）运行，`GET /api/health` → `{"ok":true,"name":"Warfire Asset Studio","version":"1.0.0-p1","paid_cloud_enabled":false}`。证据 `/tmp/was_r8_source_sync.json`、本次输出。
+- 该历史 R8 包为当轮开发侧内部自测构建（仅供历史追溯）；R8-01/R8-02/R8-05/R8-06 已由第九轮监督复验确认关闭；R8-03/R8-04 仅审计记录、未开发 4.3.2 兼容；历史 workspace 版本仅只读 inventory，不自动删除/覆盖。
+
+## 13. R9-05 免安装 `.app` 默认交付契约
+
+- **固定输出**：`build_app.sh release` 的最终默认交付路径是 `apps/warfire_asset_studio/dist/Warfire Asset Studio.app`，命令成功时打印 `WAS_APP_READY <该路径>`。`apps/warfire_asset_studio/dist/` 由仓库根 `.gitignore` 忽略，不提交构建产物，也不生成 zip/dmg。
+- **直接启动**：默认交付是可直接双击的完整 `.app`，不需要 zip/dmg、解压、安装器或终端命令。构建脚本只在源包和 `dist` 暂存副本都通过 `package_verify.py`、严格 `codesign` 后才原子发布，避免留下半成品或把上一份验证通过的包提前删掉。
+- **数据与只读边界**：打包 App 默认把数据存放在 `~/Library/Application Support/Warfire Asset Studio/workspace`（SQLite、`assets/`、`versions/`、`jobs/`、`published/` 与日志等均在此目录下）。App 本体只读，运行不要求写自身 bundle；将 `.app` 复制到任意本地目录后默认仍使用同一系统数据目录，不依赖仓库路径、`~/Applications` 或 `.venv`。开发脚本直接运行时仍使用仓库内 `build/warfire_asset_studio_workspace/`。
+- **可选安装与回滚**：`install_app.sh` 仅作为可选的安装、升级和回滚工具，默认目标 `~/Applications/Warfire Asset Studio.app`，成功升级时把旧版本保留为 `~/Applications/Warfire Asset Studio.app.previous`。直接双击 `dist/Warfire Asset Studio.app` 不需要运行它。
+- **签名与 Gatekeeper 边界**：内部构建使用 ad-hoc 签名，本机或内部复制后可直接双击。包若经网络下载或跨机器传输，macOS 可能附加 quarantine 并触发 Gatekeeper 阻止直接打开；这不改变内部构建的可运行性，但对外正式分发仍需 Developer ID 签名与 Apple 公证，本阶段暂缓。
+- **搬迁与启动验收**：已从最终 R9 工作树执行完整 release 重建，并将 `dist/Warfire Asset Studio.app` 复制到全新的临时用户目录（Downloads 路径）后以 `open -na`（LaunchServices，等同 Finder 双击）实际启动；主进程与内置后端进程均来自临时 `.app` 路径，后端不引用仓库、`~/Applications` 或开发 `.venv`，`/api/health` 返回 `ok=true`。详细结果见第 14 节；脚本/文档一致性回归位于 `backend/tests/test_round9_portable_app_delivery.py`。
+
+## 14. R9 最终重建、便携启动与同步证据（2026-12-27，开发自测 / 待复验）
+
+- **重建**：从当前未提交 R9 工作树执行 `scripts/build_app.sh release`（`/tmp/was_r9_build.log`）：npm ci → Vue typecheck/Vite build `98 modules transformed`，内嵌 Python runtime import OK，Tauri release built，`WAS_BUNDLE_FINALIZED packages=514`，`WAS_CARGO_LICENSES crates=377 files=613 metadata_only=36`，`WAS_CODESIGN_OK unsigned_macho=97 nested_bundles=0 removed_rpaths=1`，`WAS_BUNDLE_VERIFY_OK files=2403 macho=98 symlinks=0 sbom_packages=514 bytes=90438150`，`WAS_RELOCATED_SMOKE_OK`，Tauri 85.27 MiB；发布到固定默认交付物 `apps/warfire_asset_studio/dist/Warfire Asset Studio.app`（`du -sk` 94,000 KiB，`du -sh` 92M），并输出 `WAS_APP_READY`。
+- **签名与包验证**：对 dist 产物执行 `/usr/bin/codesign --verify --deep --strict --verbose=2` → `valid on disk` + `satisfies its Designated Requirement`；`package_verify.py <dist> --smoke` → `WAS_BUNDLE_VERIFY_OK files=2403 macho=98 symlinks=0 sbom_packages=514 bytes=90438150` + `WAS_RELOCATED_SMOKE_OK`（`/tmp/was_r9_codesign.log`、`/tmp/was_r9_package_verify_dist.log`）。
+- **可选安装与源码同步**：`scripts/install_app.sh "$HOME/Applications" --no-build` → `WAS_INSTALLED /Users/wangchangdian/Applications/Warfire Asset Studio.app`（92M，`.previous` 保留），staging/最终副本严格签名与 `package_verify` 均通过（`/tmp/was_r9_install.log`）。`package_source_sync.py --bundle <dist> --installed ~/Applications/... --json` → `files=33`、release **33/33**、installed **33/33**，missing/extra/mismatch 0，`generation_sha256=402dd04d788238a6d8845c4c773f98351e2b1c8ec748eb077a9606de0d3888e5`（`/tmp/was_r9_source_sync.json`）。
+- **临时用户 Downloads 启动**：复制 dist `.app` 到 `/tmp/was_r9_relocated_user.Sy13HD/Downloads/Warfire Asset Studio.app`，`codesign --verify --deep --strict` 有效后 `open -na`：App PID 99423 为 `/private/tmp/.../Downloads/.../Contents/MacOS/warfire-asset-studio`；内置后端 PID 99443 为 `/private/tmp/.../Downloads/.../Contents/Resources/was/runtime/python/bin/python3.13 -P -m warfire_asset_studio --host 127.0.0.1 --port 0 --workspace '/Users/wangchangdian/Library/Application Support/Warfire Asset Studio/workspace'`，说明不依赖仓库、`~/Applications` 或 `.venv`。监听 `127.0.0.1:52495`，`GET /api/health` → `{"ok":true,"name":"Warfire Asset Studio","version":"1.0.0-p1","paid_cloud_enabled":false}`（`/tmp/was_r9_relocated_processes.log`、`/tmp/was_r9_relocated_lsof.log`、`/tmp/was_r9_relocated_health.json`）。验证后已停止两进程并清理临时副本，`package_cleanup.py --all --verify-none` → `found=0 terminated=0 residual=0 verify=ok`（`/tmp/was_r9_final_cleanup.log`）。
+- **边界**：该包为内部 ad-hoc 签名，不上架、不宣称 Developer ID/公证；经网络下载或跨机器传输可能被 quarantine/Gatekeeper 阻断，对外正式分发仍需后续签名/公证。R9-01～R9-05 仍为**整改中/待复验**，等待监督方独立复验。

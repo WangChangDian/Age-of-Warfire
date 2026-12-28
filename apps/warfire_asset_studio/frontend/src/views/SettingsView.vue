@@ -11,6 +11,25 @@ import { formatTime } from '../utils'
 
 const router = useRouter()
 type Section = 'general' | 'services' | 'tools' | 'render' | 'cache' | 'shortcuts'
+type ToolTone = 'pass' | 'warn' | 'muted'
+type EnvironmentToolWithDiagnostics = EnvironmentTool & { reason_code?: string }
+type ToolStatusPresentation = { label: string; tone: ToolTone; icon: string }
+
+const TOOL_REASON_STATUS: Record<string, ToolStatusPresentation> = {
+  home_missing: { label: '未安装/未配置', tone: 'muted', icon: 'minus' },
+  manifest_missing: { label: '缺少工具清单', tone: 'warn', icon: 'warning' },
+  manifest_invalid: { label: '清单无效', tone: 'warn', icon: 'warning' },
+  entrypoint_missing: { label: '入口异常', tone: 'warn', icon: 'warning' },
+  entrypoint_not_executable: { label: '入口异常', tone: 'warn', icon: 'warning' },
+  not_executable: { label: '入口异常', tone: 'warn', icon: 'warning' },
+  weights_missing: { label: '缺少模型权重文件', tone: 'warn', icon: 'warning' },
+  license_missing: { label: '缺少许可信息', tone: 'warn', icon: 'warning' },
+  policy_blocked: { label: '本机禁用', tone: 'muted', icon: 'minus' },
+}
+const PENDING_TOOL_STATUS: ToolStatusPresentation = { label: '检测中', tone: 'muted', icon: 'minus' }
+const OPTIONAL_TOOL_WEIGHT_HELP = '可选工具缺失不阻塞本地模板路线；不会自动安装或下载。模型权重仅指可选 UniRig 工具自己的推理 checkpoint/参数文件，不等于动作库，也不等于 GLB 的蒙皮 vertex weights。'
+const WEIGHTS_MISSING_HELP = '缺少的是可选 UniRig 工具自己的推理 checkpoint/参数文件，不是动作库，也不是 GLB 的蒙皮 vertex weights。'
+
 const activeSection = ref<Section>('tools')
 const environmentBusy = ref(false)
 const providerCaps = ref<any>(null)
@@ -52,20 +71,53 @@ const platformLabel = computed(() => {
   return `${system} · ${arch}`
 })
 const unirig = computed(() => env.value?.optional_tools.find((x) => x.id === 'unirig'))
+const kimodo = computed(() => env.value?.optional_tools.find((x) => x.id === 'kimodo'))
 const fallbackText = computed(() => env.value?.fallback_summary || 'UniRig 不可用，已选用标准骨架与自动权重。')
 
-function toolStatusLabel(tool: EnvironmentTool): string {
-  if (tool.ready) return '就绪'
-  if (tool.id === 'unirig') return '缺少权重'
-  if (tool.id === 'trellis2') return '本机禁用'
-  if (tool.status === 'blocked') return '已阻断'
-  return '未配置'
+function toolStatus(tool: EnvironmentToolWithDiagnostics): ToolStatusPresentation {
+  if (tool.ready) return { label: '就绪', tone: 'pass', icon: 'check' }
+  if (tool.reason_code && TOOL_REASON_STATUS[tool.reason_code]) return TOOL_REASON_STATUS[tool.reason_code]
+  if (tool.status === 'blocked') return { label: '已阻断', tone: 'muted', icon: 'warning' }
+  return { label: '未配置', tone: 'muted', icon: 'minus' }
 }
 
-function toolStatusClass(tool: EnvironmentTool): string {
-  if (tool.ready) return 'pass'
-  if (tool.id === 'unirig') return 'warn'
-  return 'muted'
+function toolStatusLabel(tool: EnvironmentToolWithDiagnostics): string {
+  return toolStatus(tool).label
+}
+
+function toolStatusClass(tool: EnvironmentToolWithDiagnostics): ToolTone {
+  return toolStatus(tool).tone
+}
+
+function toolStatusIcon(tool: EnvironmentToolWithDiagnostics): string {
+  return toolStatus(tool).icon
+}
+
+function toolStatusTitle(tool: EnvironmentToolWithDiagnostics): string {
+  const status = toolStatus(tool)
+  const reason = tool.reason?.trim()
+  const base = reason ? `${status.label}：${reason}` : status.label
+  return tool.reason_code === 'weights_missing' ? `${base}。${WEIGHTS_MISSING_HELP}` : base
+}
+
+function toolBadgeClass(tone: ToolTone): string {
+  if (tone === 'pass') return 'badge-accent'
+  if (tone === 'warn') return 'badge-warning'
+  return 'badge-muted'
+}
+
+const unirigStatus = computed(() => (unirig.value ? toolStatus(unirig.value) : PENDING_TOOL_STATUS))
+const kimodoStatus = computed(() => (kimodo.value ? toolStatus(kimodo.value) : PENDING_TOOL_STATUS))
+const unirigBadgeClass = computed(() => toolBadgeClass(unirigStatus.value.tone))
+const kimodoBadgeClass = computed(() => toolBadgeClass(kimodoStatus.value.tone))
+const unirigStatusTitle = computed(() => (unirig.value ? toolStatusTitle(unirig.value) : '等待环境检测结果'))
+const kimodoStatusTitle = computed(() => (kimodo.value ? toolStatusTitle(kimodo.value) : '等待环境检测结果'))
+
+function optionalServiceDetail(tool: EnvironmentTool | undefined, readyText: string, pendingText: string): string {
+  if (!tool) return pendingText
+  if (tool.reason?.trim()) return tool.reason.trim()
+  if (tool.ready) return readyText
+  return tool.fallback || pendingText
 }
 
 function toolIcon(tool: EnvironmentTool): string {
@@ -251,7 +303,7 @@ useTabGuard({
         <div class="row"><button class="btn" type="button" @click="router.push('/tasks')"><Icon name="list" :size="15" /> 打开日志</button><button class="btn btn-primary" type="button" :disabled="environmentBusy" @click="recheck"><Icon name="refresh" :size="15" /> {{ environmentBusy ? '检测中…' : '重新检测' }}</button></div>
       </div>
 
-      <div v-if="activeSection === 'tools'" class="settings-body">
+      <div v-if="activeSection === 'tools'" class="settings-body" tabindex="0" role="region" :aria-label="`${sectionTitle}内容`">
         <div class="platform-banner"><div class="platform-icon"><Icon name="model" :size="18" /></div><b>本机</b><span>{{ platformLabel }}</span><span class="spacer" /><span class="status-pill pass"><i class="dot" /> {{ env?.offline_ready ? '本地优先' : '检查中' }}</span></div>
 
         <div class="settings-section-title">核心工具</div>
@@ -260,19 +312,19 @@ useTabGuard({
           <div v-for="tool in env?.core_tools ?? []" :key="tool.id" class="tool-row">
             <div class="tool-name-cell"><span class="tool-glyph"><Icon :name="toolIcon(tool)" :size="22" /></span><div><b>{{ tool.name }}</b><small>{{ tool.role }}</small></div></div>
             <span class="mono tool-version">{{ tool.version || '—' }}</span>
-            <span class="status-pill" :class="toolStatusClass(tool)"><i class="dot" /> {{ toolStatusLabel(tool) }}</span>
+            <span class="status-pill" :class="toolStatusClass(tool)" :title="toolStatusTitle(tool)"><i class="dot" /> {{ toolStatusLabel(tool) }}<span v-if="tool.reason" class="tool-reason ellipsis" :title="tool.reason"> · {{ tool.reason }}</span></span>
             <button v-if="toolConfigKey(tool.id)" class="btn btn-sm tool-configure" type="button" :title="`配置 ${tool.name} 路径；保存前需确认，不会修改工具文件`" @click="openToolConfig(tool)"><Icon name="settings" :size="14" /> 配置路径</button>
             <button v-else class="btn btn-sm tool-configure" type="button" disabled :title="toolConfigureReason(tool)"><Icon name="settings" :size="14" /> 配置（未开放）</button>
           </div>
           <div v-if="!env" class="tool-loading"><span class="spinner" />正在读取本地环境探针…</div>
         </div>
 
-        <div class="settings-section-title optional-title">可选工具 <span class="help-dot" title="可选工具缺失不阻塞本地模板路线；不会自动安装或下载权重">?</span></div>
+        <div class="settings-section-title optional-title">可选工具 <span v-if="env" class="optional-count">共 {{ env.optional_tools.length }} 项</span><span class="help-dot" :title="OPTIONAL_TOOL_WEIGHT_HELP">?</span></div>
         <div class="tool-table optional-table">
           <div class="tool-row tool-head"><span>工具</span><span>状态</span><span>操作</span></div>
           <div v-for="tool in env?.optional_tools ?? []" :key="tool.id" class="tool-row">
             <div class="tool-name-cell"><span class="tool-glyph optional"><Icon :name="toolIcon(tool)" :size="21" /></span><div><b>{{ tool.name }}</b><small>{{ tool.role }}</small></div></div>
-            <span class="status-pill" :class="toolStatusClass(tool)"><Icon :name="tool.ready ? 'check' : tool.status === 'blocked' ? 'warning' : 'minus'" :size="15" /> {{ toolStatusLabel(tool) }}<span v-if="tool.reason" class="tool-reason ellipsis" :title="tool.reason"> · {{ tool.reason }}</span></span>
+            <span class="status-pill" :class="toolStatusClass(tool)" :title="toolStatusTitle(tool)"><Icon :name="toolStatusIcon(tool)" :size="15" /> {{ toolStatusLabel(tool) }}<span v-if="tool.reason" class="tool-reason ellipsis" :title="tool.reason"> · {{ tool.reason }}</span></span>
             <button v-if="toolConfigKey(tool.id)" class="btn btn-sm tool-configure" type="button" :title="`配置 ${tool.name} 元数据清单；不会下载权重`" @click="openToolConfig(tool)"><Icon name="settings" :size="14" /> 配置清单</button>
             <button v-else class="btn btn-sm tool-configure" type="button" disabled :title="toolConfigureReason(tool)"><Icon name="folder" :size="14" /> 本机禁用</button>
           </div>
@@ -284,7 +336,7 @@ useTabGuard({
         <div class="settings-footer"><button class="btn" type="button" :disabled="saving" @click="resetDefaults">恢复默认</button><button class="btn btn-primary btn-lg" type="button" :disabled="saving" @click="saveAll">{{ saving ? '保存中…' : '保存设置' }}</button></div>
       </div>
 
-      <div v-else-if="activeSection === 'general'" class="settings-body functional-body">
+      <div v-else-if="activeSection === 'general'" class="settings-body functional-body" tabindex="0" role="region" :aria-label="`${sectionTitle}内容`">
         <div class="settings-section-title">界面与工作区</div>
         <div class="setting-card"><div><b>浅色主题</b><small>默认深色；只改变界面主题，不改变资产材质、阵营色或导出色彩。</small></div><ToggleSwitch :model-value="store.theme === 'light'" @update:model-value="changeTheme" /></div>
         <div class="setting-card read-only-card"><div><b>本地工作区</b><small>{{ env?.workspace || store.settings.workspace || '由本地后端管理' }}</small></div><span class="badge">SQLite</span></div>
@@ -292,7 +344,7 @@ useTabGuard({
         <div class="settings-footer"><button class="btn btn-primary" type="button" :disabled="saving" @click="saveAll">保存设置</button></div>
       </div>
 
-      <div v-else-if="activeSection === 'services'" class="settings-body functional-body">
+      <div v-else-if="activeSection === 'services'" class="settings-body functional-body" tabindex="0" role="region" :aria-label="`${sectionTitle}内容`">
         <div class="phase-banner warning"><Icon name="warning" :size="16" /><span>真实调用默认关闭：只有用户主动发起的静态模型生成才可能出现费用。开发、自动测试与普通使用均走本地模拟，不发网、不上传图片、不产生费用。</span></div>
         <div class="setting-card"><div><b>模型服务闸门</b><small>默认模式 {{ providerCaps?.default_mode === 'live' ? 'live' : 'simulated' }} · 自动重提 {{ providerCaps?.auto_resubmit ? '开' : '关' }} · 真实调用需环境变量 {{ providerCaps?.live_gate_env || 'WAS_ALLOW_PAID_GENERATION' }}=1 且用户当次确认</small></div><span class="badge badge-accent">默认模拟</span></div>
         <div class="service-list">
@@ -301,13 +353,13 @@ useTabGuard({
             <span class="badge" :class="provider.live_available ? 'badge-warning' : ''">{{ provider.live_available ? '可进入真实确认' : '仅本地模拟' }}</span>
             <small>{{ provider.note || provider.live_block_reason }}<template v-if="provider.credential_presence"> · 凭据：{{ Object.entries(provider.credential_presence).map(([k, v]) => `${k}=${v ? '已配置（不显示值）' : '未配置'}`).join('，') }}</template></small>
           </div>
-          <div class="service-row"><b>UniRig（可选免费绑定）</b><span class="badge badge-warning">缺少权重</span><small>{{ unirig?.reason || '未安装权重/依赖，使用标准模板 + Blender 自动权重本地降级。' }}</small></div>
-          <div class="service-row"><b>Kimodo（可选本地动作）</b><span class="badge badge-muted">未配置</span><small>不自动调用云端，不阻塞本地动作库与 Blender 适配。</small></div>
+          <div class="service-row"><b>UniRig（可选免费绑定）</b><span class="badge" :class="unirigBadgeClass" :title="unirigStatusTitle">{{ unirigStatus.label }}</span><small>{{ optionalServiceDetail(unirig, 'UniRig 已就绪；仍建议人工复核绑定质量。', '等待环境检测结果；未安装时可继续使用标准模板 + Blender 自动权重。') }}</small></div>
+          <div class="service-row"><b>Kimodo（可选本地动作）</b><span class="badge" :class="kimodoBadgeClass" :title="kimodoStatusTitle">{{ kimodoStatus.label }}</span><small>{{ optionalServiceDetail(kimodo, 'Kimodo 已就绪；不自动调用云端。', '等待环境检测结果；不阻塞本地动作库与 Blender 适配。') }}</small></div>
         </div>
         <div class="settings-footer"><button class="btn btn-primary" type="button" @click="saveAll">保存设置</button></div>
       </div>
 
-      <div v-else-if="activeSection === 'render'" class="settings-body functional-body">
+      <div v-else-if="activeSection === 'render'" class="settings-body functional-body" tabindex="0" role="region" :aria-label="`${sectionTitle}内容`">
         <div class="settings-section-title">默认渲染参数（实际进入渲染任务的字段）</div>
         <div class="form-row"><label>投影方式</label><select v-model="store.renderDefaults.projection" disabled title="当前渲染管线固定正交投影"><option value="orthographic">正交（固定规范）</option></select></div>
         <div class="form-row"><label>方向</label><select v-model.number="store.renderDefaults.directions" disabled title="当前渲染管线固定 8 方向，静态资产自动为 1 方向"><option :value="8">8 方向（固定规范）</option></select></div>
@@ -317,7 +369,7 @@ useTabGuard({
         <div class="settings-footer"><button class="btn btn-primary" type="button" :disabled="saving" @click="saveAll">保存设置</button></div>
       </div>
 
-      <div v-else-if="activeSection === 'cache'" class="settings-body functional-body">
+      <div v-else-if="activeSection === 'cache'" class="settings-body functional-body" tabindex="0" role="region" :aria-label="`${sectionTitle}内容`">
         <div class="settings-section-title">性能与缓存</div>
         <div class="setting-card read-only-card"><div><b>执行模式</b><small>本地单进程编排，耗时 Blender/Godot 任务使用隔离子进程；默认单重任务，避免抢占本机资源。</small></div><span class="badge badge-accent">单并发</span></div>
         <div class="setting-card read-only-card"><div><b>任务与缓存键</b><small>输入文件 SHA-256 + 操作参数 + 模板版本 + 工具链签名；缓存命中不会重新付费或重复发布。</small></div><span class="badge">内容哈希</span></div>
@@ -325,7 +377,7 @@ useTabGuard({
         <div class="settings-footer"><button class="btn btn-primary" type="button" @click="saveAll">保存设置</button></div>
       </div>
 
-      <div v-else class="settings-body functional-body">
+      <div v-else class="settings-body functional-body" tabindex="0" role="region" :aria-label="`${sectionTitle}内容`">
         <div class="settings-section-title">快捷键</div>
         <div class="shortcut-grid">
           <div><kbd>⌘ / Ctrl + S</kbd><span>不触发全局保存；请使用页面内“保存设置”按钮</span></div>
@@ -379,14 +431,21 @@ useTabGuard({
 .settings-main { border-radius: 0 0 8px 8px; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
 .settings-main-head { height: 66px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid var(--stroke-soft); }
 .settings-main-head h1 { margin: 0; font-size: 25px; letter-spacing: -0.01em; }
-.settings-body { flex: 1; min-height: 0; overflow: auto; padding: 15px 22px 0; display: flex; flex-direction: column; gap: 11px; }
+.settings-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 15px 22px 0; display: flex; flex-direction: column; gap: 11px; overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
+.settings-body > * { flex: 0 0 auto; }
+.settings-body:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.settings-body::-webkit-scrollbar { width: 10px; }
+.settings-body::-webkit-scrollbar-track { background: color-mix(in srgb, var(--raised) 55%, transparent); border-radius: 8px; }
+.settings-body::-webkit-scrollbar-thumb { min-height: 40px; border: 2px solid var(--panel); border-radius: 8px; background: var(--scrollbar-thumb); background: color-mix(in srgb, var(--text-muted) 72%, transparent); }
+.settings-body::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); background: color-mix(in srgb, var(--text-secondary) 86%, transparent); }
 .functional-body { gap: 14px; }
 .platform-banner { display: flex; align-items: center; gap: 10px; min-height: 43px; padding: 0 13px; border: 1px solid var(--stroke-soft); border-radius: 6px; background: var(--input-bg); font-size: 13px; }
 .platform-banner .spacer { flex: 1; }
 .platform-icon { width: 27px; height: 27px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; color: var(--accent); background: var(--accent-soft); }
 .platform-banner b { font-weight: 500; }
 .settings-section-title { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--text); font-size: 17px; font-weight: 650; }
-.optional-title { margin-top: 5px; font-size: 16px; }
+.optional-title { margin-top: 5px; font-size: 16px; flex-wrap: wrap; }
+.optional-count { display: inline-flex; align-items: center; height: 21px; padding: 0 8px; border: 1px solid var(--stroke-soft); border-radius: 999px; background: var(--raised); color: var(--text-secondary); font-size: 11px; font-weight: 600; white-space: nowrap; }
 .tool-table { border: 1px solid var(--stroke-soft); border-radius: 6px; overflow: hidden; background: var(--surface-table); }
 .tool-row { display: grid; grid-template-columns: minmax(220px, 1.4fr) minmax(86px, .7fr) minmax(150px, 1.1fr) 90px; align-items: center; min-height: 55px; padding: 0 13px; border-bottom: 1px solid var(--stroke-soft); gap: 10px; }
 .tool-row:last-child { border-bottom: 0; }
@@ -399,7 +458,8 @@ useTabGuard({
 .tool-glyph { width: 33px; height: 33px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; color: var(--warning); background: var(--surface-tool-glyph); flex: none; }
 .tool-glyph.optional { color: var(--info); }
 .tool-version { font-size: 13px; color: var(--text); }
-.tool-reason { color: var(--text-muted); font-size: 11px; font-weight: 400; max-width: 190px; }
+.tool-row .status-pill { min-width: 0; max-width: 100%; overflow: hidden; }
+.tool-reason { color: var(--text-muted); font-size: 11px; font-weight: 400; max-width: 190px; min-width: 0; flex: 0 1 auto; }
 .tool-configure { justify-self: end; min-width: 72px; }
 .tool-config-modal { width: min(600px, calc(100vw - 24px)); }
 .tool-config-current { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 10px; margin: 10px 0 12px; padding: 10px; border: 1px solid var(--stroke-soft); border-radius: 6px; background: var(--input-bg); font-size: 12px; }
@@ -410,7 +470,7 @@ useTabGuard({
 .fallback-banner { display: flex; align-items: center; gap: 9px; min-height: 37px; margin-top: 5px; padding: 0 12px; border: 1px solid rgba(255, 196, 77, 0.38); border-radius: 5px; background: rgba(255, 196, 77, 0.08); color: var(--warning); font-size: 12px; }
 .fallback-banner.ok { border-color: rgba(97, 234, 195, 0.3); color: var(--accent); background: var(--accent-soft); }
 .settings-lower-row { display: flex; align-items: center; gap: 8px; }
-.settings-footer { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: auto; padding: 14px 0 18px; border-top: 1px solid var(--stroke-soft); position: sticky; bottom: 0; background: linear-gradient(180deg, transparent, var(--panel) 18%); }
+.settings-footer { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: auto; z-index: 2; padding: 14px 0 18px; border-top: 1px solid var(--stroke-soft); position: sticky; bottom: 0; background: var(--panel); box-shadow: 0 -10px 18px color-mix(in srgb, var(--panel) 94%, transparent); }
 .settings-footer .btn-primary { min-width: 124px; }
 .setting-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 14px; border: 1px solid var(--stroke-soft); border-radius: 6px; background: var(--input-bg); }
 .setting-card > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -424,7 +484,7 @@ useTabGuard({
 .shortcut-grid > div { display: flex; align-items: center; gap: 12px; min-height: 38px; padding: 0 12px; border: 1px solid var(--stroke-soft); border-radius: 6px; background: var(--input-bg); font-size: 12px; color: var(--text-secondary); }
 kbd { display: inline-flex; align-items: center; min-width: 58px; justify-content: center; height: 24px; padding: 0 7px; border: 1px solid var(--stroke-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--raised); color: var(--text); font-family: var(--mono); font-size: 11px; }
 @media (max-width: 1020px) { .settings-page { grid-template-columns: 185px minmax(0, 1fr); } .tool-row { grid-template-columns: minmax(180px, 1.3fr) minmax(68px, .6fr) minmax(120px, 1fr) 76px; } .optional-table .tool-row { grid-template-columns: minmax(180px, 1.3fr) minmax(150px, 1.5fr) 82px; } }
-@media (max-width: 820px) { .settings-page { grid-template-columns: 1fr; padding-left: 12px; } .settings-nav { border-radius: 8px; flex-direction: row; flex-wrap: wrap; padding: 10px; } .settings-nav-title { width: 100%; padding-bottom: 4px; } .settings-main { border-radius: 8px; } .tool-row, .optional-table .tool-row { grid-template-columns: 1fr 1fr; padding: 8px 11px; } .tool-head { display: none; } .tool-configure { justify-self: start; } }
+@media (max-width: 820px) { .settings-page { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); padding-left: 12px; } .settings-nav { border-radius: 8px; flex-direction: row; flex-wrap: wrap; padding: 10px; } .settings-nav-title { width: 100%; padding-bottom: 4px; } .settings-main { border-radius: 8px; } .tool-row, .optional-table .tool-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 8px 11px; } .tool-head { display: none; } .tool-configure { justify-self: start; } }
 @media (max-width: 720px) {
   .settings-page { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; padding: 8px; }
   .settings-nav { flex-direction: row; flex-wrap: wrap; gap: 5px; }
@@ -432,11 +492,15 @@ kbd { display: inline-flex; align-items: center; min-width: 58px; justify-conten
   .settings-main { min-height: 0; }
   .settings-main-head { height: auto; min-height: 64px; flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
   .settings-main-head .row { width: 100%; flex-wrap: wrap; }
-  .settings-body { overflow: visible; padding: 12px; }
-  .tool-row, .optional-table .tool-row { grid-template-columns: minmax(0, 1fr) auto; min-width: 0; }
+  .settings-body { overflow: visible; padding: 12px; scrollbar-gutter: auto; }
+  .tool-row, .optional-table .tool-row { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .tool-row > * { min-width: 0; max-width: 100%; }
+  .tool-row .status-pill { width: 100%; align-items: flex-start; flex-wrap: wrap; overflow: visible; white-space: normal; }
   .tool-name-cell, .tool-reason { min-width: 0; max-width: 100%; }
+  .tool-reason { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+  .tool-configure { justify-self: start; }
   .shortcut-grid { grid-template-columns: 1fr; }
-  .settings-footer { flex-wrap: wrap; position: static; }
+  .settings-footer { flex-wrap: wrap; position: static; box-shadow: none; }
   .fallback-banner { align-items: flex-start; }
 }
 </style>

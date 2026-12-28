@@ -61,6 +61,7 @@ game/godot/backend.local.json
 # Warfire Asset Studio V1.0 local toolchains/build outputs
 apps/warfire_asset_studio/frontend/node_modules/
 apps/warfire_asset_studio/frontend/dist/
+apps/warfire_asset_studio/dist/
 apps/warfire_asset_studio/src-tauri/target/
 apps/warfire_asset_studio/src-tauri/gen/
 apps/warfire_asset_studio/backend/.venv/

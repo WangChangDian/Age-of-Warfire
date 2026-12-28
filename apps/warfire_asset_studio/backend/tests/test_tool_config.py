@@ -29,7 +29,7 @@ class ToolPathConfigTests(unittest.TestCase):
             workspace_root=self.root / "workspace",
             api_token=TOKEN,
         )
-        self.fake_blender = self._script("fake-blender", "Blender 9.9")
+        self.fake_blender = self._blender_script()
         self.fake_godot = self._script("fake-godot", "Godot Engine 9.9")
         self.non_exec = self.root / "not-executable"
         self.non_exec.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
@@ -43,6 +43,30 @@ class ToolPathConfigTests(unittest.TestCase):
     def _script(self, name: str, output: str) -> Path:
         path = self.root / name
         path.write_text(f"#!/bin/sh\necho '{output}'\n", encoding="utf-8")
+        path.chmod(0o755)
+        return path
+
+    def _blender_script(self) -> Path:
+        path = self.root / "fake-blender"
+        capabilities = {
+            "action_assignment": True,
+            "action_slots": True,
+            "animation_data_action_slot": True,
+            "armature_auto_bind": True,
+            "gltf_export": True,
+            "gltf_import": True,
+            "mesh_data_transfer": True,
+            "modifier_apply": True,
+            "remesh_modifier": True,
+        }
+        payload = json.dumps({"capabilities": capabilities, "missing": []}, separators=(",", ":"), sort_keys=True)
+        path.write_text(
+            "#!/bin/sh\n"
+            "if [ \"$1\" = \"--version\" ]; then\n  echo 'Blender 5.3.1'\n  exit 0\nfi\n"
+            f"printf '%s\\n' 'WAS_BLENDER_CAPABILITIES {payload}'\n"
+            "exit 0\n",
+            encoding="utf-8",
+        )
         path.chmod(0o755)
         return path
 
@@ -109,7 +133,7 @@ class ToolPathConfigTests(unittest.TestCase):
             core = {item["id"]: item for item in body["environment"]["core_tools"]}
             optional = {item["id"]: item for item in body["environment"]["optional_tools"]}
             self.assertTrue(core["blender"]["ready"], core["blender"])
-            self.assertEqual(core["blender"]["version"], "9.9")
+            self.assertEqual(core["blender"]["version"], "5.3.1")
             self.assertEqual(core["blender"]["path"], str(self.fake_blender.resolve()))
             self.assertEqual(core["blender"]["path_source"], "workspace_override")
             self.assertTrue(core["godot"]["ready"], core["godot"])

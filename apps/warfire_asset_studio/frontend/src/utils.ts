@@ -20,6 +20,9 @@ export const JOB_TYPE_LABELS: Record<string, string> = {
   equip: '装备装配',
   action: '动作适配',
   actions: '动作适配',
+  mesh_repair: '网格修复',
+  weight_edit: '权重修正',
+  bone_edit: '骨骼编辑',
   batch_item: '批量条目',
   render: '图集渲染',
 }
@@ -41,6 +44,9 @@ export const OPERATION_LABELS: Record<string, string> = {
   equip: '装备装配',
   action: '动作适配',
   actions: '动作适配',
+  mesh_repair: '网格修复',
+  weight_edit: '权重修正',
+  bone_edit: '骨骼编辑',
 }
 
 export function kindLabel(kind: string | null | undefined): string {

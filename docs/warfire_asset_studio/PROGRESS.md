@@ -2,7 +2,7 @@
 
 > 唯一进度入口。每个阶段记录实际完成、测试证据、启动方式、已知问题与下一阶段任务；不把计划写成已完成。
 
-- 当前阶段：**第七轮独立复验通过并关闭 R6-01/R5-01；整改提交 `29f25cb57b415f098af7a38701678ff675f88b58` 后已重建安装并启动（未 push）**。监督方 `.supervision/ROUND7_REPORT.md` 确认 R6-01/R5-01 关闭、本轮无新增未关闭问题；R5-02～R5-08、R5-10、R5-11 与 R4-01～R4-05 保持关闭（R5-09 本机路径通过、真实 4.3.2 跨版本实机未验证）。第四轮“内部核心验收通过”仅为历史时点结论；保留边界：方案 A 显式拒绝任意多组 `JOINTS_n/WEIGHTS_n`、未调用收费 API/长时大批量压测、R4-06 对外分发/公证/正式许可合规按内部使用范围暂缓；正式复杂美术与 Tauri 桌面人工验收仍未测。
+- 当前阶段：**R8-01/R8-02/R8-05/R8-06 已由第九轮监督复验确认关闭；R9-01～R9-05 整改中 / 待监督独立复验；已按用户指令本地提交，未 push**。基线 `01514011cc058800cfdb73ecadf5fce5c08ce67c`；R8-03/R8-04 维持只保留第三方 Linux/Blender 4.3.2 审计记录、不开发 4.3.2 兼容，由显式矩阵仅放行 macOS Apple Silicon + Blender 5.3.1；第七轮关闭的 R6-01/R5-01 与 R5-02～R5-08、R5-10、R5-11、R4-01～R4-05 保持关闭；未调用收费 API/上传资产/安装 TRELLIS.2；R4-06 对外分发合规暂缓；正式复杂美术与 Tauri 桌面人工验收仍未测。
 - 最近更新：2026-12-27
 - 现行架构：[ADR-0028](../adr/0028-lightweight-warfire-asset-studio.md)
 - 复用审计：[P0_REUSE_AUDIT.md](P0_REUSE_AUDIT.md)
@@ -18,7 +18,29 @@
 | P3 双产物 | **独立复验通过并保持关闭（R5-04/R5-08/R4-01/R4-03）** | 八方向双通道图集/遮罩、时间轴/音效、Godot 真实播放/事件/音频与缓存/并发/交换门禁经第六/七轮独立复验通过 |
 | P4 线上静态建模 | **第四轮条件通过；真实付费未测** | 仅静态图生 GLB；Ark/fal 传输契约、闸门、幂等与恢复测试通过；开发/自动测试未发真实请求 |
 | P5 骑乘与复杂资产 | **独立复验通过并保持关闭（R4-04）；正式复杂 GLB 未验收** | 四足/战象/战车夹具、骑手真实动作、pose/轮轴/版本锁定与基础发布经独立复验通过；正式复杂 GLB 仍未验收 |
-| P6 交付 | **独立复验通过并保持关闭（R4-02/R4-05；R4-06 按内部范围暂缓）** | 提交 `29f25cb` 后重建 Release **85.13 MiB / 磁盘 92M**；`files=2400 macho=98 sbom_packages=514 bytes=90292683`；前端 build 1.01s、严格签名/`package_verify --smoke`/安装/清理与工作树-Release-安装包后端 30/30 哈希一致；已启动安装版并健康检查通过；ad-hoc 包仅本机内部使用 |
+| P6 交付 | **独立复验通过并保持关闭（R4-02/R4-05；R4-06 按内部范围暂缓）** | 最终 R9 工作树内部自测 Release **85.27 MiB / 磁盘 92M**，固定默认 `dist/Warfire Asset Studio.app`：`files=2403 macho=98 sbom_packages=514 bytes=90438150`；严格签名/`package_verify --smoke`/临时 Downloads 实际启动健康检查通过，源码→dist→可选安装后端 **33/33** 同步；R9-05 待监督复验，ad-hoc 包仅本机内部使用 |
+
+## 第九轮整改 R9-01～R9-05（2026-12-27，整改中 / 待复验）
+
+- **R9-01 自动解剖拟合与门禁**：新增 `rig_fit.py`；`bind_template.py` 按真实网格横截面分别拟合肩/肘/腕/指尖和髋/膝/踝/脚尖，独立骨段方向/长度，腕由正交截面半径最小、肘由中心线两段回归/曲率、手脚末端由真实网格截断；`anatomical_fit` 报告/门禁覆盖终端越界、关节中心线偏差、骨段网格内比例、左右对称与置信度，低置信度 `needs_manual_rig_review` 不发布。`pipeline.py` 将 `rig-anatomical-fit-v1` 纳入 rig 缓存键/manifest，自动权重增加多尺度代理重试但不降低 18 骨/0 未绑定/Top4/R8 逐片段门禁。`test_round9_anatomical_fit` 7/7；`textured_mesh`、`white_mesh`、`mannequin_static` 和 3 个不同比例/姿态参数人形真实 Blender 绑定变形通过，低置信度单椭球 API failed 无 v0002/pointer，真实 API textured rig v0002 + manifest + 新缓存命中。
+- **R9-03/R9-04 设置页**：`SettingsView.vue` 统一 `reason_code` 映射（home_missing→未安装/未配置；manifest_missing/invalid、入口异常、仅真实 weights_missing→缺少模型权重文件、license_missing、policy_blocked），两页共用并显示真实 reason 与 checkpoint 权重说明；修复 flex-shrink 裁切、恢复滚动条/“共 3 项”/footer 不遮末行与窄屏单列。真实 Chrome `ROUND9_SETTINGS_UI_OK`：3 个可选工具全可见、9 种 reason 映射、1440×849/1024×768/820/480/浅色、键盘/滚轮滚动和配置按钮可用，0 浏览器 error。
+- **R9-05 便携 .app**：`build_app.sh release` 将完整验证通过 `.app` 原子发布到固定默认 `apps/warfire_asset_studio/dist/Warfire Asset Studio.app`，无 zip/dmg/解压/安装器/终端；`install_app.sh` 仅可选安装/升级/回滚。README/PACKAGING 已说明默认直接双击、数据目录 `~/Library/Application Support/Warfire Asset Studio/workspace`、App 本体只读、ad-hoc/quarantine 与对外 Developer ID/公证边界；`test_round9_portable_app_delivery` 4/4。最终重建 `WAS_BUNDLE_VERIFY_OK files=2403 macho=98 symlinks=0 sbom_packages=514 bytes=90438150`、Tauri 85.27 MiB/磁盘 92M、严格签名与 `package_verify --smoke` 通过，源码/ dist/可选安装后端 33/33；临时 Downloads `.app` `open -na` 后内置后端健康 `ok=true, version=1.0.0-p1, paid_cloud_enabled=false`，清理无残留。
+
+## 第九轮 R9-02：手动骨骼编辑与实体骨骼显示（2026-12-27，整改中 / 待复验）
+
+- **交付实现**：新增 `frontend/src/threeBoneOverlay.ts`，`GlbViewer` 不再使用细线 `SkeletonHelper`，改为八面体骨段 + 球形关节、左右/躯干分色、X-ray/半透明、悬停/选中高亮与名称标签；末端骨及选中/悬停骨提供骨末端手柄；`AnimationView` 增加显式骨骼叠加开关。标签名称复用 `boneLabel()` 中文映射，字体 27→36px，Canvas 动态宽度并按最高 2× DPR 绘制；Sprite 启用 `sizeAttenuation: true` 且世界高度随模型半径自适应，因此滚轮拉近/拉远视图时标签同步变大/变小。选中骨标签使用 `ArrowHelper` 放到模型外围并用箭头连接，位置按相机与模型半径实时重算且限制在画布内；`RiggingView` 工具栏与权重/编辑说明改为 `.rig-bottom-stack` 纵向排列。`RiggingView` 骨骼编辑默认不再要求选 X/Y/Z：关节与骨段两端直接在相机屏幕平面自由拖动，空白处左键拖动旋转视角、滚轮缩放，转到侧面可继续调前后深度；新增默认开启的“贴合模型”，拖到模型上时按鼠标射线模型前后表面中点自动吸附进肢体内部，关闭后恢复自由深度拖动；拖动期间右侧坐标/长度实时刷新，松手只记一次撤销。新增 `BoneNumberField.vue` 自定义 ▲/▼ 单步按钮替代原生 number spinner，滚轮只滚动面板不修改数值。按用户视觉反馈将骨段/关节半径因子收细约 20%（`0.028→0.022`、`0.039→0.031`）。
+- **后端与版本边界**：新增 `bone_edit` job、`POST /api/assets/{asset_id}/versions/{version}/confirm`、`blender_scripts/bone_edit.py`。编辑后的 rest 位置/全长写入新候选 manifest 与 GLB `was_bone_rest` 元数据，附可编辑 `.blend`；真实重算/迁移蒙皮并保持 0 未绑定/Top4/归一化，复跑全片段 Godot 4.8 形变/时长门禁；始终生成 `candidate`，不自动切换 `published/latest`。`display_only`/`visual_only` 写回请求被拒绝。
+- **验证与边界**：`backend.tests.test_round9_bone_edit` 4/4 OK（36.915s，含真实 Blender 5.3.1、Godot 4.8 和用户 `textured_mesh.glb` 临时副本；原件只读）；前端 typecheck/Vite build（101 modules）通过；真实 Chrome `ROUND9_BONE_EDITOR_UI_OK` 验证标签“右前臂”64.57×30.71px 随滚轮放大至 84.33×40.11px 并可拉回、外置 callout 横向 255.23px/箭头 86.32px 且缩放后不越界、底部说明在 1440/480 均位于按钮下方且 `overlap=false`、拖关节期间面板实时更新并可单次撤销、空白处拖 60px 相机投影移动 13.21px、自定义 ▲/▼ 单次只增减 0.01 且等待 0.9 秒不跑值、1440×900/480×800/浅色、候选保存/刷新回看/人工确认与动画叠加；Release 已重建并更新 dist 与可选 `~/Applications`。状态 **整改中 / 待复验**；已按用户指令本地提交（未 push）、未修改 `.supervision/`。
+
+## 第八轮监督整改（历史记录；R8-01/R8-02/R8-05/R8-06 已由第九轮监督复验关闭）
+
+- **范围与状态**：处理 `.supervision/ROUND8_REPORT.md` / `ROUND8_ISSUES.md` 确认的 R8-01（多动作 GLB 仅验首段/指定片段仍发布）、R8-02（按名称豁免形变）、R8-05（Mac Blender 5.3.1 批量追加动作破坏保留动作且只验新增）、R8-06（环境检测放行未验证 Blender）；R8-03/R8-04 仅保留第三方 Linux 4.3.2 审计记录，不开发 4.3.2 兼容。所有 R8 问题保持**整改中/待监督独立复验**，不得自行写“完成/关闭”。
+- **R8-01/R8-02 实现**：`godot_verify.py` 以 Godot 实际加载的全部片段为唯一覆盖集合，与 glTF inspection 声明清单核对（缺失/额外/重名/改名歧义阻断），`expected_action` 只作专项断言，不再缩小检查；删除 `deformation_exempt` 名称豁免，全部片段真实 17 帧采样并按 `skinned_deformation`/`pure_root_motion`/`rigid_articulated_motion`/`zero_motion` 分类，`rule_version=godot-animation-coverage-v2`。`pipeline.py` 在 rig/equip/actions/weight_edit/mesh_repair 全路径传完整最终动作清单与时长基线，`_godot_step` 与 `_manifest_matches_version` 强制全覆盖证据；`TOOLCHAIN_SIGNATURE` r6→r7，旧 r6 缓存不命中。
+- **R8-05 实现**：`apply_actions.py` 保留导入动作 QUATERNION 模式，显式重采样旧动作至统一导出 fps（12fps、保持秒时长），新动作写 QUATERNION F-curve，导出前逐动作校验时长/实际运动/无非四元数曲线；`apply_equipment.py` 保留/恢复导入旋转模式。真实 Mac Blender 5.3.1/Godot 4.8：原始 `mannequin_rig` + idle 后 `elbow_test` 1.0s/真实形变 0.286036m（原 v0002 0.252751m）、idle 1.0s/0.035610m，两段均在 checks；两个好片段 + idle 均 1.0s/通过；坏保留片段 batch 失败且无新版本/pointer/cache；旧 r6 坏 v0003 不命中并生成正确 v0004。
+- **R8-06 实现**：`environment.py` 新增显式 `BLENDER_VERIFIED_MATRIX=((5,3,1,"Darwin","arm64"),)`、`blender_version_supported()`、`require_verified_blender_runtime()`；真实 5.3.1 仍 ready/offline_ready，4.2.10/4.3.2/4.4/5.2/5.3.0/5.3.2/5.4 shim 全部 blocked/unverified 且不运行能力探针；依赖 Blender 的任务在步骤/Blender/缓存前 fail-fast；`docs/ENVIRONMENT.md` 登记支持矩阵与未来升级流程。未增加 4.3.2 兼容分支。
+- **验证与历史清单**：修复前 R8-01/02 `Ran 10 tests in 91.688s FAILED (failures=21)`、R8-05 `FAILED (failures=3)`、R8-06 `FAILED (failures=2, errors=1)`；修复后 R8 全部新测试 `Ran 21 tests in 173.117s OK`；**完整后端 `Ran 180 tests in 490.653s — OK`**（旧 159 全部保留 + R8 21 项，无 FAIL/ERROR/skipped；`/tmp/was_r8_backend_full.log`）；监督探针复制 `/tmp` 复跑 `r8_independent_probe.py`、`check8.py`、`r8_mannequin_*_probe.py`、`r8_environment_policy_probe.py` 均符合预期；用户 `textured_mesh.glb`/`white_mesh.glb` 真实 rig 仍 passed v0002、输出 SHA 与第七轮一致且原件不变。真实旧 workspace 只读 inventory 1 资产/3 版本/2 派生版本均需复检（见 `docs/warfire_asset_studio/ROUND8_HISTORY_RECHECK.md`），未删除/覆盖/自动修复历史版本。
+- **R8 内部包历史记录**：当轮 R8 整改工作树重建 Release/安装包 → `WAS_BUNDLE_VERIFY_OK files=2401 macho=98 symlinks=0 sbom_packages=514 bytes=90326331`、`WAS_RELOCATED_SMOKE_OK`、Tauri 85.16 MiB/92M、严格签名、源码/Release/安装包后端 **31/31** 一致，历史 App PID 58960/后端 58966 健康 `ok=true`。R8-01/R8-02/R8-05/R8-06 已由第九轮监督复验确认关闭；当前 R9 最终包见本轮进展与 `.development/TEST_RESULTS.md`。
+- **保留边界**：未实跑真实 Blender 4.3.2；未调用收费 API/长时大批量压测；显式重采样至 12fps 后形变统计与原 24fps 采样有约 0.253→0.286m 差异（未降低阈值且通过）；未改前端。等待监督方独立复验。
 
 ## 第六轮监督整改：R6-01（R5-01 残余，S1，已独立复验通过 / 关闭）
 

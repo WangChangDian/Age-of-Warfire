@@ -24,17 +24,25 @@ from .config import Settings, load_settings
 from .environment import ToolConfigError, probe_environment, tool_paths_config, update_tool_path_overrides
 from .glb_inspect import inspect_glb, sha256_file
 from .importer import ImportRejected, import_glb_bytes
-from .pipeline import JobRunner, compact_inspection, promote_version, reconcile_workspace_state, resolve_render_action_profile
+from .pipeline import (
+    JobRunner,
+    _normalize_bone_edit_params,
+    compact_inspection,
+    confirm_bone_edit_candidate,
+    promote_version,
+    reconcile_workspace_state,
+    resolve_render_action_profile,
+)
 from .templates import load_templates
 
 ALLOWED_IMPORT_KINDS = {"humanoid", "unit", "character", "building", "static", "environment", "mount", "vehicle", "chariot", "equipment"}
 STATIC_KINDS = {"building", "static", "environment"}
 HUMANOID_KINDS = {"humanoid", "unit", "character"}
-JOB_TYPES = {"inspect", "rig", "static_export", "equip", "action", "actions", "mesh_repair", "weight_edit", "batch_item"}
+JOB_TYPES = {"inspect", "rig", "static_export", "equip", "action", "actions", "mesh_repair", "weight_edit", "bone_edit", "batch_item"}
 
 
 class JobCreateBody(BaseModel):
-    type: Literal["inspect", "rig", "static_export", "equip", "action", "actions", "mesh_repair", "weight_edit"]
+    type: Literal["inspect", "rig", "static_export", "equip", "action", "actions", "mesh_repair", "weight_edit", "bone_edit"]
     asset_id: str = Field(min_length=1)
     params: dict[str, Any] = Field(default_factory=dict)
 
@@ -1240,6 +1248,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "version": _enrich_version(settings, asset_id, result["version"]),
         }
 
+    @api.post("/assets/{asset_id}/versions/{version}/confirm")
+    def confirm_bone_edit_version(asset_id: str, version: str, body: VersionPromotionBody | None = None):
+        try:
+            result = confirm_bone_edit_candidate(
+                settings,
+                asset_id,
+                version,
+                actor=(body.actor if body else None),
+                reason=(body.reason if body else None),
+            )
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc).strip("'")) from exc
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        asset = db.get_asset(settings, asset_id)
+        return {
+            "asset": _asset_public(settings, asset or {}, detail=True),
+            "activation": result["activation"],
+            "version": _enrich_version(settings, asset_id, result["version"]),
+        }
+
     @api.get("/assets/{asset_id}/assembly")
     def get_assembly(asset_id: str):
         if not db.get_asset(settings, asset_id):
@@ -2191,6 +2220,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if body.type in {"equip", "action", "actions"} and kind in STATIC_KINDS:
             raise HTTPException(status_code=409, detail="静态建筑/环境资产没有骨骼，不能执行装配或动作步骤")
         params = dict(body.params)
+        if body.type == "bone_edit":
+            if kind in STATIC_KINDS:
+                raise HTTPException(status_code=409, detail="静态建筑/环境资产没有蒙皮骨骼，不能执行骨骼编辑")
+            try:
+                normalized_bone_edit = _normalize_bone_edit_params(params)
+            except RuntimeError as exc:
+                raise HTTPException(status_code=409, detail=str(exc)) from exc
+            requested_source = str(
+                params.get("source_version")
+                or asset.get("latest_version")
+                or (db.source_version(settings, body.asset_id) or {}).get("version")
+                or ""
+            ).strip()
+            source_row = db.get_version(settings, body.asset_id, requested_source) if requested_source else db.source_version(settings, body.asset_id)
+            if not source_row or not source_row.get("glb_path") or not Path(str(source_row["glb_path"])).is_file():
+                raise HTTPException(status_code=409, detail="骨骼编辑源版本或 GLB 文件不存在")
+            source_report = inspect_glb(Path(str(source_row["glb_path"])))
+            source_rig = source_report.get("rig") if isinstance(source_report.get("rig"), dict) else {}
+            if not source_report.get("ok") or not source_rig.get("has_skin"):
+                raise HTTPException(status_code=409, detail="骨骼编辑需要有效的蒙皮骨骼版本")
+            joint_names = {str(name) for name in (source_rig.get("joint_names") or [])}
+            unknown = [item["bone"] for item in normalized_bone_edit["edits"] if item["bone"] not in joint_names]
+            if unknown:
+                raise HTTPException(status_code=409, detail="编辑目标骨骼不存在: " + ", ".join(unknown))
+            params = {**params, **normalized_bone_edit, "source_version": str(source_row.get("version") or requested_source)}
         if body.type in {"equip", "action", "actions"}:
             if not params.get("source_version"):
                 params["source_version"] = asset.get("latest_version") or (db.source_version(settings, body.asset_id) or {}).get("version")
