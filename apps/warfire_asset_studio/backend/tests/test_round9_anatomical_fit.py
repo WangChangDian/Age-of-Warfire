@@ -29,12 +29,12 @@ SCRIPT = (
     / "bind_template.py"
 )
 TEXTURED_MESH = Path(
-    os.environ.get("WAS_R5_TEXTURED_MESH") or "/Users/wangchangdian/Downloads/textured_mesh.glb"
+    os.environ.get("WAS_R5_TEXTURED_MESH") or "/Users/wangchangdian/Downloads/埃及模型/战士/textured_mesh.glb"
 )
 TEXTURED_SHA256 = "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8"
 MANNEQUIN_STATIC = REPO / "WarfireAssetStudio" / "examples" / "mannequin_static.glb"
 TEXTURED_WHITE_MESH = Path(
-    os.environ.get("WAS_R9_WHITE_MESH") or "/Users/wangchangdian/Downloads/white_mesh.glb"
+    os.environ.get("WAS_R9_WHITE_MESH") or "/Users/wangchangdian/Downloads/埃及模型/战士/white_mesh.glb"
 )
 VARIANT_GENERATOR = Path(__file__).resolve().parent / "r9_humanoid_fixture.py"
 BLENDER = os.environ.get("WAS_BLENDER_PATH") or "/Applications/Blender.app/Contents/MacOS/Blender"
@@ -135,8 +135,8 @@ class Round9AnatomicalFitTests(unittest.TestCase):
             self.assertGreater(hand_len, height * 0.025)
             self.assertLess(hand_len, height * 0.16)
 
-    @unittest.skipUnless(TEXTURED_MESH.is_file(), f"缺少原始用户资产: {TEXTURED_MESH}")
     def test_textured_mesh_reports_anatomical_fit_instead_of_bbox_template(self) -> None:
+        self.assertTrue(TEXTURED_MESH.is_file(), f"缺少原始用户资产，请设置 WAS_R5_TEXTURED_MESH: {TEXTURED_MESH}")
         self.assertEqual(_sha256(TEXTURED_MESH), TEXTURED_SHA256)
         with tempfile.TemporaryDirectory(prefix="was_r9_anatomical_textured_") as temp:
             proc, report = _bind(TEXTURED_MESH, Path(temp))
@@ -155,8 +155,8 @@ class Round9AnatomicalFitTests(unittest.TestCase):
             height = float((report.get("bounds_before") or {}).get("height") or 0.0)
             self._assert_fit_contract(report, height)
 
-    @unittest.skipUnless(TEXTURED_WHITE_MESH.is_file(), f"缺少原始用户资产: {TEXTURED_WHITE_MESH}")
     def test_white_mesh_keeps_full_binding_and_deformation(self) -> None:
+        self.assertTrue(TEXTURED_WHITE_MESH.is_file(), f"缺少原始用户资产，请设置 WAS_R9_WHITE_MESH: {TEXTURED_WHITE_MESH}")
         before = _sha256(TEXTURED_WHITE_MESH)
         with tempfile.TemporaryDirectory(prefix="was_r9_anatomical_white_") as temp:
             root = Path(temp)
@@ -221,12 +221,11 @@ class Round9AnatomicalFitTests(unittest.TestCase):
             self.assertEqual(_sha256(generated), before)
 
 
-@unittest.skipUnless(
-    TEXTURED_MESH.is_file() and Path(BLENDER).is_file() and Path(GODOT).is_file(),
-    "缺少 textured_mesh.glb、Blender 或 Godot，无法运行 R9 真实 Pipeline 门禁",
-)
 class Round9AnatomicalFitPipelineTests(unittest.TestCase):
     def setUp(self) -> None:
+        self.assertTrue(Path(BLENDER).is_file(), "缺少 Blender 5.3.1")
+        self.assertTrue(Path(GODOT).is_file(), "缺少 Godot 4.8")
+        self.assertTrue(TEXTURED_MESH.is_file(), f"缺少 textured_mesh.glb，请设置 WAS_R5_TEXTURED_MESH: {TEXTURED_MESH}")
         self.temp = tempfile.TemporaryDirectory(prefix="was_r9_anatomical_pipeline_")
         self.root = Path(self.temp.name)
         self.workspace = self.root / "workspace"

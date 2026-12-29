@@ -116,7 +116,7 @@ export function jobTone(job: JobRecord): 'pass' | 'warn' | 'fail' | 'info' | 'mu
 export const CIVILIZATIONS = ['古埃及', '华夏', '古罗马', '玛雅', '蒙古']
 
 export const BONE_LABELS: Record<string, string> = {
-  hips: '根骨骼',
+  hips: '骨盆（根）',
   spine: '脊柱',
   neck: '颈部',
   head: '头部',

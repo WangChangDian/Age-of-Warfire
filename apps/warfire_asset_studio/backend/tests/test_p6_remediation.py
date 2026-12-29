@@ -65,6 +65,25 @@ class P6RemediationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         return response.json()["asset"]["id"]
 
+    def ensure_authoritative_rig(self, client: TestClient, asset_id: str) -> str:
+        created = client.post(
+            "/api/jobs", headers=AUTH,
+            json={"type": "rig", "asset_id": asset_id, "params": {}},
+        )
+        self.assertEqual(created.status_code, 200, created.text)
+        done = self.wait_job(client, created.json()["id"], timeout=120)
+        self.assertEqual(done["state"], "passed", done.get("error_message"))
+        version = str(done["result"]["version"])
+        if done["result"].get("candidate"):
+            confirmed = client.post(
+                f"/api/assets/{asset_id}/versions/{version}/confirm", headers=AUTH,
+                json={"actor": "p6-test", "reason": "确认估算 rest 后继续局部编辑"},
+            )
+            self.assertEqual(confirmed.status_code, 200, confirmed.text)
+        detail = client.get(f"/api/assets/{asset_id}", headers=AUTH).json()
+        self.assertEqual(detail["latest_version"], version)
+        return version
+
     def make_open_box_glb(self) -> Path:
         script = self.root / "make_open_box.py"
         output = self.root / "open_box.glb"
@@ -187,6 +206,7 @@ bpy.ops.export_scene.gltf(filepath=os.environ['WAS_TEST_BOX_OUT'], export_format
     def test_weight_brush_preview_normalizes_weights_and_rejects_miss(self) -> None:
         with self.client() as client:
             asset_id = self.import_file(client, FIXTURES / "mannequin_rig.glb", name="P6 权重笔刷", kind="humanoid")
+            rig_version = self.ensure_authoritative_rig(client, asset_id)
             stroke = {
                 "bone": "forearm.R",
                 "center": [-0.6, 1.38, 0.0],
@@ -201,7 +221,7 @@ bpy.ops.export_scene.gltf(filepath=os.environ['WAS_TEST_BOX_OUT'], export_format
                 json={
                     "type": "weight_edit",
                     "asset_id": asset_id,
-                    "params": {"source_version": "v0001", "strokes": [stroke], "preview": True},
+                    "params": {"source_version": rig_version, "strokes": [stroke], "preview": True},
                 },
             )
             self.assertEqual(created.status_code, 200, created.text)
@@ -209,7 +229,7 @@ bpy.ops.export_scene.gltf(filepath=os.environ['WAS_TEST_BOX_OUT'], export_format
             self.assertEqual(preview["state"], "passed", preview.get("error_message"))
             result = preview["result"]
             self.assertTrue(result["candidate"])
-            self.assertEqual(result["version"], "v0002")
+            self.assertEqual(result["version"], "v0003")
             weight_edit = result["weight_edit"]
             self.assertGreater(weight_edit["changed_vertices"], 0)
             self.assertEqual(weight_edit["weight_validation"]["unweighted_vertices"], 0)
@@ -218,8 +238,8 @@ bpy.ops.export_scene.gltf(filepath=os.environ['WAS_TEST_BOX_OUT'], export_format
             self.assertTrue(weight_edit["deformation_check"]["passed"])
             self.assertTrue(result["godot_ok"])
             asset = client.get(f"/api/assets/{asset_id}", headers=AUTH).json()
-            self.assertEqual(asset["latest_version"], "v0001")
-            candidate = next(v for v in asset["versions"] if v["version"] == "v0002")
+            self.assertEqual(asset["latest_version"], rig_version)
+            candidate = next(v for v in asset["versions"] if v["version"] == "v0003")
             rig = candidate["inspection"]["rig"]
             self.assertTrue(rig["has_skin"])
             self.assertEqual(rig["unweighted_vertices"], 0)
@@ -234,7 +254,7 @@ bpy.ops.export_scene.gltf(filepath=os.environ['WAS_TEST_BOX_OUT'], export_format
                     "type": "weight_edit",
                     "asset_id": asset_id,
                     "params": {
-                        "source_version": "v0001",
+                        "source_version": rig_version,
                         "strokes": [{**stroke, "center": [50.0, 50.0, 50.0], "radius": 0.05}],
                         "preview": True,
                     },
@@ -244,11 +264,12 @@ bpy.ops.export_scene.gltf(filepath=os.environ['WAS_TEST_BOX_OUT'], export_format
             self.assertEqual(missed["state"], "failed")
             self.assertIn("未命中", missed.get("error_message") or "")
             asset_after_miss = client.get(f"/api/assets/{asset_id}", headers=AUTH).json()
-            self.assertEqual(len(asset_after_miss["versions"]), 2)
+            self.assertEqual(len(asset_after_miss["versions"]), 3)
 
     def test_draw_weapon_parent_switch_is_baked_and_reimported(self) -> None:
         with self.client() as client:
             asset_id = self.import_file(client, FIXTURES / "mannequin_rig.glb", name="P6 收剑烘焙", kind="humanoid")
+            self.ensure_authoritative_rig(client, asset_id)
             items = [
                 {"slot": "hand.R", "equipment_id": "equipment.bronze_sword", "correction": {}},
                 {"slot": "sheath.R", "equipment_id": "equipment.roman_sword", "correction": {}},

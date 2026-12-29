@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import math
@@ -8,6 +9,29 @@ import struct
 from collections import Counter
 from pathlib import Path
 from typing import Any
+
+try:
+    from .rest_contract import (
+        REST_CONNECTION_EPSILON_M,
+        REST_COORDINATE_SPACE,
+        REST_RECORD_EPSILON_M,
+        REST_SCHEMA_VERSION,
+        build_rest_record,
+        distance as rest_distance,
+        record_sha256,
+        validate_rest_record,
+    )
+except ImportError:  # pragma: no cover - direct script execution
+    from rest_contract import (  # type: ignore[no-redef]
+        REST_CONNECTION_EPSILON_M,
+        REST_COORDINATE_SPACE,
+        REST_RECORD_EPSILON_M,
+        REST_SCHEMA_VERSION,
+        build_rest_record,
+        distance as rest_distance,
+        record_sha256,
+        validate_rest_record,
+    )
 
 COMPONENT = {
     5120: ("b", 1),
@@ -169,6 +193,958 @@ def _node_local_matrix(node: dict[str, Any], label: str) -> list[list[float]]:
         [2.0 * (x * z - y * w) * sx, 2.0 * (y * z + x * w) * sy, (1.0 - 2.0 * (x * x + y * y)) * sz, translation[2]],
         [0.0, 0.0, 0.0, 1.0],
     ]
+
+
+def _matrix_inverse(matrix: list[list[float]]) -> list[list[float]]:
+    size = 4
+    work = [
+        [float(matrix[row][col]) for col in range(size)]
+        + [1.0 if row == col else 0.0 for col in range(size)]
+        for row in range(size)
+    ]
+    for col in range(size):
+        pivot = max(range(col, size), key=lambda row: abs(work[row][col]))
+        if abs(work[pivot][col]) <= 1e-12:
+            raise ValueError("节点变换矩阵不可逆")
+        if pivot != col:
+            work[col], work[pivot] = work[pivot], work[col]
+        scale = work[col][col]
+        work[col] = [value / scale for value in work[col]]
+        for row in range(size):
+            if row == col:
+                continue
+            factor = work[row][col]
+            if abs(factor) <= 1e-16:
+                continue
+            work[row] = [work[row][i] - factor * work[col][i] for i in range(size * 2)]
+    return [row[size:] for row in work]
+
+
+def _node_parent_map(doc: dict[str, Any]) -> dict[int, int]:
+    parents: dict[int, int] = {}
+    for parent_index, node in enumerate(doc.get("nodes", [])):
+        for child in node.get("children", []) or []:
+            parents[int(child)] = parent_index
+    return parents
+
+
+def _node_world_matrices(doc: dict[str, Any]) -> tuple[dict[int, int], dict[int, list[list[float]]]]:
+    nodes = doc.get("nodes", [])
+    parents = _node_parent_map(doc)
+    local = [_node_local_matrix(node, f"nodes[{index}]") for index, node in enumerate(nodes)]
+    cache: dict[int, list[list[float]]] = {}
+    visiting: set[int] = set()
+
+    def world(index: int) -> list[list[float]]:
+        if index in cache:
+            return cache[index]
+        if index in visiting:
+            raise ValueError("节点父子关系存在循环")
+        visiting.add(index)
+        parent = parents.get(index)
+        result = local[index] if parent is None else _matrix_multiply(world(parent), local[index])
+        visiting.remove(index)
+        cache[index] = result
+        return result
+
+    for index in range(len(nodes)):
+        world(index)
+    return parents, cache
+
+
+def _matrix_origin(matrix: list[list[float]]) -> list[float]:
+    return [float(matrix[0][3]), float(matrix[1][3]), float(matrix[2][3])]
+
+
+def _matrix_columns(matrix: list[list[float]]) -> list[list[float]]:
+    columns: list[list[float]] = []
+    for col in range(3):
+        vector = [float(matrix[row][col]) for row in range(3)]
+        norm = math.sqrt(sum(value * value for value in vector))
+        if norm <= 1e-12:
+            raise ValueError("节点局部轴长度为零")
+        columns.append([value / norm for value in vector])
+    return columns
+
+
+def _matrix_scale(matrix: list[list[float]]) -> float:
+    scales: list[float] = []
+    for col in range(3):
+        vector = [float(matrix[row][col]) for row in range(3)]
+        scales.append(math.sqrt(sum(value * value for value in vector)))
+    return max(scales) if scales else 1.0
+
+
+def _decoded_rest_extras(doc: dict[str, Any]) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    for node_index, node in enumerate(doc.get("nodes", [])):
+        extras = node.get("extras")
+        if not isinstance(extras, dict) or "was_bone_rest" not in extras:
+            continue
+        raw = extras.get("was_bone_rest")
+        entry: dict[str, Any] = {"node_index": node_index, "node_name": node.get("name")}
+        try:
+            parsed = json.loads(raw) if isinstance(raw, str) else raw
+        except Exception as exc:  # noqa: BLE001
+            entry.update({"parse_error": f"was_bone_rest JSON 解析失败: {exc}"})
+            records.append(entry)
+            continue
+        if not isinstance(parsed, dict):
+            entry.update({"parse_error": "was_bone_rest 必须为对象"})
+            records.append(entry)
+            continue
+        entry["record"] = parsed
+        records.append(entry)
+    return records
+
+
+def _descendant_nodes(parents: dict[int, int], root: int) -> set[int]:
+    children: dict[int, list[int]] = {}
+    for child, parent in parents.items():
+        children.setdefault(parent, []).append(child)
+    result: set[int] = set()
+    stack = [root]
+    while stack:
+        current = stack.pop()
+        if current in result:
+            continue
+        result.add(current)
+        stack.extend(children.get(current, []))
+    return result
+
+
+def _nearest_bone_parent(
+    node_index: int,
+    parents: dict[int, int],
+    bone_indices: set[int],
+) -> int | None:
+    cursor = parents.get(node_index)
+    while cursor is not None:
+        if cursor in bone_indices:
+            return cursor
+        cursor = parents.get(cursor)
+    return None
+
+
+def _lca_node(indices: list[int], parents: dict[int, int]) -> int:
+    if not indices:
+        raise ValueError("没有 joint 节点")
+    ancestor_chain: list[int] = []
+    cursor: int | None = indices[0]
+    while cursor is not None:
+        ancestor_chain.append(cursor)
+        cursor = parents.get(cursor)
+    for candidate in ancestor_chain:
+        ok = True
+        for index in indices[1:]:
+            cursor = index
+            found = False
+            while cursor is not None:
+                if cursor == candidate:
+                    found = True
+                    break
+                cursor = parents.get(cursor)
+            if not found:
+                ok = False
+                break
+        if ok:
+            return candidate
+    return ancestor_chain[-1]
+
+
+def _skin_binding_errors(doc: GlbDocument) -> list[str]:
+    """Validate every skin's IBM count/shape/finite values and bind equation.
+
+    This runs even when a GLB has no was_bone_rest metadata.  The check uses
+    the actual glTF node world transforms; it never trusts an optional rest
+    record or an accessor count that disagrees with skin.joints.
+    """
+    raw_doc = doc.doc
+    nodes = raw_doc.get("nodes", [])
+    skins = raw_doc.get("skins", [])
+    if not skins:
+        return []
+    try:
+        _parents, worlds = _node_world_matrices(raw_doc)
+    except Exception as exc:  # noqa: BLE001
+        return [f"skin_world_matrix_invalid:{exc}"]
+    errors: list[str] = []
+    for skin_index, skin in enumerate(skins):
+        rule = f"skins[{skin_index}]"
+        joints = skin.get("joints")
+        if not isinstance(joints, list) or not joints:
+            errors.append(f"skin_joints_missing:{rule}")
+            continue
+        if any(not _is_int(node_index) or node_index < 0 or node_index >= len(nodes) for node_index in joints):
+            errors.append(f"skin_joints_invalid:{rule}")
+            continue
+        if len(set(int(node_index) for node_index in joints)) != len(joints):
+            errors.append(f"skin_joints_duplicate:{rule}")
+            continue
+        ibm_index = skin.get("inverseBindMatrices")
+        if ibm_index is None:
+            errors.append(f"skin_ibm_missing:{rule}")
+            continue
+        if not _is_int(ibm_index) or ibm_index < 0 or ibm_index >= len(raw_doc.get("accessors", [])):
+            errors.append(f"skin_ibm_invalid:{rule}")
+            continue
+        accessor = raw_doc["accessors"][ibm_index]
+        if not isinstance(accessor, dict):
+            errors.append(f"skin_ibm_accessor_invalid:{rule}")
+            continue
+        if accessor.get("type") != "MAT4" or accessor.get("componentType") != 5126 or accessor.get("normalized") not in (None, False):
+            errors.append(f"skin_ibm_type_invalid:{rule}:{accessor.get('type')!r}/{accessor.get('componentType')!r}")
+            continue
+        view_index = accessor.get("bufferView")
+        views = raw_doc.get("bufferViews") if isinstance(raw_doc.get("bufferViews"), list) else []
+        view = views[view_index] if _is_int(view_index) and 0 <= view_index < len(views) and isinstance(views[view_index], dict) else {}
+        if view.get("byteStride") is not None or view.get("target") is not None:
+            errors.append(f"skin_ibm_bufferview_invalid:{rule}:byteStride/target")
+            continue
+        expected_count = len(joints)
+        if accessor.get("count") != expected_count:
+            errors.append(f"skin_ibm_count_mismatch:{rule}:count={accessor.get('count')!r},joints={expected_count}")
+            continue
+        try:
+            values = doc.accessor(ibm_index)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"skin_ibm_accessor_invalid:{rule}:{exc}")
+            continue
+        if len(values) != expected_count:
+            errors.append(f"skin_ibm_decoded_count_mismatch:{rule}:{len(values)}!={expected_count}")
+            continue
+        mesh_nodes = [index for index, node in enumerate(nodes) if isinstance(node, dict) and node.get("skin") == skin_index]
+        if not mesh_nodes:
+            errors.append(f"skin_has_no_skinned_mesh:{rule}")
+        # glTF ignores the transform of the node that instantiates a skinned
+        # mesh and computes each vertex with M_joint * inverseBindMatrix.  At
+        # rest, every joint must therefore map stored vertices through the
+        # same matrix; otherwise vertices shear apart depending on weights.
+        # This invariant holds for both valid authoring conventions (identity
+        # product after baking vertex positions, and product == mesh world for
+        # armature-local vertex positions).
+        products: list[tuple[int, list[list[float]]]] = []
+        for joint_offset, joint_node in enumerate(joints):
+            row = values[joint_offset]
+            if not isinstance(row, (list, tuple)) or len(row) != 16 or any(
+                isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value))
+                for value in row
+            ):
+                errors.append(f"skin_ibm_shape_invalid:{rule}:joint[{joint_offset}]")
+                continue
+            ibm = [[float(row[col * 4 + row_index]) for col in range(4)] for row_index in range(4)]
+            if any(abs(ibm[3][col] - (1.0 if col == 3 else 0.0)) > 1e-4 for col in range(4)):
+                errors.append(f"skin_ibm_row4_invalid:{rule}:joint[{joint_offset}]")
+                continue
+            product = _matrix_multiply(worlds[joint_node], ibm)
+            if any(not math.isfinite(product[r][c]) for r in range(4) for c in range(4)):
+                errors.append(f"skin_ibm_product_nonfinite:{rule}:joint[{joint_offset}]")
+                continue
+            products.append((joint_offset, product))
+        if products:
+            reference = products[0][1]
+            for joint_offset, product in products[1:]:
+                max_diff = max(abs(product[r][c] - reference[r][c]) for r in range(4) for c in range(4))
+                scale = max(1.0, _matrix_scale(reference), _matrix_scale(product))
+                if max_diff > max(0.001, 0.001 * scale):
+                    errors.append(
+                        f"inverse_bind_matrix_inconsistent:{rule}:joint[{joint_offset}]:{max_diff:.6f}"
+                    )
+                    break
+    return errors
+
+
+def _rest_metadata_from_document(doc: GlbDocument) -> dict[str, Any]:
+    doc_raw = doc.doc
+    nodes = doc_raw.get("nodes", [])
+    skins = doc_raw.get("skins", [])
+    decoded = _decoded_rest_extras(doc_raw)
+    if not skins:
+        return {"status": "not_applicable", "schema_version": None, "record": None, "records": [], "errors": [], "warnings": []}
+    if not decoded:
+        return {
+            "status": "missing",
+            "schema_version": None,
+            "record": None,
+            "records": [],
+            "errors": [],
+            "warnings": ["GLB 缺少 was_bone_rest；不得把 importer 推断骨尾当作权威记录"],
+        }
+    parents, worlds = _node_world_matrices(doc_raw)
+    global_skin_errors = _skin_binding_errors(doc)
+    skin_joint_indices = {
+        int(index)
+        for skin in skins
+        for index in (skin.get("joints") or [])
+        if isinstance(index, int) and 0 <= index < len(nodes)
+    }
+    summaries: list[dict[str, Any]] = []
+    errors: list[str] = list(global_skin_errors)
+    warnings: list[str] = []
+    valid_records: list[dict[str, Any]] = []
+    legacy_records: list[dict[str, Any]] = []
+    for entry in decoded:
+        if entry.get("parse_error"):
+            message = f"nodes[{entry['node_index']}].was_bone_rest: {entry['parse_error']}"
+            errors.append(message)
+            summaries.append({"node_index": entry["node_index"], "node_name": entry.get("node_name"), "status": "invalid", "error": entry["parse_error"]})
+            continue
+        record = entry["record"]
+        schema = record.get("schema_version")
+        node_index = int(entry["node_index"])
+        if schema == 1:
+            bones = record.get("bones")
+            if not isinstance(bones, dict) or not bones:
+                errors.append(f"nodes[{node_index}].was_bone_rest: legacy v1 bones 缺失")
+                summaries.append({"node_index": node_index, "node_name": entry.get("node_name"), "status": "invalid", "error": "v1 bones missing"})
+                continue
+            legacy_records.append(record)
+            summaries.append({"node_index": node_index, "node_name": entry.get("node_name"), "status": "legacy_v1", "schema_version": 1})
+            warnings.append("GLB 使用旧版 was_bone_rest v1；可只读兼容，不作为 v2 缓存权威记录")
+            continue
+        if schema != REST_SCHEMA_VERSION:
+            message = f"nodes[{node_index}].was_bone_rest: 不支持的 schema_version={schema!r}"
+            errors.append(message)
+            summaries.append({"node_index": node_index, "node_name": entry.get("node_name"), "status": "invalid", "error": message})
+            continue
+        record_errors = validate_rest_record(record)
+        if record_errors:
+            errors.extend(f"nodes[{node_index}].was_bone_rest: {item}" for item in record_errors)
+            summaries.append({"node_index": node_index, "node_name": entry.get("node_name"), "status": "invalid", "errors": record_errors})
+            continue
+        if record.get("coordinate_space") != REST_COORDINATE_SPACE:
+            errors.append(f"nodes[{node_index}].was_bone_rest: coordinate_space 非法")
+            summaries.append({"node_index": node_index, "node_name": entry.get("node_name"), "status": "invalid", "error": "coordinate_space"})
+            continue
+        descendants = _descendant_nodes(parents, node_index)
+        actual_joint_nodes = sorted(descendants & skin_joint_indices)
+        actual_names = [str(nodes[index].get("name") or f"joint_{index}") for index in actual_joint_nodes]
+        if len(actual_names) != len(set(actual_names)):
+            record_errors.append("skin_joint_names_duplicate")
+        record_names = set(record["bones"])
+        actual_name_set = set(actual_names)
+        if record_names != actual_name_set:
+            missing = sorted(actual_name_set - record_names)
+            extra = sorted(record_names - actual_name_set)
+            if missing:
+                record_errors.append(f"rest_record_missing_skin_joints:{','.join(missing[:12])}")
+            if extra:
+                record_errors.append(f"rest_record_extra_bones:{','.join(extra[:12])}")
+            record_errors.append(
+                f"rest_record_joint_coverage_mismatch:record={len(record_names)} actual={len(actual_names)}"
+            )
+        bone_nodes: dict[str, int] = {}
+        for joint_node in actual_joint_nodes:
+            bone_name = str(nodes[joint_node].get("name") or f"joint_{joint_node}")
+            if bone_name in bone_nodes:
+                record_errors.append(f"bone_node_ambiguous:{bone_name}")
+            else:
+                bone_nodes[bone_name] = joint_node
+        if record_errors:
+            errors.extend(f"nodes[{node_index}].was_bone_rest: {item}" for item in record_errors)
+            summaries.append({"node_index": node_index, "node_name": entry.get("node_name"), "status": "invalid", "errors": record_errors})
+            continue
+        armature_world = worlds[node_index]
+        armature_inverse = _matrix_inverse(armature_world)
+        bone_indices = set(bone_nodes.values())
+        for bone_name, item in record["bones"].items():
+            node = bone_nodes[bone_name]
+            # Compare in armature-local space so the 0.1 mm contract is
+            # invariant under uniform/non-uniform parent scale and rotation.
+            actual_local = _transform_point(armature_inverse, tuple(_matrix_origin(worlds[node])))
+            joint_local = record["joints"][item["head_joint"]]
+            delta = math.sqrt(sum((actual_local[i] - float(joint_local[i])) ** 2 for i in range(3)))
+            if delta > REST_RECORD_EPSILON_M:
+                record_errors.append(f"bone_node_transform_mismatch:{bone_name}:{delta:.6f}m")
+            actual_parent_node = _nearest_bone_parent(node, parents, bone_indices)
+            actual_parent_name = str(nodes[actual_parent_node].get("name") or "") if actual_parent_node is not None else None
+            if item.get("parent") != actual_parent_name:
+                record_errors.append(f"bone_parent_mismatch:{bone_name}:{item.get('parent')!r}!={actual_parent_name!r}")
+            if item.get("axes") is not None:
+                relative = _matrix_multiply(armature_inverse, worlds[node])
+                actual_axes = _matrix_columns(relative)
+                for axis_index in range(3):
+                    if rest_distance(actual_axes[axis_index], item["axes"][axis_index]) > 0.01:
+                        record_errors.append(f"bone_axes_mismatch:{bone_name}:axis{axis_index}")
+                        break
+        # A single authoritative v2 record must cover every referenced skin.
+        # In particular, do not skip a second independent skin whose joints
+        # happen to live outside the armature node subtree that owns the
+        # record; that was the R10-03 fail-open path.
+        for skin_index, skin in enumerate(skins):
+            skin_joints = [int(index) for index in (skin.get("joints") or [])]
+            missing_skin_joints = sorted(set(skin_joints) - bone_indices)
+            if missing_skin_joints:
+                missing_names = [
+                    str(nodes[index].get("name") or f"joint_{index}")
+                    for index in missing_skin_joints[:12]
+                ]
+                record_errors.append(
+                    f"skin_joints_not_covered_by_rest_record:skin[{skin_index}]:"
+                    f"missing={len(missing_skin_joints)}:{','.join(missing_names)}"
+                )
+        if any(error.startswith(("skin_ibm", "inverse_bind_matrix")) for error in global_skin_errors):
+            record_errors.extend(global_skin_errors)
+        if record_errors:
+            errors.extend(f"nodes[{node_index}].was_bone_rest: {item}" for item in record_errors)
+            summaries.append({"node_index": node_index, "node_name": entry.get("node_name"), "status": "invalid", "errors": record_errors})
+            continue
+        valid_records.append(record)
+        summaries.append({
+            "node_index": node_index,
+            "node_name": entry.get("node_name"),
+            "status": "valid_v2",
+            "schema_version": REST_SCHEMA_VERSION,
+            "signature": record.get("signature"),
+            "topology_hash": record.get("topology_hash"),
+            "record_sha256": record_sha256(record),
+            "bones": len(record.get("bones") or {}),
+        })
+    if len(valid_records) > 1:
+        errors.append("multiple_v2_rest_records_unsupported")
+    if valid_records and legacy_records:
+        errors.append("mixed_v2_legacy_v1_unsupported")
+    if errors:
+        status = "invalid"
+    elif valid_records and not legacy_records and len(valid_records) == 1:
+        status = "valid_v2"
+    elif legacy_records:
+        status = "legacy_v1"
+    else:
+        status = "missing"
+    authoritative = valid_records[0] if status == "valid_v2" and len(valid_records) == 1 else None
+    return {
+        "status": status,
+        "schema_version": REST_SCHEMA_VERSION if valid_records else (1 if legacy_records else None),
+        "record": authoritative,
+        "records": valid_records,
+        "record_sha256": record_sha256(authoritative) if authoritative is not None else None,
+        "summaries": summaries,
+        "errors": errors,
+        "warnings": warnings,
+    }
+
+
+def _collect_skin_joint_nodes(
+    raw_doc: dict[str, Any],
+) -> tuple[list[list[int]], dict[int, str], list[str]]:
+    """Collect referenced skin joint node identities and identity-level errors.
+
+    The rest-record schema is name-based, but glTF skin joints are node
+    identities.  Candidate validation and inference both use this collector so
+    two distinct nodes sharing a bone name can never masquerade as one joint.
+    """
+    nodes = raw_doc.get("nodes") if isinstance(raw_doc.get("nodes"), list) else []
+    skins = raw_doc.get("skins") if isinstance(raw_doc.get("skins"), list) else []
+    errors: list[str] = []
+    skin_joint_lists: list[list[int]] = []
+    node_names: dict[int, str] = {}
+    for skin_index, skin in enumerate(skins):
+        if not isinstance(skin, dict):
+            errors.append(f"skin[{skin_index}] 不是对象")
+            skin_joint_lists.append([])
+            continue
+        raw_joints = skin.get("joints")
+        if not isinstance(raw_joints, list) or not raw_joints:
+            errors.append(f"skin[{skin_index}] joints 缺失")
+            skin_joint_lists.append([])
+            continue
+        seen: set[int] = set()
+        valid_indices: list[int] = []
+        for joint_offset, raw_node in enumerate(raw_joints):
+            if not _is_int(raw_node) or raw_node < 0 or raw_node >= len(nodes):
+                errors.append(f"skin[{skin_index}].joints[{joint_offset}] 节点索引非法: {raw_node!r}")
+                continue
+            node_index = int(raw_node)
+            if node_index in seen:
+                errors.append(f"skin[{skin_index}].joints[{joint_offset}] 重复节点 node[{node_index}]")
+                continue
+            seen.add(node_index)
+            valid_indices.append(node_index)
+            node = nodes[node_index] if isinstance(nodes[node_index], dict) else {}
+            node_names[node_index] = str(node.get("name") or f"joint_{node_index}")
+        skin_joint_lists.append(valid_indices)
+    indices_by_name: dict[str, list[int]] = {}
+    for node_index, name in node_names.items():
+        indices_by_name.setdefault(name, []).append(node_index)
+    for name, indices in sorted(indices_by_name.items()):
+        if len(indices) > 1:
+            errors.append(
+                f"duplicate_joint_node_name:{name}:nodes["
+                + ",".join(str(node_index) for node_index in sorted(indices))
+                + "]"
+            )
+    return skin_joint_lists, node_names, errors
+
+
+def infer_rest_record_from_glb(
+    path: str | Path,
+    *,
+    template: dict[str, Any] | None = None,
+    provenance: str = "legacy_glb_inferred",
+) -> tuple[dict[str, Any], str]:
+    _raw, raw_doc, blob, _chunks = read_glb(path)
+    doc = GlbDocument(raw_doc, blob)
+    doc.validate_structure()
+    nodes = raw_doc.get("nodes", [])
+    skins = raw_doc.get("skins", [])
+    if not isinstance(skins, list) or not skins:
+        raise ValueError("GLB 没有可推断 rest record 的 skin")
+    skin_joint_lists, node_names, identity_errors = _collect_skin_joint_nodes(raw_doc)
+    if identity_errors:
+        raise ValueError("；".join(identity_errors[:8]))
+    if not skin_joint_lists:
+        raise ValueError("GLB 没有可推断 rest record 的 skin")
+    primary_skin_index = max(
+        range(len(skin_joint_lists)),
+        key=lambda index: len(skin_joint_lists[index]),
+    )
+    joint_indices = skin_joint_lists[primary_skin_index]
+    if not joint_indices:
+        raise ValueError("skin 没有 joints")
+    primary_joint_set = set(joint_indices)
+    extra_joint_nodes = sorted(
+        {index for indices in skin_joint_lists for index in indices} - primary_joint_set
+    )
+    if extra_joint_nodes:
+        detail = ", ".join(
+            f"node[{index}]:{node_names.get(index, f'joint_{index}')}"
+            for index in extra_joint_nodes[:12]
+        )
+        raise ValueError(
+            "多 skin 存在主 skin 之外的 joint 节点，当前单 record schema 不支持: " + detail
+        )
+    parents, worlds = _node_world_matrices(raw_doc)
+    lca = _lca_node(joint_indices, parents)
+    armature_index = parents.get(lca, lca)
+    armature_world = worlds[armature_index]
+    armature_inverse = _matrix_inverse(armature_world)
+    joint_set = set(joint_indices)
+    names = {index: node_names[index] for index in joint_indices}
+    if len(set(names.values())) != len(names):
+        raise ValueError("skin joints 名称重复，无法安全推断 rest record")
+    local_heads: dict[str, list[float]] = {}
+    axes_by_name: dict[str, list[list[float]]] = {}
+    parents_by_name: dict[str, str | None] = {}
+    for index in joint_indices:
+        name = names[index]
+        relative = _matrix_multiply(armature_inverse, worlds[index])
+        local_heads[name] = [round(float(v), 6) for v in _matrix_origin(relative)]
+        axes_by_name[name] = [[round(float(v), 8) for v in axis] for axis in _matrix_columns(relative)]
+        parent_index = _nearest_bone_parent(index, parents, joint_set)
+        parents_by_name[name] = names[parent_index] if parent_index is not None else None
+
+    legacy_tails: dict[str, list[float]] = {}
+    legacy_heads: dict[str, list[float]] = {}
+    for entry in _decoded_rest_extras(raw_doc):
+        record = entry.get("record")
+        if not isinstance(record, dict) or record.get("schema_version") != 1:
+            continue
+        bones = record.get("bones")
+        if isinstance(bones, dict):
+            for name, item in bones.items():
+                if not isinstance(item, dict):
+                    continue
+                try:
+                    head = [float(v) for v in item.get("head")]
+                    tail = [float(v) for v in item.get("tail")]
+                except (TypeError, ValueError):
+                    continue
+                if len(head) == 3 and len(tail) == 3 and all(math.isfinite(v) for v in head + tail):
+                    legacy_heads[str(name)] = head
+                    legacy_tails[str(name)] = tail
+            break
+
+    child_map: dict[str, list[str]] = {}
+    for child, parent in parents_by_name.items():
+        if parent is not None:
+            child_map.setdefault(parent, []).append(child)
+    for children in child_map.values():
+        children.sort()
+    topology = (template or {}).get("joint_topology") if isinstance(template, dict) else {}
+    primary_map = topology.get("primary_children") if isinstance(topology, dict) else {}
+    connections = topology.get("connections") if isinstance(topology, dict) else {}
+    primary_map = primary_map if isinstance(primary_map, dict) else {}
+    connections = connections if isinstance(connections, dict) else {}
+    all_heads = list(local_heads.values())
+    if all_heads:
+        mins = [min(point[i] for point in all_heads) for i in range(3)]
+        maxs = [max(point[i] for point in all_heads) for i in range(3)]
+        skeleton_span = math.sqrt(sum((maxs[i] - mins[i]) ** 2 for i in range(3)))
+    else:
+        skeleton_span = 1.0
+    bones_payload: list[dict[str, Any]] = []
+    any_estimated = bool(legacy_tails)
+    for name in sorted(local_heads):
+        head = local_heads[name]
+        if name in legacy_tails and rest_distance(legacy_heads.get(name, head), head) <= max(0.01, skeleton_span * 0.01):
+            tail = legacy_tails[name]
+            tail_source = "legacy_v1"
+        else:
+            children = child_map.get(name, [])
+            primary = str(primary_map.get(name) or "")
+            if primary in children:
+                tail = local_heads[primary]
+                tail_source = "inherited"
+            elif children:
+                tail = local_heads[children[0]]
+                tail_source = "inherited"
+            else:
+                parent = parents_by_name.get(name)
+                parent_length = 0.0
+                if parent:
+                    parent_dir = [local_heads[name][i] - local_heads[parent][i] for i in range(3)]
+                    parent_length = math.sqrt(sum(value * value for value in parent_dir))
+                length = max(0.03, min(skeleton_span * 0.12, parent_length * 0.38 if parent_length > 1e-5 else skeleton_span * 0.06))
+                direction = axes_by_name[name][1]
+                tail = [round(head[i] + direction[i] * length, 6) for i in range(3)]
+                tail_source = "importer_inferred"
+                any_estimated = True
+        item: dict[str, Any] = {
+            "name": name,
+            "parent": parents_by_name.get(name),
+            "head": head,
+            "tail": tail,
+            "axes": axes_by_name[name],
+            "tail_source": tail_source,
+        }
+        hint = connections.get(name)
+        if isinstance(hint, dict):
+            item["connection_hint"] = hint
+        bones_payload.append(item)
+    record = build_rest_record(
+        bones_payload,
+        armature_name=str(nodes[armature_index].get("name") or "Armature"),
+        template_id=(template or {}).get("id") if isinstance(template, dict) else None,
+        template_version=(template or {}).get("version") if isinstance(template, dict) else None,
+        provenance="legacy_v1_migrated" if legacy_tails else provenance,
+        estimated=bool(any_estimated or not legacy_tails),
+    )
+    return record, str(nodes[armature_index].get("name") or "Armature")
+
+
+def _actual_rest_contract_from_inferred(
+    inferred: dict[str, Any],
+) -> tuple[dict[str, list[float]], dict[str, str | None], str]:
+    joints = inferred.get("joints") if isinstance(inferred.get("joints"), dict) else {}
+    bones = inferred.get("bones") if isinstance(inferred.get("bones"), dict) else {}
+    heads: dict[str, list[float]] = {}
+    parents: dict[str, str | None] = {}
+    for name, item in bones.items():
+        if not isinstance(item, dict):
+            continue
+        head_joint = item.get("head_joint")
+        if head_joint in joints and isinstance(joints[head_joint], list):
+            heads[str(name)] = [float(v) for v in joints[head_joint]]
+        parent = item.get("parent")
+        parents[str(name)] = str(parent) if isinstance(parent, str) else None
+    armature_name = str(inferred.get("armature_name") or "Armature")
+    return heads, parents, armature_name
+
+
+def validate_rest_record_against_glb(
+    path: str | Path,
+    record: dict[str, Any],
+    *,
+    template: dict[str, Any] | None = None,
+    position_tolerance_m: float = REST_RECORD_EPSILON_M,
+) -> list[str]:
+    """Validate a candidate record against actual nodes, hierarchy and skin."""
+    errors = list(validate_rest_record(record))
+    if errors:
+        return errors
+    try:
+        report = inspect_glb(path)
+        _raw, raw_doc, _blob, _chunks = read_glb(path)
+    except Exception as exc:  # noqa: BLE001
+        return [f"无法检查实际 GLB 骨架: {exc}"]
+    # validate_rest_record_against_glb is also called for a candidate record
+    # when the GLB has no embedded v2 metadata. Check every skin by glTF joint
+    # node identity (not bone-name set) before trusting the inferred record.
+    record_bones = {str(name) for name in (record.get("bones") or {})}
+    skin_joint_lists, node_names, identity_errors = _collect_skin_joint_nodes(raw_doc)
+    for item in identity_errors:
+        errors.append(item if item.startswith("candidate_record_") else f"candidate_record_{item}")
+    for skin_index, joint_indices in enumerate(skin_joint_lists):
+        for joint_node in joint_indices:
+            joint_name = node_names.get(joint_node, f"joint_{joint_node}")
+            if joint_name not in record_bones:
+                errors.append(
+                    f"candidate_record_skin_uncovered:skin[{skin_index}]:node[{joint_node}]:{joint_name}"
+                )
+    referenced_names = set(node_names.values())
+    missing_record_bones = sorted(record_bones - referenced_names)
+    if missing_record_bones:
+        errors.append(
+            "candidate_record_bones_not_in_skin:" + ",".join(missing_record_bones[:12])
+        )
+    if not report.get("ok"):
+        errors.extend(str(item) for item in (report.get("errors") or ["GLB 检查失败"]))
+        return errors
+    if errors:
+        return errors
+    try:
+        inferred, _armature = infer_rest_record_from_glb(path, template=template)
+    except Exception as exc:  # noqa: BLE001
+        return [f"无法检查实际 GLB 骨架: {exc}"]
+    metadata = (report.get("rig") or {}).get("rest_metadata") or {}
+    status = metadata.get("status")
+    if status == "valid_v2" and metadata.get("record") != record:
+        errors.append("候选记录与 GLB 内嵌权威 was_bone_rest 不一致")
+    elif status not in {"valid_v2", "missing"}:
+        errors.extend(str(item) for item in (metadata.get("errors") or [f"rest_metadata_status={status!r}"]))
+    actual_heads, actual_parents, _ = _actual_rest_contract_from_inferred(inferred)
+    if set(record.get("bones") or {}) != set(inferred.get("bones") or {}):
+        errors.append("candidate_record_bone_coverage_mismatch")
+    errors.extend(
+        validate_rest_record(
+            record,
+            actual_heads=actual_heads,
+            actual_parents=actual_parents,
+            check_signature=True,
+            position_tolerance_m=position_tolerance_m,
+        )
+    )
+    inferred_bones = inferred.get("bones") if isinstance(inferred.get("bones"), dict) else {}
+    record_bones = record.get("bones") if isinstance(record.get("bones"), dict) else {}
+    for name, item in record_bones.items():
+        if not isinstance(item, dict) or not isinstance(item.get("axes"), list):
+            continue
+        actual_item = inferred_bones.get(name)
+        actual_axes = actual_item.get("axes") if isinstance(actual_item, dict) else None
+        if not isinstance(actual_axes, list) or len(actual_axes) != 3:
+            continue
+        for axis_index in range(3):
+            if rest_distance(item["axes"][axis_index], actual_axes[axis_index]) > 0.01:
+                errors.append(f"bones.{name}.axes[{axis_index}] 与实际节点不一致")
+                break
+    return errors
+
+def recover_rest_record_from_bind_report(
+    path: str | Path,
+    report: Any,
+    *,
+    template: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
+    """Recover a v2 record only from a report bound to this exact GLB SHA.
+
+    A complete embedded/validated v2 record may recover as exact.  A legacy
+    coordinate-only report cannot prove authored v2 provenance: its tails are
+    returned only as an estimated=true ``bind_report_unverified`` candidate,
+    which pipeline gates must keep pending manual confirmation. If a report
+    has no matching output artifact SHA or its record was inferred, it is
+    rejected here and the caller must keep/fall back to an explicit candidate.
+    """
+    if not isinstance(report, dict):
+        return None
+    actual_sha = sha256_file(path)
+    bound_sha = str(report.get("output_glb_sha256") or "").strip().lower()
+    if not bound_sha or bound_sha != actual_sha:
+        return None
+    if str(report.get("tool") or "") not in {"blender_bind_template", "blender_bone_edit"}:
+        return None
+    report_estimated = report.get("estimated") if "estimated" in report else None
+    if report_estimated is not None and not isinstance(report_estimated, bool):
+        return None
+    declared_rest_hash = report.get("rest_record_sha256") if "rest_record_sha256" in report else None
+    if declared_rest_hash is not None and (
+        not isinstance(declared_rest_hash, str)
+        or not declared_rest_hash
+        or len(declared_rest_hash) != 64
+        or any(ch not in "0123456789abcdefABCDEF" for ch in declared_rest_hash)
+    ):
+        return None
+    existing = report.get("rest_record")
+    if isinstance(existing, dict):
+        if existing.get("schema_version") != REST_SCHEMA_VERSION:
+            return None
+        if validate_rest_record(existing):
+            return None
+        if report_estimated is not None and report_estimated is not bool(existing.get("estimated")):
+            return None
+        if declared_rest_hash is not None and declared_rest_hash.lower() != record_sha256(existing):
+            return None
+        if validate_rest_record_against_glb(path, existing, template=template):
+            return None
+        return copy.deepcopy(existing)
+    if "rest_record" in report and report.get("rest_record") is not None:
+        return None
+    # Coordinate-only reports are inferred/unverified by definition.  Any
+    # top-level estimated/rest_record_sha256 field is a claim about an omitted
+    # v2 record and must not be ignored or laundered into estimated=false.
+    if "estimated" in report or "rest_record_sha256" in report:
+        return None
+    armature = report.get("armature") if isinstance(report.get("armature"), dict) else {}
+    coordinates = armature.get("coordinates")
+    if not isinstance(coordinates, dict) or not coordinates:
+        return None
+    try:
+        inferred, _armature_name = infer_rest_record_from_glb(path, template=template)
+    except Exception:  # noqa: BLE001
+        return None
+    joints = inferred.get("joints") if isinstance(inferred.get("joints"), dict) else {}
+    inferred_bones = inferred.get("bones") if isinstance(inferred.get("bones"), dict) else {}
+    if not inferred_bones:
+        return None
+    topology = (template or {}).get("joint_topology") if isinstance(template, dict) else {}
+    connections = topology.get("connections") if isinstance(topology, dict) else {}
+    connections = connections if isinstance(connections, dict) else {}
+
+    def _converted(point: Any, *, blender_z_up: bool) -> list[float] | None:
+        if not isinstance(point, (list, tuple)) or len(point) != 3:
+            return None
+        try:
+            x, y, z = (float(value) for value in point)
+        except (TypeError, ValueError):
+            return None
+        if not all(math.isfinite(value) for value in (x, y, z)):
+            return None
+        return [round(x, 6), round(z, 6), round(-y, 6)] if blender_z_up else [round(x, 6), round(y, 6), round(z, 6)]
+
+    converted_coordinates: dict[str, dict[str, list[float]]] = {}
+    for mode in (True, False):
+        candidate: dict[str, dict[str, list[float]]] = {}
+        matched = 0
+        considered = 0
+        for name, item in inferred_bones.items():
+            raw = coordinates.get(name)
+            if not isinstance(raw, dict):
+                continue
+            head = _converted(raw.get("head"), blender_z_up=mode)
+            tail = _converted(raw.get("tail"), blender_z_up=mode)
+            if head is None or tail is None:
+                continue
+            head_joint = item.get("head_joint") if isinstance(item, dict) else None
+            actual_head = joints.get(str(head_joint)) if isinstance(joints, dict) else None
+            if not isinstance(actual_head, list) or len(actual_head) != 3:
+                continue
+            considered += 1
+            if rest_distance(head, actual_head) <= REST_RECORD_EPSILON_M:
+                matched += 1
+            candidate[name] = {"head": head, "tail": tail}
+        if considered == len(inferred_bones) and matched == len(inferred_bones):
+            converted_coordinates = candidate
+            break
+    if not converted_coordinates:
+        return None
+    all_actual_heads = [
+        joints[str(item.get("head_joint"))]
+        for item in inferred_bones.values()
+        if isinstance(item, dict) and isinstance(joints.get(str(item.get("head_joint"))), list)
+    ]
+    if all_actual_heads:
+        span = math.sqrt(sum(
+            (max(point[axis] for point in all_actual_heads) - min(point[axis] for point in all_actual_heads)) ** 2
+            for axis in range(3)
+        ))
+        bounds_min = [min(point[axis] for point in all_actual_heads) for axis in range(3)]
+        bounds_max = [max(point[axis] for point in all_actual_heads) for axis in range(3)]
+    else:
+        span, bounds_min, bounds_max = 1.0, [-1.0, -1.0, -1.0], [1.0, 1.0, 1.0]
+    max_tail_length = max(1.0, span * 2.0)
+    margin = max(0.5, span * 0.75)
+    rows: list[dict[str, Any]] = []
+    for name, item in inferred_bones.items():
+        if not isinstance(item, dict):
+            return None
+        coordinate = converted_coordinates.get(name)
+        if coordinate is None:
+            return None
+        head_joint = item.get("head_joint")
+        actual_head = joints.get(str(head_joint)) if isinstance(joints, dict) else None
+        if not isinstance(actual_head, list):
+            return None
+        tail = coordinate["tail"]
+        tail_length = rest_distance(actual_head, tail)
+        if tail_length <= 1e-5 or tail_length > max_tail_length:
+            return None
+        if any(
+            float(tail[axis]) < bounds_min[axis] - margin or float(tail[axis]) > bounds_max[axis] + margin
+            for axis in range(3)
+        ):
+            return None
+        row: dict[str, Any] = {
+            "name": name,
+            "parent": item.get("parent"),
+            "head": actual_head,
+            "tail": tail,
+            "axes": item.get("axes"),
+            "tail_source": "bind_report_unverified",
+        }
+        hint = connections.get(name)
+        if isinstance(hint, dict):
+            row["connection_hint"] = hint
+        rows.append(row)
+    try:
+        recovered = build_rest_record(
+            rows,
+            armature_name=str(inferred.get("armature_name") or "Armature"),
+            template_id=(template or {}).get("id") if isinstance(template, dict) else inferred.get("template_id"),
+            template_version=(template or {}).get("version") if isinstance(template, dict) else inferred.get("template_version"),
+            provenance="bind_report_unverified",
+            source_artifact_sha256=actual_sha,
+            estimated=True,
+        )
+    except ValueError:
+        return None
+    if validate_rest_record_against_glb(path, recovered, template=template):
+        return None
+    return recovered
+
+def attach_rest_record_to_glb(
+    source: str | Path,
+    destination: str | Path,
+    record: dict[str, Any],
+    armature_node_name: str | None = None,
+) -> dict[str, Any]:
+    raw = Path(source).read_bytes()
+    if len(raw) < 20 or raw[:4] != b"glTF":
+        raise ValueError("无法写入 was_bone_rest: 不是 GLB 文件")
+    declared = struct.unpack_from("<I", raw, 8)[0]
+    json_len = struct.unpack_from("<I", raw, 12)[0]
+    if declared != len(raw) or raw[16:20] != b"JSON":
+        raise ValueError("无法写入 was_bone_rest: GLB 头非法")
+    doc = json.loads(raw[20 : 20 + json_len].decode("utf-8"))
+    if not isinstance(doc, dict):
+        raise ValueError("无法写入 was_bone_rest: GLB JSON 顶层非法")
+    nodes = doc.get("nodes")
+    if not isinstance(nodes, list):
+        raise ValueError("无法写入 was_bone_rest: nodes 缺失")
+    candidates = [
+        (index, node)
+        for index, node in enumerate(nodes)
+        if armature_node_name and str(node.get("name") or "") == armature_node_name
+    ]
+    if not candidates:
+        candidates = [
+            (index, node)
+            for index, node in enumerate(nodes)
+            if isinstance(node.get("extras"), dict) and "was_bone_rest" in node["extras"]
+        ]
+    if len(candidates) != 1:
+        raise ValueError("无法写入 was_bone_rest: 无法唯一确定 armature 节点")
+    node_index, node = candidates[0]
+    extras = node.get("extras")
+    if not isinstance(extras, dict):
+        extras = {}
+        node["extras"] = extras
+    extras["was_bone_rest"] = json.dumps(record, ensure_ascii=False, separators=(",", ":"))
+    encoded = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    encoded += b" " * ((4 - len(encoded) % 4) % 4)
+    offset = 20 + json_len
+    other_chunks = bytearray()
+    while offset + 8 <= len(raw):
+        length, kind = struct.unpack_from("<I4s", raw, offset)
+        other_chunks.extend(raw[offset : offset + 8 + length])
+        offset += 8 + length
+    body = bytearray(struct.pack("<I4s", len(encoded), b"JSON") + encoded + other_chunks)
+    written = struct.pack("<4sII", b"glTF", 2, 12 + len(body)) + bytes(body)
+    target = Path(destination)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temp = target.with_name(f".{target.name}.was-rest-{len(written)}.tmp")
+    temp.write_bytes(written)
+    temp.replace(target)
+    return {"node_index": node_index, "node_name": node.get("name"), "bytes": len(written)}
 
 
 def _reject_json_constant(value: str) -> None:
@@ -1229,7 +2205,7 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
         if "mesh" in node:
             mesh_nodes.setdefault(int(node["mesh"]), []).append(node_index)
     referenced_skins: set[int] = set()
-    skin_binding_errors: list[str] = []
+    skin_binding_errors: list[str] = list(_skin_binding_errors(doc))
     invalid_weight_joint_refs = 0
     valid_bound_primitives = 0
     joints: list[str] = []
@@ -1435,6 +2411,15 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
     }
     report["topology"] = topo
     report["normals"] = {"normal_records": normal_count, "zero_normals": normal_zero, "non_finite_normals": normal_nonfinite}
+    rest_metadata = _rest_metadata_from_document(doc)
+    binding_mode = (
+        "single_skin" if len(referenced_skins) == 1
+        else ("multi_skin" if len(referenced_skins) > 1 else "none")
+    )
+    terminal_multi_skin_assembly = bool(
+        binding_mode == "multi_skin"
+        and str(rest_metadata.get("status") or "") == "missing"
+    )
     report["rig"] = {
         "has_skin": has_skin,
         "joint_count": joint_count,
@@ -1450,8 +2435,10 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
         "influence_set_count": max_influence_sets_per_primitive,
         "unsupported_influence_set_count": unsupported_influence_set_count,
         "skinned_primitive_count": valid_bound_primitives,
-        "binding_mode": "single_skin" if len(referenced_skins) == 1 else ("multi_skin" if len(referenced_skins) > 1 else "none"),
+        "binding_mode": binding_mode,
+        "terminal_multi_skin_assembly": terminal_multi_skin_assembly,
         "rule_version": "skin-binding-v3",
+        "rest_metadata": rest_metadata,
     }
     report["animations"] = {"count": len(animations), "items": animations, "names": [a["name"] for a in animations]}
 
@@ -1526,6 +2513,38 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
             ),
         }
     report["checks"].append(rig_check)
+    if not skin_present and rest_metadata.get("status") == "not_applicable":
+        rest_check = {
+            "id": "rest_skeleton_metadata",
+            "label": "静止骨架记录",
+            "status": "skipped",
+            "detail": "无骨架/蒙皮，静态资产跳过 rest record",
+        }
+    elif rest_metadata.get("status") in {"valid_v2", "mixed_v2_legacy_v1"}:
+        rest_check = {
+            "id": "rest_skeleton_metadata",
+            "label": "静止骨架记录",
+            "status": "pass",
+            "detail": (
+                f"was_bone_rest v2 有效；记录 {len(rest_metadata.get('records') or [])} 份；"
+                f"signature={rest_metadata.get('record', {}).get('signature') if isinstance(rest_metadata.get('record'), dict) else 'multiple'}"
+            ),
+        }
+    elif rest_metadata.get("status") in {"legacy_v1", "missing"}:
+        rest_check = {
+            "id": "rest_skeleton_metadata",
+            "label": "静止骨架记录",
+            "status": "warn",
+            "detail": "未发现可验证的 was_bone_rest v2；仅允许显式未验证回退，不得作为新缓存权威结果",
+        }
+    else:
+        rest_check = {
+            "id": "rest_skeleton_metadata",
+            "label": "静止骨架记录",
+            "status": "fail",
+            "detail": "；".join(rest_metadata.get("errors") or ["was_bone_rest 无效"])[:1200],
+        }
+    report["checks"].append(rest_check)
     if not animations:
         anim_check = {"id": "animations", "label": "动作片段", "status": "skipped", "detail": "尚未写入动作片段"}
     else:
@@ -1562,6 +2581,7 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
     report["errors"].extend(resource_errors)
     report["errors"].extend(animation_errors)
     report["errors"].extend(uv_errors)
+    report["errors"].extend(str(item) for item in (rest_metadata.get("errors") or []))
     report["ok"] = all(c["status"] != "fail" for c in report["checks"])
     return report
 

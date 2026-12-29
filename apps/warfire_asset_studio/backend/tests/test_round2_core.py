@@ -230,6 +230,20 @@ class Round2CoreTests(unittest.TestCase):
                 content=(FIXTURES / "mannequin_rig.glb").read_bytes(),
             ).json()
             asset_id = imported["asset"]["id"]
+            rig_created = client.post(
+                "/api/jobs", headers=AUTH,
+                json={"type": "rig", "asset_id": asset_id, "params": {}},
+            )
+            self.assertEqual(rig_created.status_code, 200, rig_created.text)
+            rigged = self.wait_job(client, rig_created.json()["id"], timeout=120)
+            self.assertEqual(rigged["state"], "passed", rigged.get("error_message"))
+            rig_version = str(rigged["result"]["version"])
+            if rigged["result"].get("candidate"):
+                confirmed = client.post(
+                    f"/api/assets/{asset_id}/versions/{rig_version}/confirm", headers=AUTH,
+                    json={"actor": "round2-test", "reason": "确认估算 rest 后继续装配"},
+                )
+                self.assertEqual(confirmed.status_code, 200, confirmed.text)
             items = [{
                 "slot": "hand.R",
                 "equipment_id": "equipment.bronze_sword",

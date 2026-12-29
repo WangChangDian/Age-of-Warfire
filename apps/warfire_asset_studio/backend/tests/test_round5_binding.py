@@ -37,7 +37,7 @@ SCRIPT = (
 MANNEQUIN_STATIC = REPO / "WarfireAssetStudio" / "examples" / "mannequin_static.glb"
 BLENDER_RIG = REPO / "WarfireAssetStudio" / "baseline" / "cases" / "blender_rig.glb"
 TEXTURED_MESH = Path(
-    os.environ.get("WAS_R5_TEXTURED_MESH") or "/Users/wangchangdian/Downloads/textured_mesh.glb"
+    os.environ.get("WAS_R5_TEXTURED_MESH") or "/Users/wangchangdian/Downloads/埃及模型/战士/textured_mesh.glb"
 )
 TEXTURED_SHA256 = "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8"
 BLENDER = os.environ.get("WAS_BLENDER_PATH") or "/Applications/Blender.app/Contents/MacOS/Blender"
@@ -282,8 +282,8 @@ class DirectBlenderBindingTests(unittest.TestCase):
             self.assertLessEqual(inspected["rig"]["max_influences"], 4)
             self.assertEqual(_sha256(MANNEQUIN_STATIC), before)
 
-    @unittest.skipUnless(TEXTURED_MESH.is_file(), f"缺少原始用户资产: {TEXTURED_MESH}")
     def test_original_textured_mesh_binds_without_preprocessing(self) -> None:
+        self.assertTrue(TEXTURED_MESH.is_file(), f"缺少原始用户资产，请设置 WAS_R5_TEXTURED_MESH: {TEXTURED_MESH}")
         with tempfile.TemporaryDirectory(prefix="was_r5_textured_bind_") as temp:
             root = Path(temp)
             original_before = _sha256(TEXTURED_MESH)
@@ -331,12 +331,11 @@ class ExistingRigPositiveCaseTests(unittest.TestCase):
         self.assertEqual(report["animations"]["names"], ["bend"])
 
 
-@unittest.skipUnless(
-    TEXTURED_MESH.is_file() and Path(BLENDER).is_file() and Path(GODOT).is_file(),
-    f"缺少原始 textured_mesh.glb、Blender 或 Godot，跳过完整真实 rig 发布链: {TEXTURED_MESH}",
-)
 class TexturedRigPipelineTests(unittest.TestCase):
     def setUp(self) -> None:
+        self.assertTrue(Path(BLENDER).is_file(), "缺少 Blender 5.3.1")
+        self.assertTrue(Path(GODOT).is_file(), "缺少 Godot 4.8")
+        self.assertTrue(TEXTURED_MESH.is_file(), f"缺少原始 textured_mesh.glb，请设置 WAS_R5_TEXTURED_MESH: {TEXTURED_MESH}")
         self.temp = tempfile.TemporaryDirectory(prefix="was_r5_textured_pipeline_")
         self.root = Path(self.temp.name)
         self.settings = load_settings(

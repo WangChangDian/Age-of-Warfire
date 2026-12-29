@@ -2240,6 +2240,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             source_rig = source_report.get("rig") if isinstance(source_report.get("rig"), dict) else {}
             if not source_report.get("ok") or not source_rig.get("has_skin"):
                 raise HTTPException(status_code=409, detail="骨骼编辑需要有效的蒙皮骨骼版本")
+            if source_rig.get("terminal_multi_skin_assembly"):
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        "该 GLB 是终态多骨架/多 skin 组合产物（rest_metadata=missing，"
+                        "单 record v2 schema 不支持多个 armature），不能作为骨骼编辑派生源；"
+                        "请回到组成前的单骨架资产分别修改后再重新合成"
+                    ),
+                )
             joint_names = {str(name) for name in (source_rig.get("joint_names") or [])}
             unknown = [item["bone"] for item in normalized_bone_edit["edits"] if item["bone"] not in joint_names]
             if unknown:

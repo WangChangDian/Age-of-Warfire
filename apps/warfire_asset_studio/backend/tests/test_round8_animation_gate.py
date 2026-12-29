@@ -279,7 +279,14 @@ class R8FinalClipCoverageTests(_Round8AnimationBase):
             asset_id = imported["asset"]["id"]
             job = self._rig_job(client, asset_id)
             self.assertEqual(job["state"], "passed", job.get("error_message"))
-            self.assertEqual((job.get("result") or {}).get("version"), "v0002")
+            result = job.get("result") or {}
+            self.assertEqual(result.get("version"), "v0002")
+            if result.get("candidate"):
+                confirmed = client.post(
+                    f"/api/assets/{asset_id}/versions/v0002/confirm", headers=AUTH,
+                    json={"actor": "r8-test", "reason": "确认估算 rest 候选后检查全片段门禁"},
+                )
+                self.assertEqual(confirmed.status_code, 200, confirmed.text)
             detail = client.get(f"/api/assets/{asset_id}", headers=AUTH).json()
             manifest = detail["latest"]["manifest"]
             self.assertEqual(set(manifest.get("actions") or []), {"bend", "bend_copy"})
@@ -388,7 +395,7 @@ class R8MotionClassificationTests(_Round8AnimationBase):
         self.assertTrue(evidence.get("moved_non_root_bones"), evidence)
 
     def test_rule_and_toolchain_versions_are_bumped(self) -> None:
-        self.assertEqual(pipeline.TOOLCHAIN_SIGNATURE, "was-p2-blender53-godot48-r7")
+        self.assertEqual(pipeline.TOOLCHAIN_SIGNATURE, "was-p2-blender53-godot48-r8")
         payload = {**pipeline.normalize_params({}), "template_fingerprint": pipeline._fingerprint(template_by_id("standard_humanoid_18", self.settings.templates_path))}
         with patch.object(pipeline, "TOOLCHAIN_SIGNATURE", "was-p2-blender53-godot48-r6"):
             old_key = pipeline.make_cache_key("rig", "a" * 64, payload, parent_version="v0001")

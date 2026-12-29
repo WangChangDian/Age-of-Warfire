@@ -1,7 +1,52 @@
 # Warfire Asset Studio · 开发反馈进度
 
 > 本文件由开发执行方维护，不替代监督者目录 `.supervision/`，也不由开发方关闭监督问题。
-> 最近更新：2026-12-27（**R8-01/R8-02/R8-05/R8-06 已由第九轮监督复验确认关闭；R9-01～R9-05 整改中/待复验**；R8-03/R8-04 维持只保留第三方 4.3.2 审计记录、由环境矩阵阻断未验证版本；第七轮已关闭的 R6-01/R5-01 与其他已通过项保持关闭。第四轮“核心内部验收通过”仅历史时点结论）
+> 最近更新：2026-12-29（第十轮最终复验 Final Audit 后续整改：**R10-02/R10-03/R10-11/R10-13/R10-17/R10-18 整改中/待监督独立复验**；R9-03/04/05 与 R10-01/04/05/06/07/08/09/10/12/14/15/16 已通过/关闭。最终开发自测 **231/231 backend OK（708.045s，0 skipped）**，前端 103 modules，Release 2405 files/bytes=90640827，源码同步 35/35；未 commit/push、未改 `.supervision/`）
+
+
+
+### 第十轮最终复验（Final Audit）后续整改（2026-12-29，整改中 / 待监督独立复验）
+
+- 监督结论：第十轮最终复验确认 R10-07/R10-08/R10-09/R10-16 可关闭，R9-03/04/05 与 R10-01/04/05/06/10/12/14/15 保持关闭；本轮开放项为 **R10-02、R10-03、R10-11、R10-13、R10-17、R10-18**，统一标“整改中/待监督独立复验”，不自行关闭。
+- 修复：`glb_inspect.py` 以 glTF joint node 身份逐 skin 校验（含重复节点/不同 node 同名/额外节点）、`infer/validate/recover` 共用；`bone_edit.py` 为 0/1 类别及侧别迁移记录完整签名并阻断新增类别；coordinate-only 旧报告改为 `estimated=true/provenance=bind_report_unverified/tail_source=bind_report_unverified` 候选而非 exact，并升 `REST_RULE_VERSION=was-rest-skeleton-v5`；`pipeline.py`/`api.py`/`compose_mount.py`/`mounts.py`/`MountsView.vue` 明确多骨架组合为终态并阻止 `rig/bone_edit/equip/actions/action/weight_edit/mesh_repair` 派生；README/状态文档同步。
+- 红→绿：修复前 8 个定向回归 **8 FAIL**（`/tmp/was_r10_final_red_tests.log`）；修复后 7 个后端专项 **Ran 7 tests in 27.286s — OK**（`/tmp/was_r10_final_green_targeted_clean.log`），R10 合同+便携 **40/40 OK（95.846s）**（`/tmp/was_r10_final_contracts.log`）。
+- 最终实测：`scripts/run_tests.sh` → **Ran 231 tests in 708.045s — OK（0 skipped）**，Vite **103 modules / 3.49s**；真实 Blender 5.3.1 + Godot 4.8 `ROUND10_REST_ROUNDTRIP_OK`（v0002→v0005，0.0m，elbow_test+idle）；真实 Chrome `ROUND10_SKELETON_EDITING_UI_OK`、`ROUND10_POSE_PREVIEW_UI_OK`、`ROUND10_LEGACY_CONFIRM_UI_OK`、`ROUND10_THICK_SNAP_UI_OK`、`ROUND9_BONE_EDITOR_UI_OK`、`ROUND9_SETTINGS_UI_OK`、`UI_SMOKE_OK`（18 屏/0 error，含终态边界提示）；用户两 GLB SHA 未变。
+- 内部包：`WAS_BUNDLE_VERIFY_OK files=2405 macho=98 symlinks=0 sbom_packages=514 bytes=90640827`、`WAS_RELOCATED_SMOKE_OK`；dist/安装副本 strict codesign、双 `package_verify --smoke`、源码→Release→安装 **35/35**（self-test 4/4）；安装版 App PID **87558** / backend PID **87579** / `127.0.0.1:53707`，`/api/health` ok=true。旧进程已退出，未 commit/push，未改 `.supervision/`；边界见 README 与 PACKAGING。
+
+### 第十轮独立复验（Re-audit）后续整改（历史，上一轮；以顶部 Final Audit 为准）
+
+- 监督独立结论：R10-01/04/05/06/10/12/14/15 与 R9-03/04/05 已关闭；R10-02 主路径通过；仍开放 R10-03（第二套 skin 覆盖）、R10-16（mesh_repair 按 kind 误拒）、R10-07（编辑会话/确认状态）、R10-08（旋转镜像轴）、R10-09（root-bone scale legacy 拓扑）、R10-11（local 全量 clone/串权净增）、R10-13（低层契约/恢复字段）。
+- 本轮已完成上述七项整改：全局逐 skin 覆盖校验 + `validate_rest_record_against_glb` 逐 skin 候选校验；`mesh_repair` 改按源 GLB `has_skin` 门禁；RiggingView 会话/草稿/子树/历史清理及 dirty confirm 阻断；armature-local topology frame 驱动旋转镜像与 root-scale legacy 拓扑；`local_vertex_envelope` 真局部计算与逐顶点跨肢签名 guard（含 20k 顶点性能/失败注入）；connection 类型专属字段、inferred provenance、actual-map 完整集、transform_axes 与恢复顶层矛盾字段 fail-closed。`compose_mount.py` 移除多骨架组合中的 partial rest extras，避免组合 GLB 产生未覆盖 skin。
+- 最终实测：`scripts/run_tests.sh` → **Ran 231 tests in 661.590s — OK（0 skipped）**；前端 103 modules / Vite build 1.08s；真实 Blender 5.3.1 + Godot 4.8 `ROUND10_REST_ROUNDTRIP_OK`、`test_p5_mounts` 11/11、`test_round5_mounts` 8/8；真实 Chrome `ROUND10_SKELETON_EDITING_UI_OK`、`ROUND10_POSE_PREVIEW_UI_OK`（root scale .5/2 + z90/-z90/nested 镜像）、`ROUND10_THICK_SNAP_UI_OK`、`ROUND10_LEGACY_CONFIRM_UI_OK`、`ROUND9_BONE_EDITOR_UI_OK`、`ROUND9_SETTINGS_UI_OK`、`UI_SMOKE_OK`。用户 textured/white GLB SHA 前后不变。
+- 内部包重建：dist/安装副本 `WAS_BUNDLE_VERIFY_OK files=2405 macho=98 symlinks=0 sbom_packages=514 bytes=90634397`、`WAS_RELOCATED_SMOKE_OK`、strict codesign/双 smoke/35/35 源码同步通过；新安装版 App PID 45483 / backend PID 45507 / `127.0.0.1:60660` `/api/health` ok=true；旧进程已退出。**R10-03/07/08/09/11/13/16 仍为整改中/待监督独立复验；未 commit/push；未改 `.supervision/`。**
+
+### 第十轮独立复验整改落地（R10-01～R10-15，2026-12-29，整改中 / 待监督独立复验）
+
+- **范围/状态**：按 `.supervision/ROUND10_REPORT.md`/`ROUND10_ISSUES.md`/`HANDOFF_ROUND10.md` 逐项整改 R10-01（S0）～R10-15（S3）；不把本轮标为完成/关闭。保留既有 P1–P6、R8、R9 回归，不降低阈值、不跳过/xfail；未修改 `.supervision/`、未 commit/push。
+- **关键修复**：`pipeline.py` 派生前置门禁与确认状态继承（R10-01/05）、`rest_contract.py` v3 语义签名/校验（R10-02/13）、`glb_inspect.py` 多组 skin 显式拒绝 + exact rest coverage + spec-correct IBM/row4/bufferview 校验（R10-03）、`bone_edit.py` 父变换 detach/0.1mm 容差/真正 local/锁区/跨肢串权硬阻断（R10-04/10/11）、`twoBoneIk.ts` 不等长与有限性修正（R10-06）、前端状态复位/固定镜像轴/local 拓扑（R10-07/08/09）、X-ray 遮挡/姿态笔刷状态（R10-14）、路径硬断言/无 skip 运行器/真实 overlap 深度锁（R10-15）；`apply_actions.py` + pipeline 将 `WAS_Bake_*` helper root 加入 v2 rest record 并限制 delta（解决 P2/P6 挂点动作保留链）。
+- **最终实测**：`apps/warfire_asset_studio/scripts/run_tests.sh` **Ran 228 tests in 600.813s — OK（0 skipped）**；`vue-tsc --noEmit` + Vite build 103 modules built 1.05s。新增合同测试 `test_round10_supervision_contract` 6/6、`test_round10_topology_contract` 8/8、`test_round10_rest_contract` 19/19（含跨肢 guard）；真实 Blender 5.3.1/Godot 4.8 `round10_rest_roundtrip_probe.py`、`test_p5_mounts` 11/11、`test_p2_batch`/`test_p3_render`/`test_p6_remediation`/`test_round2_core` 均绿；真实 Chrome 7 组 UI 通过（详见 TEST_RESULTS）。用户 GLB SHA 未变。
+- **内部包**：`Release` `WAS_BUNDLE_VERIFY_OK files=2405 macho=98 symlinks=0 sbom_packages=514 bytes=90625921`、Tauri 85.45 MiB/92M 磁盘、`WAS_RELOCATED_SMOKE_OK`；dist 与 `~/Applications/Warfire Asset Studio.app` 严格签名/两份 `package_verify --smoke` 通过；源码→Release→安装后端 **35/35**；新安装副本 App PID 69458 / backend PID 69482 / `127.0.0.1:62478` `/api/health` ok=true。旧安装残留进程已清理后再构建启动。
+- **未验证边界**：Blender 4.3.2 未实机、未做收费 API/上传/TRELLIS.2/长时压测/正式复杂美术人工审核；方案 A 仍显式拒绝多组 `JOINTS_n/WEIGHTS_n`；内部 ad-hoc 包非 Developer ID/公证分发。**等待监督方独立复验后关闭。**
+
+## 第十轮监督整改（提示词 1、2，2026-12-29，整改中 / 待复验）
+
+> 监督来源：用户转发的第十轮监督指令，明确本轮只做提示词 1（骨架数据一致性）与提示词 2（拓扑联动/显示/权重与姿态验证），不实施提示词 3、4、52 根精细人形模板或新的拟合阈值。未修改 `.supervision/`，未 commit/push，未调用收费 API、未上传资产、未安装 TRELLIS.2。
+
+- **唯一静止骨架真值与版本化元数据**：新增 `backend/warfire_asset_studio/rest_contract.py`（`was-rest-skeleton-v2`，joint 唯一坐标表、显式 shared/offset/root 连接、局部轴、签名/topology hash、坐标空间 `armature_local_gltf`、0.1 mm 拓扑容差）。`bind_template.py` 初绑即生成同一 v2 record，写入 GLB `nodes[].extras.was_bone_rest`（`export_extras=True`）与 manifest/report；`glb_inspect.py` 以真实 GLB 节点 world TRS、父子层级、skin 与 inverseBindMatrices 校验，支持旋转/缩放父节点、多 mesh/多 skin，损坏/冲突元数据 fail-closed。`pipeline.py` 将 `TOOLCHAIN_SIGNATURE` 升至 `was-p2-blender53-godot48-r8`、加入 `was-rest-skeleton-v2` 缓存键，并在 rig/equip/actions/action/weight_edit/bone_edit/repair 派生链继承并交叉校验同一 record；旧 r7/r9 缓存不命中。新增 `extract_rest_record.py` 与 `recover_rest_record_from_bind_report()`：缺失 v2 时先查 manifest/report/`editable.blend`，仅当恢复值与真实 GLB 节点/IBM 一致才采纳；否则显式 `estimated=true` 生成候选，人工确认（`rest_confirmation_status=pending→confirmed`）前不更新 latest/published。
+- **拓扑联动与编辑语义**：后端 `rest_contract.py` 与前端 `boneTopology.ts` 共享确定性操作语义（move_joint / move_bone_segment / move_bone_subtree / set_bone_tail / mirror_subtree），关节共享 ID 原子联动，`hips→thigh` 保持显式 offset 与髋宽，分叉点（骨盆尾/脊柱头/颈根/双锁骨）同步；前端删除旧的 3 mm 邻接启发式，前端/后端拓扑向量由 `round10_pose_preview_ui.py` 对真实绑定记录逐点比对。修复 `mirrorBoneSubtree` 误用 source joint ID 导致镜像不更新对侧的缺陷；`GlbViewer.vue` 用共享拓扑应用拖拽，支持撤销/重做/重置/Esc 取消、数值输入、镜像、移动子树、空白拖动旋转视角与滚轮缩放；右侧参数字段保持 `BoneNumberField` 单步与滚轮不改值。`RiggingView.vue`、`threeBoneOverlay.ts` 显示实体八面体骨段/球形关节/屏幕像素双限幅、共享点只画一次、offset 细辅助线、局部隔离与正/侧/背/手部聚焦；拾取代理 18–24 px，透明代理命中/28 px 不误选均实测。
+- **吸附与重叠/厚衣**：`GlbViewer.modelSnapPoint()` 强制双面射线配对，取每对象前后表面中点，优先最近锚点深度；多候选歧义时锁定已有深度，不保留初始表面偏移、不跳到对侧重叠肢体。真实 Chrome 使用用户 `textured_mesh.glb` 隔离副本（4.1 MB，原件 SHA `31ba6714…efe8`）：侧视 3 个候选、厚度 `0.208941 m`、锚点深度差 `0.045317 m`、拖动后单步撤销恢复，原件/副本 SHA 不变；正/侧/背截图与近/远滚轮截图见 `build/warfire_asset_studio_ui/round10_snap/`。
+- **权重保护**：`bone_edit.py` 默认 `weight_policy=preserve` 只读校验并保持既有权重（`recalculated=false, changed_vertices=0, before_digest=after_digest`）；`local`/`full` 必须显式提交，支持最多 64 个世界空间锁区、受影响两环邻域、局部/全量重算后恢复锁区并报告前后差异，强制 0 未绑定/Top4/归一化 ≤1e-5；管线本地化失败/取消不入新版本，不改候选状态与 latest。真实保留/局部/全量及失败隔离见下条测试。
+- **姿态预览（不写回 rest）**：新增 `frontend/src/twoBoneIk.ts` 纯算法（min/max 屈曲限位、极向量防反折、过远/过近夹紧、骨长误差），`GlbViewer.vue` 在运行时 bone pose 上实现 FK 单骨旋转与手脚双骨 IK；`RiggingView.vue` 将姿态面板置顶并显示可达/夹紧原因、弯角、骨长/末端误差；支持数值与画布末端指针拖拽，切换骨骼/关闭/重置即恢复，写回标记始终 false；不创建版本。
+- **真实验证（开发自测，状态仍待监督复验）**：
+  - `tests.test_round10_rest_contract` **11/11 OK（41.009 s）**（含初绑 v2 GLB/manifest、两轮 preserve、局部/全量锁区与失败候选保持、缩放父节点/多 skin/IBM、损坏元数据拒绝、report/`editable.blend` 恢复、估算 rest 人工确认候选、全量缓存/r7 不命中）；`test_round10_topology_contract` **8/8 OK（0.007 s）**。
+  - `tests.test_p1_e2e` **9/9 OK（37.219 s）**；`test_round9_bone_edit` + `test_round9_anatomical_fit` **11/11 OK（52.321 s）**；`test_round8_actions_preserve` **5/5 OK（49.539 s）**；`test_round6_skin_sets` **8/8 OK（1.502 s）**。
+  - 完整后端 `apps/warfire_asset_studio/scripts/run_tests.sh`：**`Ran 214 tests in 532.028s — OK`**（旧 195 项全部保留 + 本轮 19 项，无 FAIL/ERROR/skipped；日志 `/tmp/was_r10_full.log`）；前端 `vue-tsc --noEmit` 与 Vite build **103 modules，built in 1.05s**。
+  - `round10_skeleton_editing_ui.py`：`ROUND10_SKELETON_EDITING_UI_OK`（颈根共享锁骨同步、骨盆骨段双端同步、双髋 offset 宽度保持、移动子树、镜像+两次单步撤销、Esc 取消、8 px 命中/28 px 不命中、正/侧/背/手焦点、实体球直径 11 px/pick 20 px）。
+  - `round10_pose_preview_ui.py`：`ROUND10_POSE_PREVIEW_UI_OK`（共享向量 neck/hips/thigh.L/mirror 逐点对比；FK 拖动投影变化；IK 可达弯角 77.643°、骨长误差 3e-8 m、目标误差 4e-8 m；过远 5.0° 夹紧、过近 150.0° 夹紧；指针拖末端更新目标；预览后版本数不变；局部隔离 2 骨；480×800 姿态面板 480/480 无横向溢出）。
+  - `round10_thick_snap_ui.py`：`ROUND10_THICK_SNAP_UI_OK`；`round10_legacy_confirm_ui.py`：`ROUND10_LEGACY_CONFIRM_UI_OK`（v0002 candidate/estimated，latest 仍 v0001；点人工确认后 v0002 published，原 GLB SHA 不变）。
+  - `round10_rest_roundtrip_probe.py`：`ROUND10_REST_ROUNDTRIP_OK`；bent_elbow 初绑→右肘 +10 mm→+12 mm→追加 `idle` 且回读 Godot 全片段，**未动端点最大漂移 0.0 m、共享点最大间隙 0.0 m**；CSV `docs/warfire_asset_studio/evidence/round10/rest_endpoint_roundtrip.csv`、summary `rest_roundtrip_summary.json`。
+  - 既有 UI：`round9_bone_editor_ui.py` `ROUND9_BONE_EDITOR_UI_OK`；`round9_settings_ui.py` `ROUND9_SETTINGS_UI_OK`；`ui_smoke.py` `UI_SMOKE_OK`（18 图/0 error）。本轮未重新执行 R9-01 之外的提示词 3/4，也不宣称 52 根精细模板或手指验证完成；手指/指缝在 `standard_humanoid_18` 中无对应骨骼，留待后续精细模板，不伪造结果。
+- **已知边界**：仍未用真实复杂正式美术完成人工验收；未做新拟合精度阈值、52 根模板、手指自动绑定、Blender 4.3.2 兼容；真实用户的原始文件未修改；Release 包同步结果见 `docs/warfire_asset_studio/PACKAGING.md` 与 `docs/STATUS.md` 本轮记录。**R10 全部条目与 R9-03/R9-04/R9-05 均保持“整改中/待复验”，等待监督方独立复验后关闭。**
 
 ## R9-02 用户反馈追加：中文骨骼标签与缩放跟随（2026-12-27，整改中 / 待复验）
 

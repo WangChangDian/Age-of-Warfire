@@ -85,6 +85,27 @@ class P2BatchBase(unittest.TestCase):
     def client(self):
         return TestClient(create_app(self.settings))
 
+    def ensure_authoritative_rig(self, client: TestClient, asset_id: str) -> str:
+        """Recover a legacy rig into v2 and complete required human confirmation."""
+        created = client.post(
+            "/api/jobs", headers=AUTH,
+            json={"type": "rig", "asset_id": asset_id, "params": {}},
+        )
+        self.assertEqual(created.status_code, 200, created.text)
+        done = self.wait_job(client, created.json()["id"], timeout=120)
+        self.assertEqual(done["state"], "passed", done.get("error_message"))
+        version = str(done["result"]["version"])
+        if done["result"].get("candidate"):
+            confirmed = client.post(
+                f"/api/assets/{asset_id}/versions/{version}/confirm", headers=AUTH,
+                json={"actor": "p2-test", "reason": "确认 legacy rig 的估算 rest 后继续派生"},
+            )
+            self.assertEqual(confirmed.status_code, 200, confirmed.text)
+        detail = client.get(f"/api/assets/{asset_id}", headers=AUTH).json()
+        self.assertEqual(detail["latest_version"], version)
+        self.assertTrue(detail["latest"]["manifest"]["rest_record"])
+        return version
+
     def import_bytes(self, client: TestClient, path: Path, *, name: str, kind: str = "unit", civilization: str = "egypt", unit_type: str = "infantry") -> dict:
         response = client.post(
             "/api/assets/import",
@@ -359,6 +380,7 @@ class P2RealPipelineTests(P2BatchBase):
             self.assertTrue(inspect_glb(scaled_glb)["ok"])
             scaled_asset = self.import_bytes(client, scaled_glb, name="P2 不同身高人形")
             scaled_id = scaled_asset["id"]
+            self.ensure_authoritative_rig(client, scaled_id)
             scaled_snap = client.post("/api/batches", headers=AUTH, json={
                 "name": "身高复用动作",
                 "asset_ids": [scaled_id], "selected_asset_ids": [scaled_id],
@@ -376,6 +398,7 @@ class P2RealPipelineTests(P2BatchBase):
     def test_external_static_equipment_glb_is_really_attached(self) -> None:
         with self.client() as client:
             asset_id = self.import_bytes(client, FIXTURES / "mannequin_rig.glb", name="外部装备测试")["id"]
+            self.ensure_authoritative_rig(client, asset_id)
             items = [{
                 "slot": "hand.R",
                 "equipment_id": "equipment.bronze_sword",

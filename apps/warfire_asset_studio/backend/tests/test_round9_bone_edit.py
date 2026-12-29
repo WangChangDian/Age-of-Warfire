@@ -22,7 +22,7 @@ from warfire_asset_studio.subprocess_env import clean_subprocess_env
 REPO = Path(__file__).resolve().parents[4]
 MANNEQUIN_RIG = REPO / "WarfireAssetStudio" / "examples" / "mannequin_rig.glb"
 TEXTURED_MESH = Path(
-    os.environ.get("WAS_R9_TEXTURED_MESH") or "/Users/wangchangdian/Downloads/textured_mesh.glb"
+    os.environ.get("WAS_R9_TEXTURED_MESH") or "/Users/wangchangdian/Downloads/埃及模型/战士/textured_mesh.glb"
 )
 BLENDER = os.environ.get("WAS_BLENDER_PATH") or "/Applications/Blender.app/Contents/MacOS/Blender"
 GODOT = os.environ.get("WAS_GODOT_PATH") or "/Applications/Godot.app/Contents/MacOS/Godot"
@@ -192,7 +192,12 @@ class R9BoneEditBackendTests(unittest.TestCase):
             self.assertEqual(migration["weight_validation"]["unweighted_vertices"], 0)
             self.assertLessEqual(migration["weight_validation"]["max_influences"], 4)
             self.assertLessEqual(migration["weight_validation"]["max_weight_error"], 1e-5)
-            self.assertTrue(migration["recalculated"])
+            self.assertEqual(bone_edit["weight_policy"], "preserve")
+            self.assertEqual(migration["policy"], "preserve")
+            self.assertFalse(migration["recalculated"])
+            self.assertTrue(migration["preserved"])
+            self.assertEqual(migration["changed_vertices"], 0)
+            self.assertEqual(migration["before_digest"], migration["after_digest"])
             checks = manifest["godot"]["result"]["deformation_checks"]
             self.assertEqual(set(checks), {"elbow_test"})
             self.assertTrue(checks["elbow_test"]["passed"])
@@ -289,7 +294,9 @@ class R9BoneEditScriptRoundTripTests(unittest.TestCase):
         self.assertEqual(first["changed_bones"], ["hand.R"])
         for actual, expected in zip(first["rest_pose"]["hand.R"]["tail"], first_tail):
             self.assertTrue(math.isclose(actual, expected, abs_tol=1e-4), (first["rest_pose"]["hand.R"]["tail"], first_tail))
-        self.assertTrue(first["weight_migration"]["recalculated"])
+        self.assertEqual(first["weight_migration"]["policy"], "preserve")
+        self.assertFalse(first["weight_migration"]["recalculated"])
+        self.assertEqual(first["weight_migration"]["changed_vertices"], 0)
         self.assertEqual(first["weight_migration"]["weight_validation"]["unweighted_vertices"], 0)
 
         second_input = first_output
@@ -305,10 +312,6 @@ class R9BoneEditScriptRoundTripTests(unittest.TestCase):
             self.assertTrue(math.isclose(actual, expected, abs_tol=1e-4), (second["rest_pose"]["hand.R"]["tail"], second_tail))
 
 
-@unittest.skipUnless(
-    Path(BLENDER).is_file() and Path(GODOT).is_file() and TEXTURED_MESH.is_file(),
-    "缺少 Blender、Godot 或原始 textured_mesh.glb，无法运行真实临时副本链路",
-)
 class R9TexturedMeshBoneEditTests(unittest.TestCase):
     setUp = R9BoneEditBackendTests.setUp
     tearDown = R9BoneEditBackendTests.tearDown
@@ -317,6 +320,9 @@ class R9TexturedMeshBoneEditTests(unittest.TestCase):
     _import_fixture = R9BoneEditBackendTests._import_fixture
 
     def test_textured_mesh_copy_rig_bone_edit_candidate_without_touching_original(self) -> None:
+        self.assertTrue(Path(BLENDER).is_file(), "缺少 Blender 5.3.1")
+        self.assertTrue(Path(GODOT).is_file(), "缺少 Godot 4.8")
+        self.assertTrue(TEXTURED_MESH.is_file(), f"缺少原始用户资产，请设置 WAS_R9_TEXTURED_MESH: {TEXTURED_MESH}")
         original_sha = sha256_file(TEXTURED_MESH)
         with self._client() as client:
             copy_path = _copy_private(TEXTURED_MESH, self.root / "private-textured" / "textured_mesh.glb")

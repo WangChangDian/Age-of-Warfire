@@ -1,6 +1,6 @@
 # 发给 Codex 的启动指令
 
-现在开始实施 Warfire Asset Studio。以当前打开的 Warfire 游戏与资产生产线仓库为目标，读取旁边 WAS_Codex_v1 交接包的 README、docs、ui/specs、ui/screens.json 和目标仓库的 AGENTS.md。按现有仓库约定工作，保留已有修改。若当前只打开了资料包，先在授权工作区定位实际项目。找不到生产仓库时，只做独立验证与接口映射草案，明确返回所缺路径，禁止凭空创建平行生产引擎。
+现在开始实施 Warfire Asset Studio。以当前打开的 Warfire 游戏与资产生产线仓库为目标，读取/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/WarfireAssetStudio 交接包的 README、docs、ui/specs、ui/screens.json 和目标仓库的 AGENTS.md。按现有仓库约定工作，保留已有修改。若当前只打开了资料包，先在授权工作区定位实际项目。找不到生产仓库时，只做独立验证与接口映射草案，明确返回所缺路径，禁止凭空创建平行生产引擎。
 
 先做 P0 仓库核对和 P1 离线可运行版本。直接编写、测试和修正代码，不要停在重新拟计划。优先复用现有 Warfire Studio、Asset Orchestrator、任务状态、Provider Adapter、Schema、Validator、Blender 脚本及 Godot 验收工程。先找已有入口和测试，再做最小增量。已有等价技术栈保持不变，缺失时按 01_PLAN 选择。界面中文，按原图还原，不能用整张截图代替可操作界面。
 

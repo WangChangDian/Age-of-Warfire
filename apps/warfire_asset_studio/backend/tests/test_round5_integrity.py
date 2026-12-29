@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 import shutil
 import struct
 import tempfile
@@ -20,7 +21,7 @@ from warfire_asset_studio.godot_verify import verify_glb
 REPO = Path(__file__).resolve().parents[4]
 BASELINE = REPO / "WarfireAssetStudio" / "baseline" / "cases"
 GODOT = "/Applications/Godot.app/Contents/MacOS/Godot"
-DOWNLOADS = Path("/Users/wangchangdian/Downloads")
+WHITE_MESH = Path(os.environ.get("WAS_R5_WHITE_MESH") or "/Users/wangchangdian/Downloads/埃及模型/战士/white_mesh.glb")
 WHITE_MESH_SHA = "22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291"
 TEXTURED_MESH_SHA = "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8"
 TOKEN = "round5-integrity-token"
@@ -190,9 +191,8 @@ class Round5SkinAndUvTests(unittest.TestCase):
         self.assertEqual(report["rig"]["has_skin"], False)
 
     def test_user_white_mesh_admitted_with_visible_topology_warnings(self) -> None:
-        path = DOWNLOADS / "white_mesh.glb"
-        if not path.is_file():
-            self.skipTest("用户 white_mesh.glb 不存在")
+        path = WHITE_MESH
+        self.assertTrue(path.is_file(), f"缺少用户 white_mesh.glb，请设置 WAS_R5_WHITE_MESH: {path}")
         before = sha256_file(path)
         self.assertEqual(before, WHITE_MESH_SHA)
         report = inspect_glb(path)

@@ -28,6 +28,18 @@ TOKEN = "was-test-token"
 AUTH = {"Authorization": f"Bearer {TOKEN}"}
 
 
+def _glb_bin_chunk(path: Path) -> bytes:
+    raw = path.read_bytes()
+    json_len = struct.unpack_from("<I", raw, 12)[0]
+    offset = 20 + json_len
+    while offset + 8 <= len(raw):
+        length, kind = struct.unpack_from("<I4s", raw, offset)
+        if kind == b"BIN\x00":
+            return raw[offset + 8 : offset + 8 + length]
+        offset += 8 + length
+    raise AssertionError(f"GLB 缺少 BIN chunk: {path}")
+
+
 class P1EndToEndTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory(prefix="was_p1_")
@@ -57,6 +69,18 @@ class P1EndToEndTests(unittest.TestCase):
                 return job
             time.sleep(0.2)
         self.fail(f"job timeout: {job_id}")
+
+    def confirm_candidate_if_needed(self, client: TestClient, asset_id: str, job: dict) -> None:
+        result = job.get("result") or {}
+        if not result.get("candidate"):
+            return
+        version = str(result.get("version") or "")
+        response = client.post(
+            f"/api/assets/{asset_id}/versions/{version}/confirm",
+            headers=AUTH,
+            json={"actor": "p1-test", "reason": "确认估算 rest 候选后检查发布产物"},
+        )
+        self.assertEqual(response.status_code, 200, response.text)
 
     def import_bytes(self, client: TestClient, path: Path, *, name: str, kind: str) -> dict:
         response = client.post(
@@ -186,9 +210,17 @@ class P1EndToEndTests(unittest.TestCase):
             self.assertEqual(done["state"], "passed", done.get("error_message"))
             self.assertTrue(done["result"]["reused_existing_rig"])
             self.assertEqual(done["result"]["version"], "v0002")
+            self.assertTrue(done["result"].get("candidate"))
+            self.confirm_candidate_if_needed(client, asset_id, done)
             detail = client.get(f"/api/assets/{asset_id}", headers=AUTH).json()
             published = next(v for v in detail["versions"] if v["version"] == "v0002")
-            self.assertEqual(sha256_file(Path(published["glb_path"])), source_sha)
+            published_path = Path(published["glb_path"])
+            self.assertEqual(sha256_file(source), source_sha, "复用路径不得改写原始交接 GLB")
+            self.assertNotEqual(sha256_file(published_path), source_sha, "新版本必须注入版本化 was_bone_rest，不能与旧字节伪装同一结果")
+            self.assertEqual(_glb_bin_chunk(source), _glb_bin_chunk(published_path), "新增元数据不得重写网格/动画二进制载荷")
+            self.assertEqual(published["manifest"]["glb"]["sha256"], sha256_file(published_path))
+            self.assertEqual((published["manifest"].get("rest_record") or {}).get("schema_version"), 2)
+            self.assertEqual(((inspect_glb(published_path).get("rig") or {}).get("rest_metadata") or {}).get("status"), "valid_v2")
             self.assertEqual(published["manifest"]["rig"]["reused_existing_rig"], True)
             self.assertEqual(published["manifest"]["godot"]["result"]["bones"], 18)
             self.assertEqual(published["manifest"]["godot"]["result"]["clips"], ["elbow_test"])
@@ -206,9 +238,17 @@ class P1EndToEndTests(unittest.TestCase):
             done = self.wait_job(client, job["id"])
             self.assertEqual(done["state"], "passed", done.get("error_message"))
             self.assertTrue(done["result"]["reused_existing_rig"])
+            self.assertEqual(done["result"]["rest_estimated"], True)
+            self.confirm_candidate_if_needed(client, imported["asset"]["id"], done)
             detail = client.get(f"/api/assets/{imported['asset']['id']}", headers=AUTH).json()
             published = next(v for v in detail["versions"] if v["version"] == "v0002")
-            self.assertEqual(sha256_file(Path(published["glb_path"])), source_sha)
+            published_path = Path(published["glb_path"])
+            self.assertEqual(sha256_file(source), source_sha, "复用路径不得改写原始基线 GLB")
+            self.assertNotEqual(sha256_file(published_path), source_sha)
+            self.assertEqual(_glb_bin_chunk(source), _glb_bin_chunk(published_path))
+            self.assertEqual(published["manifest"]["glb"]["sha256"], sha256_file(published_path))
+            self.assertEqual((published["manifest"].get("rest_record") or {}).get("schema_version"), 2)
+            self.assertEqual(((inspect_glb(published_path).get("rig") or {}).get("rest_metadata") or {}).get("status"), "valid_v2")
             self.assertEqual(published["manifest"]["actions"], ["bend"])
             godot = published["manifest"]["godot"]["result"]
             self.assertEqual(godot["bones"], 2)

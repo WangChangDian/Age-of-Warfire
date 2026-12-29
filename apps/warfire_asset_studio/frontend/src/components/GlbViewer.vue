@@ -4,8 +4,10 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { acquireCachedBlobUrl, isAbortError, releaseCachedBlobUrl } from '../api'
+import { applyBoneEdit } from '../boneTopology'
+import { solveTwoBoneIk, twoBoneLengthError } from '../twoBoneIk'
 import { BoneOverlay, cloneBoneRestMap, type BonePickPart } from '../threeBoneOverlay'
-import type { BoneRestMap } from '../types'
+import type { BoneRestMap, BoneTopologyFrame, Vec3 } from '../types'
 import {
   markModelDisposed,
   markRenderLoopStarted,
@@ -38,7 +40,18 @@ const props = withDefaults(defineProps<{
   brushMode?: 'add' | 'subtract' | 'smooth'
   boneEdit?: boolean
   boneRest?: BoneRestMap | null
+  boneSubtreeMove?: boolean
+  boneIsolate?: boolean
+  posePreview?: boolean
+  poseMode?: 'fk' | 'ik'
+  poseBone?: string | null
+  poseFkRotation?: Vec3
+  poseIkChain?: [string, string, string] | null
+  poseIkTarget?: Vec3 | null
+  poseIkPole?: Vec3 | null
   selectedBone?: string | null
+  focusBone?: string | null
+  focusNonce?: number
   snapStep?: number
   snapToMesh?: boolean
   skeletonXray?: boolean
@@ -70,7 +83,18 @@ const props = withDefaults(defineProps<{
   brushMode: 'add',
   boneEdit: false,
   boneRest: null,
+  boneSubtreeMove: false,
+  boneIsolate: false,
+  posePreview: false,
+  poseMode: 'fk',
+  poseBone: null,
+  poseFkRotation: () => [0, 0, 0] as Vec3,
+  poseIkChain: null,
+  poseIkTarget: null,
+  poseIkPole: () => [0, 0, -1] as Vec3,
   selectedBone: null,
+  focusBone: null,
+  focusNonce: 0,
   snapStep: 0.01,
   snapToMesh: true,
   skeletonXray: true,
@@ -87,9 +111,11 @@ const emit = defineEmits<{
   (e: 'ended'): void
   (e: 'camera', value: { yaw: number; elevation: number; distance: number; target: number[] }): void
   (e: 'brush', value: { center: number[]; radius: number; strength: number; mode: string; mesh: string }): void
-  (e: 'bones-ready', value: { base: BoneRestMap; current: BoneRestMap }): void
+  (e: 'bones-ready', value: { base: BoneRestMap; current: BoneRestMap; frame?: BoneTopologyFrame }): void
   (e: 'bone-select', value: { bone: string; part: BonePickPart }): void
   (e: 'bone-change', value: { bones: BoneRestMap; commit: boolean; reason: string; bone: string; part: BonePickPart }): void
+  (e: 'pose-state', value: Record<string, unknown>): void
+  (e: 'pose-target', value: { target: Vec3 }): void
 }>()
 
 const host = ref<HTMLDivElement | null>(null)
@@ -146,11 +172,13 @@ let boneDrag: {
   startRest: BoneRestMap
   plane: THREE.Plane
   startWorld: THREE.Vector3
-  startSnap: THREE.Vector3
-  lastSnapDelta: THREE.Vector3 | null
-  snappedToMesh: boolean
+  startAnchor: THREE.Vector3
+  lastSnapPoint: THREE.Vector3 | null
+  lastSnapDepth: number | null
+  snapAmbiguous: boolean
   changed: boolean
 } | null = null
+let poseDrag: { pointerId: number; plane: THREE.Plane; startTarget: Vec3; chain: [string, string, string] } | null = null
 let boneClickCandidate: { pointerId: number; bone: string; part: BonePickPart; x: number; y: number } | null = null
 let hoveredBone: string | null = null
 const modelMaterialOriginals = new Map<THREE.Material, { transparent: boolean; opacity: number; depthWrite: boolean }>()
@@ -313,6 +341,7 @@ function disposeBoneOverlay(): void {
   boneOverlay?.dispose()
   boneOverlay = null
   boneDrag = null
+  poseDrag = null
   boneClickCandidate = null
   hoveredBone = null
 }
@@ -514,6 +543,32 @@ function applyCameraView(direction = 'SE'): void {
   needsRender = true
 }
 
+function applyBoneFocus(name: string | null | undefined): void {
+  if (!name || !camera || !controls || !boneOverlay) return
+  const node = boneOverlay.getRestMap()[name]
+  if (!node) return
+  const head = new THREE.Vector3(...node.head)
+  const tail = new THREE.Vector3(...node.tail)
+  const target = head.clone().lerp(tail, 0.5)
+  const boneLength = head.distanceTo(tail)
+  const direction = camera.position.clone().sub(controls.target)
+  if (direction.lengthSq() <= 1e-10) direction.set(0, 0, 1)
+  direction.normalize()
+  const distance = THREE.MathUtils.clamp(
+    Math.max(boneLength * 5.2, modelRadius * 0.85),
+    0.7,
+    Math.max(2.0, modelRadius * 4.0),
+  )
+  controls.target.copy(target)
+  camera.position.copy(target).addScaledVector(direction, distance)
+  camera.near = Math.max(0.005, distance / 120)
+  camera.far = Math.max(100, distance * 60)
+  camera.updateProjectionMatrix()
+  controls.update()
+  activeCameraDistance.value = distance
+  needsRender = true
+}
+
 function updateGrid(): void {
   if (!scene) return
   if (gridHelper) {
@@ -555,6 +610,7 @@ function applyBoneOverlayAppearance(): void {
     opacity: Math.max(0.15, Math.min(1, Number(props.skeletonOpacity) || 0.84)),
     showLabels: Boolean(props.showBoneLabels),
   })
+  boneOverlay.setIsolation(props.boneIsolate && props.boneEdit ? (props.selectedBone || null) : null)
   needsRender = true
 }
 
@@ -594,7 +650,9 @@ function buildBoneOverlay(): void {
   disposeBoneOverlay()
   if (!scene || !model) return
   boneOverlay = new BoneOverlay(scene)
+  boneOverlay.setOccluder(model)
   const ready = boneOverlay.build(model, modelRadius, props.boneRest)
+  if (camera && renderer) boneOverlay.setSpatialView(camera, renderer.domElement.clientHeight)
   applyBoneOverlayAppearance()
   const editableRest = props.boneEdit
     ? cloneBoneRestMap(props.boneRest || ready.base)
@@ -606,7 +664,9 @@ function buildBoneOverlay(): void {
     boneOverlay.setRestMode(false)
     boneOverlay.setRestOverride(props.boneRest, false)
   }
-  emit('bones-ready', { base: ready.base, current: cloneBoneRestMap(editableRest || ready.current) })
+  applyBoneOverlayAppearance()
+  if (props.posePreview) applyPosePreview()
+  emit('bones-ready', { base: ready.base, current: cloneBoneRestMap(editableRest || ready.current), frame: boneOverlay.getTopologyFrame() })
   needsRender = true
 }
 
@@ -632,6 +692,10 @@ function restoreBoneOverlayAnimation(): void {
 
 function setClip(name: string | null | undefined, seekTime = props.time): void {
   if (!mixer || !actions.size) return
+  if (props.posePreview) {
+    if (activeAction) activeAction.paused = true
+    return
+  }
   const nextName = name && actions.has(name) ? name : clipNames.value[0]
   if (!nextName) return
   const next = actions.get(nextName)
@@ -688,6 +752,17 @@ const BONE_SCREEN_DIAGNOSTIC_KEYS = [
   'boneCalloutVisible',
   'boneCalloutStart',
   'boneCalloutEnd',
+  'boneJointDiameter',
+  'boneSegmentDiameter',
+  'bonePickDiameter',
+  'boneRestStatus',
+  'boneRestSignature',
+  'boneJointVisualCount',
+  'boneEndpointCount',
+  'boneOffsetBranchCount',
+  'bonePickTargetCount',
+  'boneIsolatedCount',
+  'boneIsolateBone',
 ] as const
 
 function clearBoneScreenDiagnostics(root: HTMLElement): void {
@@ -697,15 +772,15 @@ function clearBoneScreenDiagnostics(root: HTMLElement): void {
 function updateSelectedBoneScreenDiagnostics(): void {
   const root = host.value?.closest('.glb-viewer') as HTMLElement | null
   if (!root) return
-  if (!props.boneEdit || !props.selectedBone || !boneOverlay || !camera || !renderer) {
+  if ((!props.boneEdit && !props.posePreview) || !props.selectedBone || !boneOverlay || !camera || !renderer) {
     clearBoneScreenDiagnostics(root)
     return
   }
   const activeBoneOverlay = boneOverlay
   const activeCamera = camera
   const activeRenderer = renderer
-  const rest = activeBoneOverlay.getRestMap()[props.selectedBone]
-  if (!rest) {
+  const endpoints = activeBoneOverlay.getDisplayedBoneEndpoints(props.selectedBone)
+  if (!endpoints) {
     clearBoneScreenDiagnostics(root)
     return
   }
@@ -716,8 +791,8 @@ function updateSelectedBoneScreenDiagnostics(): void {
     return [(ndc.x + 1) * 0.5 * width, (1 - ndc.y) * 0.5 * height]
   }
   const project = (point: [number, number, number]): [number, number] => projectVector(new THREE.Vector3(point[0], point[1], point[2]))
-  const head = project(rest.head)
-  const tail = project(rest.tail)
+  const head = projectVector(endpoints.head)
+  const tail = projectVector(endpoints.tail)
   root.dataset.boneHeadScreen = `${head[0].toFixed(2)},${head[1].toFixed(2)}`
   root.dataset.boneTailScreen = `${tail[0].toFixed(2)},${tail[1].toFixed(2)}`
   const label = activeBoneOverlay.getLabelMetrics(props.selectedBone)
@@ -752,9 +827,260 @@ function updateSelectedBoneScreenDiagnostics(): void {
     delete root.dataset.boneCalloutStart
     delete root.dataset.boneCalloutEnd
   }
+  const visualMetrics = activeBoneOverlay.getBoneVisualMetrics(props.selectedBone)
+  if (visualMetrics) {
+    root.dataset.boneJointDiameter = visualMetrics.jointDiameterPx.toFixed(2)
+    root.dataset.boneSegmentDiameter = visualMetrics.segmentDiameterPx.toFixed(2)
+    root.dataset.bonePickDiameter = visualMetrics.pickDiameterPx.toFixed(2)
+  } else {
+    delete root.dataset.boneJointDiameter
+    delete root.dataset.boneSegmentDiameter
+    delete root.dataset.bonePickDiameter
+  }
+  const restMeta = activeBoneOverlay.getRestMetadataInfo()
+  root.dataset.boneRestStatus = restMeta.status
+  root.dataset.boneRestSignature = restMeta.signature || ''
+  const topology = activeBoneOverlay.getTopologyMetrics()
+  root.dataset.boneJointVisualCount = String(topology.jointVisualCount)
+  root.dataset.boneEndpointCount = String(topology.endpointCount)
+  root.dataset.boneOffsetBranchCount = String(topology.offsetBranchCount)
+  root.dataset.bonePickTargetCount = String(topology.pickTargetCount)
+  root.dataset.boneIsolatedCount = String(topology.isolatedBoneCount)
+  root.dataset.boneIsolateBone = topology.isolateBone || ''
 }
 
-function modelSnapPoint(raycaster: THREE.Raycaster): THREE.Vector3 | null {
+interface ModelSnapResult {
+  point: THREE.Vector3
+  depth: number
+  thickness: number
+  ambiguous: boolean
+  candidateCount: number
+}
+
+const POSE_DIAGNOSTIC_KEYS = [
+  'posePreview',
+  'poseMode',
+  'poseIkReachable',
+  'poseIkClamped',
+  'poseIkReason',
+  'poseIkBendAngle',
+  'poseIkTargetError',
+  'poseBoneLengthError',
+  'poseBoneRestDirty',
+  'poseFkRotation',
+  'poseIkAdjustedTarget',
+  'poseIkRoot',
+  'poseIkEnd',
+  'poseFkHead',
+  'poseFkTail',
+] as const
+
+function writeBoneSnapDiagnostics(values: Record<string, string | number | boolean>): void {
+  const root = host.value?.closest('.glb-viewer') as HTMLElement | null
+  if (!root) return
+  for (const [key, value] of Object.entries(values)) {
+    root.dataset[key] = typeof value === 'boolean' ? (value ? 'true' : 'false') : String(value)
+  }
+}
+
+function clearPoseDiagnostics(): void {
+  const root = host.value?.closest('.glb-viewer') as HTMLElement | null
+  if (!root) return
+  for (const key of POSE_DIAGNOSTIC_KEYS) delete root.dataset[key]
+}
+
+function writePoseDiagnostics(values: Record<string, string | number | boolean>): void {
+  const root = host.value?.closest('.glb-viewer') as HTMLElement | null
+  if (!root) return
+  clearPoseDiagnostics()
+  for (const [key, value] of Object.entries(values)) {
+    root.dataset[key] = typeof value === 'boolean' ? (value ? 'true' : 'false') : String(value)
+  }
+}
+
+function vecFrom(value: Vec3): THREE.Vector3 {
+  return new THREE.Vector3(Number(value[0]) || 0, Number(value[1]) || 0, Number(value[2]) || 0)
+}
+
+function setBoneWorldQuaternion(bone: THREE.Bone, desiredWorld: THREE.Quaternion): void {
+  const parentWorld = bone.parent
+    ? bone.parent.getWorldQuaternion(new THREE.Quaternion())
+    : new THREE.Quaternion()
+  bone.quaternion.copy(parentWorld.invert().multiply(desiredWorld))
+  bone.updateMatrixWorld(true)
+}
+
+function aimBoneTowardWorldPoint(bone: THREE.Bone, child: THREE.Bone, targetWorld: THREE.Vector3): boolean {
+  bone.updateWorldMatrix(true, false)
+  child.updateWorldMatrix(true, false)
+  const head = bone.getWorldPosition(new THREE.Vector3())
+  const currentChild = child.getWorldPosition(new THREE.Vector3())
+  const currentDirection = currentChild.clone().sub(head)
+  const desiredDirection = targetWorld.clone().sub(head)
+  if (currentDirection.lengthSq() <= 1e-12 || desiredDirection.lengthSq() <= 1e-12) return false
+  const delta = new THREE.Quaternion().setFromUnitVectors(
+    currentDirection.normalize(),
+    desiredDirection.normalize(),
+  )
+  const currentWorld = bone.getWorldQuaternion(new THREE.Quaternion())
+  const desiredWorld = delta.multiply(currentWorld)
+  setBoneWorldQuaternion(bone, desiredWorld)
+  return true
+}
+
+function resetPoseBones(): void {
+  if (!boneOverlay) return
+  boneOverlay.restoreBaseSkeleton()
+  model?.updateMatrixWorld(true)
+}
+
+function applyPosePreview(): void {
+  if (!boneOverlay || !model) return
+  if (!props.posePreview) {
+    resetPoseBones()
+    boneOverlay.setRestMode(Boolean(props.boneEdit))
+    clearPoseDiagnostics()
+    needsRender = true
+    return
+  }
+  boneOverlay.setRestMode(false)
+  resetPoseBones()
+  const primary = boneOverlay.getSkeleton()
+  if (!primary) return
+  const reportBase: Record<string, unknown> = {
+    mode: props.poseMode,
+    restDirty: false,
+    writeBack: false,
+  }
+  if (props.poseMode === 'fk') {
+    const bone = boneOverlay.getBoneObject(props.poseBone)
+    if (!bone) {
+      writePoseDiagnostics({ posePreview: true, poseMode: 'fk', poseBoneRestDirty: false })
+      emit('pose-state', { ...reportBase, ok: false, error: 'fk_bone_missing' })
+      return
+    }
+    const rotation = props.poseFkRotation || [0, 0, 0]
+    const delta = new THREE.Quaternion().setFromEuler(new THREE.Euler(
+      THREE.MathUtils.degToRad(Number(rotation[0]) || 0),
+      THREE.MathUtils.degToRad(Number(rotation[1]) || 0),
+      THREE.MathUtils.degToRad(Number(rotation[2]) || 0),
+      'XYZ',
+    ))
+    bone.quaternion.multiply(delta)
+    bone.updateMatrix()
+    model.updateMatrixWorld(true)
+    boneOverlay.update(false)
+    const displayed = props.poseBone ? boneOverlay.getDisplayedBoneEndpoints(props.poseBone) : null
+    writePoseDiagnostics({
+      posePreview: true,
+      poseMode: 'fk',
+      poseFkRotation: `${rotation[0]},${rotation[1]},${rotation[2]}`,
+      poseBoneRestDirty: false,
+      ...(displayed ? {
+        poseFkHead: displayed.head.toArray().map((value) => value.toFixed(6)).join(','),
+        poseFkTail: displayed.tail.toArray().map((value) => value.toFixed(6)).join(','),
+      } : {}),
+    })
+    emit('pose-state', { ...reportBase, ok: true, bone: props.poseBone, rotation: [...rotation] })
+    needsRender = true
+    return
+  }
+  const chain = props.poseIkChain
+  if (!chain || chain.length !== 3) {
+    writePoseDiagnostics({ posePreview: true, poseMode: 'ik', poseBoneRestDirty: false })
+    emit('pose-state', { ...reportBase, ok: false, error: 'ik_chain_binding_required' })
+    return
+  }
+  const root = boneOverlay.getBoneObject(chain[0])
+  const mid = boneOverlay.getBoneObject(chain[1])
+  const end = boneOverlay.getBoneObject(chain[2])
+  if (!root || !mid || !end) {
+    writePoseDiagnostics({ posePreview: true, poseMode: 'ik', poseBoneRestDirty: false })
+    emit('pose-state', { ...reportBase, ok: false, error: 'ik_chain_missing' })
+    return
+  }
+  const rootWorld = root.getWorldPosition(new THREE.Vector3())
+  const midWorld = mid.getWorldPosition(new THREE.Vector3())
+  const endWorld = end.getWorldPosition(new THREE.Vector3())
+  const upperLength = rootWorld.distanceTo(midWorld)
+  const lowerLength = midWorld.distanceTo(endWorld)
+  const requestedTarget = props.poseIkTarget ? vecFrom(props.poseIkTarget) : endWorld.clone()
+  const pole = props.poseIkPole ? vecFrom(props.poseIkPole) : new THREE.Vector3(0, 0, -1)
+  const result = solveTwoBoneIk({
+    root: rootWorld.toArray() as Vec3,
+    mid: midWorld.toArray() as Vec3,
+    end: endWorld.toArray() as Vec3,
+    target: requestedTarget.toArray() as Vec3,
+    pole: pole.toArray() as Vec3,
+    minBendDeg: chain[0].startsWith('thigh') ? 3 : 5,
+    maxBendDeg: 150,
+  })
+  let applyError: string | null = null
+  if (!result.ok) {
+    applyError = result.reason
+  } else {
+    const baseEndWorldQuat = chain[2].startsWith('foot')
+      ? end.getWorldQuaternion(new THREE.Quaternion())
+      : null
+    const midTarget = new THREE.Vector3(...result.mid)
+    const endTarget = new THREE.Vector3(...result.end)
+    aimBoneTowardWorldPoint(root, mid, midTarget)
+    model.updateMatrixWorld(true)
+    aimBoneTowardWorldPoint(mid, end, endTarget)
+    model.updateMatrixWorld(true)
+    if (baseEndWorldQuat) setBoneWorldQuaternion(end, baseEndWorldQuat)
+    model.updateMatrixWorld(true)
+    boneOverlay.update(false)
+  }
+  const actualRoot = root.getWorldPosition(new THREE.Vector3()).toArray() as Vec3
+  const actualMid = mid.getWorldPosition(new THREE.Vector3()).toArray() as Vec3
+  const actualEnd = end.getWorldPosition(new THREE.Vector3()).toArray() as Vec3
+  const lengthError = twoBoneLengthError({ root: actualRoot, mid: actualMid, end: actualEnd }, upperLength, lowerLength).maxError
+  const targetError = new THREE.Vector3(...actualEnd).distanceTo(new THREE.Vector3(...result.adjustedTarget))
+  const geometryFailed = !Number.isFinite(lengthError) || !Number.isFinite(targetError) || lengthError > 2e-4 || targetError > 2e-4
+  if (geometryFailed) applyError = 'geometry_error'
+  const solvedOk = result.ok && !applyError && !geometryFailed
+  writePoseDiagnostics({
+    posePreview: true,
+    poseMode: 'ik',
+    poseIkReachable: result.reachable,
+    poseIkClamped: result.clamped,
+    poseIkReason: applyError || result.reason,
+    poseIkBendAngle: result.bendAngleDeg.toFixed(4),
+    poseIkTargetError: targetError.toFixed(8),
+    poseBoneLengthError: lengthError.toFixed(8),
+    poseBoneRestDirty: false,
+    poseIkAdjustedTarget: result.adjustedTarget.map((value) => value.toFixed(6)).join(','),
+    poseIkRoot: actualRoot.map((value) => value.toFixed(6)).join(','),
+    poseIkEnd: actualEnd.map((value) => value.toFixed(6)).join(','),
+  })
+  emit('pose-state', {
+    ...reportBase,
+    ok: solvedOk,
+    chain: [...chain],
+    reachable: result.reachable,
+    clamped: result.clamped,
+    reason: applyError || result.reason,
+    bendAngleDeg: result.bendAngleDeg,
+    requestedTarget: requestedTarget.toArray(),
+    adjustedTarget: result.adjustedTarget,
+    targetError,
+    boneLengthError: lengthError,
+    upperLength,
+    lowerLength,
+    root: actualRoot,
+    mid: actualMid,
+    end: actualEnd,
+    restDirty: false,
+  })
+  needsRender = true
+}
+
+function modelSnapPoint(
+  raycaster: THREE.Raycaster,
+  anchorWorld: THREE.Vector3,
+  lockedDepth: number | null = null,
+): ModelSnapResult | null {
   if (!model) return null
   const savedSides = new Map<THREE.Material, THREE.Side>()
   const forceDoubleSided = (material: THREE.Material | THREE.Material[]) => {
@@ -787,14 +1113,75 @@ function modelSnapPoint(raycaster: THREE.Raycaster): THREE.Vector3 | null {
     for (const [material, side] of savedSides) material.side = side
   }
   if (!hits.length) return null
-  const first = hits[0]
+  const ray = raycaster.ray
   const minGap = Math.max(0.0015, modelRadius * 0.0015)
-  const opposite = hits.slice(1).find((hit) => hit.distance > first.distance + minGap)
-  if (opposite) return first.point.clone().lerp(opposite.point, 0.5)
-  // Open/one-sided geometry: step just behind the visible surface instead of
-  // leaving the joint exactly on a face.
-  const inward = Math.min(0.05, Math.max(0.012, modelRadius * 0.025))
-  return first.point.clone().add(raycaster.ray.direction.clone().multiplyScalar(inward))
+  const maxThickness = Math.max(0.08, modelRadius * 0.72)
+  const byObject = new Map<THREE.Object3D, THREE.Intersection[]>()
+  for (const hit of hits) {
+    const list = byObject.get(hit.object) || []
+    list.push(hit)
+    byObject.set(hit.object, list)
+  }
+  const candidates: Array<{ point: THREE.Vector3; depth: number; thickness: number }> = []
+  for (const objectHits of byObject.values()) {
+    objectHits.sort((left, right) => left.distance - right.distance)
+    let front: THREE.Intersection | null = null
+    for (const hit of objectHits) {
+      if (!hit.face) {
+        front = null
+        continue
+      }
+      const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize()
+      const facing = normal.dot(ray.direction)
+      if (facing <= 0.02) {
+        if (!front) front = hit
+        continue
+      }
+      if (front) {
+        const thickness = hit.distance - front.distance
+        if (thickness > minGap && thickness <= maxThickness) {
+          const midpoint = front.point.clone().lerp(hit.point, 0.5)
+          candidates.push({
+            point: midpoint,
+            depth: midpoint.clone().sub(ray.origin).dot(ray.direction),
+            thickness,
+          })
+        }
+        front = null
+      }
+    }
+  }
+  if (!candidates.length) {
+    const first = hits[0]
+    const inward = Math.min(0.05, Math.max(0.012, modelRadius * 0.025))
+    const point = first.point.clone().add(ray.direction.clone().multiplyScalar(inward))
+    const depth = point.clone().sub(ray.origin).dot(ray.direction)
+    return { point, depth, thickness: inward * 2, ambiguous: false, candidateCount: 1 }
+  }
+  const anchorDepth = anchorWorld.clone().sub(ray.origin).dot(ray.direction)
+  candidates.sort((left, right) =>
+    (Math.abs(left.depth - anchorDepth) - Math.abs(right.depth - anchorDepth))
+    || (Math.abs(left.thickness - modelRadius * 0.16) - Math.abs(right.thickness - modelRadius * 0.16)),
+  )
+  const best = candidates[0]
+  // Every additional entry/exit pair along the same ray is another plausible
+  // surface (clothing layer, the opposite arm, or torso behind a limb).  A
+  // distance-only threshold misses overlapping arms when their shells are
+  // several centimetres apart, so once the anchor selects the first depth,
+  // lock that depth for the rest of the drag.
+  const ambiguous = candidates.length > 1
+  if (ambiguous) {
+    const depth = lockedDepth !== null && Number.isFinite(lockedDepth) ? lockedDepth : best.depth
+    const point = ray.origin.clone().addScaledVector(ray.direction, depth)
+    return { point, depth, thickness: best.thickness, ambiguous: true, candidateCount: candidates.length }
+  }
+  return {
+    point: best.point.clone(),
+    depth: best.depth,
+    thickness: best.thickness,
+    ambiguous: false,
+    candidateCount: candidates.length,
+  }
 }
 
 function snappedBoneDelta(delta: THREE.Vector3, rawStep: number, viewCamera: THREE.PerspectiveCamera): THREE.Vector3 {
@@ -808,39 +1195,40 @@ function snappedBoneDelta(delta: THREE.Vector3, rawStep: number, viewCamera: THR
   return right.multiplyScalar(dx).add(up.multiplyScalar(dy))
 }
 
-function applyBoneDelta(map: BoneRestMap, bone: string, part: BonePickPart, delta: THREE.Vector3): BoneRestMap {
-  const node = map[bone]
-  if (!node) return map
-  if (part === 'joint') {
-    const oldHead = new THREE.Vector3(...node.head)
-    const nextHead = oldHead.clone().add(delta)
-    node.head = [nextHead.x, nextHead.y, nextHead.z]
-    if (node.parent && map[node.parent]) {
-      const parent = map[node.parent]
-      const parentTail = new THREE.Vector3(...parent.tail)
-      if (parentTail.distanceTo(oldHead) <= 0.003) {
-        parent.tail = [nextHead.x, nextHead.y, nextHead.z]
-      }
-    }
-  } else {
-    const oldTail = new THREE.Vector3(...node.tail)
-    const nextTail = oldTail.clone().add(delta)
-    node.tail = [nextTail.x, nextTail.y, nextTail.z]
-    for (const child of Object.values(map)) {
-      if (child.parent !== bone) continue
-      const childHead = new THREE.Vector3(...child.head)
-      if (childHead.distanceTo(oldTail) <= 0.003) {
-        child.head = [nextTail.x, nextTail.y, nextTail.z]
-      }
-    }
-  }
-  return map
-}
 
 function onBonePointerDown(event: PointerEvent): void {
   if (!boneOverlay || !camera || !renderer || props.weightBrush || event.button !== 0) return
   const hit = raycastBone(event)
   if (!hit) return
+  if (
+    props.posePreview
+    && props.poseMode === 'ik'
+    && props.poseIkChain
+    && hit.bone === props.poseIkChain[2]
+    && (hit.part === 'joint' || hit.part === 'tail')
+  ) {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    if (controls) controls.enabled = false
+    camera.updateMatrixWorld()
+    const normal = camera.getWorldDirection(new THREE.Vector3()).normalize()
+    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, hit.point)
+    const fallbackTarget = (props.poseIkTarget || [hit.point.x, hit.point.y, hit.point.z]) as Vec3
+    poseDrag = {
+      pointerId: event.pointerId,
+      plane,
+      startTarget: [Number(fallbackTarget[0]), Number(fallbackTarget[1]), Number(fallbackTarget[2])],
+      chain: [...props.poseIkChain] as [string, string, string],
+    }
+    boneClickCandidate = null
+    try {
+      renderer.domElement.setPointerCapture(event.pointerId)
+    } catch {
+      // Synthetic tests do not always implement pointer capture.
+    }
+    renderer.domElement.style.cursor = 'grabbing'
+    return
+  }
   if (!props.boneEdit) {
     boneClickCandidate = {
       pointerId: event.pointerId,
@@ -858,15 +1246,13 @@ function onBonePointerDown(event: PointerEvent): void {
   const normal = camera.getWorldDirection(new THREE.Vector3()).normalize()
   const startRest = cloneBoneRestMap(props.boneRest || boneOverlay.getRestMap())
   const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, hit.point)
-  let startSnap = hit.point.clone()
-  let snappedToMesh = false
-  if (props.snapToMesh) {
-    const snapped = modelSnapPoint(boneRaycaster)
-    if (snapped) {
-      startSnap = snapped
-      snappedToMesh = true
-    }
-  }
+  const restNode = startRest[hit.bone]
+  if (!restNode) return
+  const startAnchor = hit.part === 'joint'
+    ? new THREE.Vector3(...restNode.head)
+    : hit.part === 'tail'
+      ? new THREE.Vector3(...restNode.tail)
+      : new THREE.Vector3(...restNode.head).lerp(new THREE.Vector3(...restNode.tail), 0.5)
   boneOverlay.setRestMode(true)
   boneOverlay.setRestOverride(startRest, true)
   boneOverlay.setSelected(hit.bone)
@@ -878,9 +1264,10 @@ function onBonePointerDown(event: PointerEvent): void {
     startRest,
     plane,
     startWorld: hit.point.clone(),
-    startSnap,
-    lastSnapDelta: null,
-    snappedToMesh,
+    startAnchor,
+    lastSnapPoint: null,
+    lastSnapDepth: null,
+    snapAmbiguous: false,
     changed: false,
   }
   boneClickCandidate = null
@@ -895,6 +1282,16 @@ function onBonePointerDown(event: PointerEvent): void {
 
 function onBonePointerMove(event: PointerEvent): void {
   if (!boneOverlay || !camera || !renderer || props.weightBrush) return
+  if (poseDrag) {
+    if (event.pointerId !== poseDrag.pointerId) return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    if (!updateBonePointer(event)) return
+    const point = new THREE.Vector3()
+    if (!boneRaycaster.ray.intersectPlane(poseDrag.plane, point)) return
+    emit('pose-target', { target: [point.x, point.y, point.z] })
+    return
+  }
   if (boneDrag) {
     if (event.pointerId !== boneDrag.pointerId) return
     event.preventDefault()
@@ -904,15 +1301,30 @@ function onBonePointerMove(event: PointerEvent): void {
     if (!boneRaycaster.ray.intersectPlane(boneDrag.plane, point)) return
     let delta: THREE.Vector3
     if (props.snapToMesh) {
-      const snapped = modelSnapPoint(boneRaycaster)
+      const snapped = modelSnapPoint(
+        boneRaycaster,
+        boneDrag.startAnchor,
+        boneDrag.snapAmbiguous ? boneDrag.lastSnapDepth : null,
+      )
       if (snapped) {
-        delta = snapped.sub(boneDrag.startSnap)
-        boneDrag.lastSnapDelta = delta.clone()
-        boneDrag.snappedToMesh = true
-      } else if (boneDrag.snappedToMesh && boneDrag.lastSnapDelta) {
-        // Keep the last interior sample instead of letting the joint poke out
-        // when the pointer leaves the silhouette.
-        delta = boneDrag.lastSnapDelta.clone()
+        boneDrag.lastSnapPoint = snapped.point.clone()
+        boneDrag.lastSnapDepth = snapped.depth
+        boneDrag.snapAmbiguous = snapped.ambiguous
+        const anchorDepth = boneDrag.startAnchor.clone().sub(boneRaycaster.ray.origin).dot(boneRaycaster.ray.direction)
+        writeBoneSnapDiagnostics({
+          boneSnapToMesh: true,
+          boneSnapThickness: snapped.thickness.toFixed(6),
+          boneSnapDepth: snapped.depth.toFixed(6),
+          boneSnapAnchorDepthDelta: Math.abs(snapped.depth - anchorDepth).toFixed(6),
+          boneSnapAmbiguous: snapped.ambiguous,
+          boneSnapCandidates: snapped.candidateCount,
+          boneSnapCenter: true,
+        })
+        // Snap the selected joint to the limb center instead of preserving
+        // the initial bone-to-surface depth offset.
+        delta = snapped.point.clone().sub(boneDrag.startAnchor)
+      } else if (boneDrag.lastSnapPoint) {
+        delta = boneDrag.lastSnapPoint.clone().sub(boneDrag.startAnchor)
       } else {
         delta = point.clone().sub(boneDrag.startWorld)
       }
@@ -921,8 +1333,13 @@ function onBonePointerMove(event: PointerEvent): void {
       delta = snappedBoneDelta(rawDelta, Number(props.snapStep) || 0, camera)
     }
     if (delta.lengthSq() <= 1e-12) return
-    const map = cloneBoneRestMap(boneDrag.startRest)
-    applyBoneDelta(map, boneDrag.bone, boneDrag.part, delta)
+    const map = applyBoneEdit(
+      boneDrag.startRest,
+      boneDrag.bone,
+      boneDrag.part,
+      [delta.x, delta.y, delta.z],
+      { subtree: Boolean(props.boneSubtreeMove) },
+    )
     boneDrag.changed = true
     boneOverlay.setRestMode(true)
     boneOverlay.setRestOverride(map, true)
@@ -947,7 +1364,94 @@ function onBonePointerMove(event: PointerEvent): void {
   renderer.domElement.style.cursor = nextHover ? (props.boneEdit ? 'grab' : 'pointer') : ''
 }
 
+function cancelBoneDrag(pointerId?: number): void {
+  if (!boneDrag || (pointerId !== undefined && pointerId !== boneDrag.pointerId)) return
+  const finished = boneDrag
+  boneDrag = null
+  applyInteractionMode()
+  try {
+    if (renderer?.domElement.hasPointerCapture(finished.pointerId)) {
+      renderer.domElement.releasePointerCapture(finished.pointerId)
+    }
+  } catch {
+    // Ignore synthetic pointer capture failures.
+  }
+  if (renderer) renderer.domElement.style.cursor = props.boneEdit ? 'grab' : ''
+  if (boneOverlay) {
+    boneOverlay.setRestMode(true)
+    boneOverlay.setRestOverride(finished.startRest, true)
+  }
+  emit('bone-change', {
+    bones: cloneBoneRestMap(finished.startRest),
+    commit: false,
+    reason: 'cancel',
+    bone: finished.bone,
+    part: finished.part,
+  })
+  needsRender = true
+}
+
+function cancelPoseDrag(pointerId?: number): void {
+  if (!poseDrag || (pointerId !== undefined && pointerId !== poseDrag.pointerId)) return
+  const finished = poseDrag
+  poseDrag = null
+  applyInteractionMode()
+  try {
+    if (renderer?.domElement.hasPointerCapture(finished.pointerId)) {
+      renderer.domElement.releasePointerCapture(finished.pointerId)
+    }
+  } catch {
+    // Ignore synthetic pointer capture failures.
+  }
+  if (renderer) renderer.domElement.style.cursor = ''
+  emit('pose-target', { target: [...finished.startTarget] as Vec3 })
+  needsRender = true
+}
+
+function onBonePointerCancel(event: PointerEvent): void {
+  if (poseDrag && event.pointerId === poseDrag.pointerId) {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    cancelPoseDrag(event.pointerId)
+    return
+  }
+  if (!boneDrag || event.pointerId !== boneDrag.pointerId) return
+  event.preventDefault()
+  event.stopImmediatePropagation()
+  cancelBoneDrag(event.pointerId)
+}
+
+function onBoneKeyDown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && poseDrag) {
+    event.preventDefault()
+    event.stopPropagation()
+    cancelPoseDrag()
+    return
+  }
+  if (event.key === 'Escape' && boneDrag) {
+    event.preventDefault()
+    event.stopPropagation()
+    cancelBoneDrag()
+  }
+}
+
 function onBonePointerUp(event: PointerEvent): void {
+  if (poseDrag && event.pointerId === poseDrag.pointerId) {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    poseDrag = null
+    applyInteractionMode()
+    try {
+      if (renderer?.domElement.hasPointerCapture(event.pointerId)) {
+        renderer.domElement.releasePointerCapture(event.pointerId)
+      }
+    } catch {
+      // Ignore synthetic pointer capture failures.
+    }
+    if (renderer) renderer.domElement.style.cursor = ''
+    needsRender = true
+    return
+  }
   if (boneDrag && event.pointerId === boneDrag.pointerId) {
     event.preventDefault()
     event.stopImmediatePropagation()
@@ -1040,7 +1544,8 @@ async function loadModel(url: string): Promise<void> {
     buildBoneOverlay()
     applyWireframe()
     applyModelOpacity()
-    setClip(props.clipName, props.time)
+    if (props.posePreview) applyPosePreview()
+    else setClip(props.clipName, props.time)
     const counts = triangleCount(model)
     let bones = 0
     let binds = 0
@@ -1119,7 +1624,7 @@ function initScene(): void {
   renderer.domElement.addEventListener('pointerdown', onBonePointerDown)
   renderer.domElement.addEventListener('pointermove', onBonePointerMove)
   renderer.domElement.addEventListener('pointerup', onBonePointerUp)
-  renderer.domElement.addEventListener('pointercancel', onBonePointerUp)
+  renderer.domElement.addEventListener('pointercancel', onBonePointerCancel)
   renderer.domElement.addEventListener('pointerleave', onBonePointerLeave)
 
   scene = new THREE.Scene()
@@ -1183,6 +1688,9 @@ function initScene(): void {
     const delta = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000))
     lastFrame = now
     if (controls) controls.update()
+    if (boneOverlay && camera && renderer) {
+      boneOverlay.setSpatialView(camera, Math.max(1, renderer.domElement.clientHeight))
+    }
     if (mixer && activeAction && props.playing) {
       const clip = activeAction.getClip()
       const before = activeAction.time
@@ -1194,7 +1702,7 @@ function initScene(): void {
       emit('time', Math.min(activeAction.time, clip.duration))
       needsRender = true
     }
-    if (boneOverlay && props.showSkeleton && !props.boneEdit) boneOverlay.update(false)
+    if (boneOverlay && props.showSkeleton) boneOverlay.update(props.boneEdit)
     if (boneOverlay && props.showSkeleton && camera && renderer) {
       boneOverlay.updateSelectedCallout(
         camera,
@@ -1252,8 +1760,9 @@ function disposeScene(): void {
   renderer?.domElement.removeEventListener('pointerdown', onBonePointerDown)
   renderer?.domElement.removeEventListener('pointermove', onBonePointerMove)
   renderer?.domElement.removeEventListener('pointerup', onBonePointerUp)
-  renderer?.domElement.removeEventListener('pointercancel', onBonePointerUp)
+  renderer?.domElement.removeEventListener('pointercancel', onBonePointerCancel)
   renderer?.domElement.removeEventListener('pointerleave', onBonePointerLeave)
+  window.removeEventListener('keydown', onBoneKeyDown)
   renderer?.dispose()
   renderer?.forceContextLoss()
   renderer?.domElement.remove()
@@ -1282,11 +1791,12 @@ function activateViewer(): void {
     rebuildAxes()
     applyBoneOverlayAppearance()
     applyModelOpacity()
-    if (props.boneEdit) syncBoneOverlayRest()
+    if (props.posePreview) applyPosePreview()
+    else if (props.boneEdit) syncBoneOverlayRest()
     else restoreBoneOverlayAnimation()
     applyWireframe()
     applyInteractionMode()
-    setClip(props.clipName, props.time)
+    if (!props.posePreview) setClip(props.clipName, props.time)
     applyCameraView(props.viewDirection)
   }
   needsRender = true
@@ -1349,17 +1859,70 @@ watch(() => [props.showSkeleton, props.skeletonXray, props.skeletonOpacity, prop
 watch(() => props.selectedBone, () => {
   if (!componentActive || !boneOverlay) return
   boneOverlay.setSelected(props.selectedBone || null)
+  if (props.boneIsolate && props.boneEdit) boneOverlay.setIsolation(props.selectedBone || null)
   needsRender = true
 })
+watch(() => props.boneIsolate, (isolate) => {
+  if (!componentActive || !boneOverlay) return
+  boneOverlay.setIsolation(isolate && props.boneEdit ? (props.selectedBone || null) : null)
+  needsRender = true
+})
+watch(
+  () => [
+    props.posePreview,
+    props.poseMode,
+    props.poseBone,
+    props.poseFkRotation?.[0] || 0,
+    props.poseFkRotation?.[1] || 0,
+    props.poseFkRotation?.[2] || 0,
+    props.poseIkChain?.[0] || '',
+    props.poseIkChain?.[1] || '',
+    props.poseIkChain?.[2] || '',
+    props.poseIkTarget?.[0] ?? '',
+    props.poseIkTarget?.[1] ?? '',
+    props.poseIkTarget?.[2] ?? '',
+    props.poseIkPole?.[0] ?? '',
+    props.poseIkPole?.[1] ?? '',
+    props.poseIkPole?.[2] ?? '',
+  ],
+  () => {
+    if (!componentActive || !boneOverlay || !model) return
+    if (props.posePreview) {
+      if (activeAction) activeAction.paused = true
+      applyPosePreview()
+    } else {
+      boneOverlay.restoreBaseSkeleton()
+      boneOverlay.setRestMode(Boolean(props.boneEdit))
+      clearPoseDiagnostics()
+      if (!props.boneEdit) {
+        restoreBoneOverlayAnimation()
+        setClip(props.clipName, props.time)
+      }
+      needsRender = true
+    }
+  },
+)
 watch(() => props.boneEdit, (editing) => {
   if (!componentActive || !boneOverlay) return
   if (editing) {
     if (activeAction) activeAction.paused = true
     syncBoneOverlayRest()
+    // Re-open starts a fresh edit session; deliver a clean base/history seed
+    // and the armature-local topology frame to RiggingView.
+    emit('bones-ready', {
+      base: boneOverlay.getBaseRestMap(),
+      current: boneOverlay.getRestMap(),
+      frame: boneOverlay.getTopologyFrame(),
+    })
   } else {
     boneDrag = null
-    restoreBoneOverlayAnimation()
-    setClip(props.clipName, Math.max(0, Number(props.time) || 0))
+    poseDrag = null
+    if (props.posePreview) {
+      applyPosePreview()
+    } else {
+      restoreBoneOverlayAnimation()
+      setClip(props.clipName, Math.max(0, Number(props.time) || 0))
+    }
   }
   applyInteractionMode()
   applyBoneOverlayAppearance()
@@ -1377,6 +1940,10 @@ watch(() => props.boneRest, () => {
 watch(() => props.wireframe, () => { if (componentActive) applyWireframe() })
 watch(() => props.modelOpacity, () => { if (componentActive) applyModelOpacity() })
 watch(() => props.viewDirection, (dir) => { if (componentActive) applyCameraView(dir) })
+watch(() => [props.focusNonce, props.focusBone] as const, ([nonce, bone], previous) => {
+  if (!componentActive || !camera || !controls) return
+  if (!previous || nonce !== previous[0]) applyBoneFocus(bone)
+})
 watch(() => [props.cameraDistance, props.cameraYaw, props.cameraElevation, props.alignFeet], () => {
   if (componentActive) applyCameraView(props.viewDirection)
 })
@@ -1406,6 +1973,7 @@ onDeactivated(() => {
 onMounted(async () => {
   componentActive = true
   pageVisible = !document.hidden
+  window.addEventListener('keydown', onBoneKeyDown)
   attachVisibilityListener()
   await nextTick()
   initScene()

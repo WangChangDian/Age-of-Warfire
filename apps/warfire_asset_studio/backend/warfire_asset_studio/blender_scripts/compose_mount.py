@@ -1512,6 +1512,15 @@ def main() -> int:
         scene.frame_set(0)
         bpy.context.view_layer.update()
 
+        # A composed vehicle/quadruped plus rider is a multi-armature asset.
+        # Never export a single armature's was_bone_rest as if it covered every
+        # skin in the combined GLB; partial multi-skin coverage is invalid.
+        for obj in scene.objects:
+            if "was_bone_rest" in obj:
+                del obj["was_bone_rest"]
+            if "was_bone_rest_schema_version" in obj:
+                del obj["was_bone_rest_schema_version"]
+
         if cfg.get("source_blend"):
             bpy.ops.wm.save_as_mainfile(filepath=str(Path(cfg["source_blend"]).resolve()), check_existing=False)
         bpy.ops.export_scene.gltf(
@@ -1525,6 +1534,10 @@ def main() -> int:
         duplicate_seat_used = len(set(seat_positions_rest)) != len(seat_positions_rest)
         report.update({
             "ok": True,
+            "terminal_output": True,
+            "derivation_allowed": False,
+            "derivation_policy": "composed_multi_armature_terminal",
+            "rest_metadata_status": "missing",
             "output_glb": str(output_glb),
             "mount_glb": str(mount_glb),
             "mount_version": cfg.get("mount_version"),

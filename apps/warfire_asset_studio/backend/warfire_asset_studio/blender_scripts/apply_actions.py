@@ -7,6 +7,7 @@ and exports a GLB containing all compatible actions.
 """
 from __future__ import annotations
 
+import copy
 import json
 import math
 import re
@@ -16,6 +17,17 @@ from pathlib import Path
 
 import bpy
 from mathutils import Euler, Matrix, Vector
+
+BACKEND_DIR = str(Path(__file__).resolve().parents[2])
+if BACKEND_DIR not in sys.path:
+    sys.path.insert(0, BACKEND_DIR)
+
+from warfire_asset_studio.rest_contract import (  # noqa: E402
+    REST_SCHEMA_VERSION,
+    record_sha256,
+    refresh_record_hashes,
+    validate_rest_record,
+)
 
 
 def parse_args() -> Path:
@@ -67,6 +79,76 @@ def stable_bone_name(prefix: str, value: str, used: set[str]) -> str:
     final = f"{candidate}_{index}"
     used.add(final)
     return final
+
+
+def local_point_to_gltf(point: Vector) -> list[float]:
+    return [round(float(point.x), 6), round(float(point.z), 6), round(float(-point.y), 6)]
+
+
+def local_axes_to_gltf(bone: bpy.types.Bone) -> list[list[float]]:
+    matrix = bone.matrix_local.to_3x3()
+    result: list[list[float]] = []
+    for column in range(3):
+        vector = matrix.col[column]
+        result.append([round(float(vector.x), 8), round(float(vector.z), 8), round(float(-vector.y), 8)])
+    return result
+
+
+def record_rest_helpers(arm: bpy.types.Object, helpers: list[dict]) -> dict | None:
+    """Add action-only baking helper roots to the authoritative rest record.
+
+    The helper bones become real skin joints in the exported GLB, so leaving the
+    input v2 record unchanged would make joint coverage stale.  Existing
+    joints/bones are preserved byte-for-byte in structure; only helper roots are
+    appended and both content hashes are refreshed.
+    """
+    raw = arm.get("was_bone_rest")
+    if raw is None:
+        if helpers:
+            raise RuntimeError("动作烘焙添加辅助骨前缺少 was_bone_rest v2 权威记录")
+        return None
+    try:
+        record = json.loads(raw) if isinstance(raw, str) else copy.deepcopy(raw)
+    except Exception as exc:  # noqa: BLE001
+        raise RuntimeError(f"was_bone_rest 元数据无法解析: {exc}") from exc
+    if not isinstance(record, dict):
+        raise RuntimeError("was_bone_rest 元数据必须为对象")
+    errors = validate_rest_record(record)
+    if errors:
+        raise RuntimeError("was_bone_rest 元数据无效，拒绝追加动作辅助骨: " + "; ".join(errors[:10]))
+    for binding in helpers:
+        name = str(binding.get("helper") or "")
+        bone = arm.data.bones.get(name)
+        if not name or bone is None:
+            raise RuntimeError(f"动作辅助骨不存在: {name!r}")
+        if name in record.get("bones", {}):
+            raise RuntimeError(f"动作辅助骨与既有骨骼重名: {name}")
+        head = local_point_to_gltf(bone.head_local)
+        tail = local_point_to_gltf(bone.tail_local)
+        head_joint = f"joint.{name}.head"
+        tail_joint = f"joint.{name}.tail"
+        if head_joint in record.get("joints", {}) or tail_joint in record.get("joints", {}) or head_joint == tail_joint:
+            raise RuntimeError(f"动作辅助骨 joint ID 冲突: {name}")
+        record.setdefault("joints", {})[head_joint] = head
+        record.setdefault("joints", {})[tail_joint] = tail
+        record.setdefault("bones", {})[name] = {
+            "id": name,
+            "parent": None,
+            "head_joint": head_joint,
+            "tail_joint": tail_joint,
+            "head": head,
+            "tail": tail,
+            "parent_connection": {"type": "root"},
+            "tail_source": "authored",
+            "axes": local_axes_to_gltf(bone),
+        }
+    refresh_record_hashes(record)
+    errors = validate_rest_record(record)
+    if errors:
+        raise RuntimeError("动作辅助骨追加后的 rest record 无效: " + "; ".join(errors[:10]))
+    arm["was_bone_rest"] = json.dumps(record, ensure_ascii=False, separators=(",", ":"))
+    arm["was_bone_rest_schema_version"] = REST_SCHEMA_VERSION
+    return record
 
 
 def collect_switch_events(actions: list[dict]) -> dict[str, list[dict]]:
@@ -627,6 +709,7 @@ def main() -> int:
             })
         switches_by_action = collect_switch_events(action_spec_list)
         helpers = create_switch_helpers(arm, scene, socket_map, switches_by_action)
+        rest_record_after_helpers = record_rest_helpers(arm, helpers)
         policy = str(cfg.get("policy") or "only_missing")
         allow_replace_manual = bool(cfg.get("allow_replace_manual", False))
         manual_ids = set(str(x) for x in cfg.get("manual_action_ids", []))
@@ -695,6 +778,8 @@ def main() -> int:
             "final_actions": final_names,
             "socket_bakes": socket_bakes,
             "switch_helper_bones": sorted(binding["helper"] for binding in helpers),
+            "rest_record": rest_record_after_helpers,
+            "rest_record_sha256": record_sha256(rest_record_after_helpers) if rest_record_after_helpers is not None else None,
             "action_stabilization": stabilization,
             "original_fps": original_fps,
             "export_fps": export_fps,

@@ -2,11 +2,48 @@
 
 > 唯一进度入口。每个阶段记录实际完成、测试证据、启动方式、已知问题与下一阶段任务；不把计划写成已完成。
 
-- 当前阶段：**R8-01/R8-02/R8-05/R8-06 已由第九轮监督复验确认关闭；R9-01～R9-05 整改中 / 待监督独立复验；已按用户指令本地提交，未 push**。基线 `01514011cc058800cfdb73ecadf5fce5c08ce67c`；R8-03/R8-04 维持只保留第三方 Linux/Blender 4.3.2 审计记录、不开发 4.3.2 兼容，由显式矩阵仅放行 macOS Apple Silicon + Blender 5.3.1；第七轮关闭的 R6-01/R5-01 与 R5-02～R5-08、R5-10、R5-11、R4-01～R4-05 保持关闭；未调用收费 API/上传资产/安装 TRELLIS.2；R4-06 对外分发合规暂缓；正式复杂美术与 Tauri 桌面人工验收仍未测。
-- 最近更新：2026-12-27
+- 当前阶段：**第十轮最终复验（Final Audit）后续整改中：R10-02、R10-03、R10-11、R10-13、R10-17、R10-18 待监督独立复验；R9-03/R9-04/R9-05 与 R10-01/04/05/06/07/08/09/10/12/14/15/16 已通过/关闭。开发自测 231/231 OK（708.045s，0 skipped），前端 103 modules，Release 2405 files/bytes=90640827 / 源码同步 35/35，新安装版 App PID 87558 / backend PID 87579 / 127.0.0.1:53707 已启动；未 commit/push**。基线 `0650168ec7d67363661fcc8e84f75b1beb7ce8f8` 工作树；未调用收费 API/上传资产/安装 TRELLIS.2；未实机 Blender 4.3.2；正式复杂美术与 Tauri 桌面人工验收未测。
+- 最近更新：2026-12-29
 - 现行架构：[ADR-0028](../adr/0028-lightweight-warfire-asset-studio.md)
 - 复用审计：[P0_REUSE_AUDIT.md](P0_REUSE_AUDIT.md)
 - 应用说明：[apps/warfire_asset_studio/README.md](../../apps/warfire_asset_studio/README.md)
+
+
+
+## 第十轮最终复验（Final Audit）后续整改状态（2026-12-29，整改中 / 待监督独立复验）
+
+- 监督结论：2026-12-29 第十轮最终复验（Final Audit）后续整改：监督方已确认 **R9-03/R9-04/R9-05 与 R10-01/R10-04/R10-05/R10-06/R10-07/R10-08/R10-09/R10-10/R10-12/R10-14/R10-15/R10-16 已通过/关闭**；**R10-02、R10-03、R10-11、R10-13、R10-17、R10-18 整改中/待监督独立复验**。
+- 本轮修复：R10-03 joint node 身份校验/候选恢复共用；R10-11 完整 0/1 类别签名与新增类别 guard（保留 local 局部写入、锁定区零修改、失败原子性）；R10-02/R10-13 coordinate-only 恢复为未核验 estimated 候选（`bind_report_unverified`）而不是洗成 exact，顶层矛盾字段继续拒绝，`REST_RULE_VERSION` 升至 `v5` 使旧 v4 缓存不命中；R10-17 README 同步；R10-18 多骨架组合终态：`inspect_glb.terminal_multi_skin_assembly`、`rig/bone_edit/equip/actions/action/weight_edit/mesh_repair` 前置拒绝、`compose`/组合 API 字段、`MountsView` 提示与文档。
+- 红→绿：8 个定向负例修复前 **8 FAIL**；修复后 7 个后端专项 **Ran 7 tests in 27.286s OK**、R10 合同+便携 **40/40 OK（95.846s）**。
+- 最终实测：完整 `run_tests.sh` → **231/231 OK（708.045s，0 skipped）**；前端 Vite **103 modules / 3.49s**；真实 Blender 5.3.1 + Godot 4.8 `ROUND10_REST_ROUNDTRIP_OK`（v0002→v0005，0.0m，elbow_test+idle）；真实 Chrome 全组与 `UI_SMOKE_OK`（18 屏/0 error，含组合终态边界提示）；Release `WAS_BUNDLE_VERIFY_OK files=2405 macho=98 symlinks=0 sbom_packages=514 bytes=90640827`、`WAS_RELOCATED_SMOKE_OK`、strict codesign/双 smoke/35/35 源码同步；安装版 App PID 87558 / backend PID 87579 / `127.0.0.1:53707`，`/api/health` ok=true；未 commit/push、未改 `.supervision/`，用户两份 GLB SHA 未变。
+- **状态/边界**：R10-02/R10-03/R10-11/R10-13/R10-17/R10-18 仍仅“整改中/待监督独立复验”；方案 A 拒绝多组 `JOINTS_n/WEIGHTS_n`；未实机 Blender 4.3.2、未调用收费 API/上传/TRELLIS.2/长时压测/正式复杂美术人工审批；ad-hoc 仅本机内部；历史坏版本不自动清理。
+
+## 第十轮独立复验（Re-audit）后续整改状态（历史，上一轮；以顶部最终复验为准）
+
+
+
+- 监督独立复验已关闭 R10-01/04/05/06/10/12/14/15 与 R9-03/04/05，R10-02 主路径通过；仍开放 R10-03/16/07/08/09/11/13。本轮已逐项整改：全局 skin 覆盖、mesh_repair has_skin 门禁、编辑会话全清与 dirty 确认阻断、armature-local 旋转镜像/root-scale legacy 拓扑、真局部 `local_vertex_envelope` + 逐顶点跨肢签名 guard（20k 性能/失败注入）、connection/provenance/actual-map/transform_axes/恢复矛盾 fail-closed；`compose_mount.py` 移除组合多骨架 partial rest extras。
+- 实测：完整 `scripts/run_tests.sh` **Ran 231 tests in 661.590s — OK（0 skipped）**；前端 103 modules / 1.08s；`ROUND10_REST_ROUNDTRIP_OK`（Blender 5.3.1/Godot 4.8，0.0m 端点/共享间隙，elbow_test+idle 全覆盖）；`test_p5_mounts` 11/11、`test_round5_mounts` 8/8、P2/P3/P6/R8 链绿；真实 Chrome `ROUND10_SKELETON_EDITING_UI_OK`、`ROUND10_POSE_PREVIEW_UI_OK`（root scale .5/2、z90/-z90/nested 镜像）、`ROUND10_THICK_SNAP_UI_OK`（ambiguous=true）、`ROUND10_LEGACY_CONFIRM_UI_OK`、`ROUND9_BONE_EDITOR_UI_OK`、`ROUND9_SETTINGS_UI_OK`、`UI_SMOKE_OK`；用户 GLB SHA 未变。
+- Release：92M（Tauri 85.46MiB；`WAS_BUNDLE_VERIFY_OK files=2405 macho=98 symlinks=0 sbom_packages=514 bytes=90634397`，`WAS_RELOCATED_SMOKE_OK`）；dist/安装副本 strict codesign、双 smoke、源码同步 35/35；新安装版 App PID 45483/backend PID 45507/`127.0.0.1:60660` `/api/health` ok=true。
+- **R10-03/07/08/09/11/13/16 仍为整改中/待监督独立复验**；未实机 Blender 4.3.2、方案 A 拒绝多组 JOINTS/WEIGHTS、未做收费 API/上传/TRELLIS.2/长时压测/正式复杂美术人工审批、ad-hoc 仅内部、历史坏版本不自动清理；未 commit/push，未改 `.supervision/`。
+
+## 第十轮独立复验整改最终状态（R10-01～R10-15，2026-12-29，整改中 / 待监督独立复验）
+
+- **修复范围**：按 `.supervision/ROUND10_REPORT.md`、`ROUND10_ISSUES.md`、`HANDOFF_ROUND10.md` 完成 S0/S1/S2/S3 整改；状态统一仅写“整改中/待监督独立复验”。未修改 `.supervision/`、未 commit/push、未调用收费 API/上传/TRELLIS.2；用户原件只读。
+- **实现**：派生链 estimated 候选前置拒绝与确认继承；rest v3 签名字段/来源校验/恢复防洗白；多组 JOINTS/WEIGHTS 显式拒绝、v2 record 精确覆盖全部 skin joints、IBM count/type/shape/row4/一致映射严格校验；父节点/多 skin bone_edit 与 mount compose 变换/IBM 保持；`twoBoneIk.ts` 不等长/NaN/退化修正；Rigging 状态复位/固定镜像轴/local 拓扑/0.1mm 容差/真正 local 权重/跨肢串权阻断/模板缓存键/X-ray 遮挡/姿态互斥；默认用户 GLB 路径硬断言、`run_tests.sh` 对 skip 失败、真实 overlap 深度锁定；`apply_actions.py` 的 `WAS_Bake_*` helper root 追加到 rest record 并由 pipeline 限制 delta，保证挂点动作链。
+- **最终实测**：完整 `apps/warfire_asset_studio/scripts/run_tests.sh` → **Ran 228 tests in 600.813s — OK（0 skipped）**，前端 `vue-tsc --noEmit` + Vite build **103 modules / 1.05s**；`test_round10_rest_contract` 19/19、`test_round10_topology_contract` 8/8、`test_round10_supervision_contract` 6/6；`ROUND10_REST_ROUNDTRIP_OK`（Blender 5.3.1/Godot 4.8，0.0m 未动端点/共享间隙，elbow_test+idle 全片段）；`test_p5_mounts` 11/11、P2/P3/P6/Round2/R8 真实链全绿；真实 Chrome `ROUND10_SKELETON_EDITING_UI_OK`、`ROUND10_POSE_PREVIEW_UI_OK`（legacy 0.01/0.1/1/10 尺度）、`ROUND10_THICK_SNAP_UI_OK`（`overlap_ambiguous=true`、depth 4.506845→4.506845、用户 textured SHA 31ba6714…efe8 不变）、`ROUND10_LEGACY_CONFIRM_UI_OK`、`ROUND9_BONE_EDITOR_UI_OK`、`ROUND9_SETTINGS_UI_OK`、`UI_SMOKE_OK`。
+- **Release/安装**：`dist/Warfire Asset Studio.app` 92M（Tauri 85.45MiB；`WAS_BUNDLE_VERIFY_OK files=2405 macho=98 sbom_packages=514 bytes=90625921`，`WAS_RELOCATED_SMOKE_OK`）；安装副本 `~/Applications/Warfire Asset Studio.app` 同包，严格 codesign 两处通过、两份 `package_verify --smoke` 通过；源码→Release→安装后端 **35/35**，self-test 4/4；新安装版已启动（App PID 69458/backend PID 69482/`127.0.0.1:62478`，`/api/health` ok=true）。
+- **未验证边界**：未实机 Blender 4.3.2；方案 A 显式拒绝多组 JOINTS/WEIGHTS；未做收费 API/上传/TRELLIS.2/长时压测/正式复杂美术人工审批；内部 ad-hoc 包仅本机使用，非 Developer ID/公证；历史坏版本不自动清理。**等待监督方独立复验后关闭 R10-01～R10-15 与 R9-03/R9-04/R9-05。**
+
+> 以下为第十轮中间实现记录（214 项中间结果），已被上方 228 项最终整改结果取代。
+
+## 第十轮监督整改：提示词 1、2（2026-12-29，整改中 / 待复验）
+
+- 本轮只实施提示词 1（唯一骨架真值/缓存/元数据恢复）与提示词 2（共享拓扑联动、实体显示/拾取、吸附、权重保护、FK/IK 姿态预览）；未实施提示词 3/4、52 根精细人形模板、新拟合阈值或 Blender 4.3.2 兼容。
+- 代码结果：新增 `backend/.../rest_contract.py`、`blender_scripts/extract_rest_record.py`、`frontend/src/boneTopology.ts`、`frontend/src/twoBoneIk.ts` 与 R10 专项测试；`bind_template.py` 初绑写 `was_bone_rest` extras + `export_extras=True`；`glb_inspect.py` 验证真实节点/IBM/多 skin/缩放父节点并拒绝损坏元数据；`pipeline.py` 升 `was-p2-blender53-godot48-r8`/`was-rest-skeleton-v2` 缓存，派生链继承并比对，缺失元数据优先从 manifest/report/`editable.blend` 恢复，不能恢复则生成 `estimated=true` 待确认候选（人工确认前不改 latest/published）；`bone_edit.py` 默认 preserve，显式 local/full + 锁区；`threeBoneOverlay.ts`/`GlbViewer.vue`/`RiggingView.vue` 实现实体骨段/球/拾取/共享拓扑/局部隔离/正侧背/聚焦/中点吸附与深度锁/镜像/撤销重做取消/FK 与手脚双骨 IK（不写回 rest）。
+- 验证（真实结果）：`apps/warfire_asset_studio/scripts/run_tests.sh` → **Ran 214 tests in 532.028s — OK**（旧 195 项全部保留 + 本轮 19 项；无 skip/fail；`/tmp/was_r10_full.log`），frontend typecheck + build 103 modules；`test_round10_rest_contract` 11/11、`test_round10_topology_contract` 8/8；真实 Chrome `ROUND10_SKELETON_EDITING_UI_OK`（共享分叉/offset/子树/镜像 9 px/两次撤销/Esc 取消/8 px hit/28 px miss/正侧背/聚焦/11 px 关节/20 px 拾取）、`ROUND10_POSE_PREVIEW_UI_OK`（共享向量 4 项、IK 77.643°/3e-8 m、过远 5°/过近 150°、pointer drag、隔离 2 骨）、`ROUND10_THICK_SNAP_UI_OK`（用户 textured 隔离副本 0.208941 m 厚、3 候选、原件 SHA 不变）、`ROUND10_LEGACY_CONFIRM_UI_OK`（candidate v0002/estimated，latest 仍 v0001；确认后 v0002）；`ROUND10_REST_ROUNDTRIP_OK`（bent_elbow 两轮编辑 + idle，未动端点/共享间隙 0.0 m，Godot 4.8 两段全覆盖；CSV `docs/warfire_asset_studio/evidence/round10/rest_endpoint_roundtrip.csv`）；`ROUND9_BONE_EDITOR_UI_OK`、`ROUND9_SETTINGS_UI_OK`、`UI_SMOKE_OK` 均复跑通过。
+- 内部包重建：`build_app.sh release` → `WAS_BUNDLE_VERIFY_OK files=2405 macho=98 symlinks=0 sbom_packages=514 bytes=90590471`、`WAS_RELOCATED_SMOKE_OK`，默认 `apps/warfire_asset_studio/dist/Warfire Asset Studio.app` 92M；可选安装 `~/Applications/Warfire Asset Studio.app` 同包；严格 `codesign` 两份通过，安装副本 `package_verify --smoke` 通过；源码/dist/安装副本后端 **35/35** 匹配、同步自测 4/4；ad-hoc 包仅内部使用，未 commit/push。
+- 未验证：提示词 3/4、52 根精细模板、手指/指缝（standard_humanoid_18 无手指）、新拟合精度阈值、Blender 4.3.2、正式复杂资产人工美术验收、收费 API/上传/TRELLIS.2；原件未改、未修改 `.supervision/`、未 commit/push。**本轮全部项与 R9-03/R9-04/R9-05 状态：整改中 / 待监督独立复验。**
 
 ## 阶段总览
 

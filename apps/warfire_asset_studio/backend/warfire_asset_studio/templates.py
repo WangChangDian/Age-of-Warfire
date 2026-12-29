@@ -145,6 +145,47 @@ def _validate_rig_templates(items: list[Any]) -> dict[str, set[str]]:
         item = _require_mapping(raw, path)
         rig_id = _require_str(item, "id", path)
         rig_bones[rig_id] = _validate_bones(item, path)
+        topology = item.get("joint_topology")
+        if topology is not None:
+            topology_path = f"{path}.joint_topology"
+            mapping = _require_mapping(topology, topology_path)
+            unknown_topology_keys = sorted(set(mapping) - {"connections", "primary_children"})
+            if unknown_topology_keys:
+                _fail(topology_path, "unknown_topology_key", f"joint_topology 含未知字段: {unknown_topology_keys}")
+            parents = {
+                str(bone.get("name")): bone.get("parent")
+                for bone in item.get("bones", [])
+                if isinstance(bone, dict)
+            }
+            connections = mapping.get("connections")
+            if connections is not None:
+                for bone_name, raw_connection in _require_mapping(connections, f"{topology_path}.connections").items():
+                    connection_path = f"{topology_path}.connections.{bone_name}"
+                    if bone_name not in parents:
+                        _fail(connection_path, "unknown_bone", f"未知骨骼: {bone_name}")
+                    if parents.get(bone_name) is None:
+                        _fail(connection_path, "root_connection", "根骨骼不能声明父连接类型")
+                    connection = _require_mapping(raw_connection, connection_path)
+                    unknown_connection_keys = sorted(set(connection) - {"type", "anchor"})
+                    if unknown_connection_keys:
+                        _fail(connection_path, "unknown_connection_key", f"连接定义含未知字段: {unknown_connection_keys}")
+                    conn_type = _require_str(connection, "type", connection_path)
+                    if conn_type not in {"shared", "offset", "detached"}:
+                        _fail(f"{connection_path}.type", "invalid_connection_type", "仅允许 shared/offset/detached")
+                    if conn_type == "offset" and "anchor" not in connection:
+                        _fail(f"{connection_path}.anchor", "missing_anchor", "offset 连接必须声明 anchor=head/tail")
+                    if "anchor" in connection and connection["anchor"] not in {"head", "tail"}:
+                        _fail(f"{connection_path}.anchor", "invalid_anchor", "anchor 仅允许 head/tail")
+                    if conn_type != "offset" and "anchor" in connection:
+                        _fail(f"{connection_path}.anchor", "unexpected_anchor", "仅 offset 连接允许声明 anchor")
+            primary = mapping.get("primary_children")
+            if primary is not None:
+                for parent, child in _require_mapping(primary, f"{topology_path}.primary_children").items():
+                    child_path = f"{topology_path}.primary_children.{parent}"
+                    if parent not in parents or not isinstance(child, str) or child not in parents:
+                        _fail(child_path, "unknown_bone", "primary_children 引用了未知骨骼")
+                    if parents.get(child) != parent:
+                        _fail(child_path, "invalid_primary_child", f"{child} 不是 {parent} 的直接子骨骼")
         for key in ("x_normalizer", "y_normalizer"):
             if key in item and (not _finite_number(item[key]) or float(item[key]) <= 0):
                 _fail(f"{path}.{key}", "invalid_number", "必须是大于 0 的有限数值")

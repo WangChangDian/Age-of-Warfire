@@ -260,6 +260,33 @@
           "parent": "shin.R"
         }
       ],
+      "joint_topology": {
+        "connections": {
+          "thigh.L": {
+            "type": "offset",
+            "anchor": "head"
+          },
+          "thigh.R": {
+            "type": "offset",
+            "anchor": "head"
+          }
+        },
+        "primary_children": {
+          "hips": "spine",
+          "spine": "neck",
+          "neck": "head",
+          "clavicle.L": "upper_arm.L",
+          "upper_arm.L": "forearm.L",
+          "forearm.L": "hand.L",
+          "clavicle.R": "upper_arm.R",
+          "upper_arm.R": "forearm.R",
+          "forearm.R": "hand.R",
+          "thigh.L": "shin.L",
+          "shin.L": "foot.L",
+          "thigh.R": "shin.R",
+          "shin.R": "foot.R"
+        }
+      },
       "x_normalizer": 1.0,
       "y_normalizer": 1.0,
       "z_min_frac": 0.013

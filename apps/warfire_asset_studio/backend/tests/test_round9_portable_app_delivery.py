@@ -45,12 +45,18 @@ class PortableAppDeliveryContractTests(unittest.TestCase):
         self.assertEqual(positions, sorted(positions), "release publication must follow source verification, staged verification, then atomic publication")
 
     def test_default_dist_delivery_is_ignored_by_git(self) -> None:
-        proc = subprocess.run(
-            ["git", "-C", str(REPO), "check-ignore", "-q", "--no-index", DEFAULT_APP_RELATIVE],
-            capture_output=True,
-            text=True,
-        )
-        self.assertEqual(proc.returncode, 0, "release dist delivery must be ignored by git")
+        if (REPO / ".git").exists():
+            proc = subprocess.run(
+                ["git", "-C", str(REPO), "check-ignore", "-q", "--no-index", DEFAULT_APP_RELATIVE],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc.returncode, 0, "release dist delivery must be ignored by git")
+            return
+        # Isolated source snapshots intentionally have no .git; verify the
+        # canonical ignore rule without making the whole gate fail-on-env.
+        ignore_lines = (REPO / ".gitignore").read_text(encoding="utf-8").splitlines()
+        self.assertIn("apps/warfire_asset_studio/dist/", ignore_lines)
 
     def test_readme_describes_direct_app_as_default(self) -> None:
         readme = README.read_text(encoding="utf-8")
@@ -77,6 +83,28 @@ class PortableAppDeliveryContractTests(unittest.TestCase):
                 "暂缓",
                 "Downloads",
                 "/api/health",
+            ],
+            "README.md",
+        )
+        for stale in (
+            "R9-01～R9-05 整改中",
+            "R9-01～R9-05 未关闭",
+            "Ran 195 tests",
+            "98 modules",
+            "bytes=90438150",
+            "33/33",
+        ):
+            self.assertNotIn(stale, readme, f"README.md 状态漂移: {stale}")
+        self._assert_contains(
+            readme,
+            [
+                "R9-03/R9-04/R9-05",
+                "R10-02/R10-03/R10-11/R10-13",
+                "整改中/待监督独立复验",
+                "231 tests",
+                "103 modules",
+                "90634397",
+                "35/35",
             ],
             "README.md",
         )

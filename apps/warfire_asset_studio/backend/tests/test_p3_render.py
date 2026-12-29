@@ -362,6 +362,20 @@ class P3RenderTests(unittest.TestCase):
         with self.client() as client:
             asset = self.import_glb(client, FIXTURES / "mannequin_rig.glb", name="P3 动态单位", kind="unit")
             asset_id = asset["id"]
+            rig_created = client.post(
+                "/api/jobs", headers=AUTH,
+                json={"type": "rig", "asset_id": asset_id, "params": {}},
+            )
+            self.assertEqual(rig_created.status_code, 200, rig_created.text)
+            rigged = self.wait_job(client, rig_created.json()["id"], timeout=120)
+            self.assertEqual(rigged["state"], "passed", rigged.get("error_message"))
+            rig_version = str(rigged["result"]["version"])
+            if rigged["result"].get("candidate"):
+                confirmed = client.post(
+                    f"/api/assets/{asset_id}/versions/{rig_version}/confirm", headers=AUTH,
+                    json={"actor": "p3-test", "reason": "确认估算 rest 后追加 idle"},
+                )
+                self.assertEqual(confirmed.status_code, 200, confirmed.text)
             # Add a real 1-second idle clip with the existing action pipeline.
             action_job = client.post("/api/jobs", headers=AUTH, json={
                 "type": "actions", "asset_id": asset_id, "params": {"actions": ["idle"], "action_policy": "only_missing"},

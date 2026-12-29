@@ -95,13 +95,44 @@ export interface VersionRecord {
   [key: string]: unknown
 }
 
+export type Vec3 = [number, number, number]
+
+export interface BoneParentConnection {
+  type: 'root' | 'shared' | 'offset' | 'detached'
+  anchor?: 'head' | 'tail'
+  anchor_joint?: string
+  local_offset?: Vec3
+  [key: string]: unknown
+}
+
 export interface BoneRestNode {
   parent: string | null
-  head: [number, number, number]
-  tail: [number, number, number]
+  head: Vec3
+  tail: Vec3
+  head_joint?: string
+  tail_joint?: string
+  parent_connection?: BoneParentConnection
+  axes?: [Vec3, Vec3, Vec3]
+  tail_source?: string
 }
 
 export type BoneRestMap = Record<string, BoneRestNode>
+
+export interface BoneTopologyFrame {
+  local_to_world: number[]
+  world_to_local: number[]
+}
+
+export interface RestMetadataInfo {
+  status: 'valid_v2' | 'legacy_v1' | 'invalid' | 'missing' | 'partial'
+  schema_version?: number
+  signature?: string
+  record_sha256?: string
+  armature_name?: string
+  source?: string
+  errors: string[]
+  warnings: string[]
+}
 
 export interface BoneEditEntry {
   bone: string

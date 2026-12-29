@@ -1,0 +1,28 @@
+{
+  "asset_id": "asset_a7f8a58844d9",
+  "source_fixture": "r9_humanoid_fixture.py:bent_elbow_wide_stance",
+  "source_sha256": "62c99b5ff7e2cddc36a5932876e8bc2c05c213d4f74dd719d3429e3f05ee5bd4",
+  "blender": "/Applications/Blender.app/Contents/MacOS/Blender",
+  "godot": "/Applications/Godot.app/Contents/MacOS/Godot",
+  "versions": {
+    "initial_bind": "v0002",
+    "round1_elbow_x+10mm": "v0003",
+    "round2_elbow_x+12mm": "v0004",
+    "actions_idle_reimport": "v0005"
+  },
+  "edited_bones": [
+    "forearm.R",
+    "upper_arm.R"
+  ],
+  "max_untouched_endpoint_delta_m": 0.0,
+  "max_shared_branch_gap_m": 0.0,
+  "csv": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/docs/warfire_asset_studio/evidence/round10/rest_endpoint_roundtrip.csv",
+  "actions_final": [
+    "elbow_test",
+    "idle"
+  ],
+  "godot_deformation_checks_final": [
+    "elbow_test",
+    "idle"
+  ]
+}

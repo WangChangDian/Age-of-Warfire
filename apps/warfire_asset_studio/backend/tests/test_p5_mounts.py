@@ -22,7 +22,7 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 from warfire_asset_studio import db, mounts
 from warfire_asset_studio.api import create_app
 from warfire_asset_studio.config import load_settings
-from warfire_asset_studio.glb_inspect import sha256_file
+from warfire_asset_studio.glb_inspect import inspect_glb, sha256_file
 from warfire_asset_studio import godot_mount_verify
 from warfire_asset_studio.subprocess_env import clean_subprocess_env
 
@@ -283,6 +283,14 @@ bpy.ops.export_scene.gltf(
                 self.assertEqual(result["mount_version"], combo["mount_version"])
                 self.assertIn("/releases/", result["glb_path"])
                 self.assertTrue(Path(result["release_manifest_path"]).is_file())
+                self.assertTrue(result.get("terminal_output"), "组合产物必须明确标记终态")
+                self.assertFalse(result.get("derivation_allowed"))
+                self.assertEqual(result.get("derivation_policy"), "composed_multi_armature_terminal")
+                combo_inspect = inspect_glb(Path(result["glb_path"]))
+                combo_rig = combo_inspect.get("rig") or {}
+                self.assertEqual(combo_rig.get("binding_mode"), "multi_skin")
+                self.assertEqual((combo_rig.get("rest_metadata") or {}).get("status"), "missing")
+                self.assertTrue(combo_rig.get("terminal_multi_skin_assembly"))
                 self.assertTrue(result["godot"]["ok"])
                 self.assertGreaterEqual(result["godot"]["meshes"], 2)
                 self.assertEqual(result["godot"]["rider_root_translation_tracks"], 0)

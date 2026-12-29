@@ -520,7 +520,17 @@ def main() -> int:
         if not driver.click_text("button", "合成并验证"):
             raise RuntimeError("compose mount combination button not found")
         try:
-            wait_for(lambda: driver.js("document.body.innerText.includes('组合预览来自已通过的发布产物') && Boolean(document.querySelector('.mount-stage .glb-viewer'))", await_promise=False), 90, "mount composition passed")
+            wait_for(
+                lambda: driver.js(
+                    "document.body.innerText.includes('组合预览来自已通过的发布产物') && "
+                    "Boolean(document.querySelector('.mount-stage .glb-viewer')) && "
+                    "Boolean(document.querySelector('[data-terminal-boundary=\"true\"]')) && "
+                    "document.body.innerText.includes('终态多骨架产物')",
+                    await_promise=False,
+                ),
+                90,
+                "mount composition passed with terminal boundary notice",
+            )
         except Exception as exc:
             dbg = driver.js("({hash: location.hash, text: document.body.innerText.slice(-1800)})", await_promise=False)
             raise RuntimeError(f"mount compose UI wait failed: {exc}; debug={dbg}") from exc

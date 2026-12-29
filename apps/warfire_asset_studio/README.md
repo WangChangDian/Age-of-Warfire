@@ -2,13 +2,13 @@
 
 开发期本地资产生产工作台，技术栈为 **Tauri 2 + Vue 3/TypeScript + Three.js + 本地 FastAPI/WebSocket + SQLite**。生产处理使用本机 Blender CLI、模板/动作库与 Godot 4.8 验证，不依赖云端服务或 Codex 运行时。
 
-## 当前状态（R8-01/R8-02/R8-05/R8-06 已关闭；R9-01～R9-05 整改中 / 待复验）
+## 当前状态（R9-03/R9-04/R9-05 已关闭；R10-02/R10-03/R10-11/R10-13/R10-17/R10-18 整改中 / 待监督独立复验）
 
-- 监督方第九轮复验已确认 **R8-01、R8-02、R8-05、R8-06 关闭**；R8-03/R8-04 维持只保留第三方 Linux 4.3.2 审计记录、由显式验证矩阵阻断，不开发 4.3.2 兼容。R8 全部修复与 21 项回归保留，不回退。
-- **R9-01**：自动绑定改为网格截面中心线/曲率拟合肩肘腕指尖与髋膝踝脚尖，新增 `anatomical_fit` 贴合度指标/门禁与 `rig-anatomical-fit-v1` 缓存版本；低置信度标 `needs_manual_rig_review` 且不发布。**R9-02**：实体八面体骨段/球形关节、鼠标/数值编辑、镜像/吸附/撤销重做与版本化 `bone_edit` 候选（真实重算权重并重跑全部动作/Godot 门禁，人工确认才切换当前版本）。**R9-03/R9-04**：UniRig 按真实 `reason_code` 显示“未安装/未配置”等状态，只有真实缺 checkpoint 才显示缺权重；设置页恢复滚动与 3 行可选工具可见。**R9-05**：Release 默认产物为可直接双击的 `dist/Warfire Asset Studio.app`，不需 zip/dmg/解压/安装器/终端。
-- 当前 `R9-01～R9-05` 均为**整改中/待监督独立复验**，开发方不自行关闭；本轮整改按用户指令本地提交，未 push。完整实测与最终构建证据见 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`、`docs/warfire_asset_studio/{PROGRESS,QA_RESULTS,PACKAGING}.md`。
-- 第七轮已关闭的 R6-01/R5-01 与 R5-02～R5-08、R5-10、R5-11、R4-01～R4-05 保持关闭；`29f25cb…` 与 R8 内部构建记录保留为历史。
-- **保留边界**：方案 A 显式拒绝任意 n≥1 的 `JOINTS_n/WEIGHTS_n`；真实 Blender 4.3.2 未实机；未调用收费 API/长时大批量压测；历史旧版本仅做只读清单、不自动删除/覆盖；显式重采样至 12fps 已校验时长/形变；R4-06 对外分发、公证与正式许可合规按内部使用范围暂缓；ad-hoc 签名包仅本机内部使用；正式复杂美术人工审核与 Tauri 桌面逐按钮人工验收仍未执行。
+- 监督方第十轮最终复验确认 **R9-03/R9-04/R9-05 继续关闭**；R10-01/04/05/06/07/08/09/10/12/14/15/16 通过并保持关闭；R8-01/R8-02/R8-05/R8-06 已关闭，R8-03/R8-04 维持只保留第三方 Linux 4.3.2 审计记录、由显式验证矩阵阻断，不开发 4.3.2 兼容。
+- 当前 **R10-02、R10-03、R10-11、R10-13、R10-17、R10-18 均整改中 / 待监督独立复验**，开发方不自行关闭；本轮整改未 commit/push。完整实测、红绿记录与最终构建证据见 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`、`docs/warfire_asset_studio/{PROGRESS,QA_RESULTS,PACKAGING}.md`。
+- **R9-01/R9-02 与 R9-03/R9-04/R9-05 的既有实现和回归保留、不回退**；R9-03/R9-04/R9-05 已由监督关闭。R8/R7 已关闭历史记录保留不重开。
+- **R10-18 终态边界**：骑乘/战车组合 GLB 是多骨架终态产物（`rest_metadata=missing`，单 record v2 schema 无法覆盖 multi-armature）；只能预览与验收，禁止再作为 `rig`/`bone_edit`/`equip`/`actions` 等派生源；修改请回到组成前的单骨架资产分别处理后重新合成。
+- **保留边界**：方案 A 显式拒绝任意 n≥1 的 `JOINTS_n/WEIGHTS_n`；真实 Blender 4.3.2 未实机；未调用收费 API/长时大批量压测；历史旧版本仅做只读清单、不自动删除/覆盖；R4-06 对外分发、公证与正式许可合规按内部使用范围暂缓；ad-hoc 签名包仅本机内部使用；正式复杂美术人工审核与 Tauri 桌面逐按钮人工验收仍未执行。
 - 架构依据：[ADR-0028](../../docs/adr/0028-lightweight-warfire-asset-studio.md)；证据与残余见 [开发进度](../../docs/warfire_asset_studio/PROGRESS.md)、[QA 结果](../../docs/warfire_asset_studio/QA_RESULTS.md)、[打包说明](../../docs/warfire_asset_studio/PACKAGING.md) 与 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`。
 
 ## 目录
@@ -131,7 +131,7 @@ PATH="$HOME/.cargo/bin:$HOME/.nvm/versions/node/v24.15.0/bin:$PATH" \
   cargo test --locked --manifest-path apps/warfire_asset_studio/src-tauri/Cargo.toml
 ```
 
-最新 R9 整改开发自测（待监督独立复验）：**全量后端 `Ran 195 tests in 656.502s — OK`**（旧 180 全部保留 + R9 新增 15；无 FAIL/ERROR/skipped），含真实 Blender 5.3.1/Godot 4.8 绑定、rig 全片段门禁、骨骼编辑候选/人工确认、渲染、骑乘/双车/轮轴/姿态与两份用户 GLB 临时副本。前端 typecheck/Vite build 通过（98 modules）；真实浏览器 `ROUND9_SETTINGS_UI_OK`、`ROUND9_BONE_EDITOR_UI_OK`（1440×900/480×800/浅色，0 error）。最终 Release：`WAS_APP_READY apps/warfire_asset_studio/dist/Warfire Asset Studio.app`，`WAS_BUNDLE_VERIFY_OK files=2403 macho=98 symlinks=0 sbom_packages=514 bytes=90438150`、Tauri 85.27 MiB/磁盘 92M、`WAS_RELOCATED_SMOKE_OK`、dist/可选安装副本严格签名通过，源码→dist→已安装后端 **33/33** 同步；复制到临时 Downloads 的 `.app` 经 `open -na` 实际启动，内置后端 `127.0.0.1:52495 /api/health` 返回 `ok=true, version=1.0.0-p1, paid_cloud_enabled=false`，退出后无残留。R9-01～R9-05 仍为**整改中/待复验**，不替代监督签收。
+最新第十轮最终复验基线（2026-12-29，监督独立验证）：全量后端 **`Ran 231 tests in 675.288s — OK`**（0 FAIL/ERROR/skipped）；`vue-tsc` 通过，Vite build **103 modules / 1.13s**；真实 Blender 5.3.1 + Godot 4.8 `ROUND10_REST_ROUNDTRIP_OK`（`v0002 → v0003 → v0004 → v0005`，未动端点/共享间隙 0.0m，`elbow_test`/`idle` 两段均通过）；真实 Chrome 的骨骼编辑、姿态/IK、legacy 确认、厚模型吸附、设置页与 18 屏 UI smoke 全部通过，0 browser error；用户两份 GLB SHA 未变。打包基线为 `WAS_BUNDLE_VERIFY_OK files=2405 macho=98 symlinks=0 sbom_packages=514 bytes=90634397`、Tauri 85.46 MiB/磁盘 92M、`WAS_RELOCATED_SMOKE_OK`、dist/可选安装副本严格签名与 `package_verify --smoke` 通过、源码→dist→已安装后端 **35/35** 同步；安装版 `/api/health` 返回 `ok=true, version=1.0.0-p1, paid_cloud_enabled=false`。当前仍有 R10-02/R10-03/R10-11/R10-13/R10-17/R10-18 为**整改中/待监督独立复验**，不替代监督签收。本次整改重建（未 commit）：`run_tests.sh` → **Ran 231 tests in 708.045s — OK**（0 skipped）；前端 Vite build 103 modules / 3.49s；真实 Blender 5.3.1 + Godot 4.8 往返与真实 Chrome 全组（含 18 屏 `UI_SMOKE_OK`、组合终态边界提示）通过、0 browser error；Release `WAS_BUNDLE_VERIFY_OK files=2405 macho=98 symlinks=0 sbom_packages=514 bytes=90640827`、`WAS_RELOCATED_SMOKE_OK`、dist/安装副本 strict codesign、双 `package_verify --smoke`、源码→dist→安装 **35/35** 通过；安装版 App PID 87558 / backend PID 87579 / `127.0.0.1:53707`，`/api/health` `{"ok":true,"name":"Warfire Asset Studio","version":"1.0.0-p1","paid_cloud_enabled":false}`。
 
 ## macOS 免安装 .app 与可选安装
 
@@ -208,4 +208,4 @@ export WAS_ALLOW_PAID_GENERATION=1
 - 四足/战象/战车使用明确标记的 `development_fixture` 夹具验证路线；没有使用正式复杂美术 GLB 做人工视觉验收，象鼻自动控制不承诺。
 - 上述新功能的自动化验证基于真实 Chrome + 同一 FastAPI/Blender/Godot 链路；Tauri `WKWebView` 原生目录选择器、桌面关闭确认弹窗和逐按钮人工体验仍待负责人在交付版中验收。
 - Apple Silicon 使用统一内存；Chrome 沙箱不暴露按进程/GPU 隔离的显存分配，性能探针已记录 JS 堆、Chrome/后端进程组 RSS、切换延迟和四窗 60fps，但未做长时间浸泡或 Retina 2× 全页压力。
-- 当前为第九轮整改中/待监督独立复验：R8-01/R8-02/R8-05/R8-06 已关闭，R8-03/R8-04 仅审计记录；R9-01～R9-05 未关闭。自动拟合/权重迁移对极端拓扑仍需人工复核，临时人形不代替正式复杂美术验收；未调用收费 API/长时大批量压测、历史坏版本仅只读清单不自动清理；ad-hoc 包仅本机内部使用，对外分发仍需 Developer ID/公证（暂缓）。完整边界见 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`、`docs/warfire_asset_studio/QA_RESULTS.md`、`PACKAGING.md`。
+- 当前为第十轮最终复验后的整改中/待监督独立复验：R9-03/R9-04/R9-05 与 R10-01/04/05/06/07/08/09/10/12/14/15/16 已通过/关闭；**R10-02/R10-03/R10-11/R10-13/R10-17/R10-18** 未关闭，开发方不自行关闭。自动拟合/权重迁移对极端拓扑仍需人工复核，临时人形不代替正式复杂美术验收；未调用收费 API/长时大批量压测、历史坏版本仅只读清单不自动清理；ad-hoc 包仅本机内部使用，对外分发仍需 Developer ID/公证（暂缓）。完整边界见 `.development/{PROGRESS,FIX_LOG,TEST_RESULTS}.md`、`docs/warfire_asset_studio/QA_RESULTS.md`、`PACKAGING.md`。

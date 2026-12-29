@@ -20,11 +20,19 @@ from mathutils import Vector
 SCRIPT_DIR = str(Path(__file__).resolve().parent)
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
+BACKEND_DIR = str(Path(__file__).resolve().parents[2])
+if BACKEND_DIR not in sys.path:
+    sys.path.insert(0, BACKEND_DIR)
 
 from rig_fit import (  # noqa: E402
     FIT_RULE_VERSION as ANATOMICAL_FIT_RULE_VERSION,
     evaluate_anatomical_fit,
     fit_humanoid_anatomy,
+)
+from warfire_asset_studio.rest_contract import (  # noqa: E402
+    REST_SCHEMA_VERSION,
+    build_rest_record,
+    record_sha256,
 )
 
 
@@ -85,6 +93,80 @@ def map_marker(marker: list[float], bounds: tuple[Vector, Vector]) -> Vector:
     h = mx.z - mn.z
     x, y, z = float(marker[0]), float(marker[1]), float(marker[2])
     return Vector((cx + x * hx, cy + y * hy, mn.z + z * h))
+
+
+def local_point_to_gltf(point: Vector) -> list[float]:
+    return [round(float(point.x), 6), round(float(point.z), 6), round(float(-point.y), 6)]
+
+
+def local_axes_to_gltf(bone: bpy.types.Bone) -> list[list[float]]:
+    matrix = bone.matrix_local.to_3x3()
+    result: list[list[float]] = []
+    for column in range(3):
+        vector = matrix.col[column]
+        result.append([round(float(vector.x), 8), round(float(vector.z), 8), round(float(-vector.y), 8)])
+    return result
+
+
+def authored_rest_record(arm: bpy.types.Object, template: dict, source_sha256: str | None) -> dict:
+    topology = template.get("joint_topology") if isinstance(template.get("joint_topology"), dict) else {}
+    connections = topology.get("connections") if isinstance(topology.get("connections"), dict) else {}
+    rows: list[dict[str, object]] = []
+    for bone in sorted(arm.data.bones, key=lambda item: item.name):
+        row: dict[str, object] = {
+            "name": bone.name,
+            "parent": bone.parent.name if bone.parent else None,
+            "head": local_point_to_gltf(bone.head_local),
+            "tail": local_point_to_gltf(bone.tail_local),
+            "axes": local_axes_to_gltf(bone),
+            "tail_source": "authored",
+        }
+        hint = connections.get(bone.name)
+        if isinstance(hint, dict):
+            row["connection_hint"] = hint
+        rows.append(row)
+    return build_rest_record(
+        rows,
+        armature_name=arm.name,
+        template_id=template.get("id"),
+        template_version=template.get("version"),
+        provenance="bind_template",
+        source_artifact_sha256=source_sha256,
+        estimated=False,
+    )
+
+
+def armature_coordinates(arm: bpy.types.Object) -> dict[str, dict[str, list[float]]]:
+    return {
+        bone.name: {
+            "head": [round(float(bone.head_local.x), 6), round(float(bone.head_local.y), 6), round(float(bone.head_local.z), 6)],
+            "tail": [round(float(bone.tail_local.x), 6), round(float(bone.tail_local.y), 6), round(float(bone.tail_local.z), 6)],
+        }
+        for bone in arm.data.bones
+    }
+
+
+def public_rest_pose(arm: bpy.types.Object, record: dict) -> dict[str, dict[str, object]]:
+    result: dict[str, dict[str, object]] = {}
+    for name, item in record["bones"].items():
+        head_local = armature_point_from_gltf(record["joints"][item["head_joint"]])
+        tail_local = armature_point_from_gltf(record["joints"][item["tail_joint"]])
+        head_world = arm.matrix_world @ head_local
+        tail_world = arm.matrix_world @ tail_local
+        result[name] = {
+            "head": [round(float(head_world.x), 6), round(float(head_world.z), 6), round(float(-head_world.y), 6)],
+            "tail": [round(float(tail_world.x), 6), round(float(tail_world.z), 6), round(float(-tail_world.y), 6)],
+            "parent": item.get("parent"),
+            "head_joint": item.get("head_joint"),
+            "tail_joint": item.get("tail_joint"),
+            "parent_connection": item.get("parent_connection"),
+            "tail_source": item.get("tail_source"),
+        }
+    return result
+
+
+def armature_point_from_gltf(point: list[float]) -> Vector:
+    return Vector((float(point[0]), -float(point[2]), float(point[1])))
 
 
 def create_armature(template: dict, bounds: tuple[Vector, Vector]) -> tuple[bpy.types.Object, dict[str, dict[str, list[float]]]]:
@@ -568,6 +650,10 @@ def main() -> int:
             report["error_code"] = "needs_manual_rig_review"
             reason = ", ".join(str(item) for item in (anatomical_fit.get("errors") or []))
             raise RuntimeError(f"needs_manual_rig_review: 自动绑定未通过解剖贴合度门禁 ({reason})")
+        rest_record = authored_rest_record(arm, template, str(cfg.get("source_sha256") or input_sha_before))
+        arm["was_bone_rest"] = json.dumps(rest_record, ensure_ascii=False, separators=(",", ":"))
+        arm["was_bone_rest_schema_version"] = REST_SCHEMA_VERSION
+        bone_coords = armature_coordinates(arm)
         weight_binding = bind_mesh_weights(arm, mesh_objects, mx.z - mn.z)
         report["weight_binding"] = weight_binding
 
@@ -624,6 +710,7 @@ def main() -> int:
             export_texcoords=True,
             export_normals=True,
             export_materials="EXPORT",
+            export_extras=True,
         )
         input_sha_after = file_sha256(input_glb)
         report["input_sha256_after"] = input_sha_after
@@ -646,6 +733,10 @@ def main() -> int:
             "original_height": original_height,
             "original_min_z": original_min,
             "armature": {"object": arm.name, "bones": len(arm.data.bones), "bone_names": [b.name for b in arm.data.bones], "coordinates": bone_coords},
+            "rest_record": rest_record,
+            "rest_record_sha256": record_sha256(rest_record),
+            "output_glb_sha256": file_sha256(output_glb),
+            "rest_pose": public_rest_pose(arm, rest_record),
             "pose_alignment": pose_fit,
             "anatomical_fit": anatomical_fit,
             "weight_binding": weight_binding,

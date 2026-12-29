@@ -67,6 +67,10 @@ interface MountCombination {
   state: string
   job_id?: string | null
   preview_ready: boolean
+  terminal_output?: boolean
+  derivation_allowed?: boolean
+  derivation_policy?: string
+  rest_metadata_status?: string | null
   preview_url?: string | null
   report_url?: string | null
   error_message?: string | null
@@ -464,6 +468,7 @@ useTabGuard({
             <button v-else class="btn btn-sm btn-wide" type="button" :disabled="busy || draftRiders.length >= maxCrew || !catalog.riders.length" @click="addRiderToSeat(seat.id)"><Icon name="plus" :size="13" /> {{ draftRiders.length >= maxCrew ? '已满员' : '放置骑手' }}</button>
           </div>
           <div class="phase-banner info compact-banner"><Icon name="info" :size="14" /><span>每个组合最多 2 人；第三名乘员和重复占座会被后端拒绝。牵引马不占乘员位，骑手切换载体不会改写骑手或坐骑源资产。</span></div>
+          <div v-if="activeCombo?.preview_ready" class="phase-banner warning compact-banner" data-terminal-boundary="true"><Icon name="warning" :size="14" /><span>组合 GLB 是终态多骨架产物（rest_metadata=missing）：只能预览与验收，不能作为骨骼编辑、装备或动作派生的源；修改请回到组成前的单骨架资产后重新合成。</span></div>
           <div class="divider" />
           <div class="section-title">同步与轮轴</div>
           <div class="form-row"><label>根运动</label><span class="status-pill pass"><i class="dot" /> 已抑制（强制）</span></div>
