@@ -362,12 +362,17 @@ input[type="range"] { accent-color: var(--accent); }
 .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid var(--stroke-soft); font-size: 16px; font-weight: 650; }
 .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 9px; padding: 14px 18px 18px; }
+.term-index { font-size: 13px; line-height: 1.6; }
+.term-index summary { cursor: pointer; color: var(--accent); }
+.term-index dt { font-weight: 650; }
+.term-index dd { margin: 0 0 10px; color: var(--text-secondary); }
 .toast-stack {
   position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
   z-index: 1200; width: fit-content; max-width: min(520px, calc(100vw - 24px)); max-height: 42vh;
   overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
-  align-items: center; gap: 6px; -webkit-app-region: no-drag;
+  align-items: center; gap: 6px; pointer-events: none; -webkit-app-region: no-drag;
 }
+.toast-stack:has(.toast) { pointer-events: auto; }
 .toast { flex: none; pointer-events: auto; display: flex; align-items: flex-start; gap: 7px; max-width: 100%; padding: 7px 9px; border: 1px solid var(--stroke-strong); border-radius: 6px; background: var(--surface-toast); color: var(--text); box-shadow: var(--shadow); font-size: 12px; animation: toast-in 0.18s ease; }
 .toast-icon { flex: none; margin-top: 1px; color: var(--text-secondary); }
 .toast-text { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }

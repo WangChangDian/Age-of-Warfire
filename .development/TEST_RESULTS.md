@@ -1,8 +1,47 @@
 # Warfire Asset Studio · 测试结果记录
 
-> 最近更新：2026-12-29。只记录实际执行过的命令与结果；未执行项明确标注。测试通过不等于监督问题已关闭。
-> 当前监督状态（2026-12-29 第十轮最终复验 Final Audit）：**R10-02、R10-03、R10-11、R10-13、R10-17、R10-18 整改中/待监督独立复验**；R9-03/04/05 与 R10-01/04/05/06/07/08/09/10/12/14/15/16 已通过/关闭；最终 **231/231 OK（708.045s，0 skipped）**；不得自行写“完成/关闭”。
+> 最近更新：2026-12-31。只记录实际执行过的命令与结果；未执行项明确标注。测试通过不等于监督问题已关闭。
+> 当前监督状态（2026-12-31 第十一轮收尾批次 2）：**R10-18-R1、R10-19 已由监督方独立复验通过/关闭**；R10-02/R10-03/R10-11/R10-13/R10-17 保持关闭；批次 2 统一前置条件与批量恢复为**整改中/待监督独立复验**；完整 **249/249 OK（684.759s，0 skipped）**；不得自行写“完成/关闭”。
 
+
+
+
+## 第十一轮收尾批次 2 实跑结果（2026-12-31，整改中 / 待监督独立复验）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 批次 2 红测 | 批次 2 新回归在冻结批次 1 快照 `/private/tmp/was_round11_batch1_audit_20261231_094845` 的临时副本上运行 | **Ran 6 tests in 1.495s — FAILED (failures=1, errors=5)**：API 无 `preconditions`，无统一 `operation_precondition`/`precondition_bundle`/`retry_precondition`，检查点过滤失败 | `/tmp/was_round11_batch2_red.log` |
+| 批次 2 绿测 | 当前工作树同一组回归 | **Ran 6 tests in 5.785s — OK（0 skipped）** | `/tmp/was_round11_batch2_green.log` |
+| 完整回归 | `export WAS_BLENDER_PATH=... WAS_GODOT_PATH=...; apps/warfire_asset_studio/scripts/run_tests.sh`（Mac 默认 TMPDIR） | **Ran 249 tests in 684.759s — OK（0 FAIL/ERROR/skipped）**；`vue-tsc --noEmit` 通过，Vite **108 modules / 1.14s** | `/tmp/was_round11_batch2_full.log` |
+| 真实 Mac 批量恢复探针 | `tests/round11_batch2_recovery_probe.py --output /tmp/was_round11_batch2_real_probe.json`（Blender 5.3.1 + Godot 4.8；临时 workspace/临时 GLB 副本） | **`ROUND11_BATCH2_REAL_PROBE_OK`**：六行 5/1、罗马排除后 ready 3→2 且换模板仍排除；华夏换剑仅该行 v0002/v0003、保留 `elbow_test`+`idle`、其余行/指针不变；玛雅受控失败后补盾重试 attempt 2、仅 1 个 equip 版本；取消/中断重启可续跑且不重复发布；损坏缓存 `cache_hit=false` 发布 v0003；旧快照 `source_version_superseded` 409 | `/tmp/was_round11_batch2_real_probe.json`、`/tmp/was_round11_batch2_real_probe.log` |
+| 真实 Chrome 前置状态 | `tests/round11_batch2_precondition_ui.py` | **`ROUND11_BATCH2_PRECONDITION_UI_OK`**：Rigging/Equipment/Animation/Batch/Tasks 主按钮在无效状态禁用并显示服务端原因/恢复入口；恢复点击到达 `/model/rigging`；主恢复按钮几何在 1440×849 视口内 | `/tmp/was_round11_batch2_precondition_ui.log`、`/tmp/was_round11_batch2_ui_*.png` |
+| 完整 Chrome UI 冒烟 | `tests/ui_smoke.py` | **`UI_SMOKE_OK`**：18 屏、6 cards、browser_errors=[] | `/tmp/was_round11_batch2_ui_smoke.log`、`build/warfire_asset_studio_ui/screens/` |
+| 前端单独门禁 | `npm --prefix apps/warfire_asset_studio/frontend run typecheck && npm ... run build` | `vue-tsc --noEmit` 通过；Vite build **108 modules transformed / 1.10–1.14s**（仅既有 >500kB chunk 警告） | 本次命令输出 |
+| 文档/口径 | `apps/warfire_asset_studio/README.md` 当前边界、`.development/TEST_RESULTS.md` 安装副本摘要 | README 已写 R10-02/03/11/13/17/18-R1/19 监督关闭、批次 2 待复验；安装副本规范摘要与旧安装探针 `adefe8...` 算法口径已明确区分 | 本次差异；规范摘要 `d17eb81165771acd28d9b505363dcde2722abfd0bc502ba79253d09b066c4177` |
+
+**状态**：批次 2 全部项目仍为**整改中/待监督独立复验**；R10-18-R1、R10-19 按监督方独立复验结论为已关闭。未验证：Blender 4.3.2 实机、收费 API/外部 Provider 权重、长时大批量压测、正式复杂美术/人工 GUI 逐项体验、对外分发 Developer ID/公证；等待监督方重新冻结快照后独立复验。
+
+> 历史口径说明：以下“第十一轮收尾批次 1”记录为当轮开发自测状态；R10-18-R1、R10-19 后续已由监督方独立复验通过/关闭，历史行保留不删改。
+
+## 第十一轮收尾批次 1 实跑结果（R10-18-R1 + R10-19；2026-12-30，整改中 / 待监督独立复验）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| R10-18-R1 红测 | 新增同 armature 2-skin metadata-free（相同/子集）与 API 候选回归 | **Ran 2 tests in 1.900s — FAILED (failures=3)**：相同/子集均 `terminal_multi_skin_assembly=true`，API 候选路径被前置拒绝 | `/tmp/was_round11_batch1_red_r10_18.log` |
+| R10-18-R1 绿测 | 同两项修复后回归 | **Ran 2 tests in 14.484s — OK**：infer 成功、候选 `estimated=true/pending`、latest 仍 v0001、确认后可派生；真多 armature 仍终态拒绝 | `/tmp/was_round11_batch1_green_r10_18.log` |
+| R10-18-R1 兼容定向 | R10-03 重名第二 skin、scaled multi-skin IBM、terminal 全派生入口 | **Ran 3 tests in 4.943s — OK**；真多 armature `rig/equip/actions/action/weight_edit/mesh_repair/bone_edit` 均无新版本/指针/缓存 | `/tmp/was_round11_batch1_targeted_r10_compat.log` |
+| R10-19 红测 | 共享命令/调用点/10 adapter AST/真实 Blender 探针 | **Ran 6 tests in 0.697s — FAILED (failures=11, errors=3)**：`--python-expr` 缺失、4 个调用点未统一、10 个 adapter 无顶部防护；真实 Blender 探针证明 `--python-expr` 机制本身有效 | `/tmp/was_round11_batch1_red_r10_19.log` |
+| R10-19 绿测 | 修复后同一组回归 | **Ran 6 tests in 1.084s — OK**；真实 Blender 5.3.1 `WAS_BLENDER_NO_BYTECODE_OK`，本地 import 0 个 `__pycache__`/`.pyc` | `/tmp/was_round11_batch1_green_r10_19.log` |
+| 完整回归 | `export WAS_BLENDER_PATH=... WAS_GODOT_PATH=...; apps/warfire_asset_studio/scripts/run_tests.sh`（Mac 默认 TMPDIR） | **Ran 243 tests in 700.115s — OK（0 skipped）**；`vue-tsc` 通过，Vite **108 modules / 1.12s**（批次 0/0.1 基线 235 + 本批新增 8） | `/tmp/was_round11_batch1_full.log` |
+| 真实 Chrome | `tests/ui_smoke.py`（真实 Chrome headless + FastAPI/Blender/Godot） | **UI_SMOKE_OK**：18 屏、cards=6、0 browser error | `/tmp/was_round11_ui_smoke.log` |
+| 真实 Blender/Godot 往返 | `tests/round10_rest_roundtrip_probe.py`（Blender 5.3.1 + Godot 4.8） | **ROUND10_REST_ROUNDTRIP_OK**：v0002→v0005，未动端点/共享间隙 0.0m，elbow_test+idle 全部形变通过 | `/tmp/was_round11_rest_roundtrip.log` |
+| 旧安装包现状核对 | 隔离复制旧 `~/Applications`，核对 bundle 内 `.pyc` 与 strict codesign（未修改安装源） | 旧安装副本已有 3 个 `.pyc`（`__init__`/`rest_contract`/`rig_fit`），strict codesign 失败（`a sealed resource is missing or invalid`）；监督交接已确认干净 dist 单次 bind 会新增这 3 个 `.pyc`，本轮以自动红测和真实 Blender 探针锁定同一根因 | 本次隔离会话输出 |
+| Release 构建 | `build_app.sh release`（含预发布与 dist 两轮 `package_verify --smoke`） | `WAS_BUNDLE_VERIFY_OK files=2406 macho=98 symlinks=0 sbom_packages=514 bytes=90773011`；`WAS_RELOCATED_BLENDER_BIND_OK files=2406 digest=d17eb81165771acd28d9b505363dcde2722abfd0bc502ba79253d09b066c4177 pycache=0`；`WAS_RELOCATED_SMOKE_OK`；`WAS_APP_READY .../dist/Warfire Asset Studio.app`；92M | `/tmp/was_round11_batch1_build.log` |
+| 安装副本真实任务 | 安装 release 到 `~/Applications/Warfire Asset Studio.app` 后，用安装副本 bundled runtime 执行真实 rig 任务（`mannequin_static.glb`，Blender 5.3.1 + Godot 4.8） | **INSTALLED_BIND_OK**：`v0002`、`reused_existing_rig=false`、`godot_ok=true`、`glb_exists=true`；任务前后 **2406 files / canonical package digest `d17eb81165771acd28d9b505363dcde2722abfd0bc502ba79253d09b066c4177`（按 `package_verify` 规范算法，与 dist 一致；早期安装探针的 `adefe8cf...` 为旧算法/旧安装快照摘要，不作规范同步口径）/ pycache=0** 完全一致；strict codesign valid；`package_verify --smoke` 输出 `WAS_RELOCATED_BLENDER_BIND_OK ... pycache=0` + `WAS_RELOCATED_SMOKE_OK` | `/tmp/was_round11_installed_bind.log`、`/tmp/was_round11_install.log` |
+| 源码/包同步 | `python3 apps/warfire_asset_studio/tests/package_source_sync.py` | **WAS_SOURCE_SYNC_OK files=35 release=35/35 installed=35/35**；`generation_sha256=402dd04d788238a6d8845c4c773f98351e2b1c8ec748eb077a9606de0d3888e5` | 本次输出 |
+| 用户 GLB 只读 | `shasum -a 256` 复核两份用户 GLB | `textured_mesh.glb` `31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8`；`white_mesh.glb` `22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291` | 本次输出 |
+
+**状态**：R10-18-R1、R10-19 仍为**整改中/待监督独立复验**；不自行关闭。未验证：bundle 内 `bone_edit`/`extract_rest_record`/render 未另跑真实任务（bind 的 bundle smoke、全部 adapter 的顶部防护和命令构造有自动回归）；未实机 Blender 4.3.2、未调用收费 API/上传/TRELLIS.2/安装权重、未做长时压测/正式复杂美术人工验收、未做 Developer ID/公证。
 
 
 ## 第十轮最终复验（Final Audit）后续整改实跑结果（2026-12-29，整改中 / 待监督独立复验）

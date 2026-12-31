@@ -265,6 +265,102 @@ def _unrecorded_second_skin_variant(source: Path, destination: Path, *, joint_na
     _write_glb_parts(destination, doc, bytes(blob))
 
 
+def _same_armature_second_skin_variant(
+    source: Path,
+    destination: Path,
+    *,
+    joint_subset: int | None = None,
+) -> None:
+    """Add a second skin that reuses joint nodes from the primary skin."""
+    doc, original_blob = _read_glb_parts(source)
+    blob = bytearray(original_blob)
+    skins = doc.get("skins") or []
+    if not skins:
+        raise AssertionError("fixture source has no skin")
+    base_skin = skins[0]
+    base_joints = [int(index) for index in (base_skin.get("joints") or [])]
+    if not base_joints:
+        raise AssertionError("fixture primary skin has no joints")
+    if joint_subset is None:
+        second_joints = list(base_joints)
+        second_ibm = int(base_skin["inverseBindMatrices"])
+        joint_rows = [(0, 0, 0, 0)] * 3
+        weight_rows = [(1.0, 0.0, 0.0, 0.0)] * 3
+    else:
+        if not 1 <= joint_subset <= len(base_joints):
+            raise AssertionError("joint_subset outside primary skin range")
+        from warfire_asset_studio.glb_inspect import GlbDocument
+
+        second_joints = base_joints[:joint_subset]
+        decoded_ibm = GlbDocument(doc, bytearray(original_blob)).accessor(
+            int(base_skin["inverseBindMatrices"])
+        )
+        ibm_rows = [tuple(float(value) for value in decoded_ibm[index]) for index in range(joint_subset)]
+        second_ibm = _append_glb_accessor(
+            doc,
+            blob,
+            type_name="MAT4",
+            component_type=5126,
+            rows=ibm_rows,
+            target=None,
+        )
+        if joint_subset >= 2:
+            joint_rows = [(0, 1, 0, 0)] * 3
+            weight_rows = [(0.5, 0.5, 0.0, 0.0)] * 3
+        else:
+            joint_rows = [(0, 0, 0, 0)] * 3
+            weight_rows = [(1.0, 0.0, 0.0, 0.0)] * 3
+    positions = _append_glb_accessor(
+        doc,
+        blob,
+        type_name="VEC3",
+        component_type=5126,
+        rows=[(0.0, 0.0, 0.0), (0.1, 0.0, 0.0), (0.0, 0.1, 0.0)],
+        target=34962,
+    )
+    joints = _append_glb_accessor(
+        doc,
+        blob,
+        type_name="VEC4",
+        component_type=5121,
+        rows=joint_rows,
+        target=34962,
+    )
+    weights = _append_glb_accessor(
+        doc,
+        blob,
+        type_name="VEC4",
+        component_type=5126,
+        rows=weight_rows,
+        target=34962,
+    )
+    mesh_index = len(doc["meshes"])
+    doc["meshes"].append({
+        "name": "R10_SameArmatureSecondMesh",
+        "primitives": [{
+            "attributes": {"POSITION": positions, "JOINTS_0": joints, "WEIGHTS_0": weights},
+            "mode": 4,
+        }],
+    })
+    skin_index = len(doc["skins"])
+    doc["skins"].append({
+        "name": "R10_SameArmatureSecondSkin",
+        "joints": second_joints,
+        "inverseBindMatrices": second_ibm,
+    })
+    mesh_node_index = len(doc["nodes"])
+    doc["nodes"].append({
+        "name": "R10_SameArmatureSecondSkinnedMesh",
+        "mesh": mesh_index,
+        "skin": skin_index,
+    })
+    scene = doc["scenes"][doc.get("scene", 0)]
+    roots = list(scene.get("nodes") or [])
+    roots.append(mesh_node_index)
+    scene["nodes"] = roots
+    _write_glb_parts(destination, doc, bytes(blob))
+
+
 class Round10RestRecordTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -984,6 +1080,44 @@ class Round10RestRecordTests(unittest.TestCase):
         self.assertTrue(report.get("ok"), report.get("errors"))
         self.assertEqual((report.get("rig") or {}).get("rest_metadata", {}).get("status"), "valid_v2")
 
+    def test_metadata_free_same_armature_multi_skin_is_not_terminal_and_infers_candidate(self) -> None:
+        from warfire_asset_studio.glb_inspect import infer_rest_record_from_glb, validate_rest_record_against_glb
+
+        template = _load_template()
+        for label, joint_subset in (("same_joint_set", None), ("same_armature_subset", 2)):
+            with self.subTest(case=label):
+                raw = self.root / "multi_skin_probe" / f"{label}_raw.glb"
+                source = self.root / "multi_skin_probe" / f"{label}.glb"
+                raw.parent.mkdir(parents=True, exist_ok=True)
+                _same_armature_second_skin_variant(self.rigged, raw, joint_subset=joint_subset)
+                _strip_rest_extras(raw, source)
+                report = _inspect_glb(source)
+                self.assertTrue(report.get("ok"), report.get("errors"))
+                rig = report.get("rig") or {}
+                self.assertEqual(rig.get("binding_mode"), "multi_skin")
+                self.assertEqual((rig.get("rest_metadata") or {}).get("status"), "missing")
+                self.assertFalse(
+                    rig.get("terminal_multi_skin_assembly"),
+                    "同 armature 的多 skin（相同或子集 joint 节点）不是终态组合",
+                )
+                inferred, _armature_name = infer_rest_record_from_glb(source, template=template)
+                self.assertTrue(inferred.get("estimated"))
+                self.assertEqual(len(inferred.get("bones") or {}), 18)
+                self.assertEqual(validate_rest_record_against_glb(source, inferred, template=template), [])
+
+        terminal_raw = self.root / "multi_skin_probe" / "independent_armature_raw.glb"
+        terminal_source = self.root / "multi_skin_probe" / "independent_armature.glb"
+        _unrecorded_second_skin_variant(self.rigged, terminal_raw, joint_name="R10_IndependentJoint")
+        _strip_rest_extras(terminal_raw, terminal_source)
+        terminal_report = _inspect_glb(terminal_source)
+        self.assertTrue(terminal_report.get("ok"), terminal_report.get("errors"))
+        terminal_rig = terminal_report.get("rig") or {}
+        self.assertEqual(terminal_rig.get("binding_mode"), "multi_skin")
+        self.assertEqual((terminal_rig.get("rest_metadata") or {}).get("status"), "missing")
+        self.assertTrue(terminal_rig.get("terminal_multi_skin_assembly"))
+        with self.assertRaisesRegex(ValueError, "主 skin 之外的 joint"):
+            infer_rest_record_from_glb(terminal_source, template=template)
+
     def test_bone_edit_roundtrip_preserves_parent_transform_and_weight_policies(self) -> None:
         self.assertTrue(self.rigged.is_file())
         doc = _read_glb_json(self.rigged)
@@ -1444,13 +1578,19 @@ class Round10RestPipelineTests(unittest.TestCase):
             )
             self.assertEqual(legacy.status_code, 200, legacy.text)
             legacy_id = legacy.json()["asset"]["id"]
-            rejected = self._job(client, {
-                "type": "mesh_repair",
-                "asset_id": legacy_id,
-                "params": {"source_version": "v0001", "fill_holes": True, "preview": True},
-            })
-            self.assertEqual(rejected["state"], "failed", rejected)
-            self.assertIn("was_bone_rest", str(rejected.get("error_message") or ""))
+            jobs_before = client.get("/api/jobs", headers=AUTH).json()
+            rejected = client.post(
+                "/api/jobs",
+                headers=AUTH,
+                json={
+                    "type": "mesh_repair",
+                    "asset_id": legacy_id,
+                    "params": {"source_version": "v0001", "fill_holes": True, "preview": True},
+                },
+            )
+            self.assertEqual(rejected.status_code, 409, rejected.text)
+            self.assertIn("was_bone_rest", rejected.json()["detail"])
+            self.assertEqual(client.get("/api/jobs", headers=AUTH).json(), jobs_before)
             legacy_detail = client.get(f"/api/assets/{legacy_id}", headers=AUTH).json()
             self.assertEqual([v["version"] for v in legacy_detail["versions"]], ["v0001"])
 
@@ -1588,6 +1728,7 @@ class Round10RestPipelineTests(unittest.TestCase):
             terminal_rig = terminal_inspect.get("rig") or {}
             self.assertEqual(terminal_rig.get("binding_mode"), "multi_skin")
             self.assertEqual((terminal_rig.get("rest_metadata") or {}).get("status"), "missing")
+            self.assertTrue(terminal_rig.get("terminal_multi_skin_assembly"))
             terminal_import = client.post(
                 "/api/assets/import",
                 params={"filename": terminal_source.name, "name": "R10 Terminal Multi-Skin", "kind": "chariot"},
@@ -1673,6 +1814,86 @@ class Round10RestPipelineTests(unittest.TestCase):
             self.assertEqual(confirmed_version["state"], "published")
             self.assertEqual(confirmed_version["manifest"].get("rest_confirmation_status"), "confirmed")
             self.assertEqual(confirmed_version["manifest"].get("rest_confirmation", {}).get("actor"), "r10-reviewer")
+
+    def test_same_armature_multi_skin_missing_rest_is_candidate_then_confirmed_for_derivation(self) -> None:
+        from warfire_asset_studio.glb_inspect import infer_rest_record_from_glb, validate_rest_record_against_glb
+
+        raw = self.root / "private" / "same_armature_multi_skin_raw.glb"
+        source = self.root / "private" / "same_armature_multi_skin.glb"
+        raw.parent.mkdir(parents=True, exist_ok=True)
+        _same_armature_second_skin_variant(MANNEQUIN_RIG, raw)
+        _strip_rest_extras(raw, source)
+        source_before = source.read_bytes()
+        inspection = _inspect_glb(source)
+        self.assertTrue(inspection.get("ok"), inspection.get("errors"))
+        rig_info = inspection.get("rig") or {}
+        self.assertEqual(rig_info.get("binding_mode"), "multi_skin")
+        self.assertEqual((rig_info.get("rest_metadata") or {}).get("status"), "missing")
+        self.assertFalse(rig_info.get("terminal_multi_skin_assembly"))
+        inferred, _armature = infer_rest_record_from_glb(source, template=_load_template())
+        self.assertTrue(inferred.get("estimated"))
+        self.assertEqual(validate_rest_record_against_glb(source, inferred, template=_load_template()), [])
+
+        with self._client() as client:
+            response = client.post(
+                "/api/assets/import",
+                params={"filename": source.name, "name": "R11 Same Armature Multi-Skin", "kind": "humanoid"},
+                headers=AUTH,
+                content=source.read_bytes(),
+            )
+            self.assertEqual(response.status_code, 200, response.text)
+            asset_id = response.json()["asset"]["id"]
+            rig = self._job(client, {
+                "type": "rig", "asset_id": asset_id,
+                "params": {"template_id": TEMPLATE_ID},
+            })
+            self.assertEqual(rig["state"], "passed", rig.get("error_message"))
+            self.assertTrue(rig["result"].get("candidate"), rig["result"])
+            self.assertEqual(rig["result"]["version"], "v0002")
+            self.assertEqual(source.read_bytes(), source_before, "候选生成不得修改源 GLB")
+            detail = client.get(f"/api/assets/{asset_id}", headers=AUTH).json()
+            self.assertEqual(detail["latest_version"], "v0001")
+            candidate = next(item for item in detail["versions"] if item["version"] == "v0002")
+            self.assertEqual(candidate["state"], "candidate")
+            self.assertTrue(candidate["manifest"].get("rest_estimated"))
+            self.assertEqual(candidate["manifest"].get("rest_confirmation_status"), "pending")
+
+            replay = self._job(client, {
+                "type": "rig", "asset_id": asset_id,
+                "params": {"template_id": TEMPLATE_ID},
+            })
+            self.assertEqual(replay["state"], "passed", replay.get("error_message"))
+            self.assertTrue(replay["result"].get("cache_hit"))
+            self.assertTrue(replay["result"].get("candidate"))
+            self.assertEqual(client.get(f"/api/assets/{asset_id}", headers=AUTH).json()["latest_version"], "v0001")
+
+            confirmed = client.post(
+                f"/api/assets/{asset_id}/versions/v0002/confirm",
+                headers=AUTH,
+                json={"actor": "r11-reviewer", "reason": "确认同 armature 多 skin 推断骨架"},
+            )
+            self.assertEqual(confirmed.status_code, 200, confirmed.text)
+            after_confirm = client.get(f"/api/assets/{asset_id}", headers=AUTH).json()
+            self.assertEqual(after_confirm["latest_version"], "v0002")
+            confirmed_row = next(item for item in after_confirm["versions"] if item["version"] == "v0002")
+            self.assertEqual(confirmed_row["state"], "published")
+            self.assertEqual(confirmed_row["manifest"].get("rest_confirmation_status"), "confirmed")
+
+            actions = self._job(client, {
+                "type": "actions", "asset_id": asset_id,
+                "params": {
+                    "source_version": "v0002",
+                    "actions": ["idle"],
+                    "action_policy": "only_missing",
+                },
+            })
+            self.assertEqual(actions["state"], "passed", actions.get("error_message"))
+            derived_version = str(actions["result"]["version"])
+            final_detail = client.get(f"/api/assets/{asset_id}", headers=AUTH).json()
+            self.assertEqual(final_detail["latest_version"], derived_version)
+            derived = next(item for item in final_detail["versions"] if item["version"] == derived_version)
+            self.assertEqual(derived["manifest"].get("rest_confirmation_status"), "confirmed")
+            self.assertEqual(source.read_bytes(), source_before, "派生流程不得修改源 GLB")
 
 
 

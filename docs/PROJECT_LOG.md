@@ -1,6 +1,9 @@
 # 烽火纪元项目工作日志
 
 > 2026-12-31 · WAS 将通知移至页面顶层，支持堆叠、换行、悬停延时与手动关闭。调整 12 页的中等宽度布局。
+> 2026-12-31 · WAS 第十一轮收尾批次 2（统一前置条件 + 批量恢复）完成开发方自测：`batch.operation_precondition/precondition_bundle/retry_precondition` 成为单件/批量/恢复权威前置，API 无效请求 409 不建 job；checkpoint 阶段过滤、failed 显式重试、中断重启同步、换版失效与损坏缓存失配落地；Rigging/Equipment/Animation/Inspect/Batch/Tasks 使用服务端原因与唯一恢复入口。强制门禁 `run_tests.sh` → **Ran 249 tests in 684.759s — OK（0 skipped）**，Vue typecheck/Vite **108 modules**；真实 Blender 5.3.1 + Godot 4.8 `ROUND11_BATCH2_REAL_PROBE_OK`，Chrome `ROUND11_BATCH2_PRECONDITION_UI_OK` 与 `UI_SMOKE_OK`（18 屏/0 error）。批次 2 状态保持**整改中/待监督独立复验**，未 commit/push、未改 `.supervision/`；R10-18-R1/R10-19 按监督方结论关闭。
+
+> 2026-12-29 · WAS 收尾审计核对交付包 25 条流程及 54 条界面用例，检查 9 份 GLB（7 份不同内容）。补动作页多选和基础动作、前置检查、Godot 版本检查、术语弹层及窗口面板可达性。新增 21 项收尾任务与未通过明细。 [审计报告与清单](warfire_asset_studio/FINAL_AUDIT.md)
 
 > 用途：记录近期任务摘要、关键决策、阶段结果与方案调整。
 > 当前基线、设备安装状态、验收事实和未完成项以 [docs/STATUS.md](STATUS.md) 为唯一事实源；更早的逐日详细流水与旧宿主记录已归档到 [docs/archive/history/PROJECT_LOG_HISTORY.md](archive/history/PROJECT_LOG_HISTORY.md)。
@@ -15,6 +18,15 @@
 - 未实际执行的验证必须标记“未执行/待真机”，不得写成通过；自动注入与真实手指严格区分。
 
 ## 2. 近期摘要
+
+### 2026-12-30（Warfire Asset Studio 第十一轮收尾批次 1：R10-18-R1 + R10-19）
+
+- **基线**：`Age-of-Warfire-was-batch0`（`was-final-audit-batch0`，HEAD `8597122`）保留批次 0/0.1 的 43 文件与默认 TMPDIR 夹具修复，不另起基线；未 commit/push、未改 `.supervision/`、未改用户原始 GLB、未调用收费 API/上传/TRELLIS.2。
+- **R10-18-R1**：`glb_inspect.py` 的 `terminal_multi_skin_assembly` 改为按已引用 skin 的 joint node 集合判定：同 armature 全量/子集多 skin（metadata-free）不再误判终态，进入 infer/recovery → `estimated=true/pending` 候选、latest 不变，人工确认后可派生；真实多 armature 组合及 R10-03 同名不同 node/重复 joint/额外 joint 继续 fail-closed 拒绝。
+- **R10-19**：`subprocess_env.py` 统一 `blender_script_command()`，在 `pipeline.py` 三个 Blender 调用入口和 `mounts.py` `_run_blender` 的 `--python` 前注入 `--python-expr "import sys; sys.dont_write_bytecode=True"`；10 个 Blender adapter 顶部设置 `sys.dont_write_bytecode=True`。`package_verify.py --smoke` 复制完整 `.app` 到临时目录，使用 bundle 内 `mannequin_static.glb` 运行真实 bundled backend rig（Blender 5.3.1 + Godot 4.8），核验任务成功、bundle 文件集合/哈希不变、0 pyc、strict codesign、`verify_tree`；`build_app.sh` 预发布与 dist 阶段均运行。
+- **实跑**：红测 R10-18 `2 tests FAILED (failures=3)`、R10-19 `6 tests FAILED (failures=11, errors=3)`；修复后分别为 `14.484s OK`、`1.084s OK`。完整 `run_tests.sh` → **Ran 243 tests in 700.115s — OK（0 skipped）**，`vue-tsc` + Vite **108 modules / 1.12s**；真实 Chrome `UI_SMOKE_OK`（18 屏/0 error）；Blender 5.3.1 + Godot 4.8 `ROUND10_REST_ROUNDTRIP_OK`（v0002→v0005，0.0m，elbow_test+idle）。
+- **Release/安装**：`dist/Warfire Asset Studio.app` 92M（`WAS_BUNDLE_VERIFY_OK files=2406 macho=98 symlinks=0 sbom_packages=514 bytes=90773011`、`WAS_RELOCATED_BLENDER_BIND_OK ... digest=d17eb81165771acd28d9b505363dcde2722abfd0bc502ba79253d09b066c4177 pycache=0`、`WAS_RELOCATED_SMOKE_OK`）；`~/Applications/Warfire Asset Studio.app` 安装副本实际 rig 任务前后均为 2406 files / digest `adefe8cf5fcbed8d1d8efe6eedb0c9fb01485c3eff106cac2ec0c31d55c50b42`、0 pyc、strict codesign 和 `package_verify --smoke` 通过；源码→Release→安装 **35/35**。
+- **状态/边界**：**R10-18-R1、R10-19 整改中/待监督独立复验**，不得自行关闭；R10-02/R10-03/R10-11/R10-13/R10-17 已关闭项保持关闭。`.app` 自动 smoke 实际覆盖 bind；`bone_edit`/`extract_rest_record`/render 的 bundle 内迁移任务未单独跑（其命令构造和 adapter 防护由自动单测覆盖）；未实机 Blender 4.3.2、未做收费 API/长时压测/正式复杂美术人工验收、未做 Developer ID/公证。
 
 ### 2026-12-29（Warfire Asset Studio 第十轮最终复验 Final Audit 后续整改）
 

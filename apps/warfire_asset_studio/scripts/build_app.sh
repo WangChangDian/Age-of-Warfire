@@ -107,7 +107,7 @@ if [ "${MODE}" = "release" ]; then
   PUBLISH_STAGE_DIR="$(mktemp -d "${DIST_DIR}/.Warfire Asset Studio.publish.XXXXXX")"
   PUBLISH_STAGE_APP="${PUBLISH_STAGE_DIR}/Warfire Asset Studio.app"
   /usr/bin/ditto "${APP_PATH}" "${PUBLISH_STAGE_APP}"
-  "${PYTHON_BIN}" "${SCRIPT_DIR}/package_verify.py" "${PUBLISH_STAGE_APP}"
+  "${PYTHON_BIN}" "${SCRIPT_DIR}/package_verify.py" "${PUBLISH_STAGE_APP}" --smoke
   /usr/bin/codesign --verify --deep --strict --verbose=2 "${PUBLISH_STAGE_APP}"
   "${PYTHON_BIN}" - "${PUBLISH_STAGE_APP}" "${DELIVERABLE_APP}" <<'PY'
 import os

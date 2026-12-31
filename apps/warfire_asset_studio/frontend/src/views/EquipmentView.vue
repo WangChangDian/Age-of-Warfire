@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TermHelp from '../components/TermHelp.vue'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { apiRequest } from '../api'
@@ -9,6 +10,7 @@ import { initializeStore, loadAsset, loadLibrary, openAssetTab, pushToast, runJo
 import { useTabAsset } from '../tabAsset'
 import { useTabGuard } from '../tabGuards'
 import type { EquipmentDefinition, SocketDefinition } from '../types'
+import { actionPrecondition, operationPrecondition, preconditionIssue, preconditionRecovery } from '../workflow'
 import { latestVersion } from '../utils'
 
 interface AssemblyItem {
@@ -30,6 +32,11 @@ const router = useRouter()
 const tab = useTabAsset()
 const asset = tab.asset
 const version = computed(() => latestVersion(asset.value))
+const equipmentPrecondition = computed(() => operationPrecondition(asset.value, 'equip', version.value?.version))
+const bindingIssue = computed(() => preconditionIssue(equipmentPrecondition.value))
+const recovery = computed(() => preconditionRecovery(equipmentPrecondition.value))
+const transitionPrecondition = computed(() => actionPrecondition(asset.value, 'draw_weapon', version.value?.version))
+const transitionIssue = computed(() => preconditionIssue(transitionPrecondition.value))
 const hasRig = computed(() => Boolean(version.value?.inspection?.rig?.has_skin))
 const equipmentLibrary = computed<EquipmentDefinition[]>(() => store.library?.equipment ?? [])
 const socketLibrary = computed<SocketDefinition[]>(() => store.library?.sockets ?? [])
@@ -108,6 +115,11 @@ const filteredEquipment = computed(() => {
 const selectedItem = computed(() => items.find((item) => item.slot === selectedSlot.value) || null)
 const selectedSocket = computed(() => targetSlots.value.find((socket) => socket.slot === selectedSlot.value) || targetSlots.value[0])
 const selectedDefinition = computed(() => equipmentLibrary.value.find((item) => item.id === selectedItem.value?.equipment_id) || null)
+
+function openRecovery(): void {
+  const target = recovery.value?.route
+  if (target) void router.push(target)
+}
 const selectedEquipmentName = computed(() => selectedDefinition.value?.name || selectedItem.value?.equipment_id || '未装配')
 const previewUrl = computed(() => displayVersion.value?.glb_url || null)
 const hasHandWeapon = computed(() => items.some((item) => item.slot === 'hand.R' && Boolean(item.equipment_id)))
@@ -131,7 +143,7 @@ const assemblyApplied = computed(() => {
     .sort((a: any, b: any) => a.slot.localeCompare(b.slot)))
   return current === saved
 })
-const canPreviewTransition = computed(() => Boolean(asset.value && version.value && hasRig.value && hasHandWeapon.value && assemblyApplied.value && !assemblyDirty.value && !busy.value && !loading.value))
+const canPreviewTransition = computed(() => Boolean(asset.value && version.value && !bindingIssue.value && !transitionIssue.value && hasHandWeapon.value && assemblyApplied.value && !assemblyDirty.value && !busy.value && !loading.value))
 const transitionBakeSummary = computed(() => {
   const entries = (transitionPreviewVersion.value?.manifest as any)?.socket_bake
   return Array.isArray(entries) ? entries : []
@@ -328,8 +340,8 @@ async function saveDraft(showToast = true): Promise<boolean> {
 
 async function applyAssembly(): Promise<void> {
   if (!asset.value || busy.value) return
-  if (!hasRig.value) {
-    errorText.value = '当前版本没有骨架；请先到 03 骨骼绑定，不会在装配阶段偷偷绑骨'
+  if (bindingIssue.value) {
+    errorText.value = bindingIssue.value
     return
   }
   if (!items.length) {
@@ -540,7 +552,7 @@ useTabGuard({
             <p>装配需要已有骨架版本；没有骨架请先去 03 绑定。</p>
             <button class="btn" type="button" @click="router.push('/library')">返回资产库</button>
           </div>
-          <div v-if="previewUrl && !hasRig" class="phase-overlay warning"><Icon name="warning" :size="15" /> 当前版本没有骨架，不能应用装配 · <button class="link-button" type="button" @click="router.push('/model/rigging')">前往 03 绑定</button></div>
+          <div v-if="previewUrl && bindingIssue" class="phase-overlay warning"><Icon name="warning" :size="15" /> {{ bindingIssue }}</div>
           <div v-else-if="previewUrl && !items.length" class="phase-overlay"><Icon name="info" :size="15" /> 尚未装配装备；当前显示版本 {{ version?.version }}</div>
           <div v-else-if="transitionPreviewVersion" class="phase-overlay warning"><Icon name="info" :size="15" /> 收剑候选 {{ transitionPreviewVersion.version }}（未发布）· 正在播放 draw_weapon 父级切换烘焙</div>
           <div v-else-if="previewUrl" class="phase-overlay success"><Icon name="check" :size="15" /> 当前显示已发布版本 {{ version?.version }}；应用草稿后生成新版本</div>
@@ -551,7 +563,7 @@ useTabGuard({
         <div class="panel-head">挂点属性<span class="spacer" /><span class="small muted">{{ selectedSocket?.bone }}</span></div>
         <div class="phase-panel-body">
           <div v-if="errorText" class="phase-banner error" role="alert"><Icon name="warning" :size="14" /><span>{{ errorText }}</span></div>
-          <div class="form-row"><label>当前挂点</label><select v-model="selectedSlot"><option v-for="socket in targetSlots" :key="socket.slot" :value="socket.slot">{{ socket.name || socket.slot }} · {{ socket.bone }}</option></select></div>
+          <div class="form-row"><label><TermHelp term="当前挂点" /></label><select v-model="selectedSlot"><option v-for="socket in targetSlots" :key="socket.slot" :value="socket.slot">{{ socket.name || socket.slot }} · {{ socket.bone }}</option></select></div>
           <div class="form-row"><label>当前装备</label><div class="readonly-value">{{ selectedEquipmentName }}</div></div>
           <div v-if="selectedItem" class="item-tools"><span class="small muted mono">{{ selectedItem.equipment_id }}</span><button class="btn btn-ghost btn-sm danger-text" type="button" :disabled="busy" @click="removeItem(selectedItem.slot)">移除</button></div>
           <div v-else class="phase-banner info compact-banner"><Icon name="info" :size="14" /><span>从左侧点击或拖拽装备到该挂点；武器/盾牌挂点类型会强制校验。</span></div>
@@ -591,7 +603,9 @@ useTabGuard({
         </div>
         <div class="phase-footer">
           <button class="btn btn-wide" type="button" :disabled="busy || loading || !asset" @click="saveDraft()"><Icon name="save" :size="14" /> 保存草稿</button>
-          <button class="btn btn-primary btn-wide btn-lg" type="button" :disabled="busy || loading || !items.length || !hasRig" @click="applyAssembly"><Icon name="check" :size="15" /> {{ busy ? '处理中…' : '应用并复验装配' }}</button>
+          <button class="btn btn-primary btn-wide btn-lg" type="button" :disabled="busy || loading || !items.length || !!bindingIssue" @click="applyAssembly"><Icon name="check" :size="15" /> {{ busy ? '处理中…' : '应用并复验装配' }}</button>
+          <div v-if="bindingIssue" class="small warn-text">{{ bindingIssue }} <button v-if="recovery" class="link-button" type="button" @click="openRecovery">{{ recovery.label }}</button></div>
+          <div v-else-if="transitionIssue" class="small warn-text">{{ transitionIssue }}</div>
         </div>
       </aside>
     </div>
@@ -617,7 +631,7 @@ useTabGuard({
 .socket-drop.over { background: rgba(97, 234, 195, .12); }
 .socket-drop:focus-visible, .assembly-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .phase-viewer { flex: 1; min-height: 0; position: relative; overflow: hidden; }
-.phase-overlay { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 6px; border: 1px solid rgba(109, 184, 255, 0.3); background: var(--surface-info-overlay); color: var(--info); font-size: 12px; white-space: nowrap; z-index: 3; }
+.phase-overlay { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 6px; border: 1px solid rgba(109, 184, 255, 0.3); background: var(--surface-info-overlay); color: var(--info); font-size: 12px; max-width: calc(100% - 20px); white-space: normal; z-index: 3; }
 .phase-overlay.warning { color: var(--warning); border-color: rgba(255, 193, 7, .35); }
 .phase-overlay.success { color: var(--accent); border-color: rgba(97, 234, 195, .35); }
 .link-button { border: 0; background: transparent; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; }

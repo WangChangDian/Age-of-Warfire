@@ -20,6 +20,31 @@ _PASSTHROUGH = (
     "COMSPEC",
 )
 
+BLENDER_NO_BYTECODE_EXPR = "import sys; sys.dont_write_bytecode=True"
+
+
+def blender_script_command(
+    blender_path: str | Path,
+    script_path: str | Path,
+    *script_args: str,
+) -> list[str]:
+    """Build a Blender adapter command without writing bundle bytecode.
+
+    Blender's embedded Python ignores PYTHONDONTWRITEBYTECODE and
+    PYTHONPYCACHEPREFIX.  The expression runs before the adapter script and
+    keeps signed .app resources immutable even when local modules are imported.
+    """
+    return [
+        str(blender_path),
+        "--background",
+        "--factory-startup",
+        "--python-expr",
+        BLENDER_NO_BYTECODE_EXPR,
+        "--python",
+        str(script_path),
+        *[str(arg) for arg in script_args],
+    ]
+
 
 def clean_subprocess_env(
     *,

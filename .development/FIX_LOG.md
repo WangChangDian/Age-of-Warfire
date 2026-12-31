@@ -1,9 +1,35 @@
 # Warfire Asset Studio · 监督问题修复记录
 
 > 监督问题只能由监督者独立复验后关闭。本文件仅记录开发方修复、证据与“待复验”状态。
-> 最近检查：2026-12-29 已读取 `.supervision/HANDOFF_ROUND10.md`、`ROUND10_REPORT.md`、`ROUND10_ISSUES.md`、`TEST_MATRIX_ROUND10.csv`、`.supervision/evidence/round10/independent_probe_summary.json` 与用户提供的两份 GLB；未修改 `.supervision/`。
-> 当前状态（第十轮最终复验 Final Audit）：监督方已确认 **R9-03/R9-04/R9-05** 与 **R10-01、R10-04、R10-05、R10-06、R10-07、R10-08、R10-09、R10-10、R10-12、R10-14、R10-15、R10-16** 通过/关闭；**R10-02、R10-03、R10-11、R10-13、R10-17、R10-18 整改中/待监督独立复验**，不得自行写“完成/关闭”。未 commit/push，未改 `.supervision/`。
+> 最近检查：2026-12-31 第十一轮收尾批次 2（统一前置条件 + 批量恢复）；未改 `.supervision/`，未 commit/push；用户原始 GLB 只读。
+> 当前状态（第十一轮收尾批次 2）：批次 0/0.1/1 的 243 项基线保留并新增 6 项批次 2 回归，完整 **249/249 OK（684.759s，0 skipped）**；**R10-18-R1、R10-19 已由监督方独立复验通过/关闭**，批次 2 统一前置与批量恢复仍为**整改中/待监督独立复验**；不自行关闭任何监督问题。
 
+
+
+
+## 第十一轮收尾批次 2：统一前置条件 + 批量恢复（2026-12-31，整改中 / 待监督独立复验）
+
+| 问题编号 / 状态 | 根因 / 修复前失败证据 | 本轮修改 | 涉及文件 | 测试命令与结果 | 待复验状态 |
+|---|---|---|---|---|---|
+| **R11-B2-01 统一前置判定（S1，待复验）** | 单件 API、pipeline、batch precheck、UI 与 retry 各自实现 rig/action/装备门禁；缺失 rest、candidate/estimated、manifest 损坏、终态 multi-armature、换版、空/错动作和缺挂点可能在创建 job 或 Blender 后才失败；UI 本地 `rigBlocker/templateBlocker` 与后端不一致。 | `batch.py` 新增/收敛 `operation_precondition`、`precondition_bundle`、`retry_precondition`、`default_rig_template_id`；API asset detail 暴露 `preconditions`，`POST /jobs`、assembly apply、retry 统一 409 + `X-WAS-Precondition-Code` 且 job/版本/pointer/cache 不变；`pipeline.py` 在执行前重验；工具门槛按作业真实依赖区分。 | `backend/warfire_asset_studio/{batch.py,api.py,pipeline.py,db.py}`、`frontend/src/{workflow.ts,types.ts,store.ts}`、`frontend/src/views/{RiggingView,EquipmentView,AnimationView,InspectView,BatchView,TasksView}.vue` | 红测 `Ran 6 tests in 1.495s — FAILED (failures=1, errors=5)`；绿测 `Ran 6 tests in 5.785s — OK`；全量 `Ran 249 tests in 684.759s — OK（0 skipped）`；真实 Chrome `ROUND11_BATCH2_PRECONDITION_UI_OK`。 | **整改中 / 待监督独立复验** |
+| **R11-B2-02 批量恢复/重试与检查点（S1/S2，待复验）** | 失败/取消/中断行的预检与 checkpoint 处理分散，修改装备可能不失效下游阶段；`recover_interrupted_jobs` 只改 job 不同步 batch row；换版快照仍可被派发；真实恢复路径未覆盖。 | `batch.py` 按 rig/equip/action 指纹过滤 checkpoint、failed 保持显式重试、换版 `source_version_superseded`、`assert_batch_item_precondition`；`db.py` 中断恢复同步 row/counts/state；`round11_batch2_recovery_probe.py` 真实验证六行/华夏换剑/玛雅补盾/取消/重启/损坏缓存/换版。 | `backend/warfire_asset_studio/{batch.py,db.py}`、`backend/tests/test_round11_batch2.py`、`apps/warfire_asset_studio/tests/round11_batch2_recovery_probe.py` | `ROUND11_BATCH2_REAL_PROBE_OK`（Blender 5.3.1 + Godot 4.8，临时 workspace）；全量 249/249 OK；损坏缓存 `cache_hit=false` 新发布 v0003、旧快照 409。 | **整改中 / 待监督独立复验** |
+| **R11-B2-03 工具依赖与 UI 恢复入口（S2，待复验）** | `inspect`/浏览/静态路径与动态作业曾共用过宽的工具前置；前端按钮与恢复原因不是服务端权威结果。 | 工具依赖按实际作业拆分（静态导出仅 Godot、检查/导入无工具、动态任务 Blender 5.3.1 + Godot 4.8）；单件/批量/任务 UI 使用服务端 `preconditions`/`retry_precondition`，禁用主按钮并显示直接原因与恢复入口；`loadAssets` 恢复详情加载。 | `backend/warfire_asset_studio/{batch.py,pipeline.py}`、`frontend/src/{workflow.ts,store.ts,views/*}`、`tests/round11_batch2_precondition_ui.py` | `Ran 6 tests in 5.785s — OK`（含工具矩阵）；`ROUND11_BATCH2_PRECONDITION_UI_OK`；`UI_SMOKE_OK`（18 屏、0 error）；Vue typecheck/build 通过（108 modules / 1.14s）。 | **整改中 / 待监督独立复验** |
+
+- **范围说明**：本批未改自动绑骨精度、异构骨架、动作精修、渲染图集或骑乘组合算法；未改 `.supervision/`、未 commit/push；未调用收费 API/上传资产/安装 TRELLIS.2；用户原始 GLB 只读。
+- **兼容说明**：既有 243 项测试保留并通过；新增 6 个回归方法后完整 249/249 OK、0 skipped；旧的 R10/R11 已通过项保持通过；未降低任何阈值或跳过测试。
+- **状态边界**：R10-18-R1、R10-19 已由监督方独立复验通过并关闭（历史批次 1 记录保留）；批次 2 三项均为**整改中 / 待监督独立复验**，等待监督方基于新冻结快照独立复验后决定关闭。未实机 Blender 4.3.2、未做收费 API/长时压测、未做正式复杂美术/人工 GUI 逐项验收，对外分发合规暂缓。
+
+> 历史口径说明：以下“第十一轮收尾批次 1”记录为当轮开发自测状态；R10-18-R1、R10-19 后续已由监督方独立复验通过/关闭，历史行保留不删改。
+
+## 第十一轮收尾批次 1：R10-18-R1 + R10-19（2026-12-30，整改中 / 待监督独立复验）
+
+| 问题编号 / 状态 | 根因 / 修复前失败证据 | 本轮修改 | 涉及文件 | 测试命令与结果 | 待复验状态 |
+|---|---|---|---|---|---|
+| **R10-18-R1（S2，待复验）** | `glb_inspect.py` 把 `binding_mode == "multi_skin" and rest_metadata.status == "missing"` 直接当终态；同 armature 18 骨 + 第二套相同/子集 joint 集 skin 虽可由单 record 覆盖，也被 `terminal_multi_skin_assembly=true` 拒绝，`pipeline`/API 无法进入 infer/recovery。 | 新增 `_multi_skin_has_uncovered_joint_nodes()`，按已引用 skin 的 joint **节点集合** union 与最大 skin 比较；只有 union 超出主 skin 才置 terminal。保持 R10-03 joint-node 身份 fail-closed，不改变真正多 armature 终态拒绝。 | `backend/warfire_asset_studio/glb_inspect.py`、`backend/tests/test_round10_rest_contract.py`（新增同骨架正例/终态负例断言与 API 候选/确认/派生回归） | 修复前 `Ran 2 tests in 1.900s — FAILED (failures=3)`（`same_joint_set`/`same_armature_subset`/API）；修复后 `Ran 2 tests in 14.484s — OK`；兼容定向 `Ran 3 tests in 4.943s — OK`；完整 `Ran 243 tests in 700.115s — OK`。 | 整改中 / 待监督独立复验 |
+| **R10-19（S2，待复验）** | Blender 5.3.1 嵌入式 Python 忽略 `PYTHONDONTWRITEBYTECODE`/`PYTHONPYCACHEPREFIX`，任务从签名 `.app` 导入本地模块时写入 `__pycache__/*.pyc`，导致 strict codesign `a sealed resource is missing or invalid`。监督交接已独立确认干净 dist 运行一次 bind 新增 3 个 `.pyc`（`__init__`、`rest_contract`、`rig_fit`）并使 strict codesign 失败；本轮隔离复制旧安装副本也观察到已有 3 个同名 `.pyc` 且 codesign 失败（未修改安装源）。 | `subprocess_env.py` 新增 `blender_script_command()`，统一在 `--python` 前加 `--python-expr "import sys; sys.dont_write_bytecode=True"`；`pipeline.py` 3 个 Blender 入口和 `mounts.py` `_run_blender` 全部改用；10 个 Blender adapter 顶部设 `sys.dont_write_bytecode=True`；`package_verify.py --smoke` 复制完整 `.app` 到临时目录，使用 bundle 内 `mannequin_static.glb` + 真实 bundled backend 执行 rig（Blender/Godot），校验任务、文件集合/哈希不变、0 pyc、strict codesign、`verify_tree`；`build_app.sh` 预发布与 dist 两次运行 smoke。 | `backend/warfire_asset_studio/subprocess_env.py`、`pipeline.py`、`mounts.py`、10 个 `blender_scripts/*.py`、`backend/tests/test_round11_batch1.py`、`scripts/package_verify.py`、`scripts/package_payload.py`（打包 `mannequin_static.glb`）、`scripts/build_app.sh` | 修复前 `Ran 6 tests in 0.697s — FAILED (failures=11, errors=3)`；修复后 `Ran 6 tests in 1.084s — OK`；真实 Blender 探针 `WAS_BLENDER_NO_BYTECODE_OK`；构建/安装 smoke 详见 `.development/TEST_RESULTS.md`。 | 整改中 / 待监督独立复验 |
+
+- **范围说明**：批次 0/0.1 的 43 文件与默认 TMPDIR 夹具修复未丢弃；未 commit/push；未调用收费 API、未上传资产、未安装 TRELLIS.2；用户原始 GLB 只读；未改 `.supervision/`。
+- **未验证边界**：`.app` 内自动 smoke 实际覆盖 Blender bind；`bone_edit`/`extract_rest_record`/render 在 bundle 内的迁移任务未单独跑（仅命令构造/adapter 顶部防护自动单测覆盖）；未实机 Blender 4.3.2、未做收费 API/长时压测/正式复杂美术人工验收、未做 Developer ID/公证。
 
 
 ## 第十轮最终复验（Final Audit）后续整改：R10-02/R10-03/R10-11/R10-13/R10-17/R10-18（2026-12-29，整改中 / 待监督独立复验）

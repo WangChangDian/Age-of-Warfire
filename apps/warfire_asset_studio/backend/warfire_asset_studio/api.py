@@ -26,6 +26,7 @@ from .glb_inspect import inspect_glb, sha256_file
 from .importer import ImportRejected, import_glb_bytes
 from .pipeline import (
     JobRunner,
+    _assert_derived_source_rest_ready,
     _normalize_bone_edit_params,
     compact_inspection,
     confirm_bone_edit_candidate,
@@ -239,6 +240,15 @@ def _raise_batch(exc: "batch.BatchError") -> None:
     raise HTTPException(status_code=exc.status, detail=detail) from exc
 
 
+def _raise_precondition(result: dict[str, Any]) -> None:
+    message = str(result.get("message") or result.get("code") or "前置条件未满足")
+    raise HTTPException(
+        status_code=409,
+        detail=message,
+        headers={"X-WAS-Precondition-Code": str(result.get("code") or "blocked")},
+    )
+
+
 def _raise_generation(exc: Exception) -> None:
     code = getattr(exc, "code", "generation_error")
     status = int(getattr(exc, "status", 400))
@@ -291,6 +301,8 @@ def _job_public(settings: Settings, job: dict[str, Any], *, detail: bool = False
     asset_id = item.get("asset_id")
     asset = db.get_asset(settings, asset_id) if asset_id else None
     item["asset_name"] = asset.get("name") if asset else None
+    if str(item.get("state") or "") in {"failed", "interrupted", "cancelled"}:
+        item["retry_precondition"] = batch.retry_precondition(settings, item)
     if detail:
         events = db.job_events(settings, item["id"])
         item["events"] = events
@@ -1142,7 +1154,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         asset = db.get_asset(settings, asset_id)
         if not asset:
             raise HTTPException(status_code=404, detail="资产不存在")
-        return _asset_public(settings, asset, detail=True)
+        result = _asset_public(settings, asset, detail=True)
+        result["preconditions"] = batch.precondition_bundle(settings, asset_id)
+        return result
+
+    @api.get("/assets/{asset_id}/preconditions")
+    def asset_preconditions(asset_id: str, version: str | None = None):
+        if not db.get_asset(settings, asset_id):
+            raise HTTPException(status_code=404, detail="资产不存在")
+        return batch.precondition_bundle(settings, asset_id, version)
 
     @api.post("/assets/import")
     async def import_asset(
@@ -1294,18 +1314,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except RuntimeError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
 
+    def check_derivation(asset_id: str, operation: str, params: dict[str, Any]) -> None:
+        asset = db.get_asset(settings, asset_id)
+        if not asset:
+            raise HTTPException(404, "资产不存在")
+        if not params.get("source_version"):
+            params["source_version"] = batch.resolve_source_version_name(settings, asset, operation, params)
+        result = batch.operation_precondition(
+            settings,
+            asset_id,
+            operation,
+            params,
+            version_name=str(params.get("source_version") or ""),
+        )
+        if not result.get("ok"):
+            _raise_precondition(result)
+
     @api.post("/assets/{asset_id}/assembly/apply")
     def apply_assembly(asset_id: str, body: AssemblyBody):
         asset = db.get_asset(settings, asset_id)
         if not asset:
             raise HTTPException(status_code=404, detail="资产不存在")
-        if not body.items:
-            raise HTTPException(status_code=409, detail="请选择至少一件装备")
-        if str(asset.get("kind", "")) in STATIC_KINDS:
-            raise HTTPException(status_code=409, detail="静态建筑/环境资产没有骨骼挂点")
         params: dict[str, Any] = {"items": body.items}
         if asset.get("latest_version"):
             params["source_version"] = asset["latest_version"]
+        check_derivation(asset_id, "equip", params)
         job = db.create_job(settings, asset_id=asset_id, type="equip", params=params)
         return _job_public(settings, job, detail=True)
 
@@ -1331,7 +1364,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @api.get("/batches/{snapshot_id}")
     def get_batch(snapshot_id: str):
         try:
-            return batch.get_snapshot(settings, snapshot_id)
+            snapshot = batch.get_snapshot(settings, snapshot_id)
+            if batch.snapshot_needs_recompute(settings, snapshot):
+                snapshot = batch.recompute_snapshot(settings, snapshot_id)
+            return snapshot
         except batch.BatchError as exc:
             _raise_batch(exc)
 
@@ -2212,51 +2248,38 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         asset = db.get_asset(settings, body.asset_id)
         if not asset:
             raise HTTPException(status_code=404, detail="资产不存在")
-        kind = str(asset.get("kind", ""))
-        if body.type == "rig" and kind in STATIC_KINDS:
-            raise HTTPException(status_code=409, detail="静态建筑/环境资产会跳过骨骼绑定，请直接执行静态导出")
-        if body.type == "static_export" and kind in HUMANOID_KINDS:
-            raise HTTPException(status_code=409, detail="人形资产应先完成模板绑定，再使用动态 GLB 导出")
-        if body.type in {"equip", "action", "actions"} and kind in STATIC_KINDS:
-            raise HTTPException(status_code=409, detail="静态建筑/环境资产没有骨骼，不能执行装配或动作步骤")
         params = dict(body.params)
-        if body.type == "bone_edit":
-            if kind in STATIC_KINDS:
-                raise HTTPException(status_code=409, detail="静态建筑/环境资产没有蒙皮骨骼，不能执行骨骼编辑")
-            try:
-                normalized_bone_edit = _normalize_bone_edit_params(params)
-            except RuntimeError as exc:
-                raise HTTPException(status_code=409, detail=str(exc)) from exc
-            requested_source = str(
-                params.get("source_version")
-                or asset.get("latest_version")
-                or (db.source_version(settings, body.asset_id) or {}).get("version")
-                or ""
-            ).strip()
-            source_row = db.get_version(settings, body.asset_id, requested_source) if requested_source else db.source_version(settings, body.asset_id)
-            if not source_row or not source_row.get("glb_path") or not Path(str(source_row["glb_path"])).is_file():
-                raise HTTPException(status_code=409, detail="骨骼编辑源版本或 GLB 文件不存在")
-            source_report = inspect_glb(Path(str(source_row["glb_path"])))
-            source_rig = source_report.get("rig") if isinstance(source_report.get("rig"), dict) else {}
-            if not source_report.get("ok") or not source_rig.get("has_skin"):
-                raise HTTPException(status_code=409, detail="骨骼编辑需要有效的蒙皮骨骼版本")
-            if source_rig.get("terminal_multi_skin_assembly"):
-                raise HTTPException(
-                    status_code=409,
-                    detail=(
-                        "该 GLB 是终态多骨架/多 skin 组合产物（rest_metadata=missing，"
-                        "单 record v2 schema 不支持多个 armature），不能作为骨骼编辑派生源；"
-                        "请回到组成前的单骨架资产分别修改后再重新合成"
-                    ),
-                )
-            joint_names = {str(name) for name in (source_rig.get("joint_names") or [])}
-            unknown = [item["bone"] for item in normalized_bone_edit["edits"] if item["bone"] not in joint_names]
-            if unknown:
-                raise HTTPException(status_code=409, detail="编辑目标骨骼不存在: " + ", ".join(unknown))
-            params = {**params, **normalized_bone_edit, "source_version": str(source_row.get("version") or requested_source)}
-        if body.type in {"equip", "action", "actions"}:
+        if body.type != "inspect":
             if not params.get("source_version"):
-                params["source_version"] = asset.get("latest_version") or (db.source_version(settings, body.asset_id) or {}).get("version")
+                params["source_version"] = batch.resolve_source_version_name(settings, asset, body.type, params)
+            if body.type == "bone_edit":
+                try:
+                    params.update(batch.normalize_bone_edit_params(params))
+                except RuntimeError as exc:
+                    _raise_precondition(batch._precondition_blocked("invalid_bone_edit", str(exc)))
+            if body.type == "weight_edit":
+                try:
+                    params["strokes"] = batch.normalize_weight_strokes(params.get("strokes"))
+                except RuntimeError as exc:
+                    _raise_precondition(batch._precondition_blocked("invalid_weight_edit", str(exc)))
+            result = batch.operation_precondition(
+                settings,
+                body.asset_id,
+                body.type,
+                params,
+                version_name=str(params.get("source_version") or ""),
+            )
+            if not result.get("ok"):
+                _raise_precondition(result)
+            details = result.get("details") if isinstance(result.get("details"), dict) else {}
+            if body.type in {"action", "actions"} and not params.get("template_id"):
+                template_id = str(details.get("action_template_id") or "")
+                if template_id:
+                    params["template_id"] = template_id
+            if body.type == "rig" and not params.get("template_id"):
+                template_id = str(details.get("rig_template_id") or "")
+                if template_id:
+                    params["template_id"] = template_id
             params["asset_version"] = params.get("source_version")
         job = db.create_job(settings, asset_id=body.asset_id, type=body.type, params=params)
         return _job_public(settings, job, detail=True)
@@ -2276,6 +2299,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @api.post("/jobs/{job_id}/retry")
     def retry_job(job_id: str):
+        current = db.get_job(settings, job_id)
+        if not current:
+            raise HTTPException(status_code=404, detail="任务不存在")
+        retry_gate = batch.retry_precondition(settings, current)
+        if not retry_gate.get("ok"):
+            _raise_precondition(retry_gate)
+        if current.get("type") == "batch_item":
+            params = current.get("params") if isinstance(current.get("params"), dict) else {}
+            snapshot_id = str(params.get("snapshot_id") or "")
+            asset_id = str(params.get("asset_id") or current.get("asset_id") or "")
+            try:
+                job, _snapshot = batch.retry_row(settings, snapshot_id, asset_id)
+            except batch.BatchError as exc:
+                _raise_batch(exc)
+            return _job_public(settings, job, detail=True)
         try:
             job = db.create_retry_job(settings, job_id)
         except KeyError as exc:

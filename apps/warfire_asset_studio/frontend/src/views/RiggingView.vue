@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TermHelp from '../components/TermHelp.vue'
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import BoneNumberField from '../components/BoneNumberField.vue'
@@ -10,6 +11,7 @@ import { apiRequest } from '../api'
 import { initializeStore, loadAsset, openAssetTab, pushToast, runJob, saveSetting, setStatusLeft, store } from '../store'
 import { useTabAsset } from '../tabAsset'
 import { useTabGuard } from '../tabGuards'
+import { operationPrecondition, preconditionIssue, preconditionRecovery } from '../workflow'
 import { ensureBoneRestTopology, mirrorBoneSubtree, setBoneEndpointCoordinate, setBoneLength as setBoneLengthTopology, transformBoneRestMapFrame } from '../boneTopology'
 import { boneRestFingerprint, cloneBoneRestMap, type BonePickPart } from '../threeBoneOverlay'
 import type { BoneEditEntry, BoneRestMap, BoneTopologyFrame, Vec3, VersionManifest, VersionRecord } from '../types'
@@ -122,12 +124,24 @@ const templateOptions = computed(() => store.library?.rig_templates ?? [{ id: 's
 
 interface BoneRow { name: string; depth: number; parent: string | null; present: boolean }
 const boneRows = computed<BoneRow[]>(() => {
-  const present = new Set(inspection.value?.rig?.joint_names ?? [])
-  const base = BONE_HIERARCHY.map((row) => ({ ...row, present: present.size ? present.has(row.name) : true }))
-  if (present.size) {
-    const known = new Set(base.map((r) => r.name))
+  const present = presentJoints.value
+  const rest = boneRestReference.value ?? savedBoneRest.value
+  const base: BoneRow[] = []
+  if (!present.size) {
+    if (!isStatic.value) base.push(...BONE_HIERARCHY.map(row => ({ ...row, present: true })))
+  } else {
+    // Show only the actual joints, including non-WAS rigs. Avoid cycles in imported files.
+    const fallback = new Map(BONE_HIERARCHY.map(row => [row.name, row.parent]))
     for (const name of present) {
-      if (!known.has(name)) base.push({ name, depth: 0, parent: null, present: true })
+      const parentOf = (key: string) => rest?.[key] ? rest[key].parent : fallback.get(key) ?? null
+      const parent = parentOf(name)
+      let cursor = parent
+      const seen = new Set([name])
+      while (cursor && present.has(cursor) && !seen.has(cursor)) {
+        seen.add(cursor)
+        cursor = parentOf(cursor)
+      }
+      base.push({ name, depth: seen.size - 1, parent, present: true })
     }
   }
   const q = boneSearch.value.trim().toLowerCase()
@@ -150,9 +164,41 @@ const bindingStatusTone = computed(() => {
 const selectedBoneLabel = computed(() => `${boneLabel(selectedBone.value)}（${selectedBone.value}）`)
 const targetHeight = computed(() => Number(store.preprocessDefaults.targetHeight || 1.8))
 const presentJoints = computed(() => new Set(inspection.value?.rig?.joint_names ?? []))
+watch(presentJoints, joints => {
+  if (joints.size && !joints.has(selectedBone.value)) selectedBone.value = joints.has('forearm.R') ? 'forearm.R' : [...joints][0]
+}, { immediate: true })
+watch(
+  () => [
+    asset.value?.id,
+    asset.value?.preconditions?.operations?.rig?.details?.rig_template_id,
+  ],
+  () => {
+    const suggested = String(asset.value?.preconditions?.operations?.rig?.details?.rig_template_id || '')
+    if (suggested && templateOptions.value.some(item => String(item.id) === suggested)) {
+      selectedTemplate.value = suggested
+    }
+  },
+  { immediate: true },
+)
 const selectedBoneAvailable = computed(() => hasSkin.value && presentJoints.value.has(selectedBone.value))
+const primaryOperation = computed(() => isStatic.value ? 'static_export' : 'rig')
+const primaryPrecondition = computed(() => operationPrecondition(asset.value, primaryOperation.value, version.value?.version))
+const primaryIssue = computed(() => preconditionIssue(primaryPrecondition.value))
+const primaryRecovery = computed(() => preconditionRecovery(primaryPrecondition.value))
+const boneEditPrecondition = computed(() => operationPrecondition(asset.value, 'bone_edit', version.value?.version))
+const boneEditIssue = computed(() => preconditionIssue(boneEditPrecondition.value))
+const weightEditPrecondition = computed(() => operationPrecondition(asset.value, 'weight_edit', version.value?.version))
+const weightEditIssue = computed(() => preconditionIssue(weightEditPrecondition.value))
+const versionEditIssue = computed(() => (
+  displayVersion.value && version.value && displayVersion.value.version !== version.value.version
+    ? '正在查看历史/候选版本，仅可预览；请切回当前版本后再编辑或发布'
+    : ''
+))
+function openRecovery(route?: string): void {
+  if (route) void router.push(route)
+}
 const boneEditActive = computed(() => Boolean(hasSkin.value && boneEditEnabled.value && !busy.value && !posePreviewEnabled.value))
-const brushActive = computed(() => Boolean(hasSkin.value && selectedBoneAvailable.value && brushEnabled.value && !busy.value && !boneEditEnabled.value && !posePreviewEnabled.value))
+const brushActive = computed(() => Boolean(hasSkin.value && selectedBoneAvailable.value && brushEnabled.value && !busy.value && !boneEditEnabled.value && !posePreviewEnabled.value && !weightEditIssue.value))
 const poseActive = computed(() => Boolean(hasSkin.value && posePreviewEnabled.value && !busy.value && !boneEditEnabled.value))
 const poseChain = computed<[string, string, string] | null>(() => {
   const name = selectedBone.value
@@ -312,6 +358,14 @@ function resetBoneEditSession(): void {
 function setBoneEditEnabled(enabled: boolean): void {
   if (enabled) {
     if (!hasSkin.value || isStatic.value || busy.value || posePreviewEnabled.value || weightDirty.value) return
+    if (boneEditIssue.value) {
+      pushToast(boneEditIssue.value, 'warning', 5200)
+      return
+    }
+    if (versionEditIssue.value) {
+      pushToast(versionEditIssue.value, 'warning', 5200)
+      return
+    }
     const freshBase = savedBoneRest.value
       ? ensureBoneRestTopology(savedBoneRest.value)
       : boneRestReference.value
@@ -669,8 +723,16 @@ function onWeightKeydown(event: KeyboardEvent): void {
 }
 
 async function previewWeights(): Promise<void> {
-  const sourceVersion = displayVersion.value || version.value
+  const sourceVersion = version.value
   if (!asset.value || !sourceVersion || !weightStrokes.value.length || busy.value || boneEditActive.value) return
+  if (weightEditIssue.value) {
+    pushToast(weightEditIssue.value, 'warning', 5200)
+    return
+  }
+  if (versionEditIssue.value) {
+    pushToast(versionEditIssue.value, 'warning', 5200)
+    return
+  }
   const epoch = lifecycleEpoch
   busy.value = true
   busyText.value = '正在生成权重预览并复检…'
@@ -700,8 +762,12 @@ async function previewWeights(): Promise<void> {
 }
 
 async function applyWeights(showSuccess = true): Promise<boolean> {
-  const sourceVersion = displayVersion.value || version.value
+  const sourceVersion = version.value
   if (!asset.value || !sourceVersion || !weightStrokes.value.length || busy.value || boneEditActive.value) return false
+  if (weightEditIssue.value) {
+    pushToast(weightEditIssue.value, 'warning', 5200)
+    return false
+  }
   const epoch = lifecycleEpoch
   busy.value = true
   busyText.value = '正在应用权重并复检…'
@@ -760,9 +826,9 @@ async function performBind(): Promise<void> {
     resetBoneEditSession()
     boneTopologyFrame.value = null
     viewerKey.value += 1
-    selectedBone.value = 'forearm.R'
+    if (presentJoints.value.has('forearm.R')) selectedBone.value = 'forearm.R'
     if (candidateOnly) {
-      pushToast(`已生成 ${result.version || ''} 估算 rest 候选；请先人工确认，当前正式版本未改变`, 'warning', 6200)
+      pushToast(`已生成 ${result.version || ''} 的骨架预览，请核对后确认。当前正式版本未改变`, 'warning', 6200)
     } else {
       pushToast(reused ? '已复用原骨架与动作，并发布新版本' : '绑定已完成，动态 GLB 通过 Godot 验证', 'success')
     }
@@ -1034,10 +1100,10 @@ onBeforeUnmount(() => {
         <aside class="rig-inspector inspector-panel panel">
           <div class="panel-head">骨骼与蒙皮</div>
           <div class="panel-body">
-            <div class="form-row"><label>姿态预览</label><ToggleSwitch :model-value="posePreviewEnabled" :disabled="!hasSkin || isStatic || busy || boneEditEnabled || weightDirty" title="临时预览 FK 或手脚双骨 IK；只改变运行时骨架姿态，不写回 rest 或资产版本" @update:model-value="setPosePreviewEnabled" /></div>
+            <div class="form-row"><label><TermHelp term="姿态预览" /></label><ToggleSwitch :model-value="posePreviewEnabled" :disabled="!hasSkin || isStatic || busy || boneEditEnabled || weightDirty" title="临时预览 FK 或手脚双骨 IK；只改变运行时骨架姿态，不写回 rest 或资产版本" @update:model-value="setPosePreviewEnabled" /></div>
             <div v-if="poseActive" class="pose-preview-panel" data-pose-panel>
               <div class="bone-control-row pose-mode-row">
-                <label class="small muted" for="pose-preview-mode">预览方式</label>
+                <label class="small muted" for="pose-preview-mode"><TermHelp term="预览方式" /></label>
                 <select id="pose-preview-mode" :value="poseMode" @change="setPoseMode(($event.target as HTMLSelectElement).value === 'fk' ? 'fk' : 'ik')">
                   <option value="fk">FK 单骨旋转</option>
                   <option value="ik">手脚双骨 IK</option>
@@ -1073,14 +1139,14 @@ onBeforeUnmount(() => {
               </template>
               <div class="small muted">姿态预览仅作用于当前查看器，不回写静止骨架、权重、动作或版本。</div>
             </div>
-            <div class="form-row"><label>骨架模板</label><select v-model="selectedTemplate" :disabled="isStatic || busy"><option v-for="tpl in templateOptions" :key="String(tpl.id)" :value="String(tpl.id)">{{ tpl.name }}（{{ String(tpl.id) }}）</option></select></div>
-            <div class="form-row"><label>绑定状态</label><span class="status-pill" :class="bindingStatusTone"><i class="dot" /> {{ bindingStatusLabel }}</span></div>
+            <div class="form-row"><label><TermHelp term="骨架模板" /></label><select v-model="selectedTemplate" :disabled="isStatic || busy"><option v-for="tpl in templateOptions" :key="String(tpl.id)" :value="String(tpl.id)">{{ tpl.name }}（{{ String(tpl.id) }}）</option></select></div>
+            <div class="form-row"><label><TermHelp term="绑定状态" /></label><span class="status-pill" :class="bindingStatusTone"><i class="dot" /> {{ bindingStatusLabel }}</span></div>
             <div class="form-row"><label>显示骨骼</label><ToggleSwitch :model-value="showSkeleton && hasSkin" :disabled="!hasSkin || isStatic" @update:model-value="showSkeleton = $event" /></div>
-            <div class="form-row"><label>骨骼 X-ray</label><ToggleSwitch :model-value="skeletonXray" :disabled="!hasSkin || !showSkeleton" title="半透明穿透显示，便于查看被模型遮挡的骨骼" @update:model-value="skeletonXray = $event" /></div>
+            <div class="form-row"><label><TermHelp term="骨骼 X-ray" /></label><ToggleSwitch :model-value="skeletonXray" :disabled="!hasSkin || !showSkeleton" title="半透明穿透显示，便于查看被模型遮挡的骨骼" @update:model-value="skeletonXray = $event" /></div>
             <div class="form-row"><label>模型半透明</label><ToggleSwitch :model-value="translucentModel" :disabled="!hasSkin" title="临时降低模型材质不透明度；不写回资产" @update:model-value="translucentModel = $event" /></div>
             <div class="form-row"><label>骨骼名称</label><ToggleSwitch :model-value="showBoneLabels" :disabled="!hasSkin || !showSkeleton" @update:model-value="showBoneLabels = $event" /></div>
-            <div class="form-row"><label>权重笔刷</label><ToggleSwitch :model-value="brushActive" :disabled="!hasSkin || !selectedBoneAvailable || busy || boneEditEnabled || posePreviewEnabled" :title="boneEditEnabled ? '骨骼编辑时请先退出权重笔刷' : posePreviewEnabled ? '姿态预览期间请先关闭姿态预览' : '开启后在模型表面左键拖动落笔；关闭后可旋转查看'" @update:model-value="brushEnabled = $event" /></div>
-            <div class="form-row"><label>骨骼编辑</label><ToggleSwitch :model-value="boneEditEnabled" :disabled="!hasSkin || isStatic || busy || weightDirty || posePreviewEnabled" title="进入后拖关节或骨段两端编辑；空白处拖动旋转视角、滚轮缩放；权重笔刷自动禁用" @update:model-value="setBoneEditEnabled" /></div>
+            <div class="form-row"><label><TermHelp term="权重笔刷" /></label><ToggleSwitch :model-value="brushActive" :disabled="!hasSkin || !selectedBoneAvailable || busy || boneEditEnabled || posePreviewEnabled" :title="boneEditEnabled ? '骨骼编辑时请先退出权重笔刷' : posePreviewEnabled ? '姿态预览期间请先关闭姿态预览' : '开启后在模型表面左键拖动落笔；关闭后可旋转查看'" @update:model-value="brushEnabled = $event" /></div>
+            <div class="form-row"><label><TermHelp term="骨骼编辑" /></label><ToggleSwitch :model-value="boneEditEnabled" :disabled="!hasSkin || isStatic || busy || weightDirty || posePreviewEnabled || !!boneEditIssue || !!versionEditIssue" :title="boneEditIssue || versionEditIssue || '进入后拖关节或骨段两端编辑；空白处拖动旋转视角、滚轮缩放；权重笔刷自动禁用'" @update:model-value="setBoneEditEnabled" /></div>
             <div v-if="selectedVersionIsBoneCandidate" class="bone-candidate-box">
               <div class="bone-candidate-head"><Icon name="warning" :size="14" /><b>{{ displayVersion?.operation === 'rig' ? '估算 rest 绑定候选' : '骨骼候选' }} {{ displayVersion?.version }} · 待人工确认</b></div>
               <span v-if="displayVersion?.operation === 'rig'">源文件缺少可恢复的版本化骨架记录，当前 rest 尾端为显式估算值；确认前不会激活为当前版本。</span>
@@ -1131,10 +1197,10 @@ onBeforeUnmount(() => {
                     <label>Z<BoneNumberField :model-value="selectedBoneRest.tail[2]" :step="boneNumericStep" :disabled="busy" aria-label="骨末端 Z" @commit="setBoneCoordinate('tail', 2, $event)" @step="stepBoneCoordinate('tail', 2, $event)" /></label>
                   </div>
                 </div>
-                <div class="bone-length-row"><label>骨段长度</label><BoneNumberField :model-value="selectedBoneLength" :min="0.001" :step="boneNumericStep" :disabled="busy" aria-label="骨段长度" @commit="setBoneLength" @step="stepBoneLength" /><span class="mono">m</span></div>
+                <div class="bone-length-row"><label><TermHelp term="骨段长度" /></label><BoneNumberField :model-value="selectedBoneLength" :min="0.001" :step="boneNumericStep" :disabled="busy" aria-label="骨段长度" @commit="setBoneLength" @step="stepBoneLength" /><span class="mono">m</span></div>
               </template>
               <div class="bone-control-row weight-policy-row">
-                <label class="small muted" for="bone-weight-policy">权重处理</label>
+                <label class="small muted" for="bone-weight-policy"><TermHelp term="权重处理" /></label>
                 <select id="bone-weight-policy" v-model="boneWeightPolicy" :disabled="busy">
                   <option value="preserve">保留现有权重（推荐）</option>
                   <option value="local">局部重算受影响区域</option>
@@ -1158,7 +1224,7 @@ onBeforeUnmount(() => {
             <div v-else-if="activeBoneSummary" class="weight-summary small muted">
               骨骼编辑状态：{{ activeBoneSummary.status === 'confirmed' ? '已人工确认' : activeBoneSummary.status === 'pending_manual_confirmation' ? '待人工确认' : activeBoneSummary.status }} · 权重策略 {{ activeBoneSummary.weight_policy || 'legacy' }} · 改动 {{ activeBoneSummary.changed_bones?.length ?? 0 }} 骨 · 权重变化 {{ activeBoneSummary.weight_migration?.changed_vertices ?? 0 }} 顶点 · 锁定 {{ activeBoneSummary.weight_migration?.locked_vertices ?? 0 }} · 未绑定 {{ activeBoneSummary.weight_migration?.weight_validation?.unweighted_vertices ?? 0 }}
             </div>
-            <div class="form-row"><label>统一尺寸</label><ToggleSwitch :model-value="Boolean(store.preprocessDefaults.normalizeSize)" :disabled="isStatic || busy" title="绑定时按目标身高等比归一化" @update:model-value="updateNormalizeSize" /></div>
+            <div class="form-row"><label><TermHelp term="统一尺寸" /></label><ToggleSwitch :model-value="Boolean(store.preprocessDefaults.normalizeSize)" :disabled="isStatic || busy" title="绑定时按目标身高等比归一化" @update:model-value="updateNormalizeSize" /></div>
             <div class="form-row" v-if="store.preprocessDefaults.normalizeSize"><label>目标身高</label><input v-model.number="store.preprocessDefaults.targetHeight" type="number" step="0.01" min="0.3" max="4" :disabled="isStatic || busy" /></div>
             <div class="divider" />
             <div class="subhead-row"><span class="section-title">权重修正</span><span class="help-dot" title="真实修改目标骨骼权重；应用前先归一化并限制最多 4 个影响；先预览后发布新版本">?</span></div>
@@ -1179,8 +1245,8 @@ onBeforeUnmount(() => {
             <div v-if="weightStrokes.length" class="weight-edit-box">
               <div class="small muted">{{ weightPreviewMatches ? `候选 ${weightPreviewVersionId} 已通过复检，尚未发布` : '先预览检查变形；预览只生成候选版本，不改变当前正式版本' }}</div>
               <div class="weight-action-row">
-                <button class="btn btn-sm" type="button" :disabled="busy" @click="previewWeights"><Icon name="search" :size="13" /> {{ weightPreviewBusy ? '预览中…' : '预览权重' }}</button>
-                <button class="btn btn-primary btn-sm" type="button" :disabled="busy || !weightPreviewMatches" @click="applyWeights(true)"><Icon name="check" :size="13" /> {{ weightApplyBusy ? '应用中…' : '应用并发布' }}</button>
+                <button class="btn btn-sm" type="button" :disabled="busy || !!weightEditIssue || !!versionEditIssue" :title="weightEditIssue || versionEditIssue || '先预览权重修改'" @click="previewWeights"><Icon name="search" :size="13" /> {{ weightPreviewBusy ? '预览中…' : '预览权重' }}</button>
+                <button class="btn btn-primary btn-sm" type="button" :disabled="busy || !weightPreviewMatches || !!weightEditIssue" :title="weightEditIssue || '先预览权重修改'" @click="applyWeights(true)"><Icon name="check" :size="13" /> {{ weightApplyBusy ? '应用中…' : '应用并发布' }}</button>
               </div>
             </div>
             <div v-if="weightSummary" class="weight-summary small muted">
@@ -1195,15 +1261,18 @@ onBeforeUnmount(() => {
             <div class="rig-note"><Icon name="info" :size="14" /><span>{{ reusedExisting ? '检测到有效蒙皮：默认复用原骨架与动作，不重复重建。' : '当前使用标准模板 + Blender 自动权重；UniRig/Kimodo 保持可选探测。' }}</span></div>
             <div v-if="hasSkin && inspection?.rig" class="rig-stats">
               <div><span>骨骼</span><b class="mono">{{ inspection.rig.joint_count }}</b></div>
-              <div><span>未绑定顶点</span><b class="mono">{{ inspection.rig.unweighted_vertices }}</b></div>
-              <div><span>最大影响</span><b class="mono">{{ inspection.rig.max_influences }}</b></div>
-              <div><span>权重误差</span><b class="mono">{{ inspection.rig.max_weight_error.toExponential(1) }}</b></div>
+              <div><span><TermHelp term="未绑定顶点" /></span><b class="mono">{{ inspection.rig.unweighted_vertices }}</b></div>
+              <div><span><TermHelp term="最大影响" /></span><b class="mono">{{ inspection.rig.max_influences }}</b></div>
+              <div><span><TermHelp term="权重误差" /></span><b class="mono">{{ inspection.rig.max_weight_error.toExponential(1) }}</b></div>
             </div>
           </div>
           <div class="inspector-footer primary-stack">
-            <button v-if="isStatic" class="btn btn-primary btn-lg btn-wide" type="button" :disabled="busy" @click="exportStatic"><Icon name="download" :size="17" /> {{ busy ? busyText : '静态导出并验证' }}</button>
-            <button v-else class="btn btn-primary btn-lg btn-wide" type="button" :disabled="busy || weightDirty || boneEditDirty" :title="weightDirty || boneEditDirty ? '请先保存或放弃当前编辑' : ''" @click="performBind"><Icon name="save" :size="17" /> {{ busy ? busyText : savedRig ? '用当前设置生成新绑定版本' : '保存绑定' }}</button>
+            <button v-if="isStatic" class="btn btn-primary btn-lg btn-wide" type="button" :disabled="busy || !!primaryIssue" :title="primaryIssue" @click="exportStatic"><Icon name="download" :size="17" /> {{ busy ? busyText : '静态导出并验证' }}</button>
+            <button v-else class="btn btn-primary btn-lg btn-wide" type="button" :disabled="busy || weightDirty || boneEditDirty || !!primaryIssue" :title="primaryIssue || (weightDirty || boneEditDirty ? '请先保存或放弃当前编辑' : '')" @click="performBind"><Icon name="save" :size="17" /> {{ busy ? busyText : savedRig ? '用当前设置生成新绑定版本' : '保存绑定' }}</button>
             <button v-if="savedRig" class="btn btn-wide" type="button" @click="router.push('/animation')"><Icon name="animation" :size="16" /> 进入动画制作</button>
+            <div v-if="primaryIssue" class="small warn-text">{{ primaryIssue }} <button v-if="primaryRecovery && primaryRecovery.route !== '/model/rigging'" class="link-button" type="button" @click="openRecovery(primaryRecovery.route)">{{ primaryRecovery.label }}</button></div>
+            <div v-else-if="boneEditIssue" class="small muted">{{ boneEditIssue }}</div>
+            <div v-else-if="weightEditIssue" class="small muted">{{ weightEditIssue }}</div>
             <div class="small muted center-note">{{ isStatic ? '跳过绑骨 / 动作，生成 1 方向静态交付。' : '输出动态 GLB 并通过 Godot 4.8 实例化播放验证。' }}</div>
           </div>
         </aside>

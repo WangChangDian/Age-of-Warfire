@@ -1,0 +1,10 @@
+﻿模型目录及文件,SHA-256,三角面,边界边,退化面,导入骨数,诊断绑定,算法自评,最大中心线偏差 mm,Godot 诊断已加载片段,判读
+古埃及/剑盾兵/textured_mesh (1).glb,e3d8a1e18789a2d68f79764e27b3a481124372b56f2a9629539221945b8c5335,40000,0,0,0,voxel_proxy_heat,0.8649,40.649,"build, death, elbow_test, gather, hit, idle, ranged_attack, run, walk",绑定至 18 骨。检查肘、胯及袖摆。
+古埃及/剑盾兵/white_mesh (2).glb,ea23d9f21c5d9615466db0dbd664ddab16020a0103975f383b4d3f8dc5b8dd1b,174308,6,6,0,bone_heat,0.9366,20.129,"build, death, elbow_test, gather, hit, idle, ranged_attack, run, walk",绑定至 18 骨。检查肘、胯及袖摆。
+古埃及/士兵/Meshy_AI_textured_mesh_20261228_animate.glb,df7ccca1d840cc6c242a44c3b82c49c0e46a67d5e483a8ed1dde7aafa42b5655,40000,0,0,52,未重绑,—,—,"Running, Walking",自带骨架与两片段。无法直接套用标准人形。
+古埃及/士兵/textured_mesh.glb,31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8,40000,0,0,0,voxel_proxy_heat,0.919,29.362,"build, death, elbow_test, gather, hit, idle, ranged_attack, run, walk",绑定至 18 骨。检查肘、胯及袖摆。
+古埃及/士兵/white_mesh.glb,22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291,154918,3,3,0,voxel_proxy_heat,0.9062,23.305,"build, death, elbow_test, gather, hit, idle, ranged_attack, run, walk",绑定至 18 骨。检查肘、胯及袖摆。
+古埃及/建筑/textured_mesh (3).glb,5c9115a56fa85c94cf869817a7e7bf5723ece2ecc23d04f24fe13686150a7b4a,40000,0,0,0,未重绑,—,—,静态,与战象目录同内容，按静态加载。
+古埃及/建筑/white_mesh (4).glb,c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6,2450558,27,123,0,未重绑,—,—,静态,与战象目录同内容，按静态加载。
+古埃及/战象/textured_mesh (3).glb,5c9115a56fa85c94cf869817a7e7bf5723ece2ecc23d04f24fe13686150a7b4a,40000,0,0,0,未重绑,—,—,静态,与建筑目录同内容，复用相同指纹的实测。
+古埃及/战象/white_mesh (4).glb,c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6,2450558,27,123,0,未重绑,—,—,静态,与建筑目录同内容，复用相同指纹的实测。

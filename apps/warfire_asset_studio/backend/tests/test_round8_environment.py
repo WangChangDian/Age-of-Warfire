@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import tempfile
 import time
 import unittest
@@ -34,7 +33,10 @@ class R8BlenderSupportMatrixTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(prefix="was_r8_env_")
         self.root = Path(self.temp.name)
         self.workspace = self.root / "workspace"
-        self.godot = shutil.which("true") or "/usr/bin/true"
+        godot = self.root / "godot"
+        godot.write_text("#!/bin/sh\necho 4.8.stable.official\n")
+        godot.chmod(0o755)
+        self.godot = str(godot)
         for name in ("unirig", "kimodo"):
             (self.root / name).mkdir()
         self.env_patch = patch.dict(

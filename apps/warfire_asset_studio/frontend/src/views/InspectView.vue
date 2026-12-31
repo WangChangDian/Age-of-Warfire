@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TermHelp from '../components/TermHelp.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import GlbViewer from '../components/GlbViewer.vue'
@@ -9,6 +10,7 @@ import { initializeStore, loadAsset, openAssetTab, pushToast, runJob, saveSettin
 import { useTabAsset } from '../tabAsset'
 import type { InspectionCheck } from '../types'
 import { latestVersion } from '../utils'
+import { operationPrecondition, preconditionIssue, preconditionRecovery } from '../workflow'
 
 const router = useRouter()
 const tab = useTabAsset()
@@ -39,7 +41,13 @@ const isStaticRoute = computed(() => ['building', 'static', 'environment'].inclu
 const isHumanoid = computed(() => ['humanoid', 'unit', 'character'].includes(asset.value?.kind ?? ''))
 const hasWarning = computed(() => checks.value.some((c) => c.status === 'warn' || c.status === 'fail'))
 const preprocess = computed(() => store.preprocessDefaults)
-const canEnterRig = computed(() => Boolean(asset.value) && !busy.value)
+const repairPrecondition = computed(() => operationPrecondition(asset.value, 'mesh_repair', version.value?.version))
+const repairIssue = computed(() => preconditionIssue(repairPrecondition.value))
+const repairRecovery = computed(() => preconditionRecovery(repairPrecondition.value))
+const staticExportPrecondition = computed(() => operationPrecondition(asset.value, 'static_export', version.value?.version))
+const staticExportIssue = computed(() => isStaticRoute.value ? preconditionIssue(staticExportPrecondition.value) : '')
+const staticExportRecovery = computed(() => preconditionRecovery(staticExportPrecondition.value))
+const canEnterRig = computed(() => Boolean(asset.value) && !busy.value && !staticExportIssue.value)
 const hasRepairSelection = computed(() => repairFillHoles.value || repairRecalcNormals.value || repairDecimate.value)
 const repairParams = computed<Record<string, unknown>>(() => ({
   source_version: version.value?.version,
@@ -51,8 +59,8 @@ const repairParams = computed<Record<string, unknown>>(() => ({
 }))
 const repairFingerprint = computed(() => JSON.stringify(repairParams.value))
 const repairPreviewMatches = computed(() => Boolean(repairPreviewVersionId.value && repairPreviewFingerprint.value === repairFingerprint.value))
-const canPreviewRepair = computed(() => Boolean(asset.value && version.value && hasRepairSelection.value && !busy.value))
-const canApplyRepair = computed(() => Boolean(repairPreviewMatches.value && !busy.value))
+const canPreviewRepair = computed(() => Boolean(asset.value && version.value && hasRepairSelection.value && !busy.value && !repairIssue.value))
+const canApplyRepair = computed(() => Boolean(repairPreviewMatches.value && !busy.value && !repairIssue.value))
 
 function checkIcon(status: InspectionCheck['status']): string {
   if (status === 'pass') return 'check'
@@ -140,8 +148,16 @@ function cancelRepairPreview(): void {
   pushToast('已取消修复预览，未发布候选版本；原始文件未改动', 'info')
 }
 
+function openRecovery(route?: string): void {
+  if (route) void router.push(route)
+}
+
 async function startStaticExport(): Promise<void> {
   if (!asset.value || busy.value) return
+  if (staticExportIssue.value) {
+    pushToast(staticExportIssue.value, 'warning', 5200)
+    return
+  }
   const targetAssetId = asset.value.id
   busy.value = true
   busyLabel.value = '静态导出并验证中…'
@@ -217,7 +233,7 @@ onMounted(async () => {
             </div>
           </div>
           <div v-if="activeCheck" class="check-summary">
-            <div class="small muted">{{ activeCheck.label }}</div>
+            <div class="small muted"><TermHelp :term="activeCheck.label" /></div>
             <div class="check-summary-title">{{ activeCheck.status === 'pass' ? '检查通过' : activeCheck.status === 'warn' ? '需要留意' : activeCheck.status === 'fail' ? '检查未通过' : '未检查' }}</div>
             <p>{{ activeCheck.detail }}</p>
             <button class="btn btn-sm btn-wide" type="button" disabled title="当前检查器没有逐项 3D 定位接口；请按检查项文字人工复核"><Icon name="focus" :size="14" /> 3D 定位（未开放）</button>
@@ -254,9 +270,9 @@ onMounted(async () => {
         <aside class="inspect-settings inspector-panel panel">
           <div class="panel-head">预处理设置</div>
           <div class="panel-body">
-            <div class="setting-line"><span class="grow">统一尺寸</span><ToggleSwitch :model-value="Boolean(preprocess.normalizeSize)" title="绑定/导出时按目标身高等比归一化" @update:model-value="updatePreprocess('normalizeSize', $event)" /></div>
+            <div class="setting-line"><span class="grow"><TermHelp term="统一尺寸" /></span><ToggleSwitch :model-value="Boolean(preprocess.normalizeSize)" title="绑定/导出时按目标身高等比归一化" @update:model-value="updatePreprocess('normalizeSize', $event)" /></div>
             <div class="setting-line compact"><span class="small muted">目标身高</span><span class="mono small">{{ preprocess.targetHeight }} m</span></div>
-            <div class="setting-line"><span class="grow">自动贴地</span><ToggleSwitch :model-value="Boolean(preprocess.autoGround)" title="绑定前将脚底/最低点贴到 Z=0" @update:model-value="updatePreprocess('autoGround', $event)" /></div>
+            <div class="setting-line"><span class="grow"><TermHelp term="自动贴地" /></span><ToggleSwitch :model-value="Boolean(preprocess.autoGround)" title="绑定前将脚底/最低点贴到 Z=0" @update:model-value="updatePreprocess('autoGround', $event)" /></div>
             <div class="setting-line"><span class="grow">校正朝向 <span class="muted small">未开放</span></span><ToggleSwitch :model-value="Boolean(preprocess.correctOrientation)" disabled title="当前仅展示 Y-up 检查结果，自动朝向修正尚未实现" /></div>
             <div class="divider" />
             <div class="setting-block-title">网格修复 <span class="help-dot" title="在隔离副本中执行；先预览，确认后才发布新版本，原始文件不可覆盖">?</span></div>
@@ -274,7 +290,7 @@ onMounted(async () => {
               安全减面预览（默认关闭）
             </label>
             <div v-if="repairDecimate" class="decimate-row">
-              <label>保留比例</label>
+              <label><TermHelp term="保留比例" /></label>
               <input v-model.number="repairDecimateRatio" type="range" min="0.1" max="0.9" step="0.05" :disabled="busy" />
               <span class="mono">{{ Math.round(repairDecimateRatio * 100) }}%</span>
             </div>
@@ -296,13 +312,15 @@ onMounted(async () => {
           </div>
           <div class="inspector-footer primary-stack">
             <button class="btn btn-wide" type="button" :disabled="busy" @click="refreshInspection"><Icon name="refresh" :size="15" /> {{ busy && busyLabel === '正在重新检查…' ? busyLabel : '重新检测' }}</button>
-            <button class="btn btn-primary btn-wide btn-lg" type="button" :disabled="!canEnterRig" @click="enterNext">
+            <button class="btn btn-primary btn-wide btn-lg" type="button" :disabled="!canEnterRig" :title="staticExportIssue" @click="enterNext">
               <Icon :name="isStaticRoute ? 'download' : 'bone'" :size="17" />
               {{ busy ? busyLabel : isHumanoid ? '进入骨骼绑定' : '执行静态导出并复检' }}
             </button>
-            <div v-if="isStaticRoute" class="small muted center-note">静态建筑/环境会跳过绑骨与动作，直接进入 Godot 静态验证。</div>
-            <button class="btn btn-wide btn-sm" type="button" :disabled="!canPreviewRepair" @click="previewRepair"><Icon name="search" :size="14" /> {{ busy && busyLabel.includes('修复候选') ? busyLabel : '预览修复（不发布）' }}</button>
-            <button v-if="previewVersion" class="btn btn-primary btn-wide btn-sm" type="button" :disabled="!canApplyRepair" @click="applyRepair"><Icon name="check" :size="14" /> {{ busy && busyLabel.includes('应用修复') ? busyLabel : '应用修复并复检' }}</button>
+            <div v-if="isStaticRoute && staticExportIssue" class="small warn-text">{{ staticExportIssue }} <button v-if="staticExportRecovery" class="link-button" type="button" @click="openRecovery(staticExportRecovery.route)">{{ staticExportRecovery.label }}</button></div>
+            <div v-else-if="isStaticRoute" class="small muted center-note">静态建筑/环境会跳过绑骨与动作，直接进入 Godot 静态验证。</div>
+            <button class="btn btn-wide btn-sm" type="button" :disabled="!canPreviewRepair" :title="repairIssue" @click="previewRepair"><Icon name="search" :size="14" /> {{ busy && busyLabel.includes('修复候选') ? busyLabel : '预览修复（不发布）' }}</button>
+            <button v-if="previewVersion" class="btn btn-primary btn-wide btn-sm" type="button" :disabled="!canApplyRepair" :title="repairIssue" @click="applyRepair"><Icon name="check" :size="14" /> {{ busy && busyLabel.includes('应用修复') ? busyLabel : '应用修复并复检' }}</button>
+            <div v-if="repairIssue" class="small warn-text">{{ repairIssue }} <button v-if="repairRecovery && repairRecovery.route !== '/model/inspect'" class="link-button" type="button" @click="openRecovery(repairRecovery.route)">{{ repairRecovery.label }}</button></div>
             <button v-if="previewVersion" class="btn btn-wide btn-sm" type="button" :disabled="busy" @click="cancelRepairPreview">取消修复预览</button>
           </div>
         </aside>

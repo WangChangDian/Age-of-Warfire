@@ -12,6 +12,8 @@ import sys
 import traceback
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+
 import bpy
 
 HERE = Path(__file__).resolve().parent

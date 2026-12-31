@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 import os
 import queue
@@ -16,7 +17,9 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.request
+import urllib.parse
 from pathlib import Path
 
 MACHO_MAGICS = {
@@ -43,6 +46,7 @@ REQUIRED_RELATIVE = (
     "Contents/Resources/was/apps/warfire_asset_studio/resources/sounds/step.wav",
     "Contents/Resources/was/apps/warfire_asset_studio/resources/godot_acceptance/project.godot",
     "Contents/Resources/was/WarfireAssetStudio/contracts/generation.json",
+    "Contents/Resources/was/WarfireAssetStudio/examples/mannequin_static.glb",
     "Contents/Resources/was/WarfireAssetStudio/examples/mannequin_rig.glb",
     "Contents/Resources/was/WarfireAssetStudio/baseline/cases/static.glb",
     "Contents/Resources/was/WarfireAssetStudio/baseline/cases/bob_static.glb",
@@ -74,6 +78,76 @@ def run(cmd: list[str], *, check: bool = True, env: dict | None = None) -> subpr
         sys.stderr.write("command failed (%d): %s\n%s%s\n" % (proc.returncode, " ".join(cmd), proc.stdout, proc.stderr))
         raise SystemExit(proc.returncode or 1)
     return proc
+
+
+def snapshot_bundle(root: Path) -> dict[str, tuple[str, str]]:
+    """Record every path plus file hashes and symlink targets in a bundle."""
+    snapshot: dict[str, tuple[str, str]] = {}
+    for current, dirs, files in os.walk(root, followlinks=False):
+        cur = Path(current)
+        dirs.sort()
+        files.sort()
+        for name in list(dirs):
+            path = cur / name
+            rel = path.relative_to(root).as_posix()
+            if path.is_symlink():
+                snapshot[rel] = ("symlink", os.readlink(path))
+                dirs.remove(name)
+            else:
+                snapshot[rel] = ("dir", "")
+        for name in files:
+            path = cur / name
+            rel = path.relative_to(root).as_posix()
+            if path.is_symlink():
+                snapshot[rel] = ("symlink", os.readlink(path))
+                continue
+            if not path.is_file():
+                continue
+            digest = hashlib.sha256()
+            with path.open("rb") as handle:
+                for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            snapshot[rel] = ("file", digest.hexdigest())
+    return snapshot
+
+
+def snapshot_summary(snapshot: dict[str, tuple[str, str]]) -> dict[str, object]:
+    digest = hashlib.sha256()
+    files = 0
+    symlinks = 0
+    for rel in sorted(snapshot):
+        kind, value = snapshot[rel]
+        if kind == "file":
+            files += 1
+        elif kind == "symlink":
+            symlinks += 1
+        digest.update(kind.encode("ascii"))
+        digest.update(b"\0")
+        digest.update(rel.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(value.encode("utf-8"))
+        digest.update(b"\0")
+    return {"files": files, "symlinks": symlinks, "digest": digest.hexdigest()}
+
+
+def snapshot_diff(before: dict[str, tuple[str, str]], after: dict[str, tuple[str, str]]) -> list[str]:
+    changes: list[str] = []
+    for rel in sorted(set(before) - set(after)):
+        changes.append("removed " + rel)
+    for rel in sorted(set(after) - set(before)):
+        changes.append("added " + rel)
+    for rel in sorted(set(before) & set(after)):
+        if before[rel] != after[rel]:
+            changes.append("changed " + rel)
+    return changes
+
+
+def bundle_pycache_paths(snapshot: dict[str, tuple[str, str]]) -> list[str]:
+    return sorted(
+        rel
+        for rel in snapshot
+        if rel.endswith((".pyc", ".pyo")) or "__pycache__" in Path(rel).parts
+    )
 
 
 def otool_dependencies(path: Path) -> list[str]:
@@ -635,11 +709,32 @@ def smoke_relocated(bundle: Path) -> dict:
     process = None
     proc_group = None
     try:
-        relocated = tmp_root / "Relocated Warfire Asset Studio" / "Contents" / "Resources" / "was"
-        relocated.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(bundle / "Contents" / "Resources" / "was", relocated, symlinks=True)
+        relocated_app = tmp_root / "Relocated Warfire Asset Studio.app"
+        run(["/usr/bin/ditto", str(bundle), str(relocated_app)])
+        run(["/usr/bin/codesign", "--verify", "--deep", "--strict", "--verbose=2", str(relocated_app)])
+        snapshot_before = snapshot_bundle(relocated_app)
+        before_summary = snapshot_summary(snapshot_before)
+        relocated = relocated_app / "Contents" / "Resources" / "was"
         python = relocated / "runtime" / "python" / "bin" / "python3.13"
         backend = relocated / "apps" / "warfire_asset_studio" / "backend"
+        fixture = relocated / "WarfireAssetStudio" / "examples" / "mannequin_static.glb"
+        blender = os.environ.get("WAS_BLENDER_PATH") or "/Applications/Blender.app/Contents/MacOS/Blender"
+        godot = os.environ.get("WAS_GODOT_PATH") or "/Applications/Godot.app/Contents/MacOS/Godot"
+        for label, tool, expected in (
+            ("Blender 5.3.1", blender, "5.3.1"),
+            ("Godot 4.8", godot, "4.8"),
+        ):
+            if not Path(tool).is_file():
+                raise SystemExit("relocated Blender bind regression requires %s: %s" % (label, tool))
+            version_proc = run([tool, "--version"], check=False)
+            version_output = version_proc.stdout + version_proc.stderr
+            if version_proc.returncode != 0 or expected not in version_output:
+                raise SystemExit(
+                    "relocated Blender bind regression requires %s at %s; got: %s"
+                    % (label, tool, version_output.strip()[-300:])
+                )
+        if not fixture.is_file():
+            raise SystemExit("relocated bundle is missing the Blender bind fixture: %s" % fixture)
         home = tmp_root / "home"
         tmp_dir = tmp_root / "tmp"
         workspace = tmp_root / "workspace"
@@ -667,7 +762,13 @@ def smoke_relocated(bundle: Path) -> dict:
         if "/opt/homebrew/" in (proc_group.stdout + proc_group.stderr) or "/usr/local/" in (proc_group.stdout + proc_group.stderr):
             raise SystemExit("relocated runtime import smoke loaded an external Python/Homebrew path")
         process = subprocess.Popen(
-            [str(python), "-P", "-m", "warfire_asset_studio", "--host", "127.0.0.1", "--port", "0", "--workspace", str(workspace)],
+            [
+                str(python), "-P", "-m", "warfire_asset_studio",
+                "--host", "127.0.0.1", "--port", "0",
+                "--workspace", str(workspace),
+                "--blender", blender,
+                "--godot", godot,
+            ],
             cwd=str(tmp_root),
             env=env,
             stdin=subprocess.DEVNULL,
@@ -712,6 +813,84 @@ def smoke_relocated(bundle: Path) -> dict:
             if response.status != 200:
                 raise SystemExit("health endpoint returned %s" % response.status)
             json.loads(response.read().decode("utf-8"))
+
+        def api_json(
+            path: str,
+            *,
+            method: str = "GET",
+            data: bytes | None = None,
+            content_type: str | None = None,
+        ) -> dict:
+            headers = {"Authorization": "Bearer " + token}
+            if content_type:
+                headers["Content-Type"] = content_type
+            request = urllib.request.Request(
+                url + path,
+                data=data,
+                headers=headers,
+                method=method,
+            )
+            try:
+                with urllib.request.urlopen(request, timeout=30) as response:
+                    raw = response.read()
+                    if response.status != 200:
+                        raise SystemExit("relocated API %s returned HTTP %s: %s" % (path, response.status, raw[-400:]))
+                    return json.loads(raw.decode("utf-8"))
+            except urllib.error.HTTPError as exc:
+                detail = exc.read().decode("utf-8", errors="replace")
+                raise SystemExit("relocated API %s returned HTTP %s: %s" % (path, exc.code, detail[-800:]))
+
+        import_query = urllib.parse.urlencode({
+            "filename": fixture.name,
+            "name": "Relocated Blender Bind Smoke",
+            "kind": "humanoid",
+        })
+        imported = api_json(
+            "/api/assets/import?" + import_query,
+            method="POST",
+            data=fixture.read_bytes(),
+            content_type="application/octet-stream",
+        )
+        asset_id = str((imported.get("asset") or {}).get("id") or "")
+        if not asset_id:
+            raise SystemExit("relocated import did not return an asset id")
+        created = api_json(
+            "/api/jobs",
+            method="POST",
+            data=json.dumps({
+                "type": "rig",
+                "asset_id": asset_id,
+                "params": {"template_id": "standard_humanoid_18"},
+            }).encode("utf-8"),
+            content_type="application/json",
+        )
+        job_id = str(created.get("id") or "")
+        if not job_id:
+            raise SystemExit("relocated rig request did not return a job id")
+        rig_deadline = time.monotonic() + 180.0
+        job_state: dict = {}
+        while time.monotonic() < rig_deadline:
+            job_state = api_json("/api/jobs/" + urllib.parse.quote(job_id))
+            if str(job_state.get("state") or "") in {"passed", "failed", "cancelled", "interrupted"}:
+                break
+            if process.poll() is not None:
+                raise SystemExit("relocated backend exited during Blender bind smoke")
+            time.sleep(0.25)
+        else:
+            raise SystemExit("relocated Blender bind smoke timed out")
+        if job_state.get("state") != "passed":
+            raise SystemExit(
+                "relocated Blender bind job failed: %s" % json.dumps(job_state, ensure_ascii=False)[-1600:]
+            )
+        bind_result = job_state.get("result") if isinstance(job_state.get("result"), dict) else {}
+        if bind_result.get("reused_existing_rig") is not False:
+            raise SystemExit("relocated smoke did not execute the real Blender bind adapter")
+        if bind_result.get("godot_ok") is not True:
+            raise SystemExit("relocated Blender bind did not pass real Godot verification")
+        bound_glb = Path(str(bind_result.get("glb_path") or ""))
+        if not bind_result.get("glb_path") or not bound_glb.is_file():
+            raise SystemExit("relocated Blender bind did not produce a GLB")
+
         time.sleep(0.2)
         os.killpg(process.pid, signal.SIGTERM)
         try:
@@ -738,10 +917,28 @@ def smoke_relocated(bundle: Path) -> dict:
         else:
             raise SystemExit("backend process group survived shutdown")
         process = None
-        pycache = list(relocated.rglob("__pycache__"))
-        if pycache:
-            raise SystemExit("runtime smoke wrote __pycache__ into relocated bundle")
-        return {"relocated_smoke": "ok", "workspace_initialized": (workspace / "was.sqlite3").exists()}
+        snapshot_after = snapshot_bundle(relocated_app)
+        after_summary = snapshot_summary(snapshot_after)
+        changes = snapshot_diff(snapshot_before, snapshot_after)
+        pycache = bundle_pycache_paths(snapshot_after)
+        if changes or pycache:
+            detail = changes[:30] + pycache[:30]
+            raise SystemExit(
+                "relocated Blender task mutated the signed bundle (%d changes, %d bytecode paths):\n  %s"
+                % (len(changes), len(pycache), "\n  ".join(detail))
+            )
+        run(["/usr/bin/codesign", "--verify", "--deep", "--strict", "--verbose=2", str(relocated_app)])
+        verify_tree(relocated_app)
+        if before_summary["files"] != after_summary["files"] or before_summary["digest"] != after_summary["digest"]:
+            raise SystemExit("relocated bundle summary changed after Blender bind")
+        return {
+            "relocated_smoke": "ok",
+            "workspace_initialized": (workspace / "was.sqlite3").exists(),
+            "blender_bind": "ok",
+            "bundle_files": after_summary["files"],
+            "bundle_digest": after_summary["digest"],
+            "bundle_pycache": 0,
+        }
     finally:
         if process is not None and process.poll() is None:
             try:
@@ -769,6 +966,9 @@ def main() -> int:
         evidence["files"], evidence["mach_o"], evidence["symlinks"], evidence["sbom_packages"], size
     ))
     if args.smoke:
+        print("WAS_RELOCATED_BLENDER_BIND_OK files=%d digest=%s pycache=%d" % (
+            evidence["bundle_files"], evidence["bundle_digest"], evidence["bundle_pycache"]
+        ))
         print("WAS_RELOCATED_SMOKE_OK")
     return 0
 

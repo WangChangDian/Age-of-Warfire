@@ -35,6 +35,7 @@ export interface InspectionReport {
     images: Array<Record<string, unknown>>
   }
   rig?: {
+    terminal_multi_skin_assembly?: boolean
     has_skin: boolean
     joint_count: number
     joint_names: string[]
@@ -166,6 +167,33 @@ export interface AssetRecord {
   versions?: VersionRecord[]
   latest?: VersionRecord | null
   inspection?: InspectionReport
+  preconditions?: AssetPreconditionBundle
+  [key: string]: unknown
+}
+
+export interface RecoveryAction {
+  label: string
+  route: string
+  action: string
+}
+
+export interface PreconditionResult {
+  ok: boolean
+  code: string
+  message: string
+  recovery?: RecoveryAction | null
+  details?: Record<string, any>
+  version?: string | null
+  [key: string]: unknown
+}
+
+export interface AssetPreconditionBundle {
+  asset_id: string
+  version?: string | null
+  binding: PreconditionResult
+  operations: Record<string, PreconditionResult>
+  actions: Record<string, PreconditionResult>
+  tools?: { blender?: string; godot?: string }
   [key: string]: unknown
 }
 
@@ -208,6 +236,7 @@ export interface JobRecord {
   cancel_requested?: number
   events?: JobEvent[]
   steps?: JobStep[]
+  retry_precondition?: PreconditionResult
 }
 
 export interface EnvironmentTool {
@@ -350,6 +379,7 @@ export interface BatchPrecheck {
   }
   has_rig?: boolean
   existing_rig_template?: string | null
+  recovery?: RecoveryAction | null
   [key: string]: unknown
 }
 
@@ -366,6 +396,7 @@ export interface BatchRow {
   precheck?: BatchPrecheck
   job_id?: string | null
   result?: Record<string, any>
+  recovery?: RecoveryAction | null
   updated_at?: string
   asset?: {
     id: string

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TermHelp from '../components/TermHelp.vue'
 import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { apiBlob, apiRequest, ApiError } from '../api'
@@ -633,7 +634,7 @@ useTabGuard({
         <div class="panel-head">图集与遮罩记录 <span class="spacer" /><span class="badge">{{ renders.length }}</span></div>
         <div class="team-panel-body">
           <div class="form-row"><label>当前版本</label><div class="readonly-box mono">{{ version?.version || '—' }}</div></div>
-          <div class="form-row"><label>渲染记录</label><select :value="activeRender?.id || ''" :disabled="!renders.length || loading || dirty" :title="dirty ? '请先保存或重新载入当前帧' : ''" @change="selectRenderById(($event.target as HTMLSelectElement).value)"><option v-if="!renders.length" value="">暂无已完成渲染</option><option v-for="r in renders" :key="r.id" :value="r.id">{{ r.action }} · {{ r.frame_size }}px · {{ r.id }}</option></select></div>
+          <div class="form-row"><label><TermHelp term="渲染记录" /></label><select :value="activeRender?.id || ''" :disabled="!renders.length || loading || dirty" :title="dirty ? '请先保存或重新载入当前帧' : ''" @change="selectRenderById(($event.target as HTMLSelectElement).value)"><option v-if="!renders.length" value="">暂无已完成渲染</option><option v-for="r in renders" :key="r.id" :value="r.id">{{ r.action }} · {{ r.frame_size }}px · {{ r.id }}</option></select></div>
           <div class="form-row"><label>方向</label><select v-model="selectedDirection" :disabled="!activeRender || dirty" :title="dirty ? '请先保存或重新载入当前帧' : ''"><option v-for="dir in directionOptions" :key="dir" :value="dir">{{ dir }}</option></select></div>
           <div class="form-row"><label>帧</label><input v-model.number="selectedFrame" type="number" min="0" :max="Math.max(0, frameCount - 1)" :disabled="!activeRender || dirty" :title="dirty ? '请先保存或重新载入当前帧' : ''" /></div>
           <div v-if="!activeRender" class="phase-banner info compact-banner"><Icon name="info" :size="14" /><span>还没有精灵图集。先到 08 渲染导出生成基础帧与同位遮罩。</span><button class="link-button" type="button" @click="router.push('/render/export')">前往 08</button></div>
@@ -712,7 +713,7 @@ useTabGuard({
             <button class="btn btn-sm btn-wide" type="button" :disabled="!activeRender || loading || saving || redoCount === 0" title="重做（⇧⌘/Ctrl+Shift+Z）" @click="redoMask"><Icon name="redo" :size="13" /> 重做（{{ redoCount }}）</button>
           </div>
           <div class="form-row"><label>笔刷大小</label><input v-model.number="brushSize" type="range" min="2" max="64" :disabled="!activeRender" /><span class="small muted mono">{{ brushSize }}px</span></div>
-          <div class="form-row"><label>边缘羽化</label><input v-model.number="feather" type="range" min="0" max="32" :disabled="!activeRender || editMode === 'smooth'" /><span class="small muted mono">{{ feather }}px</span></div>
+          <div class="form-row"><label><TermHelp term="边缘羽化" /></label><input v-model.number="feather" type="range" min="0" max="32" :disabled="!activeRender || editMode === 'smooth'" /><span class="small muted mono">{{ feather }}px</span></div>
           <label class="check-row"><input v-model="keepLighting" type="checkbox" :disabled="!activeRender" /> 保留原始明暗（使用 Beauty 亮度调制阵营色）</label>
           <div class="divider" />
           <div class="form-row"><label>当前阵营</label><select :value="activeColorIndex" :disabled="!activeRender" @change="setColor(Number(($event.target as HTMLSelectElement).value))"><option v-for="(color, idx) in colors" :key="color.value" :value="idx">{{ color.name }}</option></select></div>

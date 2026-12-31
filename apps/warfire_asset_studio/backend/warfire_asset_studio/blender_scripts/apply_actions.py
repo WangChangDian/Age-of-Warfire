@@ -15,6 +15,8 @@ import sys
 import traceback
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+
 import bpy
 from mathutils import Euler, Matrix, Vector
 

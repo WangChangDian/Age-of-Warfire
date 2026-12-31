@@ -18,7 +18,7 @@ from .environment import effective_tool_path
 from .glb_inspect import inspect_glb, sha256_file
 from .godot_mount_verify import verify_mount_glb
 from .importer import import_glb_bytes
-from .subprocess_env import clean_subprocess_env
+from .subprocess_env import blender_script_command, clean_subprocess_env
 
 
 class MountError(Exception):
@@ -1137,8 +1137,15 @@ def _run_blender(settings: Settings, script_name: str, config_path: Path, report
     if not blender or not Path(blender).is_file():
         raise RuntimeError(f"Blender 不可用: {blender}")
     script = Path(__file__).resolve().parent / "blender_scripts" / script_name
+    command = blender_script_command(
+        blender,
+        script,
+        "--",
+        "--config",
+        str(config_path),
+    )
     proc = subprocess.run(
-        [blender, "--background", "--factory-startup", "--python", str(script), "--", "--config", str(config_path)],
+        command,
         cwd=str(job_dir), text=True, capture_output=True, timeout=timeout,
         env=clean_subprocess_env(temp_dir=job_dir / "tmp_blender"),
     )

@@ -38,6 +38,7 @@ interface GenerationItem {
   updated_at?: string
 }
 import { formatTime, jobStateLabel, jobTone, jobTypeLabel, latestVersion } from '../utils'
+import { preconditionIssue, preconditionRecovery } from '../workflow'
 
 const router = useRouter()
 type TaskFilter = 'all' | 'running' | 'pending' | 'done' | 'queued'
@@ -90,8 +91,12 @@ const visibleEvents = computed(() => {
   const list = onlyErrors.value ? events.value.filter((e) => ['error', 'warning'].includes(e.level) || ['failed', 'interrupted', 'cancelled'].includes(e.event_type)) : events.value
   return list.slice().sort((a, b) => b.seq - a.seq)
 })
-const canRetry = computed(() => Boolean(selectedJob.value && ['failed', 'interrupted', 'cancelled'].includes(selectedJob.value.state)))
+const retryPrecondition = computed(() => selectedJob.value?.retry_precondition)
+const retryIssue = computed(() => preconditionIssue(retryPrecondition.value))
+const retryRecovery = computed(() => preconditionRecovery(retryPrecondition.value))
+const canRetry = computed(() => Boolean(selectedJob.value && ['failed', 'interrupted', 'cancelled'].includes(selectedJob.value.state) && (retryPrecondition.value?.ok ?? true)))
 const canCancel = computed(() => Boolean(selectedJob.value && ['queued', 'running'].includes(selectedJob.value.state)))
+const fixLabel = computed(() => retryRecovery.value?.label || '定位并修复')
 
 function stateIcon(job: JobRecord): string {
   if (job.state === 'passed') return 'check'
@@ -144,6 +149,10 @@ async function chooseJob(job: JobRecord): Promise<void> {
 
 async function doRetry(): Promise<void> {
   if (!selectedJob.value || busyAction.value) return
+  if (!canRetry.value) {
+    pushToast(retryIssue.value || '当前任务不可重试', 'warning', 5200)
+    return
+  }
   busyAction.value = 'retry'
   try {
     const job = await retryJob(selectedJob.value.id)
@@ -177,7 +186,13 @@ async function doCancel(): Promise<void> {
 
 async function locateAndFix(): Promise<void> {
   const job = selectedJob.value
-  if (!job?.asset_id) return
+  if (!job) return
+  const recovery = retryRecovery.value
+  if (recovery?.route) {
+    await router.push(recovery.route)
+    return
+  }
+  if (!job.asset_id) return
   await selectAsset(job.asset_id)
   openAssetTab(job.asset_id)
   await router.push('/model/inspect')
@@ -412,6 +427,7 @@ onBeforeUnmount(() => {
         <div class="task-info">
           <div class="task-asset-line"><Icon :name="jobAssetIcon(selectedJob)" :size="17" /><b>{{ assetName(selectedJob) }}</b><span class="muted small">{{ selectedJob.id }}</span></div>
           <div v-if="selectedJob.error_message" class="task-error"><Icon name="warning" :size="15" /><span>{{ selectedJob.error_message }}</span></div>
+          <div v-if="retryIssue" class="task-error"><Icon name="warning" :size="15" /><span>恢复前置未满足：{{ retryIssue }}</span></div>
           <div v-if="selectedJob.state === 'passed' && selectedJob.result?.version" class="task-success"><Icon name="check" :size="15" /><span>任务完成，版本 {{ selectedJob.result.version }} 已发布{{ selectedJob.result.cache_hit ? '（缓存命中）' : '' }}</span></div>
           <div class="task-steps">
             <div v-if="!selectedJob.steps?.length" class="small muted">暂无步骤明细（刷新任务可查看检查点）</div>
@@ -430,11 +446,11 @@ onBeforeUnmount(() => {
         </div>
         <div class="task-actions">
           <div class="row task-action-row">
-            <button class="btn btn-sm" type="button" :disabled="!selectedJob.asset_id" @click="locateAndFix"><Icon name="focus" :size="14" /> 定位并修复</button>
+            <button class="btn btn-sm" type="button" :disabled="!selectedJob.asset_id && !retryRecovery" @click="locateAndFix"><Icon name="focus" :size="14" /> {{ fixLabel }}</button>
             <button v-if="canCancel" class="btn btn-sm btn-danger" type="button" :disabled="busyAction === 'cancel'" @click="doCancel"><Icon name="x" :size="14" /> 取消任务</button>
-            <button v-else class="btn btn-sm btn-primary" type="button" :disabled="!canRetry || busyAction === 'retry'" :title="canRetry ? '从最后检查点继续' : '仅失败/中断/取消任务可重试'" @click="doRetry"><Icon name="refresh" :size="14" /> {{ busyAction === 'retry' ? '重试中…' : '重试' }}</button>
+            <button v-else class="btn btn-sm btn-primary" type="button" :disabled="!canRetry || busyAction === 'retry'" :title="retryIssue || (canRetry ? '从最后检查点继续' : '仅失败/中断/取消任务可重试')" @click="doRetry"><Icon name="refresh" :size="14" /> {{ busyAction === 'retry' ? '重试中…' : '重试' }}</button>
           </div>
-          <button class="btn btn-primary btn-lg btn-wide" type="button" :disabled="!canRetry || busyAction === 'retry'" @click="doRetry">{{ canRetry ? '从检查点重试并复核' : selectedJob.state === 'running' ? '任务正在执行…' : selectedJob.state === 'queued' ? '等待队列调度…' : '任务已完成' }}</button>
+          <button class="btn btn-primary btn-lg btn-wide" type="button" :disabled="!canRetry || busyAction === 'retry'" :title="retryIssue" @click="doRetry">{{ canRetry ? '从检查点重试并复核' : retryIssue || (selectedJob.state === 'running' ? '任务正在执行…' : selectedJob.state === 'queued' ? '等待队列调度…' : '任务已完成') }}</button>
         </div>
       </template>
       <div v-else class="empty-state detail-empty"><div class="empty-icon"><Icon name="tasks" :size="27" /></div><h3>还没有任务</h3><p>导入资产并运行检查/绑定后，任务详情与实时日志会出现在这里。</p></div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TermHelp from '../components/TermHelp.vue'
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ApiError, apiBlob, apiRequest, isAbortError, uploadBinary } from '../api'
@@ -2569,7 +2570,7 @@ onBeforeUnmount(() => {
               <span>参考图</span><b>{{ confirmDisplayPreview.total_images }} 张</b>
               <span>输出</span><b>{{ confirmDisplayPreview.output_count }} 个静态 GLB</b>
             </div>
-            <div v-if="canLiveMode" class="form-row"><label>执行模式</label><select v-model="selectedMode" :disabled="submitting || modePreviewBusy" aria-label="生成执行模式" @change="onModeChange"><option value="simulated">本地模拟（不发网、不收费）</option><option value="live">真实调用（需环境闸门与服务端确认）</option></select></div>
+            <div v-if="canLiveMode" class="form-row"><label><TermHelp term="执行模式" /></label><select v-model="selectedMode" :disabled="submitting || modePreviewBusy" aria-label="生成执行模式" @change="onModeChange"><option value="simulated">本地模拟（不发网、不收费）</option><option value="live">真实调用（需环境闸门与服务端确认）</option></select></div>
             <div v-else class="phase-banner info compact-banner"><Icon name="info" :size="14" /><span>真实调用环境闸门未开启{{ activeProvider?.live_gate?.reason_code ? `（${activeProvider.live_gate.reason_code}）` : '' }}：{{ activeProvider?.live_gate?.reason || activeProvider?.live_block_reason || '当前只能走本地模拟' }}；不会发出网络请求或产生费用。</span></div>
             <div v-if="selectedMode === 'live'" class="confirm-live-panel">
               <div class="confirm-summary">

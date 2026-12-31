@@ -594,6 +594,15 @@ def recover_interrupted_jobs(settings: Settings) -> int:
                     "UPDATE jobs SET state='interrupted', error_code='interrupted', error_message=?, finished_at=? WHERE id=?",
                     ("后端重启时任务中断，可从检查点重试", now, job_id),
                 )
+                if job.get("type") == "batch_item":
+                    _apply_batch_row_finish(
+                        conn,
+                        job=job,
+                        state="interrupted",
+                        result=None,
+                        error="后端重启时任务中断，可从检查点重试",
+                        now=now,
+                    )
                 event_type, message = "interrupted", "后端重启，任务标记为可恢复/可重试"
             seq = conn.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM job_events WHERE job_id=?", (job_id,)).fetchone()[0]
             conn.execute(
@@ -1210,7 +1219,13 @@ def job_events(settings: Settings, job_id: str, after_seq: int = 0) -> list[dict
         return [_decode_json_fields(dict(r)) for r in rows]
 
 
-def create_retry_job(settings: Settings, job_id: str) -> dict[str, Any]:
+def create_retry_job(
+    settings: Settings,
+    job_id: str,
+    *,
+    params: dict[str, Any] | None = None,
+    checkpoint: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Retry in-place for failed/interrupted jobs to preserve step checkpoints.
 
     A retry reuses the same job row and checkpoint so completed outputs are not
@@ -1223,10 +1238,25 @@ def create_retry_job(settings: Settings, job_id: str) -> dict[str, Any]:
         state = row["state"]
         if state not in {"failed", "interrupted", "cancelled"}:
             raise ValueError(f"当前状态不可重试: {state}")
+        updates = [
+            "state='queued'",
+            "error_code=NULL",
+            "error_message=NULL",
+            "finished_at=NULL",
+            "cancel_requested=0",
+            "attempt=attempt+1",
+        ]
+        values: list[Any] = []
+        if params is not None:
+            updates.append("params_json=?")
+            values.append(_json(params))
+        if checkpoint is not None:
+            updates.append("checkpoint_json=?")
+            values.append(_json(checkpoint))
+        values.append(job_id)
         conn.execute(
-            "UPDATE jobs SET state='queued', error_code=NULL, error_message=NULL, finished_at=NULL, "
-            "cancel_requested=0, attempt=attempt+1 WHERE id=?",
-            (job_id,),
+            f"UPDATE jobs SET {', '.join(updates)} WHERE id=?",
+            values,
         )
         conn.commit()
     append_event(settings, job_id, event_type="retry", message="任务已重新排队，将从最后检查点继续", level="info")
@@ -1381,6 +1411,7 @@ def _batch_counts_from_rows(rows: list[sqlite3.Row | dict[str, Any]]) -> dict[st
         "passed": sum(1 for row in values if row["state"] == "passed"),
         "failed": sum(1 for row in values if row["state"] == "failed"),
         "cancelled": sum(1 for row in values if row["state"] == "cancelled"),
+        "interrupted": sum(1 for row in values if row["state"] == "interrupted"),
     }
     return {
         **preflight,
@@ -1404,10 +1435,12 @@ def _batch_state_from_rows(rows: list[sqlite3.Row | dict[str, Any]], current: st
         return "running" if any(state == "running" for state in states) else "queued"
     if any(state == "failed" for state in states):
         return "partial" if any(state == "passed" for state in states) else "failed"
+    if any(state == "interrupted" for state in states):
+        return "partial" if any(state in {"passed", "cancelled"} for state in states) else "interrupted"
     if selected_states and all(state == "passed" for state in selected_states):
         return "passed"
     if any(state == "passed" for state in states):
-        return "partial" if any(state in {"cancelled", "failed"} for state in states) else "passed"
+        return "partial" if any(state in {"cancelled", "failed", "interrupted"} for state in states) else "passed"
     if any(state == "cancelled" for state in states) and not any(state in {"ready", "blocked", "pending"} for state in states):
         return "cancelled"
     if any(state == "ready" for state in states):
@@ -1721,8 +1754,8 @@ def _apply_batch_row_finish(
         "WHERE snapshot_id=? AND asset_id=?",
         (
             state,
-            state if state in {"failed", "cancelled"} else None,
-            (error or "")[:2000] if state in {"failed", "cancelled"} else None,
+            state if state in {"failed", "cancelled", "interrupted"} else None,
+            (error or "")[:2000] if state in {"failed", "cancelled", "interrupted"} else None,
             _json(result or {}),
             job["id"],
             now,

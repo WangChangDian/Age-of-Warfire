@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, reactive, ref, watch } from 'vue'
+import TermHelp from '../components/TermHelp.vue'
+import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import GlbViewer from '../components/GlbViewer.vue'
 import Icon from '../components/Icon.vue'
 import ToggleSwitch from '../components/ToggleSwitch.vue'
 import { apiBlob, apiRequest } from '../api'
-import { initializeStore, openAssetTab, pushToast, setStatusLeft } from '../store'
+import { initializeStore, runJob, store, openAssetTab, pushToast, setStatusLeft } from '../store'
 import { markAudioStarted, markAudioStopped, markBlobUrlCreated, markBlobUrlRevoked } from '../lifecycle'
 import { useTabAsset } from '../tabAsset'
 import { useTabGuard } from '../tabGuards'
+import { actionPrecondition, operationPrecondition, preconditionIssue, preconditionRecovery } from '../workflow'
+import type { ActionDefinition } from '../types'
 import { latestVersion } from '../utils'
 
 const router = useRouter()
@@ -26,7 +29,7 @@ const visibleClips = computed(() => {
   return clipItems.value.filter((item) => !q || item.name.toLowerCase().includes(q) || actionLabel(item.name).toLowerCase().includes(q))
 })
 const selectedClip = ref<string>('')
-const checkedClips = reactive(new Set<string>())
+const checkedClips = ref(new Set<string>())
 const playing = ref(false)
 const loop = ref(false)
 const speed = ref(1)
@@ -101,15 +104,68 @@ function ensureTimelineCurrent(): void {
 }
 
 function actionLabel(name: string): string {
-  if (name === 'elbow_test') return '肘部测试'
-  if (name === 'idle') return '待机'
-  if (name === 'walk') return '行走'
-  if (name === 'run') return '奔跑'
-  if (name === 'attack') return '近战攻击'
-  if (name === 'ranged_attack') return '远程攻击'
-  if (name === 'hit') return '受击'
-  if (name === 'death') return '死亡'
-  return name
+  return store.library?.actions.find(item => item.id === name)?.name ?? name
+}
+
+const applying = ref(false)
+const templates = computed(() => (store.library?.actions as ActionDefinition[] ?? [])
+  .filter(item => item.rig_templates?.includes('standard_humanoid_18')))
+const actionsPrecondition = computed(() => operationPrecondition(asset.value, 'actions', version.value?.version))
+const needsMapping = computed(() => templates.value.length > 0 &&
+  templates.value.every(item => actionPrecondition(asset.value, item.id, version.value?.version).code === 'missing_joint'))
+const visibleTemplates = computed(() => templates.value.filter(item =>
+  (item.name + ' ' + item.id).toLowerCase().includes(actionSearch.value.trim().toLowerCase())))
+const bindingIssue = computed(() => isStatic.value ? '建筑和环境直接静态导出' : preconditionIssue(actionsPrecondition.value))
+const bindingRecovery = computed(() => preconditionRecovery(actionsPrecondition.value))
+function actionUiIssue(item: ActionDefinition): string {
+  if (clips.value.includes(item.id)) return '已添加'
+  return preconditionIssue(actionPrecondition(asset.value, item.id, version.value?.version))
+}
+const checkIssue = computed(() => {
+  if (bindingIssue.value) return bindingIssue.value
+  if (timelineDirty.value) return '先保存当前动作的事件与音效'
+  if (timelineBusy.value) return '正在保存事件与音效'
+  if (store.environment && !store.environment.offline_ready) return '请先到系统设置检查核心工具'
+  if (store.queuePaused) return '请先在任务中心恢复队列'
+  return ''
+})
+const selectable = computed(() => visibleTemplates.value.filter(item => !actionUiIssue(item)))
+const toAdd = computed(() => templates.value.filter(item =>
+  checkedClips.value.has(item.id) && !actionUiIssue(item)).map(item => item.id))
+const checkedActionIssue = computed(() => {
+  const checked = templates.value.find(item => checkedClips.value.has(item.id))
+  return checked ? preconditionIssue(actionPrecondition(asset.value, checked.id, version.value?.version)) : ''
+})
+const checkedActionRecovery = computed(() => {
+  const checked = templates.value.find(item => checkedClips.value.has(item.id))
+  return checked ? preconditionRecovery(actionPrecondition(asset.value, checked.id, version.value?.version)) : null
+})
+function openRecovery(route?: string): void {
+  if (route) void router.push(route)
+}
+watch([() => asset.value?.id, () => version.value?.version], () => checkedClips.value.clear())
+
+async function applySelected() {
+  if (!asset.value || !version.value || checkIssue.value || applying.value || !toAdd.value.length) return
+  const assetId = asset.value.id
+  const ids = [...toAdd.value]
+  applying.value = true
+  playing.value = false
+  try {
+    const job = await runJob('actions', assetId, {
+      source_version: version.value.version, template_id: 'standard_humanoid_18',
+      actions: ids, action_policy: 'only_missing',
+    })
+    if (job.state === 'passed' && componentActive && asset.value?.id === assetId && clips.value.includes(ids[0])) {
+      checkedClips.value.clear()
+      actionSearch.value = ''
+      selectClip(ids[0])
+    }
+  } catch (error) {
+    pushToast(error instanceof Error ? error.message : String(error), 'error')
+  } finally {
+    applying.value = false
+  }
 }
 
 function clipDuration(name: string): number {
@@ -128,8 +184,6 @@ const hasAnimations = computed(() => clips.value.length > 0 && Boolean(inspectio
 watch(
   clips,
   (list) => {
-    for (const c of [...checkedClips]) if (!list.includes(c)) checkedClips.delete(c)
-    for (const name of list) checkedClips.add(name)
     if (!selectedClip.value || !list.includes(selectedClip.value)) selectedClip.value = list.includes('elbow_test') ? 'elbow_test' : (list[0] ?? '')
   },
   { immediate: true },
@@ -201,20 +255,14 @@ function nudgeEvent(event: TimelineEvent, delta: number): void {
   setEventTime(event, Number(event.time_seconds || 0) + delta)
 }
 
-function toggleChecked(name: string, event?: Event): void {
-  event?.stopPropagation()
-  if (checkedClips.has(name)) checkedClips.delete(name)
-  else checkedClips.add(name)
+function selectAll() {
+  for (const item of selectable.value) checkedClips.value.add(item.id)
 }
 
-function selectAll(): void {
-  for (const item of clipItems.value) checkedClips.add(item.name)
-}
-
-function invertSelection(): void {
-  for (const item of clipItems.value) {
-    if (checkedClips.has(item.name)) checkedClips.delete(item.name)
-    else checkedClips.add(item.name)
+function invertSelection() {
+  for (const item of selectable.value) {
+    if (checkedClips.value.has(item.id)) checkedClips.value.delete(item.id)
+    else checkedClips.value.add(item.id)
   }
 }
 
@@ -556,8 +604,8 @@ onBeforeUnmount(() => {
 })
 
 watch(
-  () => [asset.value?.name, selectedClip.value, checkedClips.size],
-  () => setStatusLeft(`${asset.value?.name ?? '未选择资产'} · 动画制作 · ${checkedClips.size} 个动作 · ${selectedClip.value || '未选择'}`),
+  () => [asset.value?.name, selectedClip.value, clips.value.length],
+  () => setStatusLeft(`${asset.value?.name ?? '未选择资产'} · 动画制作 · ${clips.value.length} 个动作 · ${selectedClip.value || '未选择'}`),
   { immediate: true },
 )
 
@@ -587,27 +635,43 @@ useTabGuard({
   <div class="page animation-page" :data-audio-active="audioActive ? 'true' : 'false'" :data-save-busy="timelineBusy ? 'true' : 'false'" :data-event-count="timelineEvents.length">
     <template v-if="asset">
       <aside class="animation-library panel">
-        <div class="panel-head">公共动作库</div>
+        <div class="panel-head">动作库</div>
         <div class="library-filter-stack">
           <div class="search-field"><Icon name="search" :size="14" /><input v-model="actionSearch" type="search" placeholder="搜索动作" /></div>
-          <select aria-label="动作分类"><option>当前资产：{{ asset.name }}</option></select>
-          <div class="row two-actions"><button class="btn btn-sm btn-wide" type="button" @click="selectAll">全选</button><button class="btn btn-sm btn-wide" type="button" @click="invertSelection">反选</button></div>
         </div>
         <div class="action-list">
-          <div v-if="!visibleClips.length" class="empty-state small-empty"><div class="empty-icon"><Icon name="animation" :size="22" /></div><p>{{ isStatic ? '静态资产不包含动作' : '尚无动作片段；请先在骨骼绑定中导出动态 GLB' }}</p></div>
+          <div class="section-title">模型已有 · {{ clips.length }}</div>
+          <p v-if="!visibleClips.length" class="small muted">{{ clips.length ? '没有匹配的片段' : '此模型还没有动作' }}</p>
           <div v-for="item in visibleClips" :key="item.name" class="action-row" :class="{ selected: selectedClip === item.name }" @click="selectClip(item.name)">
-            <input type="checkbox" :checked="checkedClips.has(item.name)" :aria-label="`勾选动作 ${actionLabel(item.name)}`" @click="toggleChecked(item.name, $event)" />
             <button class="action-select" type="button" :aria-pressed="selectedClip === item.name" :title="`选择动作 ${actionLabel(item.name)}`" @click.stop="selectClip(item.name)" @keydown.enter.prevent="selectClip(item.name)" @keydown.space.prevent="selectClip(item.name)">
               <span class="action-glyph"><Icon :name="item.name.includes('attack') ? 'sword' : item.name === 'elbow_test' ? 'bone' : 'animation'" :size="21" /></span>
               <span class="action-copy"><b>{{ actionLabel(item.name) }}</b><small class="mono">{{ item.name }} · {{ item.duration_seconds.toFixed(2) }}s</small></span>
             </button>
             <button class="action-play" type="button" title="预览动作" :aria-label="`预览动作 ${actionLabel(item.name)}`" @click.stop="playClip(item.name)"><Icon name="play" :size="14" /></button>
           </div>
-          <div v-if="hasAnimations" class="phase-banner info slim-banner"><Icon name="info" :size="14" /><span>动作片段来自真实动态 GLB；应用/替换动作由 03 绑定与 09 批量任务生成。</span></div>
+          <template v-if="!isStatic">
+            <div class="section-title">内置人形动作 · {{ templates.length }}</div>
+            <p v-if="needsMapping" class="small muted">本模型的骨骼名称和模板不同。可以预览自带动作。要用下列动作，请另导入无骨架的原件，绑定标准人形。当前还不能自动转换骨架。</p>
+            <div v-else-if="!bindingIssue" class="row two-actions">
+              <button class="btn btn-sm" :disabled="applying || !selectable.length" @click="selectAll">全选可用</button>
+              <button class="btn btn-sm" :disabled="applying || !selectable.length" @click="invertSelection">反选</button>
+            </div>
+            <label v-for="item in visibleTemplates" :key="item.id" class="template-option" :title="item.description">
+              <input type="checkbox" v-model="checkedClips" :value="item.id"
+                :disabled="!!bindingIssue || !!actionUiIssue(item) || applying" />
+              <span>{{ item.name }}</span>
+              <small v-if="!needsMapping" class="muted">{{ actionUiIssue(item) || (item.loop ? '循环' : '单次') }}</small>
+            </label>
+            <p v-if="!visibleTemplates.length" class="small muted">没有匹配的模板</p>
+          </template>
         </div>
         <div class="panel-footer action-footer">
-          <button class="btn btn-primary btn-wide btn-lg" type="button" disabled title="动作写入/应用尚未在本页实现；请在 09 批量制作中执行">应用 {{ checkedClips.size }} 个动作（未开放）</button>
-          <div class="small muted center-note">本页仅预览已有动作并保存事件/音效；动作写入请在 09 批量制作执行。</div>
+          <p class="small muted">{{ checkIssue || checkedActionIssue || '生成新版本，保留原动作。需要武器或盾牌时先装装备。' }}</p>
+          <button v-if="bindingIssue && !isStatic && bindingRecovery" class="btn btn-wide" type="button" @click="openRecovery(bindingRecovery.route)">{{ bindingRecovery.label }}</button>
+          <button v-if="!isStatic" class="btn btn-primary btn-wide" type="button" :disabled="!!bindingIssue || !!checkIssue || applying || !toAdd.length" @click="applySelected">
+            {{ applying ? '正在添加…' : `添加选中的 ${toAdd.length} 个动作` }}
+          </button>
+          <button v-if="!bindingIssue && checkedActionIssue && checkedActionRecovery" class="btn btn-wide" type="button" @click="openRecovery(checkedActionRecovery.route)">{{ checkedActionRecovery.label }}</button>
         </div>
       </aside>
 
@@ -653,8 +717,8 @@ useTabGuard({
             <div v-else class="empty-state animation-empty">
               <div class="empty-icon"><Icon :name="isStatic ? 'cube' : 'bone'" :size="26" /></div>
               <h3>{{ isStatic ? '静态资产跳过动画' : '尚无可用动态动作' }}</h3>
-              <p>{{ isStatic ? '建筑与环境资产只保留静态交付。' : '请先在骨骼绑定页完成模板绑定并导出动态 GLB。' }}</p>
-              <button v-if="!isStatic" class="btn btn-primary" type="button" @click="router.push('/model/rigging')">前往骨骼绑定</button>
+              <p>{{ isStatic ? '建筑与环境资产只保留静态交付。' : '请查看左侧动作库，完成绑定后选择要添加的动作。' }}</p>
+
             </div>
           </div>
         </div>
@@ -705,14 +769,14 @@ useTabGuard({
         </div>
       </section>
 
-      <aside class="animation-props inspector-panel panel">
+      <aside class="animation-props inspector-panel panel" :inert="applying || undefined">
         <div class="panel-head">动作属性</div>
         <div class="panel-body">
           <div class="form-field"><label class="field-label" for="anim-name">动作名称</label><input id="anim-name" type="text" :value="currentLabel" readonly /></div>
           <div class="form-row"><label>循环播放</label><ToggleSwitch :model-value="loop" :disabled="!hasAnimations || !selectedClip" @update:model-value="loop = $event" /></div>
-          <div class="form-row"><label>原地播放</label><ToggleSwitch :model-value="true" disabled title="当前预览不写入根运动配置" /></div>
+          <div class="form-row"><label><TermHelp term="原地播放" /></label><span class="muted">按原动作播放</span></div>
           <div class="prop-slider"><div class="row"><label>播放速度</label><span class="mono small">{{ speed.toFixed(2) }}×</span></div><input v-model.number="speed" type="range" min="0.25" max="2" step="0.05" :disabled="!hasAnimations || !selectedClip" /></div>
-          <div class="form-row"><label>双手约束</label><ToggleSwitch :model-value="false" disabled title="双手 IK 约束尚未实现" /></div>
+          <div class="form-row"><label><TermHelp term="双手约束" /></label><span class="muted">暂不支持</span></div>
           <div class="divider" />
           <div class="section-title event-heading"><span>音效与表现事件（{{ timelineEvents.length }}）</span><span class="spacer" /><button class="btn btn-sm" type="button" :disabled="!hasAnimations || !selectedClip || timelineBusy" @click="addTimelineEvent"><Icon name="plus" :size="12" /> 新增</button></div>
           <div v-if="timelineError" class="phase-banner error compact-banner" role="alert"><Icon name="warning" :size="14" /><span>{{ timelineError }}</span></div>
@@ -725,13 +789,13 @@ useTabGuard({
             </button>
           </div>
           <template v-if="selectedEvent">
-            <div class="form-row"><label>触发时间</label><input v-model.number="selectedEvent.time_seconds" type="number" min="0" :max="duration || 1" step="0.01" :disabled="timelineBusy" /><span class="small muted">s</span></div>
-            <div class="form-row"><label>事件类型</label><input v-model="selectedEvent.event_type" type="text" :disabled="timelineBusy" /></div>
+            <div class="form-row"><label><TermHelp term="触发时间" /></label><input v-model.number="selectedEvent.time_seconds" type="number" min="0" :max="duration || 1" step="0.01" :disabled="timelineBusy" /><span class="small muted">s</span></div>
+            <div class="form-row"><label><TermHelp term="事件类型" /></label><input v-model="selectedEvent.event_type" type="text" :disabled="timelineBusy" /></div>
             <div class="form-row"><label>事件标签</label><input v-model="selectedEvent.label" type="text" :disabled="timelineBusy" /></div>
             <div class="form-row"><label>音效</label><select v-model="selectedEvent.sound_id" :disabled="timelineBusy"><option value="">无音效</option><option v-for="sound in sounds" :key="sound.id" :value="sound.id">{{ sound.name }}</option></select></div>
             <div class="test-row"><button class="btn btn-sm" type="button" :disabled="!selectedEvent.sound_id" @click="playSound(selectedEvent.sound_id)"><Icon name="play" :size="13" /> 试听</button><button class="btn btn-sm" type="button" :disabled="timelineBusy" @click="deleteSelectedEvent">删除事件</button></div>
           </template>
-          <div class="phase-banner info compact-banner"><Icon name="info" :size="14" /><span>事件时间以秒保存；只改音效/标签会同步 manifest，不触发图集重新渲染。循环边界按事件键去重，避免双响。</span></div>
+          <div class="phase-banner info compact-banner"><Icon name="info" :size="14" /><span>触发时间按秒计算。只改音效或标签时会保留原来的画面，不用重新出图。</span></div>
         </div>
         <div class="inspector-footer">
           <button class="btn btn-primary btn-wide btn-lg" type="button" :disabled="!hasAnimations || !selectedClip || timelineBusy" @click="saveTimeline"><Icon name="save" :size="14" /> {{ timelineBusy ? '保存中…' : '保存事件与音效' }}</button>
@@ -754,6 +818,11 @@ useTabGuard({
 .library-filter-stack { display: flex; flex-direction: column; gap: 8px; padding: 10px 11px 9px; }
 .library-filter-stack select { width: 100%; }
 .two-actions { gap: 7px; }
+.template-option { display: flex; gap: 8px; align-items: center; padding: 6px; font-size: 13px; }
+.template-option:hover { background: var(--raised); }
+.template-option small { margin-left: auto; }
+.action-list .section-title { margin: 8px 0; }
+.action-footer p { margin: 0 0 7px; }
 .action-list { flex: 1; min-height: 0; overflow: auto; padding: 0 9px 8px; }
 .action-row { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 3px 8px; margin-bottom: 3px; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
 .action-row:hover { background: var(--raised); }
@@ -834,7 +903,7 @@ useTabGuard({
 @media (max-width: 960px) {
   .animation-page { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; padding: 8px; overflow-x: hidden; }
   .animation-library, .animation-center, .animation-props { min-width: 0; }
-  .animation-library { max-height: 280px; }
+  .animation-library { height: 430px; }
   .animation-viewer { min-height: 360px; }
   .animation-viewer-head { height: auto; min-height: 42px; flex-wrap: wrap; gap: 6px; padding: 6px 10px; }
   .animation-view-bones { order: 3; width: 100%; flex-wrap: wrap; margin-right: 0; }

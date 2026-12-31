@@ -282,12 +282,18 @@ class P1EndToEndTests(unittest.TestCase):
             self.assertTrue(published["manifest"]["godot"]["result"]["ok"])
 
     def test_restart_retry_resumes_checkpoint_and_does_not_duplicate_version(self) -> None:
+        # A missing executable now fails at preflight. Simulate a runtime
+        # failure after the version check to exercise actual checkpoint reuse.
+        broken = self.workspace / "godot-runtime-failure"
+        broken.parent.mkdir(parents=True, exist_ok=True)
+        broken.write_text('#!/bin/sh\nif [ "$1" = "--version" ]; then echo 4.8.stable.official; exit 0; fi\nexit 1\n')
+        broken.chmod(0o755)
         broken_settings = load_settings(
             repo_root=REPO,
             workspace_root=self.workspace,
             api_token=TOKEN,
             blender_path=BLENDER,
-            godot_path="/nonexistent/godot-for-retry-test",
+            godot_path=str(broken),
         )
         source = FIXTURES / "mannequin_static.glb"
         with self.client(broken_settings) as client:

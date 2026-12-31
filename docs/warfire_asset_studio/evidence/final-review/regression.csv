@@ -1,0 +1,57 @@
+﻿序号,类型,模块,测试函数及子项,断言位置,摘录或直接原因,核查方式
+1,ERROR,test_p5_mounts,P5MountTests.test_real_action_copy_root_motion_evaluator,原第 514 行,未生成骑手根位移测试所需的中间文件。,在交付设备按相同测试重跑，保留完整日志。
+2,ERROR,test_round5_mounts,Round5MountTests.test_real_blender_compose_rejects_bad_second_rolling_action,原第 711 行,请求 elbow_test，导入后为 elbow_test_ProbeSkeleton。,在交付设备按相同测试重跑，保留完整日志。
+3,ERROR,test_round5_mounts,Round5MountTests.test_real_godot_rejects_pose_error_and_bad_second_rolling_action,原第 746 行,请求 elbow_test，导入后为 elbow_test_ProbeSkeleton。,在交付设备按相同测试重跑，保留完整日志。
+4,FAIL,test_p1_e2e,P1EndToEndTests.test_corrupt_upload_rejected_and_retry_requires_terminal_state,原第 330 行,损坏上传已被拒绝，后续正常人偶绑定状态为 failed，断言未附任务原因。,在交付设备按相同测试重跑，保留完整日志。
+5,FAIL,test_p1_e2e,P1EndToEndTests.test_environment_probe_is_honest,原第 100 行,测试期望离线核心已就绪。当前两项核心均未通过。,在交付设备按相同测试重跑，保留完整日志。
+6,FAIL,test_p1_e2e,P1EndToEndTests.test_existing_rig_skips_rebind_and_preserves_bytes,原第 210 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+7,FAIL,test_p1_e2e,P1EndToEndTests.test_mannequin_static_rig_export_godot_cache_and_versions,原第 130 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+8,FAIL,test_p1_e2e,P1EndToEndTests.test_restart_retry_resumes_checkpoint_and_does_not_duplicate_version,原第 299 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,全量后调整测试夹具，让工具通过版本检测后才失败。仍需验证恢复点。
+9,FAIL,test_p1_e2e,P1EndToEndTests.test_static_building_bypasses_rig_and_actions,原第 271 行,静态导出在 Godot 4.7.2 上被版本门槛阻断。,在交付设备按相同测试重跑，保留完整日志。
+10,FAIL,test_p1_e2e,P1EndToEndTests.test_textured_existing_animation_keeps_bytes_and_skips_rebind,原第 239 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+11,FAIL,test_p2_batch,P2RealPipelineTests.test_external_static_equipment_glb_is_really_attached,原第 96 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+12,FAIL,test_p2_batch,P2RealPipelineTests.test_failed_row_retry_reuses_published_rig_without_duplicates,原第 478 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+13,FAIL,test_p2_batch,P2RealPipelineTests.test_full_batch_preview_cache_and_height_independent_actions,原第 362 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+14,FAIL,test_p3_render,P3RenderTests.test_dynamic_idle_12fps_8dir_96_frames_mask_edit_timeline_and_cache,原第 371 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+15,FAIL,test_p3_render,P3RenderTests.test_render_cache_rejects_tampered_quality_godot_atlas_and_rerenders,原第 333 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+16,FAIL,test_p3_render,P3RenderTests.test_static_building_single_frame_and_failed_gate_retries_without_rerender,原第 154 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+17,FAIL,test_p3_render,P3RenderTests.test_timeline_and_mask_edit_staging_godot_reverify_and_rollback,原第 218 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+18,FAIL,test_p5_mounts,P5MountTests.test_atomic_publish_fault_recovery_and_concurrency,原第 572 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+19,FAIL,test_p5_mounts,P5MountTests.test_compose_horse_chariot_elephant_godot_and_numeric_evidence,原第 276 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+20,FAIL,test_p5_mounts,P5MountTests.test_godot_wheel_verifier_rejects_real_axis_direction_ratio_sync_mutations,原第 930 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+21,FAIL,test_p5_mounts,P5MountTests.test_invalid_action_and_mount_version_lock,原第 503 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+22,FAIL,test_p6_remediation,P6RemediationTests.test_draw_weapon_parent_switch_is_baked_and_reimported,原第 75 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+23,FAIL,test_p6_remediation,P6RemediationTests.test_mesh_repair_preview_apply_and_cache_are_real,原第 143 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+24,FAIL,test_p6_remediation,P6RemediationTests.test_safe_decimation_preview_reduces_triangles_without_publishing,原第 194 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+25,FAIL,test_p6_remediation,P6RemediationTests.test_weight_brush_preview_normalizes_weights_and_rejects_miss,原第 75 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+26,FAIL,test_round10_rest_contract,Round10RestPipelineTests.test_legacy_import_derived_operations_fail_before_blender,原第 1575 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+27,FAIL,test_round10_rest_contract,Round10RestPipelineTests.test_legacy_missing_rest_metadata_is_candidate_and_requires_confirmation,原第 1643 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+28,FAIL,test_round10_rest_contract,Round10RestPipelineTests.test_mesh_repair_gate_uses_actual_skin_and_allows_unskinned_nonse_static_kinds,原第 1433 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+29,FAIL,test_round10_rest_contract,Round10RestPipelineTests.test_rig_manifest_glb_rest_and_default_preserve_policy,原第 1218 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+30,FAIL,test_round10_rest_contract,Round10RestPipelineTests.test_unconfirmed_estimated_candidate_cannot_feed_any_derived_publish,原第 1477 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+31,FAIL,test_round2_core,Round2CoreTests.test_external_equipment_dependency_is_persisted_and_reused_by_batch_override,原第 239 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+32,FAIL,test_round5_binding,TexturedRigPipelineTests.test_textured_mesh_completes_real_rig_job_and_publishes,原第 392 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+33,FAIL,test_round5_integrity,Round5DeformationGateTests.test_all_root_is_rejected_by_real_rig_job_before_publish,原第 354 行,测试引用 Mac 的应用路径，本机不存在。,让测试读取环境配置，正式工具上复验。
+34,FAIL,test_round5_integrity,Round5DeformationGateTests.test_control_bend_passes_but_all_root_zero_deformation_is_rejected,原第 270 行,测试引用 Mac 的应用路径，本机不存在。,让测试读取环境配置，正式工具上复验。
+35,FAIL,test_round5_integrity,Round5DeformationGateTests.test_midpoint_returning_to_rest_still_passes_when_peak_frames_deform,原第 294 行,测试引用 Mac 的应用路径，本机不存在。,让测试读取环境配置，正式工具上复验。
+36,FAIL,test_round5_integrity,Round5DeformationGateTests.test_pure_root_motion_and_named_rigid_wheel_do_not_false_reject,原第 310 行,测试引用 Mac 的应用路径，本机不存在。,让测试读取环境配置，正式工具上复验。
+37,FAIL,test_round5_mounts,Round5MountTests.test_real_blender_pose_gate_rejects_small_extra_rotation,原第 736 行,未观察到要求的 Blender 姿势检查标记，不能证明负例生效。,在交付设备按相同测试重跑，保留完整日志。
+38,FAIL,test_round5_render,Round5RenderTests.test_cache_hit_returns_independent_copy_and_edit_isolated_from_owner,原第 864 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+39,FAIL,test_round8_actions_preserve,R8ActionPreservationTests.test_batch_with_bad_preserved_clip_fails_without_new_version_pointer_or_cache,原第 178 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+40,FAIL,test_round8_actions_preserve,R8ActionPreservationTests.test_old_r6_bad_action_v0003_cache_is_not_reused_and_new_v0004_is_correct,原第 339 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+41,FAIL,test_round8_actions_preserve,R8ActionPreservationTests.test_old_r6_bad_rig_v0002_cache_is_never_reused_or_activated (name='r8_01_rig_bad_late'),原第 329 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+42,FAIL,test_round8_actions_preserve,R8ActionPreservationTests.test_old_r6_bad_rig_v0002_cache_is_never_reused_or_activated (name='r8_02_rig_renamed_stationary'),原第 329 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+43,FAIL,test_round8_actions_preserve,R8ActionPreservationTests.test_original_mannequin_rig_plus_idle_batch_preserves_elbow_test_and_checks_all_clips,原第 411 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+44,FAIL,test_round8_actions_preserve,R8ActionPreservationTests.test_two_good_preserved_clips_plus_idle_all_keep_duration_and_deformation,原第 464 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+45,FAIL,test_round8_animation_gate,R8FinalClipCoverageTests.test_rig_api_rejects_later_bad_clip_and_explicit_good_expected_action_without_versions_or_cache (label='good_then_bad'),原第 265 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+46,FAIL,test_round8_animation_gate,R8FinalClipCoverageTests.test_rig_api_rejects_later_bad_clip_and_explicit_good_expected_action_without_versions_or_cache (label='bad_first_explicit_good'),原第 265 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+47,FAIL,test_round8_animation_gate,R8FinalClipCoverageTests.test_rig_api_two_good_clips_manifest_has_all_checks,原第 281 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+48,FAIL,test_round8_environment,R8BlenderSupportMatrixTests.test_real_verified_5_3_1_shim_runs_capability_probe_and_is_ready,原第 130 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+49,FAIL,test_round9_anatomical_fit,Round9AnatomicalFitPipelineTests.test_low_confidence_mesh_fails_without_version_or_pointer,原第 335 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+50,FAIL,test_round9_anatomical_fit,Round9AnatomicalFitPipelineTests.test_textured_rig_job_publishes_anatomical_evidence_and_reuses_new_cache,原第 285 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+51,FAIL,test_round9_bone_edit,R9BoneEditBackendTests.test_bone_edit_creates_candidate_only_preserves_history_and_requires_manual_confirm,原第 151 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+52,FAIL,test_round9_bone_edit,R9TexturedMeshBoneEditTests.test_textured_mesh_copy_rig_bone_edit_candidate_without_touching_original,原第 348 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+53,FAIL,test_supervision_environment,BlenderCompatibilityProbeTests.test_blender_5_3_slotted_action_capabilities_are_ready,原第 267 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+54,FAIL,test_supervision_environment,BlenderCompatibilityProbeTests.test_local_blender_capability_probe_is_verified,原第 304 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+55,FAIL,test_supervision_environment,BlenderCompatibilityProbeTests.test_missing_blender_capability_blocks_ready,原第 298 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。
+56,FAIL,test_tool_config,ToolPathConfigTests.test_path_overrides_require_confirmation_validate_and_affect_subsequent_probe,原第 135 行,Blender 版本或平台未通过兼容矩阵。Linux 上即使模拟 5.3.1 也会被拦截。,真实作业在 Mac 5.3.1 复测。仅测试夹具可显式设置模拟平台。

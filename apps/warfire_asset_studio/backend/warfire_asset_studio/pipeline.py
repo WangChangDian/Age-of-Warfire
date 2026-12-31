@@ -17,9 +17,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from . import db
+from . import batch, db
 from .config import Settings
-from .environment import effective_tool_path, require_verified_blender_runtime
+from .environment import effective_tool_path, require_godot_runtime, require_verified_blender_runtime
 from .glb_inspect import (
     attach_rest_record_to_glb,
     infer_rest_record_from_glb,
@@ -31,7 +31,7 @@ from .glb_inspect import (
 from .godot_verify import GODOT_ANIMATION_VERIFY_RULE_VERSION, verify_glb
 from .godot_sprite_verify import verify_sprite_atlas
 from .rest_contract import REST_RULE_VERSION, REST_SCHEMA_VERSION, record_sha256, validate_rest_record
-from .subprocess_env import clean_subprocess_env
+from .subprocess_env import blender_script_command, clean_subprocess_env
 from .templates import load_templates, template_by_id
 
 TOOLCHAIN_SIGNATURE = "was-p2-blender53-godot48-r8"
@@ -147,88 +147,8 @@ def normalize_params(params: dict[str, Any]) -> dict[str, Any]:
 
 
 def _normalize_bone_edit_params(params: dict[str, Any]) -> dict[str, Any]:
-    raw = dict(params or {})
-    for flag in ("display_only", "visual_only", "only_display"):
-        if bool(raw.get(flag)):
-            raise RuntimeError("仅显示骨骼长度不会写回资产；请进入骨骼编辑并生成候选版本")
-    coordinate_space = str(raw.get("coordinate_space") or "gltf_yup_world").strip()
-    if coordinate_space != "gltf_yup_world":
-        raise RuntimeError("骨骼编辑坐标必须为 gltf_yup_world")
-    raw_edits = raw.get("edits")
-    if not isinstance(raw_edits, list) or not raw_edits:
-        raise RuntimeError("骨骼编辑至少需要一处骨骼坐标修改")
-    if len(raw_edits) > 256:
-        raise RuntimeError("单次骨骼编辑最多 256 个条目，请拆分批次")
-    normalized: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    for index, item in enumerate(raw_edits):
-        if not isinstance(item, dict):
-            raise RuntimeError(f"第 {index + 1} 个骨骼编辑条目格式非法")
-        bone = str(item.get("bone") or "").strip()
-        if not bone or len(bone) > 128:
-            raise RuntimeError(f"第 {index + 1} 个编辑目标骨骼非法")
-        if bone in seen:
-            raise RuntimeError(f"编辑目标骨骼重复: {bone}")
-        seen.add(bone)
-        entry: dict[str, Any] = {"bone": bone}
-        for part in ("head", "tail"):
-            value = item.get(part)
-            if value is None:
-                continue
-            if not isinstance(value, (list, tuple)) or len(value) != 3:
-                raise RuntimeError(f"{bone}.{part} 坐标必须为 3 分量")
-            try:
-                coords = [float(component) for component in value]
-            except (TypeError, ValueError) as exc:
-                raise RuntimeError(f"{bone}.{part} 坐标包含非数字参数") from exc
-            if any(isinstance(component, bool) for component in value) or any(not math.isfinite(coord) for coord in coords):
-                raise RuntimeError(f"{bone}.{part} 坐标包含非有限数值")
-            entry[part] = [round(coord, 6) for coord in coords]
-        if "head" not in entry and "tail" not in entry:
-            raise RuntimeError(f"{bone} 缺少 head/tail 坐标")
-        normalized.append(entry)
-    normalized.sort(key=lambda item: item["bone"])
-    weight_policy = str(raw.get("weight_policy") or "preserve").strip()
-    if weight_policy not in {"preserve", "local", "full"}:
-        raise RuntimeError("weight_policy 必须为 preserve / local / full")
-    raw_locked = raw.get("locked_regions") or []
-    if not isinstance(raw_locked, list) or len(raw_locked) > 64:
-        raise RuntimeError("locked_regions 必须是最多 64 项的数组")
-    locked_regions: list[dict[str, Any]] = []
-    for index, item in enumerate(raw_locked):
-        if not isinstance(item, dict):
-            raise RuntimeError(f"locked_regions[{index}] 必须为对象")
-        value = item.get("center")
-        if not isinstance(value, (list, tuple)) or len(value) != 3:
-            raise RuntimeError(f"locked_regions[{index}].center 必须为 3 分量坐标")
-        try:
-            center = [float(component) for component in value]
-        except (TypeError, ValueError) as exc:
-            raise RuntimeError(f"locked_regions[{index}].center 包含非数字参数") from exc
-        if any(isinstance(component, bool) for component in value) or any(not math.isfinite(component) for component in center):
-            raise RuntimeError(f"locked_regions[{index}].center 包含非有限数值")
-        try:
-            radius = float(item.get("radius"))
-        except (TypeError, ValueError) as exc:
-            raise RuntimeError(f"locked_regions[{index}].radius 必须为数字") from exc
-        if not math.isfinite(radius) or radius <= 0.0 or radius > 10.0:
-            raise RuntimeError(f"locked_regions[{index}].radius 必须为 0–10 m 的有限正数")
-        label = str(item.get("label") or "").strip()
-        if len(label) > 120:
-            raise RuntimeError(f"locked_regions[{index}].label 过长")
-        locked_regions.append({
-            "center": [round(component, 6) for component in center],
-            "radius": round(radius, 6),
-            "label": label,
-        })
-    locked_regions.sort(key=lambda item: (item["center"], item["radius"], item["label"]))
-    return {
-        "coordinate_space": coordinate_space,
-        "edits": normalized,
-        "weight_policy": weight_policy,
-        "locked_regions": locked_regions,
-        "max_influences": 4,
-    }
+    """Compatibility wrapper around the shared batch preflight validator."""
+    return batch.normalize_bone_edit_params(params)
 
 
 def resolve_render_action_profile(
@@ -488,8 +408,15 @@ def _recover_rest_record_from_version_artifacts(
                 "template_version": template.get("version"),
                 "source_sha256": sha256_file(source_glb),
             })
+            cmd = blender_script_command(
+                blender_path,
+                helper,
+                "--",
+                "--config",
+                str(config_path),
+            )
             proc = subprocess.run(
-                [blender_path, "--background", "--factory-startup", "--python", str(helper), "--", "--config", str(config_path)],
+                cmd,
                 cwd=str(helper_out),
                 text=True,
                 capture_output=True,
@@ -1674,49 +1601,32 @@ def _assert_derived_source_rest_ready(
     source_version: dict[str, Any],
     *,
     allow_missing_import: bool = False,
+    allow_preview_candidate: bool = False,
 ) -> dict[str, Any]:
-    """Block legacy/missing or unconfirmed estimated rest sources before Blender.
-
-    Derived products must carry the same authoritative rest gate as their base
-    version.  A legacy import has no manifest record yet; it must be run through
-    rig/reuse (or an explicit rig candidate confirmation) first.
-    """
+    """Execution-time defense using the shared batch binding predicate."""
     if operation not in DERIVED_REST_OPERATIONS:
         return _source_manifest_for_version(source_version)
     manifest = _source_manifest_for_version(source_version)
-    record = manifest.get("rest_record")
-    if not isinstance(record, dict):
-        source_glb = Path(str(source_version.get("glb_path") or ""))
-        if source_glb.is_file():
-            try:
-                source_probe = inspect_glb(source_glb)
-            except Exception:  # noqa: BLE001
-                source_probe = {}
-            if bool((source_probe.get("rig") or {}).get("terminal_multi_skin_assembly")):
-                raise RuntimeError(
-                    f"{operation} 拒绝从终态多骨架/多 skin 组合 GLB 派生"
-                    "（rest_metadata=missing，单 record v2 schema 不支持多个 armature）；"
-                    "请回到组成前的单骨架资产分别修改并重新合成"
-                )
-        if allow_missing_import and str(source_version.get("operation") or "") == "import":
-            return manifest
-        raise RuntimeError(
-            f"{operation} 拒绝从缺少 was_bone_rest v2 权威记录的源版本派生；请先执行 rig/复用任务并完成人工确认"
-        )
-    if validate_rest_record(record):
-        raise RuntimeError(f"{operation} 源版本 was_bone_rest v2 无效，拒绝派生")
-    declared_hash = str(manifest.get("rest_record_sha256") or "")
-    if declared_hash and declared_hash != record_sha256(record):
-        raise RuntimeError(f"{operation} 源版本 rest_record_sha256 与内容不一致，拒绝派生")
-    estimated = bool(record.get("estimated"))
-    declared_estimated = manifest.get("rest_estimated")
-    if declared_estimated is not None and bool(declared_estimated) != estimated:
-        raise RuntimeError(f"{operation} 源版本 rest_estimated 与 rest record 不一致，拒绝派生")
-    if estimated and manifest.get("rest_confirmation_status") != "confirmed":
-        raise RuntimeError(
-            f"{operation} 源版本为未人工确认的估算 rest 候选（rest_confirmation_status={manifest.get('rest_confirmation_status')!r}），"
-            "请先完成人工确认"
-        )
+    source_glb = Path(str(source_version.get("glb_path") or ""))
+    if not source_glb.is_file():
+        raise RuntimeError(f"{operation} 源版本 GLB 文件缺失，拒绝派生")
+    try:
+        report = inspect_glb(source_glb)
+    except Exception as exc:  # noqa: BLE001
+        raise RuntimeError(f"{operation} 源版本无法检查，拒绝派生: {exc}") from exc
+    if not report.get("ok"):
+        detail = "；".join(str(item) for item in (report.get("errors") or [])[:6])
+        raise RuntimeError(f"{operation} 源版本检查未通过，拒绝派生" + (f": {detail}" if detail else ""))
+    rig = report.get("rig") if isinstance(report.get("rig"), dict) else {}
+    result = batch._binding_precondition(
+        source_version,
+        rig,
+        manifest,
+        operation=operation,
+        allow_preview_candidate=allow_preview_candidate,
+    )
+    if not result.get("ok"):
+        raise RuntimeError(str(result.get("message") or f"{operation} 源版本骨架不可用，拒绝派生"))
     return manifest
 
 
@@ -1813,10 +1723,13 @@ def _run_blender_adapter(
     script_path = Path(__file__).resolve().parent / "blender_scripts" / script_name
     if not script_path.is_file():
         raise RuntimeError(f"缺少 Blender 适配脚本: {script_path}")
-    cmd = [
-        blender_path, "--background", "--factory-startup",
-        "--python", str(script_path), "--", "--config", str(config_path),
-    ]
+    cmd = blender_script_command(
+        blender_path,
+        script_path,
+        "--",
+        "--config",
+        str(config_path),
+    )
     proc = subprocess.run(
         cmd,
         cwd=str(job_dir),
@@ -1841,109 +1754,13 @@ def _resolve_equipment_items(
     allow_empty: bool = False,
     source_version: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
-    templates = load_templates(settings.templates_path)
-    equip_map = {str(x.get("id")): x for x in templates.get("equipment", [])}
-    socket_map = {str(x.get("slot")): x for x in templates.get("sockets", [])}
-    raw_items = params.get("items")
-    if raw_items is None:
-        raw_equipment = params.get("equipment") or {}
-        raw_items = []
-        if isinstance(raw_equipment, dict):
-            for slot, ref in raw_equipment.items():
-                if ref is None:
-                    continue
-                if isinstance(ref, str):
-                    raw_items.append({"slot": slot, "equipment_id": ref})
-                elif isinstance(ref, dict):
-                    item = dict(ref)
-                    item.setdefault("slot", slot)
-                    raw_items.append(item)
-    if not isinstance(raw_items, list):
-        raise RuntimeError("装备项列表格式非法")
-    if not raw_items and not allow_empty:
-        raise RuntimeError("装备任务没有任何装配项")
-    normalized: list[dict[str, Any]] = []
-    seen_slots: set[str] = set()
-    source_manifest_dir: Path | None = None
-    if source_version and source_version.get("manifest_path"):
-        manifest_file = Path(str(source_version["manifest_path"])).resolve()
-        if manifest_file.is_file():
-            source_manifest_dir = manifest_file.parent
-    for raw in raw_items:
-        if not isinstance(raw, dict):
-            raise RuntimeError("装备项格式非法")
-        slot = str(raw.get("slot") or "")
-        equip_id = str(raw.get("equipment_id") or raw.get("id") or "")
-        if not slot or not equip_id:
-            raise RuntimeError("装备项缺少 slot 或 equipment_id")
-        if slot in seen_slots:
-            raise RuntimeError(f"同一挂点不能重复装配: {slot}")
-        seen_slots.add(slot)
-        definition = equip_map.get(equip_id)
-        socket = socket_map.get(slot)
-        if not definition:
-            raise RuntimeError(f"未知装备资源: {equip_id}")
-        if not socket:
-            raise RuntimeError(f"未知挂点: {slot}")
-        if slot not in (definition.get("allowed_slots") or []):
-            raise RuntimeError(f"{definition.get('name', equip_id)} 不允许装配到 {slot}")
-        if definition.get("equipment_type") not in (socket.get("allowed_types") or []):
-            raise RuntimeError(f"挂点 {slot} 不接受装备类型 {definition.get('equipment_type')}")
-        if not definition.get("grip_calibrated") or not isinstance(definition.get("grip_transform"), dict):
-            raise RuntimeError(f"装备 {equip_id} 握持点未校准")
-        correction = raw.get("correction") or {}
-        if not isinstance(correction, dict):
-            raise RuntimeError("correction 必须是对象")
-        external_glb = raw.get("glb_path")
-        persisted_relpath = str(raw.get("source_glb_relpath") or "").strip()
-        legacy_source_glb = raw.get("source_glb") or definition.get("glb_path")
-        resolved_glb = None
-        source_glb_sha256 = None
-        if not external_glb and persisted_relpath:
-            if source_manifest_dir is None:
-                raise RuntimeError(
-                    f"装备 {equip_id} 使用持久化外部依赖，但当前父版本没有可校验的 manifest"
-                )
-            rel = Path(persisted_relpath)
-            if rel.is_absolute() or ".." in rel.parts:
-                raise RuntimeError(f"装备 {equip_id} 的外部依赖相对路径非法")
-            candidate = (source_manifest_dir / rel).resolve()
-            if source_manifest_dir not in candidate.parents and candidate != source_manifest_dir:
-                raise RuntimeError(f"装备 {equip_id} 的外部依赖越出父版本目录")
-            external_glb = str(candidate)
-        elif not external_glb and legacy_source_glb:
-            external_glb = legacy_source_glb
-        if external_glb:
-            candidate = Path(str(external_glb)).expanduser()
-            if not candidate.is_absolute():
-                candidate = settings.repo_root / candidate
-            candidate = candidate.resolve()
-            if not candidate.is_file():
-                raise RuntimeError(f"装备源 GLB 不存在: {external_glb}")
-            resolved_glb = str(candidate)
-            source_glb_sha256 = sha256_file(candidate)
-            expected_source_sha = str(raw.get("source_glb_sha256") or "")
-            if expected_source_sha and expected_source_sha != source_glb_sha256:
-                raise RuntimeError(
-                    f"装备 {equip_id} 外部依赖哈希不匹配：期望 {expected_source_sha[:12]}，实际 {source_glb_sha256[:12]}"
-                )
-        dependency_fingerprint = _fingerprint({
-            "definition": definition,
-            "socket": socket,
-            "source_glb_sha256": source_glb_sha256,
-        })
-        normalized.append({
-            "slot": slot,
-            "equipment_id": equip_id,
-            "socket": socket,
-            "definition": definition,
-            "correction": correction,
-            "source_glb": resolved_glb,
-            "source_glb_sha256": source_glb_sha256,
-            "source_glb_relpath": persisted_relpath or None,
-            "dependency_fingerprint": dependency_fingerprint,
-        })
-    return sorted(normalized, key=lambda x: x["slot"])
+    """Compatibility wrapper around the shared batch equipment validator."""
+    return batch.resolve_equipment_items(
+        settings,
+        params,
+        allow_empty=allow_empty,
+        source_version=source_version,
+    )
 
 
 def _equipment_dependency_filename(slot: str, digest: str) -> str:
@@ -1999,7 +1816,7 @@ def _execute_equipment_pipeline(
     emit: Callable[..., None],
 ) -> dict[str, Any]:
     preview = bool(params.get("preview"))
-    _assert_derived_source_rest_ready("equip", source_version)
+    _assert_derived_source_rest_ready("equip", source_version, allow_preview_candidate=preview)
     allow_empty = bool(params.get("allow_empty") or params.get("clear_existing"))
     items = _resolve_equipment_items(
         settings,
@@ -2220,13 +2037,20 @@ def _execute_action_pipeline(
     policy = str(params.get("action_policy") or params.get("policy") or "only_missing")
     allow_manual = bool(params.get("allow_replace_manual", False))
     preview = bool(params.get("preview"))
-    _assert_derived_source_rest_ready("actions", source_version)
+    _assert_derived_source_rest_ready("actions", source_version, allow_preview_candidate=preview)
     template_id = str(params.get("template_id") or "standard_humanoid_18")
     source_manifest: dict[str, Any] = {}
     if source_version.get("manifest_path") and Path(source_version["manifest_path"]).is_file():
         raw_manifest = _read_json(Path(source_version["manifest_path"]))
         if isinstance(raw_manifest, dict):
             source_manifest = raw_manifest
+    for definition in definitions:
+        _, blocker = batch.action_blocker(
+            definition, (source_manifest.get("inspection") or {}).get("rig") or {},
+            batch._existing_equipment(source_manifest),
+        )
+        if blocker:
+            raise RuntimeError(blocker)
     manual_ids: set[str] = set()
     for rec in db.list_asset_actions(settings, asset["id"], source_version.get("version")):
         if isinstance(rec.get("metadata"), dict) and rec["metadata"].get("source") == "manual":
@@ -2470,7 +2294,7 @@ def _execute_mesh_repair_pipeline(
     source_probe = inspect_glb(source_glb)
     source_has_skin = bool((source_probe.get("rig") or {}).get("has_skin"))
     if source_has_skin:
-        _assert_derived_source_rest_ready("mesh_repair", source_version)
+        _assert_derived_source_rest_ready("mesh_repair", source_version, allow_preview_candidate=preview)
     normalized = {
         "fill_holes": fill_holes,
         "recalc_normals": recalc_normals,
@@ -2692,47 +2516,8 @@ def _execute_mesh_repair_pipeline(
 
 
 def _normalize_weight_strokes(raw_strokes: Any) -> list[dict[str, Any]]:
-    if not isinstance(raw_strokes, list) or not raw_strokes:
-        raise RuntimeError("权重修正至少需要一笔笔刷记录")
-    if len(raw_strokes) > 500:
-        raise RuntimeError("单次权重修正最多 500 笔，请先撤销或拆分批次")
-    normalized: list[dict[str, Any]] = []
-    for index, raw in enumerate(raw_strokes):
-        if not isinstance(raw, dict):
-            raise RuntimeError(f"第 {index + 1} 笔格式非法")
-        bone = str(raw.get("bone") or "").strip()
-        if not bone or len(bone) > 96:
-            raise RuntimeError(f"第 {index + 1} 笔目标骨骼非法")
-        center_raw = raw.get("center")
-        if not isinstance(center_raw, list) or len(center_raw) != 3:
-            raise RuntimeError(f"第 {index + 1} 笔中心坐标必须为 3 分量")
-        try:
-            center = [float(v) for v in center_raw]
-            radius = float(raw.get("radius") or 0.0)
-            strength = float(raw.get("strength") or 0.0)
-        except (TypeError, ValueError) as exc:
-            raise RuntimeError(f"第 {index + 1} 笔包含非数字参数") from exc
-        if any(not math.isfinite(v) for v in [*center, radius, strength]):
-            raise RuntimeError(f"第 {index + 1} 笔包含非有限数值")
-        if radius <= 0.005 or radius > 10.0:
-            raise RuntimeError(f"第 {index + 1} 笔半径必须在 0.005–10 m 之间")
-        if strength < 0.01 or strength > 1.0:
-            raise RuntimeError(f"第 {index + 1} 笔强度必须在 0.01–1.0 之间")
-        mode = str(raw.get("mode") or "add").lower()
-        if mode not in {"add", "subtract", "smooth"}:
-            raise RuntimeError(f"第 {index + 1} 笔模式必须为 add/subtract/smooth")
-        mesh = str(raw.get("mesh") or "").strip()
-        if len(mesh) > 200:
-            raise RuntimeError(f"第 {index + 1} 笔网格名称过长")
-        normalized.append({
-            "bone": bone,
-            "center": center,
-            "radius": radius,
-            "strength": strength,
-            "mode": mode,
-            "mesh": mesh,
-        })
-    return normalized
+    """Compatibility wrapper around the shared batch preflight validator."""
+    return batch.normalize_weight_strokes(raw_strokes)
 
 
 def _execute_weight_edit_pipeline(
@@ -2748,7 +2533,7 @@ def _execute_weight_edit_pipeline(
 ) -> dict[str, Any]:
     strokes = _normalize_weight_strokes(params.get("strokes"))
     preview = bool(params.get("preview"))
-    _assert_derived_source_rest_ready("weight_edit", source_version)
+    _assert_derived_source_rest_ready("weight_edit", source_version, allow_preview_candidate=preview)
     parent_artifact_sha256 = str(
         source_version.get("resolved_artifact_sha256")
         or _version_artifact_sha256(source_version, source_glb)
@@ -2984,7 +2769,7 @@ def _execute_bone_edit_pipeline(
     normalized_params = _normalize_bone_edit_params(params)
     edits = normalized_params["edits"]
     source_manifest = _assert_derived_source_rest_ready(
-        "bone_edit", source_version, allow_missing_import=True
+        "bone_edit", source_version, allow_preview_candidate=bool(params.get("preview"))
     )
     parent_artifact_sha256 = str(
         source_version.get("resolved_artifact_sha256")
@@ -3406,8 +3191,8 @@ def _execute_batch_item(
     snapshot_id = str(params.get("snapshot_id") or "")
     if not asset_id or not snapshot_id:
         raise RuntimeError("批量子任务缺少 asset_id 或 snapshot_id")
-    effective = dict(params.get("effective") or {})
-    precheck = dict(params.get("precheck") or {})
+    precheck = batch.assert_batch_item_precondition(settings, job)
+    effective = dict(precheck.get("effective") or {})
     preview = bool(params.get("preview"))
     operations = precheck.get("operations") or []
     def needs_stage(step: str) -> bool:
@@ -3444,6 +3229,10 @@ def _execute_batch_item(
         changed = changed or not bool(rig_result.get("cache_hit"))
         current_glb = rig_result.get("glb_path")
         current_manifest = rig_result.get("manifest_path")
+        if (need_equip or need_action) and not preview and (
+            rig_result.get("candidate") or rig_result.get("publication_state") == "candidate"
+        ):
+            raise RuntimeError("骨架版本待人工确认，不能在同一次批量任务中继续装配或动作；请先确认此版本后重试")
     else:
         stages["rig"] = {"skipped": True, "reason": "reuse_or_disabled"}
     if need_equip:
@@ -3460,6 +3249,10 @@ def _execute_batch_item(
         changed = changed or not bool(equip_result.get("cache_hit"))
         current_glb = equip_result.get("glb_path")
         current_manifest = equip_result.get("manifest_path")
+        if need_action and not preview and (
+            equip_result.get("candidate") or equip_result.get("publication_state") == "candidate"
+        ):
+            raise RuntimeError("装备版本待人工确认，不能在同一次批量任务中继续动作；请先确认此版本后重试")
     else:
         stages["equip"] = {"skipped": True, "reason": "reuse_or_disabled"}
     if need_action:
@@ -4203,17 +3996,44 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
     job_id = job["id"]
     params = dict(job.get("params") or {})
     job_type = job.get("type")
-    if job_type in {"rig", "equip", "actions", "action", "weight_edit", "bone_edit", "mesh_repair", "render", "mount_compose", "batch_item"}:
+    if job_type == "batch_item":
+        # The row precheck is evaluated before any stage/tool work and again
+        # immediately before execution so stale snapshots fail closed.
+        return _execute_batch_item(settings, job, emit)
+    if job_type in batch.PRECONDITION_JOB_OPERATIONS and job.get("asset_id"):
+        asset = db.get_asset(settings, str(job["asset_id"]))
+        if not asset:
+            raise RuntimeError("资产不存在")
+        version_name = str(
+            params.get("source_version")
+            or batch.resolve_source_version_name(settings, asset, str(job_type), params)
+        )
+        gate = batch.operation_precondition(
+            settings,
+            str(job["asset_id"]),
+            str(job_type),
+            params,
+            version_name=version_name,
+            check_tools=False,
+            allow_preview_candidate=bool(stage_namespace and params.get("preview")),
+        )
+        if not gate.get("ok"):
+            raise RuntimeError(str(gate.get("message") or gate.get("code") or "前置条件未满足"))
+        params.setdefault("source_version", version_name)
+        job = {**job, "params": params}
+    needs_blender = job_type in {"rig", "equip", "actions", "action", "weight_edit", "bone_edit", "mesh_repair", "render", "mount_compose"}
+    needs_godot = job_type in {"rig", "equip", "actions", "action", "weight_edit", "bone_edit", "mesh_repair", "render", "mount_compose", "static_export"}
+    if needs_blender:
         # Fail before creating steps, launching Blender, or reusing caches when
         # the configured Blender is outside the explicitly verified matrix.
         require_verified_blender_runtime(settings)
+    if needs_godot:
+        require_godot_runtime(settings)
     job_dir = settings.workspace_root / "jobs" / job_id
     if stage_namespace:
         job_dir = job_dir / stage_namespace
     job_dir.mkdir(parents=True, exist_ok=True)
     steps = StepRunner(settings, job, emit, namespace=stage_namespace)
-    if job_type == "batch_item":
-        return _execute_batch_item(settings, job, emit)
     if job_type == "mount_compose":
         from . import mounts
         return mounts.execute_compose_job(settings, job, job_dir, steps, emit)
@@ -4457,7 +4277,13 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
             blender_path = effective_tool_path(settings, "blender_path")
             if not blender_path or not Path(blender_path).is_file():
                 raise RuntimeError(f"Blender 不可用: {blender_path}")
-            cmd = [blender_path, "--background", "--factory-startup", "--python", str(script_path), "--", "--config", str(config_path)]
+            cmd = blender_script_command(
+                blender_path,
+                script_path,
+                "--",
+                "--config",
+                str(config_path),
+            )
             proc = subprocess.run(
                 cmd,
                 cwd=str(job_dir),

@@ -14,6 +14,8 @@ import traceback
 from collections import defaultdict
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+
 import bpy
 from mathutils import Vector
 

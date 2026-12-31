@@ -380,6 +380,7 @@ def prepare_payload(output: Path, metadata_path: Path, cache: Path) -> None:
 
         fixtures = [
             "WarfireAssetStudio/contracts/generation.json",
+            "WarfireAssetStudio/examples/mannequin_static.glb",
             "WarfireAssetStudio/examples/mannequin_rig.glb",
             "WarfireAssetStudio/baseline/cases/static.glb",
             "WarfireAssetStudio/baseline/cases/bob_static.glb",

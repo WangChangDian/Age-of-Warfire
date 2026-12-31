@@ -104,19 +104,31 @@ export async function loadAssets(): Promise<void> {
     const match = assets.find((a) => a.id === store.selectedAssetId)
     if (match) {
       store.selectedAsset = match
-      return
+    } else {
+      store.selectedAssetId = null
+      store.selectedAsset = null
     }
-    store.selectedAssetId = null
-    store.selectedAsset = null
   }
-  if (assets.length) {
+  if (!store.selectedAssetId && assets.length) {
     const first = assets[0]
     store.selectedAssetId = first.id
     store.selectedAsset = first
     localStorage.setItem('was-selected-asset', first.id)
-  } else {
+  } else if (!assets.length) {
     store.selectedAssetId = null
     store.selectedAsset = null
+  }
+  if (store.selectedAssetId) {
+    try {
+      const detail = await apiRequest<AssetRecord>(`/api/assets/${encodeURIComponent(store.selectedAssetId)}`)
+      if (generation !== assetsRequestGeneration) return
+      const index = store.assets.findIndex((item) => item.id === detail.id)
+      if (index >= 0) store.assets.splice(index, 1, detail)
+      else store.assets.unshift(detail)
+      if (store.selectedAssetId === detail.id) store.selectedAsset = detail
+    } catch {
+      // The list remains usable even if the detail request races an asset removal.
+    }
   }
 }
 

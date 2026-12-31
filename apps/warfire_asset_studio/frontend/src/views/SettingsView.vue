@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TermHelp from '../components/TermHelp.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
@@ -159,7 +160,8 @@ async function recheck(): Promise<void> {
     // previously provider/tool-config failures were swallowed and still
     // produced a success toast.
     await Promise.all([loadEnvironment(), loadProviderCaps(true), loadToolConfig(true)])
-    pushToast('环境检测已刷新（只读探针，无下载/安装）', 'success')
+    if (env.value?.offline_ready) pushToast('核心工具已就绪，可继续制作', 'success')
+    else pushToast('检测完成，核心工具仍需配置。请查看标有“已阻断”的项目。', 'warning')
   } catch (error) {
     pushToast(error instanceof Error ? error.message : String(error), 'error')
   } finally {
@@ -304,13 +306,16 @@ useTabGuard({
       </div>
 
       <div v-if="activeSection === 'tools'" class="settings-body" tabindex="0" role="region" :aria-label="`${sectionTitle}内容`">
-        <div class="platform-banner"><div class="platform-icon"><Icon name="model" :size="18" /></div><b>本机</b><span>{{ platformLabel }}</span><span class="spacer" /><span class="status-pill pass"><i class="dot" /> {{ env?.offline_ready ? '本地优先' : '检查中' }}</span></div>
+        <div class="platform-banner"><div class="platform-icon"><Icon name="model" :size="18" /></div><b>本机</b><span>{{ platformLabel }}</span><span class="spacer" /><span class="status-pill" :class="env?.offline_ready ? 'pass' : 'warn'"><i class="dot" /> {{ !env ? '检查中' : env.offline_ready ? '核心工具就绪' : '核心工具未就绪' }}</span></div>
 
+        <div v-if="env && !env.offline_ready" class="phase-banner warning">
+          <span>仍可导入和查看模型。要加工和验证成品，请先配置 {{ env.core_tools.filter(t => !t.ready).map(t => t.name).join('、') }}，再点“重新检测”。</span>
+        </div>
         <div class="settings-section-title">核心工具</div>
         <div class="tool-table">
           <div class="tool-row tool-head"><span>工具</span><span>版本</span><span>状态</span><span>操作</span></div>
           <div v-for="tool in env?.core_tools ?? []" :key="tool.id" class="tool-row">
-            <div class="tool-name-cell"><span class="tool-glyph"><Icon :name="toolIcon(tool)" :size="22" /></span><div><b>{{ tool.name }}</b><small>{{ tool.role }}</small></div></div>
+            <div class="tool-name-cell"><span class="tool-glyph"><Icon :name="toolIcon(tool)" :size="22" /></span><div><b><TermHelp :term="tool.name" /></b><small>{{ tool.role }}</small></div></div>
             <span class="mono tool-version">{{ tool.version || '—' }}</span>
             <span class="status-pill" :class="toolStatusClass(tool)" :title="toolStatusTitle(tool)"><i class="dot" /> {{ toolStatusLabel(tool) }}<span v-if="tool.reason" class="tool-reason ellipsis" :title="tool.reason"> · {{ tool.reason }}</span></span>
             <button v-if="toolConfigKey(tool.id)" class="btn btn-sm tool-configure" type="button" :title="`配置 ${tool.name} 路径；保存前需确认，不会修改工具文件`" @click="openToolConfig(tool)"><Icon name="settings" :size="14" /> 配置路径</button>
@@ -323,7 +328,7 @@ useTabGuard({
         <div class="tool-table optional-table">
           <div class="tool-row tool-head"><span>工具</span><span>状态</span><span>操作</span></div>
           <div v-for="tool in env?.optional_tools ?? []" :key="tool.id" class="tool-row">
-            <div class="tool-name-cell"><span class="tool-glyph optional"><Icon :name="toolIcon(tool)" :size="21" /></span><div><b>{{ tool.name }}</b><small>{{ tool.role }}</small></div></div>
+            <div class="tool-name-cell"><span class="tool-glyph optional"><Icon :name="toolIcon(tool)" :size="21" /></span><div><b><TermHelp :term="tool.name" /></b><small>{{ tool.role }}</small></div></div>
             <span class="status-pill" :class="toolStatusClass(tool)" :title="toolStatusTitle(tool)"><Icon :name="toolStatusIcon(tool)" :size="15" /> {{ toolStatusLabel(tool) }}<span v-if="tool.reason" class="tool-reason ellipsis" :title="tool.reason"> · {{ tool.reason }}</span></span>
             <button v-if="toolConfigKey(tool.id)" class="btn btn-sm tool-configure" type="button" :title="`配置 ${tool.name} 元数据清单；不会下载权重`" @click="openToolConfig(tool)"><Icon name="settings" :size="14" /> 配置清单</button>
             <button v-else class="btn btn-sm tool-configure" type="button" disabled :title="toolConfigureReason(tool)"><Icon name="folder" :size="14" /> 本机禁用</button>
@@ -363,7 +368,7 @@ useTabGuard({
         <div class="settings-section-title">默认渲染参数（实际进入渲染任务的字段）</div>
         <div class="form-row"><label>投影方式</label><select v-model="store.renderDefaults.projection" disabled title="当前渲染管线固定正交投影"><option value="orthographic">正交（固定规范）</option></select></div>
         <div class="form-row"><label>方向</label><select v-model.number="store.renderDefaults.directions" disabled title="当前渲染管线固定 8 方向，静态资产自动为 1 方向"><option :value="8">8 方向（固定规范）</option></select></div>
-        <div class="form-row"><label>帧率</label><select v-model.number="store.renderDefaults.fps"><option :value="12">12 FPS</option></select></div>
+        <div class="form-row"><label><TermHelp term="帧率" /></label><select v-model.number="store.renderDefaults.fps"><option :value="12">12 FPS</option></select></div>
         <div class="form-row"><label>尺寸</label><select v-model="store.renderDefaults.frameSize"><option value="128x128">128 × 128</option><option value="256x256">256 × 256</option></select></div>
         <div class="form-row"><label>透明背景</label><ToggleSwitch v-model="store.renderDefaults.transparent" disabled title="当前图集管线固定输出透明背景" /></div>
         <div class="settings-footer"><button class="btn btn-primary" type="button" :disabled="saving" @click="saveAll">保存设置</button></div>

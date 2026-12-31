@@ -2,6 +2,7 @@
 import { computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component, type PropType } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { createModalFocusController, getFocusableElements, isInteractiveTarget, isTypingTarget } from './a11y'
+import { terms } from './terms'
 import Icon from './components/Icon.vue'
 import { connectionState, isTauriRuntime } from './api'
 import { guardsForTab, tabHasUnsavedChanges, type TabGuardSpec } from './tabGuards'
@@ -715,10 +716,14 @@ watch(() => route.path, (path) => {
         <div class="modal-head"><span id="help-title">帮助与快捷键</span><button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="关闭帮助" data-modal-autofocus @click="closeHelp"><Icon name="close" :size="15" /></button></div>
         <div class="modal-body help-body">
           <div class="help-columns">
-            <div><div class="section-title">推荐流程</div><ol><li>资产库导入 GLB（原始文件只读，不改源）。</li><li>绑定与检查：检查 → 绑定 → 装备 → 动作。</li><li>渲染导出：生成八方向图集与同位遮罩并 Godot 验证。</li><li>批量/骑乘：在批量制作和骑乘装配中组合独立资源。</li><li>AI 建模默认本地模拟；真实计费调用始终需环境闸门与当次确认。</li></ol></div>
+            <div><div class="section-title">推荐流程</div><ol><li>资产库导入 GLB（原始文件只读，不改源）。</li><li>人物先检查和绑定，再添加动作。用武器才需要装装备。建筑直接走静态导出。</li><li>渲染导出：生成八方向图集与同位遮罩并 Godot 验证。</li><li>批量/骑乘：在批量制作和骑乘装配中组合独立资源。</li><li>AI 建模默认本地模拟；真实计费调用始终需环境闸门与当次确认。</li></ol></div>
             <div><div class="section-title">键盘与焦点</div><div class="shortcut-grid"><div><kbd>⌘ / Ctrl + S</kbd><span>不触发全局保存；请使用页面内保存按钮</span></div><div><kbd>?</kbd><span>在非输入状态打开本帮助</span></div><div><kbd>F</kbd><span>聚焦当前视口；页面有搜索框时优先聚焦搜索</span></div><div><kbd>Space</kbd><span>动画页播放/暂停（焦点不在表单或按钮时）</span></div><div><kbd>Esc</kbd><span>关闭弹窗或提示；弹窗关闭后恢复原焦点</span></div><div><kbd>Enter</kbd><span>激活当前聚焦按钮</span></div><div><kbd>Tab</kbd><span>在控件间移动；弹窗内循环焦点</span></div></div></div>
           </div>
-          <div id="help-summary" class="phase-banner info"><Icon name="info" :size="14" /><span>关闭 App 时可在弹窗选择后台继续运行或终止任务退出；任务检查点与输出已写入 SQLite/工作区。</span></div>
+          <details class="term-index">
+            <summary>看不懂参数？展开查看 {{ Object.keys(terms).length }} 个常用词</summary>
+            <dl><template v-for="(meaning, word) in terms" :key="word"><dt>{{ word }}</dt><dd>{{ meaning }}</dd></template></dl>
+          </details>
+          <div id="help-summary" class="phase-banner info"><Icon name="info" :size="14" /><span>鼠标停在带点线的词上，或用 Tab 移到它，就能看到解释。</span></div>
         </div>
         <div class="modal-actions"><button class="btn btn-primary" type="button" @click="closeHelp">知道了</button></div>
       </section>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TermHelp from '../components/TermHelp.vue'
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { apiRequest } from '../api'
@@ -112,10 +113,40 @@ function stateMeta(row: BatchRow): { label: string; tone: string; icon: string }
     running: { label: '执行中', tone: 'info', icon: 'refresh' },
     passed: { label: '已通过', tone: 'pass', icon: 'check' },
     failed: { label: '失败', tone: 'fail', icon: 'x' },
+    interrupted: { label: '已中断', tone: 'warn', icon: 'warning' },
     cancelled: { label: '已取消', tone: 'muted', icon: 'minus' },
   }
   return mapping[row.state] || { label: row.state, tone: 'muted', icon: 'info' }
 }
+
+function rowRecovery(row: BatchRow) {
+  return row.recovery || row.precheck?.recovery || null
+}
+
+function rowIssue(row: BatchRow): string {
+  return row.reason || row.precheck?.reason || rowRecovery(row)?.label || ''
+}
+
+function canRetryRow(row: BatchRow): boolean {
+  return Boolean(
+    row.job_id
+    && ['failed', 'interrupted', 'cancelled'].includes(row.state)
+    && (row.precheck?.state === 'ready' || !row.precheck?.state),
+  )
+}
+
+function openRecovery(row: BatchRow): void {
+  const recovery = rowRecovery(row)
+  if (!recovery) return
+  if (recovery.action === 'refresh_precheck' || recovery.route === '/batch') {
+    void refreshPrecheck()
+    return
+  }
+  void router.push(recovery.route)
+}
+
+const firstBlockedRow = computed(() => rows.value.find((row) => row.state === 'blocked') || null)
+const firstBlockedRecovery = computed(() => firstBlockedRow.value ? rowRecovery(firstBlockedRow.value) : null)
 
 function operationSummary(row: BatchRow): string {
   if (row.state === 'excluded') return '不在本次执行范围'
@@ -425,6 +456,10 @@ async function runBatch(previewOnly: boolean): Promise<void> {
 
 async function retryFailedRow(row: BatchRow): Promise<void> {
   if (!snapshot.value || !row.job_id) return
+  if (!canRetryRow(row)) {
+    errorText.value = rowIssue(row) || '当前行前置条件未满足，请先处理恢复项'
+    return
+  }
   const epoch = lifecycleEpoch
   busy.value = true
   try {
@@ -706,9 +741,11 @@ useTabGuard({
                 <td>
                   <span class="status-pill" :class="stateMeta(row).tone"><Icon :name="stateMeta(row).icon" :size="14" /> {{ stateMeta(row).label }}</span>
                   <div v-if="operationSummary(row)" class="row-reason small muted" :title="operationSummary(row)">{{ operationSummary(row) }}</div>
+                  <div v-if="rowRecovery(row) && !canRetryRow(row)" class="row-reason small warn-text" :title="rowIssue(row)">{{ rowRecovery(row)?.label }}</div>
                 </td>
                 <td>
-                  <button v-if="row.state === 'failed' && row.job_id" class="btn btn-sm" type="button" :disabled="busy" @click.stop="retryFailedRow(row)">重试</button>
+                  <button v-if="canRetryRow(row)" class="btn btn-sm" type="button" :disabled="busy" :title="rowIssue(row)" @click.stop="retryFailedRow(row)">重试</button>
+                  <button v-else-if="rowRecovery(row)" class="btn btn-sm" type="button" :disabled="busy" :title="rowIssue(row)" @click.stop="openRecovery(row)">{{ rowRecovery(row)?.label }}</button>
                   <span v-else-if="row.result?.version" class="small mono">{{ row.result.version }}</span>
                   <span v-else class="small muted">—</span>
                 </td>
@@ -719,11 +756,11 @@ useTabGuard({
 
         <div v-if="selectedRow" class="row-override panel">
           <div class="override-head">
-            <div><b>单行覆盖 · {{ selectedRow.asset?.name }}</b><small class="muted">仅影响此行；模板切换不会清空覆盖，也不会恢复已排除项。</small></div>
+            <div><b><TermHelp term="单行覆盖" /> · {{ selectedRow.asset?.name }}</b><small class="muted">仅影响此行；模板切换不会清空覆盖，也不会恢复已排除项。</small></div>
             <span v-if="selectedRow.precheck?.effective?.config_hash" class="mono small muted" :title="selectedRow.precheck.effective.config_hash">#{{ String(selectedRow.precheck.effective.config_hash).slice(0, 10) }}</span>
           </div>
           <div class="override-grid">
-            <label><span>骨架模板</span><select v-model="rowRig" :disabled="busy"><option value="">跟随批次模板</option><option v-for="item in templates" :key="String(item.id)" :value="String(item.id)">{{ item.name }}</option></select></label>
+            <label><span><TermHelp term="骨架模板" /></span><select v-model="rowRig" :disabled="busy"><option value="">跟随批次模板</option><option v-for="item in templates" :key="String(item.id)" :value="String(item.id)">{{ item.name }}</option></select></label>
             <label><span>右手装备</span><select v-model="rowRight" :disabled="busy"><option value="">无</option><option v-for="item in equipmentLibrary.filter((x) => x.allowed_slots?.includes('hand.R'))" :key="item.id" :value="item.id">{{ item.name }}</option></select></label>
             <label><span>左手装备</span><select v-model="rowLeft" :disabled="busy"><option value="">无</option><option v-for="item in equipmentLibrary.filter((x) => x.allowed_slots?.includes('hand.L'))" :key="item.id" :value="item.id">{{ item.name }}</option></select></label>
             <button class="btn btn-primary" type="button" :disabled="busy" @click="saveRowOverride(frozen)">
@@ -787,7 +824,8 @@ useTabGuard({
 
         <div class="batch-step-footer">
           <button class="btn btn-wide" type="button" :disabled="busy || !canPreview" @click="runBatch(true)"><Icon name="play" :size="14" /> 预览首个角色</button>
-          <button class="btn btn-primary btn-lg btn-wide" type="button" :disabled="busy || !canExecute" @click="runBatch(false)"><Icon name="batch" :size="15" /> {{ executeLabel }}</button>
+          <button class="btn btn-primary btn-lg btn-wide" type="button" :disabled="busy || !canExecute" :title="counts.ready === 0 && firstBlockedRow ? rowIssue(firstBlockedRow) : ''" @click="runBatch(false)"><Icon name="batch" :size="15" /> {{ executeLabel }}</button>
+          <div v-if="firstBlockedRow" class="small warn-text" :title="rowIssue(firstBlockedRow)">待处理：{{ rowIssue(firstBlockedRow) }} <button v-if="firstBlockedRecovery" class="link-button" type="button" @click="openRecovery(firstBlockedRow)">{{ firstBlockedRecovery.label }}</button></div>
           <div class="phase-banner info compact-banner"><Icon name="info" :size="14" /><span>{{ frozen ? '执行已开始，快照冻结；修改请创建新一轮或单行复检。' : '只有勾选步骤会执行；依赖只会检查，不会偷偷补跑。' }}</span></div>
         </div>
       </aside>
@@ -813,6 +851,7 @@ useTabGuard({
 .batch-asset b { font-size: 13px; }
 .batch-asset small { font-size: 10px; color: var(--text-muted); }
 .batch-thumb { width: 35px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 5px; background: var(--raised); color: var(--accent); flex: none; }
+.link-button { border: 0; background: transparent; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; }
 .row-reason { max-width: 290px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row-override { flex: none; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
 .override-head { display: flex; justify-content: space-between; align-items: center; gap: 9px; }

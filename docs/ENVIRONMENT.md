@@ -1,5 +1,11 @@
 # 烽火纪元开发环境现状
 
+> 更新时间：2026-12-31（Mac Apple Silicon 正式验证基线仍为 Blender 5.3.1 + Godot 4.8 + Python 环境；第十一轮收尾批次 2 只做统一前置与批量恢复，不新增外部 AI 权重/安装工具：完整后端 **249/249 OK（684.759s，0 skipped）**、Vite **108 modules / 1.14s**、真实 Mac 批量恢复探针与真实 Chrome 前置验证通过；批次 2 仍为**整改中/待监督独立复验**，R10-18-R1/R10-19 已由监督方关闭。未实机 Blender 4.3.2、未调用收费 API、未修改用户原始 GLB。）
+
+> 更新时间：2026-12-30（Mac Apple Silicon 正式验证基线 Blender 5.3.1 + Godot 4.8 未变；第十一轮收尾批次 1 仅落地 R10-18-R1/R10-19 整改与打包前端防护验证：完整后端 243/243 OK（700.115s，0 skipped）、Vite 108 modules、Release 2406 files/bytes=90773011、安装副本真实 Blender rig 后 0 pyc 且 strict codesign/`package_verify --smoke` 通过；**R10-18-R1、R10-19 整改中/待监督独立复验**。未新增外部 AI 权重、未修改用户原始 GLB、未调用收费 API，未验证 Blender 4.3.2/长时压测/正式美术人工验收。）
+
+> 2026-12-29 · WAS 审计容器为 Linux x86_64、Python 3.12.14、Blender 4.3.2、Godot 4.7.2。两项外部工具仅作脚本诊断，正式制作受阻。工作区已增加 Godot 4.8 稳定版检测。目标 Mac 基线不变。 [审计报告与清单](warfire_asset_studio/FINAL_AUDIT.md)
+
 > 更新时间：2026-12-27（轻量版 Warfire Asset Studio V1.0 **R8-01/R8-02/R8-05/R8-06 已由第九轮监督复验确认关闭；R9-01～R9-05 整改中/待监督独立复验；本轮整改已按用户指令本地提交，未 push**；本机唯一正式验证基线仍为 macOS Apple Silicon + Blender 5.3.1 + Godot 4.8 + Python 3.13；环境检测显式验证矩阵仅 5.3.1 ready，其他版本 blocked/unverified。R8-03/R8-04 仅保留第三方 Linux/Blender 4.3.2 审计记录，按用户要求不开发 4.3.2 兼容；R6-01/R5-01 及 R5-02～R5-08/R5-10/R5-11/R4-01～R4-05 的第七轮关闭结论保持有效。原始用户 GLB 未改；收费 API/长时大批量压测/对外分发合规暂缓。R9-03 仅修正前端对后端 `reason_code` 的展示映射与工具权重解释，不改变本机工具环境或自动安装/下载策略。）
 > 2026-12-22 历史环境：M1B-R3-E 地表自然过渡/水岸布局/视图表 MISSING 修复收口：未新增安装/依赖，最终证据目录 `~/.warfire/smoke/m1b-r3e-egypt-art-20261222/`；BLD-CAP-03 与 BLD-CAP-01/02 工具仍保持验证后卸载；产品代码基线未变
 > 适用阶段：Godot 4.8 完整客户端 App（ADR-0013）；当前开发调试标识 `com.warfire.game`，正式 Android applicationId / iOS Bundle ID 与发布签名未配置。

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TermHelp from '../components/TermHelp.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { apiRequest } from '../api'
@@ -448,7 +449,7 @@ useTabGuard({
         <div class="mount-panel-body">
           <div v-if="errorText" class="phase-banner error compact-banner" role="alert"><Icon name="warning" :size="14" /><span>{{ errorText }}</span></div>
           <div class="form-row"><label>组合名称</label><input v-model="draftName" type="text" :disabled="busy" /></div>
-          <div class="form-row"><label>载体</label><select v-model="draftMountId" :disabled="busy || !catalog.mounts.length" @change="selectMountAsset(draftMountId)"><option v-if="!catalog.mounts.length" value="">暂无可选载体</option><option v-for="mount in catalog.mounts" :key="mount.asset_id" :value="mount.asset_id">{{ mount.name }} · {{ mount.capacity }} 座</option></select></div>
+          <div class="form-row"><label><TermHelp term="载体" /></label><select v-model="draftMountId" :disabled="busy || !catalog.mounts.length" @change="selectMountAsset(draftMountId)"><option v-if="!catalog.mounts.length" value="">暂无可选载体</option><option v-for="mount in catalog.mounts" :key="mount.asset_id" :value="mount.asset_id">{{ mount.name }} · {{ mount.capacity }} 座</option></select></div>
           <div class="form-row"><label>可用座位</label><span class="small">{{ selectedMount?.capacity ?? 0 }} 个 · 最多 2 名乘员 <b v-if="maxCrew > 0 && draftRiders.length >= maxCrew" class="warn-text">已满员，禁止第三乘员</b></span></div>
           <div class="divider" />
           <div class="section-title">座位与乘员</div>
@@ -471,7 +472,7 @@ useTabGuard({
           <div v-if="activeCombo?.preview_ready" class="phase-banner warning compact-banner" data-terminal-boundary="true"><Icon name="warning" :size="14" /><span>组合 GLB 是终态多骨架产物（rest_metadata=missing）：只能预览与验收，不能作为骨骼编辑、装备或动作派生的源；修改请回到组成前的单骨架资产后重新合成。</span></div>
           <div class="divider" />
           <div class="section-title">同步与轮轴</div>
-          <div class="form-row"><label>根运动</label><span class="status-pill pass"><i class="dot" /> 已抑制（强制）</span></div>
+          <div class="form-row"><label><TermHelp term="根运动" /></label><span class="status-pill pass"><i class="dot" /> 已抑制（强制）</span></div>
           <div class="form-row"><label>整体转向同步</label><input v-model="turnSync" type="checkbox" :disabled="busy" /></div>
           <div class="form-row"><label>车轮同步</label><input v-model="wheelSync" type="checkbox" :disabled="busy || !selectedMount?.wheels?.length" /></div>
           <div class="small muted">车轮骨骼：{{ selectedMount?.wheels?.map((wheel) => wheel.bone).join('、') || '无' }}</div>

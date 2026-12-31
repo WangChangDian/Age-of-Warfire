@@ -677,6 +677,46 @@ def _collect_skin_joint_nodes(
     return skin_joint_lists, node_names, errors
 
 
+def _multi_skin_has_uncovered_joint_nodes(
+    raw_doc: dict[str, Any],
+    referenced_skins: set[int],
+) -> bool:
+    """Return whether referenced skins cannot be covered by one rest record.
+
+    Duplicate skins over the primary joint-node set (including subsets) belong
+    to the same armature and remain eligible for single-record inference.  A
+    skin contributing joint nodes outside the largest referenced skin requires
+    multiple incompatible armature records and is therefore terminal.
+    """
+    nodes = raw_doc.get("nodes") if isinstance(raw_doc.get("nodes"), list) else []
+    skins = raw_doc.get("skins") if isinstance(raw_doc.get("skins"), list) else []
+    joint_sets: list[set[int]] = []
+    for raw_skin_index in sorted(referenced_skins):
+        if not _is_int(raw_skin_index):
+            continue
+        skin_index = int(raw_skin_index)
+        if skin_index < 0 or skin_index >= len(skins):
+            continue
+        skin = skins[skin_index]
+        if not isinstance(skin, dict):
+            continue
+        joints = skin.get("joints")
+        if not isinstance(joints, list):
+            continue
+        joint_set = {
+            int(node_index)
+            for node_index in joints
+            if _is_int(node_index) and 0 <= int(node_index) < len(nodes)
+        }
+        if joint_set:
+            joint_sets.append(joint_set)
+    if len(joint_sets) < 2:
+        return False
+    primary = max(joint_sets, key=len)
+    union = set().union(*joint_sets)
+    return bool(union - primary)
+
+
 def infer_rest_record_from_glb(
     path: str | Path,
     *,
@@ -2419,6 +2459,7 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
     terminal_multi_skin_assembly = bool(
         binding_mode == "multi_skin"
         and str(rest_metadata.get("status") or "") == "missing"
+        and _multi_skin_has_uncovered_joint_nodes(doc.doc, referenced_skins)
     )
     report["rig"] = {
         "has_skin": has_skin,

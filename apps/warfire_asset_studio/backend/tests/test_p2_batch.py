@@ -77,6 +77,9 @@ class P2BatchBase(unittest.TestCase):
             blender_path=BLENDER,
             godot_path=GODOT,
         )
+        # Keep fixture-written DB/manifest paths on the same resolved workspace
+        # root used by production batch/version validation (macOS /var alias).
+        self.workspace = self.settings.workspace_root
         db.init_db(self.settings)
 
     def tearDown(self) -> None:
@@ -116,22 +119,46 @@ class P2BatchBase(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         return response.json()["asset"]
 
-    def clone_asset(self, name: str, glb_path: Path, *, kind: str = "unit") -> str:
+    def clone_asset(self, name: str, glb_path: Path, *, kind: str = "unit", confirmed: bool = False) -> str:
         asset = db.create_asset(self.settings, name=name, kind=kind, civilization="fixture", unit_type=name)
         asset_id = asset["id"]
         source_dir = self.workspace / "assets" / asset_id / "source"
         source_dir.mkdir(parents=True, exist_ok=True)
         target = source_dir / "source.glb"
         shutil.copy2(glb_path, target)
+        manifest_path = None
+        if confirmed:
+            # The six-row scenario assumes the rigs have already been reviewed;
+            # embed the same authoritative v2 record that the manifest carries.
+            record, armature_name = pipeline.infer_rest_record_from_glb(
+                target, template=pipeline.template_by_id("standard_humanoid_18")
+            )
+            pipeline.attach_rest_record_to_glb(target, target, record, armature_name)
         report = inspect_glb(target)
         report_path = source_dir / "inspection.json"
         report_path.write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
+        if confirmed:
+            manifest_path = source_dir / "manifest.json"
+            glb = {"path": target.name, "sha256": report["sha256"], "bytes": target.stat().st_size}
+            record_digest = pipeline.record_sha256(record)
+            manifest_path.write_text(json.dumps({
+                "schema_version": 1, "asset_id": asset_id, "operation": "rig", "version": "v0001",
+                "inspection": report, "glb": glb, "files": [glb], "rig": {"bones": report["rig"]["joint_count"]},
+                "rest_record": record, "rest_record_sha256": record_digest,
+                "rest_schema_version": pipeline.REST_SCHEMA_VERSION,
+                "rest_contract_version": pipeline.REST_CONTRACT_VERSION,
+                "rest_estimated": bool(record.get("estimated")),
+                "rest_confirmation_required": bool(record.get("estimated")),
+                "rest_confirmation_status": "confirmed",
+                "rest_provenance": record.get("provenance"),
+            }))
         db.add_version(
             self.settings,
             asset_id=asset_id,
             version="v0001",
-            operation="import",
-            state="imported",
+            operation="rig" if confirmed else "import",
+            state="published" if confirmed else "imported",
+            manifest_path=str(manifest_path) if confirmed else None,
             source_sha256=report["sha256"],
             glb_path=str(target),
             report_path=str(report_path),
@@ -158,7 +185,7 @@ class P2PrecheckAndApiTests(P2BatchBase):
         ids: list[str] = []
         overrides: dict[str, dict] = {}
         for row in rows:
-            asset_id = self.clone_asset(row["name"], FIXTURES / "mannequin_rig.glb")
+            asset_id = self.clone_asset(row["name"], FIXTURES / "mannequin_rig.glb", confirmed=True)
             ids.append(asset_id)
             equipment = {}
             if row.get("right"):
@@ -302,8 +329,31 @@ class P2PrecheckAndApiTests(P2BatchBase):
             self.assertEqual(saved.status_code, 200, saved.text)
             self.assertEqual(len(client.get(f"/api/assets/{asset_id}/assembly", headers=AUTH).json()["items"]), 2)
             applied = client.post(f"/api/assets/{asset_id}/assembly/apply", headers=AUTH, json={"items": good_items})
+            self.assertEqual(applied.status_code, 409, applied.text)
+            self.assertIn("确认", applied.json()["detail"])
+            confirmed = self.clone_asset("已确认", FIXTURES / "mannequin_rig.glb", confirmed=True)
+            applied = client.post(f"/api/assets/{confirmed}/assembly/apply", headers=AUTH, json={"items": good_items})
             self.assertEqual(applied.status_code, 200, applied.text)
             self.assertEqual(applied.json()["type"], "equip")
+
+    def test_action_dependencies_before_enqueue(self) -> None:
+        pending = self.clone_asset("待确认", FIXTURES / "mannequin_rig.glb")
+        plain = self.clone_asset("无骨架", FIXTURES / "mannequin_static.glb")
+        ready = self.clone_asset("已确认", FIXTURES / "mannequin_rig.glb", confirmed=True)
+        with self.client() as client:
+            for asset_id, actions in [(plain, ["idle"]), (pending, ["idle"]), (ready, ["attack"]), (ready, ["idle", "block"])]:
+                response = client.post("/api/jobs", headers=AUTH, json={
+                    "type": "actions", "asset_id": asset_id, "params": {"actions": actions},
+                })
+                self.assertEqual(response.status_code, 409, response.text)
+                check = batch.precheck_row(self.settings, db.get_asset(self.settings, asset_id), "v0001",
+                    {"steps": {"action": True}, "actions": actions})
+                self.assertEqual(check["state"], "blocked", check)
+            self.assertFalse(client.get("/api/jobs", headers=AUTH).json())
+            response = client.post("/api/jobs", headers=AUTH, json={
+                "type": "actions", "asset_id": ready, "params": {"actions": ["run", "gather", "build", "hit", "death", "ranged_attack"]},
+            })
+            self.assertEqual(response.status_code, 200, response.text)
 
 
 class P2RealPipelineTests(P2BatchBase):

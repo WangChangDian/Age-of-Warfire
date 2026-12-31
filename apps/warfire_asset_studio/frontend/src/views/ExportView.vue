@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TermHelp from '../components/TermHelp.vue'
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { apiBlob, apiRequest, saveBlobAs } from '../api'
@@ -694,7 +695,7 @@ onBeforeUnmount(() => {
               </button>
             </div>
             <div class="export-loop-field">
-              <label class="field-label" for="export-loop-mode">动作循环语义</label>
+              <label class="field-label" for="export-loop-mode"><TermHelp term="动作循环语义" /></label>
               <select id="export-loop-mode" v-model="loopOverride" :disabled="isStatic || busy">
                 <option value="inherit" :disabled="profileLoop === null">{{ profileLoop === null ? '跟随动作配置（未声明，需显式选择）' : `跟随动作配置（${profileLoop ? '循环' : '单次'}）` }}</option>
                 <option value="loop">循环播放</option>
@@ -788,18 +789,18 @@ onBeforeUnmount(() => {
           <div class="panel-head">渲染设置</div>
           <div class="panel-body">
             <div v-if="errorText" class="phase-banner error compact-banner" role="alert"><Icon name="warning" :size="14" /><span>{{ errorText }}</span></div>
-            <div class="form-row"><label>投影</label><select :value="renderDefaults.projection" disabled title="当前渲染管线固定正交投影"><option value="orthographic">正交（固定 Yaw 45° / Elev 30°）</option></select></div>
+            <div class="form-row"><label><TermHelp term="投影" /></label><select :value="renderDefaults.projection" disabled title="当前渲染管线固定正交投影"><option value="orthographic">正交（固定 Yaw 45° / Elev 30°）</option></select></div>
             <div class="form-row"><label>方向</label><select :value="renderDefaults.directions" disabled title="当前渲染管线固定 8 方向，静态资产自动为 1 方向"><option :value="8">8 方向（固定规范）</option></select></div>
-            <div class="form-row"><label>帧率</label><select :value="renderDefaults.fps" @change="updateRenderDefault('fps', Number(($event.target as HTMLSelectElement).value))"><option :value="12">12 FPS</option><option :value="24" disabled>24 FPS（未启用）</option></select></div>
-            <div class="form-row"><label>单帧尺寸</label><select :value="renderDefaults.frameSize" @change="updateRenderDefault('frameSize', ($event.target as HTMLSelectElement).value)"><option value="128x128">128 × 128</option><option value="256x256">256 × 256</option></select></div>
+            <div class="form-row"><label><TermHelp term="帧率" /></label><select :value="renderDefaults.fps" @change="updateRenderDefault('fps', Number(($event.target as HTMLSelectElement).value))"><option :value="12">12 FPS</option><option :value="24" disabled>24 FPS（未启用）</option></select></div>
+            <div class="form-row"><label><TermHelp term="单帧尺寸" /></label><select :value="renderDefaults.frameSize" @change="updateRenderDefault('frameSize', ($event.target as HTMLSelectElement).value)"><option value="128x128">128 × 128</option><option value="256x256">256 × 256</option></select></div>
             <div class="form-row"><label>透明背景</label><ToggleSwitch :model-value="Boolean(renderDefaults.transparent)" disabled title="当前图集管线固定输出透明背景" /></div>
-            <div class="form-row"><label>自动裁切</label><ToggleSwitch :model-value="Boolean(renderDefaults.autoCrop)" disabled title="当前 Pillow 打包固定自动裁切" /></div>
-            <div class="form-row"><label>统一落脚点</label><ToggleSwitch :model-value="Boolean(renderDefaults.unifiedAnchor)" disabled title="当前图集打包固定统一落脚点" /></div>
+            <div class="form-row"><label><TermHelp term="自动裁切" /></label><ToggleSwitch :model-value="Boolean(renderDefaults.autoCrop)" disabled title="当前 Pillow 打包固定自动裁切" /></div>
+            <div class="form-row"><label><TermHelp term="统一落脚点" /></label><ToggleSwitch :model-value="Boolean(renderDefaults.unifiedAnchor)" disabled title="当前图集打包固定统一落脚点" /></div>
             <div class="divider" />
             <div class="section-title">图集与质量门禁</div>
-            <div class="form-row"><label>图集尺寸</label><span class="small mono">{{ currentAtlasWidth ? `${currentAtlasWidth} × ${currentAtlasHeight}` : '待渲染' }}</span></div>
+            <div class="form-row"><label><TermHelp term="图集尺寸" /></label><span class="small mono">{{ currentAtlasWidth ? `${currentAtlasWidth} × ${currentAtlasHeight}` : '待渲染' }}</span></div>
             <div class="form-row"><label>格式</label><span class="small mono">PNG · RGBA</span></div>
-            <div class="form-row"><label>遮罩</label><span class="small mono">灰度 RGB × 覆盖 Alpha</span></div>
+            <div class="form-row"><label><TermHelp term="遮罩" /></label><span class="small mono">灰度 RGB × 覆盖 Alpha</span></div>
             <div class="phase-banner info compact-banner"><Icon name="info" :size="14" /><span>Blender 使用既有相机/灯光规范：正交、左上主光、协同补光、透明背景、AgX；Pillow 统一裁切锚点并打包；Godot 4.8 验证图集播放/循环/阵营色（验证配置不随散件下载）。</span></div>
             <div class="export-meta" v-if="inspection?.summary">
               <div><span>当前版本</span><b class="mono">{{ version?.version }}</b></div>

@@ -164,6 +164,24 @@ def blender_version_supported(
     )
 
 
+def _godot_status(path: str) -> tuple[bool, str, str]:
+    if not path or not Path(path).is_file():
+        return False, "", "找不到 Godot，请在工具环境中选择 Godot 4.8"
+    ok, raw, error = _run_version([path, "--version"])
+    version = raw.removeprefix("Godot Engine ").strip()
+    if not ok:
+        return False, "", error or "无法读取 Godot 版本"
+    if not re.fullmatch(r"4\.8(?:\.\d+)?(?:\.stable(?:\.[\w.-]+)?)?", version):
+        return False, version, f"需要 Godot 4.8 稳定版，当前为 {version or '未知版本'}，请更换路径"
+    return True, version, ""
+
+
+def require_godot_runtime(settings: Settings) -> None:
+    ok, _, reason = _godot_status(effective_tool_path(settings, "godot_path"))
+    if not ok:
+        raise RuntimeError(reason)
+
+
 def require_verified_blender_runtime(settings: Settings) -> str:
     """Fail-fast preflight for jobs that may launch Blender.
 
@@ -602,7 +620,7 @@ def probe_environment(settings: Settings) -> dict[str, Any]:
     blender_path = effective_tool_path(settings, "blender_path")
     godot_path = effective_tool_path(settings, "godot_path")
     blender_ok, blender_version, blender_err = _run_version([blender_path, "--version"]) if blender_path else (False, "", "Blender 路径为空")
-    godot_ok, godot_version, godot_err = _run_version([godot_path, "--version"]) if godot_path else (False, "", "Godot 路径为空")
+    godot_ok, godot_version, godot_err = _godot_status(godot_path)
     blender_version_info = _parse_blender_version(blender_version) if blender_ok else None
     blender_version_is_supported = False
     blender_support_reason = ""
@@ -665,7 +683,7 @@ def probe_environment(settings: Settings) -> dict[str, Any]:
             "role": "游戏导入验证",
             "path": godot_path,
             "path_source": "workspace_override" if overrides.get("godot_path") else "environment",
-            "version": godot_version.replace("Godot Engine ", "") if godot_ok else "",
+            "version": godot_version,
             "status": "ready" if godot_ok and _path_exists(godot_path) else "blocked",
             "ready": bool(godot_ok and _path_exists(godot_path)),
             "reason": godot_err or "",
