@@ -884,8 +884,7 @@ onBeforeUnmount(() => {
 .export-buttons .btn { padding: 0 8px; }
 .full-empty { grid-column: 1 / -1; height: 100%; }
 @media (max-width: 1200px) { .export-page { grid-template-columns: 220px minmax(0, 1fr) 265px; } }
-@media (max-width: 980px) { .export-page { grid-template-columns: 200px minmax(0, 1fr); } .export-settings { display: none; } }
-@media (max-width: 720px) {
+@media (max-width: 980px) {
   .export-page { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; padding: 8px 0 0; overflow-x: hidden; }
   .export-actions, .export-center, .export-settings { min-width: 0; }
   .export-actions { max-height: 360px; }

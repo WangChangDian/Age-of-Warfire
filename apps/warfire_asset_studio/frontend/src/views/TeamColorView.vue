@@ -768,8 +768,7 @@ useTabGuard({
 .team-footer { padding: 10px 12px 12px; border-top: 1px solid var(--stroke-soft); display: flex; flex-direction: column; gap: 7px; }
 .ok-text { color: var(--accent) !important; }.warn-text { color: var(--warning) !important; }
 @media (max-width: 1100px) { .team-page { grid-template-columns: 220px minmax(0, 1fr) 260px; } }
-@media (max-width: 900px) { .team-page { grid-template-columns: 1fr; } .team-regions, .team-inspector { display: none; } }
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .team-page { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; padding: 8px 0 0; overflow-x: hidden; }
   .team-regions, .team-center, .team-inspector { min-width: 0; }
   .team-regions, .team-inspector { display: flex; }

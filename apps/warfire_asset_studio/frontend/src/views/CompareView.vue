@@ -1128,14 +1128,13 @@ onBeforeUnmount(() => {
 .timeline-range { flex: 1; min-width: 48px; }
 .playback-summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 1100px) { .compare-layout { grid-template-columns: minmax(0, 1fr) 264px; } }
-@media (max-width: 1050px) { .compare-layout { grid-template-columns: 1fr; } .compare-settings { display: none; } }
 @media (max-width: 820px) {
   .compare-main { grid-template-columns: 1fr; overflow: auto; }
   .compare-main.is-four { grid-template-rows: none; }
   .compare-pane { min-height: 310px; }
   .compare-main.is-four .compare-pane { min-height: 250px; }
 }
-@media (max-width: 720px) {
+@media (max-width: 1050px) {
   .phase-shell { height: auto; min-height: 100%; }
   .compare-page { flex: none; height: auto; min-height: 0; padding: 8px; overflow-x: hidden; }
   .compare-layout { grid-template-columns: minmax(0, 1fr); }

@@ -850,8 +850,8 @@ useTabGuard({
 .compact-banner { padding: 8px 9px; font-size: 11px; }
 .mini-empty { min-height: 160px; }
 @media (max-width: 1100px) { .batch-layout { grid-template-columns: minmax(0, 1fr) 285px; } .override-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 900px) { .batch-layout { grid-template-columns: 1fr; } .batch-steps { display: none; } .override-grid { grid-template-columns: 1fr; } }
-@media (max-width: 720px) {
+@media (max-width: 900px) {
+  .override-grid { grid-template-columns: 1fr; }
   .batch-page { height: auto; min-height: 0; padding: 8px; overflow-x: hidden; }
   .batch-title-row { flex-wrap: wrap; }
   .batch-layout { grid-template-columns: minmax(0, 1fr); }

@@ -357,8 +357,7 @@ onMounted(async () => {
 .full-empty { height: 100%; }
 .small-empty { min-height: 180px; }
 @media (max-width: 1180px) { .inspect-page { grid-template-columns: 240px minmax(0, 1fr) 255px; } }
-@media (max-width: 960px) { .inspect-page { grid-template-columns: 220px minmax(0, 1fr); } .inspect-settings { display: none; } }
-@media (max-width: 720px) {
+@media (max-width: 960px) {
   .inspect-page { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; padding: 8px 0 0; overflow-x: hidden; }
   .inspect-checks, .inspect-center, .inspect-settings { min-width: 0; }
   .inspect-checks { max-height: 330px; }

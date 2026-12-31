@@ -510,8 +510,7 @@ onBeforeUnmount(() => {
 .task-action-row .btn { flex: 1; padding: 0 7px; }
 .detail-empty { flex: 1; min-height: 0; }
 @media (max-width: 1080px) { .tasks-page { grid-template-columns: minmax(0, 1fr) 300px; } }
-@media (max-width: 900px) { .tasks-page { grid-template-columns: 1fr; } .task-detail { display: none; } }
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .tasks-page { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; padding: 8px; }
   .tasks-header { flex-wrap: wrap; gap: 8px; }
   .task-filters { gap: 5px; }

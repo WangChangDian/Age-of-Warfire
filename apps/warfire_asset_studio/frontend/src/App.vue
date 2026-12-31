@@ -757,12 +757,14 @@ watch(() => route.path, (path) => {
       </section>
     </div>
 
-    <div class="toast-stack" aria-live="polite" aria-relevant="additions text">
-      <div v-for="toast in store.toasts" :key="toast.id" class="toast" :class="toast.tone">
-        <Icon class="toast-icon" :name="toast.tone === 'success' ? 'check' : toast.tone === 'warning' || toast.tone === 'error' ? 'warning' : 'info'" :size="15" />
-        <span class="toast-text">{{ toast.message }}</span>
-        <button class="toast-close" type="button" :aria-label="`关闭通知：${toast.message}`" @click="dismissToast(toast.id)"><Icon name="close" :size="13" /></button>
+    <Teleport to="body">
+      <div class="toast-stack" aria-live="polite" aria-relevant="additions text">
+        <div v-for="toast in [...store.toasts].reverse()" :key="toast.id" class="toast" :class="toast.tone">
+          <Icon class="toast-icon" :name="toast.tone === 'success' ? 'check' : toast.tone === 'warning' || toast.tone === 'error' ? 'warning' : 'info'" :size="15" />
+          <span class="toast-text">{{ toast.message }}</span>
+          <button class="toast-close" type="button" :aria-label="`关闭通知：${toast.message}`" @click="dismissToast(toast.id)"><Icon name="close" :size="13" /></button>
+        </div>
       </div>
-    </div>
+    </Teleport>
   </div>
 </template>

@@ -639,8 +639,7 @@ useTabGuard({
 .transition-actions .btn { flex: 1; }
 .mini-empty { min-height: 100px; }
 @media (max-width: 1100px) { .phase-model-page { grid-template-columns: 210px minmax(0, 1fr) 270px; } .socket-strip { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 900px) { .phase-model-page { grid-template-columns: 1fr; } .phase-side, .phase-inspector { display: none; } }
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .phase-model-page { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; padding: 8px 0 0; overflow-x: hidden; }
   .phase-side, .phase-center, .phase-inspector { min-width: 0; }
   .phase-side, .phase-inspector { display: flex; }

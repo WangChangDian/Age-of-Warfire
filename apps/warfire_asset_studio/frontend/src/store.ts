@@ -73,10 +73,16 @@ export function subscribeJobEvents(listener: (event: JobEvent) => void): () => v
 export function pushToast(message: string, tone: ToastMessage['tone'] = 'info', timeout = 3600): void {
   const id = ++toastSerial
   store.toasts.push({ id, message, tone })
-  window.setTimeout(() => {
+  function expire() {
     const index = store.toasts.findIndex((item) => item.id === id)
-    if (index >= 0) store.toasts.splice(index, 1)
-  }, timeout)
+    if (index < 0) return
+    if (document.querySelector('.toast-stack:is(:hover, :focus-within)')) {
+      window.setTimeout(expire, 1500)
+      return
+    }
+    store.toasts.splice(index, 1)
+  }
+  window.setTimeout(expire, Math.max(timeout, Math.min(20000, message.length * 115)))
 }
 
 export function setStatusLeft(text: string): void {

@@ -1154,10 +1154,6 @@ onMounted(async () => {
   .asset-card { height: 170px; }
 }
 @media (max-width: 980px) {
-  .library-page { grid-template-columns: 160px minmax(0, 1fr); }
-  .library-preview { display: none; }
-}
-@media (max-width: 720px) {
   .library-page { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; padding: 8px; overflow-x: hidden; }
   .library-tree { max-height: 220px; }
   .library-center { min-height: 360px; }

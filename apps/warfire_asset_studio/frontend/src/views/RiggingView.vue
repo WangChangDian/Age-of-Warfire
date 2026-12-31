@@ -1320,8 +1320,7 @@ onBeforeUnmount(() => {
 .rig-inspector .inspector-footer { padding-top: 11px; }
 .full-empty { grid-column: 1 / -1; height: 100%; }
 @media (max-width: 1200px) { .rig-page { grid-template-columns: 205px minmax(0, 1fr) 285px; } }
-@media (max-width: 980px) { .rig-page { grid-template-columns: 190px minmax(0, 1fr); } .rig-inspector { display: none; } }
-@media (max-width: 720px) {
+@media (max-width: 980px) {
   .rig-shell { height: auto; min-height: 100%; overflow: visible; }
   .rig-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto; min-height: 0; padding: 8px 0 0; overflow-x: hidden; overflow-y: visible; }
   .rig-tree, .rig-viewer-wrap, .rig-inspector { min-width: 0; }

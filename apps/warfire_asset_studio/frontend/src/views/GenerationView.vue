@@ -2810,8 +2810,7 @@ onBeforeUnmount(() => {
 .sheet-failure-list { margin: 0; padding: 8px 8px 8px 26px; max-height: 120px; overflow: auto; border: 1px solid rgba(255, 137, 139, 0.3); border-radius: 6px; background: rgba(255, 137, 139, 0.06); color: var(--danger); font-size: 11.5px; }
 .sheet-failure-list b { color: var(--text); }
 @media (max-width: 1150px) { .generation-page { grid-template-columns: 205px minmax(0, 1fr) 285px; } }
-@media (max-width: 900px) { .generation-page { grid-template-columns: 1fr; } .gen-groups, .gen-params { display: none; } }
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .generation-page { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; padding: 8px; overflow-x: hidden; }
   .gen-groups, .gen-center, .gen-params { min-width: 0; }
   .gen-groups { display: flex; max-height: 300px; }

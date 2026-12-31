@@ -831,8 +831,7 @@ useTabGuard({
 .full-empty { grid-column: 1 / -1; height: 100%; }
 .small-empty { min-height: 150px; }
 @media (max-width: 1200px) { .animation-page { grid-template-columns: 235px minmax(0, 1fr) 270px; } }
-@media (max-width: 960px) { .animation-page { grid-template-columns: 230px minmax(0, 1fr); } .animation-props { display: none; } }
-@media (max-width: 720px) {
+@media (max-width: 960px) {
   .animation-page { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; padding: 8px; overflow-x: hidden; }
   .animation-library, .animation-center, .animation-props { min-width: 0; }
   .animation-library { max-height: 280px; }

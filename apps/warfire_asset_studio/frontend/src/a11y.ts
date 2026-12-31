@@ -123,7 +123,7 @@ function backgroundSiblingsFor(dialog: HTMLElement): HTMLElement[] {
     const parent: HTMLElement | null = branch.parentElement
     if (!parent) break
     for (const sibling of Array.from(parent.children)) {
-      if (!(sibling instanceof HTMLElement) || sibling === branch) continue
+      if (!(sibling instanceof HTMLElement) || sibling === branch || sibling.matches('.toast-stack')) continue
       if (NON_RETURN_TAGS.has(sibling.tagName)) continue
       targets.push(sibling)
     }

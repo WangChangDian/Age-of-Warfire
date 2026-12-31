@@ -362,8 +362,13 @@ input[type="range"] { accent-color: var(--accent); }
 .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid var(--stroke-soft); font-size: 16px; font-weight: 650; }
 .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 9px; padding: 14px 18px 18px; }
-.toast-stack { position: fixed; top: 4px; left: 50%; transform: translateX(-50%); z-index: 95; width: min(520px, calc(100vw - 168px)); max-height: 38px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; -webkit-app-region: no-drag; }
-.toast { pointer-events: auto; display: flex; align-items: flex-start; gap: 7px; max-width: 100%; padding: 3px 5px 3px 8px; border: 1px solid var(--stroke-strong); border-radius: 6px; background: var(--surface-toast); color: var(--text); box-shadow: var(--shadow); font-size: 12px; animation: toast-in 0.18s ease; }
+.toast-stack {
+  position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  z-index: 1200; width: fit-content; max-width: min(520px, calc(100vw - 24px)); max-height: 42vh;
+  overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
+  align-items: center; gap: 6px; -webkit-app-region: no-drag;
+}
+.toast { flex: none; pointer-events: auto; display: flex; align-items: flex-start; gap: 7px; max-width: 100%; padding: 7px 9px; border: 1px solid var(--stroke-strong); border-radius: 6px; background: var(--surface-toast); color: var(--text); box-shadow: var(--shadow); font-size: 12px; animation: toast-in 0.18s ease; }
 .toast-icon { flex: none; margin-top: 1px; color: var(--text-secondary); }
 .toast-text { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .toast-close { flex: none; width: 20px; height: 20px; margin: -1px 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 4px; background: transparent; color: var(--text-secondary); }
@@ -554,7 +559,6 @@ html.is-tauri .mock-lights { visibility: hidden; }
   .modal-backdrop { padding: 10px; }
   .modal { width: 100%; max-height: calc(100vh - 20px); }
   .modal-actions { flex-wrap: wrap; }
-  .toast-stack { top: 2px; left: 50%; right: auto; width: min(420px, calc(100vw - 168px)); max-height: 40px; transform: translateX(-50%); align-items: center; }
   .toast { width: auto; max-width: 100%; }
 }
 

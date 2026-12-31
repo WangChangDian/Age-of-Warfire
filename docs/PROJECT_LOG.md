@@ -1,5 +1,7 @@
 # 烽火纪元项目工作日志
 
+> 2026-12-31 · WAS 将通知移至页面顶层，支持堆叠、换行、悬停延时与手动关闭。调整 12 页的中等宽度布局。
+
 > 用途：记录近期任务摘要、关键决策、阶段结果与方案调整。
 > 当前基线、设备安装状态、验收事实和未完成项以 [docs/STATUS.md](STATUS.md) 为唯一事实源；更早的逐日详细流水与旧宿主记录已归档到 [docs/archive/history/PROJECT_LOG_HISTORY.md](archive/history/PROJECT_LOG_HISTORY.md)。
 > 如方案、验收或环境约束发生变化，必须同步更新受影响的蓝图/规范/ADR、相关测试文档、`docs/STATUS.md`、`docs/ENVIRONMENT.md` 与本日志，禁止只改代码不改方案。

@@ -1,5 +1,7 @@
 # Warfire Asset Studio V1.0 · QA 与验收结果
 
+> 2026-12-31 · WAS-051 专项复测。Linux Chromium + Playwright，前端 npm run build 通过。帮助弹窗上方同时显示三条通知，其中一条含 128 个汉字。1440×900、860×780、480×800 下内容高度分别为 161、177、258 px，无通知区裁切，逐条命中测试、悬停超过原超时、点击关闭均通过。860 px 宽导入 mannequin_rig.glb 后，资产、生成、骨架、检测、装备、骑乘、动画、导出、阵营色、任务、对比的目标面板可见。批量页首次因独立浏览器上下文丢失选择进入空态，同一上下文重新选取资产后步骤面板为 776×746 px。未测原生 Mac WebView。
+
 > 逐项工作副本：`docs/warfire_asset_studio/acceptance_results.csv`（原约束文件 `WarfireAssetStudio/ui/checks/acceptance.csv` 与 `docs/04_QA.csv` 保持只读）。以下状态只基于实际执行证据，不用界面存在代替功能通过。
 >
 > **当前状态（2026-12-29 第十轮最终复验 Final Audit 后续整改：R10-02、R10-03、R10-11、R10-13、R10-17、R10-18 整改中/待监督独立复验；R9-03/04/05 与 R10-01/04/05/06/07/08/09/10/12/14/15/16 已通过/关闭）：完整 `run_tests.sh` → **231/231 OK（708.045s，0 skipped）**；前端 Vite **103 modules / 3.49s**；真实 Blender 5.3.1 + Godot 4.8 `ROUND10_REST_ROUNDTRIP_OK`（v0002→v0005，0.0m，elbow_test+idle）；真实 Chrome 全组与 `UI_SMOKE_OK`（18 屏/0 error，含组合终态边界提示）；Release `WAS_BUNDLE_VERIFY_OK files=2405 macho=98 symlinks=0 sbom_packages=514 bytes=90640827`、`WAS_RELOCATED_SMOKE_OK`、strict codesign/双 smoke/35/35 源码同步；安装版 App PID 87558 / backend PID 87579 / `127.0.0.1:53707`，`/api/health` ok=true；未 commit/push、未改 `.supervision/`，用户两份 GLB SHA 未变。** 基线 `0650168…` 工作树；正式基线 macOS Apple Silicon + Blender 5.3.1 + Godot 4.8；未调用收费 API/上传/TRELLIS.2、未改 `.supervision/`、未 commit/push。

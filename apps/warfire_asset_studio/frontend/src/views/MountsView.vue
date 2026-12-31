@@ -524,8 +524,7 @@ useTabGuard({
 .center-note { text-align: center; }
 .warn-text { color: var(--warning); }
 @media (max-width: 1100px) { .mounts-page { grid-template-columns: 220px minmax(0, 1fr) 280px; } }
-@media (max-width: 900px) { .mounts-page { grid-template-columns: 1fr; } .mounts-left, .mounts-right { display: none; } }
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .mounts-page { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; padding: 8px 0 0; overflow-x: hidden; }
   .mounts-left, .mounts-center, .mounts-right { min-width: 0; }
   .mounts-left, .mounts-right { display: flex; }
