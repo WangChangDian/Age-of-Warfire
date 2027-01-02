@@ -1,0 +1,2356 @@
+{
+  "checks": {
+    "empty_library": {
+      "ok": true,
+      "text": "还没有资产"
+    },
+    "loading_state": {
+      "ok": true,
+      "banner": "正在启动本地服务并读取资产工作区…"
+    },
+    "error_state": {
+      "ok": true,
+      "message": "无法连接 Warfire Asset Studio 本地服务：模拟本地服务暂不可用\n重新连接",
+      "recovered": true
+    },
+    "drawer_480": {
+      "ok": true
+    },
+    "preprocess_humanoid": {
+      "ok": true,
+      "boundary": "本页只读检测，不改原件。以下默认值仅供后续绑前校准/绑定使用；只有进入骨骼绑定、预览并人工确认后才生成新版本。",
+      "switches": [
+        {
+          "text": "统一尺寸",
+          "disabled": false
+        },
+        {
+          "text": "自动贴地",
+          "disabled": false
+        },
+        {
+          "text": "校正朝向 未开放",
+          "disabled": true
+        }
+      ],
+      "heightDisabled": false,
+      "heightValue": "1.8",
+      "fillDisabled": true,
+      "centerDisabled": false,
+      "primary": "进入骨骼绑定",
+      "orientation": "校正朝向未实现：当前只检查 Y-up 与尺寸，不会旋转原件。请先在 Blender 中转正并重新导入独立副本。\n返回资产库重新导入",
+      "initial_camera_distance": 4.5633
+    },
+    "inspect_source_version": {
+      "ok": true,
+      "request": {
+        "url": "http://127.0.0.1:8821/api/jobs",
+        "method": "POST",
+        "body": {
+          "type": "inspect",
+          "asset_id": "asset_44862df2fec3",
+          "params": {
+            "source_version": "v0001"
+          }
+        }
+      }
+    },
+    "asset_kind_next_actions": {
+      "ok": true
+    },
+    "mesh_repair_boundary": {
+      "ok": true,
+      "source_sha_before": "0d73051ffa4dc0d66dd9e2c5cc20f74a6d748595197ac94886ae626dddcee038",
+      "source_sha_after": "0d73051ffa4dc0d66dd9e2c5cc20f74a6d748595197ac94886ae626dddcee038",
+      "candidate_retained_on_exit": true,
+      "published_version": "v0002",
+      "cached_republish_mislabel_absent": true,
+      "cached_preview_result": {
+        "candidate": false,
+        "cache_hit": true,
+        "version": "v0002"
+      }
+    },
+    "notifications": {
+      "ok": true,
+      "stack": {
+        "texts": [
+          "堆叠通知 2",
+          "堆叠通知 1",
+          "堆叠通知 0"
+        ],
+        "maxHeight": 356.58,
+        "z": 1200,
+        "modalZ": null
+      },
+      "semantics": [
+        {
+          "tone": "error",
+          "role": "alert",
+          "label": "错误：",
+          "icon": false,
+          "action": "打开任务中心"
+        },
+        {
+          "tone": "success",
+          "role": "status",
+          "label": "成功：",
+          "icon": false
+        }
+      ],
+      "hover_pause": true,
+      "focus_pause": true,
+      "action_route": "#/tasks"
+    },
+    "modal_toast": {
+      "ok": true,
+      "inToast": true,
+      "modal": true,
+      "z": 1200,
+      "modalZ": 100
+    },
+    "terms_54": {
+      "ok": true,
+      "term_count": 54,
+      "checked": 54,
+      "failures": [],
+      "openPopups": 0,
+      "overflowX": false,
+      "scrollable": true,
+      "multi_popup": {
+        "firstOpen": 1,
+        "second": 1,
+        "afterEsc": 0,
+        "focusBack": true
+      },
+      "outside_close": true
+    }
+  },
+  "layouts": [
+    {
+      "href": "#/library",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".library-tree",
+          "exists": true,
+          "visible": true,
+          "left": 98,
+          "right": 312,
+          "width": 214
+        },
+        {
+          "sel": ".library-center",
+          "exists": true,
+          "visible": true,
+          "left": 324,
+          "right": 1088,
+          "width": 764
+        },
+        {
+          "sel": ".library-preview",
+          "exists": true,
+          "visible": true,
+          "left": 1100,
+          "right": 1426,
+          "width": 326
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 31,
+      "batchEmptyState": "",
+      "mode": "dark_1440x849",
+      "slug": "01_library"
+    },
+    {
+      "href": "#/generation",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".gen-groups",
+          "exists": true,
+          "visible": true,
+          "left": 100,
+          "right": 342,
+          "width": 242
+        },
+        {
+          "sel": ".gen-center",
+          "exists": true,
+          "visible": true,
+          "left": 354,
+          "right": 1086,
+          "width": 732
+        },
+        {
+          "sel": ".gen-params",
+          "exists": true,
+          "visible": true,
+          "left": 1098,
+          "right": 1424,
+          "width": 326
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 4,
+      "batchEmptyState": "",
+      "mode": "dark_1440x849",
+      "slug": "02_generation"
+    },
+    {
+      "href": "#/model/inspect",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1348,
+      "wsClientW": 1348,
+      "pageRight": 1432,
+      "panels": [
+        {
+          "sel": ".inspect-checks",
+          "exists": true,
+          "visible": true,
+          "left": 100,
+          "right": 386,
+          "width": 286
+        },
+        {
+          "sel": ".inspect-center",
+          "exists": true,
+          "visible": true,
+          "left": 398,
+          "right": 1112,
+          "width": 714
+        },
+        {
+          "sel": ".inspect-settings",
+          "exists": true,
+          "visible": true,
+          "left": 1124,
+          "right": 1416,
+          "width": 292
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 24,
+      "batchEmptyState": "",
+      "mode": "dark_1440x849",
+      "slug": "13_inspect"
+    },
+    {
+      "href": "#/model/rigging",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".rig-tree",
+          "exists": true,
+          "visible": true,
+          "left": 100,
+          "right": 332,
+          "width": 232
+        },
+        {
+          "sel": ".rig-center",
+          "exists": true,
+          "visible": true,
+          "left": 344,
+          "right": 1096,
+          "width": 752
+        },
+        {
+          "sel": ".rig-inspector",
+          "exists": true,
+          "visible": true,
+          "left": 1108,
+          "right": 1424,
+          "width": 316
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 46,
+      "batchEmptyState": "",
+      "mode": "dark_1440x849",
+      "slug": "03_rigging"
+    },
+    {
+      "href": "#/model/equipment",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".phase-side",
+          "exists": true,
+          "visible": true,
+          "left": 100,
+          "right": 350,
+          "width": 250
+        },
+        {
+          "sel": ".phase-center",
+          "exists": true,
+          "visible": true,
+          "left": 362,
+          "right": 1102,
+          "width": 740
+        },
+        {
+          "sel": ".phase-inspector",
+          "exists": true,
+          "visible": true,
+          "left": 1114,
+          "right": 1424,
+          "width": 310
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 17,
+      "batchEmptyState": "",
+      "mode": "dark_1440x849",
+      "slug": "04_equipment"
+    },
+    {
+      "href": "#/model/mounts",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1348,
+      "wsClientW": 1348,
+      "pageRight": 1432,
+      "panels": [
+        {
+          "sel": ".mounts-left",
+          "exists": true,
+          "visible": true,
+          "left": 100,
+          "right": 360,
+          "width": 260
+        },
+        {
+          "sel": ".mounts-center",
+          "exists": true,
+          "visible": true,
+          "left": 372,
+          "right": 1082,
+          "width": 710
+        },
+        {
+          "sel": ".mounts-right",
+          "exists": true,
+          "visible": true,
+          "left": 1094,
+          "right": 1416,
+          "width": 322
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 11,
+      "batchEmptyState": "",
+      "mode": "dark_1440x849",
+      "slug": "05_mounts"
+    },
+    {
+      "href": "#/animation",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".animation-library",
+          "exists": true,
+          "visible": true,
+          "left": 98,
+          "right": 368,
+          "width": 270
+        },
+        {
+          "sel": ".animation-center",
+          "exists": true,
+          "visible": true,
+          "left": 380,
+          "right": 1119,
+          "width": 739
+        },
+        {
+          "sel": ".animation-props",
+          "exists": true,
+          "visible": true,
+          "left": 1131,
+          "right": 1426,
+          "width": 295
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 16,
+      "batchEmptyState": "",
+      "mode": "dark_1440x849",
+      "slug": "06_animation"
+    },
+    {
+      "href": "#/render/team-color",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".team-regions",
+          "exists": true,
+          "visible": true,
+          "left": 100,
+          "right": 350,
+          "width": 250
+        },
+        {
+          "sel": ".team-center",
+          "exists": true,
+          "visible": true,
+          "left": 362,
+          "right": 1120,
+          "width": 758
+        },
+        {
+          "sel": ".team-inspector",
+          "exists": true,
+          "visible": true,
+          "left": 1132,
+          "right": 1424,
+          "width": 292
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 20,
+      "batchEmptyState": "",
+      "mode": "dark_1440x849",
+      "slug": "07_team_color"
+    },
+    {
+      "href": "#/render/export",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1348,
+      "wsClientW": 1348,
+      "pageRight": 1432,
+      "panels": [
+        {
+          "sel": ".export-actions",
+          "exists": true,
+          "visible": true,
+          "left": 100,
+          "right": 350,
+          "width": 250
+        },
+        {
+          "sel": ".export-center",
+          "exists": true,
+          "visible": true,
+          "left": 362,
+          "right": 1112,
+          "width": 750
+        },
+        {
+          "sel": ".export-settings",
+          "exists": true,
+          "visible": true,
+          "left": 1124,
+          "right": 1416,
+          "width": 292
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 10,
+      "batchEmptyState": "",
+      "mode": "dark_1440x849",
+      "slug": "08_export"
+    },
+    {
+      "href": "#/batch",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".batch-center",
+          "exists": true,
+          "visible": true,
+          "left": 100,
+          "right": 1086,
+          "width": 986
+        },
+        {
+          "sel": ".batch-steps",
+          "exists": true,
+          "visible": true,
+          "left": 1098,
+          "right": 1424,
+          "width": 326
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 25,
+      "batchEmptyState": "",
+      "mode": "dark_1440x849",
+      "slug": "09_batch"
+    },
+    {
+      "href": "#/tasks",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".tasks-main",
+          "exists": true,
+          "visible": true,
+          "left": 98,
+          "right": 1070,
+          "width": 972
+        },
+        {
+          "sel": ".task-detail",
+          "exists": true,
+          "visible": true,
+          "left": 1082,
+          "right": 1426,
+          "width": 344
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 7,
+      "batchEmptyState": "",
+      "mode": "dark_1440x849",
+      "slug": "10_tasks"
+    },
+    {
+      "href": "#/settings",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".settings-nav",
+          "exists": true,
+          "visible": true,
+          "left": 84,
+          "right": 302,
+          "width": 218
+        },
+        {
+          "sel": ".settings-main",
+          "exists": true,
+          "visible": true,
+          "left": 314,
+          "right": 1426,
+          "width": 1112
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 17,
+      "batchEmptyState": "",
+      "mode": "dark_1440x849",
+      "slug": "11_settings"
+    },
+    {
+      "href": "#/compare",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".compare-main",
+          "exists": true,
+          "visible": true,
+          "left": 98,
+          "right": 1130,
+          "width": 1032
+        },
+        {
+          "sel": ".compare-settings",
+          "exists": true,
+          "visible": true,
+          "left": 1140,
+          "right": 1426,
+          "width": 286
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 10,
+      "batchEmptyState": "",
+      "mode": "dark_1440x849",
+      "slug": "12_compare"
+    },
+    {
+      "href": "#/library",
+      "vw": 1024,
+      "vh": 768,
+      "theme": "dark",
+      "docW": 1024,
+      "bodyW": 1024,
+      "wsScrollW": 956,
+      "wsClientW": 956,
+      "pageRight": 1024,
+      "panels": [
+        {
+          "sel": ".library-tree",
+          "exists": true,
+          "visible": true,
+          "left": 82,
+          "right": 272,
+          "width": 190
+        },
+        {
+          "sel": ".library-center",
+          "exists": true,
+          "visible": true,
+          "left": 284,
+          "right": 718,
+          "width": 434
+        },
+        {
+          "sel": ".library-preview",
+          "exists": true,
+          "visible": true,
+          "left": 730,
+          "right": 1010,
+          "width": 280
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 31,
+      "batchEmptyState": "",
+      "mode": "dark_1024x768",
+      "slug": "01_library"
+    },
+    {
+      "href": "#/generation",
+      "vw": 1024,
+      "vh": 768,
+      "theme": "dark",
+      "docW": 1024,
+      "bodyW": 1024,
+      "wsScrollW": 956,
+      "wsClientW": 956,
+      "pageRight": 1024,
+      "panels": [
+        {
+          "sel": ".gen-groups",
+          "exists": true,
+          "visible": true,
+          "left": 80,
+          "right": 285,
+          "width": 205
+        },
+        {
+          "sel": ".gen-center",
+          "exists": true,
+          "visible": true,
+          "left": 297,
+          "right": 715,
+          "width": 418
+        },
+        {
+          "sel": ".gen-params",
+          "exists": true,
+          "visible": true,
+          "left": 727,
+          "right": 1012,
+          "width": 285
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 4,
+      "batchEmptyState": "",
+      "mode": "dark_1024x768",
+      "slug": "02_generation"
+    },
+    {
+      "href": "#/model/inspect",
+      "vw": 1024,
+      "vh": 768,
+      "theme": "dark",
+      "docW": 1024,
+      "bodyW": 1024,
+      "wsScrollW": 948,
+      "wsClientW": 948,
+      "pageRight": 1016,
+      "panels": [
+        {
+          "sel": ".inspect-checks",
+          "exists": true,
+          "visible": true,
+          "left": 80,
+          "right": 320,
+          "width": 240
+        },
+        {
+          "sel": ".inspect-center",
+          "exists": true,
+          "visible": true,
+          "left": 332,
+          "right": 737,
+          "width": 405
+        },
+        {
+          "sel": ".inspect-settings",
+          "exists": true,
+          "visible": true,
+          "left": 749,
+          "right": 1004,
+          "width": 255
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 24,
+      "batchEmptyState": "",
+      "mode": "dark_1024x768",
+      "slug": "13_inspect"
+    },
+    {
+      "href": "#/model/rigging",
+      "vw": 1024,
+      "vh": 768,
+      "theme": "dark",
+      "docW": 1024,
+      "bodyW": 1024,
+      "wsScrollW": 956,
+      "wsClientW": 956,
+      "pageRight": 1024,
+      "panels": [
+        {
+          "sel": ".rig-tree",
+          "exists": true,
+          "visible": true,
+          "left": 80,
+          "right": 285,
+          "width": 205
+        },
+        {
+          "sel": ".rig-center",
+          "exists": true,
+          "visible": true,
+          "left": 297,
+          "right": 715,
+          "width": 418
+        },
+        {
+          "sel": ".rig-inspector",
+          "exists": true,
+          "visible": true,
+          "left": 727,
+          "right": 1012,
+          "width": 285
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 46,
+      "batchEmptyState": "",
+      "mode": "dark_1024x768",
+      "slug": "03_rigging"
+    },
+    {
+      "href": "#/model/equipment",
+      "vw": 1024,
+      "vh": 768,
+      "theme": "dark",
+      "docW": 1024,
+      "bodyW": 1024,
+      "wsScrollW": 956,
+      "wsClientW": 956,
+      "pageRight": 1024,
+      "panels": [
+        {
+          "sel": ".phase-side",
+          "exists": true,
+          "visible": true,
+          "left": 80,
+          "right": 290,
+          "width": 210
+        },
+        {
+          "sel": ".phase-center",
+          "exists": true,
+          "visible": true,
+          "left": 302,
+          "right": 730,
+          "width": 428
+        },
+        {
+          "sel": ".phase-inspector",
+          "exists": true,
+          "visible": true,
+          "left": 742,
+          "right": 1012,
+          "width": 270
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 17,
+      "batchEmptyState": "",
+      "mode": "dark_1024x768",
+      "slug": "04_equipment"
+    },
+    {
+      "href": "#/model/mounts",
+      "vw": 1024,
+      "vh": 768,
+      "theme": "dark",
+      "docW": 1024,
+      "bodyW": 1024,
+      "wsScrollW": 948,
+      "wsClientW": 948,
+      "pageRight": 1016,
+      "panels": [
+        {
+          "sel": ".mounts-left",
+          "exists": true,
+          "visible": true,
+          "left": 80,
+          "right": 300,
+          "width": 220
+        },
+        {
+          "sel": ".mounts-center",
+          "exists": true,
+          "visible": true,
+          "left": 312,
+          "right": 712,
+          "width": 400
+        },
+        {
+          "sel": ".mounts-right",
+          "exists": true,
+          "visible": true,
+          "left": 724,
+          "right": 1004,
+          "width": 280
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 11,
+      "batchEmptyState": "",
+      "mode": "dark_1024x768",
+      "slug": "05_mounts"
+    },
+    {
+      "href": "#/animation",
+      "vw": 1024,
+      "vh": 768,
+      "theme": "dark",
+      "docW": 1024,
+      "bodyW": 1024,
+      "wsScrollW": 956,
+      "wsClientW": 956,
+      "pageRight": 1024,
+      "panels": [
+        {
+          "sel": ".animation-library",
+          "exists": true,
+          "visible": true,
+          "left": 82,
+          "right": 317,
+          "width": 235
+        },
+        {
+          "sel": ".animation-center",
+          "exists": true,
+          "visible": true,
+          "left": 329,
+          "right": 728,
+          "width": 399
+        },
+        {
+          "sel": ".animation-props",
+          "exists": true,
+          "visible": true,
+          "left": 740,
+          "right": 1010,
+          "width": 270
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 16,
+      "batchEmptyState": "",
+      "mode": "dark_1024x768",
+      "slug": "06_animation"
+    },
+    {
+      "href": "#/render/team-color",
+      "vw": 1024,
+      "vh": 768,
+      "theme": "dark",
+      "docW": 1024,
+      "bodyW": 1024,
+      "wsScrollW": 948,
+      "wsClientW": 948,
+      "pageRight": 1016,
+      "panels": [
+        {
+          "sel": ".team-regions",
+          "exists": true,
+          "visible": true,
+          "left": 80,
+          "right": 300,
+          "width": 220
+        },
+        {
+          "sel": ".team-center",
+          "exists": true,
+          "visible": true,
+          "left": 312,
+          "right": 732,
+          "width": 420
+        },
+        {
+          "sel": ".team-inspector",
+          "exists": true,
+          "visible": true,
+          "left": 744,
+          "right": 1004,
+          "width": 260
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 20,
+      "batchEmptyState": "",
+      "mode": "dark_1024x768",
+      "slug": "07_team_color"
+    },
+    {
+      "href": "#/render/export",
+      "vw": 1024,
+      "vh": 768,
+      "theme": "dark",
+      "docW": 1024,
+      "bodyW": 1024,
+      "wsScrollW": 948,
+      "wsClientW": 948,
+      "pageRight": 1016,
+      "panels": [
+        {
+          "sel": ".export-actions",
+          "exists": true,
+          "visible": true,
+          "left": 80,
+          "right": 300,
+          "width": 220
+        },
+        {
+          "sel": ".export-center",
+          "exists": true,
+          "visible": true,
+          "left": 312,
+          "right": 727,
+          "width": 415
+        },
+        {
+          "sel": ".export-settings",
+          "exists": true,
+          "visible": true,
+          "left": 739,
+          "right": 1004,
+          "width": 265
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 10,
+      "batchEmptyState": "",
+      "mode": "dark_1024x768",
+      "slug": "08_export"
+    },
+    {
+      "href": "#/batch",
+      "vw": 1024,
+      "vh": 768,
+      "theme": "dark",
+      "docW": 1024,
+      "bodyW": 1024,
+      "wsScrollW": 956,
+      "wsClientW": 956,
+      "pageRight": 1024,
+      "panels": [
+        {
+          "sel": ".batch-center",
+          "exists": true,
+          "visible": true,
+          "left": 84,
+          "right": 711,
+          "width": 627
+        },
+        {
+          "sel": ".batch-steps",
+          "exists": true,
+          "visible": true,
+          "left": 723,
+          "right": 1008,
+          "width": 285
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 25,
+      "batchEmptyState": "",
+      "mode": "dark_1024x768",
+      "slug": "09_batch"
+    },
+    {
+      "href": "#/tasks",
+      "vw": 1024,
+      "vh": 768,
+      "theme": "dark",
+      "docW": 1024,
+      "bodyW": 1024,
+      "wsScrollW": 956,
+      "wsClientW": 956,
+      "pageRight": 1024,
+      "panels": [
+        {
+          "sel": ".tasks-main",
+          "exists": true,
+          "visible": true,
+          "left": 82,
+          "right": 698,
+          "width": 616
+        },
+        {
+          "sel": ".task-detail",
+          "exists": true,
+          "visible": true,
+          "left": 710,
+          "right": 1010,
+          "width": 300
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 7,
+      "batchEmptyState": "",
+      "mode": "dark_1024x768",
+      "slug": "10_tasks"
+    },
+    {
+      "href": "#/settings",
+      "vw": 1024,
+      "vh": 768,
+      "theme": "dark",
+      "docW": 1024,
+      "bodyW": 1024,
+      "wsScrollW": 956,
+      "wsClientW": 956,
+      "pageRight": 1024,
+      "panels": [
+        {
+          "sel": ".settings-nav",
+          "exists": true,
+          "visible": true,
+          "left": 68,
+          "right": 286,
+          "width": 218
+        },
+        {
+          "sel": ".settings-main",
+          "exists": true,
+          "visible": true,
+          "left": 298,
+          "right": 1010,
+          "width": 712
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 17,
+      "batchEmptyState": "",
+      "mode": "dark_1024x768",
+      "slug": "11_settings"
+    },
+    {
+      "href": "#/compare",
+      "vw": 1024,
+      "vh": 768,
+      "theme": "dark",
+      "docW": 1024,
+      "bodyW": 1024,
+      "wsScrollW": 948,
+      "wsClientW": 948,
+      "pageRight": 1016,
+      "panels": [
+        {
+          "sel": ".compare-main",
+          "exists": true,
+          "visible": true,
+          "left": 76,
+          "right": 1008,
+          "width": 932
+        },
+        {
+          "sel": ".compare-settings",
+          "exists": true,
+          "visible": true,
+          "left": 76,
+          "right": 1008,
+          "width": 932
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 10,
+      "batchEmptyState": "",
+      "mode": "dark_1024x768",
+      "slug": "12_compare"
+    },
+    {
+      "href": "#/library",
+      "vw": 480,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 480,
+      "bodyW": 480,
+      "wsScrollW": 472,
+      "wsClientW": 472,
+      "pageRight": 472,
+      "panels": [
+        {
+          "sel": ".library-tree",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        },
+        {
+          "sel": ".library-center",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        },
+        {
+          "sel": ".library-preview",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": false,
+      "buttons": 31,
+      "batchEmptyState": "",
+      "mode": "dark_480x849",
+      "slug": "01_library"
+    },
+    {
+      "href": "#/generation",
+      "vw": 480,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 480,
+      "bodyW": 480,
+      "wsScrollW": 472,
+      "wsClientW": 472,
+      "pageRight": 472,
+      "panels": [
+        {
+          "sel": ".gen-groups",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        },
+        {
+          "sel": ".gen-center",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        },
+        {
+          "sel": ".gen-params",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": false,
+      "buttons": 4,
+      "batchEmptyState": "",
+      "mode": "dark_480x849",
+      "slug": "02_generation"
+    },
+    {
+      "href": "#/model/inspect",
+      "vw": 480,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 480,
+      "bodyW": 480,
+      "wsScrollW": 472,
+      "wsClientW": 472,
+      "pageRight": 472,
+      "panels": [
+        {
+          "sel": ".inspect-checks",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        },
+        {
+          "sel": ".inspect-center",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        },
+        {
+          "sel": ".inspect-settings",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": false,
+      "buttons": 24,
+      "batchEmptyState": "",
+      "mode": "dark_480x849",
+      "slug": "13_inspect"
+    },
+    {
+      "href": "#/model/rigging",
+      "vw": 480,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 480,
+      "bodyW": 480,
+      "wsScrollW": 472,
+      "wsClientW": 472,
+      "pageRight": 472,
+      "panels": [
+        {
+          "sel": ".rig-tree",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        },
+        {
+          "sel": ".rig-center",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        },
+        {
+          "sel": ".rig-inspector",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": false,
+      "buttons": 46,
+      "batchEmptyState": "",
+      "mode": "dark_480x849",
+      "slug": "03_rigging"
+    },
+    {
+      "href": "#/model/equipment",
+      "vw": 480,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 480,
+      "bodyW": 480,
+      "wsScrollW": 472,
+      "wsClientW": 472,
+      "pageRight": 472,
+      "panels": [
+        {
+          "sel": ".phase-side",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        },
+        {
+          "sel": ".phase-center",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        },
+        {
+          "sel": ".phase-inspector",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": false,
+      "buttons": 17,
+      "batchEmptyState": "",
+      "mode": "dark_480x849",
+      "slug": "04_equipment"
+    },
+    {
+      "href": "#/model/mounts",
+      "vw": 480,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 480,
+      "bodyW": 480,
+      "wsScrollW": 472,
+      "wsClientW": 472,
+      "pageRight": 472,
+      "panels": [
+        {
+          "sel": ".mounts-left",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        },
+        {
+          "sel": ".mounts-center",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        },
+        {
+          "sel": ".mounts-right",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": false,
+      "buttons": 11,
+      "batchEmptyState": "",
+      "mode": "dark_480x849",
+      "slug": "05_mounts"
+    },
+    {
+      "href": "#/animation",
+      "vw": 480,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 480,
+      "bodyW": 480,
+      "wsScrollW": 472,
+      "wsClientW": 472,
+      "pageRight": 472,
+      "panels": [
+        {
+          "sel": ".animation-library",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        },
+        {
+          "sel": ".animation-center",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        },
+        {
+          "sel": ".animation-props",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": false,
+      "buttons": 16,
+      "batchEmptyState": "",
+      "mode": "dark_480x849",
+      "slug": "06_animation"
+    },
+    {
+      "href": "#/render/team-color",
+      "vw": 480,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 480,
+      "bodyW": 480,
+      "wsScrollW": 472,
+      "wsClientW": 472,
+      "pageRight": 472,
+      "panels": [
+        {
+          "sel": ".team-regions",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        },
+        {
+          "sel": ".team-center",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        },
+        {
+          "sel": ".team-inspector",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": false,
+      "buttons": 20,
+      "batchEmptyState": "",
+      "mode": "dark_480x849",
+      "slug": "07_team_color"
+    },
+    {
+      "href": "#/render/export",
+      "vw": 480,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 480,
+      "bodyW": 480,
+      "wsScrollW": 472,
+      "wsClientW": 472,
+      "pageRight": 472,
+      "panels": [
+        {
+          "sel": ".export-actions",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        },
+        {
+          "sel": ".export-center",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        },
+        {
+          "sel": ".export-settings",
+          "exists": true,
+          "visible": true,
+          "left": 0,
+          "right": 472,
+          "width": 472
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": false,
+      "buttons": 10,
+      "batchEmptyState": "",
+      "mode": "dark_480x849",
+      "slug": "08_export"
+    },
+    {
+      "href": "#/batch",
+      "vw": 480,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 480,
+      "bodyW": 480,
+      "wsScrollW": 472,
+      "wsClientW": 472,
+      "pageRight": 472,
+      "panels": [
+        {
+          "sel": ".batch-center",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        },
+        {
+          "sel": ".batch-steps",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": false,
+      "buttons": 25,
+      "batchEmptyState": "",
+      "mode": "dark_480x849",
+      "slug": "09_batch"
+    },
+    {
+      "href": "#/tasks",
+      "vw": 480,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 480,
+      "bodyW": 480,
+      "wsScrollW": 472,
+      "wsClientW": 472,
+      "pageRight": 472,
+      "panels": [
+        {
+          "sel": ".tasks-main",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        },
+        {
+          "sel": ".task-detail",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": false,
+      "buttons": 7,
+      "batchEmptyState": "",
+      "mode": "dark_480x849",
+      "slug": "10_tasks"
+    },
+    {
+      "href": "#/settings",
+      "vw": 480,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 480,
+      "bodyW": 480,
+      "wsScrollW": 472,
+      "wsClientW": 472,
+      "pageRight": 472,
+      "panels": [
+        {
+          "sel": ".settings-nav",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        },
+        {
+          "sel": ".settings-main",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": false,
+      "buttons": 17,
+      "batchEmptyState": "",
+      "mode": "dark_480x849",
+      "slug": "11_settings"
+    },
+    {
+      "href": "#/compare",
+      "vw": 480,
+      "vh": 849,
+      "theme": "dark",
+      "docW": 480,
+      "bodyW": 480,
+      "wsScrollW": 472,
+      "wsClientW": 472,
+      "pageRight": 472,
+      "panels": [
+        {
+          "sel": ".compare-main",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        },
+        {
+          "sel": ".compare-settings",
+          "exists": true,
+          "visible": true,
+          "left": 8,
+          "right": 464,
+          "width": 456
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": false,
+      "buttons": 10,
+      "batchEmptyState": "",
+      "mode": "dark_480x849",
+      "slug": "12_compare"
+    },
+    {
+      "href": "#/library",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "light",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".library-tree",
+          "exists": true,
+          "visible": true,
+          "left": 98,
+          "right": 312,
+          "width": 214
+        },
+        {
+          "sel": ".library-center",
+          "exists": true,
+          "visible": true,
+          "left": 324,
+          "right": 1088,
+          "width": 764
+        },
+        {
+          "sel": ".library-preview",
+          "exists": true,
+          "visible": true,
+          "left": 1100,
+          "right": 1426,
+          "width": 326
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 31,
+      "batchEmptyState": "",
+      "mode": "light_1440x849",
+      "slug": "01_library"
+    },
+    {
+      "href": "#/generation",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "light",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".gen-groups",
+          "exists": true,
+          "visible": true,
+          "left": 100,
+          "right": 342,
+          "width": 242
+        },
+        {
+          "sel": ".gen-center",
+          "exists": true,
+          "visible": true,
+          "left": 354,
+          "right": 1086,
+          "width": 732
+        },
+        {
+          "sel": ".gen-params",
+          "exists": true,
+          "visible": true,
+          "left": 1098,
+          "right": 1424,
+          "width": 326
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 4,
+      "batchEmptyState": "",
+      "mode": "light_1440x849",
+      "slug": "02_generation"
+    },
+    {
+      "href": "#/model/inspect",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "light",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1348,
+      "wsClientW": 1348,
+      "pageRight": 1432,
+      "panels": [
+        {
+          "sel": ".inspect-checks",
+          "exists": true,
+          "visible": true,
+          "left": 100,
+          "right": 386,
+          "width": 286
+        },
+        {
+          "sel": ".inspect-center",
+          "exists": true,
+          "visible": true,
+          "left": 398,
+          "right": 1112,
+          "width": 714
+        },
+        {
+          "sel": ".inspect-settings",
+          "exists": true,
+          "visible": true,
+          "left": 1124,
+          "right": 1416,
+          "width": 292
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 24,
+      "batchEmptyState": "",
+      "mode": "light_1440x849",
+      "slug": "13_inspect"
+    },
+    {
+      "href": "#/model/rigging",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "light",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".rig-tree",
+          "exists": true,
+          "visible": true,
+          "left": 100,
+          "right": 332,
+          "width": 232
+        },
+        {
+          "sel": ".rig-center",
+          "exists": true,
+          "visible": true,
+          "left": 344,
+          "right": 1096,
+          "width": 752
+        },
+        {
+          "sel": ".rig-inspector",
+          "exists": true,
+          "visible": true,
+          "left": 1108,
+          "right": 1424,
+          "width": 316
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 46,
+      "batchEmptyState": "",
+      "mode": "light_1440x849",
+      "slug": "03_rigging"
+    },
+    {
+      "href": "#/model/equipment",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "light",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".phase-side",
+          "exists": true,
+          "visible": true,
+          "left": 100,
+          "right": 350,
+          "width": 250
+        },
+        {
+          "sel": ".phase-center",
+          "exists": true,
+          "visible": true,
+          "left": 362,
+          "right": 1102,
+          "width": 740
+        },
+        {
+          "sel": ".phase-inspector",
+          "exists": true,
+          "visible": true,
+          "left": 1114,
+          "right": 1424,
+          "width": 310
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 17,
+      "batchEmptyState": "",
+      "mode": "light_1440x849",
+      "slug": "04_equipment"
+    },
+    {
+      "href": "#/model/mounts",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "light",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1348,
+      "wsClientW": 1348,
+      "pageRight": 1432,
+      "panels": [
+        {
+          "sel": ".mounts-left",
+          "exists": true,
+          "visible": true,
+          "left": 100,
+          "right": 360,
+          "width": 260
+        },
+        {
+          "sel": ".mounts-center",
+          "exists": true,
+          "visible": true,
+          "left": 372,
+          "right": 1082,
+          "width": 710
+        },
+        {
+          "sel": ".mounts-right",
+          "exists": true,
+          "visible": true,
+          "left": 1094,
+          "right": 1416,
+          "width": 322
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 11,
+      "batchEmptyState": "",
+      "mode": "light_1440x849",
+      "slug": "05_mounts"
+    },
+    {
+      "href": "#/animation",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "light",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".animation-library",
+          "exists": true,
+          "visible": true,
+          "left": 98,
+          "right": 368,
+          "width": 270
+        },
+        {
+          "sel": ".animation-center",
+          "exists": true,
+          "visible": true,
+          "left": 380,
+          "right": 1119,
+          "width": 739
+        },
+        {
+          "sel": ".animation-props",
+          "exists": true,
+          "visible": true,
+          "left": 1131,
+          "right": 1426,
+          "width": 295
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 16,
+      "batchEmptyState": "",
+      "mode": "light_1440x849",
+      "slug": "06_animation"
+    },
+    {
+      "href": "#/render/team-color",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "light",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".team-regions",
+          "exists": true,
+          "visible": true,
+          "left": 100,
+          "right": 350,
+          "width": 250
+        },
+        {
+          "sel": ".team-center",
+          "exists": true,
+          "visible": true,
+          "left": 362,
+          "right": 1120,
+          "width": 758
+        },
+        {
+          "sel": ".team-inspector",
+          "exists": true,
+          "visible": true,
+          "left": 1132,
+          "right": 1424,
+          "width": 292
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 20,
+      "batchEmptyState": "",
+      "mode": "light_1440x849",
+      "slug": "07_team_color"
+    },
+    {
+      "href": "#/render/export",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "light",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1348,
+      "wsClientW": 1348,
+      "pageRight": 1432,
+      "panels": [
+        {
+          "sel": ".export-actions",
+          "exists": true,
+          "visible": true,
+          "left": 100,
+          "right": 350,
+          "width": 250
+        },
+        {
+          "sel": ".export-center",
+          "exists": true,
+          "visible": true,
+          "left": 362,
+          "right": 1112,
+          "width": 750
+        },
+        {
+          "sel": ".export-settings",
+          "exists": true,
+          "visible": true,
+          "left": 1124,
+          "right": 1416,
+          "width": 292
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 10,
+      "batchEmptyState": "",
+      "mode": "light_1440x849",
+      "slug": "08_export"
+    },
+    {
+      "href": "#/batch",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "light",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".batch-center",
+          "exists": true,
+          "visible": true,
+          "left": 100,
+          "right": 1086,
+          "width": 986
+        },
+        {
+          "sel": ".batch-steps",
+          "exists": true,
+          "visible": true,
+          "left": 1098,
+          "right": 1424,
+          "width": 326
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 25,
+      "batchEmptyState": "",
+      "mode": "light_1440x849",
+      "slug": "09_batch"
+    },
+    {
+      "href": "#/tasks",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "light",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".tasks-main",
+          "exists": true,
+          "visible": true,
+          "left": 98,
+          "right": 1070,
+          "width": 972
+        },
+        {
+          "sel": ".task-detail",
+          "exists": true,
+          "visible": true,
+          "left": 1082,
+          "right": 1426,
+          "width": 344
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 7,
+      "batchEmptyState": "",
+      "mode": "light_1440x849",
+      "slug": "10_tasks"
+    },
+    {
+      "href": "#/settings",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "light",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".settings-nav",
+          "exists": true,
+          "visible": true,
+          "left": 84,
+          "right": 302,
+          "width": 218
+        },
+        {
+          "sel": ".settings-main",
+          "exists": true,
+          "visible": true,
+          "left": 314,
+          "right": 1426,
+          "width": 1112
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 10,
+      "batchEmptyState": "",
+      "mode": "light_1440x849",
+      "slug": "11_settings"
+    },
+    {
+      "href": "#/compare",
+      "vw": 1440,
+      "vh": 849,
+      "theme": "light",
+      "docW": 1440,
+      "bodyW": 1440,
+      "wsScrollW": 1356,
+      "wsClientW": 1356,
+      "pageRight": 1440,
+      "panels": [
+        {
+          "sel": ".compare-main",
+          "exists": true,
+          "visible": true,
+          "left": 98,
+          "right": 1130,
+          "width": 1032
+        },
+        {
+          "sel": ".compare-settings",
+          "exists": true,
+          "visible": true,
+          "left": 1140,
+          "right": 1426,
+          "width": 286
+        }
+      ],
+      "statusOverflow": false,
+      "statusAssetTitle": "LongAsset_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB_End",
+      "statusAssetEllipsized": true,
+      "buttons": 10,
+      "batchEmptyState": "",
+      "mode": "light_1440x849",
+      "slug": "12_compare"
+    }
+  ],
+  "screenshots": [
+    "screenshots/chrome_empty_library_1440x849.png",
+    "screenshots/chrome_loading_library_1440x849.png",
+    "screenshots/chrome_error_library_1440x849.png",
+    "screenshots/chrome_01_library_1440x849.png",
+    "screenshots/chrome_02_generation_1440x849.png",
+    "screenshots/chrome_13_inspect_1440x849.png",
+    "screenshots/chrome_03_rigging_1440x849.png",
+    "screenshots/chrome_04_equipment_1440x849.png",
+    "screenshots/chrome_05_mounts_1440x849.png",
+    "screenshots/chrome_06_animation_1440x849.png",
+    "screenshots/chrome_07_team_color_1440x849.png",
+    "screenshots/chrome_08_export_1440x849.png",
+    "screenshots/chrome_09_batch_1440x849.png",
+    "screenshots/chrome_10_tasks_1440x849.png",
+    "screenshots/chrome_11_settings_1440x849.png",
+    "screenshots/chrome_12_compare_1440x849.png",
+    "screenshots/chrome_01_library_1024x768.png",
+    "screenshots/chrome_02_generation_1024x768.png",
+    "screenshots/chrome_13_inspect_1024x768.png",
+    "screenshots/chrome_03_rigging_1024x768.png",
+    "screenshots/chrome_04_equipment_1024x768.png",
+    "screenshots/chrome_05_mounts_1024x768.png",
+    "screenshots/chrome_06_animation_1024x768.png",
+    "screenshots/chrome_07_team_color_1024x768.png",
+    "screenshots/chrome_08_export_1024x768.png",
+    "screenshots/chrome_09_batch_1024x768.png",
+    "screenshots/chrome_10_tasks_1024x768.png",
+    "screenshots/chrome_11_settings_1024x768.png",
+    "screenshots/chrome_12_compare_1024x768.png",
+    "screenshots/chrome_01_library_480x849.png",
+    "screenshots/chrome_02_generation_480x849.png",
+    "screenshots/chrome_13_inspect_480x849.png",
+    "screenshots/chrome_03_rigging_480x849.png",
+    "screenshots/chrome_04_equipment_480x849.png",
+    "screenshots/chrome_05_mounts_480x849.png",
+    "screenshots/chrome_06_animation_480x849.png",
+    "screenshots/chrome_07_team_color_480x849.png",
+    "screenshots/chrome_08_export_480x849.png",
+    "screenshots/chrome_09_batch_480x849.png",
+    "screenshots/chrome_10_tasks_480x849.png",
+    "screenshots/chrome_11_settings_480x849.png",
+    "screenshots/chrome_12_compare_480x849.png",
+    "screenshots/chrome_01_library_1440x849_light.png",
+    "screenshots/chrome_02_generation_1440x849_light.png",
+    "screenshots/chrome_13_inspect_1440x849_light.png",
+    "screenshots/chrome_03_rigging_1440x849_light.png",
+    "screenshots/chrome_04_equipment_1440x849_light.png",
+    "screenshots/chrome_05_mounts_1440x849_light.png",
+    "screenshots/chrome_06_animation_1440x849_light.png",
+    "screenshots/chrome_07_team_color_1440x849_light.png",
+    "screenshots/chrome_08_export_1440x849_light.png",
+    "screenshots/chrome_09_batch_1440x849_light.png",
+    "screenshots/chrome_10_tasks_1440x849_light.png",
+    "screenshots/chrome_11_settings_1440x849_light.png",
+    "screenshots/chrome_12_compare_1440x849_light.png",
+    "screenshots/chrome_repair_candidate_1440x849.png"
+  ],
+  "browser_errors": [],
+  "assets": {
+    "humanoid": "asset_44862df2fec3",
+    "equipment": "asset_ef01eab09c30",
+    "mount": "asset_9fc1d4b58741",
+    "building": "asset_99c617d8af2b"
+  }
+}

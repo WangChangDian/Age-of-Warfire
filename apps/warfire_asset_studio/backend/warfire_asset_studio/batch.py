@@ -11,13 +11,23 @@ import math
 from pathlib import Path
 from typing import Any
 
-from . import db
+from . import asset_governance, db, rig_calibration
 from .config import Settings
 from .glb_inspect import inspect_glb, sha256_file
 from .templates import load_templates
 from .rest_contract import record_sha256, validate_rest_record
 
 STEP_KEYS = ("rig", "equip", "action")
+TWO_HANDED_CONSTRAINT_PARAM = "two_handed_constraint"
+TWO_HANDED_CONSTRAINT_MESSAGE = (
+    "当前版本不支持双手约束：未提供经校准的双手/副手握持元数据与副手插槽约束；"
+    "双手约束请求不会被静默忽略，请分别装配左右手装备后按单手持握预览。"
+)
+TWO_HANDED_CONSTRAINT_RECOVERY = {
+    "label": "分别装配左右手装备并按单手持握预览",
+    "route": "/model/equipment",
+    "action": "open_equipment",
+}
 STATIC_KINDS = {"building", "static", "environment"}
 HUMANOID_KINDS = {"humanoid", "unit", "character"}
 BUILTIN_SLOTS = ("hand.R", "hand.L")
@@ -33,12 +43,22 @@ _RECOVERY_TARGETS = {
     "settings": {"label": "去系统设置检查工具", "route": "/settings", "action": "open_settings"},
     "batch_retry": {"label": "重新预检并重试该行", "route": "/batch", "action": "retry_row"},
     "version_refresh": {"label": "刷新预检并使用最新源版本", "route": "/batch", "action": "refresh_precheck"},
+    "prebind": {"label": "回到绑前校准修正或确认关节标记", "route": "/model/rigging", "action": "open_prebind_calibration"},
+    "asset_wait": {"label": "等待当前任务完成或刷新后重试", "route": "/tasks", "action": "wait_refresh"},
+    "governance": {"label": "查看测试资产治理并修正登记", "route": "/model/inspect", "action": "open_governance"},
+    "retarget": {"label": "回到动作页重新分析并保存骨架映射", "route": "/animation", "action": "analyze_retarget_mapping"},
 }
 
 _RECOVERY_GROUPS = {
     "library": {
         "asset_not_found", "missing_source", "missing_source_version", "version_unavailable",
         "manifest_corrupt", "invalid_source", "source_unreadable",
+    },
+    "prebind": {
+        "prebind_calibration_draft_required", "prebind_calibration_missing",
+        "prebind_confirmation_required", "prebind_calibration_cancelled",
+        "prebind_calibration_version_mismatch", "prebind_calibration_sha_mismatch",
+        "prebind_calibration_template_mismatch", "prebind_calibration_source_missing",
     },
     "rigging": {
         "terminal_multi_armature", "missing_skeleton", "missing_rig", "unweighted_vertices",
@@ -50,6 +70,7 @@ _RECOVERY_GROUPS = {
     "equipment": {
         "missing_equipment", "unknown_equipment", "slot_incompatible", "unknown_socket",
         "grip_uncalibrated", "action_equipment_missing", "no_equipment_selected", "invalid_equipment",
+        "two_handed_constraint_unsupported",
     },
     "animation": {
         "no_actions_selected", "unknown_action", "action_template_mismatch", "missing_tracks",
@@ -60,6 +81,18 @@ _RECOVERY_GROUPS = {
     "settings": {"tool_unavailable"},
     "batch_retry": {"interrupted", "execution_failed", "cancelled"},
     "version_refresh": {"source_version_superseded"},
+    "asset_wait": {"asset_version_busy"},
+    "governance": {
+        "sample_version_mismatch",
+        "sample_missing", "sample_source_missing", "sample_authorization_missing",
+        "sample_duplicate_content", "sample_category_conflict", "sample_category_unconfirmed",
+        "sample_purpose_not_coverage",
+        "sample_sha_mismatch", "sample_diagnostic_missing", "sample_diagnostic_failed",
+    },
+    "retarget": {
+        "retarget_mapping_missing", "retarget_mapping_stale", "retarget_mapping_blocked",
+        "retarget_action_unsupported", "retarget_source_not_skinned", "retarget_mapping_revision_conflict",
+    },
 }
 
 
@@ -68,6 +101,15 @@ def _default_recovery(code: str) -> dict[str, str] | None:
         if code in codes:
             return dict(_RECOVERY_TARGETS[group])
     return None
+
+
+def two_handed_constraint_requested(params: dict[str, Any] | None) -> bool:
+    """True when a caller explicitly asks for the unsupported two-handed constraint."""
+    raw = params if isinstance(params, dict) else {}
+    if TWO_HANDED_CONSTRAINT_PARAM not in raw:
+        return False
+    value = raw.get(TWO_HANDED_CONSTRAINT_PARAM)
+    return value is not None and value is not False
 
 
 def precondition_result(
@@ -155,7 +197,7 @@ def normalize_options(raw: dict[str, Any] | None) -> dict[str, Any]:
             "equipment_defaults": dict(entry.get("equipment_defaults") or {}),
             "actions": list(entry.get("actions") or []) if entry.get("actions") is not None else None,
         })
-    return {
+    result = {
         "steps": steps,
         "rig_template_id": template_id,
         "common_template_confirmed": bool(raw.get("common_template_confirmed", True)),
@@ -167,7 +209,11 @@ def normalize_options(raw: dict[str, Any] | None) -> dict[str, Any]:
         "required_equipment_slots": list(dict.fromkeys(required)),
         "equipment_defaults": equipment_defaults,
         "skip_blocked": bool(raw.get("skip_blocked", True)),
+        "coverage_mode": bool(raw.get("coverage_mode", False)),
     }
+    if TWO_HANDED_CONSTRAINT_PARAM in raw:
+        result[TWO_HANDED_CONSTRAINT_PARAM] = raw.get(TWO_HANDED_CONSTRAINT_PARAM)
+    return result
 
 
 def _resources(settings: Settings) -> dict[str, dict[str, Any]]:
@@ -1030,6 +1076,12 @@ def _validate_action_params(
     definitions = _resources(settings)["actions"]
     equipment = _existing_equipment(manifest)
     template_id = _rig_template_id(manifest, rig, params.get("template_id") if isinstance(params.get("template_id"), str) else None)
+    if two_handed_constraint_requested(params):
+        return _precondition_blocked(
+            "two_handed_constraint_unsupported",
+            TWO_HANDED_CONSTRAINT_MESSAGE,
+            recovery=dict(TWO_HANDED_CONSTRAINT_RECOVERY),
+        ), action_ids, template_id
     explicit_template = str(params.get("template_id") or "").strip()
     if explicit_template and explicit_template != template_id:
         return _precondition_blocked(
@@ -1068,6 +1120,27 @@ def _operation_precondition_decided(
     manifest = payload.get("manifest") if isinstance(payload.get("manifest"), dict) else {}
     state = str(version.get("state") or "")
     glb_path = Path(str(version.get("glb_path") or ""))
+
+    coverage_requested = bool(
+        raw.get("coverage_requested") or raw.get("coverage_sample") or raw.get("coverage_mode")
+    )
+    if asset_governance.asset_requires_gate(settings, asset, coverage_requested=coverage_requested):
+        governance_gate = asset_governance.gate_asset(
+            settings,
+            asset,
+            version,
+            coverage_requested=coverage_requested,
+            version_name=resolved_version,
+        )
+        if not governance_gate.get("ok"):
+            result = _precondition_blocked(
+                str(governance_gate.get("code") or "sample_diagnostic_missing"),
+                str(governance_gate.get("message") or "验收/交付覆盖样本未通过治理门禁"),
+                recovery=governance_gate.get("recovery") or dict(_RECOVERY_TARGETS["governance"]),
+                details={"governance": governance_gate},
+            )
+            result["version"] = resolved_version
+            return result
 
     if op == "rig" and kind in STATIC_KINDS:
         result = _precondition_blocked("static_asset_requires_static_export", "静态建筑/环境资产会跳过骨骼绑定，请直接执行静态导出")
@@ -1219,6 +1292,36 @@ def _operation_precondition_decided(
             operation="rig",
             allow_preview_candidate=allow_preview_candidate,
         )
+        draft_id_raw = str(raw.get("calibration_draft_id") or "").strip()
+        raw_calibration_keys = [
+            key for key in ("calibration_markers", "pre_bind_confirmed", "views_reviewed", "calibration_revision")
+            if key in raw
+        ]
+        if binding["ok"]:
+            calibration_check = rig_calibration.binding_draft_gate(
+                settings,
+                source_has_skin=bool(actual_rig.get("has_skin")),
+                asset_id=str(asset.get("id") or ""),
+                asset_version=resolved_version,
+                source_glb=glb_path,
+                template_id=str(raw.get("template_id") or "standard_humanoid_18") or None,
+                draft_id=draft_id_raw or None,
+            )
+            if not calibration_check.get("ok"):
+                details: dict[str, Any] = {
+                    "pre_bind_calibration": calibration_check.get("assessment"),
+                    "draft_id": draft_id_raw,
+                }
+                if raw_calibration_keys and not draft_id_raw:
+                    details["unexpected_keys"] = raw_calibration_keys
+                result = _precondition_blocked(
+                    str(calibration_check.get("code") or "prebind_calibration_draft_required"),
+                    str(calibration_check.get("message") or "无骨架模型必须先完成服务端绑前校准并显式确认"),
+                    recovery=calibration_check.get("recovery") or dict(_RECOVERY_TARGETS["prebind"]),
+                    details=details,
+                )
+                result["version"] = resolved_version
+                return result
     elif op in {"bone_edit", "weight_edit", "equip", "actions"}:
         binding = _binding_precondition(
             version,
@@ -1268,6 +1371,102 @@ def _operation_precondition_decided(
     })
     result["version"] = resolved_version
     return result
+
+
+def retarget_preview_precondition(
+    settings: Settings,
+    asset_id: str,
+    params: dict[str, Any] | None = None,
+    *,
+    version_name: str | None = None,
+    check_tools: bool = True,
+) -> dict[str, Any]:
+    """Authoritative gate for heterogeneous-skeleton retarget preview jobs.
+
+    Fails closed before any job / version / pointer / cache exists when the
+    skeleton cannot be mapped, when a requested action is unsupported, when no
+    server-side mapping record exists, or when that record is stale against the
+    current asset version / GLB SHA / bytes / source joint set / rule version.
+    """
+    from . import skeleton_retarget
+
+    raw = dict(params or {})
+    asset = db.get_asset(settings, asset_id)
+    if not asset:
+        return _precondition_blocked("asset_not_found", "资产不存在，请返回资产库重新选择")
+    resolved = str(
+        version_name
+        or raw.get("source_version")
+        or raw.get("asset_version")
+        or asset.get("latest_version")
+        or ""
+    )
+    version = db.get_version(settings, asset_id, resolved) if resolved else None
+    if not version:
+        return _precondition_blocked("missing_source_version", "找不到源版本，请刷新资产后重试", details={"version": resolved})
+    state = str(version.get("state") or "")
+    if state == "candidate":
+        return _precondition_blocked("candidate_pending", "这是待人工确认的候选版本，不能作为重定向预览源；请使用已发布版本")
+    if state not in {"published", "imported"}:
+        return _precondition_blocked("version_unavailable", "源版本尚未发布或正在处理中，请等待完成后再继续")
+    glb_path = Path(str(version.get("glb_path") or ""))
+    if not glb_path.is_file():
+        return _precondition_blocked("missing_source", "源版本 GLB 文件缺失")
+    templates = load_templates(settings.templates_path)
+    template_id = skeleton_retarget.TARGET_HUMANOID_TEMPLATE
+    try:
+        report = skeleton_retarget.analyze_skeleton_mapping(glb_path, templates, template_id=template_id)
+    except ValueError as exc:
+        return _precondition_blocked("retarget_source_not_skinned", f"源 GLB 无法分析骨架映射: {exc}")
+    if report.get("status") != "mapped":
+        first = (report.get("blockers") or [{}])[0]
+        blocked_roles = report.get("blocked_roles") or []
+        message = (
+            f"异构骨架无法自动适配：核心角色仅 {report.get('mapped_count')}/{report.get('total_roles')} 可映射"
+            f"（{first.get('role', 'unknown')}: {first.get('message', '')}）；已保留原动作播放，不会创建预览版本"
+        )
+        return _precondition_blocked(
+            "retarget_mapping_blocked", message,
+            details={"blockers": report.get("blockers") or [], "blocked_roles": blocked_roles, "mapped_count": report.get("mapped_count"), "total_roles": report.get("total_roles")},
+        )
+    raw_actions = raw.get("actions")
+    action_ids = [str(item) for item in raw_actions] if isinstance(raw_actions, list) else list(skeleton_retarget.RETARGET_PREVIEW_ACTIONS)
+    try:
+        definitions = skeleton_retarget.resolve_preview_actions(templates, action_ids, template_id)
+    except ValueError as exc:
+        return _precondition_blocked("retarget_action_unsupported", f"重定向预览动作不受支持: {exc}")
+    record = db.get_retarget_mapping(settings, asset_id)
+    gate = skeleton_retarget.mapping_record_state(
+        record,
+        asset_version=resolved,
+        actual_sha256=str((report.get("source") or {}).get("glb_sha256") or ""),
+        actual_bytes=int((report.get("source") or {}).get("bytes") or 0),
+        joint_names=list((report.get("source") or {}).get("joint_names") or []),
+        template_id=template_id,
+    )
+    if not gate.get("ok"):
+        details = {"retarget": {k: v for k, v in gate.items() if k not in {"message"}},
+                   "mapping_sha256": report.get("mapping_sha256"), "record_revision": (record or {}).get("revision")}
+        return _precondition_blocked(str(gate.get("code") or "retarget_mapping_missing"), str(gate.get("message") or "骨架映射记录不可用"), details=details)
+    if str((record or {}).get("report_sha256") or "") != str(report.get("mapping_sha256") or ""):
+        return _precondition_blocked(
+            "retarget_mapping_stale",
+            "已保存的骨架映射与当前服务端重新分析结果不一致，请重新分析并保存映射",
+            details={"mapping_sha256": report.get("mapping_sha256"), "record_report_sha256": (record or {}).get("report_sha256")},
+        )
+    if check_tools:
+        godot_error = _tool_runtime_error(settings, "godot")
+        if godot_error:
+            return _precondition_blocked("tool_unavailable", godot_error, details={"tool": "godot"})
+    return _precondition_ok(details={
+        "version": resolved,
+        "operation": "retarget_preview",
+        "template_id": template_id,
+        "mapping_sha256": report.get("mapping_sha256"),
+        "mapping_revision": (record or {}).get("revision"),
+        "actions": [str(item["id"]) for item in definitions],
+        "preview_actions": [f"was_retarget_{item['id']}" for item in definitions],
+    })
 
 
 def operation_precondition(
@@ -1455,6 +1654,7 @@ def _effective_config(asset: dict[str, Any], options: dict[str, Any], overrides:
         raise BatchError("行级覆盖必须是对象或 null", code="invalid_overrides", status=400)
     override = dict(overrides or {})
     locked = override.get("locked") if isinstance(override.get("locked"), dict) else {}
+    coverage_requested = bool(options.get("coverage_mode", False) or override.get("coverage_sample", False))
     steps = dict(options["steps"])
     civ = str(asset.get("civilization") or "")
     unit_type = str(asset.get("unit_type") or "")
@@ -1522,7 +1722,7 @@ def _effective_config(asset: dict[str, Any], options: dict[str, Any], overrides:
             item = _normalize_equipment_ref(raw)
             if item is not None:
                 equipment[str(slot)] = item
-    return {
+    effective = {
         "asset_id": asset["id"],
         "asset_kind": str(asset.get("kind") or ""),
         "steps": steps,
@@ -1536,7 +1736,13 @@ def _effective_config(asset: dict[str, Any], options: dict[str, Any], overrides:
         "action_policy": action_policy,
         "allow_replace_manual": bool(override.get("allow_replace_manual", options.get("allow_replace_manual", False))),
         "locked": {str(k): bool(v) for k, v in locked.items()},
+        "coverage_requested": coverage_requested,
     }
+    if TWO_HANDED_CONSTRAINT_PARAM in options or TWO_HANDED_CONSTRAINT_PARAM in override:
+        effective[TWO_HANDED_CONSTRAINT_PARAM] = override.get(
+            TWO_HANDED_CONSTRAINT_PARAM, options.get(TWO_HANDED_CONSTRAINT_PARAM)
+        )
+    return effective
 
 
 def _slot_allowed(resources: dict[str, dict[str, Any]], slot: str, equipment: dict[str, Any]) -> bool:
@@ -1655,6 +1861,16 @@ def _resolve_actions(
     sources = {str(a.get("id") or a.get("name")): a for a in existing_details if isinstance(a, dict)}
     policy = effective["action_policy"]
     requested = list(effective.get("actions") or [])
+    if two_handed_constraint_requested(effective):
+        blockers.append("two_handed_constraint_unsupported")
+        operations.append({
+            "step": "action",
+            "action": "blocked",
+            "action_id": "*",
+            "reason_code": "two_handed_constraint_unsupported",
+            "reason": TWO_HANDED_CONSTRAINT_MESSAGE,
+        })
+        return requested, blockers, operations
     if not requested:
         blockers.append("no_actions_selected")
     for action_id in requested:
@@ -1764,7 +1980,9 @@ def precheck_row(
     reasons: list[str] = []
     operations: list[dict[str, Any]] = []
     recovery: dict[str, Any] | None = None
+    governance_state: dict[str, Any] | None = None
     merged_equipment = _existing_equipment(manifest)
+    resolved_equipment_items: list[dict[str, Any]] = []
     has_rig = bool((inspection.get("rig") or {}).get("has_skin")) if isinstance(inspection, dict) else False
 
     def finish_failure(code: str, message: str, *, op_step: str = "*", extra: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -1790,9 +2008,30 @@ def precheck_row(
             "manifest_error": payload_error_message or None,
             "recovery": dict(_default_recovery(code) or {}),
         }
+        if governance_state is not None:
+            result["governance"] = governance_state
         if extra:
             result.update(extra)
         return result
+
+    if selected and version_name and version and not payload_error:
+        governance_state = asset_governance.gate_asset(
+            settings,
+            asset,
+            version,
+            coverage_requested=bool(effective.get("coverage_requested", False)),
+            version_name=version_name,
+        )
+        if not governance_state.get("ok"):
+            return finish_failure(
+                str(governance_state.get("code") or "sample_diagnostic_missing"),
+                str(governance_state.get("message") or "验收/交付覆盖样本未通过治理门禁"),
+                op_step="*",
+                extra={
+                    "governance": governance_state,
+                    "recovery": governance_state.get("recovery") or dict(_RECOVERY_TARGETS["governance"]),
+                },
+            )
 
     if not selected:
         state = "excluded"
@@ -1832,6 +2071,7 @@ def precheck_row(
             "merged_equipment": merged_equipment,
             "manifest_error": None,
             "recovery": None,
+            "governance": governance_state,
         }
     else:
         state = "ready"
@@ -1896,7 +2136,22 @@ def precheck_row(
             elif has_rig:
                 operations.append({"step": "rig", "action": "replace", "template_id": template_id, "reason_code": "force_rebind", "reason": "按请求重绑并检查下游"})
             else:
-                operations.append({"step": "rig", "action": "create", "template_id": template_id, "reason_code": "auto_bind", "reason": "将执行自动绑定与蒙皮"})
+                # Batch rows cannot carry a server-validated calibration draft.
+                # Never enqueue a nested rig job for an unskinned model: the
+                # operator must finish pre-bind calibration and confirmation on
+                # the single-asset rigging page first, then batch the new skinned
+                # version when desired.
+                code = "prebind_calibration_draft_required"
+                message = "无骨架模型不能由批量任务直接自动绑定；请先在骨骼蒙皮页完成绑前校准并显式确认关节标记"
+                blockers.append(code)
+                reasons.append(message)
+                operations.append({
+                    "step": "rig",
+                    "action": "blocked",
+                    "template_id": template_id,
+                    "reason_code": code,
+                    "reason": message,
+                })
         else:
             operations.append({"step": "rig", "action": "skip", "reason_code": "step_disabled", "reason": "未启用绑骨"})
 
@@ -1961,7 +2216,7 @@ def precheck_row(
                             if isinstance(item, dict)
                         ]
                         try:
-                            resolve_equipment_items(
+                            resolved_equipment_items = resolve_equipment_items(
                                 settings,
                                 {"items": validation_items},
                                 allow_empty=True,
@@ -2024,7 +2279,21 @@ def precheck_row(
                 reasons.append("所有启用步骤均可复用，无需写入")
                 recovery = None
 
-    effective["config_hash"] = _config_hash(effective, version_name, resources, merged_equipment)
+    dependencies = _dependency_snapshot(
+        settings,
+        resources,
+        effective,
+        merged_equipment,
+        resolved_equipment_items,
+        version if isinstance(version, dict) else None,
+    )
+    effective["config_hash"] = _config_hash(
+        effective,
+        version_name,
+        resources,
+        merged_equipment,
+        dependencies,
+    )
     return {
         "state": state,
         "reason_code": reason_code,
@@ -2036,8 +2305,205 @@ def precheck_row(
         "has_rig": has_rig,
         "existing_rig_template": manifest.get("rig", {}).get("template_id") if isinstance(manifest.get("rig"), dict) else None,
         "merged_equipment": merged_equipment,
+        "dependencies": dependencies,
+        "config_hash": effective["config_hash"],
         "manifest_error": payload_error_message if payload_error else None,
         "recovery": recovery,
+        "governance": governance_state,
+    }
+
+
+def _content_fingerprint(value: Any) -> str:
+    return hashlib.sha256(_canonical(value).encode("utf-8")).hexdigest()
+
+
+def _file_sha256_optional(path: Path | None) -> str:
+    if path is None:
+        return ""
+    try:
+        return sha256_file(path) if path.is_file() else ""
+    except OSError:
+        return ""
+
+
+def _external_equipment_dependency(
+    settings: Settings,
+    slot: str,
+    item: dict[str, Any],
+    definition: dict[str, Any],
+    source_version: dict[str, Any] | None,
+    resolved_item: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    resolved = resolved_item or {}
+    declared_sha = str(resolved.get("source_glb_sha256") or item.get("source_glb_sha256") or "")
+    relpath = str(resolved.get("source_glb_relpath") or item.get("source_glb_relpath") or "")
+    resolved_path = str(resolved.get("source_glb") or "")
+    declared_path = str(
+        resolved_path
+        or item.get("glb_path")
+        or item.get("source_glb")
+        or definition.get("glb_path")
+        or ""
+    )
+    actual_sha = ""
+    checked_relpath = ""
+    if relpath and isinstance(source_version, dict) and source_version.get("manifest_path"):
+        manifest_dir = Path(str(source_version["manifest_path"])).resolve().parent
+        rel = Path(relpath)
+        if not rel.is_absolute() and ".." not in rel.parts:
+            candidate = (manifest_dir / rel).resolve()
+            if manifest_dir == candidate or manifest_dir in candidate.parents:
+                checked_relpath = relpath
+                actual_sha = _file_sha256_optional(candidate)
+    if not actual_sha and declared_path:
+        candidate = Path(declared_path).expanduser()
+        if not candidate.is_absolute():
+            candidate = settings.repo_root / candidate
+        actual_sha = _file_sha256_optional(candidate.resolve())
+    if not actual_sha and declared_sha:
+        # The resolver already validated and hashed the external file; keeping
+        # that immutable digest still makes a replaced dependency detectable.
+        actual_sha = declared_sha
+    effective_sha = actual_sha or declared_sha
+    payload = {
+        "slot": slot,
+        "declared_sha256": declared_sha,
+        "actual_sha256": actual_sha,
+        "effective_sha256": effective_sha,
+        "source_glb_relpath": relpath,
+        "declared_path": declared_path,
+    }
+    return {**payload, "fingerprint": _content_fingerprint(payload)}
+
+
+def _equipment_dependency_record(
+    settings: Settings,
+    resources: dict[str, dict[str, Any]],
+    slot: str,
+    effective_ref: Any,
+    merged_ref: Any,
+    resolved_item: dict[str, Any] | None,
+    source_version: dict[str, Any] | None,
+    *,
+    equip_enabled: bool,
+) -> dict[str, Any]:
+    resolved = resolved_item or {}
+    # effective_ref uses a small wrapper tuple (present, value) so a literal
+    # null removal can be distinguished from "no override".
+    present_effective, effective_value = effective_ref
+    removal_requested = bool(equip_enabled and present_effective and effective_value is None)
+    if isinstance(merged_ref, dict):
+        item = dict(merged_ref)
+    elif isinstance(resolved, dict) and resolved:
+        item = {**resolved}
+    elif isinstance(effective_value, dict):
+        item = dict(effective_value)
+    elif isinstance(effective_value, str):
+        item = {"equipment_id": effective_value}
+    else:
+        item = {}
+    equipment_id = str(
+        resolved.get("equipment_id")
+        or item.get("equipment_id")
+        or item.get("id")
+        or ""
+    )
+    definition = resources["equipment"].get(equipment_id)
+    if not isinstance(definition, dict):
+        definition = {}
+    socket = resources["sockets"].get(slot)
+    if not isinstance(socket, dict):
+        socket = {}
+    correction = resolved.get("correction") if isinstance(resolved.get("correction"), dict) else item.get("correction")
+    if not isinstance(correction, dict):
+        correction = {}
+    external = _external_equipment_dependency(
+        settings, slot, item, definition, source_version, resolved_item=resolved,
+    )
+    definition_sha = _content_fingerprint(definition) if definition else ""
+    socket_sha = _content_fingerprint(socket) if socket else ""
+    grip_transform = definition.get("grip_transform")
+    grip_sha = _content_fingerprint(grip_transform) if grip_transform is not None else ""
+    dependency_payload = {
+        "equipment_id": equipment_id,
+        "equipment_definition": {
+            "version": str(definition.get("version") or ""),
+            "sha256": definition_sha,
+        },
+        "socket": {
+            "slot": slot,
+            "version": str(socket.get("version") or ""),
+            "sha256": socket_sha,
+        },
+        "grip_transform": grip_transform,
+        "grip_transform_sha256": grip_sha,
+        "external_dependency": external["fingerprint"],
+        "external_dependency_sha256": external.get("effective_sha256") or "",
+        "correction": correction,
+        "removal_requested": removal_requested,
+    }
+    return {
+        **dependency_payload,
+        "equipment_definition_sha256": definition_sha,
+        "socket_sha256": socket_sha,
+        "dependency_fingerprint": _content_fingerprint(dependency_payload),
+        "external_dependency_detail": external,
+    }
+
+
+def _dependency_snapshot(
+    settings: Settings,
+    resources: dict[str, dict[str, Any]],
+    effective: dict[str, Any],
+    merged_equipment: dict[str, Any],
+    resolved_equipment_items: list[dict[str, Any]],
+    source_version: dict[str, Any] | None,
+) -> dict[str, Any]:
+    rig_id = str(effective.get("rig_template_id") or "")
+    rig_template = resources["rigs"].get(rig_id) if rig_id else None
+    rig_template = rig_template if isinstance(rig_template, dict) else {}
+    rig_template_dependency = {
+        "id": rig_id,
+        "version": str(rig_template.get("version") or ""),
+        "content_sha256": _content_fingerprint(rig_template) if rig_template else "",
+    }
+    action_dependencies: dict[str, Any] = {}
+    for action_id in effective.get("actions") or []:
+        key = str(action_id)
+        definition = resources["actions"].get(key)
+        definition = definition if isinstance(definition, dict) else {}
+        action_dependencies[key] = {
+            "id": key,
+            "version": str(definition.get("version") or ""),
+            "content_sha256": _content_fingerprint(definition) if definition else "",
+            "rig_templates": list(definition.get("rig_templates") or []),
+        }
+    resolved_by_slot = {
+        str(item.get("slot")): item
+        for item in (resolved_equipment_items or [])
+        if isinstance(item, dict) and item.get("slot")
+    }
+    effective_equipment = effective.get("equipment") if isinstance(effective.get("equipment"), dict) else {}
+    equip_enabled = bool((effective.get("steps") or {}).get("equip"))
+    slots = sorted(set(merged_equipment) | set(effective_equipment))
+    equipment_dependencies: dict[str, Any] = {}
+    for slot in slots:
+        present_effective = slot in effective_equipment
+        effective_value = effective_equipment.get(slot) if present_effective else None
+        equipment_dependencies[slot] = _equipment_dependency_record(
+            settings,
+            resources,
+            slot,
+            (present_effective, effective_value),
+            merged_equipment.get(slot),
+            resolved_by_slot.get(slot),
+            source_version,
+            equip_enabled=equip_enabled,
+        )
+    return {
+        "rig_template": rig_template_dependency,
+        "actions": action_dependencies,
+        "equipment": equipment_dependencies,
     }
 
 
@@ -2046,6 +2512,7 @@ def _config_hash(
     version_name: str | None,
     resources: dict[str, dict[str, Any]],
     merged_equipment: dict[str, Any] | None = None,
+    dependencies: dict[str, Any] | None = None,
 ) -> str:
     dep_versions: dict[str, Any] = {}
     rig = resources["rigs"].get(effective.get("rig_template_id", ""))
@@ -2060,54 +2527,96 @@ def _config_hash(
             "version": (resources["equipment"].get((item or {}).get("equipment_id", "")) or {}).get("version"),
         }
         for slot, item in (effective.get("equipment") or {}).items()
+        if isinstance(item, dict)
     }
     payload = {
         "effective": effective,
         "version": version_name,
         "deps": dep_versions,
+        "dependencies": dependencies or {},
         "merged_equipment": merged_equipment or {},
     }
     return hashlib.sha256(_canonical(payload).encode("utf-8")).hexdigest()
 
 
-def _stage_fingerprints(effective: dict[str, Any], precheck: dict[str, Any]) -> dict[str, str]:
+def _stage_fingerprints(
+    effective: dict[str, Any],
+    precheck: dict[str, Any],
+    *,
+    asset_version: str | None = None,
+) -> dict[str, str]:
     operations = precheck.get("operations") if isinstance(precheck.get("operations"), list) else []
-    rig_ops = [op for op in operations if isinstance(op, dict) and op.get("step") == "rig" and op.get("action") in {"create", "replace", "remove"}]
-    equip_ops = [op for op in operations if isinstance(op, dict) and op.get("step") == "equip" and op.get("action") in {"create", "replace", "remove"}]
-    action_ops = [op for op in operations if isinstance(op, dict) and op.get("step") == "action" and op.get("action") in {"create", "replace", "remove"}]
+    dependencies = precheck.get("dependencies") if isinstance(precheck.get("dependencies"), dict) else {}
+    template_dependency = dependencies.get("rig_template") if isinstance(dependencies.get("rig_template"), dict) else {}
+    action_dependencies = dependencies.get("actions") if isinstance(dependencies.get("actions"), dict) else {}
+    equipment_dependencies = dependencies.get("equipment") if isinstance(dependencies.get("equipment"), dict) else {}
+    steps = effective.get("steps") if isinstance(effective.get("steps"), dict) else {}
+    # Every input that can change a stage's result is represented in its own
+    # fingerprint (and in the downstream stages where applicable).  Including
+    # the frozen asset version and stage operation decision prevents a mixed
+    # change (for example version switch + action edit) from retaining an
+    # unrelated upstream checkpoint.
+    rig_ops = [op for op in operations if isinstance(op, dict) and op.get("step") == "rig"]
+    equip_ops = [op for op in operations if isinstance(op, dict) and op.get("step") == "equip"]
+    action_ops = [op for op in operations if isinstance(op, dict) and op.get("step") == "action"]
+    template_id = effective.get("rig_template_id")
+    template_version = str(template_dependency.get("version") or "")
+    template_content = str(template_dependency.get("content_sha256") or "")
+    common = {
+        "fingerprint_schema": 2,
+        "asset_id": effective.get("asset_id"),
+        "asset_kind": effective.get("asset_kind"),
+        "asset_version": str(asset_version or ""),
+        "template_id": template_id,
+        "template_version": template_version,
+        "template_content_sha256": template_content,
+        "template_dependency": template_dependency,
+        "locked": effective.get("locked") or {},
+        "coverage_requested": bool(effective.get("coverage_requested", False)),
+    }
     return {
         "rig": hashlib.sha256(_canonical({
-            "template_id": effective.get("rig_template_id"),
+            **common,
+            "step_enabled": bool(steps.get("rig")),
+            "template_source": effective.get("rig_template_source"),
+            "template_ambiguous": bool(effective.get("template_ambiguous", False)),
             "keep_valid_rigs": bool(effective.get("keep_valid_rigs", True)),
             "operations": rig_ops,
         }).encode("utf-8")).hexdigest(),
         "equip": hashlib.sha256(_canonical({
-            "template_id": effective.get("rig_template_id"),
+            **common,
+            "step_enabled": bool(steps.get("equip")),
             "equipment": effective.get("equipment") or {},
             "merged_equipment": precheck.get("merged_equipment") or {},
             "required_equipment_slots": effective.get("required_equipment_slots") or [],
+            "equipment_dependencies": equipment_dependencies,
             "operations": equip_ops,
         }).encode("utf-8")).hexdigest(),
         "action": hashlib.sha256(_canonical({
-            "template_id": effective.get("rig_template_id"),
+            **common,
+            "step_enabled": bool(steps.get("action")),
             "actions": effective.get("actions") or [],
+            "action_dependencies": action_dependencies,
+            "equipment_dependencies": equipment_dependencies,
             "action_policy": effective.get("action_policy") or "only_missing",
             "allow_replace_manual": bool(effective.get("allow_replace_manual", False)),
             "operations": action_ops,
         }).encode("utf-8")).hexdigest(),
     }
 
-
 def _batch_job_params(snapshot: dict[str, Any], row: dict[str, Any], precheck: dict[str, Any], *, preview: bool = False) -> dict[str, Any]:
     effective = dict(precheck.get("effective") or {})
+    asset_version = str(row.get("asset_version") or row.get("source_version") or "").strip()
     return {
         "snapshot_id": snapshot["id"],
         "asset_id": row["asset_id"],
         "asset_version": row.get("asset_version"),
         "revision": snapshot.get("revision"),
         "effective": effective,
+        "config_hash": effective.get("config_hash"),
+        "dependency_fingerprints": precheck.get("dependencies") or {},
         "precheck": precheck,
-        "stage_fingerprints": _stage_fingerprints(effective, precheck),
+        "stage_fingerprints": _stage_fingerprints(effective, precheck, asset_version=asset_version),
         "preview": bool(preview),
     }
 
@@ -2125,6 +2634,101 @@ def _filter_batch_checkpoint(checkpoint: dict[str, Any] | None, stages: list[str
             if any(str(key).startswith(prefix) for prefix in prefixes):
                 data.pop(key, None)
     return {"completed": completed, "data": data}
+
+
+def _job_frozen_asset_version(job: dict[str, Any]) -> str:
+    params = job.get("params") if isinstance(job.get("params"), dict) else {}
+    return str(params.get("asset_version") or params.get("source_version") or "").strip()
+
+
+def active_asset_version_job(
+    settings: Settings,
+    asset_id: str | None,
+    asset_version: str | None,
+    *,
+    exclude_job_id: str | None = None,
+    active_jobs: list[dict[str, Any]] | None = None,
+) -> dict[str, Any] | None:
+    """Return a queued/running writer for the same asset version, if any.
+
+    This is the single busy gate shared by batch planning, row retry,
+    retry_precondition and the non-batch retry API.  The current job itself is
+    excluded so a caller can distinguish retryability from another writer.
+    """
+    target_asset = str(asset_id or "").strip()
+    target_version = str(asset_version or "").strip()
+    if not target_asset or not target_version:
+        return None
+    jobs = active_jobs
+    if jobs is None:
+        jobs = db.list_jobs(settings, state="queued") + db.list_jobs(settings, state="running")
+    ordered = sorted(
+        (job for job in jobs if isinstance(job, dict)),
+        key=lambda job: (str(job.get("created_at") or ""), str(job.get("id") or "")),
+    )
+    for job in ordered:
+        if exclude_job_id and str(job.get("id") or "") == str(exclude_job_id):
+            continue
+        if str(job.get("asset_id") or "") != target_asset:
+            continue
+        if _job_frozen_asset_version(job) != target_version:
+            continue
+        if str(job.get("state") or "") not in {"queued", "running"}:
+            continue
+        return job
+    return None
+
+
+def _asset_version_busy_message(
+    asset_id: str,
+    asset_version: str,
+    busy_job: dict[str, Any],
+) -> str:
+    return (
+        f"资产版本已有写入任务运行中: {asset_id} {asset_version}"
+        f"（任务 {busy_job.get('id')}，{busy_job.get('state')}）；"
+        "请等待当前任务完成或刷新后重试"
+    )
+
+
+def _asset_version_busy_details(
+    asset_id: str,
+    asset_version: str,
+    busy_job: dict[str, Any],
+) -> dict[str, Any]:
+    return {
+        "asset_id": asset_id,
+        "asset_version": asset_version,
+        "busy_job_id": str(busy_job.get("id") or ""),
+        "busy_state": str(busy_job.get("state") or ""),
+        "recovery": dict(_RECOVERY_TARGETS["asset_wait"]),
+    }
+
+
+def _asset_version_busy_error(
+    asset_id: str,
+    asset_version: str,
+    busy_job: dict[str, Any],
+) -> BatchError:
+    return BatchError(
+        _asset_version_busy_message(asset_id, asset_version, busy_job),
+        code="asset_version_busy",
+        status=409,
+        details=_asset_version_busy_details(asset_id, asset_version, busy_job),
+    )
+
+
+def _asset_version_busy_precondition(
+    asset_id: str,
+    asset_version: str,
+    busy_job: dict[str, Any],
+) -> dict[str, Any]:
+    return _precondition_blocked(
+        "asset_version_busy",
+        _asset_version_busy_message(asset_id, asset_version, busy_job),
+        recovery=dict(_RECOVERY_TARGETS["asset_wait"]),
+        details=_asset_version_busy_details(asset_id, asset_version, busy_job),
+    )
 
 
 def _row_recovery(row: dict[str, Any]) -> dict[str, Any] | None:
@@ -2420,6 +3024,35 @@ def plan_jobs(
         and isinstance(r.get("precheck"), dict) and r["precheck"].get("state") == "ready"
     ]
     blocked_rows = [r for r in snapshot["rows"] if r.get("selected") and r.get("state") == "blocked"]
+    if options.get("coverage_mode") and blocked_rows:
+        governance_blocked = [
+            row for row in blocked_rows
+            if str((row.get("precheck") or {}).get("reason_code") or "").startswith("sample_")
+            or isinstance((row.get("precheck") or {}).get("governance"), dict)
+            and not ((row.get("precheck") or {}).get("governance") or {}).get("ok", True)
+        ]
+        if governance_blocked:
+            first = governance_blocked[0]
+            precheck = first.get("precheck") or {}
+            code = str(precheck.get("reason_code") or "sample_diagnostic_missing")
+            message = str(precheck.get("reason") or "验收/交付覆盖批次未通过测试资产治理门禁")
+            raise BatchError(
+                message,
+                code=code,
+                status=409,
+                details={
+                    "rows": [
+                        {
+                            "asset_id": row.get("asset_id"),
+                            "reason_code": (row.get("precheck") or {}).get("reason_code"),
+                            "reason": (row.get("precheck") or {}).get("reason"),
+                            "recovery": (row.get("precheck") or {}).get("recovery"),
+                        }
+                        for row in governance_blocked
+                    ],
+                    "recovery": precheck.get("recovery") or dict(_RECOVERY_TARGETS["governance"]),
+                },
+            )
     if not options.get("skip_blocked", True) and blocked_rows:
         raise BatchError(
             "存在待处理项，且未启用跳过异常策略",
@@ -2440,13 +3073,15 @@ def plan_jobs(
             raise BatchError("输入或配置已变化，请重新预览首件", code="preview_stale", status=409)
     # Serialize writes for the same asset version across all queued/running jobs.
     active_jobs = db.list_jobs(settings, state="queued") + db.list_jobs(settings, state="running")
-    active_pairs = {
-        (j.get("asset_id"), (j.get("params") or {}).get("asset_version") or (j.get("params") or {}).get("source_version"))
-        for j in active_jobs
-    }
     for row in ready_rows:
-        if (row["asset_id"], row.get("asset_version")) in active_pairs:
-            raise BatchError(f"资产版本已有写入任务运行中: {row['asset_id']} {row.get('asset_version')}", code="asset_version_busy", status=409)
+        busy_job = active_asset_version_job(
+            settings,
+            row["asset_id"],
+            row.get("asset_version"),
+            active_jobs=active_jobs,
+        )
+        if busy_job is not None:
+            raise _asset_version_busy_error(str(row["asset_id"]), str(row.get("asset_version") or ""), busy_job)
     jobs: list[dict[str, Any]] = []
     for row in ready_rows:
         precheck = dict(row.get("precheck") or {})
@@ -2487,6 +3122,14 @@ def retry_row(settings: Settings, snapshot_id: str, asset_id: str) -> tuple[dict
         raise BatchError("该行已排除，不能重试", code="row_excluded", status=409)
     options = normalize_options(snapshot.get("options"))
     existing_job = db.get_job(settings, str(row.get("job_id") or "")) if row.get("job_id") else None
+    busy_job = active_asset_version_job(
+        settings,
+        asset_id,
+        row.get("asset_version"),
+        exclude_job_id=str(row.get("job_id") or "") or None,
+    )
+    if busy_job is not None:
+        raise _asset_version_busy_error(asset_id, str(row.get("asset_version") or ""), busy_job)
     owned_versions = _checkpoint_versions(existing_job)
     precheck = precheck_row(
         settings,
@@ -2516,10 +3159,19 @@ def retry_row(settings: Settings, snapshot_id: str, asset_id: str) -> tuple[dict
             status=409,
             details={"asset_id": asset_id, "reason": message, "recovery": precheck.get("recovery")},
         )
+    busy_job = active_asset_version_job(
+        settings,
+        asset_id,
+        row.get("asset_version"),
+        exclude_job_id=str(row.get("job_id") or "") or None,
+    )
+    if busy_job is not None:
+        raise _asset_version_busy_error(asset_id, str(row.get("asset_version") or ""), busy_job)
     params = _batch_job_params(snapshot, row, precheck, preview=False)
     job_id = row.get("job_id")
     job: dict[str, Any] | None = None
     changed_stages: list[str] = []
+    config_hash_changed = False
     if job_id:
         current_job = existing_job
         if not current_job:
@@ -2531,10 +3183,27 @@ def retry_row(settings: Settings, snapshot_id: str, asset_id: str) -> tuple[dict
                 status=409,
             )
         old_params = current_job.get("params") if isinstance(current_job.get("params"), dict) else {}
+        old_precheck = old_params.get("precheck") if isinstance(old_params.get("precheck"), dict) else {}
+        old_effective = old_params.get("effective") if isinstance(old_params.get("effective"), dict) else {}
+        new_effective = precheck.get("effective") if isinstance(precheck.get("effective"), dict) else {}
+        old_hash = str(
+            old_effective.get("config_hash")
+            or (old_precheck.get("effective") or {}).get("config_hash")
+            or old_precheck.get("config_hash")
+            or old_params.get("config_hash")
+            or ""
+        )
+        new_hash = str(new_effective.get("config_hash") or precheck.get("config_hash") or "")
         old_fp = old_params.get("stage_fingerprints") if isinstance(old_params.get("stage_fingerprints"), dict) else {}
         new_fp = params.get("stage_fingerprints") or {}
         changed_stages = [stage for stage in ("rig", "equip", "action") if old_fp.get(stage) != new_fp.get(stage)]
-        if not old_fp:
+        config_hash_changed = bool(old_hash != new_hash)
+        if not old_fp or not old_hash or not new_hash:
+            changed_stages = ["rig", "equip", "action"]
+        elif config_hash_changed and not changed_stages:
+            # A field changed in the canonical configuration without a
+            # recognized stage delta.  Fail safe: never retain a checkpoint
+            # whose dependency state cannot be confirmed.
             changed_stages = ["rig", "equip", "action"]
         if "rig" in changed_stages:
             changed_stages = ["rig", "equip", "action"]
@@ -2573,11 +3242,14 @@ def retry_row(settings: Settings, snapshot_id: str, asset_id: str) -> tuple[dict
         counts_json=json.dumps(snapshot_after["counts"], ensure_ascii=False, separators=(",", ":")),
     )
     if changed_stages and job_id:
+        message = "重试已重新预检，并失效变更阶段检查点: " + ", ".join(changed_stages)
+        if config_hash_changed:
+            message += "（config_hash 变化）"
         db.append_event(
             settings,
             job["id"],
             event_type="retry",
-            message="重试已重新预检，并失效变更阶段检查点: " + ", ".join(changed_stages),
+            message=message,
         )
     return job, get_snapshot(settings, snapshot_id)
 
@@ -2653,6 +3325,15 @@ def retry_precondition(settings: Settings, job: dict[str, Any]) -> dict[str, Any
         asset = db.get_asset(settings, asset_id)
         if not asset:
             return _precondition_blocked("asset_not_found", "批次资产不存在，请返回资产库重新选择")
+        version_name = str(row.get("asset_version") or params.get("asset_version") or "")
+        busy_job = active_asset_version_job(
+            settings,
+            asset_id,
+            version_name,
+            exclude_job_id=str(job.get("id") or "") or None,
+        )
+        if busy_job is not None:
+            return _asset_version_busy_precondition(asset_id, version_name, busy_job)
         precheck = precheck_row(
             settings,
             asset,
@@ -2673,16 +3354,37 @@ def retry_precondition(settings: Settings, job: dict[str, Any]) -> dict[str, Any
                 recovery=precheck.get("recovery") if isinstance(precheck.get("recovery"), dict) else None,
             )
         return _precondition_ok(details={"asset_id": asset_id, "row_state": row.get("state")})
-    if str(job.get("type") or "") not in PRECONDITION_JOB_OPERATIONS or not job.get("asset_id"):
+    job_type = str(job.get("type") or "")
+    asset_id = str(job.get("asset_id") or "").strip()
+    # retarget_preview is a gated writer: it shares the asset-exists, busy and
+    # latest/source_version_superseded checks with the other preconditioned jobs,
+    # then applies the retarget-specific gate on top.
+    preconditioned = job_type in PRECONDITION_JOB_OPERATIONS or job_type == "retarget_preview"
+    if not asset_id:
         return _precondition_ok()
-    asset = db.get_asset(settings, str(job["asset_id"]))
-    if not asset:
+    asset = db.get_asset(settings, asset_id)
+    if preconditioned and not asset:
         return _precondition_blocked("asset_not_found", "资产不存在，请返回资产库重新选择")
     params = job.get("params") if isinstance(job.get("params"), dict) else {}
-    version_name = str(
-        params.get("source_version")
-        or resolve_source_version_name(settings, asset, str(job.get("type")), params)
+    version_name = str(params.get("source_version") or params.get("asset_version") or "").strip()
+    if not version_name and asset:
+        if job_type == "retarget_preview":
+            version_name = str(asset.get("latest_version") or "")
+        else:
+            version_name = str(resolve_source_version_name(settings, asset, job_type, params))
+    busy_job = active_asset_version_job(
+        settings,
+        asset_id,
+        version_name,
+        exclude_job_id=str(job.get("id") or "") or None,
     )
+    if busy_job is not None:
+        return _asset_version_busy_precondition(asset_id, version_name, busy_job)
+    # Non-writer jobs (inspect/render/etc.) still share the same busy gate
+    # above when they carry a frozen asset version, but keep their existing
+    # operation-specific retry behaviour once the version is idle.
+    if not preconditioned or not asset:
+        return _precondition_ok()
     latest = str(asset.get("latest_version") or "")
     if latest and version_name and version_name != latest:
         return _precondition_blocked(
@@ -2690,10 +3392,19 @@ def retry_precondition(settings: Settings, job: dict[str, Any]) -> dict[str, Any
             f"任务冻结的源版本 {version_name} 已被新版本 {latest} 取代，请返回资产库重新选择最新版本",
             recovery=dict(_RECOVERY_TARGETS["library"]),
         )
+    if job_type == "retarget_preview":
+        # Shared latest/source checks passed: now apply the authoritative retarget gate
+        # (missing/stale/blocked mapping or unsupported actions) BEFORE re-queuing.
+        retarget_gate = retarget_preview_precondition(
+            settings, asset_id, params, version_name=version_name,
+        )
+        if not retarget_gate.get("ok"):
+            return retarget_gate
+        return _precondition_ok(details=retarget_gate.get("details"))
     result = operation_precondition(
         settings,
-        str(job["asset_id"]),
-        str(job.get("type")),
+        asset_id,
+        job_type,
         params,
         version_name=version_name,
     )

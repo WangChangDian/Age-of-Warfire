@@ -1,0 +1,865 @@
+{
+  "schema_version": 1,
+  "ledger_version": "was-test-asset-ledger-v1",
+  "diagnostic_rule_version": "was-test-asset-diagnostics-v1",
+  "asset_root": "WarfireAssetStudio/测试GLB模型",
+  "records": [
+    {
+      "sample_id": "sample.egypt.sword_shield.textured",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/剑盾兵/textured_mesh (1).glb",
+      "sha256": "e3d8a1e18789a2d68f79764e27b3a481124372b56f2a9629539221945b8c5335",
+      "bytes": 4943004,
+      "category": "sword_shield_infantry",
+      "category_status": "unconfirmed",
+      "role": "textured_source",
+      "purpose": "diagnostic_only",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "structural",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "e3d8a1e18789a2d68f79764e27b3a481124372b56f2a9629539221945b8c5335",
+        "bytes": 4943004,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 25402,
+          "triangle_count": 40000,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 1,
+          "texture_count": 1,
+          "image_count": 1,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 40000,
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        },
+        "binding": {
+          "status": "not_applicable",
+          "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+        },
+        "errors": [],
+        "warnings": [
+          "GLB 没有骨架/蒙皮"
+        ]
+      }
+    },
+    {
+      "sample_id": "sample.egypt.sword_shield.white",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/剑盾兵/white_mesh (2).glb",
+      "sha256": "ea23d9f21c5d9615466db0dbd664ddab16020a0103975f383b4d3f8dc5b8dd1b",
+      "bytes": 4184296,
+      "category": "sword_shield_infantry",
+      "category_status": "unconfirmed",
+      "role": "white_source",
+      "purpose": "diagnostic_only",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "structural",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "ea23d9f21c5d9615466db0dbd664ddab16020a0103975f383b4d3f8dc5b8dd1b",
+        "bytes": 4184296,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 87148,
+          "triangle_count": 174308,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 0,
+          "texture_count": 0,
+          "image_count": 0,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 174308,
+          "boundary_edges": 6,
+          "degenerate_triangles": 6,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        },
+        "binding": {
+          "status": "not_applicable",
+          "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+        },
+        "errors": [],
+        "warnings": [
+          "网格存在 6 条边界边（可能是开口/破洞，或独立开口部件）",
+          "网格存在 6 个退化三角面",
+          "未声明材质：使用 glTF 默认材质（无贴图白模），可进入绑定/修复但不会推断屏幕颜色",
+          "GLB 没有骨架/蒙皮"
+        ]
+      }
+    },
+    {
+      "sample_id": "sample.egypt.meshy_52_bone",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/士兵/Meshy_AI_textured_mesh_20261228_animate.glb",
+      "sha256": "df7ccca1d840cc6c242a44c3b82c49c0e46a67d5e483a8ed1dde7aafa42b5655",
+      "bytes": 4766444,
+      "category": "humanoid_mixamo_52",
+      "category_status": "unconfirmed",
+      "role": "animated_52_bone",
+      "purpose": "diagnostic_only",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "structural",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "df7ccca1d840cc6c242a44c3b82c49c0e46a67d5e483a8ed1dde7aafa42b5655",
+        "bytes": 4766444,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 24713,
+          "triangle_count": 40000,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 1,
+          "texture_count": 1,
+          "image_count": 1,
+          "animation_count": 2,
+          "skin_count": 1
+        },
+        "topology": {
+          "triangles": 40000,
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": true,
+          "joint_count": 52,
+          "binding_mode": "single_skin",
+          "rest_metadata_status": "missing",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 2,
+          "names": [
+            "Running",
+            "Walking"
+          ],
+          "items": [
+            {
+              "name": "Running",
+              "channels": 156,
+              "duration_seconds": 0.633333
+            },
+            {
+              "name": "Walking",
+              "channels": 156,
+              "duration_seconds": 1.033333
+            }
+          ]
+        },
+        "binding": {
+          "status": "structural_only",
+          "reason": "源 GLB 已含 52 骨/2 动作；已完成结构诊断，本批未执行 Blender 权重实机诊断"
+        },
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "sample_id": "sample.egypt.soldier.textured",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/士兵/textured_mesh.glb",
+      "sha256": "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8",
+      "bytes": 4274744,
+      "category": "soldier",
+      "category_status": "unconfirmed",
+      "role": "textured_source",
+      "purpose": "diagnostic_only",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "structural",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8",
+        "bytes": 4274744,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 24696,
+          "triangle_count": 40000,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 1,
+          "texture_count": 1,
+          "image_count": 1,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 40000,
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        },
+        "binding": {
+          "status": "not_applicable",
+          "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+        },
+        "errors": [],
+        "warnings": [
+          "GLB 没有骨架/蒙皮"
+        ]
+      }
+    },
+    {
+      "sample_id": "sample.egypt.soldier.white",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/士兵/white_mesh.glb",
+      "sha256": "22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291",
+      "bytes": 3719000,
+      "category": "soldier",
+      "category_status": "unconfirmed",
+      "role": "white_source",
+      "purpose": "diagnostic_only",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "structural",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291",
+        "bytes": 3719000,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 77455,
+          "triangle_count": 154918,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 0,
+          "texture_count": 0,
+          "image_count": 0,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 154918,
+          "boundary_edges": 3,
+          "degenerate_triangles": 3,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        },
+        "binding": {
+          "status": "not_applicable",
+          "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+        },
+        "errors": [],
+        "warnings": [
+          "网格存在 3 条边界边（可能是开口/破洞，或独立开口部件）",
+          "网格存在 3 个退化三角面",
+          "未声明材质：使用 glTF 默认材质（无贴图白模），可进入绑定/修复但不会推断屏幕颜色",
+          "GLB 没有骨架/蒙皮"
+        ]
+      }
+    },
+    {
+      "sample_id": "sample.egypt.building.textured",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/建筑/textured_mesh (3).glb",
+      "sha256": "5c9115a56fa85c94cf869817a7e7bf5723ece2ecc23d04f24fe13686150a7b4a",
+      "bytes": 5381672,
+      "category": "building",
+      "category_status": "unconfirmed",
+      "role": "static_textured",
+      "purpose": "acceptance_coverage",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "structural",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "5c9115a56fa85c94cf869817a7e7bf5723ece2ecc23d04f24fe13686150a7b4a",
+        "bytes": 5381672,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 29559,
+          "triangle_count": 40000,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 1,
+          "texture_count": 1,
+          "image_count": 1,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 40000,
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        },
+        "binding": {
+          "status": "not_applicable",
+          "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+        },
+        "errors": [],
+        "warnings": [
+          "GLB 没有骨架/蒙皮"
+        ]
+      }
+    },
+    {
+      "sample_id": "sample.egypt.building.white",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/建筑/white_mesh (4).glb",
+      "sha256": "c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6",
+      "bytes": 58814128,
+      "category": "building",
+      "category_status": "unconfirmed",
+      "role": "static_white",
+      "purpose": "acceptance_coverage",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "structural",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6",
+        "bytes": 58814128,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 1225268,
+          "triangle_count": 2450558,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 0,
+          "texture_count": 0,
+          "image_count": 0,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 2450558,
+          "boundary_edges": 27,
+          "degenerate_triangles": 123,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        },
+        "binding": {
+          "status": "not_applicable",
+          "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+        },
+        "errors": [],
+        "warnings": [
+          "网格存在 27 条边界边（可能是开口/破洞，或独立开口部件）",
+          "网格存在 123 个退化三角面",
+          "未声明材质：使用 glTF 默认材质（无贴图白模），可进入绑定/修复但不会推断屏幕颜色",
+          "GLB 没有骨架/蒙皮"
+        ]
+      }
+    },
+    {
+      "sample_id": "sample.egypt.elephant.textured",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/战象/textured_mesh (3).glb",
+      "sha256": "5c9115a56fa85c94cf869817a7e7bf5723ece2ecc23d04f24fe13686150a7b4a",
+      "bytes": 5381672,
+      "category": "elephant",
+      "category_status": "unconfirmed",
+      "role": "body_unspecified",
+      "purpose": "acceptance_coverage",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "structural",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "5c9115a56fa85c94cf869817a7e7bf5723ece2ecc23d04f24fe13686150a7b4a",
+        "bytes": 5381672,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 29559,
+          "triangle_count": 40000,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 1,
+          "texture_count": 1,
+          "image_count": 1,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 40000,
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        },
+        "binding": {
+          "status": "not_applicable",
+          "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+        },
+        "errors": [],
+        "warnings": [
+          "GLB 没有骨架/蒙皮"
+        ]
+      }
+    },
+    {
+      "sample_id": "sample.egypt.elephant.white",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/战象/white_mesh (4).glb",
+      "sha256": "c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6",
+      "bytes": 58814128,
+      "category": "elephant",
+      "category_status": "unconfirmed",
+      "role": "body_unspecified",
+      "purpose": "acceptance_coverage",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "structural",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6",
+        "bytes": 58814128,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 1225268,
+          "triangle_count": 2450558,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 0,
+          "texture_count": 0,
+          "image_count": 0,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 2450558,
+          "boundary_edges": 27,
+          "degenerate_triangles": 123,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        },
+        "binding": {
+          "status": "not_applicable",
+          "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+        },
+        "errors": [],
+        "warnings": [
+          "网格存在 27 条边界边（可能是开口/破洞，或独立开口部件）",
+          "网格存在 123 个退化三角面",
+          "未声明材质：使用 glTF 默认材质（无贴图白模），可进入绑定/修复但不会推断屏幕颜色",
+          "GLB 没有骨架/蒙皮"
+        ]
+      }
+    }
+  ],
+  "coverage_requirements": [
+    {
+      "requirement_id": "coverage.building.independent",
+      "kind": "acceptance",
+      "label": "独立建筑 GLB",
+      "category": "building",
+      "roles": [
+        "static_textured",
+        "static_white",
+        "static_building"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "structural"
+    },
+    {
+      "requirement_id": "coverage.elephant.body",
+      "kind": "acceptance",
+      "label": "独立战象（躯干）",
+      "category": "elephant",
+      "roles": [
+        "body",
+        "body_unspecified",
+        "body_controls"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "binding_required"
+    },
+    {
+      "requirement_id": "coverage.elephant.trunk",
+      "kind": "acceptance",
+      "label": "战象象鼻控制/验收（单列）",
+      "category": "elephant",
+      "roles": [
+        "trunk",
+        "trunk_controlled",
+        "trunk_controls"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "binding_required"
+    },
+    {
+      "requirement_id": "coverage.horse.riderless",
+      "kind": "acceptance",
+      "label": "无骑手战马",
+      "category": "horse",
+      "roles": [
+        "riderless",
+        "riderless_mount",
+        "horse_body"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "binding_required"
+    },
+    {
+      "requirement_id": "coverage.chariot.independent",
+      "kind": "acceptance",
+      "label": "独立战车",
+      "category": "chariot",
+      "roles": [
+        "vehicle",
+        "chariot_body"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "binding_required"
+    },
+    {
+      "requirement_id": "coverage.sword",
+      "kind": "acceptance",
+      "label": "独立剑",
+      "category": "sword",
+      "roles": [
+        "weapon",
+        "sword"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "structural"
+    },
+    {
+      "requirement_id": "coverage.shield",
+      "kind": "acceptance",
+      "label": "独立盾",
+      "category": "shield",
+      "roles": [
+        "shield"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "structural"
+    },
+    {
+      "requirement_id": "coverage.scabbard",
+      "kind": "acceptance",
+      "label": "独立剑鞘",
+      "category": "scabbard",
+      "roles": [
+        "sheath",
+        "scabbard"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "structural"
+    },
+    {
+      "requirement_id": "coverage.farmer.wide_clothing",
+      "kind": "acceptance",
+      "label": "宽衣农民",
+      "category": "farmer",
+      "roles": [
+        "wide_clothing",
+        "wide_clothed_farmer"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "binding_required"
+    },
+    {
+      "requirement_id": "diagnostic.sword_shield",
+      "kind": "diagnostic",
+      "label": "剑盾兵（贴图/白模）结构诊断",
+      "category": "sword_shield_infantry",
+      "roles": [
+        "textured_source",
+        "white_source"
+      ],
+      "required": false,
+      "recovery": {
+        "label": "保留并复核诊断证据",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "structural"
+    },
+    {
+      "requirement_id": "diagnostic.soldier",
+      "kind": "diagnostic",
+      "label": "士兵（贴图/白模）结构诊断",
+      "category": "soldier",
+      "roles": [
+        "textured_source",
+        "white_source"
+      ],
+      "required": false,
+      "recovery": {
+        "label": "保留并复核诊断证据",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "structural"
+    },
+    {
+      "requirement_id": "diagnostic.meshy_52_bone",
+      "kind": "diagnostic",
+      "label": "Meshy 52 骨自带动作诊断",
+      "category": "humanoid_mixamo_52",
+      "roles": [
+        "animated_52_bone"
+      ],
+      "required": false,
+      "recovery": {
+        "label": "保留并复核诊断证据",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "structural"
+    }
+  ],
+  "diagnostic_policy_by_category": {
+    "building": "structural",
+    "elephant": "binding_required",
+    "horse": "binding_required",
+    "chariot": "binding_required",
+    "sword": "structural",
+    "shield": "structural",
+    "scabbard": "structural",
+    "farmer": "binding_required",
+    "sword_shield_infantry": "structural",
+    "soldier": "structural",
+    "humanoid_mixamo_52": "structural"
+  }
+}

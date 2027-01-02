@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import fcntl
 import hashlib
 import json
@@ -17,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from . import batch, db
+from . import asset_governance, batch, db, rig_calibration, skeleton_retarget
 from .config import Settings
 from .environment import effective_tool_path, require_godot_runtime, require_verified_blender_runtime
 from .glb_inspect import (
@@ -28,17 +29,24 @@ from .glb_inspect import (
     sha256_file,
     validate_rest_record_against_glb,
 )
-from .godot_verify import GODOT_ANIMATION_VERIFY_RULE_VERSION, verify_glb
-from .godot_sprite_verify import verify_sprite_atlas
+from .godot_verify import (
+    EQUIPMENT_GRIP_DRIFT_LIMIT_M,
+    EQUIPMENT_SWITCH_HAND_RELEASE_MIN_M,
+    GODOT_ANIMATION_VERIFY_RULE_VERSION,
+    verify_glb,
+)
+from .godot_sprite_verify import GODOT_SPRITE_VERIFY_RULE_VERSION, verify_sprite_atlas
 from .rest_contract import REST_RULE_VERSION, REST_SCHEMA_VERSION, record_sha256, validate_rest_record
 from .subprocess_env import blender_script_command, clean_subprocess_env
 from .templates import load_templates, template_by_id
 
 TOOLCHAIN_SIGNATURE = "was-p2-blender53-godot48-r8"
+RETARGET_PREVIEW_OPERATION = skeleton_retarget.RETARGET_PREVIEW_OPERATION
+RETARGET_ALGORITHM = "skeleton-retarget-preview-v1"
 GODOT_DURATION_TOLERANCE_SECONDS = 0.01
-EQUIPMENT_ALGORITHM = "apply-equipment-v2-preserve"
-ACTION_ALGORITHM = "apply-actions-v2"
-RENDER_ALGORITHM = "render-sprites-v3"
+EQUIPMENT_ALGORITHM = "apply-equipment-v3-preserve"
+ACTION_ALGORITHM = "apply-actions-v3"
+RENDER_ALGORITHM = "render-sprites-dual-v1"
 MESH_REPAIR_ALGORITHM = "mesh-repair-v1"
 WEIGHT_EDIT_ALGORITHM = "weight-edit-v1"
 BONE_EDIT_ALGORITHM = "bone-edit-rest-v2"
@@ -197,6 +205,10 @@ def make_cache_key(
         normalized = {
             "items": raw.get("items") or raw.get("equipment") or {},
             "allow_empty": bool(raw.get("allow_empty", raw.get("clear_existing", False))),
+            # Handwritten timeline events of the preserved source clips are
+            # copied onto the derived version; they are part of the cached
+            # outcome, so any add/edit/delete must invalidate the cache key.
+            "timeline_events": raw.get("timeline_events") or [],
             "algorithm": EQUIPMENT_ALGORITHM,
         }
     elif operation in {"action", "actions"}:
@@ -214,7 +226,18 @@ def make_cache_key(
             "manual_ids": sorted(str(x) for x in (raw.get("manual_ids") or [])),
             "source_actions": list(raw.get("source_actions") or []),
             "source_action_metadata": raw.get("source_action_metadata") or [],
+            # Only the timeline events of the clips that survive as preserved
+            # (not newly generated or replaced) participate in the cache key.
+            "timeline_events": raw.get("timeline_events") or [],
             "algorithm": ACTION_ALGORITHM,
+        }
+    elif operation == "retarget_preview":
+        normalized = {
+            "actions": sorted(str(item) for item in (raw.get("actions") or [])),
+            "mapping_sha256": str(raw.get("mapping_sha256") or ""),
+            "rule_version": str(raw.get("rule_version") or skeleton_retarget.RETARGET_RULE_VERSION),
+            "correction_version": str(raw.get("correction_version") or skeleton_retarget.RETARGET_CORRECTION_VERSION),
+            "algorithm": RETARGET_ALGORITHM,
         }
     elif operation == "render":
         normalized = {**raw, "algorithm": RENDER_ALGORITHM}
@@ -561,6 +584,9 @@ def _godot_step(
     require_bend: bool,
     expected_actions: list[str] | None = None,
     expected_durations: dict[str, float] | None = None,
+    expected_action_meta: dict[str, Any] | None = None,
+    expected_equipment: list[dict[str, Any]] | None = None,
+    import_fps: int | None = None,
 ) -> dict[str, Any]:
     report_path = job_dir / "godot_verify.json"
 
@@ -574,6 +600,9 @@ def _godot_step(
             expected_action=expected_action,
             require_bend=require_bend,
             expected_actions=expected_actions,
+            expected_action_meta=expected_action_meta,
+            expected_equipment=expected_equipment,
+            import_fps=import_fps,
         )
         _write_json(report_path, report)
         if not report.get("ok"):
@@ -612,6 +641,71 @@ def _godot_step(
                             f"动作时长与声明不一致: action={name} expected={expected_duration:.6f}s "
                             f"actual={actual:.6f}s tolerance={GODOT_DURATION_TOLERANCE_SECONDS:.3f}s"
                         )
+            expected_meta = expected_action_meta if isinstance(expected_action_meta, dict) else {}
+            if expected_meta or expected_equipment:
+                if import_fps is not None and int(godot_result.get("import_fps") or 0) != int(import_fps):
+                    raise RuntimeError(
+                        f"Godot 实际导入帧率与声明不一致: expected={int(import_fps)} actual={godot_result.get('import_fps')!r}"
+                    )
+                clip_metadata = godot_result.get("clip_metadata")
+                if not isinstance(clip_metadata, dict):
+                    raise RuntimeError("Godot 结果缺少动作元数据 clip_metadata")
+                for name in declared:
+                    info = clip_metadata.get(name)
+                    if not isinstance(info, dict):
+                        raise RuntimeError(f"Godot 结果缺少动作元数据: action={name}")
+                    meta = expected_meta.get(name) if isinstance(expected_meta.get(name), dict) else {}
+                    actual_tracks = [str(item) for item in (info.get("track_bones") or [])]
+                    missing_tracks = [str(bone) for bone in (meta.get("track_bones") or []) if str(bone) not in actual_tracks]
+                    if missing_tracks:
+                        raise RuntimeError(f"Godot 轨道骨名缺少声明: action={name} missing={missing_tracks}")
+                    if meta.get("events") and not bool(info.get("events_within_duration")):
+                        raise RuntimeError(f"Godot 动作事件时间超出片段时长: action={name}")
+                    if "loop" in meta:
+                        if bool(info.get("declared_loop")) != bool(meta["loop"]):
+                            raise RuntimeError(f"Godot 循环语义声明不一致: action={name}")
+                        expected_loop_mode = 1 if bool(meta["loop"]) else 0
+                        if int(info.get("applied_loop_mode", -1)) != expected_loop_mode:
+                            raise RuntimeError(
+                                f"Godot 循环语义应用不一致: action={name} expected_mode={expected_loop_mode} actual={info.get('applied_loop_mode')!r}"
+                            )
+                if expected_equipment:
+                    grip_checks = godot_result.get("equipment_grip_checks")
+                    if not isinstance(grip_checks, dict):
+                        raise RuntimeError("Godot 结果缺少装备握持证据 equipment_grip_checks")
+                    for name in declared:
+                        entries = grip_checks.get(name)
+                        if not isinstance(entries, list) or len(entries) != len(expected_equipment):
+                            raise RuntimeError(f"Godot 装备握持证据不完整: action={name}")
+                        for entry in entries:
+                            if not isinstance(entry, dict) or not entry.get("mesh_found"):
+                                raise RuntimeError(f"Godot 未找到声明装备网格: action={name} entry={entry}")
+                            mesh_node = str(entry.get("mesh_node") or "")
+                            if str(entry.get("switch_action") or "") == name:
+                                pre_drift = float(entry.get("pre_switch_grip_drift_m") or 0.0)
+                                if pre_drift > EQUIPMENT_GRIP_DRIFT_LIMIT_M:
+                                    raise RuntimeError(
+                                        f"Godot 收剑前握点漂移超限: action={name} mesh={mesh_node} "
+                                        f"drift={pre_drift:.6f}m limit={EQUIPMENT_GRIP_DRIFT_LIMIT_M:.6f}m"
+                                    )
+                                hand_release = float(entry.get("hand_release_m") or 0.0)
+                                if hand_release < EQUIPMENT_SWITCH_HAND_RELEASE_MIN_M:
+                                    raise RuntimeError(
+                                        f"Godot 收剑切换后未离开 hand.R: action={name} mesh={mesh_node} "
+                                        f"release={hand_release:.6f}m min={EQUIPMENT_SWITCH_HAND_RELEASE_MIN_M:.3f}m"
+                                    )
+                                if not bool(entry.get("switch_continuity_ok")):
+                                    raise RuntimeError(
+                                        f"Godot 收剑切换存在跳变: action={name} mesh={mesh_node} "
+                                        f"step_at_switch={entry.get('step_at_switch_m')} max_before={entry.get('max_step_before_switch_m')}"
+                                    )
+                            else:
+                                drift = float(entry.get("grip_drift_m") or 0.0)
+                                if drift > EQUIPMENT_GRIP_DRIFT_LIMIT_M:
+                                    raise RuntimeError(
+                                        f"Godot 握点漂移超限: action={name} mesh={mesh_node} "
+                                        f"drift={drift:.6f}m limit={EQUIPMENT_GRIP_DRIFT_LIMIT_M:.6f}m"
+                                    )
         return {"report_path": str(report_path), "godot_ok": True, "godot_result": report.get("godot_result", {})}
 
     return step.run("godot_verify", progress=progress, step="Godot 导入验证", fn=action, outputs=lambda r: [r["report_path"]])
@@ -1085,6 +1179,51 @@ def _manifest_matches_version(
                     expected_duration = artifact_durations.get(action_name)
                     if expected_duration is None or abs(float(duration) - expected_duration) > GODOT_DURATION_TOLERANCE_SECONDS:
                         return False
+            if operation == RETARGET_PREVIEW_OPERATION:
+                godot_payload = manifest.get("godot")
+                if not isinstance(godot_payload, dict) or godot_payload.get("ok") is not True:
+                    return False
+                if godot_payload.get("rule_version") != GODOT_ANIMATION_VERIFY_RULE_VERSION:
+                    return False
+                godot_result = godot_payload.get("result")
+                if not isinstance(godot_result, dict):
+                    return False
+                if godot_result.get("rule_version") != GODOT_ANIMATION_VERIFY_RULE_VERSION:
+                    return False
+                if godot_result.get("coverage_complete") is not True:
+                    return False
+                checks = godot_result.get("deformation_checks")
+                if not isinstance(checks, dict) or set(str(name) for name in checks) != set(artifact_actions):
+                    return False
+                artifact_durations = _inspection_animation_durations(artifact_report)
+                for action_name in artifact_actions:
+                    evidence = checks.get(action_name)
+                    if not isinstance(evidence, dict) or evidence.get("passed") is not True:
+                        return False
+                    duration = evidence.get("duration_seconds")
+                    if isinstance(duration, bool) or not isinstance(duration, (int, float)):
+                        return False
+                    expected_duration = artifact_durations.get(action_name)
+                    if expected_duration is None or abs(float(duration) - expected_duration) > GODOT_DURATION_TOLERANCE_SECONDS:
+                        return False
+                retarget_payload = manifest.get("retarget")
+                if not isinstance(retarget_payload, dict):
+                    return False
+                if retarget_payload.get("rule_version") != skeleton_retarget.RETARGET_RULE_VERSION:
+                    return False
+                preservation = retarget_payload.get("preservation")
+                if not isinstance(preservation, dict) or preservation.get("ok") is not True:
+                    return False
+                correction_applied = retarget_payload.get("correction_applied")
+                if not isinstance(correction_applied, dict) or correction_applied.get("applied") is not True:
+                    return False
+                godot_geometry = retarget_payload.get("godot_geometry")
+                if not isinstance(godot_geometry, dict) or godot_geometry.get("skeleton_global_scale") is None:
+                    return False
+                if set(retarget_payload.get("preview_actions") or []) != set(artifact_actions) - set(
+                    str(name) for name in (retarget_payload.get("original_actions") or [])
+                ):
+                    return False
             if operation == "bone_edit":
                 bone_edit = manifest.get("bone_edit")
                 if not isinstance(bone_edit, dict):
@@ -1399,7 +1538,7 @@ def _publish_version(
     versions_root.mkdir(parents=True, exist_ok=True)
     temp_dir = versions_root / f".publish-{job_id}-{time.time_ns()}"
     temp_dir.mkdir(parents=True)
-    glb_name = "model.glb" if operation in {"rig", "equip", "action", "actions", "weight_edit", "bone_edit", "mesh_repair"} else "export.glb"
+    glb_name = "model.glb" if operation in {"rig", "equip", "action", "actions", "weight_edit", "bone_edit", "mesh_repair", RETARGET_PREVIEW_OPERATION} else "export.glb"
     glb_target = temp_dir / glb_name
     shutil.copy2(staged_glb, glb_target)
     files: list[dict[str, Any]] = []
@@ -1828,6 +1967,20 @@ def _execute_equipment_pipeline(
         source_version.get("resolved_artifact_sha256")
         or _version_artifact_sha256(source_version, source_glb)
     )
+    source_manifest_for_cache: dict[str, Any] = {}
+    if source_version.get("manifest_path") and Path(source_version["manifest_path"]).is_file():
+        raw_source_manifest = _read_json(Path(source_version["manifest_path"]))
+        if isinstance(raw_source_manifest, dict):
+            source_manifest_for_cache = raw_source_manifest
+    equip_source_actions = _source_action_names(settings, source_version, source_glb, source_manifest_for_cache)
+    # Equip preserves every source clip, so every source timeline event is in
+    # scope for the cache identity; add/edit/delete must miss the old version.
+    equip_timeline_snapshot = _timeline_event_snapshot(
+        settings,
+        asset_id=asset["id"],
+        source_version=str(source_version.get("version") or ""),
+        actions=None,
+    )
     normalized_for_cache = {
         "allow_empty": allow_empty,
         "items": [
@@ -1841,7 +1994,8 @@ def _execute_equipment_pipeline(
                 "dependency_fingerprint": item.get("dependency_fingerprint"),
             }
             for item in items
-        ]
+        ],
+        "timeline_events": equip_timeline_snapshot,
     }
     cache_key = make_cache_key(
         "equip",
@@ -1865,6 +2019,16 @@ def _execute_equipment_pipeline(
         if not preview:
             db.record_assembly(settings, asset_id=asset["id"], source_version=source_version.get("version"), version=cached["version"], state="published", items=assembly_items, report_path=None, glb_path=cached.get("glb_path"), cache_key=cache_key)
             db.set_assembly_draft(settings, asset["id"], _assembly_draft_items(assembly_items))
+            # Cache hits must be equivalent to a fresh publish, including the
+            # preserved handwritten timeline events.  A publish interrupted
+            # before the copy is repaired here; existing target state is kept.
+            _preserve_timeline_events(
+                settings,
+                asset_id=asset["id"],
+                source_version=str(source_version.get("version") or ""),
+                target_version=str(cached["version"]),
+                actions=equip_source_actions,
+            )
         return {"asset_id": asset["id"], "version": cached["version"], "cache_hit": True, "glb_path": cached.get("glb_path"), "manifest_path": cached.get("manifest_path"), "equipment_items": [x["equipment_id"] for x in items], "candidate": cached.get("state") == "candidate"}
     source_inspect = _inspection_step(settings, steps, source_glb, job_dir, "source_inspect", 12)
     source_report = _read_json(Path(source_inspect["report_path"]))
@@ -1937,6 +2101,7 @@ def _execute_equipment_pipeline(
         "rig": source_manifest.get("rig") or {"bones": expected_bones, "template_id": params.get("template_id")},
         "actions": source_actions,
         "action_details": source_manifest.get("action_details") or [],
+        "action_events": source_manifest.get("action_events") or [],
         "assembly": {"items": assembly_items, "follow_checks_passed": bool(equip_res.get("follow_checks_passed"))},
         "equipment_items": [x["equipment_id"] for x in items],
         "equipment_data_grade": (
@@ -1960,6 +2125,13 @@ def _execute_equipment_pipeline(
     if not preview:
         db.record_assembly(settings, asset_id=asset["id"], source_version=source_version.get("version"), version=pub["version"], state="published", items=assembly_items, report_path=str(report_path), glb_path=pub["glb_path"], cache_key=cache_key)
         db.set_assembly_draft(settings, asset["id"], _assembly_draft_items(assembly_items))
+        _preserve_timeline_events(
+            settings,
+            asset_id=asset["id"],
+            source_version=str(source_version.get("version") or ""),
+            target_version=str(pub["version"]),
+            actions=[str(name) for name in source_actions if str(name)],
+        )
     return {"asset_id": asset["id"], "version": pub["version"], "cache_hit": False, "glb_path": pub["glb_path"], "manifest_path": pub["manifest_path"], "equipment_items": [x["equipment_id"] for x in items], "godot_ok": True, "candidate": preview}
 
 
@@ -2007,6 +2179,339 @@ def _action_cache_manifest_matches(
     return True
 
 
+def _action_definition_metadata(definition: dict[str, Any] | None) -> dict[str, Any]:
+    """Machine-readable action metadata shared by manifest, Godot checks and QA."""
+    if not isinstance(definition, dict):
+        return {}
+    tracks = definition.get("tracks") if isinstance(definition.get("tracks"), list) else []
+    track_bones: list[str] = []
+    for track in tracks:
+        if not isinstance(track, dict):
+            continue
+        bone = str(track.get("bone") or "")
+        if bone and bone not in track_bones:
+            track_bones.append(bone)
+    events = [
+        {**ev} for ev in (definition.get("events") or [])
+        if isinstance(ev, dict)
+    ]
+    quality = definition.get("quality") if isinstance(definition.get("quality"), dict) else {}
+    return {
+        "name": str(definition.get("name") or definition.get("id") or ""),
+        "description": str(definition.get("description") or ""),
+        "data_grade": str(definition.get("data_grade") or "basic_placeholder"),
+        "fps": int(definition.get("fps") or 12),
+        "frame_end": int(definition.get("frame_end") or 0),
+        "duration_seconds": float(definition.get("duration_seconds") or 0.0),
+        "loop": bool(definition.get("loop", False)),
+        "requires_equipment_slots": [str(item) for item in (definition.get("requires_equipment_slots") or [])],
+        "track_bones": track_bones,
+        "tracks": copy.deepcopy(tracks),
+        "events": copy.deepcopy(events),
+        "quality": copy.deepcopy(quality),
+    }
+
+
+def _action_event_key(action: str, event: dict[str, Any]) -> tuple[str, str, float, str, str]:
+    try:
+        event_time = float(event.get("time_seconds", event.get("time", 0.0)) or 0.0)
+    except (TypeError, ValueError):
+        event_time = -1.0
+    return (
+        str(action),
+        str(event.get("type") or event.get("event_type") or "event"),
+        round(event_time, 6),
+        str(event.get("from") or ""),
+        str(event.get("to") or ""),
+    )
+
+
+def _validate_action_events(
+    event_list: list[dict[str, Any]],
+    *,
+    action_durations: dict[str, float],
+    export_fps: int,
+    socket_bakes: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    validation: list[dict[str, Any]] = []
+    for raw in event_list:
+        action = str(raw.get("action") or "")
+        event_type = str(raw.get("type") or raw.get("event_type") or "event")
+        raw_time = raw.get("time_seconds", raw.get("time", 0.0))
+        try:
+            event_time = float(raw_time)
+        except (TypeError, ValueError):
+            event_time = float("nan")
+        duration = float(action_durations.get(action, 0.0))
+        within = math.isfinite(event_time) and -1e-6 <= event_time <= duration + 1e-6
+        entry: dict[str, Any] = {
+            "action": action,
+            "type": event_type,
+            "time_seconds": round(event_time, 6) if math.isfinite(event_time) else None,
+            "duration_seconds": round(duration, 6),
+            "within_duration": bool(within),
+            "ok": bool(within),
+        }
+        if event_type == "socket_switch":
+            from_slot = str(raw.get("from") or "")
+            to_slot = str(raw.get("to") or "")
+            expected_frame = int(round(event_time * float(export_fps))) if math.isfinite(event_time) else -1
+            bake = next((
+                item for item in socket_bakes
+                if isinstance(item, dict)
+                and str(item.get("action") or "") == action
+                and str(item.get("from_slot") or "") == from_slot
+                and str(item.get("to_slot") or "") == to_slot
+            ), None)
+            entry.update({
+                "from": from_slot,
+                "to": to_slot,
+                "expected_switch_frame": expected_frame,
+                "bake_switch_frame": bake.get("switch_frame") if isinstance(bake, dict) else None,
+                "socket_bake_present": bool(bake),
+                "ok": bool(
+                    within
+                    and isinstance(bake, dict)
+                    and int(bake.get("switch_frame", -1)) == expected_frame
+                ),
+            })
+        validation.append(entry)
+        if not entry["ok"]:
+            raise RuntimeError("动作事件标记校验失败: " + json.dumps(entry, ensure_ascii=False))
+    return validation
+
+
+def _expected_action_equipment(
+    source_manifest: dict[str, Any],
+    *,
+    sockets: list[dict[str, Any]],
+    socket_bakes: list[dict[str, Any]],
+    event_list: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Map persisted assembly equipment to final GLB mesh nodes and expected bones."""
+    assembly = source_manifest.get("assembly") if isinstance(source_manifest.get("assembly"), dict) else {}
+    raw_items = assembly.get("items") if isinstance(assembly.get("items"), list) else []
+    socket_by_slot = {
+        str(socket.get("slot") or ""): socket
+        for socket in sockets if isinstance(socket, dict) and socket.get("slot")
+    }
+    bakes_by_mesh: dict[str, list[dict[str, Any]]] = {}
+    for bake in socket_bakes:
+        if isinstance(bake, dict) and bake.get("mesh_object"):
+            bakes_by_mesh.setdefault(str(bake["mesh_object"]), []).append(bake)
+    expected: list[dict[str, Any]] = []
+    for item in raw_items:
+        if not isinstance(item, dict):
+            continue
+        slot = str(item.get("slot") or "")
+        equipment_id = str(item.get("equipment_id") or "")
+        if not slot or not equipment_id:
+            continue
+        mesh_node = f"WAS_Equip_{slot.replace('.', '_')}_{equipment_id.split('.')[-1]}"
+        entry: dict[str, Any] = {
+            "mesh_node": mesh_node,
+            "slot": slot,
+            "equipment_id": equipment_id,
+            "bone": str(item.get("bone") or ""),
+            "equipment_type": str(item.get("equipment_type") or ""),
+        }
+        for bake in bakes_by_mesh.get(mesh_node, []):
+            action_name = str(bake.get("action") or "")
+            from_slot = str(bake.get("from_slot") or "")
+            to_slot = str(bake.get("to_slot") or "")
+            matching_event = next((
+                ev for ev in event_list
+                if isinstance(ev, dict)
+                and str(ev.get("action") or "") == action_name
+                and str(ev.get("type") or ev.get("event_type") or "") == "socket_switch"
+                and str(ev.get("from") or "") == from_slot
+                and str(ev.get("to") or "") == to_slot
+            ), None)
+            if matching_event is None:
+                continue
+            try:
+                switch_time = float(matching_event.get("time_seconds", matching_event.get("time", 0.0)) or 0.0)
+            except (TypeError, ValueError):
+                continue
+            target_socket = socket_by_slot.get(to_slot) or {}
+            entry.update({
+                "switch_action": action_name,
+                "switch_time": switch_time,
+                "switch_from_bone": str(item.get("bone") or ""),
+                "switch_to_slot": to_slot,
+                "switch_to_bone": str(target_socket.get("bone") or ""),
+            })
+            break
+        expected.append(entry)
+    return expected
+
+
+def _canonical_timeline_event(event: dict[str, Any]) -> dict[str, Any]:
+    """Normalize one stored timeline row into a stable, comparable snapshot entry."""
+    metadata = event.get("metadata") if isinstance(event.get("metadata"), dict) else {}
+    target = event.get("target") if isinstance(event.get("target"), dict) else {}
+    return {
+        "time_seconds": round(float(event.get("time_seconds") or 0.0), 6),
+        "event_type": str(event.get("event_type") or event.get("type") or "event"),
+        "label": event.get("label"),
+        "sound_id": event.get("sound_id"),
+        "target": target,
+        "metadata": metadata,
+    }
+
+
+def _timeline_event_snapshot(
+    settings: Settings,
+    *,
+    asset_id: str,
+    source_version: str,
+    actions: list[str] | None,
+) -> list[dict[str, Any]]:
+    """Canonical snapshot of stored handwriting timeline state used as cache identity.
+
+    ``actions=None`` puts every stored event of the source version in scope
+    (equip preserves every source clip).  Otherwise only the listed preserved
+    actions participate, so a generated or replaced clip never reuses stale
+    source events.  Each in-scope action carries its stored timeline revision
+    plus its content-ordered events, covering add, edit and delete.
+    """
+    if not source_version:
+        return []
+    wanted = None if actions is None else {str(item) for item in actions if str(item)}
+    revisions = db.list_timeline_revisions(settings, asset_id, source_version)
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for event in db.list_timeline_events(settings, asset_id, source_version):
+        action_name = str(event.get("action") or "")
+        if not action_name or (wanted is not None and action_name not in wanted):
+            continue
+        grouped.setdefault(action_name, []).append(_canonical_timeline_event(event))
+    scope = set(grouped)
+    scope.update(
+        name for name, revision in revisions.items()
+        if int(revision) > 0 and (wanted is None or name in wanted)
+    )
+    snapshot: list[dict[str, Any]] = []
+    for action_name in sorted(scope):
+        events = sorted(
+            grouped.get(action_name, []),
+            key=lambda item: json.dumps(item, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
+        )
+        snapshot.append({
+            "action": action_name,
+            "revision": int(revisions.get(action_name, 0)),
+            "events": events,
+        })
+    return snapshot
+
+
+def _source_action_names(
+    settings: Settings,
+    source_version: dict[str, Any],
+    source_glb: Path,
+    source_manifest: dict[str, Any] | None = None,
+) -> list[str]:
+    """Action names that exist in the source version, for preserved-event scoping."""
+    manifest = source_manifest if isinstance(source_manifest, dict) else {}
+    declared = manifest.get("actions")
+    if isinstance(declared, list) and declared:
+        return [str(name) for name in declared if str(name)]
+    inspection = manifest.get("inspection") if isinstance(manifest.get("inspection"), dict) else {}
+    animations = inspection.get("animations") if isinstance(inspection.get("animations"), dict) else {}
+    names = animations.get("names")
+    if isinstance(names, list):
+        return [str(name) for name in names if str(name)]
+    try:
+        report = inspect_glb(source_glb)
+    except Exception:  # noqa: BLE001
+        return []
+    return [str(name) for name in ((report.get("animations") or {}).get("names") or []) if str(name)]
+
+
+def _predicted_preserved_action_ids(
+    source_actions: list[str],
+    action_ids: list[str],
+    *,
+    policy: str,
+    manual_ids: set[str],
+    allow_replace_manual: bool,
+) -> list[str]:
+    """Mirror apply_actions.py ``should_keep`` to scope preserved timeline events."""
+    existing = {str(name) for name in source_actions if str(name)}
+    created: set[str] = set()
+    for action_id in action_ids:
+        action_id = str(action_id)
+        exists = action_id in existing
+        manual = action_id in manual_ids
+        should_keep = exists and (
+            policy in {"only_missing", "keep"} or (manual and not allow_replace_manual)
+        )
+        if not should_keep:
+            created.add(action_id)
+    return sorted(name for name in existing if name not in created)
+
+
+def _preserve_timeline_events(
+    settings: Settings,
+    *,
+    asset_id: str,
+    source_version: str,
+    target_version: str,
+    actions: list[str],
+) -> dict[str, int]:
+    """Copy hand-edited timeline events for preserved actions to a derived version.
+
+    Idempotent and safe on cache-hit retries: an action is copied only when the
+    target version has never owned timeline state (revision 0 and no stored
+    rows).  A target that already carries a previous copy or an independent
+    user edit is never overwritten, duplicated or allowed to raise a revision
+    conflict.  A crash between publish and this copy is repaired by the next
+    cache-hit retry.
+    """
+    wanted = {str(item) for item in actions if str(item)}
+    if not wanted or not source_version or not target_version or source_version == target_version:
+        return {}
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for event in db.list_timeline_events(settings, asset_id, source_version):
+        action_name = str(event.get("action") or "")
+        if action_name in wanted:
+            grouped.setdefault(action_name, []).append(event)
+    copied: dict[str, int] = {}
+    for action_name in sorted(grouped):
+        if db.get_timeline_revision(settings, asset_id, target_version, action_name) != 0:
+            continue
+        if db.list_timeline_events(settings, asset_id, target_version, action_name):
+            continue
+        payload: list[dict[str, Any]] = []
+        for event in grouped[action_name]:
+            metadata = event.get("metadata") if isinstance(event.get("metadata"), dict) else {}
+            payload.append({
+                "time_seconds": float(event.get("time_seconds") or 0.0),
+                "event_type": str(event.get("event_type") or event.get("type") or "event"),
+                "label": event.get("label"),
+                "sound_id": event.get("sound_id"),
+                "target": event.get("target") or {},
+                "metadata": {
+                    **metadata,
+                    "preserved_from_version": source_version,
+                    "preserved_from_event_id": event.get("id"),
+                },
+            })
+        try:
+            db.replace_timeline_events(
+                settings,
+                asset_id=asset_id,
+                version=target_version,
+                action=action_name,
+                events=payload,
+                expected_revision=0,
+            )
+        except db.TimelineRevisionConflict:
+            # A concurrent writer owns the target timeline now: keep their state.
+            continue
+        copied[action_name] = len(payload)
+    return copied
+
+
 def _execute_action_pipeline(
     settings: Settings,
     asset: dict[str, Any],
@@ -2019,6 +2524,8 @@ def _execute_action_pipeline(
     emit: Callable[..., None],
 ) -> dict[str, Any]:
     action_ids = [str(x) for x in (params.get("actions") or [])]
+    if batch.two_handed_constraint_requested(params):
+        raise RuntimeError("two_handed_constraint_unsupported: " + batch.TWO_HANDED_CONSTRAINT_MESSAGE)
     if not action_ids:
         raise RuntimeError("动作任务未选择任何动作")
     templates = load_templates(settings.templates_path)
@@ -2068,6 +2575,22 @@ def _execute_action_pipeline(
         source_version.get("resolved_artifact_sha256")
         or _version_artifact_sha256(source_version, source_glb)
     )
+    existing_source_actions = _source_action_names(settings, source_version, source_glb, source_manifest)
+    predicted_preserved_ids = _predicted_preserved_action_ids(
+        existing_source_actions,
+        action_ids,
+        policy=policy,
+        manual_ids=manual_ids,
+        allow_replace_manual=allow_manual,
+    )
+    # Only clips that survive as preserved contribute handwritten timeline
+    # state to the cached outcome; generated/replaced clips must not reuse it.
+    action_timeline_snapshot = _timeline_event_snapshot(
+        settings,
+        asset_id=asset["id"],
+        source_version=str(source_version.get("version") or ""),
+        actions=predicted_preserved_ids,
+    )
     cache_key = make_cache_key(
         "actions",
         parent_artifact_sha256,
@@ -2081,6 +2604,7 @@ def _execute_action_pipeline(
             "manual_ids": sorted(manual_ids),
             "source_actions": source_actions,
             "source_action_metadata": source_action_metadata,
+            "timeline_events": action_timeline_snapshot,
         },
         parent_version=str(source_version.get("version") or ""),
     )
@@ -2118,6 +2642,26 @@ def _execute_action_pipeline(
             cached = None
     if cached:
         emit(job_id, event_type="cache_hit", message=f"命中动作缓存版本 {cached['version']}", data={"version": cached["version"], "cache_key": cache_key}, progress=98, step="缓存命中")
+        if not preview:
+            # A cache hit must be equivalent to a fresh publish, including the
+            # preserved handwritten timeline events and action records.  A
+            # publish interrupted before the copy is repaired here; existing
+            # target timeline state is never overwritten.
+            _preserve_timeline_events(
+                settings,
+                asset_id=asset["id"],
+                source_version=str(source_version.get("version") or ""),
+                target_version=str(cached["version"]),
+                actions=predicted_preserved_ids,
+            )
+            observed_details = cached_manifest.get("action_details") if isinstance(cached_manifest, dict) else None
+            if isinstance(observed_details, list) and observed_details:
+                db.record_asset_actions(
+                    settings,
+                    asset["id"],
+                    str(cached["version"]),
+                    [item for item in observed_details if isinstance(item, dict)],
+                )
         return {"asset_id": asset["id"], "version": cached["version"], "cache_hit": True, "glb_path": cached.get("glb_path"), "manifest_path": cached.get("manifest_path"), "actions": action_ids, "candidate": cached.get("state") == "candidate"}
     source_inspect = _inspection_step(settings, steps, source_glb, job_dir, "source_inspect", 12)
     source_report = _read_json(Path(source_inspect["report_path"]))
@@ -2146,7 +2690,22 @@ def _execute_action_pipeline(
     })
     def run_actions() -> dict[str, Any]:
         report = _run_blender_adapter(settings, script_name="apply_actions.py", config_path=config_path, report_path=report_path, job_dir=job_dir, log_prefix="blender_actions")
-        return {"glb_path": str(staged), "report_path": str(report_path), "editable_blend": str(editable_blend) if editable_blend.is_file() else None, "created": report.get("created", []), "preserved": report.get("preserved", []), "final_actions": report.get("final_actions", []), "socket_bakes": report.get("socket_bakes", []), "switch_helper_bones": report.get("switch_helper_bones", []), "rest_record": report.get("rest_record"), "rest_record_sha256": report.get("rest_record_sha256")}
+        return {
+            "glb_path": str(staged),
+            "report_path": str(report_path),
+            "editable_blend": str(editable_blend) if editable_blend.is_file() else None,
+            "created": report.get("created", []),
+            "preserved": report.get("preserved", []),
+            "final_actions": report.get("final_actions", []),
+            "socket_bakes": report.get("socket_bakes", []),
+            "switch_helper_bones": report.get("switch_helper_bones", []),
+            "rest_record": report.get("rest_record"),
+            "rest_record_sha256": report.get("rest_record_sha256"),
+            "original_fps": report.get("original_fps"),
+            "export_fps": report.get("export_fps"),
+            "timebase_rescale": report.get("timebase_rescale") or [],
+            "action_validation": report.get("action_validation") or [],
+        }
     action_res = steps.run("blender_actions", progress=38, step="Blender 动作适配", fn=run_actions, outputs=lambda r: [r["glb_path"], r["report_path"]] + ([r["editable_blend"]] if r.get("editable_blend") else []))
     result_inspect_path = job_dir / "result_inspect.json"
     def inspect_result() -> dict[str, Any]:
@@ -2211,24 +2770,150 @@ def _execute_action_pipeline(
             continue
         if math.isfinite(float(duration)) and float(duration) >= 0.0:
             expected_durations[str(item["id"])] = float(duration)
-    godot_res = _godot_step(
-        settings, steps, glb=staged, job_dir=job_dir, mode="rig", progress=78,
-        expected_bones=result_bones, expected_action=action_ids[0], require_bend=False,
-        expected_actions=final_actions, expected_durations=expected_durations,
-    )
+    export_fps = 12
+    raw_export_fps = action_res.get("export_fps")
+    if isinstance(raw_export_fps, (int, float)) and not isinstance(raw_export_fps, bool):
+        candidate_fps = int(raw_export_fps)
+        if 0 < candidate_fps <= 120:
+            export_fps = candidate_fps
+    created_by_id: dict[str, dict[str, Any]] = {
+        str(item["id"]): dict(item)
+        for item in action_res.get("created", [])
+        if isinstance(item, dict) and item.get("id")
+    }
+    preserved_by_id: dict[str, dict[str, Any]] = {
+        str(item["id"]): dict(item)
+        for item in action_res.get("preserved", [])
+        if isinstance(item, dict) and item.get("id")
+    }
+    created_ids = set(created_by_id)
+    preserved_ids = [name for name in final_actions if name not in created_ids]
     details_by_id: dict[str, dict[str, Any]] = {}
     for detail in source_manifest.get("action_details") or []:
         if isinstance(detail, dict) and (detail.get("id") or detail.get("name")):
             details_by_id[str(detail.get("id") or detail.get("name"))] = dict(detail)
-    for item in action_res.get("created", []):
-        details_by_id[str(item["id"])] = {"id": item["id"], "source": "generated", **item}
-    for item in action_res.get("preserved", []):
-        details_by_id[str(item["id"])] = {"id": item["id"], "source": "manual" if item.get("reason") == "manual_protected" else details_by_id.get(str(item["id"]), {}).get("source", "preserved"), "name": item.get("name")}
-    action_details = [details_by_id.get(name, {"id": name, "source": "preserved"}) for name in final_actions]
-    event_list = []
-    for definition in definitions:
+    for name in final_actions:
+        definition = action_map.get(name)
+        template_meta = _action_definition_metadata(definition)
+        existing = dict(details_by_id.get(name, {}))
+        if name in created_by_id:
+            item = created_by_id[name]
+            merged: dict[str, Any] = {**existing, **template_meta, **item}
+            merged["id"] = name
+            merged["source"] = "generated"
+            merged["name"] = str(item.get("name") or template_meta.get("name") or existing.get("name") or name)
+            merged["fps"] = int(item.get("fps") or template_meta.get("fps") or export_fps)
+            merged["export_fps"] = int(item.get("export_fps") or export_fps)
+            merged["data_grade"] = str(template_meta.get("data_grade") or existing.get("data_grade") or "basic_placeholder")
+            merged["quality"] = copy.deepcopy(template_meta.get("quality") or existing.get("quality") or {})
+            merged["track_bones"] = list(template_meta.get("track_bones") or existing.get("track_bones") or [])
+            merged["events"] = copy.deepcopy(template_meta.get("events") or existing.get("events") or [])
+            merged["requires_equipment_slots"] = list(
+                template_meta.get("requires_equipment_slots") or existing.get("requires_equipment_slots") or []
+            )
+            merged["loop"] = bool(template_meta.get("loop", item.get("loop", existing.get("loop", False))))
+            merged["duration_seconds"] = float(
+                item.get("duration_seconds") or template_meta.get("duration_seconds") or existing.get("duration_seconds") or 0.0
+            )
+            details_by_id[name] = merged
+            continue
+        item = preserved_by_id.get(name, {})
+        merged = {**template_meta, **existing}
+        merged["id"] = name
+        if str(item.get("reason") or "") == "manual_protected" or name in manual_ids:
+            merged["source"] = "manual"
+        elif existing.get("source"):
+            merged["source"] = str(existing.get("source"))
+        else:
+            merged["source"] = "preserved"
+        merged["name"] = str(item.get("name") or existing.get("name") or template_meta.get("name") or name)
+        merged["export_fps"] = export_fps
+        if template_meta:
+            merged["data_grade"] = str(existing.get("data_grade") or template_meta.get("data_grade") or "basic_placeholder")
+            merged["quality"] = copy.deepcopy(existing.get("quality") or template_meta.get("quality") or {})
+            merged["track_bones"] = list(template_meta.get("track_bones") or existing.get("track_bones") or [])
+            merged["events"] = copy.deepcopy(template_meta.get("events") or existing.get("events") or [])
+            merged["requires_equipment_slots"] = list(
+                template_meta.get("requires_equipment_slots") or existing.get("requires_equipment_slots") or []
+            )
+            if not isinstance(merged.get("loop"), bool):
+                merged["loop"] = bool(template_meta.get("loop", False))
+        else:
+            merged.setdefault("data_grade", "preserved_unclassified")
+            merged.setdefault("quality", {
+                "grip": "既有/手工片段，未重新评估握持",
+                "foot_slide": "既有/手工片段，未重新测量脚滑",
+                "loop": "既有/手工片段，未重新评估循环语义",
+                "events": "以既有手写时间轴事件为准",
+                "requires_equipment": [],
+                "limitations": ["既有/手工片段不在内置 12 动作质量表内，质量等级未重新评估"],
+            })
+            merged.setdefault("track_bones", [])
+            merged.setdefault("events", [])
+            merged.setdefault("requires_equipment_slots", [])
+        details_by_id[name] = merged
+    action_details = [details_by_id[name] for name in final_actions if name in details_by_id]
+
+    event_by_key: dict[tuple[str, str, float, str, str], dict[str, Any]] = {}
+
+    def add_event(raw_event: dict[str, Any], action_name: str | None = None) -> None:
+        event = dict(raw_event)
+        resolved_action = str(action_name or event.get("action") or "")
+        if not resolved_action:
+            return
+        event["action"] = resolved_action
+        key = _action_event_key(resolved_action, event)
+        if key not in event_by_key:
+            event_by_key[key] = event
+
+    for raw_event in source_manifest.get("action_events") or []:
+        if not isinstance(raw_event, dict):
+            continue
+        raw_action = str(raw_event.get("action") or "")
+        if raw_action in preserved_ids:
+            add_event({**{k: v for k, v in raw_event.items() if k != "action"}}, raw_action)
+    for name in final_actions:
+        definition = action_map.get(name)
+        if not isinstance(definition, dict):
+            continue
         for ev in definition.get("events") or []:
-            event_list.append({"action": definition["id"], **ev})
+            if isinstance(ev, dict):
+                add_event(ev, name)
+    event_list = list(event_by_key.values())
+    action_event_validation = _validate_action_events(
+        event_list,
+        action_durations=expected_durations,
+        export_fps=export_fps,
+        socket_bakes=action_res.get("socket_bakes") or [],
+    )
+    expected_action_meta: dict[str, dict[str, Any]] = {}
+    for name in final_actions:
+        detail = details_by_id.get(name, {})
+        meta: dict[str, Any] = {
+            "duration_seconds": float(expected_durations.get(name) or detail.get("duration_seconds") or 0.0),
+            "fps": export_fps,
+            "track_bones": [str(item) for item in (detail.get("track_bones") or [])],
+            "events": [dict(ev) for ev in event_list if str(ev.get("action") or "") == name],
+        }
+        if isinstance(detail.get("loop"), bool):
+            meta["loop"] = bool(detail["loop"])
+        if detail.get("data_grade"):
+            meta["data_grade"] = str(detail["data_grade"])
+        expected_action_meta[name] = meta
+    expected_equipment = _expected_action_equipment(
+        source_manifest,
+        sockets=sockets,
+        socket_bakes=action_res.get("socket_bakes") or [],
+        event_list=event_list,
+    )
+    godot_res = _godot_step(
+        settings, steps, glb=staged, job_dir=job_dir, mode="rig", progress=78,
+        expected_bones=result_bones, expected_action=action_ids[0], require_bend=False,
+        expected_actions=final_actions, expected_durations=expected_durations,
+        expected_action_meta=expected_action_meta,
+        expected_equipment=expected_equipment,
+        import_fps=export_fps,
+    )
     manifest_payload = {
         "inspection": inspect_res["inspection"],
         "rig": {
@@ -2247,6 +2932,14 @@ def _execute_action_pipeline(
         "source_actions": source_actions,
         "source_action_metadata": source_action_metadata,
         "action_events": event_list,
+        "action_event_validation": action_event_validation,
+        "action_validation": action_res.get("action_validation") or [],
+        "action_library_capabilities": templates.get("action_capabilities") or {},
+        "action_quality_policy": templates.get("action_quality_policy") or {},
+        "export_fps": export_fps,
+        "original_fps": action_res.get("original_fps"),
+        "timebase_rescale": action_res.get("timebase_rescale") or [],
+        "preserved_action_ids": preserved_ids,
         "socket_bake": action_res.get("socket_bakes") or [],
         "godot": {"ok": True, "rule_version": GODOT_ANIMATION_VERIFY_RULE_VERSION, "result": godot_res.get("godot_result", {})},
         **rest_fields,
@@ -2259,7 +2952,278 @@ def _execute_action_pipeline(
     pub = steps.run("publish", progress=94, step="发布动作版本", fn=publish, outputs=lambda r: [r["manifest_path"], r["glb_path"]])
     if not preview:
         db.record_asset_actions(settings, asset["id"], pub["version"], action_details)
+        _preserve_timeline_events(
+            settings,
+            asset_id=asset["id"],
+            source_version=str(source_version.get("version") or ""),
+            target_version=str(pub["version"]),
+            actions=preserved_ids,
+        )
     return {"asset_id": asset["id"], "version": pub["version"], "cache_hit": False, "glb_path": pub["glb_path"], "manifest_path": pub["manifest_path"], "actions": final_actions, "godot_ok": True, "candidate": preview}
+
+
+def retarget_source_context(
+    settings: Settings,
+    asset: dict[str, Any],
+    source_version: dict[str, Any],
+    source_glb: Path,
+) -> dict[str, Any]:
+    """Analyze the current source GLB and compare it with the stored mapping."""
+    templates = load_templates(settings.templates_path)
+    template_id = skeleton_retarget.TARGET_HUMANOID_TEMPLATE
+    try:
+        report = skeleton_retarget.analyze_skeleton_mapping(source_glb, templates, template_id=template_id)
+    except ValueError as exc:
+        return {
+            "report": None,
+            "record": db.get_retarget_mapping(settings, asset["id"]),
+            "gate": {"ok": False, "state": "blocked", "code": "retarget_source_not_skinned", "message": str(exc)},
+            "templates": templates,
+            "template_id": template_id,
+        }
+    record = db.get_retarget_mapping(settings, asset["id"])
+    gate = skeleton_retarget.mapping_record_state(
+        record,
+        asset_version=str(source_version.get("version") or ""),
+        actual_sha256=str((report.get("source") or {}).get("glb_sha256") or ""),
+        actual_bytes=int((report.get("source") or {}).get("bytes") or 0),
+        joint_names=list((report.get("source") or {}).get("joint_names") or []),
+        template_id=template_id,
+    )
+    return {"report": report, "record": record, "gate": gate, "templates": templates, "template_id": template_id}
+
+
+def _execute_retarget_preview_pipeline(
+    settings: Settings,
+    asset: dict[str, Any],
+    source_version: dict[str, Any],
+    source_glb: Path,
+    params: dict[str, Any],
+    job_id: str,
+    job_dir: Path,
+    steps: StepRunner,
+    emit: Callable[..., None],
+) -> dict[str, Any]:
+    """Bake standard action clips onto a heterogenous skeleton as a preview candidate.
+
+    Always publishes a candidate (never latest / published pointer) and always
+    verifies the result with real Godot import + per-clip deformation checks.
+    """
+    raw_actions = params.get("actions")
+    action_ids = [str(item) for item in raw_actions] if isinstance(raw_actions, list) else list(skeleton_retarget.RETARGET_PREVIEW_ACTIONS)
+    template_id = skeleton_retarget.TARGET_HUMANOID_TEMPLATE
+    gate_info = retarget_source_context(settings, asset, source_version, source_glb)
+    report = gate_info.get("report")
+    record = gate_info.get("record")
+    gate = gate_info.get("gate") or {}
+    templates = gate_info["templates"]
+    if not isinstance(report, dict):
+        raise RuntimeError(f"{gate.get('code') or 'retarget_source_not_skinned'}: {gate.get('message') or '源 GLB 无有效骨架'}")
+    if report.get("status") != "mapped":
+        first = (report.get("blockers") or [{}])[0]
+        raise RuntimeError(
+            f"retarget_mapping_blocked: 核心角色 {report.get('mapped_count')}/{report.get('total_roles')} 可映射；"
+            f"{first.get('role', '')}: {first.get('message', '')}"
+        )
+    if not gate.get("ok"):
+        raise RuntimeError(f"{gate.get('code') or 'retarget_mapping_missing'}: {gate.get('message') or '骨架映射记录不可用'}")
+    if str((record or {}).get("report_sha256") or "") != str(report.get("mapping_sha256") or ""):
+        raise RuntimeError("retarget_mapping_stale: 浏览器端保存的映射与当前服务端重新分析结果不一致，请重新分析并保存映射")
+    try:
+        definitions = skeleton_retarget.resolve_preview_actions(templates, action_ids, template_id)
+    except ValueError as exc:
+        raise RuntimeError(f"retarget_action_unsupported: {exc}") from exc
+    action_ids = [str(item["id"]) for item in definitions]
+    parent_artifact_sha256 = str(
+        source_version.get("resolved_artifact_sha256")
+        or _version_artifact_sha256(source_version, source_glb)
+    )
+    cache_key = make_cache_key(
+        RETARGET_PREVIEW_OPERATION,
+        parent_artifact_sha256,
+        {
+            "actions": action_ids,
+            "mapping_sha256": report.get("mapping_sha256"),
+            "rule_version": skeleton_retarget.RETARGET_RULE_VERSION,
+            "correction_version": skeleton_retarget.RETARGET_CORRECTION_VERSION,
+        },
+        parent_version=str(source_version.get("version") or ""),
+    )
+    cached = _find_reusable_version(
+        settings,
+        asset_id=asset["id"],
+        cache_key=cache_key,
+        parent_version=str(source_version.get("version") or ""),
+        parent_artifact_sha256=parent_artifact_sha256,
+        preview=True,
+    )
+    if cached:
+        emit(job_id, event_type="cache_hit", message=f"命中重定向预览缓存候选 {cached['version']}", data={"version": cached["version"], "cache_key": cache_key}, progress=98, step="缓存命中")
+        cached_manifest = _read_version_manifest(cached)
+        return {
+            "asset_id": asset["id"], "version": cached["version"], "cache_hit": True,
+            "candidate": cached.get("state") == "candidate", "preview": True,
+            "glb_path": cached.get("glb_path"), "manifest_path": cached.get("manifest_path"),
+            "preview_actions": [f"was_retarget_{item}" for item in action_ids],
+            "retarget": cached_manifest.get("retarget") or {},
+        }
+    staged = job_dir / "staging" / "retarget_preview.glb"
+    staged.parent.mkdir(parents=True, exist_ok=True)
+    bake_report_path = job_dir / "retarget_bake_report.json"
+    def bake() -> dict[str, Any]:
+        result = skeleton_retarget.bake_retarget_preview(source_glb, report, action_ids, templates, staged)
+        _write_json(bake_report_path, result)
+        return {"glb_path": str(staged), "report_path": str(bake_report_path), "bake": result}
+    bake_res = steps.run(
+        "bake_retarget", progress=35, step="烘焙重定向预览片段", fn=bake,
+        outputs=lambda r: [r["glb_path"], r["report_path"]],
+    )
+    result_inspect_path = job_dir / "result_inspect.json"
+    def inspect_result() -> dict[str, Any]:
+        inspection = inspect_glb(staged)
+        _write_json(result_inspect_path, inspection)
+        if not inspection.get("ok"):
+            raise RuntimeError("重定向预览产物检查未通过: " + "；".join(inspection.get("errors") or []))
+        generated_names = list(bake_res["bake"].get("generated_action_names") or [])
+        preservation = skeleton_retarget.verify_original_preserved(source_glb, staged, generated_names)
+        if not preservation.get("ok"):
+            raise RuntimeError("重定向预览未保留原始片段/贴图/网格或访问器: " + json.dumps(preservation, ensure_ascii=False))
+        names = list((inspection.get("animations") or {}).get("names") or [])
+        missing = [name for name in generated_names if name not in names]
+        if missing:
+            raise RuntimeError("重定向预览缺少生成的片段: " + ", ".join(missing))
+        validation = skeleton_retarget.validate_preview_metrics(bake_res["bake"], report)
+        if not validation.get("ok"):
+            raise RuntimeError("重定向预览几何/接地/形变门禁失败: " + "；".join(validation.get("failures") or []))
+        return {
+            "report_path": str(result_inspect_path),
+            "inspection": compact_inspection(inspection),
+            "preservation": preservation,
+            "validation": validation,
+        }
+    inspect_res = steps.run("inspect_retarget_preview", progress=55, step="检查重定向预览产物", fn=inspect_result, outputs=lambda r: [r["report_path"]])
+    inspection = inspect_res["inspection"]
+    declared_actions = [str(name) for name in ((inspection.get("animations") or {}).get("names") or [])]
+    expected_durations = _inspection_animation_durations(inspection)
+    if set(expected_durations) != set(declared_actions):
+        raise RuntimeError("重定向预览产物缺少动作时长证据: " + ", ".join(sorted(set(declared_actions) - set(expected_durations))))
+    generated_names = list(bake_res["bake"].get("generated_action_names") or [])
+    joint_count = int((inspection.get("rig") or {}).get("joint_count") or report["source"]["joint_count"])
+    godot_res = _godot_step(
+        settings, steps, glb=staged, job_dir=job_dir, mode="rig", progress=78,
+        expected_bones=joint_count, expected_action=generated_names[0], require_bend=False,
+        expected_actions=declared_actions, expected_durations=expected_durations,
+        import_fps=12,
+    )
+    godot_result = godot_res.get("godot_result", {})
+    deformation = (godot_result.get("deformation_checks") or {}) if isinstance(godot_result, dict) else {}
+    deformation_summary = {
+        str(name): {
+            "passed": bool((evidence or {}).get("passed")),
+            "duration_seconds": (evidence or {}).get("duration_seconds"),
+            "max_deformation_m": (evidence or {}).get("max_deformation_m"),
+            "moved_vertices": (evidence or {}).get("moved_vertices"),
+        }
+        for name, evidence in deformation.items()
+    }
+    generated_set = set(generated_names)
+    for name in generated_names:
+        evidence = deformation_summary.get(name) or {}
+        if not evidence.get("passed") or float(evidence.get("max_deformation_m") or 0.0) < 0.001:
+            raise RuntimeError(f"重定向预览片段在 Godot 中未产生有效蒙皮形变: {name} {evidence}")
+    # Real Godot world-space geometry evidence: the correction wrapper must be visible in
+    # the imported scene (skeleton world scale / hips rest Y / skinned mesh world height).
+    def _number_or_none(value: Any) -> float | None:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None
+        number = float(value)
+        return number if math.isfinite(number) else None
+
+    declared_correction = report.get("correction") or {}
+    godot_geometry = {
+        "skeleton_global_scale": _number_or_none(godot_result.get("skeleton_global_scale")),
+        "hips_global_rest_y_m": _number_or_none(godot_result.get("hips_global_rest_y_m")),
+        "skinned_mesh_world_height_m": _number_or_none(godot_result.get("skinned_mesh_world_height_m")),
+        "hips_bone_name": godot_result.get("hips_bone_name"),
+    }
+    geometry_failures: list[str] = []
+    expected_scale = _number_or_none(declared_correction.get("height_scale"))
+    expected_height = _number_or_none(declared_correction.get("scaled_height_m"))
+    expected_hip = _number_or_none(declared_correction.get("scaled_hip_height_m"))
+    if expected_scale is None or godot_geometry["skeleton_global_scale"] is None or abs(godot_geometry["skeleton_global_scale"] - expected_scale) > 0.005:
+        geometry_failures.append(f"skeleton_global_scale:{godot_geometry['skeleton_global_scale']}!={expected_scale}")
+    if expected_height is None or godot_geometry["skinned_mesh_world_height_m"] is None or abs(godot_geometry["skinned_mesh_world_height_m"] - expected_height) > 0.01:
+        geometry_failures.append(f"skinned_mesh_world_height_m:{godot_geometry['skinned_mesh_world_height_m']}!={expected_height}")
+    if expected_hip is None or godot_geometry["hips_global_rest_y_m"] is None or abs(godot_geometry["hips_global_rest_y_m"] - expected_hip) > 0.005:
+        geometry_failures.append(f"hips_global_rest_y_m:{godot_geometry['hips_global_rest_y_m']}!={expected_hip}")
+    if geometry_failures:
+        raise RuntimeError("重定向预览 Godot 实际几何与声明校正不一致: " + "；".join(geometry_failures))
+    applied_correction = bake_res["bake"].get("applied_correction") or {}
+    if not applied_correction.get("applied"):
+        raise RuntimeError("重定向预览未应用声明的身高/接地校正（applied_correction.applied != true）")
+    original_names = [str(name) for name in (bake_res["bake"].get("source_original_actions") or [])]
+    manifest_payload = {
+        "inspection": inspection,
+        "rig": {"bones": joint_count, "template_id": template_id, "source_rig": "heterogeneous_native"},
+        "actions": declared_actions,
+        "retarget": {
+            "rule_version": skeleton_retarget.RETARGET_RULE_VERSION,
+            "correction_version": skeleton_retarget.RETARGET_CORRECTION_VERSION,
+            "template_id": template_id,
+            "state": "preview_candidate_not_published",
+            "mapping_record_id": (record or {}).get("asset_id"),
+            "mapping_revision": (record or {}).get("revision"),
+            "mapping_sha256": report.get("mapping_sha256"),
+            "mapping_report_sha256": (record or {}).get("report_sha256"),
+            "mapped_count": report.get("mapped_count"),
+            "total_roles": report.get("total_roles"),
+            "source_glb_sha256": report["source"]["glb_sha256"],
+            "source_joint_count": report["source"]["joint_count"],
+            "source_original_actions": original_names,
+            "original_actions": original_names,
+            "preview_actions": generated_names,
+            "generated_from_actions": {f"was_retarget_{item['id']}": item["id"] for item in definitions},
+            "correction": report.get("correction"),
+            "proportions": report.get("proportions"),
+            "unmapped_bones": report.get("unmapped_bones"),
+            "axis_corrections": {
+                role: {
+                    "source_bone": entry.get("source_bone"),
+                    "axis_correction_matrix": entry.get("axis_correction_matrix"),
+                    "rest_world_position": entry.get("rest_world_position"),
+                    "rest_world_basis": entry.get("rest_world_basis"),
+                    "bone_length_m": entry.get("bone_length_m"),
+                }
+                for role, entry in (report.get("roles") or {}).items()
+            },
+            "correction_applied": applied_correction,
+            "godot_geometry": godot_geometry,
+            "metrics": bake_res["bake"].get("metrics"),
+            "validation": inspect_res.get("validation"),
+            "preservation": inspect_res.get("preservation"),
+            "godot_deformation": deformation_summary,
+            "candidate_published": False,
+        },
+        "godot": {"ok": True, "rule_version": GODOT_ANIMATION_VERIFY_RULE_VERSION, "result": godot_res.get("godot_result", {})},
+    }
+    artifacts: dict[str, Path] = {
+        "inspect_report": result_inspect_path,
+        "godot_report": Path(godot_res["report_path"]),
+        "retarget_bake_report": bake_report_path,
+    }
+    def publish() -> dict[str, Any]:
+        return _publish_version(
+            settings, asset=asset, source_version=source_version, operation=RETARGET_PREVIEW_OPERATION,
+            cache_key=cache_key, job_id=job_id, staged_glb=staged, manifest_payload=manifest_payload,
+            artifacts=artifacts, preview=True, parent_artifact_sha256=parent_artifact_sha256,
+        )
+    pub = steps.run("publish", progress=94, step="发布重定向预览候选", fn=publish, outputs=lambda r: [r["manifest_path"], r["glb_path"]])
+    return {
+        "asset_id": asset["id"], "version": pub["version"], "cache_hit": False,
+        "candidate": True, "preview": True, "glb_path": pub["glb_path"], "manifest_path": pub["manifest_path"],
+        "preview_actions": generated_names,
+        "retarget": manifest_payload["retarget"],
+    }
 
 
 def _execute_mesh_repair_pipeline(
@@ -3218,6 +4182,14 @@ def _execute_batch_item(
     need_equip = needs_stage("equip")
     need_action = needs_stage("action")
     if need_rig:
+        if not bool(precheck.get("has_rig")):
+            # Defense in depth: assert_batch_item_precondition() already blocks
+            # unskinned batch rows. Never invoke a nested rig adapter without
+            # an existing skinned reuse/rebind source.
+            raise RuntimeError(
+                "prebind_calibration_draft_required: 无骨架模型不能由批量任务直接自动绑定；"
+                "请先在骨骼蒙皮页完成绑前校准并由用户显式确认"
+            )
         rig_result = nested("rig", "rig", {
             "template_id": effective.get("rig_template_id") or "standard_humanoid_18",
             "keep_valid_rigs": bool(effective.get("keep_valid_rigs", True)),
@@ -3407,6 +4379,8 @@ def _validate_render_cache_candidate(
     directions: list[str],
     supersample: int,
     dependency_sha256: str,
+    expected_glb_sha256: str | None = None,
+    expected_glb_bytes: int | None = None,
 ) -> tuple[bool, dict[str, Any] | None, str]:
     """Validate a render cache hit end-to-end before trusting it.
 
@@ -3416,6 +4390,8 @@ def _validate_render_cache_candidate(
     Any mismatch invalidates the candidate so the worker re-renders instead of
     reporting a false cache success.
     """
+    from . import rendering
+
     if not isinstance(cached, dict) or cached.get("state") != "passed":
         return False, None, "record_not_passed"
     if str(cached.get("source_version") or "") != str(source_version.get("version") or ""):
@@ -3460,6 +4436,12 @@ def _validate_render_cache_candidate(
     for _key, ok, reason in checks:
         if not ok:
             return False, None, reason
+    if str(manifest.get("artifact_contract_version") or "") == rendering.DUAL_EXPORT_CONTRACT_VERSION:
+        cached_result = cached.get("result") if isinstance(cached.get("result"), dict) else {}
+        anchored_manifest_sha = str(cached_result.get("manifest_sha256") or "").strip().lower()
+        actual_manifest_sha = sha256_file(manifest_path).lower()
+        if len(anchored_manifest_sha) != 64 or anchored_manifest_sha != actual_manifest_sha:
+            return False, None, "manifest_anchor_mismatch"
     if str(manifest.get("render_dependencies_sha256") or "").lower() != str(dependency_sha256).lower():
         return False, None, "render_dependencies_mismatch"
 
@@ -3495,6 +4477,20 @@ def _validate_render_cache_candidate(
         return False, None, "quality_checks_missing"
     if any(not isinstance(item, dict) or item.get("status") != "pass" for item in quality_checks):
         return False, None, "quality_checks_not_all_pass"
+    if str(manifest.get("artifact_contract_version") or "") == rendering.DUAL_EXPORT_CONTRACT_VERSION:
+        dual_validation = rendering.validate_dual_export_bundle(
+            out_dir,
+            manifest,
+            expected_asset_id=asset_id,
+            expected_source_version=str(source_version.get("version") or ""),
+            expected_action=action,
+            expected_glb_sha256=expected_glb_sha256,
+            expected_glb_bytes=expected_glb_bytes,
+            manifest_path=manifest_path,
+        )
+        if not dual_validation.get("ok"):
+            reason = (dual_validation.get("errors") or ["invalid"])[0]
+            return False, None, f"dual_export:{reason}"
     godot = manifest.get("godot")
     if not isinstance(godot, dict) or godot.get("ok") is not True:
         return False, None, "godot_not_passed"
@@ -3678,7 +4674,26 @@ def _materialize_render_cache_hit(
             report["source_manifest"] = str(target_dir / source_manifest_path.name)
             _write_json(staged_report, report)
             godot["report_sha256"] = sha256_file(staged_report)
+            godot["rule_version"] = report.get("rule_version") or godot.get("rule_version")
+            godot["godot_version"] = report.get("godot_version") or godot.get("godot_version")
             manifest["godot"] = godot
+            glb_godot = manifest.get("glb_godot")
+            if isinstance(glb_godot, dict):
+                glb_report_name = str(glb_godot.get("report") or "godot_glb_report.json")
+                staged_glb_report = staging / glb_report_name
+                if not glb_report_name or not staged_glb_report.is_file():
+                    raise RuntimeError("缓存命中缺少 GLB Godot 报告文件")
+                glb_report = _read_json(staged_glb_report)
+                if not isinstance(glb_report, dict) or glb_report.get("ok") is not True:
+                    raise RuntimeError("缓存命中 GLB Godot 报告未通过")
+                glb_report["render_id"] = render_id
+                _write_json(staged_glb_report, glb_report)
+                glb_godot["report_sha256"] = sha256_file(staged_glb_report)
+                manifest["glb_godot"] = glb_godot
+            dual = manifest.get("dual_export")
+            if isinstance(dual, dict):
+                dual["render_id"] = render_id
+                manifest["dual_export"] = dual
             _write_json(staged_manifest, manifest)
             os.replace(staging, target_dir)
             staging = None
@@ -3695,9 +4710,13 @@ def _materialize_render_cache_hit(
     return {
         "manifest_path": manifest_path,
         "manifest": final_manifest,
+        "manifest_sha256": sha256_file(manifest_path),
+        "manifest_bytes": manifest_path.stat().st_size,
         "atlas_path": target_dir / str(final_manifest["atlas"]["path"]),
         "mask_atlas_path": target_dir / str(final_manifest["mask_atlas"]["path"]),
         "report_path": target_dir / str(final_manifest["godot"]["report"]),
+        "model_glb_path": target_dir / str((final_manifest.get("source_glb") or {}).get("path") or "model.glb"),
+        "glb_report_path": target_dir / str((final_manifest.get("glb_godot") or {}).get("report") or "godot_glb_report.json"),
     }
 
 
@@ -3749,11 +4768,17 @@ def _execute_render_pipeline(
         "include_equipment_in_mask": bool(params.get("include_equipment_in_mask", False)),
         "samples": int(params.get("samples") or 8),
         "frame_count": int(params["frame_count"]) if params.get("frame_count") is not None else None,
+        "artifact_contract_version": rendering.DUAL_EXPORT_CONTRACT_VERSION,
+        "sprite_verify_rule_version": GODOT_SPRITE_VERIFY_RULE_VERSION,
+        "glb_verify_rule_version": GODOT_ANIMATION_VERIFY_RULE_VERSION,
     }
+    observed_source_sha = _version_artifact_sha256(source_version, source_glb)
     parent_artifact_sha256 = str(
-        source_version.get("resolved_artifact_sha256")
-        or _version_artifact_sha256(source_version, source_glb)
+        source_version.get("resolved_artifact_sha256") or observed_source_sha
     )
+    if parent_artifact_sha256.lower() != observed_source_sha.lower():
+        raise RuntimeError("渲染源 GLB 实际 SHA-256 与版本登记值不一致")
+    source_glb_bytes = source_glb.stat().st_size
     from .render_events import RenderTimelineError, sync_render_timeline, timeline_edit_lock
     from .godot_sprite_verify import reverify_render_after_edit
 
@@ -3799,6 +4824,8 @@ def _execute_render_pipeline(
                 directions=directions,
                 supersample=supersample,
                 dependency_sha256=render_dependencies_sha256,
+                expected_glb_sha256=observed_source_sha,
+                expected_glb_bytes=source_glb_bytes,
             )
             if not cache_ok:
                 db.update_render_export(
@@ -3835,6 +4862,12 @@ def _execute_render_pipeline(
                 "render_id": render_id, "cached_from": cached["id"], "cache_hit": True,
                 "atlas_path": str(materialized["atlas_path"]), "mask_atlas_path": str(materialized["mask_atlas_path"]),
                 "manifest_path": str(materialized["manifest_path"]),
+                "model_glb_path": str(materialized.get("model_glb_path")),
+                "godot_glb_report_path": str(materialized.get("glb_report_path")),
+                "dual_export_ok": bool((owned_manifest.get("dual_export") or {}).get("complete")),
+                "source_glb_sha256": observed_source_sha,
+                "manifest_sha256": str(materialized["manifest_sha256"]),
+                "manifest_bytes": int(materialized["manifest_bytes"]),
                 "godot_ok": bool(owned_manifest["godot"]["ok"]),
                 "quality_ok": bool(owned_manifest["quality"]["ok"]),
                 "frame_count": profile["frame_count"], "direction_count": profile["direction_count"],
@@ -3894,6 +4927,7 @@ def _execute_render_pipeline(
         manifest = rendering.pack_sprites(
             settings, render_id=render_id, asset_id=asset["id"], source_version=source_version["version"],
             raw_dir=raw_dir, raw_report=raw_report, out_dir=out_dir, frame_size=frame_size, events=events,
+            artifact_contract_version=rendering.DUAL_EXPORT_CONTRACT_VERSION,
         )
         # Package referenced local sound files and a standalone event index
         # without touching beauty/mask pixel outputs. Missing/unknown sound
@@ -3914,8 +4948,37 @@ def _execute_render_pipeline(
         manifest["sounds"] = packaged_sounds
         manifest["events_manifest"] = "events.json"
         manifest["events_manifest_sha256"] = sha256_file(events_path)
+        manifest["events_manifest_bytes"] = events_path.stat().st_size
         manifest["render_dependencies_sha256"] = render_dependencies_sha256
-        manifest["source_glb"] = {"version": source_version["version"], "sha256": source_version.get("source_sha256"), "glb_version_sha": source_version.get("source_sha256")}
+        manifest["render_rule_version"] = RENDER_ALGORITHM
+        manifest["render_parameters"] = normalize
+        manifest["exported_at"] = manifest.get("created_at") or _now()
+        manifest["source_glb"] = {
+            "path": "model.glb",
+            "asset_id": asset["id"],
+            "version": source_version["version"],
+            "sha256": observed_source_sha,
+            "bytes": source_glb_bytes,
+            "source_sha256": source_version.get("source_sha256"),
+            "artifact_sha256": source_version.get("artifact_sha256") or observed_source_sha,
+            "registered_artifact_sha256": source_version.get("artifact_sha256"),
+        }
+        profile = manifest.get("profile") or {}
+        manifest["dual_export"] = {
+            "contract": rendering.DUAL_EXPORT_CONTRACT_VERSION,
+            "complete": False,
+            "render_id": render_id,
+            "source_version": source_version["version"],
+            "source_glb_sha256": observed_source_sha,
+            "source_glb_bytes": source_glb_bytes,
+            "action": manifest["action"],
+            "static": bool(manifest["static"]),
+            "fps": int(profile.get("fps") or fps),
+            "duration_seconds": float(profile.get("duration_seconds") or 0.0),
+            "frame_count": int(profile.get("frame_count") or frame_count),
+            "direction_count": int(profile.get("direction_count") or len(directions)),
+            "render_rule_version": RENDER_ALGORITHM,
+        }
         manifest_path = out_dir / "manifest.json"
         _write_json(manifest_path, manifest)
         return {
@@ -3935,10 +4998,14 @@ def _execute_render_pipeline(
         _write_json(godot_report_path, report)
         if not report.get("ok"):
             raise RuntimeError("Godot 图集验收失败: " + "；".join(report.get("errors") or ["未知错误"]))
+        if report.get("rule_version") != GODOT_SPRITE_VERIFY_RULE_VERSION or (report.get("godot_result") or {}).get("rule_version") != GODOT_SPRITE_VERIFY_RULE_VERSION:
+            raise RuntimeError("Godot 图集验收规则版本不匹配，不能发布双产物")
         manifest_path = Path(packed["manifest_path"])
         manifest = _read_json(manifest_path)
         manifest["godot"] = {
             "ok": True,
+            "rule_version": report.get("rule_version"),
+            "godot_version": report.get("godot_version"),
             "result": report.get("godot_result", {}),
             "report": godot_report_path.name,
             "report_sha256": sha256_file(godot_report_path),
@@ -3946,10 +5013,173 @@ def _execute_render_pipeline(
         _write_json(manifest_path, manifest)
         return {"godot_report_path": str(godot_report_path), "godot_ok": True}
     godot = steps.run("godot_sprite_verify", progress=84, step="Godot 图集导入/循环/阵营色验收", fn=godot_check, outputs=lambda r: [r["godot_report_path"]])
+    godot_glb_report_path = job_dir / "godot_glb_report.json"
+
+    def godot_glb_check() -> dict[str, Any]:
+        clips = [str(name) for name in ((inspection.get("animations") or {}).get("names") or [])]
+        rig_info = inspection.get("rig") or {}
+        godot_bin = str(effective_tool_path(settings, "godot_path"))
+        if static:
+            report = verify_glb(
+                godot_path=godot_bin, glb_path=source_glb, out_dir=job_dir / "godot_glb",
+                mode="static", expected_bones=0, expected_action="", require_bend=False,
+            )
+        else:
+            expected_bones = int(rig_info.get("joint_count") or 0)
+            if expected_bones <= 0 or not clips:
+                raise RuntimeError("动态 GLB 双产物缺少骨架/动作声明，无法执行 Godot 导入验证")
+            report = verify_glb(
+                godot_path=godot_bin, glb_path=source_glb, out_dir=job_dir / "godot_glb",
+                mode="rig", expected_bones=expected_bones,
+                expected_action=action if action in clips else clips[0],
+                require_bend=False, expected_actions=clips,
+            )
+        godot_result = report.get("godot_result") if isinstance(report.get("godot_result"), dict) else {}
+        if not report.get("ok") or godot_result.get("ok") is not True:
+            raise RuntimeError("Godot GLB 导入/动作验收失败: " + "；".join(report.get("errors") or ["未知错误"]))
+        if str(godot_result.get("rule_version") or "") != GODOT_ANIMATION_VERIFY_RULE_VERSION:
+            raise RuntimeError("Godot GLB 验证规则版本不匹配")
+        if not static and godot_result.get("coverage_complete") is not True:
+            raise RuntimeError("Godot GLB 动作覆盖未完成")
+        wrapper = {
+            "ok": True,
+            "render_id": render_id,
+            "asset_id": asset["id"],
+            "source_version": source_version["version"],
+            "source_glb_sha256": observed_source_sha,
+            "source_glb_bytes": source_glb_bytes,
+            "mode": "static" if static else "rig",
+            "rule_version": GODOT_ANIMATION_VERIFY_RULE_VERSION,
+            "godot_version": str(report.get("godot_version") or godot_result.get("godot_version") or ""),
+            "godot_result": godot_result,
+            "errors": [],
+            "steps": report.get("steps") or [],
+            "verified_at": _now(),
+        }
+        _write_json(godot_glb_report_path, wrapper)
+        return {
+            "godot_report_path": str(godot_glb_report_path),
+            "godot_ok": True,
+            "rule_version": GODOT_ANIMATION_VERIFY_RULE_VERSION,
+            "godot_result": godot_result,
+        }
+
+    godot_glb = steps.run("godot_glb_verify", progress=88, step="Godot 独立导入副本 GLB（骨架/动作/静态）", fn=godot_glb_check, outputs=lambda r: [r["godot_report_path"]])
     final_manifest_path = Path(packed["manifest_path"])
     final_report_path = Path(godot["godot_report_path"])
     final_cache_key = cache_key
     final_quality_ok = bool(packed["quality_ok"])
+
+    def finalize_dual_export() -> dict[str, Any]:
+        original_manifest_bytes = final_manifest_path.read_bytes()
+        model_path = out_dir / "model.glb"
+        godot_report_out = out_dir / "godot_sprite_report.json"
+        glb_report_out = out_dir / "godot_glb_report.json"
+        created: list[Path] = []
+
+        def atomic_copy(source: Path, target: Path) -> None:
+            if source.resolve() == target.resolve():
+                return
+            target.parent.mkdir(parents=True, exist_ok=True)
+            temp = target.with_name(f".{target.name}.{time.time_ns()}.tmp")
+            try:
+                shutil.copy2(source, temp)
+                os.replace(temp, target)
+            finally:
+                if temp.exists():
+                    temp.unlink(missing_ok=True)
+
+        try:
+            manifest = _read_json(final_manifest_path)
+            if not isinstance(manifest, dict):
+                raise RuntimeError("双产物 manifest 非法")
+            if str(manifest.get("artifact_contract_version") or "") != rendering.DUAL_EXPORT_CONTRACT_VERSION:
+                raise RuntimeError("双产物 manifest 缺少有效 contract 版本")
+            if str(manifest.get("asset_id") or "") != str(asset["id"]) or str(manifest.get("source_version") or "") != str(source_version["version"]):
+                raise RuntimeError("双产物 manifest 资产/版本绑定不一致")
+            if str(manifest.get("action") or "") != str(action) or bool(manifest.get("static")) != bool(static):
+                raise RuntimeError("双产物 manifest 动作/静态分流不一致")
+            if not model_path.exists():
+                created.append(model_path)
+            atomic_copy(source_glb, model_path)
+            if not model_path.is_file() or sha256_file(model_path) != observed_source_sha or model_path.stat().st_size != source_glb_bytes:
+                raise RuntimeError("双产物 model.glb 与源版本 GLB SHA-256/字节不一致")
+            if not godot_report_out.exists():
+                created.append(godot_report_out)
+            atomic_copy(final_report_path, godot_report_out)
+            if not godot_report_out.is_file():
+                raise RuntimeError("双产物缺少精灵 Godot 报告")
+            if not glb_report_out.exists():
+                created.append(glb_report_out)
+            atomic_copy(Path(godot_glb["godot_report_path"]), glb_report_out)
+            if not glb_report_out.is_file():
+                raise RuntimeError("双产物缺少 GLB Godot 报告")
+
+            godot_report_payload = _read_json(godot_report_out)
+            glb_report_payload = _read_json(glb_report_out)
+            manifest["exported_at"] = _now()
+            manifest["render_rule_version"] = RENDER_ALGORITHM
+            manifest["render_parameters"] = normalize
+            manifest["godot"] = {
+                "ok": True,
+                "rule_version": GODOT_SPRITE_VERIFY_RULE_VERSION,
+                "godot_version": str(godot_report_payload.get("godot_version") or manifest.get("godot", {}).get("godot_version") or ""),
+                "result": godot_report_payload.get("godot_result", {}),
+                "report": godot_report_out.name,
+                "report_sha256": sha256_file(godot_report_out),
+            }
+            manifest["glb_godot"] = {
+                "ok": True,
+                "rule_version": GODOT_ANIMATION_VERIFY_RULE_VERSION,
+                "godot_version": str(glb_report_payload.get("godot_version") or ""),
+                "source_glb_sha256": observed_source_sha,
+                "result": glb_report_payload.get("godot_result", {}),
+                "report": glb_report_out.name,
+                "report_sha256": sha256_file(glb_report_out),
+            }
+            profile = manifest.get("profile") or {}
+            manifest["source_glb"].update({
+                "path": "model.glb", "sha256": observed_source_sha, "bytes": source_glb_bytes,
+                "version": source_version["version"], "asset_id": asset["id"],
+            })
+            manifest["dual_export"].update({
+                "contract": rendering.DUAL_EXPORT_CONTRACT_VERSION,
+                "complete": True,
+                "render_id": render_id,
+                "exported_at": manifest["exported_at"],
+                "source_version": source_version["version"],
+                "source_glb_sha256": observed_source_sha,
+                "source_glb_bytes": source_glb_bytes,
+                "action": manifest["action"], "static": bool(manifest["static"]),
+                "fps": int(profile.get("fps") or fps),
+                "duration_seconds": float(profile.get("duration_seconds") or 0.0),
+                "frame_count": int(profile.get("frame_count") or frame_count),
+                "direction_count": int(profile.get("direction_count") or len(directions)),
+                "render_rule_version": RENDER_ALGORITHM,
+            })
+            validation = rendering.validate_dual_export_bundle(
+                out_dir, manifest, expected_asset_id=asset["id"], expected_source_version=source_version["version"],
+                expected_action=action, expected_glb_sha256=observed_source_sha, expected_glb_bytes=source_glb_bytes,
+            )
+            if not validation.get("ok"):
+                raise RuntimeError("双产物完整性门禁未通过: " + "；".join(validation.get("errors") or ["未知错误"])[:1200])
+            _write_json(final_manifest_path, manifest)
+            return {
+                "manifest_path": str(final_manifest_path), "model_glb_path": str(model_path),
+                "godot_report_path": str(godot_report_out), "godot_glb_report_path": str(glb_report_out),
+                "atlas_path": str(out_dir / manifest["atlas"]["path"]),
+                "mask_atlas_path": str(out_dir / manifest["mask_atlas"]["path"]),
+                "manifest_sha256": sha256_file(final_manifest_path),
+                "manifest_bytes": final_manifest_path.stat().st_size,
+                "dual_export_ok": True,
+            }
+        except Exception:
+            final_manifest_path.write_bytes(original_manifest_bytes)
+            for path in created:
+                if path.is_file():
+                    path.unlink(missing_ok=True)
+            raise
+
     with timeline_edit_lock(settings, asset["id"], source_version["version"], timeline_action):
         current_revision = db.get_timeline_revision(settings, asset["id"], source_version["version"], timeline_action)
         if current_revision != timeline_revision:
@@ -3973,6 +5203,12 @@ def _execute_render_pipeline(
             final_report_path = out_dir / "godot_sprite_report.json"
             final_quality_ok = bool(reverify.get("quality", {}).get("ok"))
             _ = latest_dependencies, latest_sounds, latest_normalize
+        dual_final = steps.run(
+            "finalize_dual_export", progress=92, step="同版本双产物原子绑定与清单",
+            fn=finalize_dual_export,
+            outputs=lambda r: [r["manifest_path"], r["model_glb_path"], r["godot_report_path"], r["godot_glb_report_path"]],
+        )
+        final_report_path = Path(dual_final["godot_report_path"])
         final_manifest = _read_json(final_manifest_path)
         db.update_render_export(
             settings, render_id, state="passed", cache_key=final_cache_key,
@@ -3985,10 +5221,279 @@ def _execute_render_pipeline(
         "render_id": render_id, "cache_hit": False,
         "atlas_path": packed["atlas_path"], "mask_atlas_path": packed["mask_atlas_path"],
         "manifest_path": packed["manifest_path"], "godot_report_path": str(final_report_path),
+        "model_glb_path": dual_final["model_glb_path"],
+        "godot_glb_report_path": dual_final["godot_glb_report_path"],
+        "dual_export_ok": True,
+        "source_glb_sha256": observed_source_sha,
+        "manifest_sha256": str(dual_final["manifest_sha256"]),
+        "manifest_bytes": int(dual_final["manifest_bytes"]),
         "atlas_width": packed["atlas_width"], "atlas_height": packed["atlas_height"],
         "frame_count": packed["frame_count"], "direction_count": packed["direction_count"],
         "frame_size": frame_size, "fps": fps, "action": action, "godot_ok": True,
         "quality_ok": final_quality_ok,
+    }
+
+
+def _execute_binding_diagnosis(
+    settings: Settings,
+    asset: dict[str, Any],
+    source_version: dict[str, Any],
+    source_glb: Path,
+    params: dict[str, Any],
+    job_id: str,
+    job_dir: Path,
+    steps: StepRunner,
+    emit: Callable[..., None],
+) -> dict[str, Any]:
+    """Run a real Blender 5.3.1 binding diagnosis without publishing versions."""
+    version_name = str(source_version.get("version") or "")
+    expected_sha = str(params.get("expected_sha256") or "").strip().lower()
+    expected_bytes_raw = params.get("expected_bytes")
+    if not version_name:
+        raise RuntimeError("绑定诊断任务缺少源版本")
+    if not expected_sha:
+        raise RuntimeError("绑定诊断任务缺少 expected_sha256")
+    try:
+        expected_bytes = int(expected_bytes_raw)
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("绑定诊断任务缺少有效 expected_bytes") from exc
+    actual_sha_before = sha256_file(source_glb)
+    actual_bytes = int(source_glb.stat().st_size)
+    if actual_sha_before != expected_sha:
+        raise RuntimeError("绑定诊断源 GLB SHA-256 与任务冻结记录不一致")
+    if actual_bytes != expected_bytes:
+        raise RuntimeError("绑定诊断源 GLB 字节数与任务冻结记录不一致")
+    job_version = str(params.get("asset_version") or params.get("source_version") or "")
+    if job_version != version_name:
+        raise RuntimeError("绑定诊断任务 asset_version 与源版本不一致")
+
+    def prepare_source() -> dict[str, Any]:
+        copy_path = job_dir / "source_copy.glb"
+        shutil.copy2(source_glb, copy_path)
+        if sha256_file(copy_path) != actual_sha_before:
+            raise RuntimeError("临时源副本 SHA-256 与源 GLB 不一致")
+        source_report = inspect_glb(copy_path)
+        report_path = job_dir / "source_inspect.json"
+        _write_json(report_path, source_report)
+        if not source_report.get("ok"):
+            raise RuntimeError("绑定诊断源模型检查未通过")
+        return {
+            "copy_path": str(copy_path),
+            "inspect_path": str(report_path),
+            "has_skin": bool((source_report.get("rig") or {}).get("has_skin")),
+            "source_sha256": actual_sha_before,
+        }
+
+    prepared = steps.run(
+        "prepare_source", progress=12, step="复制并检查源 GLB（只读原文件）",
+        fn=prepare_source, outputs=lambda r: [r["copy_path"], r["inspect_path"]],
+    )
+    source_copy = Path(str(prepared["copy_path"]))
+    has_skin = bool(prepared.get("has_skin"))
+    target_glb = source_copy
+    binding_mode = "verify_existing_skin"
+    bind_report_path: Path | None = None
+    bind_report_sha: str | None = None
+    if not has_skin:
+        kind = str(asset.get("kind") or "").lower()
+        if kind not in {"humanoid", "unit", "character"}:
+            raise RuntimeError("源 GLB 未蒙皮且资产类型不支持临时标准人形绑定诊断；请先完成真实绑定版本")
+        template_id = str(params.get("template_id") or "standard_humanoid_18")
+        try:
+            template = template_by_id(template_id, settings.templates_path)
+        except KeyError as exc:
+            raise RuntimeError(f"绑定诊断模板不可用: {template_id}") from exc
+        binding_mode = "fresh_bind"
+
+        def fresh_bind() -> dict[str, Any]:
+            bound_glb = job_dir / "staging" / "diagnostic_bound.glb"
+            bound_glb.parent.mkdir(parents=True, exist_ok=True)
+            report_path = job_dir / "bind_template_report.json"
+            config_path = job_dir / "bind_template_config.json"
+            _write_json(config_path, {
+                "input_glb": str(source_copy),
+                "output_glb": str(bound_glb),
+                "report_json": str(report_path),
+                "template": template,
+                "auto_ground": True,
+                "target_height": None,
+                "source_sha256": actual_sha_before,
+                # Internal no-publish diagnosis only; bind_template keeps
+                # user_confirmed=false and auto_accepted=false in its report.
+                "diagnostic_mode": True,
+            })
+            _run_blender_adapter(
+                settings,
+                script_name="bind_template.py",
+                config_path=config_path,
+                report_path=report_path,
+                job_dir=job_dir,
+                log_prefix="blender_bind_diagnosis",
+                timeout=240,
+            )
+            if sha256_file(source_copy) != actual_sha_before:
+                raise RuntimeError("临时绑定过程改写了源 GLB 副本")
+            if not bound_glb.is_file():
+                raise RuntimeError("临时绑定未生成输出 GLB")
+            bound_report = inspect_glb(bound_glb)
+            _write_json(job_dir / "bound_inspect.json", bound_report)
+            rig = bound_report.get("rig") if isinstance(bound_report.get("rig"), dict) else {}
+            if not bound_report.get("ok") or not rig.get("has_skin") or int(rig.get("unweighted_vertices") or 0) != 0:
+                raise RuntimeError("临时绑定产物未通过骨架/权重检查")
+            return {
+                "bound_glb": str(bound_glb),
+                "bind_report_path": str(report_path),
+                "bind_report_sha256": sha256_file(report_path),
+                "bound_glb_sha256": sha256_file(bound_glb),
+            }
+
+        bound = steps.run(
+            "fresh_bind", progress=34, step="在临时副本上执行真实 Blender 绑定",
+            fn=fresh_bind, outputs=lambda r: [r["bound_glb"], r["bind_report_path"], str(job_dir / "bound_inspect.json")],
+        )
+        target_glb = Path(str(bound["bound_glb"]))
+        bind_report_path = Path(str(bound["bind_report_path"]))
+        bind_report_sha = str(bound["bind_report_sha256"])
+
+    def verify_binding() -> dict[str, Any]:
+        report_path = job_dir / "binding_diagnosis_report.json"
+        config_path = job_dir / "binding_diagnosis_config.json"
+        config: dict[str, Any] = {
+            "input_glb": str(target_glb),
+            "report_json": str(report_path),
+            "source_content_sha256": actual_sha_before,
+            "source_bytes": actual_bytes,
+            "asset_id": str(asset.get("id") or ""),
+            "asset_version": version_name,
+            "job_id": job_id,
+            "rule_version": asset_governance.BINDING_DIAGNOSIS_RULE_VERSION,
+            "binding_mode": binding_mode,
+            "workspace_root": str(settings.workspace_root.resolve()),
+        }
+        if binding_mode == "fresh_bind" and bind_report_path is not None:
+            config["bind_template_report"] = {
+                "path": bind_report_path.resolve().relative_to(settings.workspace_root.resolve()).as_posix(),
+                "sha256": bind_report_sha,
+            }
+        _write_json(config_path, config)
+        report = _run_blender_adapter(
+            settings,
+            script_name="binding_diagnose.py",
+            config_path=config_path,
+            report_path=report_path,
+            job_dir=job_dir,
+            log_prefix="blender_binding_diagnosis",
+            timeout=180,
+        )
+        if sha256_file(source_glb) != actual_sha_before:
+            raise RuntimeError("绑定诊断期间源 GLB 被修改")
+        report_sha = sha256_file(report_path)
+        if str(report.get("tool") or "") != asset_governance.BINDING_DIAGNOSIS_REPORT_TOOL:
+            raise RuntimeError("绑定诊断报告工具标识不符")
+        if str(report.get("rule_version") or "") != asset_governance.BINDING_DIAGNOSIS_RULE_VERSION:
+            raise RuntimeError("绑定诊断报告规则版本不符")
+        if str(report.get("blender_version") or "") != "5.3.1":
+            raise RuntimeError(f"绑定诊断 Blender 版本不在正式基线: {report.get('blender_version')}")
+        if str(report.get("asset_id") or "") != str(asset.get("id") or ""):
+            raise RuntimeError("绑定诊断报告 asset_id 不符")
+        if str(report.get("asset_version") or "") != version_name:
+            raise RuntimeError("绑定诊断报告 asset_version 不符")
+        if str(report.get("job_id") or "") != job_id:
+            raise RuntimeError("绑定诊断报告 job_id 不符")
+        if str(report.get("content_sha256") or "") != actual_sha_before:
+            raise RuntimeError("绑定诊断报告源内容 SHA-256 不符")
+        if int(report.get("bytes") or -1) != actual_bytes:
+            raise RuntimeError("绑定诊断报告源字节数不符")
+        if not report.get("ok") or not isinstance(report.get("binding"), dict) or report["binding"].get("status") != "passed":
+            raise RuntimeError("绑定诊断报告未通过")
+        if int(report.get("unweighted_vertices") or 0) != 0:
+            raise RuntimeError("绑定诊断报告存在未绑定顶点")
+        deformation = report.get("deformation_check") if isinstance(report.get("deformation_check"), dict) else {}
+        if float(deformation.get("max_displacement") or 0.0) <= 0.001 or int(deformation.get("moved_vertices") or 0) < 1:
+            raise RuntimeError("绑定诊断报告未证明真实网格形变")
+        relative_report = report_path.resolve().relative_to(settings.workspace_root.resolve()).as_posix()
+        record = db.issue_binding_diagnosis(
+            settings,
+            asset_id=str(asset.get("id") or ""),
+            asset_version=version_name,
+            content_sha256=actual_sha_before,
+            bytes_=actual_bytes,
+            job_id=job_id,
+            report_path=relative_report,
+            report_sha256=report_sha,
+            rule_version=asset_governance.BINDING_DIAGNOSIS_RULE_VERSION,
+            blender_version=str(report.get("blender_version") or ""),
+            status="passed",
+            evidence={
+                "binding_mode": binding_mode,
+                "joint_count": report.get("joint_count"),
+                "armature_name": report.get("armature_name"),
+                "skinned_mesh_count": report.get("skinned_mesh_count"),
+                "unweighted_vertices": report.get("unweighted_vertices"),
+                "max_influences": report.get("max_influences"),
+                "deformation_check": deformation,
+                "verified_glb_sha256": report.get("verified_glb_sha256"),
+                "bound_output_sha256": report.get("bound_output_sha256"),
+                "bind_template_report": report.get("bind_template_report"),
+            },
+        )
+        return {
+            "diagnosis_id": record["id"],
+            "report_path": relative_report,
+            "report_sha256": report_sha,
+            "content_sha256": actual_sha_before,
+            "bytes": actual_bytes,
+            "rule_version": asset_governance.BINDING_DIAGNOSIS_RULE_VERSION,
+            "blender_version": str(report.get("blender_version") or ""),
+            "binding_mode": binding_mode,
+            "binding": report.get("binding"),
+            "deformation_check": deformation,
+            "joint_count": report.get("joint_count"),
+            "armature_name": report.get("armature_name"),
+            "verified_glb_sha256": report.get("verified_glb_sha256"),
+            "bound_output_sha256": report.get("bound_output_sha256"),
+            "record": record,
+        }
+
+    verified = steps.run(
+        "verify_binding", progress=66,
+        step="真实 Blender 权重与骨骼形变验证" if has_skin else "真实 Blender 临时绑定产物验证",
+        fn=verify_binding, outputs=lambda r: [str(job_dir / "binding_diagnosis_report.json")],
+    )
+    emit(
+        job_id, event_type="binding_diagnosis_issued",
+        message=f"已签发服务端绑定诊断 {verified['diagnosis_id']}",
+        data={
+            "diagnosis_id": verified["diagnosis_id"],
+            "report_path": verified["report_path"],
+            "report_sha256": verified["report_sha256"],
+            "content_sha256": verified["content_sha256"],
+            "bytes": verified["bytes"],
+            "rule_version": verified["rule_version"],
+            "blender_version": verified["blender_version"],
+            "binding_mode": verified["binding_mode"],
+        },
+        progress=94, step="签发服务端绑定诊断",
+    )
+    return {
+        "asset_id": str(asset.get("id") or ""),
+        "asset_version": version_name,
+        "version": version_name,
+        "cache_hit": False,
+        "diagnosis_id": verified["diagnosis_id"],
+        "report_path": verified["report_path"],
+        "report_sha256": verified["report_sha256"],
+        "content_sha256": verified["content_sha256"],
+        "bytes": verified["bytes"],
+        "rule_version": verified["rule_version"],
+        "blender_version": verified["blender_version"],
+        "binding_mode": verified["binding_mode"],
+        "binding": verified["binding"],
+        "deformation_check": verified["deformation_check"],
+        "joint_count": verified["joint_count"],
+        "armature_name": verified["armature_name"],
+        "verified_glb_sha256": verified["verified_glb_sha256"],
+        "bound_output_sha256": verified["bound_output_sha256"],
     }
 
 
@@ -4021,8 +5526,12 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
             raise RuntimeError(str(gate.get("message") or gate.get("code") or "前置条件未满足"))
         params.setdefault("source_version", version_name)
         job = {**job, "params": params}
-    needs_blender = job_type in {"rig", "equip", "actions", "action", "weight_edit", "bone_edit", "mesh_repair", "render", "mount_compose"}
-    needs_godot = job_type in {"rig", "equip", "actions", "action", "weight_edit", "bone_edit", "mesh_repair", "render", "mount_compose", "static_export"}
+    needs_blender = job_type in {"rig", "equip", "actions", "action", "weight_edit", "bone_edit", "mesh_repair", "render", "mount_compose", "binding_diagnosis"}
+    needs_godot = job_type in {"rig", "equip", "actions", "action", "weight_edit", "bone_edit", "mesh_repair", "render", "mount_compose", "static_export", "retarget_preview"}
+    if job_type == "retarget_preview" and job.get("asset_id"):
+        gate = batch.retarget_preview_precondition(settings, str(job["asset_id"]), params, version_name=str(params.get("source_version") or ""))
+        if not gate.get("ok"):
+            raise RuntimeError(f"{gate.get('code') or 'retarget_blocked'}: {gate.get('message') or '重定向预览前置条件未满足'}")
     if needs_blender:
         # Fail before creating steps, launching Blender, or reusing caches when
         # the configured Blender is outside the explicitly verified matrix.
@@ -4040,6 +5549,14 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
     asset, source_version, source_glb = _source_asset(settings, job)
     kind = str(asset.get("kind", "")).lower()
 
+    if job_type == "retarget_preview":
+        return _execute_retarget_preview_pipeline(
+            settings, asset, source_version, source_glb, params, job_id, job_dir, steps, emit,
+        )
+    if job_type == "binding_diagnosis":
+        return _execute_binding_diagnosis(
+            settings, asset, source_version, source_glb, params, job_id, job_dir, steps, emit,
+        )
     if job_type == "render":
         return _execute_render_pipeline(settings, asset, source_version, source_glb, params, job_id, job_dir, steps, emit)
     if job_type == "mesh_repair":
@@ -4141,6 +5658,58 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
         source_version.get("resolved_artifact_sha256")
         or _version_artifact_sha256(source_version, source_glb)
     )
+    calibration_draft_id = str(params.get("calibration_draft_id") or "").strip()
+    # Pre-bind markers/confirmation are server-draft fields. Never honour raw
+    # caller-supplied copies without the version/SHA/revision validation below.
+    for key in ("calibration_markers", "pre_bind_confirmed", "views_reviewed", "calibration_revision"):
+        normalized.pop(key, None)
+    calibration_draft: dict[str, Any] | None = None
+    calibration_assessment: dict[str, Any] | None = None
+    source_probe = inspect_glb(source_glb) if source_glb.is_file() else {}
+    source_has_skin = bool((source_probe.get("rig") or {}).get("has_skin"))
+    if source_has_skin:
+        # Existing skinned models keep the legacy reuse/rebind path. A
+        # pre-bind draft is meaningless there and is not allowed to leak into
+        # the cache key or replace markers for an already-skinned asset.
+        calibration_draft_id = ""
+        normalized.pop("calibration_draft_id", None)
+    else:
+        gate = rig_calibration.binding_draft_gate(
+            settings,
+            source_has_skin=False,
+            asset_id=str(asset.get("id") or ""),
+            asset_version=str(source_version.get("version") or ""),
+            source_glb=source_glb,
+            template_id=str(template.get("id") or template_id),
+            draft_id=calibration_draft_id or None,
+        )
+        if not gate.get("ok"):
+            raise RuntimeError(f"{gate.get('code') or 'prebind_calibration_draft_required'}: {gate.get('message') or '需要已确认的服务端绑前校准草稿'}")
+    if calibration_draft_id:
+        source_sha = sha256_file(source_glb)
+        source_bytes = int(source_glb.stat().st_size)
+        resolved_draft = rig_calibration.resolve_draft_for_pipeline(
+            settings,
+            draft_id=calibration_draft_id,
+            asset_id=str(asset.get("id") or ""),
+            asset_version=str(source_version.get("version") or ""),
+            source_sha256=source_sha,
+            source_bytes=source_bytes,
+            template_id=str(template.get("id") or template_id),
+        )
+        calibration_draft = resolved_draft["draft"]
+        calibration_assessment = resolved_draft["assessment"]
+        normalized["calibration_draft_id"] = calibration_draft_id
+        normalized["calibration_revision"] = int(calibration_draft.get("revision") or 0)
+        normalized["calibration_markers"] = resolved_draft["markers"]
+        normalized["pre_bind_confirmed"] = bool(resolved_draft["user_confirmed"])
+        normalized["pre_bind_auto_accepted"] = bool(resolved_draft.get("auto_accepted", False))
+        normalized["views_reviewed"] = list(resolved_draft.get("views_reviewed") or [])
+        draft_options = resolved_draft.get("options") or {}
+        if "auto_ground" in draft_options:
+            normalized["auto_ground"] = bool(draft_options.get("auto_ground"))
+        if "target_height" in draft_options:
+            normalized["target_height"] = draft_options.get("target_height")
     cache_key = make_cache_key(
         "rig",
         parent_artifact_sha256,
@@ -4148,6 +5717,7 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
             **normalized,
             "template_fingerprint": _fingerprint(template),
             "rig_anatomical_fit_rule_version": RIG_ANATOMICAL_FIT_RULE_VERSION,
+            "rig_prebind_rule_version": rig_calibration.PREBIND_RULE_VERSION,
         },
         parent_version=str(source_version.get("version") or ""),
     )
@@ -4257,6 +5827,8 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
             "rest_provenance": (bind_res.get("rest_record") or {}).get("provenance") if isinstance(bind_res.get("rest_record"), dict) else None,
             "rest_estimated": bool((bind_res.get("rest_record") or {}).get("estimated")) if isinstance(bind_res.get("rest_record"), dict) else True,
             "rest_source": bind_res.get("rest_source"),
+            "auto_accepted": False,
+            "user_confirmed": False,
         }
     else:
         script_path = Path(__file__).resolve().parent / "blender_scripts" / "bind_template.py"
@@ -4270,7 +5842,15 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
             "auto_ground": bool(normalized.get("auto_ground", True)),
             "target_height": normalized.get("target_height"),
             "source_sha256": source_version.get("source_sha256"),
+            "views_reviewed": (
+                normalized["views_reviewed"]
+                if "views_reviewed" in normalized
+                else ["front", "side"]
+            ),
+            "pre_bind_confirmed": bool(normalized.get("pre_bind_confirmed", False)),
         }
+        if isinstance(normalized.get("calibration_markers"), dict):
+            config["calibration_markers"] = normalized["calibration_markers"]
         _write_json(config_path, config)
 
         def blender_bind() -> dict[str, Any]:
@@ -4309,6 +5889,8 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
                 "rest_record_sha256": report.get("rest_record_sha256"),
                 "rest_source": "bind_template_authored",
                 "reused_existing_rig": False,
+                "pre_bind_calibration": report.get("pre_bind_calibration") or {},
+                "calibration_markers_applied": bool(report.get("calibration_markers_applied")),
             }
 
         bind_res = steps.run("blender_bind", progress=38, step="模板绑定与自动权重", fn=blender_bind, outputs=lambda r: [r["glb_path"], r["bind_report_path"]] + ([r["editable_blend"]] if r.get("editable_blend") else []))
@@ -4328,16 +5910,23 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
                 "max_joint_centerline_deviation_m", "joint_centerline_deviation_m",
                 "max_symmetry_length_error", "symmetry_length_error",
                 "max_mirror_position_error_m", "mirror_position_error_m",
-                "bone_lengths_m", "errors",
+                "bone_lengths_m", "errors", "manual_confirmation_override", "override_errors",
             )
             if key in anatomical_fit
         }
+        pre_bind_summary = rig_calibration.compact_bind_report(bind_res.get("pre_bind_calibration"))
         rig_details = {
             "reused_existing_rig": False,
             "bones": expected_bones,
             "template_id": template.get("id"),
             "template_version": template.get("version"),
             "anatomical_fit": anatomical_summary,
+            "pre_bind_calibration": pre_bind_summary,
+            "calibration_draft_id": calibration_draft_id,
+            "calibration_revision": int((calibration_draft or {}).get("revision") or 0),
+            "calibration_markers_applied": bool(bind_res.get("calibration_markers_applied")),
+            "auto_accepted": bool((calibration_draft or {}).get("auto_accepted", False)),
+            "user_confirmed": bool(pre_bind_summary.get("user_confirmed")),
             "rest_record_version": REST_CONTRACT_VERSION,
             "rest_record_sha256": bind_res.get("rest_record_sha256"),
             "rest_provenance": (bind_res.get("rest_record") or {}).get("provenance") if isinstance(bind_res.get("rest_record"), dict) else None,
@@ -4423,6 +6012,12 @@ def execute_job(settings: Settings, job: dict[str, Any], emit: Callable[..., Non
         "rest_confirmation_required": rest_estimated,
         "candidate": preview or rest_estimated,
         "publication_state": "candidate" if preview or rest_estimated else "published",
+        "pre_bind_calibration": rig_details.get("pre_bind_calibration") or {},
+        "calibration_draft_id": calibration_draft_id,
+        "calibration_revision": int((calibration_draft or {}).get("revision") or 0),
+        "calibration_markers_applied": bool(rig_details.get("calibration_markers_applied")),
+        "auto_accepted": bool(rig_details.get("auto_accepted", False)),
+        "user_confirmed": bool(rig_details.get("user_confirmed", False)),
     }
 
 

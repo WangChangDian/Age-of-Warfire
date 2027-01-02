@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "action": "idle",
+  "events": [
+    {
+      "id": "evt_a8e4d306b886",
+      "action": "idle",
+      "time_seconds": 0.5,
+      "event_type": "footstep",
+      "label": "落脚",
+      "sound_id": "sound.step",
+      "target": {}
+    }
+  ]
+}

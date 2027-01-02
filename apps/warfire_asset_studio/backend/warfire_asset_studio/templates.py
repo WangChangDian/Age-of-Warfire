@@ -259,6 +259,17 @@ def _validate_actions(
                 sound_id = _require_str(event, "sound_id", event_path)
                 if sound_id not in sound_ids:
                     _fail(f"{event_path}.sound_id", "unknown_reference", f"未知音效: {sound_id}")
+        if "data_grade" in item:
+            _require_str(item, "data_grade", path)
+        if "quality" in item:
+            quality = _require_mapping(item["quality"], f"{path}.quality")
+            for key in ("grip", "foot_slide", "loop", "events"):
+                if key in quality and not isinstance(quality[key], str):
+                    _fail(f"{path}.quality.{key}", "invalid_type", "必须是字符串")
+            if "requires_equipment" in quality:
+                _require_unique_strings(quality["requires_equipment"], f"{path}.quality.requires_equipment")
+            if "limitations" in quality:
+                _require_unique_strings(quality["limitations"], f"{path}.quality.limitations")
 
 
 def _validate_equipment(items: list[Any], socket_types: dict[str, set[str]]) -> None:
@@ -371,6 +382,31 @@ def validate_template_document(document: Any) -> dict[str, Any]:
             if rig_id not in rig_bones:
                 _fail(f"$.compatible_kinds.{rig_id}", "unknown_reference", f"未知骨架模板: {rig_id}")
             _require_unique_strings(kinds, f"$.compatible_kinds.{rig_id}")
+
+    if "action_capabilities" in root:
+        capabilities = _require_mapping(root["action_capabilities"], "$.action_capabilities")
+        if "two_handed_constraint" in capabilities:
+            two_handed = _require_mapping(
+                capabilities["two_handed_constraint"], "$.action_capabilities.two_handed_constraint"
+            )
+            if not isinstance(two_handed.get("supported"), bool):
+                _fail(
+                    "$.action_capabilities.two_handed_constraint.supported",
+                    "invalid_type",
+                    "必须是布尔值",
+                )
+            _require_str(two_handed, "reason", "$.action_capabilities.two_handed_constraint")
+    if "action_quality_policy" in root:
+        policy = _require_mapping(root["action_quality_policy"], "$.action_quality_policy")
+        if "note" in policy:
+            _require_str(policy, "note", "$.action_quality_policy")
+        if "hard_foot_slide_threshold" in policy and policy["hard_foot_slide_threshold"] is not None:
+            if not _finite_number(policy["hard_foot_slide_threshold"]) or float(policy["hard_foot_slide_threshold"]) <= 0:
+                _fail(
+                    "$.action_quality_policy.hard_foot_slide_threshold",
+                    "invalid_number",
+                    "未批准脚滑硬阈值时必须为 null 或正有限数值",
+                )
 
     return root
 

@@ -16,6 +16,10 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 from warfire_asset_studio import db
 from warfire_asset_studio.api import create_app
+try:
+    from round11_batch4_helpers import create_confirmed_draft, rig_params
+except ImportError:  # package-style execution
+    from .round11_batch4_helpers import create_confirmed_draft, rig_params
 from warfire_asset_studio.config import load_settings
 from warfire_asset_studio.glb_inspect import inspect_glb, sha256_file
 
@@ -120,10 +124,14 @@ class P1EndToEndTests(unittest.TestCase):
             self.assertFalse(inspection["rig"]["has_skin"])
             self.assertEqual(inspection["topology"]["boundary_edges"], 0)
 
+            draft = create_confirmed_draft(
+                client, asset_id, headers=AUTH, auto_ground=True, target_height=None,
+            )
+            base_rig_params = rig_params(draft, auto_ground=True)
             created = client.post(
                 "/api/jobs",
                 headers=AUTH,
-                json={"type": "rig", "asset_id": asset_id, "params": {"template_id": "standard_humanoid_18", "auto_ground": True}},
+                json={"type": "rig", "asset_id": asset_id, "params": base_rig_params},
             )
             self.assertEqual(created.status_code, 200, created.text)
             job = self.wait_job(client, created.json()["id"])
@@ -170,7 +178,7 @@ class P1EndToEndTests(unittest.TestCase):
             # Repeated identical job is a real content-hash cache hit.
             cached_job = client.post(
                 "/api/jobs", headers=AUTH,
-                json={"type": "rig", "asset_id": asset_id, "params": {"template_id": "standard_humanoid_18", "auto_ground": True}},
+                json={"type": "rig", "asset_id": asset_id, "params": base_rig_params},
             ).json()
             cached_done = self.wait_job(client, cached_job["id"])
             self.assertEqual(cached_done["state"], "passed", cached_done.get("error_message"))
@@ -180,9 +188,12 @@ class P1EndToEndTests(unittest.TestCase):
             self.assertEqual(len(detail2["versions"]), 2)
 
             # Changed parameter creates a new retained version, old version remains.
+            target_draft = create_confirmed_draft(
+                client, asset_id, headers=AUTH, auto_ground=True, target_height=1.8,
+            )
             changed = client.post(
                 "/api/jobs", headers=AUTH,
-                json={"type": "rig", "asset_id": asset_id, "params": {"template_id": "standard_humanoid_18", "auto_ground": True, "target_height": 1.8}},
+                json={"type": "rig", "asset_id": asset_id, "params": rig_params(target_draft, auto_ground=True, target_height=1.8)},
             ).json()
             changed_done = self.wait_job(client, changed["id"])
             self.assertEqual(changed_done["state"], "passed", changed_done.get("error_message"))
@@ -299,7 +310,11 @@ class P1EndToEndTests(unittest.TestCase):
         with self.client(broken_settings) as client:
             imported = self.import_bytes(client, source, name="恢复测试人偶", kind="humanoid")
             asset_id = imported["asset"]["id"]
-            job = client.post("/api/jobs", headers=AUTH, json={"type": "rig", "asset_id": asset_id, "params": {}}).json()
+            retry_draft = create_confirmed_draft(client, asset_id, headers=AUTH)
+            job = client.post(
+                "/api/jobs", headers=AUTH,
+                json={"type": "rig", "asset_id": asset_id, "params": rig_params(retry_draft)},
+            ).json()
             failed = self.wait_job(client, job["id"])
             self.assertEqual(failed["state"], "failed")
             self.assertIn("Godot", failed.get("error_message") or "")
@@ -331,7 +346,11 @@ class P1EndToEndTests(unittest.TestCase):
             self.assertEqual(bad.status_code, 400)
             self.assertIn("GLB", bad.json()["detail"])
             imported = self.import_bytes(client, FIXTURES / "mannequin_static.glb", name="排队测试", kind="humanoid")
-            job = client.post("/api/jobs", headers=AUTH, json={"type": "rig", "asset_id": imported["asset"]["id"], "params": {}}).json()
+            queued_draft = create_confirmed_draft(client, imported["asset"]["id"], headers=AUTH)
+            job = client.post(
+                "/api/jobs", headers=AUTH,
+                json={"type": "rig", "asset_id": imported["asset"]["id"], "params": rig_params(queued_draft)},
+            ).json()
             done = self.wait_job(client, job["id"])
             self.assertEqual(done["state"], "passed")
             retry = client.post(f"/api/jobs/{job['id']}/retry", headers=AUTH)

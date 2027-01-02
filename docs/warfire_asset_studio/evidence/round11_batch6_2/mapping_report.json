@@ -1,0 +1,1889 @@
+{
+  "rule_version": "was-skeleton-retarget-v1",
+  "correction_version": "rest-delta-conjugation-v1",
+  "template_id": "standard_humanoid_18",
+  "status": "mapped",
+  "mapped_count": 18,
+  "total_roles": 18,
+  "source": {
+    "glb_sha256": "df7ccca1d840cc6c242a44c3b82c49c0e46a67d5e483a8ed1dde7aafa42b5655",
+    "bytes": 4766444,
+    "joint_count": 52,
+    "joint_names": [
+      "mixamorig:Hips",
+      "mixamorig:Spine",
+      "mixamorig:Spine1",
+      "mixamorig:Spine2",
+      "mixamorig:Neck",
+      "mixamorig:Head",
+      "mixamorig:LeftShoulder",
+      "mixamorig:LeftArm",
+      "mixamorig:LeftForeArm",
+      "mixamorig:LeftHand",
+      "mixamorig:LeftHandMiddle1",
+      "mixamorig:LeftHandMiddle2",
+      "mixamorig:LeftHandMiddle3",
+      "mixamorig:LeftHandIndex1",
+      "mixamorig:LeftHandIndex2",
+      "mixamorig:LeftHandIndex3",
+      "mixamorig:LeftHandRing1",
+      "mixamorig:LeftHandRing2",
+      "mixamorig:LeftHandRing3",
+      "mixamorig:LeftHandPinky1",
+      "mixamorig:LeftHandPinky2",
+      "mixamorig:LeftHandPinky3",
+      "mixamorig:LeftHandThumb1",
+      "mixamorig:LeftHandThumb2",
+      "mixamorig:LeftHandThumb3",
+      "mixamorig:RightShoulder",
+      "mixamorig:RightArm",
+      "mixamorig:RightForeArm",
+      "mixamorig:RightHand",
+      "mixamorig:RightHandMiddle1",
+      "mixamorig:RightHandMiddle2",
+      "mixamorig:RightHandMiddle3",
+      "mixamorig:RightHandIndex1",
+      "mixamorig:RightHandIndex2",
+      "mixamorig:RightHandIndex3",
+      "mixamorig:RightHandRing1",
+      "mixamorig:RightHandRing2",
+      "mixamorig:RightHandRing3",
+      "mixamorig:RightHandPinky1",
+      "mixamorig:RightHandPinky2",
+      "mixamorig:RightHandPinky3",
+      "mixamorig:RightHandThumb1",
+      "mixamorig:RightHandThumb2",
+      "mixamorig:RightHandThumb3",
+      "mixamorig:LeftUpLeg",
+      "mixamorig:LeftLeg",
+      "mixamorig:LeftFoot",
+      "mixamorig:LeftToeBase",
+      "mixamorig:RightUpLeg",
+      "mixamorig:RightLeg",
+      "mixamorig:RightFoot",
+      "mixamorig:RightToeBase"
+    ],
+    "joint_names_sha256": "182170fc503674c4c4494395943de2e6d9ba856f1f8465fba0d1b24c010dc77e",
+    "duplicate_bone_names": [],
+    "skin_count": 1
+  },
+  "target": {
+    "template_id": "standard_humanoid_18",
+    "role_count": 18,
+    "roles": [
+      "hips",
+      "spine",
+      "neck",
+      "head",
+      "clavicle.L",
+      "upper_arm.L",
+      "forearm.L",
+      "hand.L",
+      "clavicle.R",
+      "upper_arm.R",
+      "forearm.R",
+      "hand.R",
+      "thigh.L",
+      "shin.L",
+      "foot.L",
+      "thigh.R",
+      "shin.R",
+      "foot.R"
+    ],
+    "rest_frame_source": "resources/templates.json:standard_humanoid_18@1.0.0 + Blender roll=0 -> glTF Y-up",
+    "frame_convention": "gltf_y_up_character_faces_plus_z_left_is_plus_x"
+  },
+  "roles": {
+    "hips": {
+      "role": "hips",
+      "label": "根/髋",
+      "side": null,
+      "parent_role": null,
+      "status": "mapped",
+      "source_bone": "mixamorig:Hips",
+      "node_index": 51,
+      "name_clues": [
+        "hips",
+        "hip",
+        "pelvis",
+        "root"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:Hips"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        -0.0,
+        0.957421,
+        -0.022266
+      ],
+      "rest_world_basis": [
+        [
+          1.0,
+          -0.0,
+          -3e-06
+        ],
+        [
+          -0.0,
+          0.987763,
+          -0.155965
+        ],
+        [
+          3e-06,
+          0.155965,
+          0.987763
+        ]
+      ],
+      "parent_joint": null,
+      "scale": 1.0,
+      "bone_length_m": null,
+      "intermediate_bones": [],
+      "target_rest_frame": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.0,
+          1.0
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          1.0,
+          -0.0,
+          3e-06
+        ],
+        [
+          -0.0,
+          0.987763,
+          0.155965
+        ],
+        [
+          -3e-06,
+          -0.155965,
+          0.987763
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "spine": {
+      "role": "spine",
+      "label": "脊柱",
+      "side": null,
+      "parent_role": "hips",
+      "status": "mapped",
+      "source_bone": "mixamorig:Spine",
+      "node_index": 42,
+      "name_clues": [
+        "spine",
+        "spine0"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:Spine"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        -0.0,
+        1.098438,
+        -0.0
+      ],
+      "rest_world_basis": [
+        [
+          1.0,
+          0.0,
+          -1.4e-05
+        ],
+        [
+          -0.0,
+          1.0,
+          -0.0
+        ],
+        [
+          1.4e-05,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent_joint": "mixamorig:Hips",
+      "scale": 1.0,
+      "bone_length_m": 0.46165,
+      "intermediate_bones": [],
+      "target_rest_frame": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.0,
+          1.0
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          1.0,
+          -0.0,
+          1.4e-05
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.4e-05,
+          -0.0,
+          1.0
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "neck": {
+      "role": "neck",
+      "label": "颈",
+      "side": null,
+      "parent_role": "spine",
+      "status": "mapped",
+      "source_bone": "mixamorig:Neck",
+      "node_index": 1,
+      "name_clues": [
+        "neck"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:Neck"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        -0.0,
+        1.558594,
+        -0.037109
+      ],
+      "rest_world_basis": [
+        [
+          1.0,
+          -0.0,
+          1e-06
+        ],
+        [
+          0.0,
+          0.983872,
+          -0.178875
+        ],
+        [
+          -0.0,
+          0.178875,
+          0.983872
+        ]
+      ],
+      "parent_joint": "mixamorig:Spine2",
+      "scale": 1.0,
+      "bone_length_m": 0.082979,
+      "intermediate_bones": [
+        "mixamorig:Spine2",
+        "mixamorig:Spine1"
+      ],
+      "target_rest_frame": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.0,
+          1.0
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          0.983872,
+          0.178875
+        ],
+        [
+          1e-06,
+          -0.178875,
+          0.983872
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "head": {
+      "role": "head",
+      "label": "头",
+      "side": null,
+      "parent_role": "neck",
+      "status": "mapped",
+      "source_bone": "mixamorig:Head",
+      "node_index": 0,
+      "name_clues": [
+        "head"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:Head"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        -0.0,
+        1.640234,
+        -0.022266
+      ],
+      "rest_world_basis": [
+        [
+          1.0,
+          -0.0,
+          1e-06
+        ],
+        [
+          0.0,
+          0.983872,
+          -0.178876
+        ],
+        [
+          -1e-06,
+          0.178875,
+          0.983872
+        ]
+      ],
+      "parent_joint": "mixamorig:Neck",
+      "scale": 1.0,
+      "bone_length_m": null,
+      "intermediate_bones": [],
+      "target_rest_frame": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.0,
+          1.0
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          1.0,
+          0.0,
+          -1e-06
+        ],
+        [
+          -0.0,
+          0.983872,
+          0.178875
+        ],
+        [
+          1e-06,
+          -0.178876,
+          0.983872
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "clavicle.L": {
+      "role": "clavicle.L",
+      "label": "左锁骨",
+      "side": "L",
+      "parent_role": "spine",
+      "status": "mapped",
+      "source_bone": "mixamorig:LeftShoulder",
+      "node_index": 20,
+      "name_clues": [
+        "claviclel",
+        "leftclavicle",
+        "leftshoulder",
+        "shoulderl"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:LeftShoulder"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        0.029687,
+        1.521484,
+        0.0
+      ],
+      "rest_world_basis": [
+        [
+          -0.302156,
+          0.938936,
+          -0.164622
+        ],
+        [
+          0.006323,
+          -0.170716,
+          -0.9853
+        ],
+        [
+          -0.953237,
+          -0.298755,
+          0.045646
+        ]
+      ],
+      "parent_joint": "mixamorig:Spine2",
+      "scale": 1.0,
+      "bone_length_m": null,
+      "intermediate_bones": [
+        "mixamorig:Spine2",
+        "mixamorig:Spine1"
+      ],
+      "target_rest_frame": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          -0.0,
+          0.0
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          -0.953237,
+          -0.302156,
+          0.006323
+        ],
+        [
+          -0.298755,
+          0.938936,
+          -0.170716
+        ],
+        [
+          0.045646,
+          -0.164622,
+          -0.9853
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "upper_arm.L": {
+      "role": "upper_arm.L",
+      "label": "左上臂",
+      "side": "L",
+      "parent_role": "clavicle.L",
+      "status": "mapped",
+      "source_bone": "mixamorig:LeftArm",
+      "node_index": 19,
+      "name_clues": [
+        "upperarml",
+        "leftupperarm",
+        "leftarm"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:LeftArm"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        0.192969,
+        1.491796,
+        -0.051954
+      ],
+      "rest_world_basis": [
+        [
+          -0.083049,
+          0.663349,
+          -0.743687
+        ],
+        [
+          -8e-06,
+          -0.746266,
+          -0.665648
+        ],
+        [
+          -0.996545,
+          -0.055276,
+          0.061982
+        ]
+      ],
+      "parent_joint": "mixamorig:LeftShoulder",
+      "scale": 1.0,
+      "bone_length_m": 0.268524,
+      "intermediate_bones": [],
+      "target_rest_frame": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          -0.0,
+          0.0
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          -0.996545,
+          -0.083049,
+          -8e-06
+        ],
+        [
+          -0.055276,
+          0.663349,
+          -0.746266
+        ],
+        [
+          0.061982,
+          -0.743687,
+          -0.665648
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "forearm.L": {
+      "role": "forearm.L",
+      "label": "左前臂",
+      "side": "L",
+      "parent_role": "upper_arm.L",
+      "status": "mapped",
+      "source_bone": "mixamorig:LeftForeArm",
+      "node_index": 18,
+      "name_clues": [
+        "forearml",
+        "lowerarml",
+        "leftforearm",
+        "leftlowerarm"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:LeftForeArm"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        0.371094,
+        1.291406,
+        -0.066796
+      ],
+      "rest_world_basis": [
+        [
+          0.316257,
+          0.635999,
+          -0.703908
+        ],
+        [
+          2.8e-05,
+          -0.741998,
+          -0.670402
+        ],
+        [
+          -0.948674,
+          0.212,
+          -0.23468
+        ]
+      ],
+      "parent_joint": "mixamorig:LeftArm",
+      "scale": 1.0,
+      "bone_length_m": 0.280071,
+      "intermediate_bones": [],
+      "target_rest_frame": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          -0.0,
+          0.0
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          -0.948674,
+          0.316257,
+          2.8e-05
+        ],
+        [
+          0.212,
+          0.635999,
+          -0.741998
+        ],
+        [
+          -0.23468,
+          -0.703908,
+          -0.670402
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "hand.L": {
+      "role": "hand.L",
+      "label": "左手",
+      "side": "L",
+      "parent_role": "forearm.L",
+      "status": "mapped",
+      "source_bone": "mixamorig:LeftHand",
+      "node_index": 17,
+      "name_clues": [
+        "handl",
+        "lefthand"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:LeftHand"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        0.549219,
+        1.083594,
+        -0.007421
+      ],
+      "rest_world_basis": [
+        [
+          0.417556,
+          0.42051,
+          -0.805493
+        ],
+        [
+          3.6e-05,
+          -0.886479,
+          -0.46277
+        ],
+        [
+          -0.908651,
+          0.193203,
+          -0.37017
+        ]
+      ],
+      "parent_joint": "mixamorig:LeftForeArm",
+      "scale": 1.0,
+      "bone_length_m": null,
+      "intermediate_bones": [],
+      "target_rest_frame": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          -0.0,
+          0.0
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          -0.908651,
+          0.417556,
+          3.6e-05
+        ],
+        [
+          0.193203,
+          0.42051,
+          -0.886479
+        ],
+        [
+          -0.37017,
+          -0.805493,
+          -0.46277
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "clavicle.R": {
+      "role": "clavicle.R",
+      "label": "右锁骨",
+      "side": "R",
+      "parent_role": "spine",
+      "status": "mapped",
+      "source_bone": "mixamorig:RightShoulder",
+      "node_index": 39,
+      "name_clues": [
+        "clavicler",
+        "rightclavicle",
+        "rightshoulder",
+        "shoulderr"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:RightShoulder"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        -0.029688,
+        1.521484,
+        0.0
+      ],
+      "rest_world_basis": [
+        [
+          -0.302147,
+          -0.938936,
+          0.164639
+        ],
+        [
+          -0.006378,
+          -0.170716,
+          -0.9853
+        ],
+        [
+          0.95324,
+          -0.298755,
+          0.045593
+        ]
+      ],
+      "parent_joint": "mixamorig:Spine2",
+      "scale": 1.0,
+      "bone_length_m": null,
+      "intermediate_bones": [
+        "mixamorig:Spine2",
+        "mixamorig:Spine1"
+      ],
+      "target_rest_frame": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          -0.0,
+          0.0
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          -0.95324,
+          0.302147,
+          -0.006378
+        ],
+        [
+          0.298755,
+          0.938936,
+          -0.170716
+        ],
+        [
+          -0.045593,
+          -0.164639,
+          -0.9853
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "upper_arm.R": {
+      "role": "upper_arm.R",
+      "label": "右上臂",
+      "side": "R",
+      "parent_role": "clavicle.R",
+      "status": "mapped",
+      "source_bone": "mixamorig:RightArm",
+      "node_index": 38,
+      "name_clues": [
+        "upperarmr",
+        "rightupperarm",
+        "rightarm"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:RightArm"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        -0.192969,
+        1.491796,
+        -0.051954
+      ],
+      "rest_world_basis": [
+        [
+          -0.083032,
+          -0.663349,
+          0.743689
+        ],
+        [
+          -7e-06,
+          -0.746266,
+          -0.665648
+        ],
+        [
+          0.996547,
+          -0.055276,
+          0.061959
+        ]
+      ],
+      "parent_joint": "mixamorig:RightShoulder",
+      "scale": 1.0,
+      "bone_length_m": 0.268524,
+      "intermediate_bones": [],
+      "target_rest_frame": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          -0.0,
+          0.0
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          -0.996547,
+          0.083032,
+          -7e-06
+        ],
+        [
+          0.055276,
+          0.663349,
+          -0.746266
+        ],
+        [
+          -0.061959,
+          -0.743689,
+          -0.665648
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "forearm.R": {
+      "role": "forearm.R",
+      "label": "右前臂",
+      "side": "R",
+      "parent_role": "upper_arm.R",
+      "status": "mapped",
+      "source_bone": "mixamorig:RightForeArm",
+      "node_index": 37,
+      "name_clues": [
+        "forearmr",
+        "lowerarmr",
+        "rightforearm",
+        "rightlowerarm"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:RightForeArm"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        -0.371094,
+        1.291406,
+        -0.066796
+      ],
+      "rest_world_basis": [
+        [
+          0.316199,
+          -0.635999,
+          0.703934
+        ],
+        [
+          2.7e-05,
+          -0.741998,
+          -0.670402
+        ],
+        [
+          0.948693,
+          0.212,
+          -0.234602
+        ]
+      ],
+      "parent_joint": "mixamorig:RightArm",
+      "scale": 1.0,
+      "bone_length_m": 0.280071,
+      "intermediate_bones": [],
+      "target_rest_frame": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          -0.0,
+          0.0
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          -0.948693,
+          -0.316199,
+          2.7e-05
+        ],
+        [
+          -0.212,
+          0.635999,
+          -0.741998
+        ],
+        [
+          0.234602,
+          -0.703934,
+          -0.670402
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "hand.R": {
+      "role": "hand.R",
+      "label": "右手",
+      "side": "R",
+      "parent_role": "forearm.R",
+      "status": "mapped",
+      "source_bone": "mixamorig:RightHand",
+      "node_index": 36,
+      "name_clues": [
+        "handr",
+        "righthand"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:RightHand"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        -0.549219,
+        1.083594,
+        -0.007421
+      ],
+      "rest_world_basis": [
+        [
+          0.417431,
+          -0.420509,
+          0.805558
+        ],
+        [
+          3.6e-05,
+          -0.886479,
+          -0.462769
+        ],
+        [
+          0.908709,
+          0.193203,
+          -0.370028
+        ]
+      ],
+      "parent_joint": "mixamorig:RightForeArm",
+      "scale": 1.0,
+      "bone_length_m": null,
+      "intermediate_bones": [],
+      "target_rest_frame": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          -0.0,
+          0.0
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          -0.908709,
+          -0.417431,
+          3.6e-05
+        ],
+        [
+          -0.193203,
+          0.420509,
+          -0.886479
+        ],
+        [
+          0.370028,
+          -0.805558,
+          -0.462769
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "thigh.L": {
+      "role": "thigh.L",
+      "label": "左大腿",
+      "side": "L",
+      "parent_role": "hips",
+      "status": "mapped",
+      "source_bone": "mixamorig:LeftUpLeg",
+      "node_index": 46,
+      "name_clues": [
+        "thighl",
+        "upperlegl",
+        "leftupleg",
+        "leftupperleg",
+        "leftthigh"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:LeftUpLeg"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        0.111329,
+        0.972266,
+        -0.022266
+      ],
+      "rest_world_basis": [
+        [
+          -0.992277,
+          0.124034,
+          -0.001484
+        ],
+        [
+          -0.124034,
+          -0.992278,
+          -0.000186
+        ],
+        [
+          -0.001496,
+          -0.0,
+          0.999999
+        ]
+      ],
+      "parent_joint": "mixamorig:Hips",
+      "scale": 0.999999,
+      "bone_length_m": 0.418859,
+      "intermediate_bones": [],
+      "target_rest_frame": [
+        [
+          0.990009,
+          0.099954,
+          0.099453
+        ],
+        [
+          0.099453,
+          -0.994992,
+          0.009991
+        ],
+        [
+          0.099954,
+          0.0,
+          -0.994992
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          -0.994848,
+          0.024231,
+          -0.098436
+        ],
+        [
+          0.02411,
+          0.999706,
+          0.002422
+        ],
+        [
+          0.098466,
+          3.6e-05,
+          -0.99514
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "shin.L": {
+      "role": "shin.L",
+      "label": "左小腿",
+      "side": "L",
+      "parent_role": "thigh.L",
+      "status": "mapped",
+      "source_bone": "mixamorig:LeftLeg",
+      "node_index": 45,
+      "name_clues": [
+        "shinl",
+        "calfl",
+        "lowerlegl",
+        "leftleg",
+        "leftshin",
+        "leftcalf",
+        "leftlowerleg"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:LeftLeg"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        0.163281,
+        0.556641,
+        -0.022266
+      ],
+      "rest_world_basis": [
+        [
+          -0.992815,
+          0.119661,
+          4.9e-05
+        ],
+        [
+          -0.119504,
+          -0.991489,
+          -0.051648
+        ],
+        [
+          -0.006132,
+          -0.051283,
+          0.998665
+        ]
+      ],
+      "parent_joint": "mixamorig:LeftUpLeg",
+      "scale": 0.999999,
+      "bone_length_m": 0.434165,
+      "intermediate_bones": [],
+      "target_rest_frame": [
+        [
+          0.983801,
+          0.127275,
+          0.12624
+        ],
+        [
+          0.12624,
+          -0.991867,
+          0.016199
+        ],
+        [
+          0.127275,
+          -0.0,
+          -0.991867
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          -0.992599,
+          -0.007828,
+          -0.121187
+        ],
+        [
+          -0.01397,
+          0.998656,
+          0.049911
+        ],
+        [
+          0.120633,
+          0.051234,
+          -0.991374
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "foot.L": {
+      "role": "foot.L",
+      "label": "左脚",
+      "side": "L",
+      "parent_role": "shin.L",
+      "status": "mapped",
+      "source_bone": "mixamorig:LeftFoot",
+      "node_index": 44,
+      "name_clues": [
+        "footl",
+        "leftfoot"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:LeftFoot"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        0.215234,
+        0.126171,
+        -0.044531
+      ],
+      "rest_world_basis": [
+        [
+          -0.98959,
+          0.141333,
+          -0.027149
+        ],
+        [
+          -0.103192,
+          -0.565333,
+          0.818383
+        ],
+        [
+          0.100316,
+          0.812664,
+          0.574032
+        ]
+      ],
+      "parent_joint": "mixamorig:LeftLeg",
+      "scale": 0.999999,
+      "bone_length_m": 0.210053,
+      "intermediate_bones": [],
+      "target_rest_frame": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.016664,
+          -0.999861
+        ],
+        [
+          0.0,
+          0.999861,
+          -0.016664
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          -0.98959,
+          0.102022,
+          0.101506
+        ],
+        [
+          0.141333,
+          0.821972,
+          0.551712
+        ],
+        [
+          -0.027149,
+          0.560314,
+          -0.827835
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "thigh.R": {
+      "role": "thigh.R",
+      "label": "右大腿",
+      "side": "R",
+      "parent_role": "hips",
+      "status": "mapped",
+      "source_bone": "mixamorig:RightUpLeg",
+      "node_index": 50,
+      "name_clues": [
+        "thighr",
+        "upperlegr",
+        "rightupleg",
+        "rightupperleg",
+        "rightthigh"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:RightUpLeg"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        -0.111329,
+        0.972266,
+        -0.022266
+      ],
+      "rest_world_basis": [
+        [
+          -0.992277,
+          -0.124034,
+          0.001479
+        ],
+        [
+          0.124034,
+          -0.992278,
+          -0.000185
+        ],
+        [
+          0.00149,
+          -0.0,
+          0.999999
+        ]
+      ],
+      "parent_joint": "mixamorig:Hips",
+      "scale": 0.999999,
+      "bone_length_m": 0.418859,
+      "intermediate_bones": [],
+      "target_rest_frame": [
+        [
+          0.990009,
+          -0.099954,
+          -0.099453
+        ],
+        [
+          -0.099453,
+          -0.994992,
+          0.009991
+        ],
+        [
+          -0.099954,
+          0.0,
+          -0.994992
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          -0.994848,
+          -0.024231,
+          0.098441
+        ],
+        [
+          -0.02411,
+          0.999706,
+          0.002422
+        ],
+        [
+          -0.098471,
+          3.6e-05,
+          -0.99514
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "shin.R": {
+      "role": "shin.R",
+      "label": "右小腿",
+      "side": "R",
+      "parent_role": "thigh.R",
+      "status": "mapped",
+      "source_bone": "mixamorig:RightLeg",
+      "node_index": 49,
+      "name_clues": [
+        "shinr",
+        "calfr",
+        "lowerlegr",
+        "rightleg",
+        "rightshin",
+        "rightcalf",
+        "rightlowerleg"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:RightLeg"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        -0.163281,
+        0.556641,
+        -0.022266
+      ],
+      "rest_world_basis": [
+        [
+          -0.992815,
+          -0.119661,
+          -4.6e-05
+        ],
+        [
+          0.119504,
+          -0.991489,
+          -0.051649
+        ],
+        [
+          0.006134,
+          -0.051283,
+          0.998665
+        ]
+      ],
+      "parent_joint": "mixamorig:RightUpLeg",
+      "scale": 0.999999,
+      "bone_length_m": 0.434165,
+      "intermediate_bones": [],
+      "target_rest_frame": [
+        [
+          0.983801,
+          -0.127275,
+          -0.12624
+        ],
+        [
+          -0.12624,
+          -0.991867,
+          0.016199
+        ],
+        [
+          -0.127275,
+          -0.0,
+          -0.991867
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          -0.992599,
+          0.007828,
+          0.121184
+        ],
+        [
+          0.01397,
+          0.998656,
+          0.049911
+        ],
+        [
+          -0.120631,
+          0.051234,
+          -0.991374
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    },
+    "foot.R": {
+      "role": "foot.R",
+      "label": "右脚",
+      "side": "R",
+      "parent_role": "shin.R",
+      "status": "mapped",
+      "source_bone": "mixamorig:RightFoot",
+      "node_index": 48,
+      "name_clues": [
+        "footr",
+        "rightfoot"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        "mixamorig:RightFoot"
+      ],
+      "reasons": [],
+      "rest_world_position": [
+        -0.215234,
+        0.126172,
+        -0.044531
+      ],
+      "rest_world_basis": [
+        [
+          -0.98959,
+          -0.141333,
+          0.027148
+        ],
+        [
+          0.103191,
+          -0.565333,
+          0.818383
+        ],
+        [
+          -0.100317,
+          0.812664,
+          0.574031
+        ]
+      ],
+      "parent_joint": "mixamorig:RightLeg",
+      "scale": 0.999999,
+      "bone_length_m": 0.210053,
+      "intermediate_bones": [],
+      "target_rest_frame": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.016664,
+          -0.999861
+        ],
+        [
+          0.0,
+          0.999861,
+          -0.016664
+        ]
+      ],
+      "axis_correction_matrix": [
+        [
+          -0.98959,
+          -0.102022,
+          -0.101505
+        ],
+        [
+          -0.141333,
+          0.821973,
+          0.551712
+        ],
+        [
+          0.027148,
+          0.560314,
+          -0.827835
+        ]
+      ],
+      "axis_correction_rule": "source_local = A * target_local * A^T, A = R_source^T * R_target"
+    }
+  },
+  "unmapped_bones": [
+    {
+      "bone": "mixamorig:Spine1",
+      "node_index": 41,
+      "kind": "spine_or_twist_auxiliary",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（spine_or_twist_auxiliary）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:Spine2",
+      "node_index": 40,
+      "kind": "spine_or_twist_auxiliary",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（spine_or_twist_auxiliary）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:LeftHandMiddle1",
+      "node_index": 4,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:LeftHandMiddle2",
+      "node_index": 3,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:LeftHandMiddle3",
+      "node_index": 2,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:LeftHandIndex1",
+      "node_index": 7,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:LeftHandIndex2",
+      "node_index": 6,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:LeftHandIndex3",
+      "node_index": 5,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:LeftHandRing1",
+      "node_index": 10,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:LeftHandRing2",
+      "node_index": 9,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:LeftHandRing3",
+      "node_index": 8,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:LeftHandPinky1",
+      "node_index": 13,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:LeftHandPinky2",
+      "node_index": 12,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:LeftHandPinky3",
+      "node_index": 11,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:LeftHandThumb1",
+      "node_index": 16,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:LeftHandThumb2",
+      "node_index": 15,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:LeftHandThumb3",
+      "node_index": 14,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:RightHandMiddle1",
+      "node_index": 23,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:RightHandMiddle2",
+      "node_index": 22,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:RightHandMiddle3",
+      "node_index": 21,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:RightHandIndex1",
+      "node_index": 26,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:RightHandIndex2",
+      "node_index": 25,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:RightHandIndex3",
+      "node_index": 24,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:RightHandRing1",
+      "node_index": 29,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:RightHandRing2",
+      "node_index": 28,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:RightHandRing3",
+      "node_index": 27,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:RightHandPinky1",
+      "node_index": 32,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:RightHandPinky2",
+      "node_index": 31,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:RightHandPinky3",
+      "node_index": 30,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:RightHandThumb1",
+      "node_index": 35,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:RightHandThumb2",
+      "node_index": 34,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:RightHandThumb3",
+      "node_index": 33,
+      "kind": "finger",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（finger）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:LeftToeBase",
+      "node_index": 43,
+      "kind": "toe",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（toe）；不生成驱动轨道，不宣称已驱动"
+    },
+    {
+      "bone": "mixamorig:RightToeBase",
+      "node_index": 47,
+      "kind": "toe",
+      "policy": "passthrough_undriven",
+      "policy_label": "未驱动/透传（不写入轨道，仅随父骨刚性运动）",
+      "reason": "非 18 核心语义角色（toe）；不生成驱动轨道，不宣称已驱动"
+    }
+  ],
+  "correction": {
+    "correction_version": "rest-delta-conjugation-v1",
+    "target_template_id": "standard_humanoid_18",
+    "target_height_m": 1.8,
+    "source_height_m": 1.9,
+    "height_scale": 0.947368,
+    "scaled_height_m": 1.8,
+    "source_hip_height_m": 0.957421,
+    "scaled_hip_height_m": 0.907031,
+    "target_hip_height_m": 0.8874,
+    "hip_height_residual_m": 0.019631,
+    "source_ground_y_m": -0.0,
+    "ground_offset_m": 0.0,
+    "grounding_residual_m": 0.0,
+    "source_min_joint_y_m": 0.007422,
+    "toe_joint_count": 2,
+    "root_yaw_deg": 0.0,
+    "root_yaw_spread_deg": 9.866,
+    "root_orientation_rule": "glTF Y-up: character faces +Z, left side is +X; yaw computed from foot->toe direction",
+    "rotation_transfer_rule": "world_delta_conjugation",
+    "rotation_transfer_formula": "q_source_local = A * q_target_local * A^-1; A = R_source_rest^T * R_target_rest",
+    "translation_policy": "无根位移轨道的标准占位动作只烘焙骨骼局部旋转；不修改源静止姿势、网格与 bind 矩阵"
+  },
+  "proportions": {
+    "height_m": 1.632812,
+    "leg_length_m": 0.853024,
+    "arm_length_m": 0.548595,
+    "leg_height_ratio": 0.522426,
+    "arm_height_ratio": 0.335982,
+    "shoulder_width_m": 0.385937,
+    "shoulder_width_ratio": 0.236364,
+    "hip_width_m": 0.222657,
+    "hip_width_ratio": 0.136364,
+    "head_above_hips_m": 0.682813,
+    "feet_below_hips_m": 0.83125,
+    "hands_below_head_m": 0.55664
+  },
+  "blockers": [],
+  "blocked_roles": [],
+  "mapped_roles": [
+    "hips",
+    "spine",
+    "neck",
+    "head",
+    "clavicle.L",
+    "upper_arm.L",
+    "forearm.L",
+    "hand.L",
+    "clavicle.R",
+    "upper_arm.R",
+    "forearm.R",
+    "hand.R",
+    "thigh.L",
+    "shin.L",
+    "foot.L",
+    "thigh.R",
+    "shin.R",
+    "foot.R"
+  ],
+  "mapping_sha256": "e6c200f78ac9fb97c62341e29ddb5720c240d5c446513929d2e370cfd612e814"
+}

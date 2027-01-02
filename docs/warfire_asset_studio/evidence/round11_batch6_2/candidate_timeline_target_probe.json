@@ -1,0 +1,12 @@
+{
+  "original_version_put_status": 409,
+  "original_version_timeline": {
+    "source": "manifest_default",
+    "events": []
+  },
+  "latest_version": "v0001",
+  "versions": [
+    "v0001"
+  ],
+  "api_guard_expected_code": "timeline_action_not_found"
+}

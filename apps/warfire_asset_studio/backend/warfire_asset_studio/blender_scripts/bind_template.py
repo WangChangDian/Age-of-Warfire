@@ -36,6 +36,12 @@ from warfire_asset_studio.rest_contract import (  # noqa: E402
     build_rest_record,
     record_sha256,
 )
+from warfire_asset_studio.rig_calibration import (  # noqa: E402
+    assess_prebind_calibration,
+    fit_with_markers,
+    markers_from_fit,
+    normalize_markers,
+)
 
 
 def parse_args() -> Path:
@@ -343,6 +349,58 @@ def fit_a_pose_arms(
     return anatomy
 
 
+def apply_calibration_markers(
+    arm: bpy.types.Object,
+    markers: dict[str, dict[str, list[float]]],
+    bone_coords: dict[str, dict[str, list[float]]],
+) -> None:
+    """Apply user-confirmed pre-bind joint markers to the armature edit bones."""
+    bpy.ops.object.select_all(action="DESELECT")
+    arm.select_set(True)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    try:
+        for suffix in ("L", "R"):
+            side = markers.get(suffix) if isinstance(markers.get(suffix), dict) else {}
+
+            def point(name: str) -> Vector:
+                value = side.get(name)
+                if not isinstance(value, (list, tuple)) or len(value) != 3:
+                    raise RuntimeError(f"绑架校准缺少关节标记: {name}.{suffix}")
+                return Vector((float(value[0]), float(value[1]), float(value[2])))
+
+            shoulder, elbow, wrist, tip = point("shoulder"), point("elbow"), point("wrist"), point("finger_tip")
+            hip, knee, ankle, toe = point("hip"), point("knee"), point("ankle"), point("toe")
+            planned = {
+                f"clavicle.{suffix}": {"head": None, "tail": [shoulder.x, shoulder.y, shoulder.z]},
+                f"upper_arm.{suffix}": {"head": [shoulder.x, shoulder.y, shoulder.z], "tail": [elbow.x, elbow.y, elbow.z]},
+                f"forearm.{suffix}": {"head": [elbow.x, elbow.y, elbow.z], "tail": [wrist.x, wrist.y, wrist.z]},
+                f"hand.{suffix}": {"head": [wrist.x, wrist.y, wrist.z], "tail": [tip.x, tip.y, tip.z]},
+                f"thigh.{suffix}": {"head": [hip.x, hip.y, hip.z], "tail": [knee.x, knee.y, knee.z]},
+                f"shin.{suffix}": {"head": [knee.x, knee.y, knee.z], "tail": [ankle.x, ankle.y, ankle.z]},
+                f"foot.{suffix}": {"head": [ankle.x, ankle.y, ankle.z], "tail": [toe.x, toe.y, toe.z]},
+            }
+            clavicle = arm.data.edit_bones.get(f"clavicle.{suffix}")
+            if clavicle is not None:
+                clavicle.tail = shoulder
+                bone_coords.setdefault(f"clavicle.{suffix}", {})["tail"] = [round(v, 6) for v in [shoulder.x, shoulder.y, shoulder.z]]
+            for name, spec in planned.items():
+                if name.startswith("clavicle."):
+                    continue
+                edit_bone = arm.data.edit_bones.get(name)
+                if edit_bone is None:
+                    raise RuntimeError(f"模板缺少待校准骨骼: {name}")
+                edit_bone.head = Vector(spec["head"])
+                edit_bone.tail = Vector(spec["tail"])
+                edit_bone.use_connect = False
+                bone_coords[name] = {
+                    "head": [round(float(v), 6) for v in spec["head"]],
+                    "tail": [round(float(v), 6) for v in spec["tail"]],
+                }
+    finally:
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+
 def build_rest_bvh(mesh_objects: list[bpy.types.Object]) -> BVHTree:
     from mathutils.bvhtree import BVHTree
 
@@ -630,8 +688,50 @@ def main() -> int:
 
         template = cfg["template"]
         arm, bone_coords = create_armature(template, bounds)
+        height = float(mx.z - mn.z)
         pose_fit = fit_a_pose_arms(arm, template, bounds, mesh_objects, bone_coords)
-        if pose_fit.get("status") == "needs_manual_rig_review":
+        auto_markers = markers_from_fit(pose_fit)
+        calibration_markers_raw, calibration_marker_errors = normalize_markers(cfg.get("calibration_markers") or {})
+        calibration_markers_complete = (
+            not calibration_marker_errors
+            and cfg.get("calibration_markers") is not None
+            and all(
+                isinstance((calibration_markers_raw.get(side) or {}).get(joint), (list, tuple))
+                for side in ("L", "R") for joint in ("shoulder", "elbow", "wrist", "finger_tip", "hip", "knee", "ankle", "toe")
+            )
+        )
+        rest_bvh = build_rest_bvh(mesh_objects)
+        auto_anatomical_fit: dict[str, object] = {}
+        if pose_fit.get("status") == "measured" and pose_fit.get("world_bones"):
+            auto_anatomical_fit = evaluate_anatomical_fit(
+                pose_fit,
+                height,
+                inside_point=lambda p: mesh_inside_parity(rest_bvh, Vector(p), height),
+                nearest_distance=lambda p: float(rest_bvh.find_nearest(Vector(p))[3]),
+            )
+        probe = {
+            "height": height,
+            "fit_status": pose_fit.get("status"),
+            "fit_errors": list(pose_fit.get("errors") or []),
+            "confidence": auto_anatomical_fit.get("confidence") if auto_anatomical_fit else pose_fit.get("confidence"),
+            "anatomical_errors": list(auto_anatomical_fit.get("errors") or []),
+            "max_terminal_outside_m": auto_anatomical_fit.get("max_terminal_outside_m"),
+            "min_segment_inside_ratio": auto_anatomical_fit.get("min_segment_inside_ratio"),
+            "max_joint_centerline_deviation_m": auto_anatomical_fit.get("max_joint_centerline_deviation_m"),
+            "max_symmetry_length_error": auto_anatomical_fit.get("max_symmetry_length_error"),
+            "max_mirror_position_error_m": auto_anatomical_fit.get("max_mirror_position_error_m"),
+            "bounds": {"min": [float(mn.x), float(mn.y), float(mn.z)], "max": [float(mx.x), float(mx.y), float(mx.z)], "height": height},
+            "mesh_stats": {"mesh_count": len(mesh_objects), "vertex_count": sum(len(o.data.vertices) for o in mesh_objects)},
+        }
+        configured_views = cfg["views_reviewed"] if "views_reviewed" in cfg else ["front", "side"]
+        if pose_fit.get("status") == "needs_manual_rig_review" and not calibration_markers_complete:
+            prebind = assess_prebind_calibration(
+                auto_markers, cfg.get("calibration_markers") or {}, probe,
+                options={"template_id": template.get("id"), "auto_ground": auto_ground, "target_height": target_height},
+                views_reviewed=configured_views,
+                user_confirmed=bool(cfg.get("pre_bind_confirmed")),
+            )
+            report["pre_bind_calibration"] = prebind
             report["anatomical_fit"] = {
                 **pose_fit,
                 "rule_version": ANATOMICAL_FIT_RULE_VERSION,
@@ -640,13 +740,57 @@ def main() -> int:
             report["error_code"] = "needs_manual_rig_review"
             reason = ", ".join(str(item) for item in (pose_fit.get("errors") or [])) or "landmark profiles unavailable"
             raise RuntimeError(f"needs_manual_rig_review: 自动骨骼拟合置信度不足或肢体不完整 ({reason})")
-        rest_bvh = build_rest_bvh(mesh_objects)
+        effective_markers = calibration_markers_raw if calibration_markers_complete else auto_markers
+        if calibration_markers_complete:
+            apply_calibration_markers(arm, effective_markers, bone_coords)
+            pose_fit = fit_with_markers(pose_fit if pose_fit.get("status") == "measured" else None, effective_markers, height)
+        pre_bind_calibration = assess_prebind_calibration(
+            auto_markers,
+            effective_markers,
+            probe,
+            options={"template_id": template.get("id"), "auto_ground": auto_ground, "target_height": target_height},
+            views_reviewed=configured_views,
+            user_confirmed=bool(cfg.get("pre_bind_confirmed")),
+        )
+        diagnostic_mode = bool(cfg.get("diagnostic_mode", False))
+        if diagnostic_mode:
+            pre_bind_calibration["diagnostic_mode"] = True
+        report["pre_bind_calibration"] = pre_bind_calibration
+        report["calibration_markers_applied"] = bool(calibration_markers_complete)
+        # Diagnostic mode is an internal, non-publishing server probe used by
+        # binding_diagnosis to prove that a model can be skinned. It keeps
+        # user_confirmed/auto_accepted false and is never a formal rig path.
+        if not diagnostic_mode and not pre_bind_calibration.get("can_bind"):
+            first = ((pre_bind_calibration.get("blockers") or pre_bind_calibration.get("reviews") or [{}])[0])
+            report["error_code"] = "needs_prebind_confirmation"
+            raise RuntimeError(
+                "needs_prebind_confirmation: "
+                + (str(first.get("message")) if first.get("message") else "绑前关节标记需核对并由用户显式确认")
+            )
         anatomical_fit = evaluate_anatomical_fit(
             pose_fit,
-            float(mx.z - mn.z),
-            inside_point=lambda p: mesh_inside_parity(rest_bvh, Vector(p), float(mx.z - mn.z)),
+            height,
+            inside_point=lambda p: mesh_inside_parity(rest_bvh, Vector(p), height),
             nearest_distance=lambda p: float(rest_bvh.find_nearest(Vector(p))[3]),
         )
+        if pre_bind_calibration.get("user_confirmed"):
+            override_prefixes = (
+                "anatomical_fit_confidence_too_low",
+                "joint_centerline_deviation_too_large",
+            )
+            kept_errors = [
+                item for item in (anatomical_fit.get("errors") or [])
+                if not str(item).startswith(override_prefixes)
+            ]
+            overridden = [
+                item for item in (anatomical_fit.get("errors") or [])
+                if str(item).startswith(override_prefixes)
+            ]
+            if overridden:
+                anatomical_fit["manual_confirmation_override"] = True
+                anatomical_fit["override_errors"] = overridden
+            anatomical_fit["errors"] = kept_errors
+            anatomical_fit["status"] = "passed" if not kept_errors else "needs_manual_rig_review"
         report["anatomical_fit"] = anatomical_fit
         if anatomical_fit.get("status") != "passed":
             report["error_code"] = "needs_manual_rig_review"

@@ -19,6 +19,10 @@ from .glb_inspect import inspect_glb, sha256_file
 from .godot_verify import GODOT_ANIMATION_VERIFY_RULE_VERSION
 
 DURATION_TOLERANCE_SECONDS = 0.01
+# Batch 5.1 (rule v3) added mandatory clip/track/loop/event/import-fps evidence
+# for action versions and copied action-library evidence for equip versions.
+# Older manifests that merely relabel themselves v3 must still be rechecked.
+ANIMATION_RULE_EVIDENCE_OPERATIONS = {"actions", "action", "equip"}
 
 
 def _now() -> str:
@@ -35,6 +39,60 @@ def _read_json_readonly(path: Path) -> tuple[dict[str, Any] | None, str | None]:
     if not isinstance(raw, dict):
         return None, "manifest_not_object"
     return raw, None
+
+
+def _animation_evidence_gaps(
+    operation: str,
+    manifest: dict[str, Any],
+    result: dict[str, Any],
+    clips: list[str],
+) -> list[str]:
+    """Return batch 5.1 rule-v3 evidence gaps for action/equip derived versions."""
+    if operation not in ANIMATION_RULE_EVIDENCE_OPERATIONS:
+        return []
+    gaps: list[str] = []
+
+    def mark_missing(key: str) -> None:
+        reason = f"animation_v3_evidence_missing:{key}"
+        if reason not in gaps:
+            gaps.append(reason)
+
+    action_details = manifest.get("action_details")
+    if not isinstance(action_details, list):
+        mark_missing("action_details")
+    elif operation in {"actions", "action"} and clips:
+        detailed = {
+            str(item.get("id") or item.get("name") or "")
+            for item in action_details if isinstance(item, dict)
+        }
+        if not set(clips).issubset(detailed):
+            mark_missing("action_details")
+
+    if operation in {"actions", "action"}:
+        if not isinstance(manifest.get("action_event_validation"), list):
+            mark_missing("action_event_validation")
+        clip_metadata = result.get("clip_metadata")
+        if not isinstance(clip_metadata, dict):
+            mark_missing("clip_metadata")
+        elif clips and not set(clips).issubset({str(key) for key in clip_metadata}):
+            mark_missing("clip_metadata")
+        fps = result.get("import_fps")
+        if isinstance(fps, bool) or not isinstance(fps, int) or fps <= 0:
+            mark_missing("import_fps")
+        assembly = manifest.get("assembly") if isinstance(manifest.get("assembly"), dict) else {}
+        has_equipment = bool(manifest.get("equipment_items")) or bool(assembly.get("items"))
+        if has_equipment:
+            grip_checks = result.get("equipment_grip_checks")
+            if not isinstance(grip_checks, dict):
+                mark_missing("equipment_grip_checks")
+            elif clips and not set(clips).issubset({str(key) for key in grip_checks}):
+                mark_missing("equipment_grip_checks")
+    else:
+        # The current equip pipeline copies the source action library evidence
+        # into its manifest; pre-batch5 equip manifests lack action_events.
+        if not isinstance(manifest.get("action_events"), list):
+            mark_missing("action_events")
+    return gaps
 
 
 def _check_derived_version(version: dict[str, Any], workspace_root: Path) -> dict[str, Any]:
@@ -96,6 +154,10 @@ def _check_derived_version(version: dict[str, Any], workspace_root: Path) -> dic
     }
     if rule_versions != {GODOT_ANIMATION_VERIFY_RULE_VERSION}:
         reasons.append("legacy_or_missing_animation_rule_version")
+
+    reasons.extend(_animation_evidence_gaps(
+        str(version.get("operation") or ""), manifest, result, inspection_actions,
+    ))
 
     checks = result.get("deformation_checks") if isinstance(result.get("deformation_checks"), dict) else {}
     covered = sorted(str(name) for name in checks)

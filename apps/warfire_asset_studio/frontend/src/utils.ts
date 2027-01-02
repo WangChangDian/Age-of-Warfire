@@ -25,6 +25,7 @@ export const JOB_TYPE_LABELS: Record<string, string> = {
   bone_edit: '骨骼编辑',
   batch_item: '批量条目',
   render: '图集渲染',
+  binding_diagnosis: '真实绑定诊断',
 }
 
 export const JOB_STATE_LABELS: Record<string, string> = {

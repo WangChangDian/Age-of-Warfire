@@ -1,0 +1,1871 @@
+{
+  "ok": true,
+  "tool": "blender_compose_mount",
+  "blender_version": "5.3.1",
+  "terminal_output": true,
+  "derivation_allowed": false,
+  "derivation_policy": "composed_multi_armature_terminal",
+  "rest_metadata_status": "missing",
+  "output_glb": "/private/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_r11_b7_real_probe_w_sbyx3o/workspace/jobs/job_b809a84febe5/composed.glb",
+  "mount_glb": "/private/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_r11_b7_real_probe_w_sbyx3o/workspace/assets/asset_11e2f686e3fb/source/source.glb",
+  "mount_version": "v0001",
+  "mount_armature": "WAS_MountRig",
+  "mount_bones": [
+    "root",
+    "chassis",
+    "wheel_L",
+    "wheel_R"
+  ],
+  "mount_actions": [
+    "chariot_idle",
+    "chariot_roll"
+  ],
+  "riders": [
+    {
+      "seat_id": "seat_0",
+      "seat_bone": "chassis",
+      "seat_world": [
+        -0.0,
+        0.5,
+        0.9
+      ],
+      "seat_rotation_quaternion": [
+        0.0,
+        0.0,
+        -0.0,
+        -1.0
+      ],
+      "rider_glb": "/private/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_r11_b7_real_probe_w_sbyx3o/workspace/assets/asset_32bd27b81a2b/source/source.glb",
+      "rider_armature": "ProbeSkeleton",
+      "rider_hips_rest_world": [
+        -0.0,
+        0.5,
+        0.9
+      ],
+      "seat_hips_rest_distance_m": 1e-07,
+      "rider_bones": 18,
+      "available_actions": [
+        "elbow_test"
+      ],
+      "original_actions": [
+        "elbow_test"
+      ],
+      "source_action": "elbow_test",
+      "requested_action": "elbow_test",
+      "action": "rider_seat_0_elbow_test",
+      "pose": "standing_chariot",
+      "pose_transform_applied": true,
+      "pose_transform": {
+        "applied": true,
+        "pose": "standing_chariot",
+        "target_bones": [
+          "shin.L",
+          "shin.R",
+          "thigh.L",
+          "thigh.R"
+        ],
+        "evaluated": {
+          "shin.L": {
+            "quaternion": [
+              0.99756408,
+              0.06975649,
+              -0.0,
+              0.0
+            ],
+            "angle_from_rest_deg": 7.999955,
+            "max_composition_error_deg": 0.0,
+            "sample_angles_deg": [
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955
+            ]
+          },
+          "shin.R": {
+            "quaternion": [
+              0.99756408,
+              0.06975649,
+              0.0,
+              -0.0
+            ],
+            "angle_from_rest_deg": 7.999955,
+            "max_composition_error_deg": 0.0,
+            "sample_angles_deg": [
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955
+            ]
+          },
+          "thigh.L": {
+            "quaternion": [
+              0.99558783,
+              -0.03476669,
+              0.00304169,
+              -0.08710264
+            ],
+            "angle_from_rest_deg": 10.768464,
+            "max_composition_error_deg": 0.0,
+            "sample_angles_deg": [
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464
+            ]
+          },
+          "thigh.R": {
+            "quaternion": [
+              0.99558783,
+              -0.03476669,
+              -0.00304169,
+              0.08710264
+            ],
+            "angle_from_rest_deg": 10.768464,
+            "max_composition_error_deg": 0.0,
+            "sample_angles_deg": [
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464
+            ]
+          }
+        },
+        "min_angle_from_rest_deg": 7.999955,
+        "max_angle_from_rest_deg": 10.768464,
+        "sample_count": 25,
+        "composition_verified": true,
+        "max_composition_error_deg": 0.0
+      },
+      "mapped_actions": [
+        {
+          "source_action": "elbow_test",
+          "exported_action": "rider_seat_0_elbow_test",
+          "source_fingerprint": {
+            "sha256": "77db32910fee1baf273b9e10754d7fb7588ab1cefca6790d4f10582607d15192",
+            "fcurve_count": 180
+          },
+          "copied_fingerprint": {
+            "sha256": "77db32910fee1baf273b9e10754d7fb7588ab1cefca6790d4f10582607d15192",
+            "fcurve_count": 180
+          },
+          "mapped_fingerprint": {
+            "sha256": "383a8627710962bd5c46cc6d79e8184ea7c87d4a89586bb60859683f26356434",
+            "fcurve_count": 177
+          },
+          "copy_verified": true,
+          "root_motion_channels_removed": 3,
+          "residual_root_motion_channels": 0,
+          "removed_root_motion_paths": [
+            {
+              "path": "pose.bones[\"hips\"].location",
+              "index": 0
+            },
+            {
+              "path": "pose.bones[\"hips\"].location",
+              "index": 1
+            },
+            {
+              "path": "pose.bones[\"hips\"].location",
+              "index": 2
+            }
+          ],
+          "frame_range": [
+            0.0,
+            12.0
+          ],
+          "pose_bone_targets": [
+            "clavicle.L",
+            "clavicle.R",
+            "foot.L",
+            "foot.R",
+            "forearm.L",
+            "forearm.R",
+            "hand.L",
+            "hand.R",
+            "head",
+            "hips",
+            "neck",
+            "shin.L",
+            "shin.R",
+            "spine",
+            "thigh.L",
+            "thigh.R",
+            "upper_arm.L",
+            "upper_arm.R"
+          ],
+          "pose_applied": true,
+          "pose": "standing_chariot",
+          "pose_transform_bones": [
+            "shin.L",
+            "shin.R",
+            "thigh.L",
+            "thigh.R"
+          ],
+          "pose_modified_curves": 400,
+          "pose_expected_samples_deg": {
+            "thigh.L": [
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464
+            ],
+            "thigh.R": [
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464
+            ],
+            "shin.L": [
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955
+            ],
+            "shin.R": [
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955
+            ]
+          },
+          "pose_verification": {
+            "composition_verified": true,
+            "max_composition_error_deg": 0.0,
+            "sample_count": 25
+          },
+          "source_archive_action": "source__rider_seat_0__elbow_test",
+          "source_archive_slot_detached": true
+        }
+      ],
+      "source_action_fingerprint": {
+        "sha256": "77db32910fee1baf273b9e10754d7fb7588ab1cefca6790d4f10582607d15192",
+        "fcurve_count": 180
+      },
+      "copied_action_fingerprint": {
+        "sha256": "77db32910fee1baf273b9e10754d7fb7588ab1cefca6790d4f10582607d15192",
+        "fcurve_count": 180
+      },
+      "mapped_action_fingerprint": {
+        "sha256": "383a8627710962bd5c46cc6d79e8184ea7c87d4a89586bb60859683f26356434",
+        "fcurve_count": 177
+      },
+      "copy_verified": true,
+      "root_motion_channels_removed": 3,
+      "root_motion_channels_removed_total": 3,
+      "root_motion_channels_removed_paths": [
+        {
+          "path": "pose.bones[\"hips\"].location",
+          "index": 0
+        },
+        {
+          "path": "pose.bones[\"hips\"].location",
+          "index": 1
+        },
+        {
+          "path": "pose.bones[\"hips\"].location",
+          "index": 2
+        }
+      ],
+      "root_motion_channels": 0,
+      "root_motion_suppressed": true,
+      "duplicate_root_motion": false,
+      "root_motion_evaluation": {
+        "sampled_frames": 25,
+        "frame_range": [
+          0.0,
+          12.0
+        ],
+        "duration_seconds": 1.0,
+        "root_hips": {
+          "hips": {
+            "net_displacement_m": 0.0,
+            "max_displacement_m": 0.0,
+            "max_rotation_deg": 0.0
+          }
+        },
+        "root_hips_max_displacement_m": 0.0,
+        "root_hips_max_net_displacement_m": 0.0,
+        "duplicate_root_motion": false,
+        "upper_body": {
+          "spine": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "neck": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "head": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "clavicle.L": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "clavicle.R": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "upper_arm.L": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "upper_arm.R": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "forearm.L": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "forearm.R": {
+            "max_rotation_deg": 65.00001,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.5
+          },
+          "hand.L": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "hand.R": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          }
+        },
+        "upper_body_moving_bones": [
+          "forearm.R"
+        ],
+        "upper_body_max_rotation_deg": 65.00001,
+        "upper_body_max_position_delta_m": 0.0,
+        "upper_body_preserved": true,
+        "position_tolerance_m": 0.001,
+        "upper_body_rotation_tolerance_deg": 1.0
+      },
+      "upper_body_preserved": true,
+      "sampled_frames": 25,
+      "frame_range": [
+        0.0,
+        12.0
+      ],
+      "duration_seconds": 1.0,
+      "upper_body": {
+        "spine": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "neck": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "head": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "clavicle.L": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "clavicle.R": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "upper_arm.L": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "upper_arm.R": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "forearm.L": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "forearm.R": {
+          "max_rotation_deg": 65.00001,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.5
+        },
+        "hand.L": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "hand.R": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        }
+      },
+      "upper_body_moving_bones": [
+        "forearm.R"
+      ],
+      "upper_body_max_rotation_deg": 65.00001
+    },
+    {
+      "seat_id": "seat_1",
+      "seat_bone": "chassis",
+      "seat_world": [
+        -0.0,
+        0.02,
+        0.9
+      ],
+      "seat_rotation_quaternion": [
+        0.0,
+        0.0,
+        -0.0,
+        -1.0
+      ],
+      "rider_glb": "/private/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_r11_b7_real_probe_w_sbyx3o/workspace/assets/asset_32bd27b81a2b/source/source.glb",
+      "rider_armature": "ProbeSkeleton.001",
+      "rider_hips_rest_world": [
+        -0.0,
+        0.02,
+        0.9
+      ],
+      "seat_hips_rest_distance_m": 0.0,
+      "rider_bones": 18,
+      "available_actions": [
+        "elbow_test"
+      ],
+      "original_actions": [
+        "elbow_test"
+      ],
+      "source_action": "elbow_test",
+      "requested_action": "elbow_test",
+      "action": "rider_seat_1_elbow_test",
+      "pose": "standing_chariot",
+      "pose_transform_applied": true,
+      "pose_transform": {
+        "applied": true,
+        "pose": "standing_chariot",
+        "target_bones": [
+          "shin.L",
+          "shin.R",
+          "thigh.L",
+          "thigh.R"
+        ],
+        "evaluated": {
+          "shin.L": {
+            "quaternion": [
+              0.99756408,
+              0.06975649,
+              -0.0,
+              0.0
+            ],
+            "angle_from_rest_deg": 7.999955,
+            "max_composition_error_deg": 0.0,
+            "sample_angles_deg": [
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955
+            ]
+          },
+          "shin.R": {
+            "quaternion": [
+              0.99756408,
+              0.06975649,
+              0.0,
+              -0.0
+            ],
+            "angle_from_rest_deg": 7.999955,
+            "max_composition_error_deg": 0.0,
+            "sample_angles_deg": [
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955
+            ]
+          },
+          "thigh.L": {
+            "quaternion": [
+              0.99558783,
+              -0.03476669,
+              0.00304169,
+              -0.08710264
+            ],
+            "angle_from_rest_deg": 10.768464,
+            "max_composition_error_deg": 0.0,
+            "sample_angles_deg": [
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464
+            ]
+          },
+          "thigh.R": {
+            "quaternion": [
+              0.99558783,
+              -0.03476669,
+              -0.00304169,
+              0.08710264
+            ],
+            "angle_from_rest_deg": 10.768464,
+            "max_composition_error_deg": 0.0,
+            "sample_angles_deg": [
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464
+            ]
+          }
+        },
+        "min_angle_from_rest_deg": 7.999955,
+        "max_angle_from_rest_deg": 10.768464,
+        "sample_count": 25,
+        "composition_verified": true,
+        "max_composition_error_deg": 0.0
+      },
+      "mapped_actions": [
+        {
+          "source_action": "elbow_test",
+          "exported_action": "rider_seat_1_elbow_test",
+          "source_fingerprint": {
+            "sha256": "77db32910fee1baf273b9e10754d7fb7588ab1cefca6790d4f10582607d15192",
+            "fcurve_count": 180
+          },
+          "copied_fingerprint": {
+            "sha256": "77db32910fee1baf273b9e10754d7fb7588ab1cefca6790d4f10582607d15192",
+            "fcurve_count": 180
+          },
+          "mapped_fingerprint": {
+            "sha256": "383a8627710962bd5c46cc6d79e8184ea7c87d4a89586bb60859683f26356434",
+            "fcurve_count": 177
+          },
+          "copy_verified": true,
+          "root_motion_channels_removed": 3,
+          "residual_root_motion_channels": 0,
+          "removed_root_motion_paths": [
+            {
+              "path": "pose.bones[\"hips\"].location",
+              "index": 0
+            },
+            {
+              "path": "pose.bones[\"hips\"].location",
+              "index": 1
+            },
+            {
+              "path": "pose.bones[\"hips\"].location",
+              "index": 2
+            }
+          ],
+          "frame_range": [
+            0.0,
+            12.0
+          ],
+          "pose_bone_targets": [
+            "clavicle.L",
+            "clavicle.R",
+            "foot.L",
+            "foot.R",
+            "forearm.L",
+            "forearm.R",
+            "hand.L",
+            "hand.R",
+            "head",
+            "hips",
+            "neck",
+            "shin.L",
+            "shin.R",
+            "spine",
+            "thigh.L",
+            "thigh.R",
+            "upper_arm.L",
+            "upper_arm.R"
+          ],
+          "pose_applied": true,
+          "pose": "standing_chariot",
+          "pose_transform_bones": [
+            "shin.L",
+            "shin.R",
+            "thigh.L",
+            "thigh.R"
+          ],
+          "pose_modified_curves": 400,
+          "pose_expected_samples_deg": {
+            "thigh.L": [
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464
+            ],
+            "thigh.R": [
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464,
+              10.768464
+            ],
+            "shin.L": [
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955
+            ],
+            "shin.R": [
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955,
+              7.999955
+            ]
+          },
+          "pose_verification": {
+            "composition_verified": true,
+            "max_composition_error_deg": 0.0,
+            "sample_count": 25
+          },
+          "source_archive_action": "source__rider_seat_1__elbow_test",
+          "source_archive_slot_detached": true
+        }
+      ],
+      "source_action_fingerprint": {
+        "sha256": "77db32910fee1baf273b9e10754d7fb7588ab1cefca6790d4f10582607d15192",
+        "fcurve_count": 180
+      },
+      "copied_action_fingerprint": {
+        "sha256": "77db32910fee1baf273b9e10754d7fb7588ab1cefca6790d4f10582607d15192",
+        "fcurve_count": 180
+      },
+      "mapped_action_fingerprint": {
+        "sha256": "383a8627710962bd5c46cc6d79e8184ea7c87d4a89586bb60859683f26356434",
+        "fcurve_count": 177
+      },
+      "copy_verified": true,
+      "root_motion_channels_removed": 3,
+      "root_motion_channels_removed_total": 3,
+      "root_motion_channels_removed_paths": [
+        {
+          "path": "pose.bones[\"hips\"].location",
+          "index": 0
+        },
+        {
+          "path": "pose.bones[\"hips\"].location",
+          "index": 1
+        },
+        {
+          "path": "pose.bones[\"hips\"].location",
+          "index": 2
+        }
+      ],
+      "root_motion_channels": 0,
+      "root_motion_suppressed": true,
+      "duplicate_root_motion": false,
+      "root_motion_evaluation": {
+        "sampled_frames": 25,
+        "frame_range": [
+          0.0,
+          12.0
+        ],
+        "duration_seconds": 1.0,
+        "root_hips": {
+          "hips": {
+            "net_displacement_m": 0.0,
+            "max_displacement_m": 0.0,
+            "max_rotation_deg": 0.0
+          }
+        },
+        "root_hips_max_displacement_m": 0.0,
+        "root_hips_max_net_displacement_m": 0.0,
+        "duplicate_root_motion": false,
+        "upper_body": {
+          "spine": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "neck": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "head": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "clavicle.L": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "clavicle.R": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "upper_arm.L": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "upper_arm.R": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "forearm.L": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "forearm.R": {
+            "max_rotation_deg": 65.00001,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.5
+          },
+          "hand.L": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          },
+          "hand.R": {
+            "max_rotation_deg": 0.0,
+            "max_position_delta_m": 0.0,
+            "peak_time_seconds": 0.0
+          }
+        },
+        "upper_body_moving_bones": [
+          "forearm.R"
+        ],
+        "upper_body_max_rotation_deg": 65.00001,
+        "upper_body_max_position_delta_m": 0.0,
+        "upper_body_preserved": true,
+        "position_tolerance_m": 0.001,
+        "upper_body_rotation_tolerance_deg": 1.0
+      },
+      "upper_body_preserved": true,
+      "sampled_frames": 25,
+      "frame_range": [
+        0.0,
+        12.0
+      ],
+      "duration_seconds": 1.0,
+      "upper_body": {
+        "spine": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "neck": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "head": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "clavicle.L": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "clavicle.R": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "upper_arm.L": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "upper_arm.R": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "forearm.L": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "forearm.R": {
+          "max_rotation_deg": 65.00001,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.5
+        },
+        "hand.L": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        },
+        "hand.R": {
+          "max_rotation_deg": 0.0,
+          "max_position_delta_m": 0.0,
+          "peak_time_seconds": 0.0
+        }
+      },
+      "upper_body_moving_bones": [
+        "forearm.R"
+      ],
+      "upper_body_max_rotation_deg": 65.00001
+    }
+  ],
+  "rider_count": 2,
+  "seat_ids": [
+    "seat_0",
+    "seat_1"
+  ],
+  "wheel_bones": [
+    "wheel_L",
+    "wheel_R"
+  ],
+  "wheel_rotation_deg": {
+    "wheel_L": {
+      "bone": "wheel_L",
+      "side": "L",
+      "action": "chariot_roll",
+      "clip": "chariot_roll",
+      "total_turn_deg": 359.999,
+      "signed_turn_deg": 359.999,
+      "direction": 1,
+      "axis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "canonical_axis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "axis_max_deviation_deg": 3e-05,
+      "axis_consistent": true,
+      "direction_consistent": true,
+      "roll_ratio": 1.0,
+      "expected_roll_ratio": 1.0,
+      "sample_count": 25,
+      "step_count": 24
+    },
+    "wheel_R": {
+      "bone": "wheel_R",
+      "side": "R",
+      "action": "chariot_roll",
+      "clip": "chariot_roll",
+      "total_turn_deg": 359.999,
+      "signed_turn_deg": 359.999,
+      "direction": 1,
+      "axis": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "canonical_axis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "axis_max_deviation_deg": 6e-05,
+      "axis_consistent": true,
+      "direction_consistent": true,
+      "roll_ratio": 1.0,
+      "expected_roll_ratio": 1.0,
+      "sample_count": 25,
+      "step_count": 24
+    }
+  },
+  "wheel_verification": {
+    "ok": true,
+    "required": true,
+    "action": "chariot_roll",
+    "clip": "chariot_roll",
+    "all_wheels_same_action": true,
+    "sample_count": 25,
+    "axis_space": "bone_pose",
+    "axis_tolerance_deg": 5.0,
+    "roll_ratio_tolerance": 0.02,
+    "sync_tolerance_deg": 3.5999900023106015,
+    "sync_max_error_deg": 0.0,
+    "axis_consistent": true,
+    "direction_consistent": true,
+    "roll_ratio_ok": true,
+    "sync_ok": true,
+    "roll_ratios": {
+      "wheel_R|wheel_L": 1.0
+    },
+    "expected_roll_ratios": {
+      "wheel_R|wheel_L": 1.0
+    },
+    "left_right": {
+      "checked": true,
+      "ok": true,
+      "left_bone": "wheel_L",
+      "right_bone": "wheel_R",
+      "same_action": true,
+      "action": "chariot_roll",
+      "axis_ok": true,
+      "direction_ok": true,
+      "roll_ratio": 1.0,
+      "expected_roll_ratio": 1.0,
+      "roll_ratio_ok": true,
+      "sync_max_error_deg": 0.0,
+      "sync_tolerance_deg": 3.5999900023106015,
+      "sync_ok": true
+    },
+    "wheels": {
+      "wheel_L": {
+        "bone": "wheel_L",
+        "side": "L",
+        "action": "chariot_roll",
+        "clip": "chariot_roll",
+        "total_turn_deg": 359.999,
+        "signed_turn_deg": 359.999,
+        "direction": 1,
+        "axis": [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        "canonical_axis": [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        "axis_max_deviation_deg": 3e-05,
+        "axis_consistent": true,
+        "direction_consistent": true,
+        "roll_ratio": 1.0,
+        "expected_roll_ratio": 1.0,
+        "sample_count": 25,
+        "step_count": 24
+      },
+      "wheel_R": {
+        "bone": "wheel_R",
+        "side": "R",
+        "action": "chariot_roll",
+        "clip": "chariot_roll",
+        "total_turn_deg": 359.999,
+        "signed_turn_deg": 359.999,
+        "direction": 1,
+        "axis": [
+          1.0,
+          -0.0,
+          0.0
+        ],
+        "canonical_axis": [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        "axis_max_deviation_deg": 6e-05,
+        "axis_consistent": true,
+        "direction_consistent": true,
+        "roll_ratio": 1.0,
+        "expected_roll_ratio": 1.0,
+        "sample_count": 25,
+        "step_count": 24
+      }
+    },
+    "errors": []
+  },
+  "rolling_wheel_action_checks": {
+    "chariot_roll": {
+      "ok": true,
+      "required": true,
+      "action": "chariot_roll",
+      "clip": "chariot_roll",
+      "all_wheels_same_action": true,
+      "sample_count": 25,
+      "axis_space": "bone_pose",
+      "axis_tolerance_deg": 5.0,
+      "roll_ratio_tolerance": 0.02,
+      "sync_tolerance_deg": 3.5999900023106015,
+      "sync_max_error_deg": 0.0,
+      "axis_consistent": true,
+      "direction_consistent": true,
+      "roll_ratio_ok": true,
+      "sync_ok": true,
+      "roll_ratios": {
+        "wheel_R|wheel_L": 1.0
+      },
+      "expected_roll_ratios": {
+        "wheel_R|wheel_L": 1.0
+      },
+      "left_right": {
+        "checked": true,
+        "ok": true,
+        "left_bone": "wheel_L",
+        "right_bone": "wheel_R",
+        "same_action": true,
+        "action": "chariot_roll",
+        "axis_ok": true,
+        "direction_ok": true,
+        "roll_ratio": 1.0,
+        "expected_roll_ratio": 1.0,
+        "roll_ratio_ok": true,
+        "sync_max_error_deg": 0.0,
+        "sync_tolerance_deg": 3.5999900023106015,
+        "sync_ok": true
+      },
+      "wheels": {
+        "wheel_L": {
+          "bone": "wheel_L",
+          "side": "L",
+          "action": "chariot_roll",
+          "clip": "chariot_roll",
+          "total_turn_deg": 359.999,
+          "signed_turn_deg": 359.999,
+          "direction": 1,
+          "axis": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "canonical_axis": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "axis_max_deviation_deg": 3e-05,
+          "axis_consistent": true,
+          "direction_consistent": true,
+          "roll_ratio": 1.0,
+          "expected_roll_ratio": 1.0,
+          "sample_count": 25,
+          "step_count": 24
+        },
+        "wheel_R": {
+          "bone": "wheel_R",
+          "side": "R",
+          "action": "chariot_roll",
+          "clip": "chariot_roll",
+          "total_turn_deg": 359.999,
+          "signed_turn_deg": 359.999,
+          "direction": 1,
+          "axis": [
+            1.0,
+            -0.0,
+            0.0
+          ],
+          "canonical_axis": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "axis_max_deviation_deg": 6e-05,
+          "axis_consistent": true,
+          "direction_consistent": true,
+          "roll_ratio": 1.0,
+          "expected_roll_ratio": 1.0,
+          "sample_count": 25,
+          "step_count": 24
+        }
+      },
+      "errors": []
+    }
+  },
+  "seat_verification": {
+    "action": "chariot_idle",
+    "sample_count": 25,
+    "pair_distance_rest_m": {
+      "seat_0|seat_1": 0.48
+    },
+    "pair_distance_min_m": {
+      "seat_0|seat_1": 0.4799992
+    },
+    "seats": {
+      "seat_0": {
+        "marker_path": "WAS_SEAT_seat_0",
+        "rest_world": [
+          -0.0,
+          0.5,
+          0.9
+        ],
+        "rest_rotation_quaternion": [
+          0.0,
+          0.0,
+          -0.0,
+          -1.0
+        ],
+        "peak_time_frame": 6.0,
+        "max_travel_world": [
+          -0.002094,
+          0.499978,
+          0.9
+        ],
+        "max_travel_rotation_quaternion": [
+          0.010472,
+          0.0,
+          -0.0,
+          -0.999945
+        ],
+        "max_travel_rotation_deg": 1.20006,
+        "max_travel_m": 0.0020941,
+        "hips_follow_error_m": 0.0,
+        "hips_rotation_follow_error_deg": 0.0
+      },
+      "seat_1": {
+        "marker_path": "WAS_SEAT_seat_1",
+        "rest_world": [
+          -0.0,
+          0.02,
+          0.9
+        ],
+        "rest_rotation_quaternion": [
+          0.0,
+          0.0,
+          -0.0,
+          -1.0
+        ],
+        "peak_time_frame": 6.0,
+        "max_travel_world": [
+          0.007958,
+          0.020083,
+          0.9
+        ],
+        "max_travel_rotation_quaternion": [
+          0.010472,
+          0.0,
+          -0.0,
+          -0.999945
+        ],
+        "max_travel_rotation_deg": 1.20006,
+        "max_travel_m": 0.0079584,
+        "hips_follow_error_m": 0.0,
+        "hips_rotation_follow_error_deg": 0.0
+      }
+    },
+    "all_actions_checked": [
+      "chariot_idle",
+      "chariot_roll"
+    ],
+    "action_checks": {
+      "chariot_idle": {
+        "pair_distance_min_m": {
+          "seat_0|seat_1": 0.48
+        },
+        "action_follow_error_m": {
+          "seat_0": 0.0,
+          "seat_1": 0.0
+        },
+        "sample_count": 25
+      },
+      "chariot_roll": {
+        "pair_distance_min_m": {
+          "seat_0|seat_1": 0.48
+        },
+        "action_follow_error_m": {
+          "seat_0": 0.0,
+          "seat_1": 0.0
+        },
+        "sample_count": 25
+      }
+    }
+  },
+  "mount_action_details": {
+    "chariot_idle": {
+      "seat_travel_m": {
+        "seat_0": 0.0020944,
+        "seat_1": 0.0079586
+      },
+      "seat_rotation_travel_deg": {
+        "seat_0": 1.2000617,
+        "seat_1": 1.2000617
+      },
+      "seat_rotation_follow_error_deg": {
+        "seat_0": 0.0,
+        "seat_1": 0.0
+      },
+      "seat_pair_min_m": {
+        "seat_0|seat_1": 0.48
+      },
+      "seat_follow_error_m": {
+        "seat_0": 0.0,
+        "seat_1": 0.0
+      },
+      "mount_root_max_displacement_m": 0.0,
+      "wheel_rotation": {
+        "wheel_L": {
+          "bone": "wheel_L",
+          "side": "L",
+          "action": "chariot_idle",
+          "clip": "chariot_idle",
+          "total_turn_deg": 0.0,
+          "signed_turn_deg": 0.0,
+          "direction": 1,
+          "axis": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "canonical_axis": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "axis_max_deviation_deg": 180.0,
+          "axis_consistent": false,
+          "direction_consistent": false,
+          "roll_ratio": 1.0,
+          "expected_roll_ratio": 1.0,
+          "sample_count": 25,
+          "step_count": 24
+        },
+        "wheel_R": {
+          "bone": "wheel_R",
+          "side": "R",
+          "action": "chariot_idle",
+          "clip": "chariot_idle",
+          "total_turn_deg": 0.0,
+          "signed_turn_deg": 0.0,
+          "direction": 1,
+          "axis": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "canonical_axis": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "axis_max_deviation_deg": 180.0,
+          "axis_consistent": false,
+          "direction_consistent": false,
+          "roll_ratio": 0.0,
+          "expected_roll_ratio": 1.0,
+          "sample_count": 25,
+          "step_count": 24
+        }
+      },
+      "wheel_verification": {
+        "ok": false,
+        "required": true,
+        "action": "chariot_idle",
+        "clip": "chariot_idle",
+        "all_wheels_same_action": true,
+        "sample_count": 25,
+        "axis_space": "bone_pose",
+        "axis_tolerance_deg": 5.0,
+        "roll_ratio_tolerance": 0.02,
+        "sync_tolerance_deg": 0.5,
+        "sync_max_error_deg": 0.0,
+        "axis_consistent": false,
+        "direction_consistent": false,
+        "roll_ratio_ok": false,
+        "sync_ok": false,
+        "roll_ratios": {
+          "wheel_R|wheel_L": 0.0
+        },
+        "expected_roll_ratios": {
+          "wheel_R|wheel_L": 1.0
+        },
+        "left_right": {
+          "checked": true,
+          "ok": false,
+          "left_bone": "wheel_L",
+          "right_bone": "wheel_R",
+          "same_action": true,
+          "action": "chariot_idle",
+          "axis_ok": false,
+          "direction_ok": false,
+          "roll_ratio": 0.0,
+          "expected_roll_ratio": 1.0,
+          "roll_ratio_ok": false,
+          "sync_max_error_deg": 0.0,
+          "sync_tolerance_deg": 0.5,
+          "sync_ok": true
+        },
+        "wheels": {
+          "wheel_L": {
+            "bone": "wheel_L",
+            "side": "L",
+            "action": "chariot_idle",
+            "clip": "chariot_idle",
+            "total_turn_deg": 0.0,
+            "signed_turn_deg": 0.0,
+            "direction": 1,
+            "axis": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "canonical_axis": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "axis_max_deviation_deg": 180.0,
+            "axis_consistent": false,
+            "direction_consistent": false,
+            "roll_ratio": 1.0,
+            "expected_roll_ratio": 1.0,
+            "sample_count": 25,
+            "step_count": 24
+          },
+          "wheel_R": {
+            "bone": "wheel_R",
+            "side": "R",
+            "action": "chariot_idle",
+            "clip": "chariot_idle",
+            "total_turn_deg": 0.0,
+            "signed_turn_deg": 0.0,
+            "direction": 1,
+            "axis": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "canonical_axis": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "axis_max_deviation_deg": 180.0,
+            "axis_consistent": false,
+            "direction_consistent": false,
+            "roll_ratio": 0.0,
+            "expected_roll_ratio": 1.0,
+            "sample_count": 25,
+            "step_count": 24
+          }
+        },
+        "errors": [
+          "wheel_L 未产生足够真实旋转: action=chariot_idle total_turn_deg=0.00000",
+          "wheel_L 旋转轴不稳定或偏离: max_deviation_deg=180.00000",
+          "wheel_L 滚动方向发生反向或与另一轮不一致",
+          "wheel_R 未产生足够真实旋转: action=chariot_idle total_turn_deg=0.00000",
+          "wheel_R 旋转轴不稳定或偏离: max_deviation_deg=180.00000",
+          "wheel_R 滚动方向发生反向或与另一轮不一致",
+          "滚动比不合格 wheel_R|wheel_L: ratio=0.000000 expected=1.000000",
+          "左右轮同步门禁失败: ratio=0.000000 expected=1.000000 axis_ok=False direction_ok=False sync_error=0.00000"
+        ]
+      },
+      "sample_count": 25
+    },
+    "chariot_roll": {
+      "seat_travel_m": {
+        "seat_0": 0.0,
+        "seat_1": 0.0
+      },
+      "seat_rotation_travel_deg": {
+        "seat_0": 0.0,
+        "seat_1": 0.0
+      },
+      "seat_rotation_follow_error_deg": {
+        "seat_0": 0.0,
+        "seat_1": 0.0
+      },
+      "seat_pair_min_m": {
+        "seat_0|seat_1": 0.48
+      },
+      "seat_follow_error_m": {
+        "seat_0": 0.0,
+        "seat_1": 0.0
+      },
+      "mount_root_max_displacement_m": 0.0,
+      "wheel_rotation": {
+        "wheel_L": {
+          "bone": "wheel_L",
+          "side": "L",
+          "action": "chariot_roll",
+          "clip": "chariot_roll",
+          "total_turn_deg": 359.999,
+          "signed_turn_deg": 359.999,
+          "direction": 1,
+          "axis": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "canonical_axis": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "axis_max_deviation_deg": 3e-05,
+          "axis_consistent": true,
+          "direction_consistent": true,
+          "roll_ratio": 1.0,
+          "expected_roll_ratio": 1.0,
+          "sample_count": 25,
+          "step_count": 24
+        },
+        "wheel_R": {
+          "bone": "wheel_R",
+          "side": "R",
+          "action": "chariot_roll",
+          "clip": "chariot_roll",
+          "total_turn_deg": 359.999,
+          "signed_turn_deg": 359.999,
+          "direction": 1,
+          "axis": [
+            1.0,
+            -0.0,
+            0.0
+          ],
+          "canonical_axis": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "axis_max_deviation_deg": 6e-05,
+          "axis_consistent": true,
+          "direction_consistent": true,
+          "roll_ratio": 1.0,
+          "expected_roll_ratio": 1.0,
+          "sample_count": 25,
+          "step_count": 24
+        }
+      },
+      "wheel_verification": {
+        "ok": true,
+        "required": true,
+        "action": "chariot_roll",
+        "clip": "chariot_roll",
+        "all_wheels_same_action": true,
+        "sample_count": 25,
+        "axis_space": "bone_pose",
+        "axis_tolerance_deg": 5.0,
+        "roll_ratio_tolerance": 0.02,
+        "sync_tolerance_deg": 3.5999900023106015,
+        "sync_max_error_deg": 0.0,
+        "axis_consistent": true,
+        "direction_consistent": true,
+        "roll_ratio_ok": true,
+        "sync_ok": true,
+        "roll_ratios": {
+          "wheel_R|wheel_L": 1.0
+        },
+        "expected_roll_ratios": {
+          "wheel_R|wheel_L": 1.0
+        },
+        "left_right": {
+          "checked": true,
+          "ok": true,
+          "left_bone": "wheel_L",
+          "right_bone": "wheel_R",
+          "same_action": true,
+          "action": "chariot_roll",
+          "axis_ok": true,
+          "direction_ok": true,
+          "roll_ratio": 1.0,
+          "expected_roll_ratio": 1.0,
+          "roll_ratio_ok": true,
+          "sync_max_error_deg": 0.0,
+          "sync_tolerance_deg": 3.5999900023106015,
+          "sync_ok": true
+        },
+        "wheels": {
+          "wheel_L": {
+            "bone": "wheel_L",
+            "side": "L",
+            "action": "chariot_roll",
+            "clip": "chariot_roll",
+            "total_turn_deg": 359.999,
+            "signed_turn_deg": 359.999,
+            "direction": 1,
+            "axis": [
+              1.0,
+              0.0,
+              -0.0
+            ],
+            "canonical_axis": [
+              1.0,
+              0.0,
+              -0.0
+            ],
+            "axis_max_deviation_deg": 3e-05,
+            "axis_consistent": true,
+            "direction_consistent": true,
+            "roll_ratio": 1.0,
+            "expected_roll_ratio": 1.0,
+            "sample_count": 25,
+            "step_count": 24
+          },
+          "wheel_R": {
+            "bone": "wheel_R",
+            "side": "R",
+            "action": "chariot_roll",
+            "clip": "chariot_roll",
+            "total_turn_deg": 359.999,
+            "signed_turn_deg": 359.999,
+            "direction": 1,
+            "axis": [
+              1.0,
+              -0.0,
+              0.0
+            ],
+            "canonical_axis": [
+              1.0,
+              0.0,
+              -0.0
+            ],
+            "axis_max_deviation_deg": 6e-05,
+            "axis_consistent": true,
+            "direction_consistent": true,
+            "roll_ratio": 1.0,
+            "expected_roll_ratio": 1.0,
+            "sample_count": 25,
+            "step_count": 24
+          }
+        },
+        "errors": []
+      },
+      "sample_count": 25
+    }
+  },
+  "duplicate_seat_used": false,
+  "root_motion_suppressed": true,
+  "duplicate_root_motion": false,
+  "root_motion_channels": 0,
+  "root_motion_channels_removed": 6,
+  "limitations": []
+}

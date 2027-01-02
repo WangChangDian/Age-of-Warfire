@@ -1,0 +1,17 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/apps/warfire_asset_studio/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_capacity_swap_remove_and_third_seat_no_side_effects (tests.test_round11_batch7.Round11Batch7MountTests.test_capacity_swap_remove_and_third_seat_no_side_effects) ... FAIL
+
+======================================================================
+FAIL: test_capacity_swap_remove_and_third_seat_no_side_effects (tests.test_round11_batch7.Round11Batch7MountTests.test_capacity_swap_remove_and_third_seat_no_side_effects)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/backend/tests/test_round11_batch7.py", line 290, in test_capacity_swap_remove_and_third_seat_no_side_effects
+    self.assertEqual(disabled_turn.status_code, 400, disabled_turn.text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 != 400 : {"id":"combo_bcdc6f53b0f8","name":"关闭转向同步","mount_asset_id":"asset_556c90a1ca16","mount_version":"v0001","mount_version_locked":true,"mount_latest_version":"v0001","mount_version_superseded":false,"mount_name":"战马（开发夹具）","mount_type":"horse","capacity":1,"seats":[{"id":"seat_0","name":"骑手位","bone":"spine","offset":[0.0,0.0,0.46],"rotation_deg":[0,0,0],"pose":"cross_saddle"}],"wheels":[],"riders":[{"seat_id":"seat_0","seat_bone":"spine","asset_id":"asset_e9ea32ac4a5f","asset_name":"骑手测试人形（开发夹具）","version":"v0001","glb_path":"/private/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_r11_b7_lm60gk30/workspace/assets/asset_e9ea32ac4a5f/source/source.glb","action":"elbow_test","available_actions":["elbow_test"],"pose":"cross_saddle","upper_body_only":true,"root_motion_suppressed":true,"glb_url":"/api/assets/asset_e9ea32ac4a5f/versions/v0001/file"}],"rider_count":1,"options":{"turn_sync":false,"root_motion_suppressed":true,"wheel_sync":false},"state":"draft","job_id":null,"preview_ready":false,"terminal_output":false,"derivation_allowed":false,"derivation_policy":"composed_multi_armature_terminal","rest_metadata_status":null,"preview_url":null,"report_url":null,"error_message":null,"created_at":"2027-01-02T02:53:39Z","updated_at":"2027-01-02T02:53:39Z"}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.548s
+
+FAILED (failures=1)

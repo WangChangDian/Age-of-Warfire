@@ -6,14 +6,17 @@ import type {
   JobEvent,
   JobRecord,
   LibraryResponse,
+  ToastAction,
   ToastMessage,
 } from './types'
 import { latestVersion } from './utils'
+import { markWebSocketClosed, markWebSocketOpened } from './lifecycle'
 
 export interface ToastInput {
   message: string
   tone?: ToastMessage['tone']
   timeout?: number
+  action?: ToastAction
 }
 
 export const store = reactive({
@@ -65,24 +68,70 @@ let assetsRequestGeneration = 0
 const assetRequestGenerations = new Map<string, number>()
 const jobListeners = new Set<(event: JobEvent) => void>()
 
+interface ToastTimerState {
+  timeout: number
+  remaining: number
+  startedAt: number
+  timer: number | null
+}
+
+const toastTimers = new Map<number, ToastTimerState>()
+let toastStackPaused = false
+
 export function subscribeJobEvents(listener: (event: JobEvent) => void): () => void {
   jobListeners.add(listener)
   return () => jobListeners.delete(listener)
 }
 
-export function pushToast(message: string, tone: ToastMessage['tone'] = 'info', timeout = 3600): void {
-  const id = ++toastSerial
-  store.toasts.push({ id, message, tone })
-  function expire() {
-    const index = store.toasts.findIndex((item) => item.id === id)
-    if (index < 0) return
-    if (document.querySelector('.toast-stack:is(:hover, :focus-within)')) {
-      window.setTimeout(expire, 1500)
+function scheduleToastTimer(id: number, state: ToastTimerState): void {
+  if (toastStackPaused) return
+  state.startedAt = Date.now()
+  state.timer = window.setTimeout(() => {
+    state.remaining -= Date.now() - state.startedAt
+    if (state.remaining <= 0) {
+      removeToast(id)
       return
     }
-    store.toasts.splice(index, 1)
+    scheduleToastTimer(id, state)
+  }, Math.max(1, state.remaining))
+}
+
+export function setToastStackPaused(paused: boolean): void {
+  if (toastStackPaused === paused) return
+  toastStackPaused = paused
+  for (const [id, state] of toastTimers) {
+    if (paused) {
+      if (state.timer !== null) {
+        window.clearTimeout(state.timer)
+        state.timer = null
+        state.remaining = Math.max(1, state.remaining - (Date.now() - state.startedAt))
+      }
+    } else if (state.timer === null) {
+      scheduleToastTimer(id, state)
+    }
   }
-  window.setTimeout(expire, Math.max(timeout, Math.min(20000, message.length * 115)))
+}
+
+export function removeToast(id: number): void {
+  const timer = toastTimers.get(id)
+  if (timer?.timer != null) window.clearTimeout(timer.timer)
+  toastTimers.delete(id)
+  const index = store.toasts.findIndex((item) => item.id === id)
+  if (index >= 0) store.toasts.splice(index, 1)
+}
+
+export function pushToast(
+  message: string,
+  tone: ToastMessage['tone'] = 'info',
+  timeout = 3600,
+  action?: ToastAction,
+): void {
+  const id = ++toastSerial
+  store.toasts.push({ id, message, tone, ...(action ? { action } : {}) })
+  const effectiveTimeout = Math.max(timeout, Math.min(20000, message.length * 115))
+  const state: ToastTimerState = { timeout: effectiveTimeout, remaining: effectiveTimeout, startedAt: Date.now(), timer: null }
+  toastTimers.set(id, state)
+  scheduleToastTimer(id, state)
 }
 
 export function setStatusLeft(text: string): void {
@@ -217,7 +266,7 @@ export async function runJob(type: string, assetId: string, params: Record<strin
     body: { type, asset_id: assetId, params },
   })
   store.jobs.unshift(job)
-  const labels: Record<string, string> = { rig: '模板绑定', static_export: '静态导出', inspect: '模型检查', equip: '装备装配', actions: '动作适配', action: '动作适配', mesh_repair: '网格修复', weight_edit: '权重修正', bone_edit: '骨骼编辑' }
+  const labels: Record<string, string> = { rig: '模板绑定', static_export: '静态导出', inspect: '模型检查', equip: '装备装配', actions: '动作适配', action: '动作适配', mesh_repair: '网格修复', weight_edit: '权重修正', retarget_preview: '异构骨架重定向预览', bone_edit: '骨骼编辑' }
   pushToast(`${labels[type] ?? '资产处理'}任务已排队`, 'info')
   return waitForJob(job.id)
 }
@@ -237,7 +286,9 @@ export async function waitForJob(jobId: string, timeoutMs = 240000): Promise<Job
       if (last.asset_id) await loadAsset(last.asset_id)
       await loadJobs()
       if (last.state === 'passed') pushToast(`${last.asset_name ?? '资产'}任务已完成`, 'success')
-      else if (last.state === 'failed') pushToast(last.error_message || '任务失败', 'error', 5000)
+      else if (last.state === 'failed') {
+        pushToast(last.error_message || '任务失败', 'error', 5000, { label: '打开任务中心', to: '/tasks' })
+      }
       return last
     }
     await new Promise((resolve) => window.setTimeout(resolve, 280))
@@ -307,6 +358,7 @@ export function connectEventStream(): void {
       if (generation !== wsConnectionGeneration) return
       const socket = new WebSocket(url)
       ws = socket
+      markWebSocketOpened()
       socket.onopen = () => {
         store.wsConnected = true
       }
@@ -326,6 +378,7 @@ export function connectEventStream(): void {
       }
       socket.onclose = () => {
         if (generation !== wsConnectionGeneration) return
+        markWebSocketClosed()
         store.wsConnected = false
         ws = null
         wsReconnectTimer = window.setTimeout(() => connectEventStream(), 1800)
@@ -348,6 +401,7 @@ export function disconnectEventStream(): void {
     ws.onclose = null
     ws.close()
     ws = null
+    markWebSocketClosed()
   }
   store.wsConnected = false
 }

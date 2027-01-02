@@ -89,9 +89,9 @@ const errorText = ref('')
 const draftName = ref('新骑乘组合')
 const draftMountId = ref('')
 const draftRiders = ref<RiderAssignment[]>([])
-const turnSync = ref(true)
 const wheelSync = ref(true)
 const previewUrl = ref('')
+const activeReport = ref<Record<string, any> | null>(null)
 const savedMountFingerprint = ref('')
 const mountBaselineReady = ref(false)
 const activeCombo = computed(() => combinations.value.find((item) => item.id === activeComboId.value) || null)
@@ -100,6 +100,125 @@ const mountSeats = computed(() => selectedMount.value?.seats ?? [])
 const maxCrew = computed(() => Math.min(2, selectedMount.value?.capacity ?? 0))
 const capacityLabel = computed(() => `${draftRiders.value.length}/${maxCrew.value}`)
 const mountTypeLabel: Record<string, string> = { horse: '战马', elephant: '战象', chariot: '战车', mount: '坐骑', vehicle: '载具' }
+
+type EvidenceMeasurement = { measured: boolean; value: number | null }
+
+function finiteNumber(value: unknown): number | null {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null
+  if (typeof value === 'string' && value.trim() !== '') {
+    const numeric = Number(value)
+    return Number.isFinite(numeric) ? numeric : null
+  }
+  return null
+}
+
+function nonNegativeNumber(value: unknown): number | null {
+  const numeric = finiteNumber(value)
+  return numeric !== null && numeric >= 0 ? numeric : null
+}
+
+function nonNegativeInteger(value: unknown): number | null {
+  const numeric = nonNegativeNumber(value)
+  return numeric !== null && Number.isInteger(numeric) ? numeric : null
+}
+
+function numberText(value: unknown, digits = 3): string {
+  const numeric = finiteNumber(value)
+  if (numeric === null) return '未测量'
+  if (numeric !== 0 && Math.abs(numeric) < 0.5 * 10 ** -digits) return numeric.toExponential(Math.max(1, digits - 1))
+  return numeric.toFixed(digits)
+}
+
+function aggregateSeatMeasurement(seats: Array<Record<string, any>>, key: string): EvidenceMeasurement {
+  if (!seats.length) return { measured: false, value: null }
+  const values: number[] = []
+  for (const seat of seats) {
+    const numeric = nonNegativeNumber(seat?.[key])
+    if (numeric === null) return { measured: false, value: null }
+    values.push(numeric)
+  }
+  return { measured: true, value: Math.max(...values) }
+}
+
+function measurementText(measurement: EvidenceMeasurement, digits: number, unit: string): string {
+  return measurement.measured && measurement.value !== null ? `${numberText(measurement.value, digits)}${unit}` : '未测量'
+}
+
+const reportSummary = computed(() => {
+  const report = activeReport.value
+  if (!report) return null
+  const seatVerification = report.seat_verification && typeof report.seat_verification === 'object' ? report.seat_verification : {}
+  const seats = Object.values(seatVerification.seats && typeof seatVerification.seats === 'object' ? seatVerification.seats : {}) as Array<Record<string, any>>
+  const positionFollow = aggregateSeatMeasurement(seats, 'hips_follow_error_m')
+  const rotationFollow = aggregateSeatMeasurement(seats, 'hips_rotation_follow_error_deg')
+  const maxTravel = aggregateSeatMeasurement(seats, 'max_travel_m')
+  const maxRotation = aggregateSeatMeasurement(seats, 'max_travel_rotation_deg')
+
+  const rootChannels = nonNegativeInteger(report.root_motion_channels)
+  const removedChannels = nonNegativeInteger(report.root_motion_channels_removed)
+  const duplicateRoot = typeof report.duplicate_root_motion === 'boolean' ? report.duplicate_root_motion : null
+  const rootMeasured = rootChannels !== null && removedChannels !== null && duplicateRoot !== null
+
+  const wheelVerification = report.wheel_verification && typeof report.wheel_verification === 'object' ? report.wheel_verification : {}
+  const observedWheels = Object.entries(wheelVerification.wheels && typeof wheelVerification.wheels === 'object' ? wheelVerification.wheels : {}) as Array<[string, Record<string, any>]>
+  const configuredWheels = activeCombo.value?.wheels || selectedMount.value?.wheels || []
+  const wheelNames = [...new Set([
+    ...configuredWheels.map((wheel) => String(wheel?.bone || '')).filter(Boolean),
+    ...observedWheels.map(([name]) => String(name || '')).filter(Boolean),
+  ])]
+  let wheelMeasured = true
+  let wheelText = '不适用（无轮轴）'
+  let wheelSyncText = '—'
+  if (wheelNames.length) {
+    const parts = wheelNames.map((name) => {
+      const observed = observedWheels.find(([itemName]) => itemName === name)?.[1]
+      const totalTurn = nonNegativeNumber(observed?.total_turn_deg)
+      if (totalTurn === null) wheelMeasured = false
+      return `${name} ${totalTurn === null ? '未测量' : `${numberText(totalTurn, 1)}°`}`
+    })
+    wheelText = parts.join(' · ')
+    const ratio = nonNegativeNumber(wheelVerification.left_right?.roll_ratio ?? wheelVerification.roll_ratios?.['wheel_R|wheel_L'])
+    const syncError = nonNegativeNumber(wheelVerification.sync_max_error_deg)
+    if (ratio === null || syncError === null) wheelMeasured = false
+    wheelSyncText = `滚动比 ${ratio === null ? '未测量' : numberText(ratio, 3)} · 同步误差 ${syncError === null ? '未测量' : `${numberText(syncError, 2)}°`}`
+  }
+
+  const unmeasuredReasons: string[] = []
+  if (!positionFollow.measured) unmeasuredReasons.push('位置跟随')
+  if (!rotationFollow.measured) unmeasuredReasons.push('转向跟随')
+  if (!maxTravel.measured) unmeasuredReasons.push('位移行程')
+  if (!maxRotation.measured) unmeasuredReasons.push('旋转行程')
+  if (!rootMeasured) unmeasuredReasons.push('根运动')
+  if (!wheelMeasured) unmeasuredReasons.push('轮轴')
+  return {
+    seatPoses: [...new Set((activeCombo.value?.riders || []).map((rider) => rider.pose).filter(Boolean))].join('、') || '—',
+    seatAction: typeof seatVerification.action === 'string' && seatVerification.action.trim() ? seatVerification.action : '未测量',
+    seatCount: seats.length,
+    positionFollowText: measurementText(positionFollow, 4, 'm'),
+    rotationFollowText: measurementText(rotationFollow, 3, '°'),
+    maxTravelText: measurementText(maxTravel, 3, 'm'),
+    maxRotationText: measurementText(maxRotation, 2, '°'),
+    rootDuplicateText: duplicateRoot === null ? '未测量' : duplicateRoot ? '是' : '否',
+    rootChannelsText: rootChannels === null ? '未测量' : String(rootChannels),
+    removedChannelsText: removedChannels === null ? '未测量' : String(removedChannels),
+    wheelText,
+    wheelSyncText,
+    hasUnmeasured: unmeasuredReasons.length > 0,
+    unmeasuredReasons,
+  }
+})
+
+async function loadActiveReport(combo: MountCombination | null): Promise<void> {
+  activeReport.value = null
+  if (!combo?.preview_ready || !combo.report_url) return
+  const comboId = combo.id
+  try {
+    const report = await apiRequest<Record<string, any>>(`/api/mounts/combinations/${encodeURIComponent(comboId)}/report`)
+    if (activeComboId.value === comboId) activeReport.value = report
+  } catch {
+    if (activeComboId.value === comboId) activeReport.value = null
+  }
+}
 
 function seatName(seatId: string): string {
   return mountSeats.value.find((seat) => seat.id === seatId)?.name || seatId
@@ -130,7 +249,6 @@ function loadDraft(combo: MountCombination | null): void {
       seat_id: rider.seat_id, asset_id: rider.asset_id, version: rider.version,
       action: rider.action || 'idle', pose: rider.pose || 'cross_saddle',
     }))
-    turnSync.value = combo.options?.turn_sync !== false
     wheelSync.value = combo.options?.wheel_sync !== false
     previewUrl.value = combo.preview_ready && combo.preview_url ? combo.preview_url : (catalog.value.mounts.find((m) => m.asset_id === combo.mount_asset_id)?.glb_url || '')
   } else {
@@ -138,12 +256,12 @@ function loadDraft(combo: MountCombination | null): void {
     draftName.value = '新骑乘组合'
     draftMountId.value = catalog.value.mounts[0]?.asset_id || ''
     draftRiders.value = []
-    turnSync.value = true
     wheelSync.value = true
     previewUrl.value = catalog.value.mounts[0]?.glb_url || ''
   }
   savedMountFingerprint.value = mountDraftFingerprint()
   mountBaselineReady.value = true
+  void loadActiveReport(combo)
 }
 
 async function loadCatalog(): Promise<void> {
@@ -262,7 +380,7 @@ function buildRidersPayload(): RiderAssignment[] {
 function buildOptions(): Record<string, any> {
   return {
     root_motion_suppressed: true,
-    turn_sync: turnSync.value,
+    turn_sync: true,
     wheel_sync: Boolean(selectedMount.value?.wheels?.length) && wheelSync.value,
   }
 }
@@ -470,10 +588,20 @@ useTabGuard({
           </div>
           <div class="phase-banner info compact-banner"><Icon name="info" :size="14" /><span>每个组合最多 2 人；第三名乘员和重复占座会被后端拒绝。牵引马不占乘员位，骑手切换载体不会改写骑手或坐骑源资产。</span></div>
           <div v-if="activeCombo?.preview_ready" class="phase-banner warning compact-banner" data-terminal-boundary="true"><Icon name="warning" :size="14" /><span>组合 GLB 是终态多骨架产物（rest_metadata=missing）：只能预览与验收，不能作为骨骼编辑、装备或动作派生的源；修改请回到组成前的单骨架资产后重新合成。</span></div>
+          <div v-if="reportSummary && activeCombo?.preview_ready" class="phase-banner info compact-banner mount-evidence" :class="{ 'has-unmeasured': reportSummary.hasUnmeasured }" data-mount-evidence="true" :data-evidence-state="reportSummary.hasUnmeasured ? 'unmeasured' : 'complete'">
+            <div class="mount-evidence-title"><b>验收证据</b>（{{ reportSummary.hasUnmeasured ? '未测量项需重新合成' : 'Blender + Godot 实算' }}）</div>
+            <span class="mount-evidence-label">座位/姿态</span><span class="mount-evidence-value">{{ reportSummary.seatPoses }} · {{ reportSummary.seatCount }} 座 · {{ reportSummary.seatAction }}</span>
+            <span class="mount-evidence-label">座位跟随</span><span class="mount-evidence-value">位置跟随误差 {{ reportSummary.positionFollowText }} · 转向跟随误差 {{ reportSummary.rotationFollowText }}</span>
+            <span class="mount-evidence-label">座位行程</span><span class="mount-evidence-value">最大位移 {{ reportSummary.maxTravelText }} / 转向 {{ reportSummary.maxRotationText }}</span>
+            <span class="mount-evidence-label">根运动</span><span class="mount-evidence-value">乘员重复根位移 {{ reportSummary.rootDuplicateText }} · 残留根通道 {{ reportSummary.rootChannelsText }}（已移除 {{ reportSummary.removedChannelsText }}）</span>
+            <span class="mount-evidence-label">轮轴</span><span class="mount-evidence-value">{{ reportSummary.wheelText }}</span>
+            <span class="mount-evidence-label">轮轴同步</span><span class="mount-evidence-value">{{ reportSummary.wheelSyncText }}</span>
+            <div v-if="reportSummary.hasUnmeasured" class="mount-evidence-warning" data-evidence-unmeasured-warning="true">旧报告未测量或字段不完整（{{ reportSummary.unmeasuredReasons.join('、') }}）：请点击下方“合成并验证”重新生成报告后再验收；缺失项不会按 0 计。</div>
+          </div>
           <div class="divider" />
           <div class="section-title">同步与轮轴</div>
           <div class="form-row"><label><TermHelp term="根运动" /></label><span class="status-pill pass"><i class="dot" /> 已抑制（强制）</span></div>
-          <div class="form-row"><label>整体转向同步</label><input v-model="turnSync" type="checkbox" :disabled="busy" /></div>
+          <div class="form-row"><label>整体转向同步</label><span class="status-pill pass"><i class="dot" /> 已强制同步（座位与乘员跟随载体）</span></div>
           <div class="form-row"><label>车轮同步</label><input v-model="wheelSync" type="checkbox" :disabled="busy || !selectedMount?.wheels?.length" /></div>
           <div class="small muted">车轮骨骼：{{ selectedMount?.wheels?.map((wheel) => wheel.bone).join('、') || '无' }}</div>
           <div v-if="selectedMount?.limitations?.length" class="phase-banner warning compact-banner"><Icon name="warning" :size="14" /><span>{{ selectedMount.limitations.join('；') }}；仅记录边界，不伪造已完成能力。</span></div>
@@ -519,6 +647,13 @@ useTabGuard({
 .seat-head b { font-size: 12px; }
 .seat-head small { font-size: 10px; color: var(--text-muted); }
 .compact-banner { margin-top: 2px; padding: 8px 9px; font-size: 11px; }
+.mount-evidence { flex: 0 0 auto; display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 3px 8px; line-height: 1.45; overflow-wrap: anywhere; }
+.mount-evidence-title { grid-column: 1 / -1; color: var(--info); }
+.mount-evidence-label { color: var(--text-muted); white-space: nowrap; }
+.mount-evidence-value { min-width: 0; color: var(--text-secondary); }
+.mount-evidence.has-unmeasured .mount-evidence-title { color: var(--warning); }
+.mount-evidence-warning { grid-column: 1 / -1; margin-top: 3px; padding-top: 6px; border-top: 1px dashed var(--stroke-strong); color: var(--warning); line-height: 1.5; }
+.mount-evidence b { color: var(--text); }
 .mounts-footer { padding: 10px 12px 12px; border-top: 1px solid var(--stroke-soft); display: flex; flex-direction: column; gap: 8px; }
 .mounts-footer .row { display: flex; gap: 7px; }
 .mounts-footer .row .btn { flex: 1; }

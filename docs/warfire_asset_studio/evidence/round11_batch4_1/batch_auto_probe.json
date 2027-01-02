@@ -1,0 +1,40 @@
+{
+  "batch_create_status": 200,
+  "row_before": {
+    "state": "blocked",
+    "reason_code": "prebind_calibration_draft_required",
+    "operations": [
+      {
+        "step": "rig",
+        "action": "blocked",
+        "template_id": "standard_humanoid_18",
+        "reason_code": "prebind_calibration_draft_required",
+        "reason": "无骨架模型不能由批量任务直接自动绑定；请先在骨骼蒙皮页完成绑前校准并显式确认关节标记"
+      },
+      {
+        "step": "equip",
+        "action": "skip",
+        "reason_code": "step_disabled",
+        "reason": "未启用装配"
+      },
+      {
+        "step": "action",
+        "action": "skip",
+        "reason_code": "step_disabled",
+        "reason": "未启用动作"
+      }
+    ]
+  },
+  "execute_status": 409,
+  "jobs_after": [],
+  "after": {
+    "latest": "v0001",
+    "versions": [
+      [
+        "v0001",
+        "imported"
+      ]
+    ],
+    "drafts": 0
+  }
+}

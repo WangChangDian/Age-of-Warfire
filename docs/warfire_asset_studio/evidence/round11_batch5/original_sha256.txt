@@ -1,0 +1,6 @@
+# R11-B5 original/read-only artifact SHA-256 verification
+31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8  /Users/wangchangdian/Downloads/埃及模型/战士/textured_mesh.glb
+22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291  /Users/wangchangdian/Downloads/埃及模型/战士/white_mesh.glb
+907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a  WarfireAssetStudio/examples/mannequin_static.glb
+465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e  WarfireAssetStudio/examples/mannequin_rig.glb
+aec0ef60e0f83fb70c7eadc92105584f26080b4ef19db347a1a21952086ec82a  apps/warfire_asset_studio/resources/test_asset_ledger.json

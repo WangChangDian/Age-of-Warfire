@@ -1,0 +1,23 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/apps/warfire_asset_studio/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_round11_batch4 (unittest.loader._FailedTest.test_round11_batch4) ... ERROR
+
+======================================================================
+ERROR: test_round11_batch4 (unittest.loader._FailedTest.test_round11_batch4)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_round11_batch4
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.13/3.13.16/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/opt/homebrew/Cellar/python@3.13/3.13.16/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/private/tmp/was_r11_b4_red_head.eozQOl/apps/warfire_asset_studio/backend/tests/test_round11_batch4.py", line 15, in <module>
+    from warfire_asset_studio import db, rig_calibration
+ImportError: cannot import name 'rig_calibration' from 'warfire_asset_studio' (/private/tmp/was_r11_b4_red_head.eozQOl/apps/warfire_asset_studio/backend/warfire_asset_studio/__init__.py)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

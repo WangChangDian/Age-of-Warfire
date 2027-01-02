@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "summaries": {
+    "dist": {
+      "files": 2414,
+      "symlinks": 0,
+      "digest": "88c88463d02bf86ae1fc7a38a2fe04f0ca52bd7e6e833ebd9e101bd4caf0b4b5"
+    },
+    "release_bundle": {
+      "files": 2414,
+      "symlinks": 0,
+      "digest": "88c88463d02bf86ae1fc7a38a2fe04f0ca52bd7e6e833ebd9e101bd4caf0b4b5"
+    },
+    "installed": {
+      "files": 2414,
+      "symlinks": 0,
+      "digest": "88c88463d02bf86ae1fc7a38a2fe04f0ca52bd7e6e833ebd9e101bd4caf0b4b5"
+    }
+  },
+  "paths": {
+    "dist": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/dist/Warfire Asset Studio.app",
+    "release_bundle": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/src-tauri/target/release/bundle/macos/Warfire Asset Studio.app",
+    "installed": "/tmp/was_batch11_install.bPVnvv/apps/Warfire Asset Studio.app"
+  }
+}

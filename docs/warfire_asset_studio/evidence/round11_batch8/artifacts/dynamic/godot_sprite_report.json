@@ -1,0 +1,368 @@
+{
+  "ok": true,
+  "rule_version": "godot-sprite-atlas-v2",
+  "source_manifest": "/private/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_r11_b8_probe_zs_69gwi/workspace/renders/asset_7a69822ff4b6/render_503041d4ada6/manifest.json",
+  "project_dir": "/private/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_r11_b8_probe_zs_69gwi/workspace/jobs/job_5b4965e40e5a/godot_sprite/godot_sprite_project",
+  "steps": [
+    {
+      "name": "godot_import",
+      "returncode": 0,
+      "stdout_tail": "\u001b[22m | 正在准备重新导入文件……\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | 正在执行重新导入的前置操作……\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | atlas.png\u001b[39m\u001b[0m\n[  25% ] \u001b[90m\u001b[1mreimport\u001b[22m | mask_atlas.png\u001b[39m\u001b[0m\n[  50% ] \u001b[90m\u001b[1mreimport\u001b[22m | sound_step.wav\u001b[39m\u001b[0m\n[  75% ] \u001b[90m\u001b[1mreimport\u001b[22m | 正在结束资产导入……\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mreimport\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Started 正在导入或重新导入资产 (3 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | 正在执行重新导入的后置操作……\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mreimport\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Started 正在加载编辑器 (5 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | 正在加载编辑器布局……\u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | 正在加载停靠面板……\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mloading_editor_layout\u001b[22m\n\u001b[0m\n",
+      "stderr_tail": "ctory './Godot/feature_profiles'.\n   at: _update_profile_list (editor/settings/editor_feature_profile.cpp:396)\nWhile attempting to print an error, another error was printed:\nERROR: Condition \"p_image.is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\nERROR: Condition \"p_image.is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\nWhile attempting to print an error, another error was printed:\nERROR: Condition \"p_image.is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\nERROR: Condition \"p_image.is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\nWhile attempting to print an error, another error was printed:\nERROR: Condition \"p_image.is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\n"
+    },
+    {
+      "name": "godot_verify",
+      "returncode": 0,
+      "stdout_tail": "ne v4.8.stable.official.6b1d9928d - https://godotengine.org\n\nWAS_SPRITE_VERIFY_JSON {\"anchor\":{\"guide_y\":240.0,\"x\":32,\"y\":56},\"atlas_size\":[768,512],\"cells_checked\":96,\"checks\":[{\"id\":\"godot_texture_import\",\"pass\":true},{\"detail\":\"0 empty\",\"id\":\"all_atlas_cells_non_empty\",\"pass\":true},{\"detail\":\"0 cells\",\"id\":\"mask_grayscale_in_godot\",\"pass\":true},{\"detail\":\"96/96 frames\",\"id\":\"mask_forbidden_region\",\"pass\":true},{\"detail\":\"96/96 frames\",\"id\":\"mask_tintable_region\",\"pass\":true},{\"detail\":\"1 events\",\"id\":\"events_json_matches_manifest\",\"pass\":true},{\"detail\":\"0 invalid\",\"id\":\"event_type_canonical\",\"pass\":true},{\"id\":\"pause_and_single_frame_step\",\"pass\":true},{\"id\":\"eight_direction_region_switch\",\"pass\":true},{\"id\":\"eight_team_colors_shared_atlas\",\"pass\":true},{\"detail\":\"8 colors\",\"id\":\"eight_team_colors_pixel_semantics\",\"pass\":true},{\"detail\":\"(32,56)\",\"id\":\"anchor_metadata_and_guide\",\"pass\":true},{\"detail\":\"mode=loop elapsed=0.005 frames=12\",\"id\":\"real_playback_progress\",\"pass\":true},{\"detail\":\"1 callbacks\",\"id\":\"audio_playback_callbacks\",\"pass\":true},{\"detail\":\"dispatched=1 cycles=2\",\"id\":\"events_fire_once_without_loop_double_trigger\",\"pass\":true},{\"detail\":\"sound_events=1 missing=0 type_mismatch=0\",\"id\":\"event_dispatch_type_and_audio\",\"pass\":true},{\"detail\":\"loops=1 frame=0\",\"id\":\"loop_wraps_real_playback\",\"pass\":true}],\"directions_checked\":8,\"events\":{\"audio_finished_callbacks\":1,\"checked\":1,\"dispatched\":1,\"duplicate_dispatches\":0,\"event_type_mismatches\":0,\"missing_audio\":0,\"sound_events_started\":1},\"events_source\":\"manifest\",\"failures\":[],\"godot_version\":\"4.8-stable (official)\",\"mask\":{\"empty_cells\":0,\"forbidden_frames\":96,\"grayscale_cells\":96,\"min_forbidden_pixels\":35,\"min_tintable_pixels\":35,\"tintable_frames\":96},\"ok\":true,\"playback\":{\"completed\":true,\"current_direction\":0,\"current_frame\":0,\"duration_seconds\":1.0,\"elapsed_seconds\":0.00503433333333261,\"fps\":12,\"frames_observed\":12,\"loop_count\":1,\"mode\":\"loop\",\"playing\":false,\"playing_at_sample\":true},\"rule_version\":\"godot-sprite-atlas-v2\",\"shared_atlas_texture_instance_id\":-9223372008081848791,\"shared_mask_texture_instance_id\":-9223372007813413332,\"team_color_pixel_checks\":{\"colors\":[{\"color\":[0.321568638086319,0.470588237047195,0.862745106220245],\"forbidden_total\":7269,\"forbidden_unchanged\":7269,\"index\":0,\"ok\":true,\"tinted_changed\":4884,\"tinted_total\":5688},{\"color\":[0.839215695858002,0.352941185235977,0.290196090936661],\"forbidden_total\":7269,\"forbidden_unchanged\":7269,\"index\":1,\"ok\":true,\"tinted_changed\":5688,\"tinted_total\":5688},{\"color\":[0.839215695858002,0.647058844566345,0.258823543787003],\"forbidden_total\":7269,\"forbidden_unchanged\":7269,\"index\":2,\"ok\":true,\"tinted_changed\":5688,\"tinted_total\":5688},{\"color\":[0.333333343267441,0.666666686534882,0.407843142747879],\"forbidden_total\":7269,\"forbidden_unchanged\":7269,\"index\":3,\"ok\":true,\"tinted_changed\":4824,\"tinted_total\":5688},{\"color\":[0.607843160629272,0.403921574354172,0.839215695858002],\"forbidden_total\":7269,\"forbidden_unchanged\":7269,\"index\":4,\"ok\":true,\"tinted_changed\":5448,\"tinted_total\":5688},{\"color\":[0.24705882370472,0.721568644046783,0.690196096897125],\"forbidden_total\":7269,\"forbidden_unchanged\":7269,\"index\":5,\"ok\":true,\"tinted_changed\":4836,\"tinted_total\":5688},{\"color\":[0.823529422283173,0.419607847929001,0.603921592235565],\"forbidden_total\":7269,\"forbidden_unchanged\":7269,\"index\":6,\"ok\":true,\"tinted_changed\":5316,\"tinted_total\":5688},{\"color\":[0.603921592235565,0.639215707778931,0.678431391716003],\"forbidden_total\":7269,\"forbidden_unchanged\":7269,\"index\":7,\"ok\":true,\"tinted_changed\":4944,\"tinted_total\":5688}],\"ok\":true},\"team_colors_checked\":8,\"timeline_validation\":{\"canonical_event_types\":true,\"dispatch_records\":[{\"audio_error\":\"\",\"audio_finished\":true,\"audio_loaded\":true,\"audio_started\":true,\"cycle\":0,\"event_index\":0,\"event_type\":\"footstep\",\"has_event_type\":true,\"has_legacy_type\":false,\"sound_id\":\"sound.step\",\"time_seconds\":0.5}],\"dispatched_cycles\":2,\"events_count\":1,\"events_json_consistent\":true}}\n",
+      "stderr_tail": ""
+    }
+  ],
+  "errors": [],
+  "render_id": "render_503041d4ada6",
+  "timeline_validation": {
+    "ok": true,
+    "checks": [
+      {
+        "id": "manifest_action",
+        "status": "pass",
+        "detail": "idle"
+      },
+      {
+        "id": "manifest_events_array",
+        "status": "pass",
+        "detail": "type=list"
+      },
+      {
+        "id": "event_structure",
+        "status": "pass",
+        "detail": "1 events"
+      },
+      {
+        "id": "event_type_canonical",
+        "status": "pass",
+        "detail": "事件仅使用 event_type，不写出旧 type"
+      },
+      {
+        "id": "event_ids_unique",
+        "status": "pass",
+        "detail": "1 unique IDs"
+      },
+      {
+        "id": "events_json_matches_manifest",
+        "status": "pass",
+        "detail": "events.json 与 manifest.events 一致"
+      },
+      {
+        "id": "events_json_action",
+        "status": "pass",
+        "detail": "idle"
+      },
+      {
+        "id": "events_json_schema_version",
+        "status": "pass",
+        "detail": "1"
+      },
+      {
+        "id": "events_manifest_sha256",
+        "status": "pass",
+        "detail": "ae63a4746b9f1d8c9c7dd2277f12d673351c8fde7ec47ef4de1ad061c8913ba5"
+      },
+      {
+        "id": "events_manifest_field",
+        "status": "pass",
+        "detail": "events.json"
+      },
+      {
+        "id": "manifest_sounds_array",
+        "status": "pass",
+        "detail": "type=list"
+      },
+      {
+        "id": "manifest_sounds",
+        "status": "pass",
+        "detail": "1 entries"
+      },
+      {
+        "id": "sound_ids_unique",
+        "status": "pass",
+        "detail": "1 entries"
+      },
+      {
+        "id": "sounds_match_event_references",
+        "status": "pass",
+        "detail": "manifest=['sound.step'], events=['sound.step']"
+      },
+      {
+        "id": "sounds_no_stale_files",
+        "status": "pass",
+        "detail": "无残留"
+      }
+    ],
+    "errors": []
+  },
+  "godot_result": {
+    "anchor": {
+      "guide_y": 240.0,
+      "x": 32,
+      "y": 56
+    },
+    "atlas_size": [
+      768,
+      512
+    ],
+    "cells_checked": 96,
+    "checks": [
+      {
+        "id": "godot_texture_import",
+        "pass": true
+      },
+      {
+        "detail": "0 empty",
+        "id": "all_atlas_cells_non_empty",
+        "pass": true
+      },
+      {
+        "detail": "0 cells",
+        "id": "mask_grayscale_in_godot",
+        "pass": true
+      },
+      {
+        "detail": "96/96 frames",
+        "id": "mask_forbidden_region",
+        "pass": true
+      },
+      {
+        "detail": "96/96 frames",
+        "id": "mask_tintable_region",
+        "pass": true
+      },
+      {
+        "detail": "1 events",
+        "id": "events_json_matches_manifest",
+        "pass": true
+      },
+      {
+        "detail": "0 invalid",
+        "id": "event_type_canonical",
+        "pass": true
+      },
+      {
+        "id": "pause_and_single_frame_step",
+        "pass": true
+      },
+      {
+        "id": "eight_direction_region_switch",
+        "pass": true
+      },
+      {
+        "id": "eight_team_colors_shared_atlas",
+        "pass": true
+      },
+      {
+        "detail": "8 colors",
+        "id": "eight_team_colors_pixel_semantics",
+        "pass": true
+      },
+      {
+        "detail": "(32,56)",
+        "id": "anchor_metadata_and_guide",
+        "pass": true
+      },
+      {
+        "detail": "mode=loop elapsed=0.005 frames=12",
+        "id": "real_playback_progress",
+        "pass": true
+      },
+      {
+        "detail": "1 callbacks",
+        "id": "audio_playback_callbacks",
+        "pass": true
+      },
+      {
+        "detail": "dispatched=1 cycles=2",
+        "id": "events_fire_once_without_loop_double_trigger",
+        "pass": true
+      },
+      {
+        "detail": "sound_events=1 missing=0 type_mismatch=0",
+        "id": "event_dispatch_type_and_audio",
+        "pass": true
+      },
+      {
+        "detail": "loops=1 frame=0",
+        "id": "loop_wraps_real_playback",
+        "pass": true
+      }
+    ],
+    "directions_checked": 8,
+    "events": {
+      "audio_finished_callbacks": 1,
+      "checked": 1,
+      "dispatched": 1,
+      "duplicate_dispatches": 0,
+      "event_type_mismatches": 0,
+      "missing_audio": 0,
+      "sound_events_started": 1
+    },
+    "events_source": "manifest",
+    "failures": [],
+    "godot_version": "4.8-stable (official)",
+    "mask": {
+      "empty_cells": 0,
+      "forbidden_frames": 96,
+      "grayscale_cells": 96,
+      "min_forbidden_pixels": 35,
+      "min_tintable_pixels": 35,
+      "tintable_frames": 96
+    },
+    "ok": true,
+    "playback": {
+      "completed": true,
+      "current_direction": 0,
+      "current_frame": 0,
+      "duration_seconds": 1.0,
+      "elapsed_seconds": 0.00503433333333261,
+      "fps": 12,
+      "frames_observed": 12,
+      "loop_count": 1,
+      "mode": "loop",
+      "playing": false,
+      "playing_at_sample": true
+    },
+    "rule_version": "godot-sprite-atlas-v2",
+    "shared_atlas_texture_instance_id": -9223372008081848791,
+    "shared_mask_texture_instance_id": -9223372007813413332,
+    "team_color_pixel_checks": {
+      "colors": [
+        {
+          "color": [
+            0.321568638086319,
+            0.470588237047195,
+            0.862745106220245
+          ],
+          "forbidden_total": 7269,
+          "forbidden_unchanged": 7269,
+          "index": 0,
+          "ok": true,
+          "tinted_changed": 4884,
+          "tinted_total": 5688
+        },
+        {
+          "color": [
+            0.839215695858002,
+            0.352941185235977,
+            0.290196090936661
+          ],
+          "forbidden_total": 7269,
+          "forbidden_unchanged": 7269,
+          "index": 1,
+          "ok": true,
+          "tinted_changed": 5688,
+          "tinted_total": 5688
+        },
+        {
+          "color": [
+            0.839215695858002,
+            0.647058844566345,
+            0.258823543787003
+          ],
+          "forbidden_total": 7269,
+          "forbidden_unchanged": 7269,
+          "index": 2,
+          "ok": true,
+          "tinted_changed": 5688,
+          "tinted_total": 5688
+        },
+        {
+          "color": [
+            0.333333343267441,
+            0.666666686534882,
+            0.407843142747879
+          ],
+          "forbidden_total": 7269,
+          "forbidden_unchanged": 7269,
+          "index": 3,
+          "ok": true,
+          "tinted_changed": 4824,
+          "tinted_total": 5688
+        },
+        {
+          "color": [
+            0.607843160629272,
+            0.403921574354172,
+            0.839215695858002
+          ],
+          "forbidden_total": 7269,
+          "forbidden_unchanged": 7269,
+          "index": 4,
+          "ok": true,
+          "tinted_changed": 5448,
+          "tinted_total": 5688
+        },
+        {
+          "color": [
+            0.24705882370472,
+            0.721568644046783,
+            0.690196096897125
+          ],
+          "forbidden_total": 7269,
+          "forbidden_unchanged": 7269,
+          "index": 5,
+          "ok": true,
+          "tinted_changed": 4836,
+          "tinted_total": 5688
+        },
+        {
+          "color": [
+            0.823529422283173,
+            0.419607847929001,
+            0.603921592235565
+          ],
+          "forbidden_total": 7269,
+          "forbidden_unchanged": 7269,
+          "index": 6,
+          "ok": true,
+          "tinted_changed": 5316,
+          "tinted_total": 5688
+        },
+        {
+          "color": [
+            0.603921592235565,
+            0.639215707778931,
+            0.678431391716003
+          ],
+          "forbidden_total": 7269,
+          "forbidden_unchanged": 7269,
+          "index": 7,
+          "ok": true,
+          "tinted_changed": 4944,
+          "tinted_total": 5688
+        }
+      ],
+      "ok": true
+    },
+    "team_colors_checked": 8,
+    "timeline_validation": {
+      "canonical_event_types": true,
+      "dispatch_records": [
+        {
+          "audio_error": "",
+          "audio_finished": true,
+          "audio_loaded": true,
+          "audio_started": true,
+          "cycle": 0,
+          "event_index": 0,
+          "event_type": "footstep",
+          "has_event_type": true,
+          "has_legacy_type": false,
+          "sound_id": "sound.step",
+          "time_seconds": 0.5
+        }
+      ],
+      "dispatched_cycles": 2,
+      "events_count": 1,
+      "events_json_consistent": true
+    }
+  },
+  "godot_version": "4.8-stable (official)"
+}

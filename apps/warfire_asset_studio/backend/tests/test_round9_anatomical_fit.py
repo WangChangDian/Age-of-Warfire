@@ -16,6 +16,10 @@ from warfire_asset_studio.api import create_app
 from warfire_asset_studio.config import load_settings
 from warfire_asset_studio.subprocess_env import clean_subprocess_env
 from warfire_asset_studio.templates import template_by_id
+try:
+    from round11_batch4_helpers import create_confirmed_draft, rig_params
+except ImportError:  # package-style execution
+    from .round11_batch4_helpers import create_confirmed_draft, rig_params
 
 
 REPO = Path(__file__).resolve().parents[4]
@@ -64,6 +68,10 @@ def _bind(source: Path, root: Path) -> tuple[subprocess.CompletedProcess[str], d
         "auto_ground": True,
         "target_height": None,
         "source_sha256": _sha256(copied),
+        # Direct adapter tests exercise anatomical fit; the public API/batch
+        # confirmation gate is covered separately in test_round11_batch4.
+        "pre_bind_confirmed": True,
+        "views_reviewed": ["front", "side"],
     }
     config_path = root / "bind_config.json"
     config_path.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -271,13 +279,15 @@ class Round9AnatomicalFitPipelineTests(unittest.TestCase):
         shutil.copy2(TEXTURED_MESH, copy)
         with self._client() as client:
             asset_id = self._import(client, copy, name="R9 解剖拟合真实用户输入")
+            draft = create_confirmed_draft(client, asset_id, headers=AUTH, auto_ground=True)
+            rig_job_params = rig_params(draft, auto_ground=True)
             created = client.post(
                 "/api/jobs",
                 headers=AUTH,
                 json={
                     "type": "rig",
                     "asset_id": asset_id,
-                    "params": {"template_id": "standard_humanoid_18", "auto_ground": True},
+                    "params": rig_job_params,
                 },
             )
             self.assertEqual(created.status_code, 200, created.text)
@@ -308,7 +318,7 @@ class Round9AnatomicalFitPipelineTests(unittest.TestCase):
                 json={
                     "type": "rig",
                     "asset_id": asset_id,
-                    "params": {"template_id": "standard_humanoid_18", "auto_ground": True},
+                    "params": rig_job_params,
                 },
             )
             second_job = self._wait(client, second.json()["id"])
@@ -324,15 +334,27 @@ class Round9AnatomicalFitPipelineTests(unittest.TestCase):
         before = _sha256(source)
         with self._client() as client:
             asset_id = self._import(client, source, name="R9 低置信度非人形")
-            created = client.post(
-                "/api/jobs",
-                headers=AUTH,
+            # R11-B4.1: no unconfirmed/no-draft public rig job may be queued.
+            queued_without_draft = client.post(
+                "/api/jobs", headers=AUTH,
                 json={"type": "rig", "asset_id": asset_id, "params": {"template_id": "standard_humanoid_18"}},
             )
-            self.assertEqual(created.status_code, 200, created.text)
-            job = self._wait(client, created.json()["id"])
-            self.assertEqual(job["state"], "failed")
-            self.assertIn("needs_manual_rig_review", job.get("error_message") or "")
+            self.assertEqual(queued_without_draft.status_code, 409, queued_without_draft.text)
+            self.assertEqual(queued_without_draft.headers.get("X-WAS-Precondition-Code"), "prebind_calibration_draft_required")
+            preview = client.post(f"/api/assets/{asset_id}/rig-calibration", headers=AUTH, json={})
+            self.assertEqual(preview.status_code, 200, preview.text)
+            blocked_draft = preview.json()
+            self.assertTrue(blocked_draft["assessment"]["blocked"])
+            self.assertIn("missing_markers", {item["code"] for item in blocked_draft["assessment"]["blockers"]})
+            created = client.post(
+                "/api/jobs", headers=AUTH,
+                json={"type": "rig", "asset_id": asset_id, "params": {
+                    "template_id": "standard_humanoid_18", "calibration_draft_id": blocked_draft["id"],
+                }},
+            )
+            self.assertEqual(created.status_code, 409, created.text)
+            self.assertEqual(created.headers.get("X-WAS-Precondition-Code"), "missing_markers")
+            self.assertEqual(client.get("/api/jobs", headers=AUTH).json(), [])
             detail = client.get(f"/api/assets/{asset_id}", headers=AUTH).json()
             self.assertEqual(detail["latest_version"], "v0001")
             self.assertEqual([item["version"] for item in detail["versions"]], ["v0001"])

@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "version": "round11-batch11-2027-01-02",
+  "generated_at_utc": "2027-01-02T14:13:58.872844+00:00",
+  "status": "整改中 / 待监督独立复验",
+  "source": {
+    "branch": "was-final-audit-batch0",
+    "head": "1d0cc46c36886d3a2a9d51ae9765d3b4595ce976",
+    "committed_or_pushed": false,
+    "worktree_clean": false,
+    "dirty_path_count": 115,
+    "snapshot_files": 200,
+    "snapshot_manifest": "source_snapshot_sha256.txt",
+    "snapshot_manifest_sha256": "e6c8d435604f9c5d2ee63b922e914261b3defb229eb77c3012d7244d6f6b4c82"
+  },
+  "release": {
+    "path": "apps/warfire_asset_studio/dist/Warfire Asset Studio.app",
+    "target_bundle_path": "apps/warfire_asset_studio/src-tauri/target/release/bundle/macos/Warfire Asset Studio.app",
+    "bytes": 91456554,
+    "files": 2414,
+    "mach_o": 98,
+    "symlinks": 0,
+    "sbom_packages": 514,
+    "pycache_paths": 0,
+    "code_signing": "ad-hoc (--sign -)",
+    "developer_id_signed": false,
+    "notarized": false,
+    "strict_codesign": true,
+    "relocated_smoke": true,
+    "bundle_snapshot_digest": "88c88463d02bf86ae1fc7a38a2fe04f0ca52bd7e6e833ebd9e101bd4caf0b4b5"
+  },
+  "frontend": {
+    "dist_path": "apps/warfire_asset_studio/frontend/dist",
+    "index_sha256": "9f661055e101be7e6ad9bed75a038d5e6dcf3020c67a82f8d3485095453de820",
+    "modules": 110,
+    "vite_build_seconds": 1.2
+  },
+  "copy_sync": {
+    "source_to_dist_files": 41,
+    "source_to_installed_files": 41,
+    "all_app_copies_equal": true,
+    "dist_bundle_installed_snapshot_digest": "88c88463d02bf86ae1fc7a38a2fe04f0ca52bd7e6e833ebd9e101bd4caf0b4b5",
+    "evidence": [
+      "logs/source_sync.json",
+      "logs/source_sync_selftest.log",
+      "logs/full_app_sync.json"
+    ]
+  },
+  "handoff_decision": {
+    "decision": "保留旧包",
+    "historical_package": "WarfireAssetStudio",
+    "old_manifests_modified": false,
+    "manifest_difference_counts": {
+      "main": 4,
+      "ui": 3,
+      "baseline": 0
+    },
+    "diff_table": "handoff_diff.csv",
+    "snapshot_table": "handoff_snapshot.csv",
+    "new_version_snapshot": "source_snapshot_sha256.txt",
+    "reason": "只读交接包不得原地改写；4+3 差异逐项保留旧清单声明，并在本新版本目录记录实际 SHA/bytes。"
+  },
+  "historical_audit": {
+    "path": "/Users/wangchangdian/Downloads/WAS-final-audit",
+    "read_only": true,
+    "file_count": 12,
+    "snapshot_table": "audit_snapshot.csv"
+  },
+  "r10_19_packaging_security": {
+    "verified": true,
+    "relocated_blender_bind": "ok",
+    "bundle_pycache": 0,
+    "bundle_files_before_after": 2414,
+    "bundle_digest_before_after": "88c88463d02bf86ae1fc7a38a2fe04f0ca52bd7e6e833ebd9e101bd4caf0b4b5",
+    "strict_codesign_after_blender": true,
+    "package_verify_smoke": true,
+    "evidence": "logs/package_verify_smoke.log"
+  },
+  "ui54": {
+    "source": "docs/warfire_asset_studio/evidence/round11_batch10/ui54_results.csv",
+    "passed": 15,
+    "partial": 9,
+    "not_executed": 30,
+    "not_executed_not_counted_as_pass": true
+  },
+  "boundaries": {
+    "delivery_ready": false,
+    "ledger": {
+      "paths": 9,
+      "unique_sha256": 7,
+      "duplicate_groups": 2,
+      "eligible_records": 0,
+      "acceptance_missing_categories": 9
+    },
+    "meshy_52_bones": "diagnostic_only",
+    "built_in_actions_12": "basic_placeholder",
+    "developer_id_and_notarization": "暂缓/未执行",
+    "formal_external_distribution": false
+  },
+  "sha256sums": "SHA256SUMS",
+  "sha256sums_entries": 2655,
+  "exclusions": [
+    ".venv",
+    "frontend/node_modules",
+    "build/package_cache",
+    "__pycache__",
+    "*.pyc",
+    "private keys",
+    "tokens"
+  ]
+}

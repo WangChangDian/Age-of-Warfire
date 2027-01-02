@@ -1,0 +1,261 @@
+{
+  "source_event_saved": 200,
+  "equip": {
+    "state": "passed",
+    "version": "v0002"
+  },
+  "first_actions": {
+    "state": "passed",
+    "version": "v0003",
+    "cache_hit": false
+  },
+  "timeline_v1_before_edit": {
+    "asset_id": "asset_1f4846743ee1",
+    "version": "v0001",
+    "action": "elbow_test",
+    "duration_seconds": 1.0,
+    "revision": 1,
+    "events": [
+      {
+        "id": "evt_67be482b5c2b",
+        "action": "elbow_test",
+        "time_seconds": 0.5,
+        "event_type": "handwritten_peak",
+        "label": "E1-source",
+        "sound_id": null,
+        "target": {
+          "v": 1
+        }
+      }
+    ],
+    "source": "stored",
+    "sounds": [
+      {
+        "id": "sound.block",
+        "name": "格挡",
+        "version": "1.0.0",
+        "path": "resources/sounds/block.wav",
+        "status": "ready"
+      },
+      {
+        "id": "sound.step",
+        "name": "脚步",
+        "version": "1.0.0",
+        "path": "resources/sounds/step.wav",
+        "status": "ready"
+      },
+      {
+        "id": "sound.hit_metal",
+        "name": "金属命中",
+        "version": "1.0.0",
+        "path": "resources/sounds/hit_metal.wav",
+        "status": "ready"
+      }
+    ]
+  },
+  "timeline_source_before_edit": {
+    "asset_id": "asset_1f4846743ee1",
+    "version": "v0002",
+    "action": "elbow_test",
+    "duration_seconds": 1.0,
+    "revision": 1,
+    "events": [
+      {
+        "id": "evt_90e52cfdae24",
+        "action": "elbow_test",
+        "time_seconds": 0.5,
+        "event_type": "handwritten_peak",
+        "label": "E1-source",
+        "sound_id": null,
+        "target": {
+          "v": 1
+        }
+      }
+    ],
+    "source": "stored",
+    "sounds": [
+      {
+        "id": "sound.block",
+        "name": "格挡",
+        "version": "1.0.0",
+        "path": "resources/sounds/block.wav",
+        "status": "ready"
+      },
+      {
+        "id": "sound.step",
+        "name": "脚步",
+        "version": "1.0.0",
+        "path": "resources/sounds/step.wav",
+        "status": "ready"
+      },
+      {
+        "id": "sound.hit_metal",
+        "name": "金属命中",
+        "version": "1.0.0",
+        "path": "resources/sounds/hit_metal.wav",
+        "status": "ready"
+      }
+    ]
+  },
+  "timeline_derived_before_edit": {
+    "asset_id": "asset_1f4846743ee1",
+    "version": "v0003",
+    "action": "elbow_test",
+    "duration_seconds": 1.0,
+    "revision": 1,
+    "events": [
+      {
+        "id": "evt_0e2c7d57cdc2",
+        "action": "elbow_test",
+        "time_seconds": 0.5,
+        "event_type": "handwritten_peak",
+        "label": "E1-source",
+        "sound_id": null,
+        "target": {
+          "v": 1
+        }
+      }
+    ],
+    "source": "stored",
+    "sounds": [
+      {
+        "id": "sound.block",
+        "name": "格挡",
+        "version": "1.0.0",
+        "path": "resources/sounds/block.wav",
+        "status": "ready"
+      },
+      {
+        "id": "sound.step",
+        "name": "脚步",
+        "version": "1.0.0",
+        "path": "resources/sounds/step.wav",
+        "status": "ready"
+      },
+      {
+        "id": "sound.hit_metal",
+        "name": "金属命中",
+        "version": "1.0.0",
+        "path": "resources/sounds/hit_metal.wav",
+        "status": "ready"
+      }
+    ]
+  },
+  "source_edit_status": 200,
+  "timeline_source_after_edit": {
+    "asset_id": "asset_1f4846743ee1",
+    "version": "v0002",
+    "action": "elbow_test",
+    "duration_seconds": 1.0,
+    "revision": 2,
+    "events": [
+      {
+        "id": "evt_9c5f433a95a1",
+        "action": "elbow_test",
+        "time_seconds": 0.5,
+        "event_type": "handwritten_peak",
+        "label": "E2-source-edited",
+        "sound_id": null,
+        "target": {
+          "v": 2
+        }
+      }
+    ],
+    "source": "stored",
+    "sounds": [
+      {
+        "id": "sound.block",
+        "name": "格挡",
+        "version": "1.0.0",
+        "path": "resources/sounds/block.wav",
+        "status": "ready"
+      },
+      {
+        "id": "sound.step",
+        "name": "脚步",
+        "version": "1.0.0",
+        "path": "resources/sounds/step.wav",
+        "status": "ready"
+      },
+      {
+        "id": "sound.hit_metal",
+        "name": "金属命中",
+        "version": "1.0.0",
+        "path": "resources/sounds/hit_metal.wav",
+        "status": "ready"
+      }
+    ]
+  },
+  "rerun_after_source_event_edit": {
+    "state": "passed",
+    "version": "v0004",
+    "cache_hit": false
+  },
+  "timeline_derived_after_rerun": {
+    "asset_id": "asset_1f4846743ee1",
+    "version": "v0004",
+    "action": "elbow_test",
+    "duration_seconds": 1.0,
+    "revision": 1,
+    "events": [
+      {
+        "id": "evt_e5f42ad14156",
+        "action": "elbow_test",
+        "time_seconds": 0.5,
+        "event_type": "handwritten_peak",
+        "label": "E2-source-edited",
+        "sound_id": null,
+        "target": {
+          "v": 2
+        }
+      }
+    ],
+    "source": "stored",
+    "sounds": [
+      {
+        "id": "sound.block",
+        "name": "格挡",
+        "version": "1.0.0",
+        "path": "resources/sounds/block.wav",
+        "status": "ready"
+      },
+      {
+        "id": "sound.step",
+        "name": "脚步",
+        "version": "1.0.0",
+        "path": "resources/sounds/step.wav",
+        "status": "ready"
+      },
+      {
+        "id": "sound.hit_metal",
+        "name": "金属命中",
+        "version": "1.0.0",
+        "path": "resources/sounds/hit_metal.wav",
+        "status": "ready"
+      }
+    ]
+  },
+  "latest_version": "v0004",
+  "versions": [
+    [
+      "v0004",
+      "actions",
+      "published"
+    ],
+    [
+      "v0003",
+      "actions",
+      "published"
+    ],
+    [
+      "v0002",
+      "equip",
+      "published"
+    ],
+    [
+      "v0001",
+      "rig",
+      "published"
+    ]
+  ]
+}

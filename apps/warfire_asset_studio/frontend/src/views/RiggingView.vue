@@ -14,7 +14,7 @@ import { useTabGuard } from '../tabGuards'
 import { operationPrecondition, preconditionIssue, preconditionRecovery } from '../workflow'
 import { ensureBoneRestTopology, mirrorBoneSubtree, setBoneEndpointCoordinate, setBoneLength as setBoneLengthTopology, transformBoneRestMapFrame } from '../boneTopology'
 import { boneRestFingerprint, cloneBoneRestMap, type BonePickPart } from '../threeBoneOverlay'
-import type { BoneEditEntry, BoneRestMap, BoneTopologyFrame, Vec3, VersionManifest, VersionRecord } from '../types'
+import type { BoneEditEntry, BoneRestMap, BoneTopologyFrame, RigCalibrationDraft, RigCalibrationMarkerMap, Vec3, VersionManifest, VersionRecord } from '../types'
 import { BONE_HIERARCHY, boneLabel, formatNumber, latestVersion } from '../utils'
 
 const router = useRouter()
@@ -66,6 +66,25 @@ const selectedBonePart = ref<BonePickPart>('joint')
 const boneCandidateVersionId = ref('')
 const boneSummary = ref<Record<string, any> | null>(null)
 const boneConfirmBusy = ref(false)
+const calibrationDraft = ref<RigCalibrationDraft | null>(null)
+const calibrationEditing = ref(false)
+const calibrationLoading = ref(false)
+const calibrationSaving = ref(false)
+const calibrationConfirmed = ref(false)
+const calibrationError = ref('')
+const calibrationMarkers = ref<RigCalibrationMarkerMap | null>(null)
+const calibrationHistory = ref<string[]>([])
+const calibrationHistoryIndex = ref(-1)
+const calibrationViewsReviewed = ref<string[]>([])
+const calibrationFacing = ref<'front' | 'back'>('front')
+const calibrationAutoGround = ref(Boolean(store.preprocessDefaults.autoGround))
+const calibrationNormalizeSize = ref(Boolean(store.preprocessDefaults.normalizeSize))
+const calibrationTargetHeight = ref(Number(store.preprocessDefaults.targetHeight || 1.8))
+const calibrationStep = ref(0.01)
+let calibrationEpoch = 0
+let calibrationSaveLoop: Promise<RigCalibrationDraft | null> | null = null
+let calibrationSaveRequested = false
+let calibrationSaveConfirmRequested = false
 const keydownActive = ref(false)
 let componentActive = false
 let componentMounted = false
@@ -83,6 +102,19 @@ interface WeightStroke {
   strength: number
   mode: 'add' | 'subtract' | 'smooth'
   mesh: string
+}
+
+const CALIBRATION_JOINTS = ['shoulder', 'elbow', 'wrist', 'hip', 'knee', 'ankle', 'finger_tip', 'toe'] as const
+const CALIBRATION_SIDES = ['L', 'R'] as const
+const CALIBRATION_JOINT_LABELS: Record<string, string> = {
+  shoulder: '肩',
+  elbow: '肘',
+  wrist: '腕',
+  hip: '髋',
+  knee: '膝',
+  ankle: '踝',
+  finger_tip: '指尖',
+  toe: '脚尖',
 }
 
 const asset = tab.asset
@@ -185,6 +217,15 @@ const primaryOperation = computed(() => isStatic.value ? 'static_export' : 'rig'
 const primaryPrecondition = computed(() => operationPrecondition(asset.value, primaryOperation.value, version.value?.version))
 const primaryIssue = computed(() => preconditionIssue(primaryPrecondition.value))
 const primaryRecovery = computed(() => preconditionRecovery(primaryPrecondition.value))
+const prebindEntryAllowed = computed(() => Boolean(
+  !isStatic.value
+  && !hasSkin.value
+  && ['prebind_calibration_draft_required', 'prebind_calibration_missing', 'prebind_confirmation_required', 'prebind_calibration_cancelled'].includes(String(primaryPrecondition.value.code || '')),
+))
+// A missing unconfirmed draft is the expected entry state for an unskinned
+// model: keep "保存绑定"/"绑前校准" actionable so the operator can open the
+// review overlay and satisfy the gate.
+const primaryActionIssue = computed(() => prebindEntryAllowed.value ? '' : primaryIssue.value)
 const boneEditPrecondition = computed(() => operationPrecondition(asset.value, 'bone_edit', version.value?.version))
 const boneEditIssue = computed(() => preconditionIssue(boneEditPrecondition.value))
 const weightEditPrecondition = computed(() => operationPrecondition(asset.value, 'weight_edit', version.value?.version))
@@ -219,6 +260,33 @@ const poseTargetDefault = computed<Vec3 | null>(() => {
   const node = boneRestReference.value?.[chain[2]]
   if (!node) return null
   return [Number(node.head[0]), Number(node.head[1]), Number(node.head[2])]
+})
+const calibrationOpen = computed(() => Boolean(calibrationDraft.value && calibrationEditing.value))
+const calibrationAssessment = computed(() => calibrationDraft.value?.assessment || null)
+const calibrationBlocked = computed(() => Boolean(calibrationAssessment.value?.blocked))
+const calibrationNeedsConfirm = computed(() => Boolean(calibrationAssessment.value && !calibrationAssessment.value.blocked && !calibrationAssessment.value.user_confirmed))
+const calibrationCanUndo = computed(() => calibrationHistoryIndex.value > 0)
+const calibrationCanRedo = computed(() => calibrationHistoryIndex.value >= 0 && calibrationHistoryIndex.value < calibrationHistory.value.length - 1)
+const calibrationStatusLabel = computed(() => {
+  const status = calibrationAssessment.value?.status
+  if (status === 'blocked') return '标记需修正'
+  if (status === 'needs_confirmation') return '需人工确认'
+  if (status === 'confirmed') return '已人工确认'
+  if (status === 'ready') return '待人工确认'
+  return calibrationLoading.value ? '正在生成预览' : '未校准'
+})
+const calibrationReasons = computed(() => {
+  const a = calibrationAssessment.value
+  const reasons = [...(a?.blockers || []), ...(a?.reviews || [])]
+  if (a && !a.blocked && !a.user_confirmed) {
+    reasons.push({
+      code: 'manual_confirmation_required',
+      severity: 'review',
+      message: a.manual_confirmation_required ? '自动标记已生成，但尚未由用户显式确认；请先核对正/侧视图、左右侧与关节位置并勾选下方确认。' : '请核对正/侧视图、左右侧与关节标记并勾选下方人工确认。',
+      recovery: '核对正/侧视图与左右侧后勾选人工确认，再点击“确认标记并绑定”',
+    } as any)
+  }
+  return reasons
 })
 const boneRestProp = computed<BoneRestMap | null>(() => boneEditActive.value ? (boneRestDraft.value || boneRestBase.value) : savedBoneRest.value)
 const boneEditDirty = computed(() => Boolean(
@@ -801,7 +869,427 @@ async function applyWeights(showSuccess = true): Promise<boolean> {
   }
 }
 
-async function performBind(): Promise<void> {
+function cloneCalibrationMarkers(raw: RigCalibrationMarkerMap | null | undefined): RigCalibrationMarkerMap {
+  const value = raw && typeof raw === 'object' ? raw : { L: {}, R: {} }
+  const result: RigCalibrationMarkerMap = { L: {}, R: {} }
+  for (const side of ['L', 'R'] as const) {
+    const sideRaw = (value as Record<string, any>)[side] || {}
+    for (const joint of CALIBRATION_JOINTS) {
+      const point = sideRaw[joint]
+      if (Array.isArray(point) && point.length === 3 && point.every((v) => Number.isFinite(Number(v)))) {
+        result[side][joint] = [Number(point[0]), Number(point[1]), Number(point[2])]
+      }
+    }
+  }
+  return result
+}
+
+function calibrationSnapshotString(): string {
+  return JSON.stringify({
+    markers: calibrationMarkers.value || { L: {}, R: {} },
+    views: [...calibrationViewsReviewed.value].sort(),
+    facing: calibrationFacing.value,
+  })
+}
+
+function pushCalibrationHistory(): void {
+  const snapshot = calibrationSnapshotString()
+  if (calibrationHistory.value[calibrationHistoryIndex.value] === snapshot) return
+  const next = calibrationHistory.value.slice(0, calibrationHistoryIndex.value + 1)
+  next.push(snapshot)
+  calibrationHistory.value = next.slice(-60)
+  calibrationHistoryIndex.value = calibrationHistory.value.length - 1
+}
+
+function applyCalibrationSnapshot(snapshot: string): void {
+  try {
+    const parsed = JSON.parse(snapshot) as Record<string, any>
+    calibrationMarkers.value = cloneCalibrationMarkers(parsed.markers)
+    calibrationViewsReviewed.value = Array.isArray(parsed.views) ? parsed.views.map(String) : []
+    calibrationFacing.value = parsed.facing === 'back' ? 'back' : 'front'
+  } catch {
+    // Ignore malformed local undo entries; server draft remains intact.
+  }
+}
+
+function setCalibrationDraftState(draft: RigCalibrationDraft): void {
+  calibrationDraft.value = draft
+  calibrationMarkers.value = cloneCalibrationMarkers(draft.markers)
+  calibrationViewsReviewed.value = [...(draft.views_reviewed || [])]
+  calibrationFacing.value = draft.options?.facing === 'back' ? 'back' : 'front'
+  calibrationAutoGround.value = Boolean(draft.options?.auto_ground ?? store.preprocessDefaults.autoGround)
+  calibrationTargetHeight.value = Number(draft.options?.target_height ?? store.preprocessDefaults.targetHeight ?? 1.8)
+  calibrationNormalizeSize.value = draft.options?.target_height != null ? true : Boolean(store.preprocessDefaults.normalizeSize)
+  calibrationConfirmed.value = Boolean(draft.user_confirmed)
+  calibrationError.value = ''
+  calibrationHistory.value = [calibrationSnapshotString()]
+  calibrationHistoryIndex.value = 0
+}
+
+function clearCalibrationState(): void {
+  calibrationEpoch += 1
+  calibrationDraft.value = null
+  calibrationEditing.value = false
+  calibrationLoading.value = false
+  calibrationSaving.value = false
+  calibrationSaveLoop = null
+  calibrationSaveRequested = false
+  calibrationSaveConfirmRequested = false
+  calibrationConfirmed.value = false
+  calibrationError.value = ''
+  calibrationMarkers.value = null
+  calibrationHistory.value = []
+  calibrationHistoryIndex.value = -1
+  calibrationViewsReviewed.value = []
+  calibrationFacing.value = 'front'
+}
+
+function calibrationJointLabel(joint: string): string {
+  return CALIBRATION_JOINT_LABELS[joint] || joint
+}
+
+function calibrationMarkerValue(side: 'L' | 'R', joint: string, axis: number): number {
+  const point = (calibrationMarkers.value as any)?.[side]?.[joint]
+  return Array.isArray(point) && point.length === 3 ? Number(Number(point[axis]).toFixed(4)) : 0
+}
+
+function setCalibrationMarkerValue(side: 'L' | 'R', joint: string, axis: number, value: number): void {
+  if (!calibrationDraft.value || calibrationSaving.value || calibrationLoading.value || !Number.isFinite(value)) return
+  const markers = cloneCalibrationMarkers(calibrationMarkers.value)
+  const current = (markers as any)[side][joint] || [0, 0, 0]
+  const next = [...current] as [number, number, number]
+  next[axis] = Math.round(value * 1000000) / 1000000
+  ;(markers as any)[side][joint] = next
+  calibrationMarkers.value = markers
+  calibrationConfirmed.value = false
+  pushCalibrationHistory()
+  void saveCalibrationDraft(false)
+}
+
+function onCalibrationMarkerInput(side: 'L' | 'R', joint: string, axis: number, event: Event): void {
+  const target = event.target as HTMLInputElement | null
+  if (!target) return
+  const value = Number(target.value)
+  if (!Number.isFinite(value)) return
+  setCalibrationMarkerValue(side, joint, axis, value)
+}
+
+function calibrationProjectionPoints(raw: RigCalibrationMarkerMap | null | undefined, view: 'front' | 'side'): Array<Record<string, any>> {
+  if (!raw) return []
+  const probe = calibrationDraft.value?.probe || {}
+  const bounds = (probe.bounds || {}) as Record<string, any>
+  const bn = Array.isArray(bounds.min) ? bounds.min.map(Number) : [0, 0, 0]
+  const bx = Array.isArray(bounds.max) ? bounds.max.map(Number) : [1, 1, 1]
+  const height = Number(probe.height || bounds.height || Math.max(bx[2] - bn[2], 1e-6))
+  const horizontalMin = view === 'front' ? bn[0] : bn[1]
+  const horizontalMax = view === 'front' ? bx[0] : bx[1]
+  const center = (horizontalMin + horizontalMax) * 0.5
+  const minZ = Number.isFinite(Number(bn[2])) ? Number(bn[2]) : 0
+  const points: Array<Record<string, any>> = []
+  for (const side of ['L', 'R'] as const) {
+    for (const joint of CALIBRATION_JOINTS) {
+      const point = (raw as any)[side]?.[joint]
+      if (!Array.isArray(point) || point.length !== 3) continue
+      const horizontal = view === 'front' ? Number(point[0]) : Number(point[1])
+      const z = Number(point[2])
+      const mirrorHorizontal = view === 'front' && calibrationFacing.value === 'back' ? -1 : 1
+      const x = Math.max(1, Math.min(99, 9 + (0.5 + mirrorHorizontal * (horizontal - center) / Math.max(height, 1e-6)) * 82))
+      const y = Math.max(1, Math.min(99, 91 - ((z - minZ) / Math.max(height, 1e-6)) * 80))
+      const alternating = ['elbow', 'finger_tip', 'knee', 'toe'].includes(joint)
+      const labelAnchor = side === 'L' ? 'end' : 'start'
+      points.push({
+        key: `${side}.${joint}`,
+        side,
+        joint,
+        label: `${calibrationJointLabel(joint)} ${side === 'L' ? '左' : '右'}`,
+        x,
+        y,
+        labelX: x + (side === 'L' ? -2.8 : 2.8),
+        labelY: y + (alternating ? 4.0 : -2.2) + (side === 'R' ? 2.4 : 0),
+        labelAnchor,
+      })
+    }
+  }
+  return points
+}
+
+function calibrationMarkerPoints(view: 'front' | 'side'): Array<Record<string, any>> {
+  return calibrationProjectionPoints(calibrationMarkers.value, view)
+}
+
+function calibrationAutoPoints(view: 'front' | 'side'): Array<Record<string, any>> {
+  return calibrationProjectionPoints(calibrationDraft.value?.auto_markers, view)
+}
+
+function calibrationSilhouetteRuns(view: 'front' | 'side'): Array<Record<string, number>> {
+  const silhouette = (calibrationDraft.value?.probe?.mesh_silhouette || {}) as Record<string, any>
+  const entry = silhouette?.[view] || {}
+  const cols = Number(entry.cols || 0)
+  const rows = Number(entry.rows || 0)
+  if (!cols || !rows || !Array.isArray(entry.runs)) return []
+  return entry.runs
+    .filter((run: any) => Array.isArray(run) && run.length === 3)
+    .map((run: any[]) => {
+      const row = Number(run[0])
+      const originalStart = Number(run[1])
+      const originalEnd = Number(run[2])
+      const mirrored = view === 'front' && calibrationFacing.value === 'back'
+      const start = mirrored ? cols - 1 - originalEnd : originalStart
+      const end = mirrored ? cols - 1 - originalStart : originalEnd
+      return {
+        x: 9 + (start / cols) * 82,
+        y: 91 - ((row + 1) / rows) * 80,
+        width: ((end - start + 1) / cols) * 82,
+        height: 80 / rows,
+      }
+    })
+}
+
+async function saveCalibrationDraft(userConfirmed = false): Promise<RigCalibrationDraft | null> {
+  if (!calibrationDraft.value || !asset.value) return null
+  if (userConfirmed) calibrationSaveConfirmRequested = true
+  calibrationSaveRequested = true
+  if (calibrationSaveLoop) return calibrationSaveLoop
+  calibrationSaving.value = true
+  const epoch = calibrationEpoch
+  const assetId = asset.value.id
+  calibrationSaveLoop = (async () => {
+    let latest: RigCalibrationDraft | null = null
+    while (calibrationSaveRequested) {
+      calibrationSaveRequested = false
+      const confirm = calibrationSaveConfirmRequested
+      calibrationSaveConfirmRequested = false
+      const draft = calibrationDraft.value
+      if (!draft || epoch !== calibrationEpoch) return latest
+      const sentSnapshot = calibrationSnapshotString()
+      const sentMarkers = cloneCalibrationMarkers(calibrationMarkers.value)
+      const sentViews = [...calibrationViewsReviewed.value]
+      const sentFacing = calibrationFacing.value
+      const updated = await apiRequest<RigCalibrationDraft>(
+        `/api/assets/${encodeURIComponent(assetId)}/rig-calibration/${encodeURIComponent(draft.id)}`,
+        {
+          method: 'PUT',
+          body: {
+            markers: sentMarkers,
+            options: {
+              ...(draft.options || {}),
+              facing: sentFacing,
+            },
+            views_reviewed: sentViews,
+            user_confirmed: confirm,
+            revision: draft.revision,
+          },
+        },
+      )
+      if (epoch !== calibrationEpoch) return null
+      latest = updated
+      calibrationDraft.value = updated
+      calibrationError.value = ''
+      if (calibrationSnapshotString() === sentSnapshot) {
+        calibrationMarkers.value = cloneCalibrationMarkers(updated.markers)
+        calibrationViewsReviewed.value = [...(updated.views_reviewed || [])]
+        calibrationConfirmed.value = Boolean(updated.user_confirmed)
+      } else {
+        // Local edits arrived while the PUT was in flight. Keep the newer
+        // local state and save again with the server's fresh revision.
+        calibrationConfirmed.value = false
+        if (confirm) calibrationSaveConfirmRequested = true
+        calibrationSaveRequested = true
+      }
+    }
+    return latest
+  })().catch((error) => {
+    if (epoch === calibrationEpoch) calibrationError.value = error instanceof Error ? error.message : String(error)
+    return null
+  }).finally(() => {
+    if (epoch === calibrationEpoch) {
+      calibrationSaving.value = false
+      calibrationSaveLoop = null
+    }
+  })
+  return calibrationSaveLoop
+}
+
+async function prepareCalibration(openPanel = true, forceNew = false): Promise<RigCalibrationDraft | null> {
+  if (!asset.value || calibrationLoading.value || busy.value) return null
+  const versionName = String(version.value?.version || '')
+  if (!forceNew && calibrationDraft.value
+      && calibrationDraft.value.asset_id === asset.value.id
+      && calibrationDraft.value.asset_version === versionName) {
+    calibrationEditing.value = openPanel
+    return calibrationDraft.value
+  }
+  const epoch = ++calibrationEpoch
+  calibrationLoading.value = true
+  calibrationError.value = ''
+  try {
+    if (calibrationDraft.value && forceNew) {
+      const oldId = calibrationDraft.value.id
+      try {
+        await apiRequest(`/api/assets/${encodeURIComponent(asset.value.id)}/rig-calibration/${encodeURIComponent(oldId)}`, { method: 'DELETE' })
+      } catch {
+        // Old draft cleanup is best effort; the new preview remains read-only.
+      }
+    }
+    const body: Record<string, any> = {
+      version_name: versionName || undefined,
+      template_id: selectedTemplate.value,
+      auto_ground: Boolean(calibrationAutoGround.value),
+      target_height: calibrationNormalizeSize.value ? Number(calibrationTargetHeight.value) : null,
+      facing: calibrationFacing.value,
+    }
+    const draft = await apiRequest<RigCalibrationDraft>(
+      `/api/assets/${encodeURIComponent(asset.value.id)}/rig-calibration`,
+      { method: 'POST', body },
+    )
+    if (epoch !== calibrationEpoch) return null
+    calibrationDraft.value = draft
+    setCalibrationDraftState(draft)
+    calibrationEditing.value = openPanel
+    return draft
+  } catch (error) {
+    if (epoch === calibrationEpoch) {
+      calibrationError.value = error instanceof Error ? error.message : String(error)
+      pushToast(`绑前校准预览失败：${calibrationError.value}`, 'error', 6000)
+    }
+    return null
+  } finally {
+    if (epoch === calibrationEpoch) calibrationLoading.value = false
+  }
+}
+
+async function openPrebindCalibration(): Promise<void> {
+  if (!asset.value || busy.value || isStatic.value) return
+  if (hasSkin.value) {
+    pushToast('当前模型已有骨架，直接复用现有绑定；如需修改骨骼请使用骨骼编辑或姿态预览。', 'info', 5200)
+    return
+  }
+  if (weightDirty.value || boneEditDirty.value || primaryActionIssue.value) {
+    pushToast(primaryActionIssue.value || '请先保存或放弃当前权重/骨骼编辑', 'warning', 5200)
+    return
+  }
+  await prepareCalibration(true, false)
+}
+
+async function reprepareCalibration(): Promise<void> {
+  if (!asset.value || calibrationLoading.value || busy.value) return
+  const draft = await prepareCalibration(true, true)
+  if (draft) pushToast('已按当前接地/比例设置重新生成绑前关节预览', 'info', 4200)
+}
+
+function swapCalibrationLeftRight(): void {
+  if (!calibrationDraft.value || calibrationSaving.value || calibrationLoading.value) return
+  const current = cloneCalibrationMarkers(calibrationMarkers.value)
+  const swapped: RigCalibrationMarkerMap = { L: current.R, R: current.L }
+  calibrationMarkers.value = swapped
+  calibrationConfirmed.value = false
+  pushCalibrationHistory()
+  void saveCalibrationDraft(false)
+}
+
+function resetCalibrationMarkers(): void {
+  if (!calibrationDraft.value || calibrationSaving.value) return
+  calibrationMarkers.value = cloneCalibrationMarkers(calibrationDraft.value.auto_markers)
+  calibrationConfirmed.value = false
+  pushCalibrationHistory()
+  void saveCalibrationDraft(false)
+}
+
+async function markCalibrationView(view: 'front' | 'side'): Promise<void> {
+  viewDirection.value = view === 'front' ? 'FRONT' : 'E'
+  if (!calibrationDraft.value) return
+  const next = new Set(calibrationViewsReviewed.value)
+  if (next.has(view)) return
+  next.add(view)
+  calibrationViewsReviewed.value = [...next].sort()
+  pushCalibrationHistory()
+  await saveCalibrationDraft(false)
+}
+
+function undoCalibration(): void {
+  if (!calibrationCanUndo.value || calibrationSaving.value) return
+  calibrationHistoryIndex.value -= 1
+  applyCalibrationSnapshot(calibrationHistory.value[calibrationHistoryIndex.value])
+  calibrationConfirmed.value = false
+  void saveCalibrationDraft(false)
+}
+
+function redoCalibration(): void {
+  if (!calibrationCanRedo.value || calibrationSaving.value) return
+  calibrationHistoryIndex.value += 1
+  applyCalibrationSnapshot(calibrationHistory.value[calibrationHistoryIndex.value])
+  calibrationConfirmed.value = false
+  void saveCalibrationDraft(false)
+}
+
+async function cancelCalibration(): Promise<void> {
+  const draft = calibrationDraft.value
+  const assetId = asset.value?.id
+  calibrationEpoch += 1
+  if (draft && assetId) {
+    try {
+      await apiRequest(`/api/assets/${encodeURIComponent(assetId)}/rig-calibration/${encodeURIComponent(draft.id)}`, { method: 'DELETE' })
+    } catch {
+      // A local cancel must still close the panel and never publish anything.
+    }
+  }
+  clearCalibrationState()
+  pushToast('已取消绑前校准，未生成版本或发布指针', 'info', 4800)
+}
+
+async function startBindFlow(): Promise<void> {
+  if (!asset.value || busy.value || calibrationLoading.value) return
+  if (isStatic.value) {
+    await exportStatic()
+    return
+  }
+  if (hasSkin.value) {
+    await performBind()
+    return
+  }
+  // Every unskinned model must first show the reviewable pre-bind overlay.
+  // Never auto-accept or bind on the user's behalf, even when auto markers are
+  // high confidence; confirmation is recorded only after the checkbox + explicit
+  // "确认标记并绑定" action.
+  const draft = await prepareCalibration(true, false)
+  if (!draft) return
+  calibrationEditing.value = true
+  const assessment = draft.assessment
+  const first = assessment.blockers?.[0] || assessment.reviews?.[0]
+  pushToast(
+    assessment.blocked
+      ? `绑前校准需修正：${first?.message || '关节标记不完整或歧义'}`
+      : assessment.requires_confirmation
+        ? `绑前校准需人工确认：${first?.message || '低把握关节标记'}`
+        : '请先核对正/侧视图、左右侧与关节位置，勾选人工确认后再绑定',
+    assessment.blocked || assessment.requires_confirmation ? 'warning' : 'info',
+    6200,
+  )
+}
+
+async function confirmCalibrationAndBind(): Promise<void> {
+  if (!calibrationDraft.value || busy.value || calibrationSaving.value || calibrationLoading.value) return
+  const assessment = calibrationDraft.value.assessment
+  if (assessment.blocked) {
+    const first = assessment.blockers?.[0]
+    pushToast(first?.message || '请先修正绑前关节标记', 'warning', 5600)
+    return
+  }
+  if (!calibrationConfirmed.value) {
+    pushToast('请先核对正侧视图和左右标记，并勾选人工确认后再继续绑定。', 'warning', 5600)
+    return
+  }
+  const saved = await saveCalibrationDraft(true)
+  if (!saved) return
+  if (!saved.assessment.can_bind) {
+    const first = saved.assessment.blockers?.[0] || saved.assessment.reviews?.[0]
+    pushToast(first?.message || '绑前关节标记仍未通过门禁', 'warning', 5600)
+    return
+  }
+  await performBind({ calibration_draft_id: saved.id })
+}
+
+async function performBind(calibration?: { calibration_draft_id?: string }): Promise<void> {
   if (!asset.value || busy.value || isStatic.value) return
   const epoch = lifecycleEpoch
   busy.value = true
@@ -813,6 +1301,15 @@ async function performBind(): Promise<void> {
       auto_ground: Boolean(store.preprocessDefaults.autoGround),
     }
     if (store.preprocessDefaults.normalizeSize) params.target_height = targetHeight.value
+    if (calibration?.calibration_draft_id) {
+      const draft = calibrationDraft.value
+      params.calibration_draft_id = calibration.calibration_draft_id
+      if (draft) {
+        params.template_id = draft.template_id || selectedTemplate.value
+        params.auto_ground = Boolean(draft.options?.auto_ground ?? params.auto_ground)
+        params.target_height = draft.options?.target_height ?? null
+      }
+    }
     const job = await runJob('rig', asset.value.id, params)
     if (!rigActive(epoch)) return
     if (job.state !== 'passed') throw new Error(job.error_message || '绑定任务未通过')
@@ -827,13 +1324,21 @@ async function performBind(): Promise<void> {
     boneTopologyFrame.value = null
     viewerKey.value += 1
     if (presentJoints.value.has('forearm.R')) selectedBone.value = 'forearm.R'
+    clearCalibrationState()
     if (candidateOnly) {
       pushToast(`已生成 ${result.version || ''} 的骨架预览，请核对后确认。当前正式版本未改变`, 'warning', 6200)
     } else {
       pushToast(reused ? '已复用原骨架与动作，并发布新版本' : '绑定已完成，动态 GLB 通过 Godot 验证', 'success')
     }
   } catch (error) {
-    if (rigActive(epoch)) pushToast(error instanceof Error ? error.message : String(error), 'error', 5200)
+    if (rigActive(epoch)) {
+      const message = error instanceof Error ? error.message : String(error)
+      if (calibrationDraft.value) {
+        calibrationEditing.value = true
+        calibrationError.value = message
+      }
+      pushToast(message, 'error', 5200)
+    }
   } finally {
     busy.value = false
     busyText.value = ''
@@ -873,8 +1378,28 @@ watch(
 )
 
 watch(
+  () => viewDirection.value,
+  (direction) => {
+    if (!calibrationEditing.value || !calibrationDraft.value) return
+    if (direction === 'FRONT') void markCalibrationView('front')
+    else if (direction === 'E' || direction === 'S') void markCalibrationView('side')
+  },
+)
+
+watch(
+  () => calibrationFacing.value,
+  (facing) => {
+    if (!calibrationEditing.value || !calibrationDraft.value || calibrationLoading.value) return
+    if (String(calibrationDraft.value.options?.facing || 'front') === facing) return
+    calibrationConfirmed.value = false
+    void saveCalibrationDraft(false)
+  },
+)
+
+watch(
   () => asset.value?.id,
   () => {
+    clearCalibrationState()
     weightStrokes.value = []
     redoStrokes.value = []
     brushEnabled.value = false
@@ -994,7 +1519,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="rig-shell" :data-keydown-active="keydownActive ? 'true' : 'false'" :data-weight-strokes="weightStrokes.length" :data-bone-edit="boneEditActive ? 'true' : 'false'" :data-bone-dirty="boneEditDirty ? 'true' : 'false'" :data-bone-draft-count="Object.keys(boneRestDraft || {}).length" :data-bone-selected="selectedBone" :data-bone-selected-ready="selectedBoneRest ? 'true' : 'false'" :data-pose-preview="poseActive ? 'true' : 'false'" :data-pose-mode="poseMode" :data-pose-ik-reachable="poseState?.reachable === undefined ? '' : String(Boolean(poseState.reachable))" :data-pose-ik-reason="String(poseState?.reason || '')" :data-pose-ik-bend="poseState?.bendAngleDeg === undefined ? '' : Number(poseState.bendAngleDeg).toFixed(3)" :data-pose-rest-dirty="String(Boolean(poseState?.restDirty))">
+  <div class="rig-shell" :data-keydown-active="keydownActive ? 'true' : 'false'" :data-weight-strokes="weightStrokes.length" :data-bone-edit="boneEditActive ? 'true' : 'false'" :data-bone-dirty="boneEditDirty ? 'true' : 'false'" :data-bone-draft-count="Object.keys(boneRestDraft || {}).length" :data-bone-selected="selectedBone" :data-bone-selected-ready="selectedBoneRest ? 'true' : 'false'" :data-pose-preview="poseActive ? 'true' : 'false'" :data-pose-mode="poseMode" :data-pose-ik-reachable="poseState?.reachable === undefined ? '' : String(Boolean(poseState.reachable))" :data-pose-ik-reason="String(poseState?.reason || '')" :data-pose-ik-bend="poseState?.bendAngleDeg === undefined ? '' : Number(poseState.bendAngleDeg).toFixed(3)" :data-pose-rest-dirty="String(Boolean(poseState?.restDirty))" :data-calibration-open="calibrationOpen ? 'true' : 'false'" :data-calibration-status="String(calibrationAssessment?.status || '')" :data-calibration-can-bind="String(Boolean(calibrationAssessment?.can_bind))">
     <ModelSubnav />
     <div class="page rig-page">
       <template v-if="asset">
@@ -1084,7 +1609,86 @@ onBeforeUnmount(() => {
               </div>
             </div>
             <div v-if="isStatic" class="rig-bypass-banner"><Icon name="info" :size="15" /> 静态建筑 / 环境资产自动跳过绑骨与动作，直接进入静态导出。</div>
-            <div v-else-if="!hasSkin" class="rig-bypass-banner"><Icon name="info" :size="15" /> 尚未绑定：点击右侧「保存绑定」将由 Blender 后台执行模板绑定与自动权重。</div>
+            <div v-else-if="!hasSkin" class="rig-bypass-banner"><Icon name="info" :size="15" /> 尚未绑定：点击右侧「保存绑定」先执行真实 Blender 绑前校准；低把握时停在预览/标记确认，确认后再执行模板绑定与自动权重。</div>
+            <div v-if="calibrationOpen && calibrationDraft" class="calibration-overlay" role="dialog" aria-label="绑前关节校准" :data-status="calibrationAssessment?.status || ''" :data-can-bind="String(Boolean(calibrationAssessment?.can_bind))">
+              <div class="calibration-card">
+                <div class="calibration-head">
+                  <div class="calibration-title"><b>绑前关节校准</b><span class="badge" :class="calibrationBlocked ? 'badge-danger' : calibrationNeedsConfirm ? 'badge-warning' : 'badge-accent'">{{ calibrationStatusLabel }}</span></div>
+                  <button class="btn btn-sm" type="button" @click="cancelCalibration">取消并返回预览</button>
+                </div>
+                <div class="calibration-meta small muted">版本 {{ calibrationDraft.asset_version }} · SHA-256 <span class="mono">{{ String(calibrationDraft.source_sha256 || '').slice(0, 16) }}…</span> · 模板 <span class="mono">{{ calibrationDraft.template_id }}</span> · 自动置信度 <span class="mono">{{ calibrationDraft.assessment?.confidence ?? calibrationDraft.probe?.confidence ?? '—' }}</span></div>
+                <div v-if="calibrationReasons.length" class="calibration-reasons" data-calibration-reasons>
+                  <div v-for="reason in calibrationReasons" :key="`${reason.code}-${reason.joint || ''}`" class="calibration-reason" :class="reason.severity">
+                    <Icon name="warning" :size="14" /><span><b>{{ reason.severity === 'block' ? '阻断' : '待确认' }}：</b>{{ reason.message }}</span>
+                  </div>
+                </div>
+                <div v-if="calibrationError" class="phase-banner warning compact-banner"><Icon name="warning" :size="14" /><span>{{ calibrationError }}</span></div>
+                <div class="calibration-options">
+                  <label title="只切换正/背标注视图，帮助核对左右侧；不改变模型文件或关节坐标">标注视图 <select v-model="calibrationFacing" name="calibration-facing"><option value="front">正面（正向）</option><option value="back">背面（左右镜像）</option></select></label>
+                  <label>模板 <select v-model="selectedTemplate" name="calibration-template"><option v-for="item in templateOptions" :key="String(item.id)" :value="String(item.id)">{{ item.name || item.id }} · {{ item.id }}</option></select></label>
+                  <label class="check-inline"><input v-model="calibrationAutoGround" type="checkbox" name="calibration-auto-ground" /> 自动接地</label>
+                  <label class="check-inline"><input v-model="calibrationNormalizeSize" type="checkbox" name="calibration-normalize-size" /> 统一尺寸</label>
+                  <label v-if="calibrationNormalizeSize">目标身高 <input v-model.number="calibrationTargetHeight" type="number" step="0.01" min="0.3" max="4" name="calibration-target-height" /></label>
+                  <button class="btn btn-sm" type="button" :disabled="calibrationLoading || busy" @click="reprepareCalibration">重新预览标记</button>
+                  <button class="btn btn-sm" type="button" :disabled="calibrationSaving || busy" @click="swapCalibrationLeftRight">交换左右标记</button>
+                  <button class="btn btn-sm" type="button" :disabled="calibrationSaving || busy" @click="resetCalibrationMarkers">重置为自动标记</button>
+                  <span class="small muted">视图朝向即时切换；模板/接地/比例修改后需“重新预览标记”</span>
+                </div>
+                <div class="calibration-views">
+                  <div class="calibration-view-card">
+                    <div class="calibration-view-head"><span>正视图（X-Z）</span><button class="btn btn-sm" type="button" :disabled="calibrationSaving || busy" @click="markCalibrationView('front')">{{ calibrationViewsReviewed.includes('front') ? '已核对' : '标记为已核对' }}</button></div>
+                    <svg class="calibration-svg" viewBox="0 0 100 100" role="img" aria-label="正视图关节标记">
+                      <line v-for="grid in [20, 40, 60, 80]" :key="`front-h-${grid}`" x1="6" :y1="grid" x2="94" :y2="grid" class="calibration-grid-line" />
+                      <line v-for="grid in [20, 40, 60, 80]" :key="`front-v-${grid}`" :x1="grid" y1="6" :x2="grid" y2="94" class="calibration-grid-line" />
+                      <rect v-for="(run, index) in calibrationSilhouetteRuns('front')" :key="`front-sil-${index}`" :x="run.x" :y="run.y" :width="run.width" :height="run.height" class="calibration-silhouette-run" />
+                      <circle v-for="p in calibrationAutoPoints('front')" :key="`front-auto-${p.key}`" :cx="p.x" :cy="p.y" r="1.6" class="calibration-auto-point" />
+                      <g v-for="p in calibrationMarkerPoints('front')" :key="`front-${p.key}`">
+                        <circle :cx="p.x" :cy="p.y" r="2.4" :class="['calibration-marker-point', `side-${p.side}`]" />
+                        <text :x="p.labelX" :y="p.labelY" :text-anchor="p.labelAnchor" class="calibration-marker-label">{{ p.label }}</text>
+                      </g>
+                    </svg>
+                  </div>
+                  <div class="calibration-view-card">
+                    <div class="calibration-view-head"><span>侧视图（Y-Z）</span><button class="btn btn-sm" type="button" :disabled="calibrationSaving || busy" @click="markCalibrationView('side')">{{ calibrationViewsReviewed.includes('side') ? '已核对' : '标记为已核对' }}</button></div>
+                    <svg class="calibration-svg" viewBox="0 0 100 100" role="img" aria-label="侧视图关节标记">
+                      <line v-for="grid in [20, 40, 60, 80]" :key="`side-h-${grid}`" x1="6" :y1="grid" x2="94" :y2="grid" class="calibration-grid-line" />
+                      <line v-for="grid in [20, 40, 60, 80]" :key="`side-v-${grid}`" :x1="grid" y1="6" :x2="grid" y2="94" class="calibration-grid-line" />
+                      <rect v-for="(run, index) in calibrationSilhouetteRuns('side')" :key="`side-sil-${index}`" :x="run.x" :y="run.y" :width="run.width" :height="run.height" class="calibration-silhouette-run" />
+                      <circle v-for="p in calibrationAutoPoints('side')" :key="`side-auto-${p.key}`" :cx="p.x" :cy="p.y" r="1.6" class="calibration-auto-point" />
+                      <g v-for="p in calibrationMarkerPoints('side')" :key="`side-${p.key}`">
+                        <circle :cx="p.x" :cy="p.y" r="2.4" :class="['calibration-marker-point', `side-${p.side}`]" />
+                        <text :x="p.labelX" :y="p.labelY" :text-anchor="p.labelAnchor" class="calibration-marker-label">{{ p.label }}</text>
+                      </g>
+                    </svg>
+                  </div>
+                </div>
+                <div class="calibration-marker-toolbar">
+                  <span class="small muted">骨骼关节标记（世界坐标，米；修改后实时保存草稿并可撤销/重做）</span>
+                  <label class="small muted">步长 <input v-model.number="calibrationStep" type="number" min="0.001" max="0.5" step="0.005" class="calibration-step-input" /></label>
+                  <button class="btn btn-sm" type="button" :disabled="!calibrationCanUndo || calibrationSaving || busy" @click="undoCalibration"><Icon name="undo" :size="13" /> 撤销</button>
+                  <button class="btn btn-sm" type="button" :disabled="!calibrationCanRedo || calibrationSaving || busy" @click="redoCalibration"><Icon name="redo" :size="13" /> 重做</button>
+                </div>
+                <div class="calibration-marker-grid" data-calibration-markers>
+                  <div v-for="side in CALIBRATION_SIDES" :key="`cal-side-${side}`" class="calibration-side-block">
+                    <div class="calibration-side-title"><b>{{ side === 'L' ? '左侧 L' : '右侧 R' }}</b></div>
+                    <div v-for="joint in CALIBRATION_JOINTS" :key="`${side}-${joint}`" class="calibration-marker-row">
+                      <span class="calibration-marker-name">{{ calibrationJointLabel(joint) }} <code>{{ joint }}.{{ side }}</code></span>
+                      <label>X <input :name="`cal-${side}-${joint}-x`" type="number" :step="calibrationStep" :value="calibrationMarkerValue(side, joint, 0)" :disabled="calibrationSaving || busy" @change="onCalibrationMarkerInput(side, joint, 0, $event)" /></label>
+                      <label>Y <input :name="`cal-${side}-${joint}-y`" type="number" :step="calibrationStep" :value="calibrationMarkerValue(side, joint, 1)" :disabled="calibrationSaving || busy" @change="onCalibrationMarkerInput(side, joint, 1, $event)" /></label>
+                      <label>Z <input :name="`cal-${side}-${joint}-z`" type="number" :step="calibrationStep" :value="calibrationMarkerValue(side, joint, 2)" :disabled="calibrationSaving || busy" @change="onCalibrationMarkerInput(side, joint, 2, $event)" /></label>
+                    </div>
+                  </div>
+                </div>
+                <div class="calibration-footer">
+                  <label class="calibration-confirm"><input v-model="calibrationConfirmed" type="checkbox" name="calibration-confirm" :disabled="calibrationBlocked || calibrationSaving || busy" /> 我已核对正侧视图、左右侧与关节标记，确认继续绑定（低把握项以此确认记录）</label>
+                  <div class="row calibration-footer-actions">
+                    <button class="btn btn-sm" type="button" :disabled="calibrationSaving || busy || calibrationLoading" @click="cancelCalibration">取消</button>
+                    <button class="btn btn-primary btn-sm" type="button" :disabled="calibrationBlocked || !calibrationConfirmed || calibrationSaving || busy || calibrationLoading" @click="confirmCalibrationAndBind">{{ busy ? '绑定中…' : '确认标记并绑定' }}</button>
+                  </div>
+                  <div class="small muted">试行参考线（中位数≤1%身高、P95≤2%身高）未获负责人/监督批准，<b>不是</b>本页硬门禁，仅用于基线对照。</div>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="rig-footer-line">
             <span class="ellipsis"><Icon name="cube" :size="14" /> {{ asset.source_filename || asset.name }} <span class="muted">/ {{ asset.id }}</span></span>
@@ -1268,9 +1872,10 @@ onBeforeUnmount(() => {
           </div>
           <div class="inspector-footer primary-stack">
             <button v-if="isStatic" class="btn btn-primary btn-lg btn-wide" type="button" :disabled="busy || !!primaryIssue" :title="primaryIssue" @click="exportStatic"><Icon name="download" :size="17" /> {{ busy ? busyText : '静态导出并验证' }}</button>
-            <button v-else class="btn btn-primary btn-lg btn-wide" type="button" :disabled="busy || weightDirty || boneEditDirty || !!primaryIssue" :title="primaryIssue || (weightDirty || boneEditDirty ? '请先保存或放弃当前编辑' : '')" @click="performBind"><Icon name="save" :size="17" /> {{ busy ? busyText : savedRig ? '用当前设置生成新绑定版本' : '保存绑定' }}</button>
+            <button v-else class="btn btn-primary btn-lg btn-wide" type="button" :disabled="busy || weightDirty || boneEditDirty || !!primaryActionIssue || calibrationLoading || calibrationOpen" :title="primaryActionIssue || (weightDirty || boneEditDirty ? '请先保存或放弃当前编辑' : calibrationOpen ? '请先完成或取消当前绑前校准' : '')" @click="startBindFlow"><Icon name="save" :size="17" /> {{ busy ? busyText : calibrationLoading ? '正在生成绑前校准…' : savedRig ? '用当前设置生成新绑定版本' : '保存绑定' }}</button>
+            <button v-if="!isStatic && !hasSkin" class="btn btn-wide" type="button" :disabled="busy || weightDirty || boneEditDirty || !!primaryActionIssue || calibrationLoading" @click="openPrebindCalibration"><Icon name="focus" :size="16" /> 绑前校准 / 关节标记</button>
             <button v-if="savedRig" class="btn btn-wide" type="button" @click="router.push('/animation')"><Icon name="animation" :size="16" /> 进入动画制作</button>
-            <div v-if="primaryIssue" class="small warn-text">{{ primaryIssue }} <button v-if="primaryRecovery && primaryRecovery.route !== '/model/rigging'" class="link-button" type="button" @click="openRecovery(primaryRecovery.route)">{{ primaryRecovery.label }}</button></div>
+            <div v-if="primaryIssue" class="small warn-text">{{ primaryIssue }} <button v-if="primaryRecovery && primaryRecovery.route !== '/model/rigging'" class="link-button" type="button" @click="openRecovery(primaryRecovery.route)">{{ primaryRecovery.label }}</button><button v-else-if="primaryRecovery && prebindEntryAllowed" class="link-button" type="button" @click="openPrebindCalibration">{{ primaryRecovery.label }}</button></div>
             <div v-else-if="boneEditIssue" class="small muted">{{ boneEditIssue }}</div>
             <div v-else-if="weightEditIssue" class="small muted">{{ weightEditIssue }}</div>
             <div class="small muted center-note">{{ isStatic ? '跳过绑骨 / 动作，生成 1 方向静态交付。' : '输出动态 GLB 并通过 Godot 4.8 实例化播放验证。' }}</div>
@@ -1315,6 +1920,49 @@ onBeforeUnmount(() => {
 .weight-legend.active { color: var(--accent); opacity: 1; }
 .weight-gradient { width: 74px; height: 7px; display: block; border-radius: 3px; background: linear-gradient(90deg, #225adf 0%, #25d9d0 28%, #f8d23c 55%, #ff8d3a 78%, #d81e45 100%); }
 .rig-bypass-banner { position: absolute; left: 50%; bottom: 82px; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid rgba(109, 184, 255, 0.3); background: var(--surface-info-overlay); color: var(--info); border-radius: 6px; font-size: 12px; white-space: nowrap; max-width: calc(100% - 28px); overflow: hidden; text-overflow: ellipsis; }
+
+.calibration-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--surface-modal-backdrop); backdrop-filter: blur(5px); }
+.calibration-card { width: min(1080px, 100%); max-height: 100%; min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 1px solid var(--stroke-strong); border-radius: 10px; background: var(--panel); color: var(--text); box-shadow: var(--shadow); }
+.calibration-card > * { flex-shrink: 0; }
+.calibration-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.calibration-title { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
+.calibration-meta { line-height: 1.5; overflow-wrap: anywhere; }
+.calibration-reasons { display: flex; flex-direction: column; gap: 5px; max-height: 132px; overflow: auto; padding: 7px; border: 1px solid var(--warning-border); border-radius: 6px; background: var(--warning-soft); }
+.calibration-reason { display: flex; align-items: flex-start; gap: 6px; padding: 5px 7px; border-radius: 5px; background: var(--surface-warning-overlay); color: var(--warning); font-size: 11.5px; line-height: 1.4; }
+.calibration-reason.block { border: 1px solid var(--danger-border); background: var(--surface-danger-overlay); color: var(--danger); }
+.calibration-reason :deep(svg) { flex: none; margin-top: 2px; }
+.calibration-options { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 10px; padding: 8px 10px; border: 1px solid var(--stroke-soft); border-radius: 7px; background: var(--input-bg); }
+.calibration-options label { display: inline-flex; align-items: center; gap: 5px; color: var(--text-secondary); font-size: 11.5px; }
+.calibration-options select, .calibration-options input[type="number"] { height: 28px; max-width: 150px; padding: 0 7px; font-size: 11.5px; }
+.calibration-options input[type="number"] { width: 76px; }
+.calibration-options .check-inline { gap: 4px; }
+.calibration-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.calibration-view-card { min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--stroke-soft); border-radius: 7px; background: var(--surface-card); }
+.calibration-view-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--text-secondary); font-size: 11.5px; }
+.calibration-svg { display: block; width: min(100%, 360px); height: auto; aspect-ratio: 1 / 1; margin-inline: auto; border: 1px solid var(--stroke-soft); border-radius: 6px; background: var(--surface-code); }
+.calibration-grid-line { stroke: var(--stroke-soft); stroke-width: 0.35; }
+.calibration-silhouette-run { fill: var(--text-muted); opacity: 0.30; pointer-events: none; }
+.calibration-auto-point { fill: transparent; stroke: var(--info); stroke-width: 0.8; opacity: 0.78; }
+.calibration-marker-point { stroke: var(--panel); stroke-width: 0.7; }
+.calibration-marker-point.side-L { fill: var(--accent); }
+.calibration-marker-point.side-R { fill: var(--warning); }
+.calibration-marker-label { fill: var(--text); font-family: var(--mono); font-size: 2.8px; paint-order: stroke; stroke: var(--surface-code); stroke-width: 0.9px; stroke-linejoin: round; }
+.calibration-marker-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.calibration-marker-toolbar > .small:first-child { margin-right: auto; }
+.calibration-step-input { width: 68px; height: 27px; padding: 0 5px; font-size: 11px; }
+.calibration-marker-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.calibration-side-block { min-width: 0; padding: 8px; border: 1px solid var(--stroke-soft); border-radius: 7px; background: var(--input-bg); }
+.calibration-side-title { margin-bottom: 6px; color: var(--text-secondary); font-size: 11.5px; }
+.calibration-marker-row { display: grid; grid-template-columns: minmax(110px, 1.25fr) repeat(3, minmax(0, 1fr)); align-items: center; gap: 5px; min-height: 34px; }
+.calibration-marker-name { min-width: 0; color: var(--text-secondary); font-size: 11px; overflow-wrap: anywhere; }
+.calibration-marker-name code { margin-left: 3px; color: var(--text-muted); font-family: var(--mono); font-size: 10px; }
+.calibration-marker-row label { display: flex; align-items: center; gap: 2px; min-width: 0; color: var(--text-muted); font-size: 10px; }
+.calibration-marker-row input { width: 100%; min-width: 0; height: 27px; padding: 0 4px; font-size: 11px; font-variant-numeric: tabular-nums; }
+.calibration-footer { display: flex; flex-direction: column; gap: 7px; padding-top: 9px; border-top: 1px solid var(--stroke-soft); }
+.calibration-confirm { display: flex; align-items: flex-start; gap: 7px; color: var(--text-secondary); font-size: 11.5px; line-height: 1.45; }
+.calibration-confirm input { flex: none; margin-top: 2px; }
+.calibration-footer-actions { justify-content: flex-end; flex-wrap: wrap; }
+.calibration-footer-actions .btn { min-width: 96px; }
 .rig-footer-line { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 13px; border-top: 1px solid var(--stroke-soft); color: var(--text-secondary); font-size: 11.5px; }
 .rig-footer-line > span:first-child { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
 .version-picker { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
@@ -1406,5 +2054,21 @@ onBeforeUnmount(() => {
   .version-picker select { max-width: 170px; }
   .bone-coordinate-grid { gap: 4px; }
   .bone-edit-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calibration-overlay { padding: 8px; }
+  .calibration-card { padding: 10px; gap: 8px; }
+  .calibration-views { grid-template-columns: minmax(0, 1fr); }
+  .calibration-svg { width: min(100%, 300px); }
+  .calibration-marker-grid { grid-template-columns: minmax(0, 1fr); }
+  .calibration-options label { flex: 1 1 132px; }
+  .calibration-marker-row { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px 0; border-bottom: 1px solid var(--stroke-soft); }
+  .calibration-marker-row:last-child { border-bottom: 0; }
+  .calibration-marker-name { grid-column: 1 / -1; }
+  .calibration-footer-actions { justify-content: stretch; }
+  .calibration-footer-actions .btn { flex: 1 1 120px; }
+}
+@media (max-width: 560px) {
+  .calibration-marker-toolbar > .small:first-child { flex: 1 1 100%; }
+  .calibration-svg { width: min(100%, 340px); }
+  .calibration-reasons { max-height: 110px; }
 }
 </style>

@@ -1,0 +1,22 @@
+{
+  "files": 41,
+  "generation_sha256": "402dd04d788238a6d8845c4c773f98351e2b1c8ec748eb077a9606de0d3888e5",
+  "installed": {
+    "extra": [],
+    "label": "installed",
+    "matched": 41,
+    "mismatch": [],
+    "missing": [],
+    "root": "/private/tmp/was_batch11_install.bPVnvv/apps/Warfire Asset Studio.app/Contents/Resources/was/apps/warfire_asset_studio/backend/warfire_asset_studio"
+  },
+  "ok": true,
+  "release": {
+    "extra": [],
+    "label": "release",
+    "matched": 41,
+    "mismatch": [],
+    "missing": [],
+    "root": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/dist/Warfire Asset Studio.app/Contents/Resources/was/apps/warfire_asset_studio/backend/warfire_asset_studio"
+  },
+  "source_root": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/backend/warfire_asset_studio"
+}

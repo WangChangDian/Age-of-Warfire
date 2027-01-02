@@ -1,0 +1,13 @@
+DEBUG_FOOTER {'footer': '保存草稿\n应用并复验装配\n源版本缺少 was_bone_rest v2 权威记录，请先在骨骼蒙皮页复用并确认骨架 去骨骼蒙皮页处理', 'model': 'running', 'loading': '保存只修改装配组合，不覆盖装备源版本；应用后创建新版本并执行真实 follow-check 与 Godot 导入。', 'cache': {'policy': {'maxResidentViews': 6, 'maxResidentBytes': 402653184, 'lruClock': 'monotonic-activation-sequence'}, 'registeredViews': 14, 'activeViews': 1, 'residentViews': 1, 'suspendedViews': 13, 'estimatedResidentBytes': 154200, 'residentGeometries': 1, 'residentTextures': 0, 'evictions': 8, 'lastEvictionReason': 'views', 'lastEvictedIds': ['glb-viewer-ecce64ad-6682-4426-8e67-02ca3979fc54'], 'lastEstimatedBytes': {'glb-viewer-87a3905d-1624-4a67-bc03-38bd87d82730': 154200, 'glb-viewer-e4602213-d0d4-444d-95bd-d5faa6f6fdb6': 154200}}}
+Traceback (most recent call last):
+  File "/tmp/frontend_remediation_b9_probe.py", line 1523, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/tmp/frontend_remediation_b9_probe.py", line 453, in main
+    wait_js(driver, "(() => { const b=[...document.querySelectorAll('.phase-footer button')].find(x=>x.textContent.includes('应用并复验装配')); return !!b && !b.disabled; })()", 15, "apply button becomes enabled after cache rehydration")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/frontend_remediation_b9_probe.py", line 62, in wait_js
+    return wait_for(lambda: driver.js(expression, await_promise=False), timeout, label, interval=0.08)
+  File "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/tests/ui_smoke.py", line 43, in wait_for
+    raise TimeoutError(f"timeout waiting for {label}: {last_error}")
+TimeoutError: timeout waiting for apply button becomes enabled after cache rehydration: None

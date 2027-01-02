@@ -1,0 +1,21 @@
+{
+  "current_rule_version": "godot-animation-coverage-v3",
+  "legacy_manifest_shape": {
+    "rule_version": "godot-animation-coverage-v2",
+    "has_clip_metadata": false,
+    "has_equipment_grip_checks": false,
+    "has_action_event_validation": false,
+    "has_action_details": false
+  },
+  "inventory_result": {
+    "godot_rule_version": "godot-animation-coverage-v2",
+    "recheck_required": true,
+    "reasons": [
+      "legacy_or_missing_animation_rule_version",
+      "animation_v3_evidence_missing:action_details",
+      "animation_v3_evidence_missing:action_event_validation",
+      "animation_v3_evidence_missing:clip_metadata",
+      "animation_v3_evidence_missing:import_fps"
+    ]
+  }
+}

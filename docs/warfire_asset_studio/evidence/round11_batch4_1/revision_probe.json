@@ -1,0 +1,8 @@
+{
+  "before_revision": 1,
+  "assessment": "ready",
+  "missing_revision_accepted": false,
+  "error": "绑前校准草稿更新必须提供 revision，以防止陈旧页面覆盖新标记",
+  "stale_revision_accepted": false,
+  "stale_error": "name 'u' is not defined"
+}

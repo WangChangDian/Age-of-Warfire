@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<rect width="100%" height="100%" fill="#0f172a"/>
+<text x="12" y="22" fill="#e2e8f0" font-family="monospace" font-size="13">short_broad_apose front/side joint annotation [front]</text>
+<rect class="calibration-silhouette-run" x="172.00" y="473.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="298.00" y="473.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="466.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="291.00" y="466.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="459.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="291.00" y="459.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="452.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="291.00" y="452.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="172.00" y="445.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="298.00" y="445.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="172.00" y="438.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="298.00" y="438.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="172.00" y="431.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="298.00" y="431.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="172.00" y="424.00" width="49.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="291.00" y="424.00" width="49.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="172.00" y="417.00" width="49.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="291.00" y="417.00" width="49.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="410.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="291.00" y="410.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="403.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="284.00" y="403.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="396.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="284.00" y="396.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="389.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="284.00" y="389.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="382.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="291.00" y="382.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="375.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="291.00" y="375.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="368.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="284.00" y="368.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="361.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="284.00" y="361.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="354.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="284.00" y="354.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="347.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="284.00" y="347.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="340.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="284.00" y="340.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="333.00" width="70.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="277.00" y="333.00" width="70.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="326.00" width="70.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="277.00" y="326.00" width="70.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="319.00" width="182.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="312.00" width="182.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="74.00" y="305.00" width="7.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="305.00" width="182.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="431.00" y="305.00" width="7.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="60.00" y="298.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="298.00" width="182.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="410.00" y="298.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="60.00" y="291.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="291.00" width="182.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="410.00" y="291.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="53.00" y="284.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="284.00" width="182.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="403.00" y="284.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="53.00" y="277.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="277.00" width="182.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="403.00" y="277.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="60.00" y="270.00" width="49.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="270.00" width="182.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="403.00" y="270.00" width="49.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="60.00" y="263.00" width="49.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="263.00" width="182.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="403.00" y="263.00" width="49.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="67.00" y="256.00" width="49.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="256.00" width="182.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="396.00" y="256.00" width="49.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="74.00" y="249.00" width="49.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="172.00" y="249.00" width="168.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="389.00" y="249.00" width="49.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="81.00" y="242.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="172.00" y="242.00" width="168.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="389.00" y="242.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="81.00" y="235.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="179.00" y="235.00" width="154.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="375.00" y="235.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="88.00" y="228.00" width="49.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="193.00" y="228.00" width="126.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="375.00" y="228.00" width="49.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="88.00" y="221.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="193.00" y="221.00" width="126.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="368.00" y="221.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="95.00" y="214.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="193.00" y="214.00" width="126.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="361.00" y="214.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="95.00" y="207.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="193.00" y="207.00" width="126.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="354.00" y="207.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="95.00" y="200.00" width="70.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="193.00" y="200.00" width="126.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="347.00" y="200.00" width="70.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="102.00" y="193.00" width="77.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="193.00" y="193.00" width="126.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="333.00" y="193.00" width="77.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="109.00" y="186.00" width="70.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="193.00" y="186.00" width="126.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="333.00" y="186.00" width="70.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="109.00" y="179.00" width="294.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="116.00" y="172.00" width="280.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="123.00" y="165.00" width="266.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="130.00" y="158.00" width="252.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="137.00" y="151.00" width="238.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="144.00" y="144.00" width="224.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="144.00" y="137.00" width="224.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="151.00" y="130.00" width="210.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="158.00" y="123.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="235.00" y="123.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="291.00" y="123.00" width="63.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="165.00" y="116.00" width="49.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="242.00" y="116.00" width="28.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="298.00" y="116.00" width="49.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="172.00" y="109.00" width="35.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="235.00" y="109.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="305.00" y="109.00" width="35.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="235.00" y="102.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="235.00" y="95.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="235.00" y="88.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="228.00" y="81.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="228.00" y="74.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="221.00" y="67.00" width="70.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="221.00" y="60.00" width="70.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="221.00" y="53.00" width="70.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="228.00" y="46.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="228.00" y="39.00" width="56.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<rect class="calibration-silhouette-run" x="235.00" y="32.00" width="42.00" height="7.00" fill="#64748b" opacity="0.28"/>
+<line x1="32" y1="480.00" x2="480" y2="480.00" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="484.00" fill="#64748b" font-family="monospace" font-size="9">0.00</text>
+<line x1="32" y1="457.60" x2="480" y2="457.60" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="461.60" fill="#64748b" font-family="monospace" font-size="9">0.08</text>
+<line x1="32" y1="435.20" x2="480" y2="435.20" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="439.20" fill="#64748b" font-family="monospace" font-size="9">0.16</text>
+<line x1="32" y1="412.80" x2="480" y2="412.80" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="416.80" fill="#64748b" font-family="monospace" font-size="9">0.23</text>
+<line x1="32" y1="390.40" x2="480" y2="390.40" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="394.40" fill="#64748b" font-family="monospace" font-size="9">0.31</text>
+<line x1="32" y1="368.00" x2="480" y2="368.00" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="372.00" fill="#64748b" font-family="monospace" font-size="9">0.39</text>
+<line x1="32" y1="345.60" x2="480" y2="345.60" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="349.60" fill="#64748b" font-family="monospace" font-size="9">0.47</text>
+<line x1="32" y1="323.20" x2="480" y2="323.20" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="327.20" fill="#64748b" font-family="monospace" font-size="9">0.54</text>
+<line x1="32" y1="300.80" x2="480" y2="300.80" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="304.80" fill="#64748b" font-family="monospace" font-size="9">0.62</text>
+<line x1="32" y1="278.40" x2="480" y2="278.40" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="282.40" fill="#64748b" font-family="monospace" font-size="9">0.70</text>
+<line x1="32" y1="256.00" x2="480" y2="256.00" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="260.00" fill="#64748b" font-family="monospace" font-size="9">0.78</text>
+<line x1="32" y1="233.60" x2="480" y2="233.60" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="237.60" fill="#64748b" font-family="monospace" font-size="9">0.85</text>
+<line x1="32" y1="211.20" x2="480" y2="211.20" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="215.20" fill="#64748b" font-family="monospace" font-size="9">0.93</text>
+<line x1="32" y1="188.80" x2="480" y2="188.80" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="192.80" fill="#64748b" font-family="monospace" font-size="9">1.01</text>
+<line x1="32" y1="166.40" x2="480" y2="166.40" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="170.40" fill="#64748b" font-family="monospace" font-size="9">1.09</text>
+<line x1="32" y1="144.00" x2="480" y2="144.00" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="148.00" fill="#64748b" font-family="monospace" font-size="9">1.16</text>
+<line x1="32" y1="121.60" x2="480" y2="121.60" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="125.60" fill="#64748b" font-family="monospace" font-size="9">1.24</text>
+<line x1="32" y1="99.20" x2="480" y2="99.20" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="103.20" fill="#64748b" font-family="monospace" font-size="9">1.32</text>
+<line x1="32" y1="76.80" x2="480" y2="76.80" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="80.80" fill="#64748b" font-family="monospace" font-size="9">1.40</text>
+<line x1="32" y1="54.40" x2="480" y2="54.40" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="58.40" fill="#64748b" font-family="monospace" font-size="9">1.47</text>
+<line x1="32" y1="32.00" x2="480" y2="32.00" stroke="#1e293b" stroke-width="1"/>
+<text x="4" y="36.00" fill="#64748b" font-family="monospace" font-size="9">1.55</text>
+<circle cx="347.84" cy="161.56" r="4" fill="#fb7185"/>
+<path d="M319.19,137.74 L327.19,145.74 M327.19,137.74 L319.19,145.74" stroke="#38bdf8" stroke-width="1.5"/>
+<line x1="347.84" y1="161.56" x2="323.19" y2="141.74" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="352.84" y="158.56" fill="#f8fafc" font-family="monospace" font-size="8">shoulder.L</text>
+<circle cx="397.18" cy="213.35" r="4" fill="#fb7185"/>
+<path d="M376.20,194.75 L384.20,202.75 M384.20,194.75 L376.20,202.75" stroke="#38bdf8" stroke-width="1.5"/>
+<line x1="397.18" y1="213.35" x2="380.20" y2="198.75" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="402.18" y="210.35" fill="#f8fafc" font-family="monospace" font-size="8">elbow.L</text>
+<circle cx="425.29" cy="268.84" r="4" fill="#fb7185"/>
+<path d="M416.28,254.17 L424.28,262.17 M424.28,254.17 L416.28,262.17" stroke="#38bdf8" stroke-width="1.5"/>
+<line x1="425.29" y1="268.84" x2="420.28" y2="258.17" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="430.29" y="265.84" fill="#f8fafc" font-family="monospace" font-size="8">wrist.L</text>
+<circle cx="271.68" cy="265.86" r="4" fill="#fb7185"/>
+<path d="M304.85,264.06 L312.85,272.06 M312.85,264.06 L304.85,272.06" stroke="#38bdf8" stroke-width="1.5"/>
+<line x1="271.68" y1="265.86" x2="308.85" y2="268.06" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="276.68" y="262.86" fill="#f8fafc" font-family="monospace" font-size="8">hip.L</text>
+<circle cx="295.47" cy="351.42" r="4" fill="#fb7185"/>
+<path d="M310.23,357.22 L318.23,365.22 M318.23,357.22 L310.23,365.22" stroke="#38bdf8" stroke-width="1.5"/>
+<line x1="295.47" y1="351.42" x2="314.23" y2="361.22" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="300.47" y="348.42" fill="#f8fafc" font-family="monospace" font-size="8">knee.L</text>
+<circle cx="324.68" cy="437.44" r="4" fill="#fb7185"/>
+<path d="M314.71,442.33 L322.71,450.33 M322.71,442.33 L314.71,450.33" stroke="#38bdf8" stroke-width="1.5"/>
+<line x1="324.68" y1="437.44" x2="318.71" y2="446.33" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="329.68" y="434.44" fill="#f8fafc" font-family="monospace" font-size="8">ankle.L</text>
+<circle cx="164.16" cy="161.56" r="4" fill="#fb7185"/>
+<path d="M184.81,137.74 L192.81,145.74 M192.81,137.74 L184.81,145.74" stroke="#38bdf8" stroke-width="1.5"/>
+<line x1="164.16" y1="161.56" x2="188.81" y2="141.74" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="169.16" y="158.56" fill="#f8fafc" font-family="monospace" font-size="8">shoulder.R</text>
+<circle cx="114.82" cy="213.35" r="4" fill="#fb7185"/>
+<path d="M127.80,194.75 L135.80,202.75 M135.80,194.75 L127.80,202.75" stroke="#38bdf8" stroke-width="1.5"/>
+<line x1="114.82" y1="213.35" x2="131.80" y2="198.75" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="119.82" y="210.35" fill="#f8fafc" font-family="monospace" font-size="8">elbow.R</text>
+<circle cx="86.71" cy="268.84" r="4" fill="#fb7185"/>
+<path d="M87.72,254.17 L95.72,262.17 M95.72,254.17 L87.72,262.17" stroke="#38bdf8" stroke-width="1.5"/>
+<line x1="86.71" y1="268.84" x2="91.72" y2="258.17" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="91.71" y="265.84" fill="#f8fafc" font-family="monospace" font-size="8">wrist.R</text>
+<circle cx="240.32" cy="265.86" r="4" fill="#fb7185"/>
+<path d="M199.15,264.06 L207.15,272.06 M207.15,264.06 L199.15,272.06" stroke="#38bdf8" stroke-width="1.5"/>
+<line x1="240.32" y1="265.86" x2="203.15" y2="268.06" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="245.32" y="262.86" fill="#f8fafc" font-family="monospace" font-size="8">hip.R</text>
+<circle cx="216.53" cy="351.42" r="4" fill="#fb7185"/>
+<path d="M193.77,357.22 L201.77,365.22 M201.77,357.22 L193.77,365.22" stroke="#38bdf8" stroke-width="1.5"/>
+<line x1="216.53" y1="351.42" x2="197.77" y2="361.22" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="221.53" y="348.42" fill="#f8fafc" font-family="monospace" font-size="8">knee.R</text>
+<circle cx="187.32" cy="437.44" r="4" fill="#fb7185"/>
+<path d="M189.29,442.33 L197.29,450.33 M197.29,442.33 L189.29,450.33" stroke="#38bdf8" stroke-width="1.5"/>
+<line x1="187.32" y1="437.44" x2="193.29" y2="446.33" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="192.32" y="434.44" fill="#f8fafc" font-family="monospace" font-size="8">ankle.R</text>
+</svg>

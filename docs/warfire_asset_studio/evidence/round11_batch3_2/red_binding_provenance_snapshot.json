@@ -1,0 +1,27 @@
+{
+  "ui_like_without_diagnostic": {
+    "ok": false,
+    "code": "sample_diagnostic_missing",
+    "diagnostic_status": "completed",
+    "binding": {
+      "status": "structural_only",
+      "reason": "源 GLB 已含 18 骨/1 动作；已完成结构诊断，本批未执行 Blender 权重实机诊断"
+    }
+  },
+  "caller_supplied_diagnostic_no_blender_run": {
+    "http": 200,
+    "ok": true,
+    "code": "coverage_ready",
+    "coverage_eligible": true,
+    "diagnostic_status": "completed",
+    "binding": {
+      "status": "passed",
+      "content_sha256": "308694018a42d2c2d6d4bf6710fea32bbc1e0d853a108534eff34a5a7df24c79",
+      "bytes": 180700,
+      "rule_version": "was-test-asset-diagnostics-v1",
+      "reason": "caller supplied string"
+    },
+    "diagnostic_policy": "binding_required"
+  },
+  "has_server_side_provenance_token": false
+}

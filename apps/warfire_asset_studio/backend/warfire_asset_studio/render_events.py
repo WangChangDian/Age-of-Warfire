@@ -514,6 +514,7 @@ def sync_render_timeline(
         new_manifest["events_manifest"] = EVENTS_FILENAME
         new_manifest["events_hash"] = events_hash
         new_manifest["events_manifest_sha256"] = events_manifest_sha256
+        new_manifest["events_manifest_bytes"] = len(events_bytes)
         new_manifest["events_count"] = len(canonical_events)
         new_manifest["sounds"] = sound_entries
         new_manifest["sounds_count"] = len(sound_entries)

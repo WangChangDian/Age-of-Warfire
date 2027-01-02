@@ -13,17 +13,18 @@ import time
 from contextlib import ExitStack, asynccontextmanager
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from . import __version__, batch, db, generation, mounts
+from . import __version__, asset_governance, batch, db, generation, mounts, rig_calibration
 from .config import Settings, load_settings
-from .environment import ToolConfigError, probe_environment, tool_paths_config, update_tool_path_overrides
+from .environment import ToolConfigError, probe_environment, require_verified_blender_runtime, tool_paths_config, update_tool_path_overrides
 from .glb_inspect import inspect_glb, sha256_file
-from .importer import ImportRejected, import_glb_bytes
+from .importer import ImportRejected, import_glb_path
 from .pipeline import (
     JobRunner,
     _assert_derived_source_rest_ready,
@@ -39,11 +40,11 @@ from .templates import load_templates
 ALLOWED_IMPORT_KINDS = {"humanoid", "unit", "character", "building", "static", "environment", "mount", "vehicle", "chariot", "equipment"}
 STATIC_KINDS = {"building", "static", "environment"}
 HUMANOID_KINDS = {"humanoid", "unit", "character"}
-JOB_TYPES = {"inspect", "rig", "static_export", "equip", "action", "actions", "mesh_repair", "weight_edit", "bone_edit", "batch_item"}
+JOB_TYPES = {"inspect", "rig", "static_export", "equip", "action", "actions", "mesh_repair", "weight_edit", "bone_edit", "batch_item", "binding_diagnosis", "retarget_preview"}
 
 
 class JobCreateBody(BaseModel):
-    type: Literal["inspect", "rig", "static_export", "equip", "action", "actions", "mesh_repair", "weight_edit", "bone_edit"]
+    type: Literal["inspect", "rig", "static_export", "equip", "action", "actions", "mesh_repair", "weight_edit", "bone_edit", "retarget_preview"]
     asset_id: str = Field(min_length=1)
     params: dict[str, Any] = Field(default_factory=dict)
 
@@ -73,6 +74,39 @@ class BatchExecuteBody(BaseModel):
 
 class AssemblyBody(BaseModel):
     items: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class AssetGovernanceRegistrationBody(BaseModel):
+    sample_id: str | None = None
+    category: str = Field(min_length=1, max_length=80)
+    role: str = Field(min_length=1, max_length=80)
+    purpose: Literal["acceptance_coverage", "delivery_coverage", "diagnostic_only"] = "acceptance_coverage"
+    source: dict[str, Any] = Field(default_factory=dict)
+    authorization: dict[str, Any] = Field(default_factory=dict)
+    diagnostic_policy: Literal["structural", "binding_required"] = "structural"
+
+
+class GovernanceDiagnosisBody(BaseModel):
+    version_name: str | None = None
+    force: bool = False
+
+
+class RigCalibrationCreateBody(BaseModel):
+    version_name: str | None = None
+    template_id: str = "standard_humanoid_18"
+    auto_ground: bool = True
+    target_height: float | None = None
+    facing: Literal["front", "back"] = "front"
+
+
+class RigCalibrationUpdateBody(BaseModel):
+    markers: dict[str, Any] | None = None
+    options: dict[str, Any] | None = None
+    views_reviewed: list[str] | None = None
+    user_confirmed: bool | None = None
+    # Optional at the schema layer only so a missing revision is returned as
+    # the contractually required HTTP 409 instead of a generic 422.
+    revision: int | None = None
 
 
 class VersionPromotionBody(BaseModel):
@@ -116,6 +150,12 @@ class TimelinePutBody(BaseModel):
     action: str
     events: list[dict[str, Any]] = Field(default_factory=list)
     expected_revision: int | None = Field(default=None, ge=0)
+    revision: int | None = Field(default=None, ge=0)
+
+
+class RetargetMappingBody(BaseModel):
+    version: str | None = None
+    template_id: str | None = None
     revision: int | None = Field(default=None, ge=0)
 
 
@@ -233,11 +273,26 @@ def _inside_workspace(settings: Settings, path: Path) -> Path:
     return resolved
 
 
+def _precondition_headers(code: str, recovery: Any = None) -> dict[str, str]:
+    headers = {"X-WAS-Precondition-Code": str(code or "blocked")}
+    if isinstance(recovery, dict):
+        route = str(recovery.get("route") or "").strip()
+        action = str(recovery.get("action") or "").strip()
+        if route:
+            headers["X-WAS-Recovery-Route"] = quote(route, safe="/:")
+        if action:
+            headers["X-WAS-Recovery-Action"] = quote(action, safe="_-")
+    return headers
+
+
 def _raise_batch(exc: "batch.BatchError") -> None:
     detail: Any = exc.code
     if exc.details is not None:
         detail = {"code": exc.code, "message": str(exc), "details": exc.details}
-    raise HTTPException(status_code=exc.status, detail=detail) from exc
+    headers = _precondition_headers(exc.code, (exc.details or {}).get("recovery") if isinstance(exc.details, dict) else None)
+    if exc.code != "asset_version_busy" and not str(exc.code).startswith("sample_"):
+        headers.pop("X-WAS-Precondition-Code", None)
+    raise HTTPException(status_code=exc.status, detail=detail, headers=headers) from exc
 
 
 def _raise_precondition(result: dict[str, Any]) -> None:
@@ -245,7 +300,7 @@ def _raise_precondition(result: dict[str, Any]) -> None:
     raise HTTPException(
         status_code=409,
         detail=message,
-        headers={"X-WAS-Precondition-Code": str(result.get("code") or "blocked")},
+        headers=_precondition_headers(str(result.get("code") or "blocked"), result.get("recovery")),
     )
 
 
@@ -331,10 +386,78 @@ def _render_public(settings: Settings, record: dict[str, Any], *, detail: bool =
         item["events"] = manifest.get("events")
         item["atlas"] = manifest.get("atlas")
         item["mask_atlas"] = manifest.get("mask_atlas")
+        item["source_glb"] = manifest.get("source_glb")
+        item["dual_export"] = manifest.get("dual_export")
+        item["glb_godot"] = manifest.get("glb_godot")
     if record.get("id"):
         item["atlas_url"] = f"/api/renders/{record['id']}/file?kind=atlas"
         item["mask_atlas_url"] = f"/api/renders/{record['id']}/file?kind=mask_atlas"
+        item["model_glb_url"] = f"/api/renders/{record['id']}/file?kind=glb"
+        item["manifest_url"] = f"/api/renders/{record['id']}/file?kind=manifest"
+        item["events_url"] = f"/api/renders/{record['id']}/file?kind=events"
+        item["dual_export_url"] = f"/api/renders/{record['id']}/dual-export"
     return item
+
+
+def _validate_render_dual_package(settings: Settings, record: dict[str, Any]) -> dict[str, Any]:
+    """Validate a render record as a same-version dual-artifact bundle."""
+    from . import rendering
+
+    manifest_raw = str(record.get("manifest_path") or "")
+    if not manifest_raw or not Path(manifest_raw).is_file():
+        return {"ok": False, "errors": ["manifest_missing"], "checks": []}
+    manifest_path = Path(manifest_raw).resolve()
+    try:
+        manifest = _read_json_file(manifest_path)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "errors": [f"manifest_unreadable:{exc}"], "checks": []}
+    if not isinstance(manifest, dict):
+        return {"ok": False, "errors": ["manifest_not_object"], "checks": []}
+    binding_errors: list[str] = []
+    if str(record.get("state") or "") != "passed":
+        binding_errors.append("render_state_not_passed")
+    manifest_sha256 = sha256_file(manifest_path).lower()
+    anchored_manifest_sha256 = _render_manifest_anchor(record)
+    if not anchored_manifest_sha256:
+        binding_errors.append("manifest_anchor_missing")
+    elif anchored_manifest_sha256 != manifest_sha256:
+        binding_errors.append("manifest_anchor_mismatch")
+    version = db.get_version(settings, str(record.get("asset_id") or ""), str(record.get("source_version") or ""))
+    expected_sha: str | None = None
+    expected_bytes: int | None = None
+    if not version:
+        binding_errors.append("source_version_missing")
+    else:
+        glb_path_raw = str(version.get("glb_path") or "")
+        glb_path = Path(glb_path_raw) if glb_path_raw else None
+        if glb_path is None or not glb_path.is_file():
+            binding_errors.append("source_version_glb_missing")
+        else:
+            expected_sha = sha256_file(glb_path).lower()
+            expected_bytes = glb_path.stat().st_size
+            recorded = str(version.get("artifact_sha256") or "").lower()
+            if recorded and recorded != expected_sha:
+                binding_errors.append("source_version_glb_sha_mismatch")
+    validation = rendering.validate_dual_export_bundle(
+        manifest_path.parent, manifest,
+        expected_asset_id=str(record.get("asset_id") or ""),
+        expected_source_version=str(record.get("source_version") or ""),
+        expected_action=str(record.get("action") or ""),
+        expected_glb_sha256=expected_sha,
+        expected_glb_bytes=expected_bytes,
+        manifest_path=manifest_path,
+    )
+    if binding_errors:
+        validation["ok"] = False
+        validation["errors"] = binding_errors + list(validation.get("errors") or [])
+    validation["render_id"] = record.get("id")
+    validation["asset_id"] = record.get("asset_id")
+    validation["source_version"] = record.get("source_version")
+    validation["expected_source_glb_sha256"] = expected_sha
+    validation["manifest_sha256"] = manifest_sha256
+    validation["manifest_anchor_sha256"] = anchored_manifest_sha256
+    validation["manifest_bytes"] = manifest_path.stat().st_size
+    return validation
 
 
 def _version_duration_seconds(settings: Settings, asset_id: str, version_name: str, action: str) -> float:
@@ -659,17 +782,48 @@ def _validate_mask_edit_identity(
         raise HTTPException(status_code=409, detail="渲染目录归其他记录所有，无法原地编辑缓存别名")
 
 
+def _render_record_result(record: dict[str, Any]) -> dict[str, Any]:
+    raw = record.get("result")
+    if isinstance(raw, dict):
+        return dict(raw)
+    if isinstance(raw, str):
+        try:
+            parsed = json.loads(raw)
+        except json.JSONDecodeError:
+            return {}
+        return dict(parsed) if isinstance(parsed, dict) else {}
+    return {}
+
+
+def _render_manifest_anchor(record: dict[str, Any]) -> str:
+    raw = _render_record_result(record).get("manifest_sha256")
+    value = str(raw or "").strip().lower()
+    return value if len(value) == 64 else ""
+
+
+def _render_result_json_with_manifest(record: dict[str, Any], manifest_path: Path | str) -> str:
+    path = Path(manifest_path)
+    result = _render_record_result(record)
+    result["manifest_sha256"] = sha256_file(path)
+    result["manifest_bytes"] = path.stat().st_size
+    return json.dumps(result, ensure_ascii=False, separators=(",", ":"))
+
+
 def _update_render_record_paths(settings: Settings, render_id: str, target_dir: Path, manifest: dict[str, Any]) -> None:
     atlas = manifest.get("atlas") if isinstance(manifest.get("atlas"), dict) else {}
     mask_atlas = manifest.get("mask_atlas") if isinstance(manifest.get("mask_atlas"), dict) else {}
     godot = manifest.get("godot") if isinstance(manifest.get("godot"), dict) else {}
-    fields: dict[str, Any] = {"manifest_path": str(target_dir / "manifest.json")}
+    manifest_path = target_dir / "manifest.json"
+    fields: dict[str, Any] = {"manifest_path": str(manifest_path)}
     if atlas.get("path"):
         fields["atlas_path"] = str(_render_rel_path(target_dir, atlas["path"]))
     if mask_atlas.get("path"):
         fields["mask_atlas_path"] = str(_render_rel_path(target_dir, mask_atlas["path"]))
     report_name = str(godot.get("report") or "godot_sprite_report.json")
     fields["report_path"] = str(_render_rel_path(target_dir, report_name))
+    if manifest_path.is_file():
+        record = db.get_render_export(settings, render_id) or {}
+        fields["result_json"] = _render_result_json_with_manifest(record, manifest_path)
     db.update_render_export(settings, render_id, **fields)
 
 
@@ -701,6 +855,7 @@ def _recompute_render_cache_key(
         return None
     try:
         from . import pipeline as pipeline_module
+        from . import rendering as rendering_module
 
         glb_path = Path(str(version.get("glb_path") or ""))
         if not glb_path.is_file():
@@ -747,6 +902,9 @@ def _recompute_render_cache_key(
             "include_equipment_in_mask": bool(params.get("include_equipment_in_mask", False)),
             "samples": int(params.get("samples") or 8),
             "frame_count": int(params["frame_count"]) if params.get("frame_count") is not None else None,
+            "artifact_contract_version": rendering_module.DUAL_EXPORT_CONTRACT_VERSION,
+            "sprite_verify_rule_version": pipeline_module.GODOT_SPRITE_VERIFY_RULE_VERSION,
+            "glb_verify_rule_version": pipeline_module.GODOT_ANIMATION_VERIFY_RULE_VERSION,
         }
         events_list = manifest.get("events") if isinstance(manifest.get("events"), list) else []
         dependencies, sounds = pipeline_module._render_cache_dependencies(settings, events_list)
@@ -835,6 +993,18 @@ def _materialize_render_alias(
                         report_payload["render_id"] = render_id
                         _atomic_render_json(report_path, report_payload)
                         godot["report_sha256"] = sha256_file(report_path)
+            glb_godot = staged_manifest.get("glb_godot")
+            if isinstance(glb_godot, dict):
+                glb_report_name = str(glb_godot.get("report") or "godot_glb_report.json")
+                glb_report_path = _render_rel_path(staging, glb_report_name)
+                glb_report_payload = _read_json_file(glb_report_path) if glb_report_path.is_file() else None
+                if isinstance(glb_report_payload, dict):
+                    glb_report_payload["render_id"] = render_id
+                    _atomic_render_json(glb_report_path, glb_report_payload)
+                    glb_godot["report_sha256"] = sha256_file(glb_report_path)
+            dual = staged_manifest.get("dual_export")
+            if isinstance(dual, dict):
+                dual["render_id"] = render_id
             _atomic_render_json(staged_manifest_path, staged_manifest)
             os.replace(staging, target_dir)
             staging = None
@@ -892,7 +1062,11 @@ def _sync_render_timeline_events(
     target_dirs = sorted(groups, key=str)
     staged: list[tuple[Path, Path, Path]] = []
     old_record_fields = {
-        str(record["id"]): {"report_path": record.get("report_path"), "cache_key": record.get("cache_key")}
+        str(record["id"]): {
+            "report_path": record.get("report_path"),
+            "cache_key": record.get("cache_key"),
+            "result_json": json.dumps(_render_record_result(record), ensure_ascii=False, separators=(",", ":")),
+        }
         for group in groups.values() for record in group["records"]
     }
     try:
@@ -935,9 +1109,11 @@ def _sync_render_timeline_events(
                             settings, record, asset_id=asset_id, version_name=version_name,
                             action=action, manifest=synced_manifest,
                         )
+                        synced_manifest_path = out_dir / groups[out_dir]["manifest_path"].name
                         db.update_render_export(
                             settings, record["id"],
                             report_path=str(out_dir / "godot_sprite_report.json"),
+                            result_json=_render_result_json_with_manifest(record, synced_manifest_path),
                             error_message=None,
                             **(
                                 {"cache_key": next_cache_key}
@@ -1156,6 +1332,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="资产不存在")
         result = _asset_public(settings, asset, detail=True)
         result["preconditions"] = batch.precondition_bundle(settings, asset_id)
+        result["governance"] = asset_governance.asset_status(settings, asset_id)
         return result
 
     @api.get("/assets/{asset_id}/preconditions")
@@ -1163,6 +1340,436 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not db.get_asset(settings, asset_id):
             raise HTTPException(status_code=404, detail="资产不存在")
         return batch.precondition_bundle(settings, asset_id, version)
+
+    def _retarget_public(asset: dict[str, Any], version: dict[str, Any]) -> dict[str, Any]:
+        from . import skeleton_retarget
+
+        templates = load_templates(settings.templates_path)
+        resolved = str(version.get("version") or "")
+        glb_path = Path(str(version.get("glb_path") or ""))
+        response: dict[str, Any] = {
+            "asset_id": asset["id"],
+            "version": resolved,
+            "template_id": skeleton_retarget.TARGET_HUMANOID_TEMPLATE,
+            "supported_actions": list(skeleton_retarget.RETARGET_PREVIEW_ACTIONS),
+            "preview_versions": [],
+        }
+        record = db.get_retarget_mapping(settings, asset["id"])
+        if record:
+            response["record"] = {
+                key: record.get(key) for key in (
+                    "asset_id", "asset_version", "content_sha256", "content_bytes", "template_id",
+                    "rule_version", "correction_version", "source_joint_count",
+                    "source_joint_names_sha256", "mapped_count", "total_roles", "status",
+                    "report_sha256", "revision", "created_at", "updated_at",
+                )
+            }
+        else:
+            response["record"] = None
+        if not glb_path.is_file():
+            response.update({"status": "blocked", "mapping_state": "blocked",
+                             "message": "源版本 GLB 文件缺失",
+                             "analysis": None, "gate": {"ok": False, "code": "missing_source", "message": "源版本 GLB 文件缺失"},
+                             "preview_precondition": {"ok": False, "code": "missing_source"}})
+            return response
+        try:
+            report = skeleton_retarget.analyze_skeleton_mapping(
+                glb_path, templates, template_id=skeleton_retarget.TARGET_HUMANOID_TEMPLATE,
+            )
+        except ValueError as exc:
+            response.update({"status": "blocked", "mapping_state": "blocked",
+                             "message": f"源 GLB 无法分析骨架映射: {exc}",
+                             "analysis": None,
+                             "gate": {"ok": False, "code": "retarget_source_not_skinned", "message": str(exc)},
+                             "preview_precondition": {"ok": False, "code": "retarget_source_not_skinned", "message": str(exc)}})
+            return response
+        gate = skeleton_retarget.mapping_record_state(
+            record,
+            asset_version=resolved,
+            actual_sha256=str((report.get("source") or {}).get("glb_sha256") or ""),
+            actual_bytes=int((report.get("source") or {}).get("bytes") or 0),
+            joint_names=list((report.get("source") or {}).get("joint_names") or []),
+            template_id=skeleton_retarget.TARGET_HUMANOID_TEMPLATE,
+        )
+        response["analysis"] = skeleton_retarget.summarize_retarget_report(report)
+        response["gate"] = gate
+        response["status"] = report.get("status")
+        if report.get("status") != "mapped":
+            response["mapping_state"] = "blocked"
+            response["message"] = "；".join(str(item.get("message") or "") for item in (report.get("blockers") or [])[:3])
+        elif not gate.get("ok"):
+            response["mapping_state"] = gate.get("state") or "stale"
+            response["message"] = gate.get("message") or ""
+        else:
+            response["mapping_state"] = "current"
+            response["message"] = ""
+        precondition = batch.retarget_preview_precondition(
+            settings, asset["id"], {"source_version": resolved},
+            version_name=resolved, check_tools=False,
+        )
+        response["preview_precondition"] = {
+            "ok": bool(precondition.get("ok")),
+            "code": precondition.get("code"),
+            "message": precondition.get("message") or "",
+            "recovery": precondition.get("recovery"),
+            "details": precondition.get("details"),
+        }
+        detail = db.get_asset(settings, asset["id"]) or asset
+        previews: list[dict[str, Any]] = []
+        for row in detail.get("versions") or []:
+            if row.get("operation") != "retarget_preview":
+                continue
+            manifest = _read_json_file(row.get("manifest_path")) or {}
+            retarget = manifest.get("retarget") if isinstance(manifest, dict) else {}
+            retarget = retarget if isinstance(retarget, dict) else {}
+            previews.append({
+                "version": row.get("version"),
+                "state": row.get("state"),
+                "parent_version": row.get("parent_version"),
+                "created_at": row.get("created_at"),
+                "glb_url": f"/api/assets/{asset['id']}/versions/{row.get('version')}/file",
+                "preview_actions": retarget.get("preview_actions") or [],
+                "original_actions": retarget.get("original_actions") or [],
+                "correction": retarget.get("correction"),
+                "correction_applied": retarget.get("correction_applied"),
+                "godot_geometry": retarget.get("godot_geometry"),
+                "validation": retarget.get("validation"),
+                "godot_deformation": retarget.get("godot_deformation"),
+                "mapping_sha256": retarget.get("mapping_sha256"),
+                "state_label": "预览候选（未发布）" if row.get("state") == "candidate" else str(row.get("state")),
+            })
+        response["preview_versions"] = previews
+        response["candidate_version"] = previews[-1]["version"] if previews else None
+        return response
+
+    @api.get("/assets/{asset_id}/retarget")
+    def asset_retarget_status(asset_id: str, version: str | None = None):
+        asset = db.get_asset(settings, asset_id)
+        if not asset:
+            raise HTTPException(status_code=404, detail="资产不存在")
+        resolved = version or str(asset.get("latest_version") or "")
+        row = db.get_version(settings, asset_id, resolved) if resolved else None
+        if not row:
+            raise HTTPException(status_code=404, detail="版本不存在")
+        return _retarget_public(asset, row)
+
+    @api.put("/assets/{asset_id}/retarget/mapping")
+    def save_retarget_mapping(asset_id: str, body: RetargetMappingBody):
+        from . import skeleton_retarget
+
+        asset = db.get_asset(settings, asset_id)
+        if not asset:
+            raise HTTPException(status_code=404, detail="资产不存在")
+        resolved = str(body.version or asset.get("latest_version") or "")
+        row = db.get_version(settings, asset_id, resolved) if resolved else None
+        if not row:
+            raise HTTPException(status_code=404, detail="版本不存在")
+        template_id = str(body.template_id or skeleton_retarget.TARGET_HUMANOID_TEMPLATE)
+        if template_id != skeleton_retarget.TARGET_HUMANOID_TEMPLATE:
+            raise HTTPException(status_code=400, detail={"code": "retarget_template_unsupported", "message": f"不支持的骨架模板: {template_id}"})
+        glb_path = Path(str(row.get("glb_path") or ""))
+        if not glb_path.is_file():
+            raise HTTPException(status_code=409, detail={"code": "retarget_source_missing", "message": "源版本 GLB 文件缺失"})
+        templates = load_templates(settings.templates_path)
+        try:
+            report = skeleton_retarget.analyze_skeleton_mapping(glb_path, templates, template_id=template_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail={"code": "retarget_source_not_skinned", "message": f"源 GLB 无法分析骨架映射: {exc}"}) from exc
+        existing = db.get_retarget_mapping(settings, asset_id)
+        current_revision = int(existing["revision"]) if existing else 0
+        requested = body.revision if body.revision is not None else (0 if existing is None else None)
+        if requested is None:
+            raise HTTPException(status_code=409, detail={
+                "code": "retarget_mapping_revision_required",
+                "message": f"已存在骨架映射记录（revision={current_revision}），更新必须携带当前 revision",
+                "current_revision": current_revision,
+            })
+        if int(requested) != current_revision:
+            raise HTTPException(status_code=409, detail={
+                "code": "retarget_mapping_revision_conflict",
+                "message": f"骨架映射版本已变化: expected={requested}, current={current_revision}",
+                "current_revision": current_revision,
+            })
+        if report.get("status") != "mapped":
+            return {
+                "ok": False,
+                "status": "blocked",
+                "mapping_state": "blocked",
+                "version": resolved,
+                "revision": current_revision,
+                "record": existing,
+                "analysis": skeleton_retarget.summarize_retarget_report(report),
+                "message": "；".join(str(item.get("message") or "") for item in (report.get("blockers") or [])[:3]),
+            }
+        source = report.get("source") or {}
+        try:
+            record = db.upsert_retarget_mapping(
+                settings,
+                asset_id=asset_id,
+                asset_version=resolved,
+                content_sha256=str(source.get("glb_sha256") or ""),
+                content_bytes=int(source.get("bytes") or 0),
+                template_id=template_id,
+                rule_version=skeleton_retarget.RETARGET_RULE_VERSION,
+                correction_version=skeleton_retarget.RETARGET_CORRECTION_VERSION,
+                source_joint_count=int(source.get("joint_count") or 0),
+                source_joint_names_sha256=str(source.get("joint_names_sha256") or ""),
+                mapped_count=int(report.get("mapped_count") or 0),
+                total_roles=int(report.get("total_roles") or 0),
+                status="mapped",
+                report_sha256=str(report.get("mapping_sha256") or ""),
+                report=report,
+                expected_revision=current_revision,
+            )
+        except db.StaleRevisionError as exc:
+            raise HTTPException(status_code=409, detail={"code": "retarget_mapping_revision_conflict", "message": str(exc)}) from exc
+        return {"ok": True, "status": "mapped", "mapping_state": "current", "version": resolved, "record": record, **_retarget_public(asset, row)}
+
+    @api.get("/assets/{asset_id}/governance")
+    def asset_governance_detail(asset_id: str, version_name: str | None = None):
+        try:
+            return asset_governance.asset_status(settings, asset_id, version_name=version_name)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="资产不存在") from exc
+
+    @api.put("/assets/{asset_id}/governance")
+    def register_asset_governance(asset_id: str, body: AssetGovernanceRegistrationBody):
+        try:
+            registration = asset_governance.register_asset(settings, asset_id, body.model_dump())
+            governance = asset_governance.asset_status(settings, asset_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="资产不存在") from exc
+        except asset_governance.GovernanceError as exc:
+            raise HTTPException(status_code=409, detail={"code": exc.code, "message": str(exc)}) from exc
+        return {"registration": registration, "governance": governance}
+
+    @api.delete("/assets/{asset_id}/governance")
+    def unregister_asset_governance(asset_id: str):
+        try:
+            deleted = asset_governance.unregister_asset(settings, asset_id)
+            governance = asset_governance.asset_status(settings, asset_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="资产不存在") from exc
+        return {"deleted": deleted, "governance": governance}
+
+    @api.delete("/assets/{asset_id}/governance/tags")
+    def remove_asset_coverage_tags(asset_id: str):
+        try:
+            tags = asset_governance.remove_coverage_tags(settings, asset_id)
+            governance = asset_governance.asset_status(settings, asset_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="资产不存在") from exc
+        return {"tags": tags, "governance": governance}
+
+    def _binding_diagnoses_payload(asset_id: str, version_name: str) -> dict[str, Any]:
+        version = db.get_version(settings, asset_id, version_name) if version_name else None
+        glb_path = Path(str(version["glb_path"])) if version and version.get("glb_path") else None
+        records = db.list_binding_diagnoses(
+            settings, asset_id=asset_id, asset_version=version_name or None,
+        )
+        described = [
+            asset_governance.describe_binding_diagnosis(
+                settings, record, asset_id=asset_id, asset_version=version_name or str(record.get("asset_version") or ""),
+                glb_path=glb_path,
+            )
+            for record in records
+        ]
+        current = asset_governance.binding_diagnosis_status(
+            settings, asset_id=asset_id, asset_version=version_name, glb_path=glb_path,
+        )
+        return {
+            "asset_id": asset_id,
+            "version": version_name,
+            "latest": current,
+            "diagnoses": described,
+        }
+
+    @api.get("/assets/{asset_id}/governance/diagnoses")
+    def asset_governance_diagnoses(asset_id: str, version_name: str | None = None):
+        asset = db.get_asset(settings, asset_id)
+        if not asset:
+            raise HTTPException(status_code=404, detail="资产不存在")
+        resolved = str(version_name or asset.get("latest_version") or "")
+        return _binding_diagnoses_payload(asset_id, resolved)
+
+    @api.post("/assets/{asset_id}/governance/diagnose")
+    def create_binding_diagnosis(asset_id: str, body: GovernanceDiagnosisBody | None = None):
+        asset = db.get_asset(settings, asset_id)
+        if not asset:
+            raise HTTPException(status_code=404, detail="资产不存在")
+        version_name = str((body.version_name if body else None) or asset.get("latest_version") or "")
+        version = db.get_version(settings, asset_id, version_name) if version_name else None
+        if version is None:
+            source = db.source_version(settings, asset_id)
+            if source:
+                version = source
+                version_name = str(source.get("version") or version_name)
+        if not version or not version.get("glb_path") or not Path(str(version["glb_path"])).is_file():
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "binding_diagnosis_source_missing", "message": "资产没有可诊断的 GLB 源版本"},
+            )
+        glb_path = Path(str(version["glb_path"]))
+        actual_sha = sha256_file(glb_path)
+        actual_bytes = int(glb_path.stat().st_size)
+        current = asset_governance.binding_diagnosis_status(
+            settings, asset_id=asset_id, asset_version=version_name, glb_path=glb_path,
+        )
+        force = bool(body.force) if body is not None else False
+        payload = _binding_diagnoses_payload(asset_id, version_name)
+        if current.get("valid") and not force:
+            return {"job": None, "reused_active_job": False, "reused_existing_diagnosis": True, **payload}
+        for existing in db.list_jobs(settings, asset_id=asset_id):
+            if existing.get("type") != asset_governance.BINDING_DIAGNOSIS_JOB_TYPE:
+                continue
+            if existing.get("state") not in {"queued", "running"}:
+                continue
+            existing_params = existing.get("params") if isinstance(existing.get("params"), dict) else {}
+            if str(existing_params.get("asset_version") or existing_params.get("source_version") or "") == version_name:
+                return {
+                    "job": _job_public(settings, existing, detail=True),
+                    "reused_active_job": True,
+                    "reused_existing_diagnosis": False,
+                    **payload,
+                }
+        try:
+            require_verified_blender_runtime(settings)
+        except RuntimeError as exc:
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "blender_runtime_unavailable", "message": str(exc)},
+            ) from exc
+        job = db.create_job(
+            settings,
+            asset_id=asset_id,
+            type=asset_governance.BINDING_DIAGNOSIS_JOB_TYPE,
+            params={
+                "source_version": version_name,
+                "asset_version": version_name,
+                "expected_sha256": actual_sha,
+                "expected_bytes": actual_bytes,
+                "template_id": "standard_humanoid_18",
+            },
+        )
+        return {
+            "job": _job_public(settings, job, detail=True),
+            "reused_active_job": False,
+            "reused_existing_diagnosis": False,
+            **payload,
+        }
+
+    @api.post("/assets/{asset_id}/rig-calibration")
+    def prepare_rig_calibration(asset_id: str, body: RigCalibrationCreateBody | None = None):
+        asset = db.get_asset(settings, asset_id)
+        if not asset:
+            raise HTTPException(status_code=404, detail="资产不存在")
+        if str(asset.get("kind") or "").lower() in {"building", "static", "environment"}:
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "static_asset_no_rig_calibration", "message": "静态建筑/环境资产无需绑前校准"},
+            )
+        requested = str((body.version_name if body else None) or asset.get("latest_version") or "")
+        version = db.get_version(settings, asset_id, requested) if requested else None
+        if version is None:
+            version = db.source_version(settings, asset_id)
+            requested = str((version or {}).get("version") or requested)
+        if not version or not version.get("glb_path") or not Path(str(version["glb_path"])).is_file():
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "rig_calibration_source_missing", "message": "当前资产版本没有可校准的 GLB 文件"},
+            )
+        try:
+            draft = rig_calibration.prepare_draft(
+                settings,
+                asset=asset,
+                version=version,
+                version_name=requested,
+                template_id=str(body.template_id if body else "standard_humanoid_18"),
+                auto_ground=bool(body.auto_ground) if body else True,
+                target_height=body.target_height if body else None,
+                facing=str(body.facing if body else "front"),
+            )
+        except (RuntimeError, ValueError) as exc:
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "rig_calibration_preview_failed", "message": str(exc)},
+            ) from exc
+        return draft
+
+    @api.get("/assets/{asset_id}/rig-calibration")
+    def list_rig_calibration(asset_id: str, version_name: str | None = None):
+        if not db.get_asset(settings, asset_id):
+            raise HTTPException(status_code=404, detail="资产不存在")
+        drafts = db.list_rig_calibration_drafts(settings, asset_id=asset_id, asset_version=version_name)
+        return {"asset_id": asset_id, "drafts": [rig_calibration.draft_public(item) for item in drafts]}
+
+    @api.get("/assets/{asset_id}/rig-calibration/{draft_id}")
+    def get_rig_calibration(asset_id: str, draft_id: str):
+        draft = db.get_rig_calibration_draft(settings, draft_id)
+        if not draft or str(draft.get("asset_id") or "") != asset_id:
+            raise HTTPException(status_code=404, detail="绑前校准草稿不存在")
+        return rig_calibration.draft_public(draft)
+
+    @api.put("/assets/{asset_id}/rig-calibration/{draft_id}")
+    def update_rig_calibration(asset_id: str, draft_id: str, body: RigCalibrationUpdateBody):
+        draft = db.get_rig_calibration_draft(settings, draft_id)
+        if not draft or str(draft.get("asset_id") or "") != asset_id:
+            raise HTTPException(status_code=404, detail="绑前校准草稿不存在")
+        if body.revision is None:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "code": "rig_calibration_revision_required",
+                    "message": "绑前校准草稿更新必须提供 revision，请刷新草稿后再保存",
+                },
+            )
+        try:
+            updated = rig_calibration.update_draft(
+                settings,
+                draft=draft,
+                markers=body.markers,
+                options=body.options,
+                views_reviewed=body.views_reviewed,
+                user_confirmed=body.user_confirmed,
+                revision=body.revision,
+            )
+        except ValueError as exc:
+            message = str(exc)
+            code = (
+                "rig_calibration_revision_conflict"
+                if "revision" in message.lower() or "已被更新" in message
+                else "rig_calibration_update_rejected"
+            )
+            raise HTTPException(
+                status_code=409,
+                detail={"code": code, "message": message},
+            ) from exc
+        return updated
+
+    @api.delete("/assets/{asset_id}/rig-calibration/{draft_id}")
+    def cancel_rig_calibration(asset_id: str, draft_id: str):
+        draft = db.get_rig_calibration_draft(settings, draft_id)
+        if not draft or str(draft.get("asset_id") or "") != asset_id:
+            raise HTTPException(status_code=404, detail="绑前校准草稿不存在")
+        return rig_calibration.cancel_draft(settings, draft)
+
+    @api.get("/governance/ledger")
+    def governance_ledger():
+        return asset_governance.evaluate_ledger(settings)
+
+    @api.get("/governance/summary")
+    def governance_summary():
+        report = asset_governance.evaluate_ledger(settings)
+        return {
+            "ok": report.get("ok"),
+            "delivery_ready": report.get("delivery_ready"),
+            "summary": report.get("summary"),
+            "blockers": report.get("blockers"),
+            "blocker_details": report.get("blocker_details"),
+            "coverage_matrix": report.get("coverage_matrix"),
+            "diagnostic_policy_by_category": report.get("diagnostic_policy_by_category"),
+            "binding_diagnosis_rule_version": report.get("binding_diagnosis_rule_version"),
+        }
 
     @api.post("/assets/import")
     async def import_asset(
@@ -1177,11 +1784,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         content_length = request.headers.get("content-length")
         if content_length and int(content_length) > settings.max_upload_bytes:
             raise HTTPException(status_code=413, detail="GLB 超过大小上限")
-        raw = await request.body()
         tag_list = [item.strip() for item in (tags or "").split(",") if item.strip()]
+        temp_dir = settings.workspace_root / "tmp"
+        temp_dir.mkdir(parents=True, exist_ok=True)
+        temp_path = temp_dir / f"{db.new_id('upload')}.glb"
         try:
-            result = import_glb_bytes(
-                settings, raw, filename=filename, name=name, kind=kind,
+            total_bytes = 0
+            with temp_path.open("wb") as handle:
+                async for chunk in request.stream():
+                    if not chunk:
+                        continue
+                    total_bytes += len(chunk)
+                    if total_bytes > settings.max_upload_bytes:
+                        raise ImportRejected("GLB 超过大小上限")
+                    handle.write(chunk)
+            if total_bytes <= 0:
+                raise ImportRejected("上传内容为空")
+            result = await asyncio.to_thread(
+                import_glb_path, settings, temp_path,
+                filename=filename, name=name, kind=kind,
                 civilization=civilization, unit_type=unit_type, tags=tag_list,
             )
         except ImportRejected as exc:
@@ -1190,6 +1811,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if exc.report:
                 body["inspection"] = compact_inspection(exc.report)
             return JSONResponse(status_code=status, content=body)
+        finally:
+            temp_path.unlink(missing_ok=True)
         return {
             "asset": _asset_public(settings, result["asset"], detail=True),
             "inspection": compact_inspection(result["inspection"]),
@@ -1518,8 +2141,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="渲染记录不存在")
         return _render_public(settings, record, detail=True)
 
+    @api.get("/renders/{render_id}/dual-export")
+    def render_dual_export(render_id: str):
+        record = db.get_render_export(settings, render_id)
+        if not record:
+            raise HTTPException(status_code=404, detail="渲染记录不存在")
+        manifest_raw = str(record.get("manifest_path") or "")
+        if not manifest_raw:
+            raise HTTPException(status_code=409, detail={"code": "dual_export_unavailable", "message": "渲染 manifest 尚未生成"})
+        from .render_events import render_edit_lock
+        lock_dir = Path(manifest_raw).resolve().parent
+        with render_edit_lock(lock_dir):
+            fresh = db.get_render_export(settings, render_id) or record
+            return _validate_render_dual_package(settings, fresh)
+
     @api.get("/renders/{render_id}/file")
-    def render_file(render_id: str, kind: str = "atlas", direction: str | None = None, frame: int | None = None, action: str | None = None):
+    def render_file(render_id: str, kind: str = "atlas", direction: str | None = None, frame: int | None = None, action: str | None = None, sound_id: str | None = None):
+        from . import rendering
+
         record = db.get_render_export(settings, render_id)
         if not record:
             raise HTTPException(status_code=404, detail="渲染记录不存在")
@@ -1544,13 +2183,47 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 raise HTTPException(status_code=409, detail="渲染记录的 action 与 manifest 不一致")
             if action is not None and str(action) != manifest_action:
                 raise HTTPException(status_code=400, detail="action 与渲染 manifest 不一致")
+            if kind in {"manifest", "glb", "events", "sound"}:
+                if str(manifest.get("artifact_contract_version") or "") != rendering.DUAL_EXPORT_CONTRACT_VERSION:
+                    raise HTTPException(status_code=409, detail={"code": "dual_export_unavailable", "message": "该渲染不是同版本双产物包"})
+                validation = _validate_render_dual_package(settings, record)
+                if not validation.get("ok"):
+                    raise HTTPException(
+                        status_code=409,
+                        detail={"code": "dual_export_invalid", "message": "；".join(str(x) for x in (validation.get("errors") or ["双产物校验失败"]))[:1200], "details": validation},
+                    )
+                if kind == "manifest":
+                    return Response(content=Path(manifest_path).read_bytes(), media_type="application/json")
             artifact: Any
+            media_type = "image/png"
             if kind == "atlas":
                 path_str = record.get("atlas_path")
                 artifact = manifest.get("atlas")
             elif kind == "mask_atlas":
                 path_str = record.get("mask_atlas_path")
                 artifact = manifest.get("mask_atlas")
+            elif kind == "glb":
+                artifact = manifest.get("source_glb")
+                if not isinstance(artifact, dict) or not artifact.get("path"):
+                    raise HTTPException(status_code=409, detail={"code": "dual_export_invalid", "message": "双产物缺少 GLB 产物条目"})
+                path_str = str(Path(manifest_path).parent / str(artifact["path"]))
+                media_type = "model/gltf-binary"
+            elif kind == "events":
+                artifact = {
+                    "path": str(manifest.get("events_manifest") or "events.json"),
+                    "sha256": manifest.get("events_manifest_sha256"),
+                    "bytes": manifest.get("events_manifest_bytes"),
+                }
+                path_str = str(Path(manifest_path).parent / artifact["path"])
+                media_type = "application/json"
+            elif kind == "sound":
+                if not sound_id:
+                    raise HTTPException(status_code=400, detail="sound 文件需要 sound_id")
+                artifact = next((item for item in (manifest.get("sounds") or []) if isinstance(item, dict) and str(item.get("id") or "") == str(sound_id)), None)
+                if not isinstance(artifact, dict) or not artifact.get("path"):
+                    raise HTTPException(status_code=404, detail="打包音效不存在")
+                path_str = str(Path(manifest_path).parent / str(artifact["path"]))
+                media_type = "audio/wav"
             elif kind in {"frame", "mask_frame"}:
                 if not direction or frame is None:
                     raise HTTPException(status_code=400, detail="帧文件需要 direction 与 frame")
@@ -1580,7 +2253,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 or hashlib.sha256(payload).hexdigest() != expected_sha
             ):
                 raise HTTPException(status_code=409, detail="渲染产物校验失败：SHA-256 或字节数不一致")
-        return Response(content=payload, media_type="image/png")
+        return Response(content=payload, media_type=media_type)
 
     @api.post("/renders/{render_id}/retry")
     def retry_render(render_id: str):
@@ -1590,6 +2263,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         job_id = record.get("job_id")
         if not job_id:
             raise HTTPException(status_code=409, detail="渲染记录没有任务")
+        current_job = db.get_job(settings, str(job_id))
+        if current_job:
+            gate = batch.retry_precondition(settings, current_job)
+            if not gate.get("ok") and str(gate.get("code") or "") == "asset_version_busy":
+                _raise_precondition(gate)
         try:
             job = db.create_retry_job(settings, job_id)
         except KeyError as exc:
@@ -1692,6 +2370,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 out_img.save(staged_mask_path, format="PNG")
                 entry["mask"]["sha256"] = sha256_file(staged_mask_path)
                 entry["mask"]["bytes"] = staged_mask_path.stat().st_size
+                entry["mask_stats"] = rendering._mask_region_stats(out_img)
                 cells: list[list[Any]] = []
                 directions = manifest["profile"]["directions"]
                 frame_count = int(manifest["profile"]["frame_count"])
@@ -1713,6 +2392,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     overrides.append(key)
                 manifest["mask_overrides"] = overrides
                 manifest["mask_edited_at"] = db.utc_now()
+                if str(manifest.get("artifact_contract_version") or "") == rendering.DUAL_EXPORT_CONTRACT_VERSION:
+                    all_mask_stats = [
+                        frame_entry.get("mask_stats")
+                        for d in directions for frame_entry in (manifest.get("frames") or {}).get(d, [])
+                        if isinstance(frame_entry, dict) and isinstance(frame_entry.get("mask_stats"), dict)
+                    ]
+                    if len(all_mask_stats) == len(directions) * frame_count:
+                        manifest["mask_stats"] = {
+                            "frames_checked": len(all_mask_stats),
+                            "frames_with_forbidden_region": sum(1 for item in all_mask_stats if int(item.get("forbidden_pixels", 0)) > 0),
+                            "frames_with_tintable_region": sum(1 for item in all_mask_stats if int(item.get("tintable_pixels", 0)) > 0),
+                            "min_forbidden_pixels": min(int(item.get("forbidden_pixels", 0)) for item in all_mask_stats),
+                            "min_tintable_pixels": min(int(item.get("tintable_pixels", 0)) for item in all_mask_stats),
+                            "forbidden_threshold_luminance": 8,
+                            "tintable_threshold_luminance": 32,
+                        }
                 quality = rendering.validate_render_output(staging, manifest)
                 manifest["quality"] = quality
                 _atomic_render_json(staged_manifest, manifest)
@@ -1741,6 +2436,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     db.update_render_export(
                         settings, render_id,
                         report_path=str(out_dir / "godot_sprite_report.json"),
+                        result_json=_render_result_json_with_manifest(record, out_dir / manifest_path.name),
                         error_message=None,
                     )
                 except Exception:
@@ -1801,8 +2497,33 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @api.put("/assets/{asset_id}/versions/{version}/timeline")
     def put_timeline(asset_id: str, version: str, body: TimelinePutBody):
-        if not db.get_version(settings, asset_id, version):
+        version_row = db.get_version(settings, asset_id, version)
+        if not version_row:
             raise HTTPException(status_code=404, detail="版本不存在")
+        # A version that owns animation clips may only receive timeline events for its
+        # own clips.  Candidate-only clips (e.g. was_retarget_walk on a retarget preview
+        # candidate) must never be written into the original published/imported version.
+        known_actions: list[str] = []
+        manifest = _read_json_file(version_row.get("manifest_path")) or {}
+        if isinstance(manifest, dict):
+            inspection_payload = manifest.get("inspection") if isinstance(manifest.get("inspection"), dict) else {}
+            animations_payload = inspection_payload.get("animations") if isinstance(inspection_payload.get("animations"), dict) else {}
+            known_actions = [str(name) for name in (animations_payload.get("names") or [])]
+            if not known_actions and isinstance(manifest.get("actions"), list):
+                known_actions = [str(name) for name in manifest.get("actions") or []]
+        if not known_actions and version_row.get("report_path"):
+            report_payload = _read_json_file(version_row.get("report_path"))
+            if isinstance(report_payload, dict):
+                animations_payload = report_payload.get("animations") if isinstance(report_payload.get("animations"), dict) else {}
+                known_actions = [str(name) for name in (animations_payload.get("names") or [])]
+        if known_actions and body.action != "static" and body.action not in known_actions:
+            raise HTTPException(status_code=409, detail={
+                "code": "timeline_action_not_found",
+                "message": f"版本 {version} 不包含动作片段 {body.action}，不能写入时间轴事件；候选预览片段只存在于候选版本，不会写入原版本",
+                "version": version,
+                "action": body.action,
+                "known_actions": known_actions,
+            })
         duration = _version_duration_seconds(settings, asset_id, version, body.action)
         if duration <= 0:
             duration = 1.0
@@ -2251,7 +2972,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         params = dict(body.params)
         if body.type != "inspect":
             if not params.get("source_version"):
-                params["source_version"] = batch.resolve_source_version_name(settings, asset, body.type, params)
+                if body.type == "retarget_preview":
+                    params["source_version"] = str(asset.get("latest_version") or "")
+                else:
+                    params["source_version"] = batch.resolve_source_version_name(settings, asset, body.type, params)
             if body.type == "bone_edit":
                 try:
                     params.update(batch.normalize_bone_edit_params(params))
@@ -2262,6 +2986,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     params["strokes"] = batch.normalize_weight_strokes(params.get("strokes"))
                 except RuntimeError as exc:
                     _raise_precondition(batch._precondition_blocked("invalid_weight_edit", str(exc)))
+            if body.type == "retarget_preview":
+                # Specific retarget gate first: blocked skeletons, missing/stale
+                # mappings and unsupported actions report their own precise code
+                # (still before any job row is created).
+                retarget_gate = batch.retarget_preview_precondition(
+                    settings, body.asset_id, params,
+                    version_name=str(params.get("source_version") or ""),
+                )
+                if not retarget_gate.get("ok"):
+                    _raise_precondition(retarget_gate)
             result = batch.operation_precondition(
                 settings,
                 body.asset_id,

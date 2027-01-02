@@ -188,6 +188,18 @@ async function locateAndFix(): Promise<void> {
   const job = selectedJob.value
   if (!job) return
   const recovery = retryRecovery.value
+  if (recovery?.action === 'wait_refresh') {
+    busyAction.value = 'refresh'
+    try {
+      await Promise.all([loadJobs(), refreshJob(job.id)])
+      pushToast('已刷新任务状态；若同版本任务仍在执行，请等待完成后再重试', 'info', 4200)
+    } catch (error) {
+      pushToast(error instanceof Error ? error.message : String(error), 'error', 4200)
+    } finally {
+      busyAction.value = ''
+    }
+    return
+  }
   if (recovery?.route) {
     await router.push(recovery.route)
     return
@@ -446,7 +458,7 @@ onBeforeUnmount(() => {
         </div>
         <div class="task-actions">
           <div class="row task-action-row">
-            <button class="btn btn-sm" type="button" :disabled="!selectedJob.asset_id && !retryRecovery" @click="locateAndFix"><Icon name="focus" :size="14" /> {{ fixLabel }}</button>
+            <button class="btn btn-sm" type="button" :disabled="Boolean(busyAction) || (!selectedJob.asset_id && !retryRecovery)" @click="locateAndFix"><Icon name="focus" :size="14" /> {{ fixLabel }}</button>
             <button v-if="canCancel" class="btn btn-sm btn-danger" type="button" :disabled="busyAction === 'cancel'" @click="doCancel"><Icon name="x" :size="14" /> 取消任务</button>
             <button v-else class="btn btn-sm btn-primary" type="button" :disabled="!canRetry || busyAction === 'retry'" :title="retryIssue || (canRetry ? '从最后检查点继续' : '仅失败/中断/取消任务可重试')" @click="doRetry"><Icon name="refresh" :size="14" /> {{ busyAction === 'retry' ? '重试中…' : '重试' }}</button>
           </div>

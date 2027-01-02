@@ -28,6 +28,7 @@ UPPER_BODY_BONES = (
 )
 POSITION_TOLERANCE_M = 1e-3
 UPPER_BODY_ROTATION_TOLERANCE_DEG = 1.0
+SEAT_ROTATION_SYNC_TOLERANCE_DEG = 1.0
 WHEEL_MIN_TURN_DEG = 5.0
 WHEEL_AXIS_TOLERANCE_DEG = 5.0
 WHEEL_ROLL_RATIO_TOLERANCE = 0.02
@@ -894,6 +895,7 @@ def evaluate_mount_actions(
         seat_samples: dict[str, list[Vector]] = {sid: [] for sid in seat_ids}
         seat_rotations: dict[str, list[Any]] = {sid: [] for sid in seat_ids}
         hips_samples: dict[str, list[Vector]] = {sid: [] for sid in seat_ids}
+        hips_rotations: dict[str, list[Any]] = {sid: [] for sid in seat_ids}
         mount_root_positions: list[Vector] = []
         for frame in times:
             set_scene_frame(scene, frame)
@@ -910,6 +912,7 @@ def evaluate_mount_actions(
                     pose = world_bone_pose(arm, "hips")
                     if pose:
                         hips_samples[sid].append(pose[0])
+                        hips_rotations[sid].append(pose[1])
             root_pose = world_bone_pose(mount_arm, "root")
             if root_pose:
                 mount_root_positions.append(root_pose[0])
@@ -942,10 +945,10 @@ def evaluate_mount_actions(
         for sid in seat_ids:
             if len(seat_samples[sid]) != sample_count or len(seat_rotations[sid]) != sample_count:
                 raise RuntimeError(f"座位 {sid} 采样数组长度不一致: action={action_name}")
-            if len(hips_samples[sid]) != sample_count:
+            if len(hips_samples[sid]) != sample_count or len(hips_rotations[sid]) != sample_count:
                 raise RuntimeError(
                     f"骑手 {sid} hips 采样数组长度不一致: action={action_name} "
-                    f"samples={len(hips_samples[sid])} expected={sample_count}"
+                    f"samples={len(hips_samples[sid])}/{len(hips_rotations[sid])} expected={sample_count}"
                 )
         pair_min: dict[str, float] = {}
         pair_rest: dict[str, float] = {}
@@ -969,6 +972,8 @@ def evaluate_mount_actions(
                         f"乘员座位世界变换重合: action={action_name} {key} min_distance_m={pair_min[key]}"
                     )
         follow_errors: dict[str, float] = {}
+        rotation_follow_errors: dict[str, float] = {}
+        seat_rotation_travel: dict[str, float] = {}
         for sid in seat_ids:
             positions = seat_samples[sid]
             hips_positions = hips_samples[sid]
@@ -988,6 +993,35 @@ def evaluate_mount_actions(
                     f"骑手 {sid} 未真实跟随座位: action={action_name} follow_error_m={error:.6f}"
                 )
             follow_errors[sid] = error
+            rotations = seat_rotations[sid]
+            hip_rotations = hips_rotations[sid]
+            if len(rotations) != len(hip_rotations):
+                raise RuntimeError(
+                    f"骑手 {sid} 座位/hips 旋转采样长度不一致: action={action_name} "
+                    f"{len(rotations)} != {len(hip_rotations)}"
+                )
+            rotation_error = 0.0
+            rotation_travel = 0.0
+            if rotations:
+                rest_seat = rotations[0].normalized()
+                rest_hips = hip_rotations[0].normalized()
+                for index in range(len(rotations)):
+                    seat_now = rotations[index].normalized()
+                    hips_now = hip_rotations[index].normalized()
+                    rotation_travel = max(rotation_travel, quat_angle_deg(rest_seat, seat_now))
+                    # Compare world-space deltas: left-multiplying both rest
+                    # orientations by the same parent turn must yield the same
+                    # rotation quaternion, independent of each bone's static frame.
+                    seat_delta = (seat_now @ rest_seat.inverted()).normalized()
+                    hips_delta = (hips_now @ rest_hips.inverted()).normalized()
+                    rotation_error = max(rotation_error, quat_angle_deg(seat_delta, hips_delta))
+            if rotation_error > SEAT_ROTATION_SYNC_TOLERANCE_DEG:
+                raise RuntimeError(
+                    f"骑手 {sid} 未真实跟随座位转向: action={action_name} "
+                    f"rotation_follow_error_deg={rotation_error:.6f}"
+                )
+            rotation_follow_errors[sid] = rotation_error
+            seat_rotation_travel[sid] = rotation_travel
 
         action_results[action_name] = {
             "wheel_verification": wheel_verification,
@@ -1007,6 +1041,12 @@ def evaluate_mount_actions(
             "seat_pair_min_m": {name: round(value, 7) for name, value in pair_min.items()},
             "seat_pair_rest_m": {name: round(value, 7) for name, value in pair_rest.items()},
             "seat_follow_error_m": {sid: round(value, 7) for sid, value in follow_errors.items()},
+            "seat_rotation_follow_error_deg": {
+                sid: round(value, 7) for sid, value in rotation_follow_errors.items()
+            },
+            "seat_rotation_travel_deg": {
+                sid: round(value, 7) for sid, value in seat_rotation_travel.items()
+            },
             "seat_travel_m": {
                 sid: round(max(((pos - samples[0]).length for pos in samples), default=0.0), 7)
                 for sid, samples in seat_samples.items()
@@ -1127,6 +1167,8 @@ def evaluate_mount_actions(
             follow_error = max(follow_error, (hips_delta - seat_delta).length)
         if follow_error > 0.01:
             raise RuntimeError(f"骑手 {sid} 未真实跟随座位: follow_error_m={follow_error:.6f}")
+        rotation_follow_error = float(chosen.get("seat_rotation_follow_error_deg", {}).get(sid, 0.0))
+        max_travel_rotation = float(chosen.get("seat_rotation_travel_deg", {}).get(sid, 0.0))
         seat_action_range = action_frame_range(mount_actions[seat_action])
         seat_details[sid] = {
             "marker_path": marker.name,
@@ -1139,8 +1181,10 @@ def evaluate_mount_actions(
             ),
             "max_travel_world": [round(float(v), 6) for v in positions[peak_index]],
             "max_travel_rotation_quaternion": [round(float(v), 6) for v in rotation_at_peak],
+            "max_travel_rotation_deg": round(max_travel_rotation, 5),
             "max_travel_m": round((positions[peak_index] - positions[0]).length, 7),
             "hips_follow_error_m": round(follow_error, 7),
+            "hips_rotation_follow_error_deg": round(rotation_follow_error, 7),
         }
     return {
         "wheel_rotation_deg": best_wheels,
@@ -1165,6 +1209,8 @@ def evaluate_mount_actions(
         "action_details": {
             name: {
                 "seat_travel_m": data["seat_travel_m"],
+                "seat_rotation_travel_deg": data["seat_rotation_travel_deg"],
+                "seat_rotation_follow_error_deg": data["seat_rotation_follow_error_deg"],
                 "seat_pair_min_m": data["seat_pair_min_m"],
                 "seat_follow_error_m": data["seat_follow_error_m"],
                 "mount_root_max_displacement_m": data["mount_root_max_displacement_m"],

@@ -1,0 +1,30 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/apps/warfire_asset_studio/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_action_library_quality_metadata_and_two_handed_boundary (apps.warfire_asset_studio.backend.tests.test_round11_batch5.Round11Batch5ActionLibraryTests.test_action_library_quality_metadata_and_two_handed_boundary) ... FAIL
+test_action_multiselect_chain_preserves_manual_clip_events_grip_and_switch (apps.warfire_asset_studio.backend.tests.test_round11_batch5.Round11Batch5ActionLibraryTests.test_action_multiselect_chain_preserves_manual_clip_events_grip_and_switch) ... FAIL
+
+======================================================================
+FAIL: test_action_library_quality_metadata_and_two_handed_boundary (apps.warfire_asset_studio.backend.tests.test_round11_batch5.Round11Batch5ActionLibraryTests.test_action_library_quality_metadata_and_two_handed_boundary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/was_b5_red_4_2.QMkXoT/repo/apps/warfire_asset_studio/backend/tests/test_round11_batch5.py", line 70, in test_action_library_quality_metadata_and_two_handed_boundary
+    self.assertEqual(item.get("data_grade"), "basic_placeholder", item["id"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'basic_placeholder' : elbow_test
+
+======================================================================
+FAIL: test_action_multiselect_chain_preserves_manual_clip_events_grip_and_switch (apps.warfire_asset_studio.backend.tests.test_round11_batch5.Round11Batch5ActionLibraryTests.test_action_multiselect_chain_preserves_manual_clip_events_grip_and_switch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/was_b5_red_4_2.QMkXoT/repo/apps/warfire_asset_studio/backend/tests/test_round11_batch5.py", line 209, in test_action_multiselect_chain_preserves_manual_clip_events_grip_and_switch
+    self.assertEqual(timeline["source"], "stored", (action, timeline))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'manifest_default' != 'stored'
+- manifest_default
++ stored
+ : ('elbow_test', {'asset_id': 'asset_25b40ab9a931', 'version': 'v0002', 'action': 'elbow_test', 'duration_seconds': 1.0, 'revision': 0, 'events': [], 'source': 'manifest_default', 'sounds': [{'id': 'sound.block', 'name': '格挡', 'version': '1.0.0', 'path': 'resources/sounds/block.wav', 'status': 'ready'}, {'id': 'sound.step', 'name': '脚步', 'version': '1.0.0', 'path': 'resources/sounds/step.wav', 'status': 'ready'}, {'id': 'sound.hit_metal', 'name': '金属命中', 'version': '1.0.0', 'path': 'resources/sounds/hit_metal.wav', 'status': 'ready'}]})
+
+----------------------------------------------------------------------
+Ran 2 tests in 6.257s
+
+FAILED (failures=2)

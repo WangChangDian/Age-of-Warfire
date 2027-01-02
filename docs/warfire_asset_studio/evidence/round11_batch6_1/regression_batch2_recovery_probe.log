@@ -1,0 +1,123 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/apps/warfire_asset_studio/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+ROUND11_BATCH2_REAL_PROBE_OK
+{
+  "probe": "ROUND11_BATCH2_REAL_PROBE",
+  "mac_platform": "darwin",
+  "blender": "/Applications/Blender.app/Contents/MacOS/Blender",
+  "godot": "/Applications/Godot.app/Contents/MacOS/Godot",
+  "checks": {
+    "six_row_exclusion_template": {
+      "initial": {
+        "total": 6,
+        "selected": 5,
+        "excluded": 1,
+        "ready": 3,
+        "pending": 2,
+        "not_applicable": 0
+      },
+      "after_exclude_roman": {
+        "total": 6,
+        "selected": 4,
+        "excluded": 2,
+        "ready": 2,
+        "pending": 2,
+        "not_applicable": 0
+      },
+      "roman_after_template_switch": "excluded",
+      "ready_after_restore": 2
+    },
+    "huaxia_sword_only": {
+      "job_id": "job_d40e9e29102a",
+      "attempt": 1,
+      "versions": [
+        [
+          "v0003",
+          "actions",
+          "published"
+        ],
+        [
+          "v0002",
+          "equip",
+          "published"
+        ],
+        [
+          "v0001",
+          "rig",
+          "published"
+        ]
+      ],
+      "actions": [
+        "elbow_test",
+        "idle"
+      ],
+      "godot_checks": [
+        "elbow_test",
+        "idle"
+      ],
+      "other_rows_unchanged": true
+    },
+    "maya_add_shield_retry": {
+      "job_id": "job_ca881fc078e1",
+      "failed_state": "failed",
+      "retry_attempt": 2,
+      "versions": [
+        [
+          "v0002",
+          "equip",
+          "published"
+        ],
+        [
+          "v0001",
+          "rig",
+          "published"
+        ]
+      ]
+    },
+    "cancel_stage_boundary_retry": {
+      "job_id": "job_39e7d05f9c42",
+      "cancelled_versions": [
+        "v0001"
+      ],
+      "retry_attempt": 2,
+      "versions": [
+        [
+          "v0002",
+          "equip",
+          "published"
+        ],
+        [
+          "v0001",
+          "rig",
+          "published"
+        ]
+      ]
+    },
+    "process_interrupt_restart": {
+      "job_id": "job_1b4fde673ee1",
+      "interrupted_state": "interrupted",
+      "retry_precondition": "ready",
+      "versions": [
+        [
+          "v0002",
+          "equip",
+          "published"
+        ],
+        [
+          "v0001",
+          "rig",
+          "published"
+        ]
+      ]
+    },
+    "corrupt_cache_and_version_switch": {
+      "first_equip_version": "v0002",
+      "second_equip_cache_hit": false,
+      "second_equip_version": "v0003",
+      "stale_reason_code": "source_version_superseded",
+      "stale_execute_status": 409
+    }
+  },
+  "ok": true,
+  "workspace": "/private/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_r11_batch2_real_oly9rm_i/workspace"
+}

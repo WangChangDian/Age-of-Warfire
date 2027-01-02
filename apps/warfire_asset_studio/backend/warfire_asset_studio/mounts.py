@@ -179,6 +179,49 @@ def _version_info(
     return asset, _decode(version), {"manifest": manifest, "inspection": inspection}
 
 
+def _terminal_composed_asset(version: dict[str, Any], inspection: dict[str, Any]) -> bool:
+    """Return whether a source version is a terminal multi-armature composition.
+
+    New imports carry the inspector decision in the manifest. Older manifests
+    may predate that field, so re-inspect the actual GLB instead of assuming it
+    is a normal single-armature input.
+    """
+    rig = inspection.get("rig") if isinstance(inspection, dict) else None
+    if isinstance(rig, dict) and "terminal_multi_skin_assembly" in rig:
+        return bool(rig.get("terminal_multi_skin_assembly"))
+    raw = str(version.get("glb_path") or "").strip()
+    if not raw or not Path(raw).is_file():
+        return False
+    try:
+        fresh = inspect_glb(raw)
+    except Exception:  # noqa: BLE001
+        return False
+    return bool(((fresh.get("rig") or {}).get("terminal_multi_skin_assembly")))
+
+
+def _assert_not_terminal_composed(
+    asset: dict[str, Any],
+    version: dict[str, Any],
+    inspection: dict[str, Any],
+    *,
+    role: str,
+) -> None:
+    if not _terminal_composed_asset(version, inspection):
+        return
+    raise MountError(
+        f"{role} {asset.get('name') or asset.get('id') or ''} 是终态多骨架组合产物（rest_metadata=missing），"
+        "不能再次作为坐骑/载具或乘员输入继续组合或派生；请回到组成前的单骨架资产重新处理",
+        code="terminal_multi_armature",
+        status=409,
+        details={
+            "asset_id": asset.get("id"),
+            "version": version.get("version"),
+            "role": role,
+            "derivation_policy": "composed_multi_armature_terminal",
+        },
+    )
+
+
 def _upsert_profile(
     settings: Settings,
     *,
@@ -191,6 +234,17 @@ def _upsert_profile(
     fixture: bool,
     limitations: list[str],
 ) -> None:
+    try:
+        asset, version, data = _version_info(settings, asset_id)
+    except MountError as exc:
+        # Profile registration historically supports a versionless asset
+        # (the later combination/compose path still requires a real GLB).
+        if exc.code != "missing_version":
+            raise
+    else:
+        _assert_not_terminal_composed(
+            asset, version, data.get("inspection") or {}, role="坐骑/载具",
+        )
     wheeled_profile = str(mount_type or "").strip().lower() in WHEELED_MOUNT_TYPES
     if wheels is None:
         wheels = []
@@ -297,6 +351,8 @@ def list_catalog(settings: Settings) -> dict[str, Any]:
             continue
         inspection = data["inspection"]
         rig = inspection.get("rig") or {}
+        if rig.get("terminal_multi_skin_assembly"):
+            continue
         mounts.append({
             "asset_id": asset["id"], "name": asset["name"], "kind": asset["kind"],
             "mount_type": profile["mount_type"], "rig_template_id": profile["rig_template_id"],
@@ -318,6 +374,8 @@ def list_catalog(settings: Settings) -> dict[str, Any]:
         except MountError:
             continue
         rig = (data["inspection"].get("rig") or {})
+        if rig.get("terminal_multi_skin_assembly"):
+            continue
         if not rig.get("has_skin"):
             continue
         names = set(rig.get("joint_names") or [])
@@ -373,6 +431,9 @@ def validate_combination(
     mount_asset, mount_version_row, mount_data = _version_info(
         settings, mount_asset_id, mount_version,
         missing_code="mount_version_missing", label="坐骑/载具",
+    )
+    _assert_not_terminal_composed(
+        mount_asset, mount_version_row, mount_data.get("inspection") or {}, role="坐骑/载具",
     )
     latest_mount_version = mount_asset.get("latest_version")
     mount_version_superseded = bool(
@@ -504,6 +565,9 @@ def validate_combination(
             settings, rider_asset_id, requested_version,
             missing_code="rider_version_missing", label="乘员",
         )
+        _assert_not_terminal_composed(
+            rider_asset, rider_version, rider_data.get("inspection") or {}, role="乘员",
+        )
         rider_rig = rider_data["inspection"].get("rig") or {}
         if not rider_rig.get("has_skin"):
             raise MountError(f"乘员 {rider_asset['name']} 的指定版本没有骨架，不能骑乘", code="rider_rig_missing", status=409)
@@ -539,7 +603,13 @@ def validate_combination(
         })
     opt = dict(options or {})
     opt["root_motion_suppressed"] = True
-    opt.setdefault("turn_sync", True)
+    if opt.get("turn_sync") is False:
+        raise MountError(
+            "组合整体转向与座位/乘员同步不能关闭",
+            code="turn_sync_required",
+            status=400,
+        )
+    opt["turn_sync"] = True
     if wheeled_mount:
         if opt.get("wheel_sync") is False:
             raise MountError(

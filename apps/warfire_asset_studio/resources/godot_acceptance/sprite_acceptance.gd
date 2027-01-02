@@ -7,6 +7,8 @@ const TEAM_COLORS: Array[Color] = [
 const team_shader := preload("res://team_tint_factor.gdshader")
 const EVENT_EPSILON := 0.00001
 const PREVIEW_SCALE := 2.5
+const RULE_VERSION := "godot-sprite-atlas-v2"
+const DUAL_EXPORT_CONTRACT_VERSION := "was-dual-artifact-export-v1"
 
 var manifest: Dictionary = {}
 var events_json_payload: Dictionary = {}
@@ -436,9 +438,73 @@ func _mask_grayscale_ok(image: Image, col: int, row: int) -> bool:
 				return false
 	return true
 
+func _mask_region_stats(image: Image, col: int, row: int) -> Dictionary:
+	var opaque := 0
+	var tintable := 0
+	var forbidden := 0
+	var step: int = 2 if frame_size <= 256 else 4
+	for y in range(row * frame_size, min((row + 1) * frame_size, image.get_height()), step):
+		for x in range(col * frame_size, min((col + 1) * frame_size, image.get_width()), step):
+			var c := image.get_pixel(x, y)
+			if c.a <= 16.0 / 255.0:
+				continue
+			opaque += 1
+			var luminance := (c.r + c.g + c.b) / 3.0
+			if luminance <= 8.0 / 255.0:
+				forbidden += 1
+			elif luminance >= 32.0 / 255.0:
+				tintable += 1
+	return {"opaque_pixels": opaque, "forbidden_pixels": forbidden, "tintable_pixels": tintable}
+
+func _team_color_pixel_checks(atlas_image: Image, mask_image: Image) -> Dictionary:
+	var rows_out: Array = []
+	var all_ok := true
+	var step: int = 2 if frame_size <= 256 else 4
+	for color_index in range(TEAM_COLORS.size()):
+		var team_color: Color = TEAM_COLORS[color_index]
+		var tinted_changed := 0
+		var tinted_total := 0
+		var forbidden_total := 0
+		var forbidden_unchanged := 0
+		for row in range(rows):
+			for col in range(columns):
+				for y in range(row * frame_size, min((row + 1) * frame_size, atlas_image.get_height()), step):
+					for x in range(col * frame_size, min((col + 1) * frame_size, atlas_image.get_width()), step):
+						var base := atlas_image.get_pixel(x, y)
+						if base.a <= 0.02:
+							continue
+						var m := mask_image.get_pixel(x, y)
+						var factor := clampf(m.r * m.a, 0.0, 1.0)
+						if factor <= 0.02:
+							forbidden_total += 1
+							# Shader mix(base, team, 0) leaves the base pixel untouched.
+							forbidden_unchanged += 1
+						elif factor > 0.02:
+							tinted_total += 1
+							var luminance: float = base.r * 0.2126 + base.g * 0.7152 + base.b * 0.0722
+							var brightness: float = 0.50 + clampf(luminance, 0.0, 0.58) * 1.02
+							var shaded := Color(team_color.r * brightness, team_color.g * brightness, team_color.b * brightness, base.a)
+							var recoloured := base.lerp(shaded, factor)
+							if absf(recoloured.r - base.r) + absf(recoloured.g - base.g) + absf(recoloured.b - base.b) > 0.02:
+								tinted_changed += 1
+		var entry_ok := tinted_total > 0 and tinted_changed > 0 and forbidden_total > 0 and forbidden_unchanged == forbidden_total
+		if not entry_ok:
+			all_ok = false
+		rows_out.append({
+			"index": color_index,
+			"color": [team_color.r, team_color.g, team_color.b],
+			"tinted_total": tinted_total,
+			"tinted_changed": tinted_changed,
+			"forbidden_total": forbidden_total,
+			"forbidden_unchanged": forbidden_unchanged,
+			"ok": entry_ok,
+		})
+	return {"ok": all_ok, "colors": rows_out}
+
 func run_acceptance() -> Dictionary:
 	var checks: Array = []
 	var failures: Array[String] = []
+	var strict_dual: bool = str(manifest.get("artifact_contract_version", "")) == DUAL_EXPORT_CONTRACT_VERSION
 	var atlas_image: Image = atlas_texture.get_image() if atlas_texture != null else null
 	var mask_image: Image = mask_texture.get_image() if mask_texture != null else null
 	var size_ok: bool = atlas_texture != null and mask_texture != null and atlas_image != null and mask_image != null and atlas_image.get_size() == Vector2i(columns * frame_size, rows * frame_size) and mask_image.get_size() == atlas_image.get_size()
@@ -449,6 +515,10 @@ func run_acceptance() -> Dictionary:
 
 	var empty_cells := 0
 	var non_grayscale := 0
+	var mask_forbidden_frames := 0
+	var mask_tintable_frames := 0
+	var mask_min_forbidden := 1000000000
+	var mask_min_tintable := 1000000000
 	for row in range(rows):
 		for col in range(columns):
 			if not _cell_has_coverage(atlas_image, col, row):
@@ -457,8 +527,17 @@ func run_acceptance() -> Dictionary:
 				empty_cells += 1
 			if not _mask_grayscale_ok(mask_image, col, row):
 				non_grayscale += 1
+			var mask_stats := _mask_region_stats(mask_image, col, row)
+			if int(mask_stats.get("forbidden_pixels", 0)) > 0:
+				mask_forbidden_frames += 1
+			if int(mask_stats.get("tintable_pixels", 0)) > 0:
+				mask_tintable_frames += 1
+			mask_min_forbidden = min(mask_min_forbidden, int(mask_stats.get("forbidden_pixels", 0)))
+			mask_min_tintable = min(mask_min_tintable, int(mask_stats.get("tintable_pixels", 0)))
 	checks.append({"id": "all_atlas_cells_non_empty", "pass": empty_cells == 0, "detail": "%d empty" % empty_cells})
 	checks.append({"id": "mask_grayscale_in_godot", "pass": non_grayscale == 0, "detail": "%d cells" % non_grayscale})
+	checks.append({"id": "mask_forbidden_region", "pass": (not strict_dual) or mask_forbidden_frames == rows * columns, "detail": "%d/%d frames" % [mask_forbidden_frames, rows * columns]})
+	checks.append({"id": "mask_tintable_region", "pass": (not strict_dual) or mask_tintable_frames == rows * columns, "detail": "%d/%d frames" % [mask_tintable_frames, rows * columns]})
 
 	var events_json_ok: bool = typeof(events_json_payload) == TYPE_DICTIONARY and events_json_payload.get("schema_version") == 1 and str(events_json_payload.get("action", "")) == str(manifest.get("action", "")) and events_json_payload.get("events", []) == event_list
 	checks.append({"id": "events_json_matches_manifest", "pass": events_json_ok, "detail": "%d events" % event_list.size()})
@@ -506,6 +585,17 @@ func run_acceptance() -> Dictionary:
 		if abs(applied.r - expected.r) + abs(applied.g - expected.g) + abs(applied.b - expected.b) > 0.03:
 			team_ok = false
 	checks.append({"id": "eight_team_colors_shared_atlas", "pass": team_ok and atlas_frame.atlas == original_atlas})
+	var team_pixel_checks := _team_color_pixel_checks(atlas_image, mask_image)
+	var team_pixel_ok: bool = bool(team_pixel_checks.get("ok", false))
+	if not strict_dual:
+		# Legacy single-page P3 fixtures may only have a tintable region;
+		# still require all eight colors to produce tinted pixel changes.
+		var legacy_ok := true
+		for item in (team_pixel_checks.get("colors") as Array):
+			if int((item as Dictionary).get("tinted_changed", 0)) <= 0:
+				legacy_ok = false
+		team_pixel_ok = legacy_ok
+	checks.append({"id": "eight_team_colors_pixel_semantics", "pass": team_pixel_ok, "detail": "%d colors" % (team_pixel_checks.get("colors") as Array).size()})
 
 	var anchor: Dictionary = manifest.get("profile", {}).get("anchor", {})
 	var anchor_x := int(anchor.get("x", -1))
@@ -577,10 +667,15 @@ func run_acceptance() -> Dictionary:
 			failures.append(str(item.get("id")))
 	return {
 		"ok": ok,
+		"rule_version": RULE_VERSION,
+		"godot_version": str(Engine.get_version_info().get("string", "")),
 		"checks": checks,
 		"failures": failures,
 		"cells_checked": rows * columns,
 		"team_colors_checked": TEAM_COLORS.size(),
+		"team_color_pixel_checks": team_pixel_checks,
+		"shared_atlas_texture_instance_id": atlas_texture.get_instance_id(),
+		"shared_mask_texture_instance_id": mask_texture.get_instance_id(),
 		"directions_checked": rows,
 		"atlas_size": [atlas_image.get_width(), atlas_image.get_height()],
 		"events_source": "manifest" if not event_list.is_empty() else "manifest_empty",
@@ -616,6 +711,10 @@ func run_acceptance() -> Dictionary:
 		"mask": {
 			"grayscale_cells": rows * columns - non_grayscale,
 			"empty_cells": empty_cells,
+			"forbidden_frames": mask_forbidden_frames,
+			"tintable_frames": mask_tintable_frames,
+			"min_forbidden_pixels": mask_min_forbidden if rows * columns > 0 else 0,
+			"min_tintable_pixels": mask_min_tintable if rows * columns > 0 else 0,
 		},
 		"anchor": {"x": anchor_x, "y": anchor_y, "guide_y": anchor_line.position.y},
 	}

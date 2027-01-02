@@ -1,0 +1,8 @@
+test_batch11_docs_report_closed_batches_pending_boundaries_and_ui54_counts (apps.warfire_asset_studio.backend.tests.test_round11_batch11.Round11Batch11DeliveryTests.test_batch11_docs_report_closed_batches_pending_boundaries_and_ui54_counts) ... ok
+test_handoff_and_audit_inventory_preserve_old_packages_and_classify_4_plus_3 (apps.warfire_asset_studio.backend.tests.test_round11_batch11.Round11Batch11DeliveryTests.test_handoff_and_audit_inventory_preserve_old_packages_and_classify_4_plus_3) ... ok
+test_versioned_delivery_manifest_and_sha256sums_match_frozen_artifacts (apps.warfire_asset_studio.backend.tests.test_round11_batch11.Round11Batch11DeliveryTests.test_versioned_delivery_manifest_and_sha256sums_match_frozen_artifacts) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.410s
+
+OK

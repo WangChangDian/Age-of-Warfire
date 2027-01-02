@@ -1,0 +1,12 @@
+# R11-B7 original/read-only artifact SHA-256 verification
+de82e1c5a5ed460fa7a5942a9f641d625d93377a24776ae4ecc1a309aa639d0b  /Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/resources/mount_fixtures/horse.glb
+8f2329604e3648d772dbb46ce5f56c1ba5ec890758231c2f90b82bdd700dd803  /Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/resources/mount_fixtures/elephant.glb
+75b93967d4cab2bf11012b507ce542fe95135395d2d85865199b0a96cc675428  /Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/resources/mount_fixtures/chariot.glb
+465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e  /Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/WarfireAssetStudio/examples/mannequin_rig.glb
+907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a  /Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/WarfireAssetStudio/examples/mannequin_static.glb
+df7ccca1d840cc6c242a44c3b82c49c0e46a67d5e483a8ed1dde7aafa42b5655  /Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/WarfireAssetStudio/测试GLB模型/古埃及/士兵/Meshy_AI_textured_mesh_20261228_animate.glb
+31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8  /Users/wangchangdian/Downloads/埃及模型/战士/textured_mesh.glb
+22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291  /Users/wangchangdian/Downloads/埃及模型/战士/white_mesh.glb
+aec0ef60e0f83fb70c7eadc92105584f26080b4ef19db347a1a21952086ec82a  /Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/resources/test_asset_ledger.json
+
+# read_only_unchanged=true

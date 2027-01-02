@@ -15,6 +15,10 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from warfire_asset_studio.rest_contract import record_sha256
+try:
+    from round11_batch4_helpers import create_confirmed_draft, rig_params
+except ImportError:  # package-style execution
+    from .round11_batch4_helpers import create_confirmed_draft, rig_params
 
 
 REPO = Path(__file__).resolve().parents[4]
@@ -379,6 +383,8 @@ class Round10RestRecordTests(unittest.TestCase):
                 "auto_ground": True,
                 "target_height": None,
                 "source_sha256": __import__("hashlib").sha256(cls.source.read_bytes()).hexdigest(),
+                "pre_bind_confirmed": True,
+                "views_reviewed": ["front", "side"],
             },
             cls.root / "bound",
             "bind",
@@ -1348,7 +1354,14 @@ class Round10RestPipelineTests(unittest.TestCase):
             )
             self.assertEqual(response.status_code, 200, response.text)
             asset_id = response.json()["asset"]["id"]
-            rig = self._job(client, {"type": "rig", "asset_id": asset_id, "params": {"template_id": TEMPLATE_ID}})
+            calibration_draft = create_confirmed_draft(
+                client, asset_id, headers=AUTH, template_id=TEMPLATE_ID,
+            )
+            rig_payload = {
+                "type": "rig", "asset_id": asset_id,
+                "params": rig_params(calibration_draft, template_id=TEMPLATE_ID),
+            }
+            rig = self._job(client, rig_payload)
             self.assertEqual(rig["state"], "passed", rig.get("error_message"))
             detail = client.get(f"/api/assets/{asset_id}", headers=AUTH).json()
             version = next(item for item in detail["versions"] if item["version"] == "v0002")

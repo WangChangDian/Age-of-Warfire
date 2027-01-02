@@ -1,0 +1,657 @@
+{
+  "ok": false,
+  "delivery_ready": false,
+  "summary": {
+    "catalog_paths": 9,
+    "total_records": 9,
+    "unique_sha256": 7,
+    "duplicate_groups": 2,
+    "duplicate_paths": 4,
+    "eligible_records": 0,
+    "acceptance_eligible_records": 0,
+    "diagnostic_eligible_records": 0,
+    "blocked_records": 9,
+    "coverage_requirements_total": 9,
+    "coverage_requirements_covered": 0,
+    "coverage_requirements_blocked": 9,
+    "diagnostic_requirements_total": 3,
+    "diagnostic_requirements_completed": 3,
+    "delivery_ready": false,
+    "blocker_counts": {
+      "sample_authorization_missing": 14,
+      "sample_category_conflict": 6,
+      "sample_category_unconfirmed": 14,
+      "sample_diagnostic_missing": 3,
+      "sample_duplicate_content": 6,
+      "sample_missing": 9,
+      "sample_purpose_not_coverage": 5,
+      "sample_source_missing": 14
+    }
+  },
+  "coverage_matrix": [
+    {
+      "requirement_id": "coverage.building.independent",
+      "kind": "acceptance",
+      "label": "独立建筑 GLB",
+      "category": "building",
+      "roles": [
+        "static_textured",
+        "static_white",
+        "static_building"
+      ],
+      "required": true,
+      "diagnostic_policy": "structural",
+      "status": "blocked",
+      "matched_sample_ids": [
+        "sample.egypt.building.textured",
+        "sample.egypt.building.white"
+      ],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 2,
+      "blockers": [
+        "sample_missing",
+        "sample_duplicate_content",
+        "sample_category_conflict",
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        },
+        {
+          "code": "sample_duplicate_content",
+          "label": "内容重复",
+          "message": "相同内容 SHA-256 出现在多个路径、副本、硬链接、软链接或类别中，默认全部不可计数。"
+        },
+        {
+          "code": "sample_category_conflict",
+          "label": "类别冲突",
+          "message": "相同内容被声明为多个类别，无法确认唯一验收类别；需负责人确认唯一类别或替换独立样本。"
+        },
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。",
+        "相同内容 SHA-256 出现在多个路径、副本、硬链接、软链接或类别中，默认全部不可计数。",
+        "相同内容被声明为多个类别，无法确认唯一验收类别；需负责人确认唯一类别或替换独立样本。",
+        "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。",
+        "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。",
+        "样本类别尚未由负责人确认，不能计入交付覆盖。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "coverage.elephant.body",
+      "kind": "acceptance",
+      "label": "独立战象（躯干）",
+      "category": "elephant",
+      "roles": [
+        "body",
+        "body_unspecified",
+        "body_controls"
+      ],
+      "required": true,
+      "diagnostic_policy": "binding_required",
+      "status": "blocked",
+      "matched_sample_ids": [
+        "sample.egypt.elephant.textured",
+        "sample.egypt.elephant.white"
+      ],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 2,
+      "blockers": [
+        "sample_missing",
+        "sample_duplicate_content",
+        "sample_category_conflict",
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed",
+        "sample_diagnostic_missing"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        },
+        {
+          "code": "sample_duplicate_content",
+          "label": "内容重复",
+          "message": "相同内容 SHA-256 出现在多个路径、副本、硬链接、软链接或类别中，默认全部不可计数。"
+        },
+        {
+          "code": "sample_category_conflict",
+          "label": "类别冲突",
+          "message": "相同内容被声明为多个类别，无法确认唯一验收类别；需负责人确认唯一类别或替换独立样本。"
+        },
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        },
+        {
+          "code": "sample_diagnostic_missing",
+          "label": "诊断缺失",
+          "message": "样本缺少所需诊断结果，不能计入交付覆盖。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。",
+        "相同内容 SHA-256 出现在多个路径、副本、硬链接、软链接或类别中，默认全部不可计数。",
+        "相同内容被声明为多个类别，无法确认唯一验收类别；需负责人确认唯一类别或替换独立样本。",
+        "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。",
+        "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。",
+        "样本类别尚未由负责人确认，不能计入交付覆盖。",
+        "样本缺少所需诊断结果，不能计入交付覆盖。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "coverage.elephant.trunk",
+      "kind": "acceptance",
+      "label": "战象象鼻控制/验收（单列）",
+      "category": "elephant",
+      "roles": [
+        "trunk",
+        "trunk_controlled",
+        "trunk_controls"
+      ],
+      "required": true,
+      "diagnostic_policy": "binding_required",
+      "status": "blocked",
+      "matched_sample_ids": [],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 0,
+      "blockers": [
+        "sample_missing"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "coverage.horse.riderless",
+      "kind": "acceptance",
+      "label": "无骑手战马",
+      "category": "horse",
+      "roles": [
+        "riderless",
+        "riderless_mount",
+        "horse_body"
+      ],
+      "required": true,
+      "diagnostic_policy": "binding_required",
+      "status": "blocked",
+      "matched_sample_ids": [],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 0,
+      "blockers": [
+        "sample_missing"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "coverage.chariot.independent",
+      "kind": "acceptance",
+      "label": "独立战车",
+      "category": "chariot",
+      "roles": [
+        "vehicle",
+        "chariot_body"
+      ],
+      "required": true,
+      "diagnostic_policy": "binding_required",
+      "status": "blocked",
+      "matched_sample_ids": [],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 0,
+      "blockers": [
+        "sample_missing"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "coverage.sword",
+      "kind": "acceptance",
+      "label": "独立剑",
+      "category": "sword",
+      "roles": [
+        "weapon",
+        "sword"
+      ],
+      "required": true,
+      "diagnostic_policy": "structural",
+      "status": "blocked",
+      "matched_sample_ids": [],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 0,
+      "blockers": [
+        "sample_missing"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "coverage.shield",
+      "kind": "acceptance",
+      "label": "独立盾",
+      "category": "shield",
+      "roles": [
+        "shield"
+      ],
+      "required": true,
+      "diagnostic_policy": "structural",
+      "status": "blocked",
+      "matched_sample_ids": [],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 0,
+      "blockers": [
+        "sample_missing"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "coverage.scabbard",
+      "kind": "acceptance",
+      "label": "独立剑鞘",
+      "category": "scabbard",
+      "roles": [
+        "sheath",
+        "scabbard"
+      ],
+      "required": true,
+      "diagnostic_policy": "structural",
+      "status": "blocked",
+      "matched_sample_ids": [],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 0,
+      "blockers": [
+        "sample_missing"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "coverage.farmer.wide_clothing",
+      "kind": "acceptance",
+      "label": "宽衣农民",
+      "category": "farmer",
+      "roles": [
+        "wide_clothing",
+        "wide_clothed_farmer"
+      ],
+      "required": true,
+      "diagnostic_policy": "binding_required",
+      "status": "blocked",
+      "matched_sample_ids": [],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 0,
+      "blockers": [
+        "sample_missing"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "diagnostic.sword_shield",
+      "kind": "diagnostic",
+      "label": "剑盾兵（贴图/白模）结构诊断",
+      "category": "sword_shield_infantry",
+      "roles": [
+        "textured_source",
+        "white_source"
+      ],
+      "required": false,
+      "diagnostic_policy": "structural",
+      "status": "diagnostic_only",
+      "matched_sample_ids": [
+        "sample.egypt.sword_shield.textured",
+        "sample.egypt.sword_shield.white"
+      ],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 2,
+      "blockers": [
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        }
+      ],
+      "reasons": [
+        "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。",
+        "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。",
+        "样本类别尚未由负责人确认，不能计入交付覆盖。"
+      ],
+      "recovery": {
+        "label": "补充可核验来源记录并刷新",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_source_missing"
+      },
+      "requirement_recovery": {
+        "label": "保留并复核诊断证据",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "diagnostic.soldier",
+      "kind": "diagnostic",
+      "label": "士兵（贴图/白模）结构诊断",
+      "category": "soldier",
+      "roles": [
+        "textured_source",
+        "white_source"
+      ],
+      "required": false,
+      "diagnostic_policy": "structural",
+      "status": "diagnostic_only",
+      "matched_sample_ids": [
+        "sample.egypt.soldier.textured",
+        "sample.egypt.soldier.white"
+      ],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 2,
+      "blockers": [
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        }
+      ],
+      "reasons": [
+        "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。",
+        "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。",
+        "样本类别尚未由负责人确认，不能计入交付覆盖。"
+      ],
+      "recovery": {
+        "label": "补充可核验来源记录并刷新",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_source_missing"
+      },
+      "requirement_recovery": {
+        "label": "保留并复核诊断证据",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "diagnostic.meshy_52_bone",
+      "kind": "diagnostic",
+      "label": "Meshy 52 骨自带动作诊断",
+      "category": "humanoid_mixamo_52",
+      "roles": [
+        "animated_52_bone"
+      ],
+      "required": false,
+      "diagnostic_policy": "structural",
+      "status": "diagnostic_only",
+      "matched_sample_ids": [
+        "sample.egypt.meshy_52_bone"
+      ],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 1,
+      "blockers": [
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        }
+      ],
+      "reasons": [
+        "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。",
+        "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。",
+        "样本类别尚未由负责人确认，不能计入交付覆盖。"
+      ],
+      "recovery": {
+        "label": "补充可核验来源记录并刷新",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_source_missing"
+      },
+      "requirement_recovery": {
+        "label": "保留并复核诊断证据",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    }
+  ],
+  "blockers": [
+    "sample_missing",
+    "sample_duplicate_content",
+    "sample_category_conflict",
+    "sample_source_missing",
+    "sample_authorization_missing",
+    "sample_category_unconfirmed",
+    "sample_diagnostic_missing"
+  ]
+}

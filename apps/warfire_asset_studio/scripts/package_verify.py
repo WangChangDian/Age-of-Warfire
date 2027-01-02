@@ -854,13 +854,44 @@ def smoke_relocated(bundle: Path) -> dict:
         asset_id = str((imported.get("asset") or {}).get("id") or "")
         if not asset_id:
             raise SystemExit("relocated import did not return an asset id")
+        # The current rig contract requires an explicitly confirmed server-side
+        # pre-bind calibration draft for every unskinned create path.  Exercise
+        # that real public flow inside the relocated bundle rather than using a
+        # legacy unconfirmed request.
+        draft = api_json(
+            "/api/assets/" + urllib.parse.quote(asset_id) + "/rig-calibration",
+            method="POST",
+            data=json.dumps({"template_id": "standard_humanoid_18"}).encode("utf-8"),
+            content_type="application/json",
+        )
+        draft_id = str(draft.get("id") or "")
+        if not draft_id or not isinstance(draft.get("auto_markers"), dict):
+            raise SystemExit("relocated pre-bind calibration did not return a usable draft")
+        confirmed = api_json(
+            "/api/assets/" + urllib.parse.quote(asset_id)
+            + "/rig-calibration/" + urllib.parse.quote(draft_id),
+            method="PUT",
+            data=json.dumps({
+                "markers": draft["auto_markers"],
+                "views_reviewed": ["front", "side"],
+                "user_confirmed": True,
+                "revision": int(draft.get("revision") or 0),
+            }).encode("utf-8"),
+            content_type="application/json",
+        )
+        if (confirmed.get("assessment") or {}).get("can_bind") is not True:
+            raise SystemExit("relocated pre-bind calibration confirmation was not accepted")
         created = api_json(
             "/api/jobs",
             method="POST",
             data=json.dumps({
                 "type": "rig",
                 "asset_id": asset_id,
-                "params": {"template_id": "standard_humanoid_18"},
+                "params": {
+                    "source_version": "v0001",
+                    "template_id": "standard_humanoid_18",
+                    "calibration_draft_id": draft_id,
+                },
             }).encode("utf-8"),
             content_type="application/json",
         )

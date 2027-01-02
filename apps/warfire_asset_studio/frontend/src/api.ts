@@ -101,11 +101,13 @@ export async function resolveConnection(force = false): Promise<ConnectionInfo> 
 export class ApiError extends Error {
   readonly status: number | null
   readonly payload: unknown
-  constructor(message: string, status: number | null = null, payload: unknown = null) {
+  readonly code: string
+  constructor(message: string, status: number | null = null, payload: unknown = null, code = '') {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.payload = payload
+    this.code = code
   }
 }
 
@@ -118,13 +120,25 @@ async function parseError(response: Response): Promise<ApiError> {
     payload = text
   }
   let message = `HTTP ${response.status}`
+  let code = ''
   if (payload && typeof payload === 'object' && 'detail' in payload) {
     const detail = (payload as Record<string, unknown>).detail
-    message = typeof detail === 'string' ? detail : JSON.stringify(detail)
+    if (typeof detail === 'string') {
+      message = detail
+    } else if (detail && typeof detail === 'object') {
+      const record = detail as Record<string, unknown>
+      code = typeof record.code === 'string' ? record.code : ''
+      const readable = record.message ?? record.reason ?? record.label
+      message = typeof readable === 'string' && readable.trim()
+        ? readable
+        : JSON.stringify(detail)
+    } else {
+      message = JSON.stringify(detail)
+    }
   } else if (text) {
     message = text
   }
-  return new ApiError(message, response.status, payload)
+  return new ApiError(message, response.status, payload, code)
 }
 
 function markOnline(): void {
@@ -297,7 +311,7 @@ export async function uploadGlb(file: File, params: Record<string, string>): Pro
         Accept: 'application/json',
         'Content-Type': 'application/octet-stream',
       },
-      body: await file.arrayBuffer(),
+      body: file,
       credentials: 'omit',
     })
   } catch (error) {
@@ -352,7 +366,7 @@ export async function uploadBinary(path: string, file: File | Blob, filename = '
         Accept: 'application/json',
         'Content-Type': file.type || 'application/octet-stream',
       },
-      body: await file.arrayBuffer(),
+      body: file,
       credentials: 'omit',
     })
   } catch (error) {

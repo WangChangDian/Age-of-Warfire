@@ -1,0 +1,15 @@
+{
+  "current_rule_version": "godot-animation-coverage-v2",
+  "legacy_manifest_shape": {
+    "rule_version": "godot-animation-coverage-v2",
+    "has_clip_metadata": false,
+    "has_equipment_grip_checks": false,
+    "has_action_event_validation": false,
+    "has_action_details": false
+  },
+  "inventory_result": {
+    "godot_rule_version": "godot-animation-coverage-v2",
+    "recheck_required": false,
+    "reasons": []
+  }
+}

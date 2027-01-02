@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import shutil
 import struct
 import unittest
 from pathlib import Path
@@ -835,3 +836,376 @@ class Round11Batch2PreconditionTests(P2BatchBase):
             self.assertEqual(action_op["action"], "reuse")
             self.assertEqual(action_op["reason_code"], "manual_protected")
             self.assertTrue(all(op.get("action") != "replace" for op in precheck["operations"]))
+
+    def _stage_retry_fixture(self, *, external_glb: Path | None = None):
+        asset_id = self.clone_asset("依赖指纹回归", FIXTURES / "mannequin_rig.glb", confirmed=True)
+        equipment: object = "equipment.bronze_sword"
+        if external_glb is not None:
+            equipment = {"equipment_id": "equipment.bronze_sword", "glb_path": str(external_glb)}
+        snapshot = batch.create_snapshot(
+            self.settings,
+            name="依赖指纹回归批次",
+            asset_ids=[asset_id],
+            selected_asset_ids=[asset_id],
+            options={
+                "steps": {"rig": True, "equip": True, "action": True},
+                "keep_valid_rigs": False,
+                "required_equipment_slots": ["hand.R"],
+                "equipment_defaults": {"hand.R": equipment},
+                "actions": ["idle"],
+                "action_policy": "only_missing",
+                "skip_blocked": True,
+            },
+        )
+        self.assertEqual(snapshot["rows"][0]["state"], "ready", snapshot["rows"][0]["precheck"])
+        jobs, snapshot = batch.plan_jobs(self.settings, snapshot["id"], expected_revision=snapshot["revision"])
+        self.assertEqual(len(jobs), 1)
+        job = jobs[0]
+        checkpoint = {
+            "completed": {
+                "rig:bind": {"version": "v0002", "outputs": []},
+                "equip:apply": {"version": "v0003", "outputs": []},
+                "action:apply": {"version": "v0004", "outputs": []},
+            },
+            "data": {"rig:keep": "r", "equip:keep": "e", "action:keep": "a"},
+        }
+        db.update_job(
+            self.settings,
+            job["id"],
+            state="failed",
+            error_code="probe_failure",
+            error_message="依赖指纹回归夹具失败",
+            checkpoint_json=json.dumps(checkpoint, ensure_ascii=False, separators=(",", ":")),
+        )
+        db.finish_batch_row(self.settings, job_id=job["id"], state="failed", error="依赖指纹回归夹具失败")
+        return asset_id, snapshot, db.get_job(self.settings, job["id"]), checkpoint
+
+    def _retry_with_resources(
+        self,
+        *,
+        resource_mutator=None,
+        external_glb: Path | None = None,
+        external_mutator=None,
+    ):
+        asset_id, snapshot, job, original_checkpoint = self._stage_retry_fixture(external_glb=external_glb)
+        old_params = dict(job.get("params") or {})
+        old_fp = dict(old_params.get("stage_fingerprints") or {})
+        old_hash = str(old_params.get("config_hash") or "")
+        old_dependencies = dict(old_params.get("dependency_fingerprints") or {})
+        resources = copy.deepcopy(batch._resources(self.settings))
+        if resource_mutator is not None:
+            resource_mutator(resources)
+        if external_mutator is not None:
+            self.assertIsNotNone(external_glb)
+            external_mutator(external_glb)
+        with patch.object(batch, "_resources", return_value=resources):
+            retried, _ = batch.retry_row(self.settings, snapshot["id"], asset_id)
+        new_params = dict(retried.get("params") or {})
+        result = {
+            "old_fp": old_fp,
+            "new_fp": dict(new_params.get("stage_fingerprints") or {}),
+            "old_hash": old_hash,
+            "new_hash": str(new_params.get("config_hash") or ""),
+            "old_dependencies": old_dependencies,
+            "new_dependencies": dict(new_params.get("dependency_fingerprints") or {}),
+            "completed": dict((retried.get("checkpoint") or {}).get("completed") or {}),
+            "data": dict((retried.get("checkpoint") or {}).get("data") or {}),
+            "original_checkpoint": original_checkpoint,
+            "job": retried,
+        }
+        db.cancel_job_transaction(self.settings, retried["id"])
+        return result
+
+    def test_stage_fingerprint_template_change_invalidates_rig_equip_action(self) -> None:
+        def mutate_content(resources):
+            resources["rigs"]["standard_humanoid_18"]["description"] = "dependency fingerprint probe content"
+
+        def mutate_version(resources):
+            resources["rigs"]["standard_humanoid_18"]["version"] = "9.9.9"
+
+        for label, mutate in (("content", mutate_content), ("version", mutate_version)):
+            with self.subTest(kind=label):
+                result = self._retry_with_resources(resource_mutator=mutate)
+                for stage in ("rig", "equip", "action"):
+                    self.assertNotEqual(result["old_fp"].get(stage), result["new_fp"].get(stage), stage)
+                old_dependency = result["old_dependencies"]["rig_template"]
+                new_dependency = result["new_dependencies"]["rig_template"]
+                self.assertNotEqual(old_dependency.get("content_sha256"), new_dependency.get("content_sha256"))
+                if label == "content":
+                    self.assertEqual(old_dependency.get("version"), new_dependency.get("version"))
+                else:
+                    self.assertNotEqual(old_dependency.get("version"), new_dependency.get("version"))
+                self.assertEqual(result["completed"], {})
+                self.assertEqual(result["data"], {})
+                self.assertNotEqual(result["old_hash"], result["new_hash"])
+
+    def test_stage_fingerprint_action_change_only_invalidates_action(self) -> None:
+        def mutate_content(resources):
+            resources["actions"]["idle"]["description"] = "dependency fingerprint probe content"
+
+        def mutate_version(resources):
+            resources["actions"]["idle"]["version"] = "9.9.9"
+
+        for label, mutate in (("content", mutate_content), ("version", mutate_version)):
+            with self.subTest(kind=label):
+                result = self._retry_with_resources(resource_mutator=mutate)
+                self.assertEqual(result["old_fp"].get("rig"), result["new_fp"].get("rig"))
+                self.assertEqual(result["old_fp"].get("equip"), result["new_fp"].get("equip"))
+                self.assertNotEqual(result["old_fp"].get("action"), result["new_fp"].get("action"))
+                old_dependency = result["old_dependencies"]["actions"]["idle"]
+                new_dependency = result["new_dependencies"]["actions"]["idle"]
+                self.assertNotEqual(old_dependency.get("content_sha256"), new_dependency.get("content_sha256"))
+                if label == "content":
+                    self.assertEqual(old_dependency.get("version"), new_dependency.get("version"))
+                else:
+                    self.assertNotEqual(old_dependency.get("version"), new_dependency.get("version"))
+                self.assertIn("rig:bind", result["completed"])
+                self.assertIn("equip:apply", result["completed"])
+                self.assertNotIn("action:apply", result["completed"])
+                self.assertEqual(result["data"].get("rig:keep"), "r")
+                self.assertEqual(result["data"].get("equip:keep"), "e")
+                self.assertNotIn("action:keep", result["data"])
+                self.assertNotEqual(result["old_hash"], result["new_hash"])
+
+    def test_stage_fingerprint_equipment_socket_grip_change_invalidates_downstream(self) -> None:
+        def mutate_definition(resources):
+            resources["equipment"]["equipment.bronze_sword"]["description"] = "dependency fingerprint probe content"
+
+        def mutate_socket(resources):
+            resources["sockets"]["hand.R"]["local_transform"]["offset"][1] += 0.02
+
+        def mutate_grip(resources):
+            resources["equipment"]["equipment.bronze_sword"]["grip_transform"]["offset"][0] += 0.01
+
+        cases = (
+            ("definition", mutate_definition, "equipment_definition_sha256"),
+            ("socket", mutate_socket, "socket_sha256"),
+            ("grip", mutate_grip, "grip_transform_sha256"),
+        )
+        for label, mutate, changed_field in cases:
+            with self.subTest(kind=label):
+                result = self._retry_with_resources(resource_mutator=mutate)
+                self.assertEqual(result["old_fp"].get("rig"), result["new_fp"].get("rig"))
+                self.assertNotEqual(result["old_fp"].get("equip"), result["new_fp"].get("equip"))
+                self.assertNotEqual(result["old_fp"].get("action"), result["new_fp"].get("action"))
+                self.assertIn("rig:bind", result["completed"])
+                self.assertNotIn("equip:apply", result["completed"])
+                self.assertNotIn("action:apply", result["completed"])
+                self.assertNotEqual(result["old_hash"], result["new_hash"])
+                old_equipment = result["old_dependencies"].get("equipment", {}).get("hand.R", {})
+                new_equipment = result["new_dependencies"].get("equipment", {}).get("hand.R", {})
+                self.assertNotEqual(
+                    old_equipment.get(changed_field),
+                    new_equipment.get(changed_field),
+                )
+                self.assertNotEqual(
+                    old_equipment.get("dependency_fingerprint"),
+                    new_equipment.get("dependency_fingerprint"),
+                )
+
+    def test_stage_fingerprint_external_dependency_change_invalidates_downstream(self) -> None:
+        external = self.root / "dependency_external.glb"
+        shutil.copy2(BASELINE / "static.glb", external)
+
+        def mutate_file(path: Path):
+            path.write_bytes(path.read_bytes() + b"\x00")
+
+        result = self._retry_with_resources(external_glb=external, external_mutator=mutate_file)
+        self.assertEqual(result["old_fp"].get("rig"), result["new_fp"].get("rig"))
+        self.assertNotEqual(result["old_fp"].get("equip"), result["new_fp"].get("equip"))
+        self.assertNotEqual(result["old_fp"].get("action"), result["new_fp"].get("action"))
+        self.assertIn("rig:bind", result["completed"])
+        self.assertNotIn("equip:apply", result["completed"])
+        self.assertNotIn("action:apply", result["completed"])
+        old_ext = result["old_dependencies"]["equipment"]["hand.R"]["external_dependency"]
+        new_ext = result["new_dependencies"]["equipment"]["hand.R"]["external_dependency"]
+        self.assertNotEqual(old_ext, new_ext)
+        self.assertNotEqual(result["old_hash"], result["new_hash"])
+
+    def test_stage_fingerprint_unchanged_keeps_checkpoint_and_config_delta_fails_safe(self) -> None:
+        unchanged = self._retry_with_resources()
+        self.assertEqual(unchanged["old_fp"], unchanged["new_fp"])
+        self.assertEqual(unchanged["old_hash"], unchanged["new_hash"])
+        self.assertEqual(unchanged["completed"], unchanged["original_checkpoint"]["completed"])
+        self.assertEqual(unchanged["data"], unchanged["original_checkpoint"]["data"])
+
+        asset_id, snapshot, job, _checkpoint = self._stage_retry_fixture()
+        params = copy.deepcopy(job.get("params") or {})
+        params["config_hash"] = "0" * 64
+        params["effective"]["config_hash"] = "0" * 64
+        params["precheck"]["effective"]["config_hash"] = "0" * 64
+        params["precheck"]["config_hash"] = "0" * 64
+        db.update_job(
+            self.settings,
+            job["id"],
+            params_json=json.dumps(params, ensure_ascii=False, separators=(",", ":")),
+        )
+        resources = copy.deepcopy(batch._resources(self.settings))
+        with patch.object(batch, "_resources", return_value=resources):
+            retried, _ = batch.retry_row(self.settings, snapshot["id"], asset_id)
+        self.assertEqual((retried.get("checkpoint") or {}).get("completed"), {})
+        self.assertEqual((retried.get("checkpoint") or {}).get("data"), {})
+        self.assertIn("config_hash", str(db.job_events(self.settings, retried["id"])[-1].get("message") or ""))
+        db.cancel_job_transaction(self.settings, retried["id"])
+
+    def test_retry_busy_gate_queued_running_api_and_different_version(self) -> None:
+        auth = {"Authorization": "Bearer was-p2-token"}
+        asset_id = self.clone_asset("busy 门禁", FIXTURES / "mannequin_rig.glb", confirmed=True)
+        active = db.create_job(
+            self.settings,
+            asset_id=asset_id,
+            type="equip",
+            params={
+                "asset_version": "v0001", "source_version": "v0001",
+                "items": [{"slot": "hand.R", "equipment_id": "equipment.bronze_sword"}],
+            },
+        )
+        failed = db.create_job(
+            self.settings,
+            asset_id=asset_id,
+            type="actions",
+            params={"asset_version": "v0001", "source_version": "v0001", "actions": ["idle"]},
+        )
+        db.update_job(self.settings, failed["id"], state="failed", error_code="probe_failure", error_message="busy fixture failed")
+        render_failed = db.create_job(
+            self.settings,
+            asset_id=asset_id,
+            type="render",
+            params={"asset_version": "v0001", "source_version": "v0001", "action": "idle", "static": False},
+        )
+        db.update_job(self.settings, render_failed["id"], state="failed", error_code="probe_failure", error_message="render busy fixture failed")
+        render_record = db.create_render_export(
+            self.settings,
+            asset_id=asset_id,
+            source_version="v0001",
+            action="idle",
+            job_id=render_failed["id"],
+            fps=12,
+            frame_size=128,
+            frame_count=4,
+            direction_count=1,
+            loop=False,
+        )
+        db.update_render_export(self.settings, render_record["id"], state="failed", error_message="render busy fixture failed")
+        render_before = db.get_render_export(self.settings, render_record["id"])
+        failed_before = db.get_job(self.settings, failed["id"])
+        active_before = db.get_job(self.settings, active["id"])
+
+        gate = batch.retry_precondition(self.settings, failed_before)
+        self.assertFalse(gate["ok"], gate)
+        self.assertEqual(gate["code"], "asset_version_busy")
+        self.assertEqual(gate["recovery"]["route"], "/tasks")
+        self.assertEqual(gate["recovery"]["action"], "wait_refresh")
+        self.assertEqual(gate["details"]["busy_job_id"], active["id"])
+        render_gate = batch.retry_precondition(self.settings, db.get_job(self.settings, render_failed["id"]))
+        self.assertFalse(render_gate["ok"], render_gate)
+        self.assertEqual(render_gate["code"], "asset_version_busy")
+        self.assertIsNone(batch.active_asset_version_job(
+            self.settings, asset_id, "v0001", exclude_job_id=active["id"]
+        ))
+
+        # Running tasks also block; the current job itself is excluded from the
+        # shared helper and is reported as a different retry error if active.
+        db.update_job(self.settings, active["id"], state="running")
+        running_gate = batch.retry_precondition(self.settings, failed_before)
+        self.assertEqual(running_gate["code"], "asset_version_busy")
+        self.assertEqual(running_gate["details"]["busy_state"], "running")
+        db.update_job(self.settings, active["id"], state="queued")
+
+        # plan_jobs and retry_row use the same shared helper.
+        options = {
+            "steps": {"rig": False, "equip": True, "action": False},
+            "required_equipment_slots": ["hand.R"],
+            "equipment_defaults": {"hand.R": "equipment.bronze_sword"},
+            "skip_blocked": True,
+        }
+        plan_snapshot = batch.create_snapshot(
+            self.settings, name="plan busy", asset_ids=[asset_id], selected_asset_ids=[asset_id], options=options,
+        )
+        jobs_before = len(db.list_jobs(self.settings))
+        with self.assertRaises(batch.BatchError) as ctx:
+            batch.plan_jobs(self.settings, plan_snapshot["id"], expected_revision=plan_snapshot["revision"])
+        self.assertEqual(ctx.exception.code, "asset_version_busy")
+        self.assertEqual(len(db.list_jobs(self.settings)), jobs_before)
+
+        row_snapshot = batch.create_snapshot(
+            self.settings, name="row busy", asset_ids=[asset_id], selected_asset_ids=[asset_id], options=options,
+        )
+        row = row_snapshot["rows"][0]
+        batch_job = db.create_job(
+            self.settings, asset_id=asset_id, type="batch_item",
+            params=batch._batch_job_params(row_snapshot, row, row["precheck"]),
+        )
+        db.update_job(self.settings, batch_job["id"], state="failed", error_code="probe_failure", error_message="row busy fixture failed")
+        db.finish_batch_row(self.settings, job_id=batch_job["id"], state="failed", error="row busy fixture failed")
+        row_before = db.get_batch_row(self.settings, row_snapshot["id"], asset_id)
+        with self.assertRaises(batch.BatchError) as ctx:
+            batch.retry_row(self.settings, row_snapshot["id"], asset_id)
+        self.assertEqual(ctx.exception.code, "asset_version_busy")
+        self.assertEqual(db.get_job(self.settings, batch_job["id"])["state"], "failed")
+        row_after = db.get_batch_row(self.settings, row_snapshot["id"], asset_id)
+        self.assertEqual(row_after["state"], row_before["state"])
+        self.assertEqual(row_after["job_id"], row_before["job_id"])
+        self.assertEqual(row_after["precheck"], row_before["precheck"])
+
+        # API surfaces the same 409 code, recovery headers and no mutation.
+        db.set_setting(self.settings, "queue_paused", True)
+        try:
+            with self.client() as client:
+                api_jobs_before = len(client.get("/api/jobs", headers=auth).json())
+                response = client.post(f"/api/jobs/{failed['id']}/retry", headers=auth)
+                self.assertEqual(response.status_code, 409, response.text)
+                self.assertEqual(response.headers.get("X-WAS-Precondition-Code"), "asset_version_busy")
+                self.assertEqual(response.headers.get("X-WAS-Recovery-Route"), "/tasks")
+                self.assertEqual(response.headers.get("X-WAS-Recovery-Action"), "wait_refresh")
+                self.assertIn("等待当前任务完成或刷新后重试", response.json()["detail"])
+                render_response = client.post(f"/api/jobs/{render_failed['id']}/retry", headers=auth)
+                self.assertEqual(render_response.status_code, 409, render_response.text)
+                self.assertEqual(render_response.headers.get("X-WAS-Precondition-Code"), "asset_version_busy")
+                self.assertEqual(render_response.headers.get("X-WAS-Recovery-Route"), "/tasks")
+                render_api = client.post(f"/api/renders/{render_record['id']}/retry", headers=auth)
+                self.assertEqual(render_api.status_code, 409, render_api.text)
+                self.assertEqual(render_api.headers.get("X-WAS-Precondition-Code"), "asset_version_busy")
+                self.assertEqual(render_api.headers.get("X-WAS-Recovery-Route"), "/tasks")
+                batch_response = client.post(
+                    f"/api/batches/{row_snapshot['id']}/rows/{asset_id}/retry", headers=auth
+                )
+                self.assertEqual(batch_response.status_code, 409, batch_response.text)
+                self.assertEqual(batch_response.headers.get("X-WAS-Precondition-Code"), "asset_version_busy")
+                self.assertEqual(batch_response.headers.get("X-WAS-Recovery-Route"), "/tasks")
+                body = batch_response.json()["detail"]
+                self.assertEqual(body["code"], "asset_version_busy")
+                self.assertEqual(body["details"]["recovery"]["action"], "wait_refresh")
+                self.assertEqual(len(client.get("/api/jobs", headers=auth).json()), api_jobs_before)
+                detail = client.get(f"/api/jobs/{failed['id']}", headers=auth).json()
+                self.assertEqual(detail["retry_precondition"]["code"], "asset_version_busy")
+                self.assertEqual(detail["retry_precondition"]["recovery"]["route"], "/tasks")
+            self.assertEqual(db.get_job(self.settings, failed["id"])["state"], "failed")
+            self.assertEqual(db.get_job(self.settings, render_failed["id"])["state"], "failed")
+            self.assertEqual(db.get_job(self.settings, batch_job["id"])["state"], "failed")
+            render_after = db.get_render_export(self.settings, render_record["id"])
+            self.assertEqual(render_after["state"], render_before["state"])
+            self.assertEqual(render_after["error_message"], render_before["error_message"])
+
+            # Completed writer no longer blocks; a different asset version
+            # remains allowed to run in parallel.
+            db.update_job(self.settings, active["id"], state="passed")
+            self.assertTrue(batch.retry_precondition(self.settings, db.get_job(self.settings, failed["id"]))["ok"])
+            self.assertTrue(batch.retry_precondition(self.settings, db.get_job(self.settings, render_failed["id"]))["ok"])
+            retried_same, _ = batch.retry_row(self.settings, row_snapshot["id"], asset_id)
+            self.assertEqual(retried_same["state"], "queued")
+            db.cancel_job_transaction(self.settings, retried_same["id"])
+            other_version = db.create_job(
+                self.settings, asset_id=asset_id, type="equip",
+                params={
+                    "asset_version": "v0002", "source_version": "v0002",
+                    "items": [{"slot": "hand.R", "equipment_id": "equipment.bronze_sword"}],
+                },
+            )
+            self.assertTrue(batch.retry_precondition(self.settings, db.get_job(self.settings, failed["id"]))["ok"])
+            retried_different, _ = batch.retry_row(self.settings, row_snapshot["id"], asset_id)
+            self.assertEqual(retried_different["state"], "queued")
+            db.cancel_job_transaction(self.settings, retried_different["id"])
+            db.cancel_job_transaction(self.settings, other_version["id"])
+        finally:
+            db.set_setting(self.settings, "queue_paused", False)

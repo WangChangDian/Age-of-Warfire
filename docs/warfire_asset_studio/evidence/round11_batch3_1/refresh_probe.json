@@ -1,0 +1,26 @@
+{
+  "before_eligible": true,
+  "after_tamper_eligible": false,
+  "after_tamper_blockers": [
+    "sample_sha_mismatch"
+  ],
+  "refresh_report_eligible": false,
+  "after_refresh_eligible": false,
+  "after_refresh_blockers": [
+    "sample_source_missing",
+    "sample_authorization_missing",
+    "sample_category_unconfirmed"
+  ],
+  "after_refresh_category_status": "unconfirmed",
+  "after_refresh_source": {
+    "status": "missing",
+    "reference": "",
+    "note": "内容 SHA/字节变化后旧来源确认失效；需负责人重新确认"
+  },
+  "after_refresh_authorization": {
+    "status": "missing",
+    "reference": "",
+    "note": "内容 SHA/字节变化后旧授权已失效；需负责人重新确认"
+  },
+  "after_refresh_sha_changed": true
+}

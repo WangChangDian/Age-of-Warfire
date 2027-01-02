@@ -1,0 +1,2 @@
+$ git diff --check
+DIFF_CHECK_OK

@@ -252,6 +252,43 @@ def main() -> int:
         assert main_retry and main_retry.get("exists") and main_retry.get("disabled"), main_retry
         assert main_retry["top"] >= 0 and main_retry["bottom"] <= main_retry["viewport"], main_retry
         driver.screenshot(SCREEN_DIR / "was_round11_batch2_ui_task_retry_blocked.png")
+
+        # 6) Busy gate: the same asset version already has a queued writer;
+        # tasks exposes the shared wait/refresh recovery entry and no retry.
+        busy_asset_id = clone_confirmed(settings, "UI 同版本 busy 资产")
+        db.set_setting(settings, "queue_paused", True)
+        db.create_job(
+            settings,
+            asset_id=busy_asset_id,
+            type="actions",
+            params={"asset_version": "v0001", "source_version": "v0001", "actions": ["idle"]},
+        )
+        time.sleep(1.05)
+        busy_failed = db.create_job(
+            settings,
+            asset_id=busy_asset_id,
+            type="actions",
+            params={"asset_version": "v0001", "source_version": "v0001", "actions": ["idle"]},
+        )
+        db.update_job(settings, busy_failed["id"], state="failed", error_code="probe_failure", error_message="UI busy gate probe failure")
+        open_route(driver, "#/tasks")
+        driver.wait_selector(".tasks-page", 20)
+        driver.wait_selector(".task-detail", 15)
+        wait_for(lambda: "等待当前任务完成或刷新后重试" in str(driver.js("document.querySelector('.task-detail')?.innerText || ''", await_promise=False)), 15, "task busy recovery text")
+        busy_text = str(driver.js("document.querySelector('.task-detail')?.innerText || ''", await_promise=False))
+        assert "恢复前置未满足" in busy_text and "等待当前任务完成或刷新后重试" in busy_text, busy_text
+        busy_retry = driver.js("""(() => {
+          const b = document.querySelector('.task-actions > button.btn-lg');
+          return b ? { disabled: !!b.disabled, text: (b.textContent || '').trim() } : null;
+        })()""", await_promise=False)
+        assert busy_retry and busy_retry["disabled"], busy_retry
+        clicked_busy = driver.js("""(() => {
+          const b = [...document.querySelectorAll('.task-actions button')].find(x => (x.textContent || '').includes('等待当前任务完成或刷新后重试'));
+          if (!b || b.disabled) return false; b.click(); return true;
+        })()""", await_promise=False)
+        assert clicked_busy is True
+        wait_for(lambda: "已刷新任务状态" in str(driver.js("document.querySelector('.toast-stack')?.innerText || ''", await_promise=False)), 15, "task busy refresh toast")
+        driver.screenshot(SCREEN_DIR / "was_round11_batch2_ui_busy_refresh.png")
         assert not driver.errors, driver.errors
         print("ROUND11_BATCH2_PRECONDITION_UI_OK")
         return 0

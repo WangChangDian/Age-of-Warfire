@@ -559,6 +559,17 @@ function assetPreviewUrl(asset: AssetRecord): string | null {
   return v?.glb_url ?? asset.versions?.[0]?.glb_url ?? null
 }
 
+const COMPACT_PREVIEW_TRIANGLE_LIMIT = 100_000
+
+function compactPreviewAllowed(asset: AssetRecord): boolean {
+  const v = latestVersion(asset)
+  const raw = v?.inspection?.summary?.triangle_count
+    ?? asset.inspection?.summary?.triangle_count
+    ?? 0
+  const triangles = Number(raw)
+  return !Number.isFinite(triangles) || triangles <= COMPACT_PREVIEW_TRIANGLE_LIMIT
+}
+
 function assetBoneText(asset: AssetRecord): string {
   const v = latestVersion(asset)
   if (v?.inspection?.rig?.has_skin) return `已绑定 ${v.inspection.rig.joint_count} 骨`
@@ -837,15 +848,16 @@ onMounted(async () => {
             <span class="asset-type-icon" :title="kindLabel(asset.kind)"><Icon :name="asset.kind === 'building' || asset.kind === 'static' ? 'cube' : asset.kind === 'mount' ? 'bone' : asset.kind === 'equipment' ? 'sword' : 'model'" :size="13" /></span>
             <div class="asset-thumb">
               <GlbViewer
-                v-if="index < 9 && assetPreviewUrl(asset)"
+                v-if="index < 9 && assetPreviewUrl(asset) && compactPreviewAllowed(asset)"
                 :glb-url="assetPreviewUrl(asset)"
                 :interactive="false"
                 :compact="true"
                 :show-grid="false"
                 :show-axes="false"
+                :cache-when-inactive="false"
                 view-direction="SE"
               />
-              <div v-else class="thumb-fallback"><Icon name="cube" :size="38" /></div>
+              <div v-else class="thumb-fallback" :title="index < 9 ? '大模型不在列表中加载缩略图，选中后在右侧预览' : ''"><Icon name="cube" :size="38" /></div>
             </div>
             <div class="asset-card-foot">
               <span class="asset-name ellipsis" :title="asset.name">{{ asset.name }}</span>
@@ -859,7 +871,7 @@ onMounted(async () => {
           <tbody>
             <tr v-for="asset in filteredAssets" :key="asset.id" :class="{ selected: selectedAsset?.id === asset.id }" tabindex="0" :aria-selected="selectedAsset?.id === asset.id" @click="chooseAsset(asset)" @dblclick="openAsset(asset)" @keydown.enter.prevent="chooseAsset(asset)" @keydown.space.prevent="chooseAsset(asset)">
               <td><button class="asset-check inline" :class="{ on: store.batchSelectionIds.includes(asset.id) }" type="button" :aria-label="`选择 ${asset.name} 加入批量制作`" @click="toggleBatch(asset, $event)"><Icon v-if="store.batchSelectionIds.includes(asset.id)" name="check" :size="11" /></button></td>
-              <td><span class="table-name">{{ asset.name }}</span><span class="table-id mono">{{ asset.id }}</span></td>
+              <td><span class="table-name" :title="asset.name">{{ asset.name }}</span><span class="table-id mono">{{ asset.id }}</span></td>
               <td>{{ kindLabel(asset.kind) }}</td>
               <td>{{ asset.civilization || '未分类' }}</td>
               <td><span class="status-pill" :class="assetStatusTone(asset)">{{ assetBoneText(asset) }}</span></td>
@@ -888,6 +900,7 @@ onMounted(async () => {
           <GlbViewer
             :glb-url="previewUrl"
             :interactive="true"
+            :cache-when-inactive="false"
             :show-grid="true"
             :show-axes="true"
             :show-skeleton="Boolean(selectedInspection?.rig?.has_skin)"
@@ -1102,7 +1115,7 @@ onMounted(async () => {
 .asset-type-icon { position: absolute; z-index: 4; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; background: var(--input-overlay); color: var(--text-secondary); }
 .asset-list-table td { cursor: pointer; }
 .asset-list-table tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.table-name { display: block; font-weight: 600; }
+.table-name { display: block; max-width: 320px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .table-id { display: block; font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
 .library-footer { display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 16px; border-top: 1px solid var(--stroke-soft); color: var(--text-secondary); font-size: 11.5px; flex: none; }
 

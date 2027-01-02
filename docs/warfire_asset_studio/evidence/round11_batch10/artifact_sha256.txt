@@ -1,0 +1,5 @@
+dist_app_main_binary	/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/dist/Warfire Asset Studio.app/Contents/MacOS/warfire-asset-studio	b2193382817d6f5a0336f45cc5cc61088a6a4046cb50fa5995899b2a4977f00e
+dist_app_info_plist	/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/dist/Warfire Asset Studio.app/Contents/Info.plist	659889b08fbe05b09fa97ca9773e95ce804d0c40be106775c3b8ad63f0a099c2
+dist_app_package_manifest	/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/dist/Warfire Asset Studio.app/Contents/Resources/was/PACKAGE_MANIFEST.json	55aecb3dd2b3d1132af503737706f602e3a90f664f13d3067890e4659c177340
+frontend_index	/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/frontend/dist/index.html	9f661055e101be7e6ad9bed75a038d5e6dcf3020c67a82f8d3485095453de820
+release_build_smoke	WAS_BUNDLE_VERIFY_OK files=2414 macho=98 bytes=91456554	WAS_RELOCATED_SMOKE_OK

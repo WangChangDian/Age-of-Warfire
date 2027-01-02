@@ -18,6 +18,10 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 from warfire_asset_studio import db, pipeline
 from warfire_asset_studio.api import create_app
+try:
+    from round11_batch4_helpers import create_confirmed_draft, rig_params
+except ImportError:  # package-style execution
+    from .round11_batch4_helpers import create_confirmed_draft, rig_params
 from warfire_asset_studio.config import load_settings
 from warfire_asset_studio.glb_inspect import GlbDocument, inspect_glb, read_glb, sha256_file
 from warfire_asset_studio.godot_verify import verify_glb
@@ -142,8 +146,12 @@ class R8ActionPreservationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         return response.json()["asset"]["id"]
 
-    def _rig_job(self, client: TestClient, asset_id: str) -> dict:
-        response = client.post("/api/jobs", headers=AUTH, json={"type": "rig", "asset_id": asset_id, "params": {}})
+    def _rig_job(self, client: TestClient, asset_id: str, *, unskinned: bool = False) -> dict:
+        params: dict = {}
+        if unskinned:
+            draft = create_confirmed_draft(client, asset_id, headers=AUTH, auto_ground=True)
+            params = rig_params(draft, auto_ground=True)
+        response = client.post("/api/jobs", headers=AUTH, json={"type": "rig", "asset_id": asset_id, "params": params})
         self.assertEqual(response.status_code, 200, response.text)
         return self._wait_job(client, response.json()["id"])
 
@@ -174,7 +182,7 @@ class R8ActionPreservationTests(unittest.TestCase):
         because every preserved clip is checked by the real Godot gate.
         """
         static_id = self._import_bytes(client, MANNEQUIN_STATIC.read_bytes(), name="R8 authored rig donor")
-        rigged = self._rig_job(client, static_id)
+        rigged = self._rig_job(client, static_id, unskinned=True)
         self.assertEqual(rigged["state"], "passed", rigged.get("error_message"))
         donor = db.get_version(self.settings, static_id, str(rigged["result"]["version"])) or {}
         raw = Path(str(donor["glb_path"])).read_bytes()
@@ -441,7 +449,7 @@ class R8ActionPreservationTests(unittest.TestCase):
             checks = result.get("deformation_checks") or {}
             self.assertEqual(set(checks), {"elbow_test", "idle"}, checks)
             self.assertTrue(result.get("coverage_complete"), result)
-            self.assertEqual(result.get("rule_version"), "godot-animation-coverage-v2", result)
+            self.assertEqual(result.get("rule_version"), "godot-animation-coverage-v3", result)
             self.assertTrue(checks["elbow_test"]["passed"], checks["elbow_test"])
             self.assertTrue(checks["idle"]["passed"], checks["idle"])
             self.assertGreater(float(checks["elbow_test"]["max_deformation_m"]), 0.05, checks["elbow_test"])

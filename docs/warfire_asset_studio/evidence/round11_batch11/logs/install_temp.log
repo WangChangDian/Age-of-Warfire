@@ -1,0 +1,13 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/src-tauri/target/release/bundle/macos/Warfire Asset Studio.app: valid on disk
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/src-tauri/target/release/bundle/macos/Warfire Asset Studio.app: satisfies its Designated Requirement
+WAS_BUNDLE_VERIFY_OK files=2414 macho=98 symlinks=0 sbom_packages=514 bytes=91456554
+/tmp/was_batch11_install.bPVnvv/apps/.Warfire Asset Studio.install.xKRzBA/Warfire Asset Studio.app: valid on disk
+/tmp/was_batch11_install.bPVnvv/apps/.Warfire Asset Studio.install.xKRzBA/Warfire Asset Studio.app: satisfies its Designated Requirement
+WAS_BUNDLE_VERIFY_OK files=2414 macho=98 symlinks=0 sbom_packages=514 bytes=91456554
+WAS_SIDECAR_CLEANUP scope=installed found=0 terminated=0 residual=0
+/tmp/was_batch11_install.bPVnvv/apps/Warfire Asset Studio.app: valid on disk
+/tmp/was_batch11_install.bPVnvv/apps/Warfire Asset Studio.app: satisfies its Designated Requirement
+WAS_BUNDLE_VERIFY_OK files=2414 macho=98 symlinks=0 sbom_packages=514 bytes=91456554
+WAS_SIDECAR_CLEANUP scope=installed found=0 terminated=0 residual=0 verify=ok
+WAS_INSTALLED /tmp/was_batch11_install.bPVnvv/apps/Warfire Asset Studio.app
+ 93M	/tmp/was_batch11_install.bPVnvv/apps/Warfire Asset Studio.app

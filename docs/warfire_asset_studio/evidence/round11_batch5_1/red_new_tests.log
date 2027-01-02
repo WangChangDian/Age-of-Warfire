@@ -1,0 +1,37 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/apps/warfire_asset_studio/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_equip_timeline_event_cache_invalidation_and_recovery (tests.test_round11_batch5.Round11Batch5ActionLibraryTests.test_equip_timeline_event_cache_invalidation_and_recovery)
+R11-B5-01-R1: equip cache identity must track preserved source timeline events. ... FAIL
+test_actions_timeline_event_cache_invalidation_and_recovery (tests.test_round11_batch5.Round11Batch5ActionLibraryTests.test_actions_timeline_event_cache_invalidation_and_recovery)
+R11-B5-01-R1: actions cache identity tracks only preserved source timeline events. ... FAIL
+
+======================================================================
+FAIL: test_equip_timeline_event_cache_invalidation_and_recovery (tests.test_round11_batch5.Round11Batch5ActionLibraryTests.test_equip_timeline_event_cache_invalidation_and_recovery)
+R11-B5-01-R1: equip cache identity must track preserved source timeline events.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/backend/tests/test_round11_batch5.py", line 456, in test_equip_timeline_event_cache_invalidation_and_recovery
+    self.assertEqual(repaired["source"], "stored", repaired)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'manifest_default' != 'stored'
+- manifest_default
++ stored
+ : {'asset_id': 'asset_c5ed262fe582', 'version': 'v0002', 'action': 'elbow_test', 'duration_seconds': 1.0, 'revision': 0, 'events': [], 'source': 'manifest_default', 'sounds': [{'id': 'sound.block', 'name': '格挡', 'version': '1.0.0', 'path': 'resources/sounds/block.wav', 'status': 'ready'}, {'id': 'sound.step', 'name': '脚步', 'version': '1.0.0', 'path': 'resources/sounds/step.wav', 'status': 'ready'}, {'id': 'sound.hit_metal', 'name': '金属命中', 'version': '1.0.0', 'path': 'resources/sounds/hit_metal.wav', 'status': 'ready'}]}
+
+======================================================================
+FAIL: test_actions_timeline_event_cache_invalidation_and_recovery (tests.test_round11_batch5.Round11Batch5ActionLibraryTests.test_actions_timeline_event_cache_invalidation_and_recovery)
+R11-B5-01-R1: actions cache identity tracks only preserved source timeline events.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/backend/tests/test_round11_batch5.py", line 552, in test_actions_timeline_event_cache_invalidation_and_recovery
+    self.assertEqual(repaired["source"], "stored", repaired)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'manifest_default' != 'stored'
+- manifest_default
++ stored
+ : {'asset_id': 'asset_8a0d472de1a8', 'version': 'v0003', 'action': 'elbow_test', 'duration_seconds': 1.0, 'revision': 0, 'events': [], 'source': 'manifest_default', 'sounds': [{'id': 'sound.block', 'name': '格挡', 'version': '1.0.0', 'path': 'resources/sounds/block.wav', 'status': 'ready'}, {'id': 'sound.step', 'name': '脚步', 'version': '1.0.0', 'path': 'resources/sounds/step.wav', 'status': 'ready'}, {'id': 'sound.hit_metal', 'name': '金属命中', 'version': '1.0.0', 'path': 'resources/sounds/hit_metal.wav', 'status': 'ready'}]}
+
+----------------------------------------------------------------------
+Ran 2 tests in 19.771s
+
+FAILED (failures=2)

@@ -4,8 +4,10 @@ import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { createModalFocusController, getFocusableElements, isInteractiveTarget, isTypingTarget } from './a11y'
 import { terms } from './terms'
 import Icon from './components/Icon.vue'
+import TermHelp from './components/TermHelp.vue'
 import { connectionState, isTauriRuntime } from './api'
 import { guardsForTab, tabHasUnsavedChanges, type TabGuardSpec } from './tabGuards'
+import type { ToastMessage } from './types'
 import {
   closeAssetTab,
   disconnectEventStream,
@@ -13,8 +15,10 @@ import {
   openAssetTab,
   pushToast,
   rememberAssetRoute,
+  removeToast,
   selectAsset,
   setStatusLeft,
+  setToastStackPaused,
   store,
 } from './store'
 
@@ -35,6 +39,9 @@ const closeBusy = ref(false)
 const closeError = ref('')
 const helpOpen = ref(false)
 const helpButton = ref<HTMLButtonElement | null>(null)
+const toastStack = ref<HTMLElement | null>(null)
+const toastPointerInside = ref(false)
+const toastFocusInside = ref(false)
 let unlistenCloseRequested: (() => void) | null = null
 const modalA11y = createModalFocusController()
 let drawerMediaQuery: MediaQueryList | null = null
@@ -283,6 +290,16 @@ function onDocumentFocusIn(event: FocusEvent): void {
 function restoreFocusAfterToastRemoval(): void {
   const active = document.activeElement
   if (active instanceof HTMLElement && active !== document.body && !active.closest('.toast')) return
+  const openDialog = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]'))
+    .find((dialog) => dialog.getClientRects().length > 0)
+  if (openDialog) {
+    const preferred = openDialog.querySelector<HTMLElement>('[data-modal-autofocus]')
+    const target = (canFocusElement(preferred) ? preferred : null) ?? getFocusableElements(openDialog)[0] ?? null
+    if (canFocusElement(target)) {
+      target.focus({ preventScroll: true })
+      return
+    }
+  }
   if (canFocusElement(lastFocusedOutsideToast)) {
     lastFocusedOutsideToast.focus({ preventScroll: true })
     return
@@ -445,8 +462,63 @@ async function closeHelp(): Promise<void> {
 }
 
 function dismissToast(id: number): void {
-  const index = store.toasts.findIndex((toast) => toast.id === id)
-  if (index >= 0) store.toasts.splice(index, 1)
+  removeToast(id)
+}
+
+function pauseToastsFromStack(): void {
+  setToastStackPaused(toastPointerInside.value || toastFocusInside.value)
+}
+
+function onToastPointerEnter(): void {
+  toastPointerInside.value = true
+  pauseToastsFromStack()
+}
+
+function onToastPointerLeave(): void {
+  toastPointerInside.value = false
+  pauseToastsFromStack()
+}
+
+function onToastFocusIn(): void {
+  toastFocusInside.value = true
+  pauseToastsFromStack()
+}
+
+function onToastFocusOut(event: FocusEvent): void {
+  const next = event.relatedTarget
+  toastFocusInside.value = next instanceof Node && Boolean(toastStack.value?.contains(next))
+  pauseToastsFromStack()
+}
+
+function keepDialogFocusOnToastPointer(event: MouseEvent): void {
+  if (modalA11y.hasOpenDialog()) event.preventDefault()
+}
+
+function toastToneLabel(tone: ToastMessage['tone']): string {
+  if (tone === 'success') return '成功'
+  if (tone === 'error') return '错误'
+  if (tone === 'warning') return '警告'
+  return '提示'
+}
+
+function toastIcon(tone: ToastMessage['tone']): string {
+  if (tone === 'success') return 'check'
+  if (tone === 'error') return 'x'
+  if (tone === 'warning') return 'warning'
+  return 'info'
+}
+
+async function runToastAction(toast: ToastMessage): Promise<void> {
+  const action = toast.action
+  if (!action) return
+  dismissToast(toast.id)
+  await nextTick()
+  restoreFocusAfterToastRemoval()
+  if (action.to) {
+    await router.push(action.to)
+    return
+  }
+  if (action.app_action === 'open-help') await openHelp()
 }
 
 watch(() => store.toasts.map((toast) => toast.id), (ids, previousIds) => {
@@ -457,6 +529,13 @@ watch(() => store.toasts.map((toast) => toast.id), (ids, previousIds) => {
   void nextTick().then(() => {
     if (hadFocusInToast || document.activeElement === document.body) restoreFocusAfterToastRemoval()
   })
+})
+
+watch(() => store.toasts.length, (count) => {
+  if (count > 0) return
+  toastPointerInside.value = false
+  toastFocusInside.value = false
+  setToastStackPaused(false)
 })
 
 function focusCurrentViewport(): boolean {
@@ -530,7 +609,12 @@ function onGlobalKeydown(event: KeyboardEvent): void {
 
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
     event.preventDefault()
-    if (!modalOpen) pushToast('顶栏未绑定全局保存，请使用页面内保存按钮', 'info', 3200)
+    if (!modalOpen) {
+      pushToast('全局保存未绑定；请用页面内保存', 'info', 3200, {
+        label: '查看快捷键',
+        app_action: 'open-help',
+      })
+    }
     return
   }
 
@@ -595,6 +679,7 @@ onBeforeUnmount(() => {
   drawerMediaQuery?.removeEventListener?.('change', onDrawerMediaChange)
   drawerMediaQuery = null
   modalA11y.stop()
+  setToastStackPaused(false)
   unlistenCloseRequested?.()
   disconnectEventStream()
   delete (window as Window & { __WAS_KEEP_ALIVE__?: unknown }).__WAS_KEEP_ALIVE__
@@ -701,9 +786,9 @@ watch(() => route.path, (path) => {
     </main>
 
     <footer class="statusbar" :inert="drawerBlocksBackground || undefined" :aria-hidden="drawerBlocksBackground ? 'true' : undefined">
-      <span>{{ store.statusLeft || '本地工作区' }}</span>
+      <span class="status-left" :title="store.statusLeft || '本地工作区'">{{ store.statusLeft || '本地工作区' }}</span>
       <span class="status-sep" />
-      <span>{{ store.selectedAsset ? store.selectedAsset.name : '未选择资产' }}</span>
+      <span class="status-asset" :title="store.selectedAsset ? store.selectedAsset.name : '未选择资产'">{{ store.selectedAsset ? store.selectedAsset.name : '未选择资产' }}</span>
       <span class="status-local">
         <i class="status-dot" :class="connectionOnline ? 'online' : 'offline'" />
         <span>{{ connectionText }}</span>
@@ -720,8 +805,8 @@ watch(() => route.path, (path) => {
             <div><div class="section-title">键盘与焦点</div><div class="shortcut-grid"><div><kbd>⌘ / Ctrl + S</kbd><span>不触发全局保存；请使用页面内保存按钮</span></div><div><kbd>?</kbd><span>在非输入状态打开本帮助</span></div><div><kbd>F</kbd><span>聚焦当前视口；页面有搜索框时优先聚焦搜索</span></div><div><kbd>Space</kbd><span>动画页播放/暂停（焦点不在表单或按钮时）</span></div><div><kbd>Esc</kbd><span>关闭弹窗或提示；弹窗关闭后恢复原焦点</span></div><div><kbd>Enter</kbd><span>激活当前聚焦按钮</span></div><div><kbd>Tab</kbd><span>在控件间移动；弹窗内循环焦点</span></div></div></div>
           </div>
           <details class="term-index">
-            <summary>看不懂参数？展开查看 {{ Object.keys(terms).length }} 个常用词</summary>
-            <dl><template v-for="(meaning, word) in terms" :key="word"><dt>{{ word }}</dt><dd>{{ meaning }}</dd></template></dl>
+            <summary>术语提示：展开 {{ Object.keys(terms).length }} 条；悬停、Tab 聚焦或回车查看，Esc 或点击外部关闭</summary>
+            <div class="term-index-list"><TermHelp v-for="word in Object.keys(terms)" :key="word" :term="word" /></div>
           </details>
           <div id="help-summary" class="phase-banner info"><Icon name="info" :size="14" /><span>鼠标停在带点线的词上，或用 Tab 移到它，就能看到解释。</span></div>
         </div>
@@ -749,7 +834,7 @@ watch(() => route.path, (path) => {
       <section class="modal unsaved-modal" role="dialog" aria-modal="true" aria-labelledby="unsaved-title">
         <div class="modal-head"><span id="unsaved-title">标签有未保存修改</span><button class="btn btn-ghost btn-icon btn-sm" type="button" :disabled="unsavedBusy" aria-label="取消关闭" @click="cancelUnsavedClose"><Icon name="close" :size="15" /></button></div>
         <div class="modal-body">
-          <p class="small secondary">即将关闭“{{ unsavedPrompt.tab.label }}”。以下内容尚未写入本地工作区：</p>
+          <p class="small secondary unsaved-tab-name" :title="unsavedPrompt.tab.label">即将关闭“{{ unsavedPrompt.tab.label }}”。以下内容尚未写入本地工作区：</p>
           <ul class="unsaved-list"><li v-for="guard in unsavedPrompt.guards" :key="guard.key">{{ guard.label }}</li></ul>
           <div class="phase-banner warning compact-banner"><Icon name="warning" :size="14" /><span>选择“保存并关闭”只调用该页面已有的真实保存接口；没有保存入口时会阻止关闭，不会伪造保存成功。</span></div>
           <div v-if="unsavedError" class="phase-banner error compact-banner" role="alert"><Icon name="warning" :size="14" /><span>{{ unsavedError }}</span></div>
@@ -763,11 +848,15 @@ watch(() => route.path, (path) => {
     </div>
 
     <Teleport to="body">
-      <div class="toast-stack" aria-live="polite" aria-relevant="additions text">
-        <div v-for="toast in [...store.toasts].reverse()" :key="toast.id" class="toast" :class="toast.tone">
-          <Icon class="toast-icon" :name="toast.tone === 'success' ? 'check' : toast.tone === 'warning' || toast.tone === 'error' ? 'warning' : 'info'" :size="15" />
+      <div ref="toastStack" class="toast-stack" aria-live="polite" aria-relevant="additions text"
+        @pointerenter="onToastPointerEnter" @pointerleave="onToastPointerLeave" @focusin="onToastFocusIn" @focusout="onToastFocusOut">
+        <div v-for="toast in [...store.toasts].reverse()" :key="toast.id" class="toast" :class="toast.tone"
+          :role="toast.tone === 'error' ? 'alert' : 'status'" :aria-atomic="true" :data-tone="toast.tone">
+          <Icon class="toast-icon" :name="toastIcon(toast.tone)" :size="15" />
+          <span class="toast-tone sr-only">{{ toastToneLabel(toast.tone) }}：</span>
           <span class="toast-text">{{ toast.message }}</span>
-          <button class="toast-close" type="button" :aria-label="`关闭通知：${toast.message}`" @click="dismissToast(toast.id)"><Icon name="close" :size="13" /></button>
+          <button v-if="toast.action" class="toast-action" type="button" @mousedown="keepDialogFocusOnToastPointer" @click="runToastAction(toast)">{{ toast.action.label }}</button>
+          <button class="toast-close" type="button" :aria-label="`关闭通知：${toast.message}`" @mousedown="keepDialogFocusOnToastPointer" @click="dismissToast(toast.id)"><Icon name="close" :size="13" /></button>
         </div>
       </div>
     </Teleport>

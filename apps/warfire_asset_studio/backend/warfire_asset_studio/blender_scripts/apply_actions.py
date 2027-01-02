@@ -500,6 +500,7 @@ def bake_socket_switches(
             expected_start: Matrix | None = None
             expected_hold: Matrix | None = None
             expected_end: Matrix | None = None
+            expected_by_frame: dict[int, Matrix] = {}
             for frame in range(start, end + 1):
                 scene.frame_set(frame)
                 bpy.context.view_layer.update()
@@ -520,13 +521,14 @@ def bake_socket_switches(
                 helper.keyframe_insert(data_path="location", frame=frame, group=binding["helper"])
                 helper.keyframe_insert(data_path="rotation_quaternion", frame=frame, group=binding["helper"])
                 helper.keyframe_insert(data_path="scale", frame=frame, group=binding["helper"])
+                expected_by_frame[frame] = desired.copy()
                 if frame == start:
                     expected_start = desired.copy()
                 if event is not None and frame == switch_frame:
                     expected_hold = desired.copy()
                 if frame == end:
                     expected_end = desired.copy()
-            # Verify evaluated helper deformation at the key frames.
+            # Verify every evaluated frame against the expected deformation.
             def actual_deform(frame: int) -> Matrix:
                 scene.frame_set(frame)
                 bpy.context.view_layer.update()
@@ -534,10 +536,42 @@ def bake_socket_switches(
             error_start = matrix_difference(actual_deform(start), expected_start) if expected_start is not None else 0.0
             error_hold = matrix_difference(actual_deform(int(switch_frame)), expected_hold) if event is not None and switch_frame is not None and expected_hold is not None else 0.0
             error_end = matrix_difference(actual_deform(end), expected_end) if expected_end is not None else 0.0
-            max_error = max(error_start, error_hold, error_end)
+            actual_by_frame: dict[int, Matrix] = {}
+            max_error_all = 0.0
+            for frame in range(start, end + 1):
+                actual = actual_deform(frame)
+                actual_by_frame[frame] = actual.copy()
+                if frame in expected_by_frame:
+                    max_error_all = max(max_error_all, matrix_difference(actual, expected_by_frame[frame]))
+            max_error = max(error_start, error_hold, error_end, max_error_all)
             if max_error > 1e-4:
                 raise RuntimeError(f"装备 {binding['equipment_id']} 在动作 {action.name} 的父级烘焙误差过大: {max_error:.6f}")
             if event is not None:
+                max_pre_step = 0.0
+                max_after_step = 0.0
+                max_adjacent_step = 0.0
+                step_into_switch = 0.0
+                step_out_switch = 0.0
+                for frame in range(start + 1, end + 1):
+                    delta = matrix_difference(actual_by_frame[frame - 1], actual_by_frame[frame])
+                    max_adjacent_step = max(max_adjacent_step, delta)
+                    if switch_frame is not None and frame <= switch_frame:
+                        max_pre_step = max(max_pre_step, delta)
+                    if switch_frame is not None and frame == switch_frame:
+                        step_into_switch = delta
+                    if switch_frame is not None and frame > switch_frame:
+                        max_after_step = max(max_after_step, delta)
+                    if switch_frame is not None and frame == switch_frame + 1:
+                        step_out_switch = delta
+                switch_continuity_ok = (
+                    max_error_all <= 1e-4
+                    and step_into_switch <= max(0.05, 2.0 * max_pre_step)
+                )
+                if not switch_continuity_ok:
+                    raise RuntimeError(
+                        f"装备 {binding['equipment_id']} 在动作 {action.name} 的切换连续/无跳变校验失败: "
+                        f"max_frame_error={max_error_all:.6f} step_into_switch={step_into_switch:.6f}"
+                    )
                 action_bakes.append({
                     "action": action.name,
                     "equipment_id": binding["equipment_id"],
@@ -550,6 +584,14 @@ def bake_socket_switches(
                     "frame_end": end,
                     "hold_world_pose": True,
                     "max_matrix_error": max_error,
+                    "max_matrix_error_all_frames": max_error_all,
+                    "frames_checked": end - start + 1,
+                    "max_adjacent_deform_delta": max_adjacent_step,
+                    "max_pre_switch_step": max_pre_step,
+                    "step_into_switch": step_into_switch,
+                    "step_out_of_switch": step_out_switch,
+                    "max_step_after_switch": max_after_step,
+                    "switch_continuity_ok": switch_continuity_ok,
                 })
         if action_bakes:
             results.extend(action_bakes)

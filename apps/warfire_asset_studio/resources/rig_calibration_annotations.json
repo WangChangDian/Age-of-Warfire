@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "rule_version": "rig-calibration-annotations-v1",
+  "coordinate_space": "Blender Z-up world coordinates after in-memory auto-ground; x=character left/right, y=depth, z=up",
+  "error_definition": "Euclidean distance between auto-fit joint and reference annotation divided by grounded model height",
+  "front_side_views": {
+    "front": "x horizontal, grounded z vertical",
+    "side": "y horizontal, grounded z vertical",
+    "canvas_px": 512,
+    "margin_px": 32,
+    "pixel_mapping": "front=(256+(x-cx)*s, 512-32-z*s); side=(256+(y-cy)*s, 512-32-z*s); s=(512-64)/height"
+  },
+  "provisional_reference": {
+    "median_height_ratio_max": 0.01,
+    "p95_height_ratio_max": 0.02,
+    "approved": false,
+    "is_gate": false,
+    "status": "provisional_reference_not_a_gate",
+    "note": "GPT 审计试行参考线，仅用于输出对照，不得在负责人/监督批准前作为硬门禁。"
+  },
+  "armature_joint_maps": {
+    "was18": {
+      "L": {"shoulder": "upper_arm.L", "elbow": "forearm.L", "wrist": "hand.L", "hip": "thigh.L", "knee": "shin.L", "ankle": "foot.L"},
+      "R": {"shoulder": "upper_arm.R", "elbow": "forearm.R", "wrist": "hand.R", "hip": "thigh.R", "knee": "shin.R", "ankle": "foot.R"}
+    },
+    "mixamo52": {
+      "L": {"shoulder": "mixamorig:LeftArm", "elbow": "mixamorig:LeftForeArm", "wrist": "mixamorig:LeftHand", "hip": "mixamorig:LeftUpLeg", "knee": "mixamorig:LeftLeg", "ankle": "mixamorig:LeftFoot"},
+      "R": {"shoulder": "mixamorig:RightArm", "elbow": "mixamorig:RightForeArm", "wrist": "mixamorig:RightHand", "hip": "mixamorig:RightUpLeg", "knee": "mixamorig:RightLeg", "ankle": "mixamorig:RightFoot"}
+    }
+  },
+  "manual_annotations": {
+    "sword_shield": {
+      "source": "manual_front_side_silhouette_annotation_v1",
+      "method": "orthographic front/side point selection on grounded bounds; depth estimated from side silhouette; coordinates rounded to 0.005m",
+      "views": ["front", "side"],
+      "L": {
+        "shoulder": [0.265, 0.020, 1.455],
+        "elbow": [0.370, 0.035, 1.270],
+        "wrist": [0.505, 0.015, 1.045],
+        "hip": [0.125, 0.005, 0.925],
+        "knee": [0.170, 0.020, 0.485],
+        "ankle": [0.190, 0.020, 0.075]
+      },
+      "R": {
+        "shoulder": [-0.265, 0.020, 1.460],
+        "elbow": [-0.380, 0.035, 1.255],
+        "wrist": [-0.510, 0.015, 1.035],
+        "hip": [-0.125, 0.005, 0.925],
+        "knee": [-0.170, 0.020, 0.485],
+        "ankle": [-0.190, 0.020, 0.075]
+      }
+    }
+  },
+  "samples": [
+    {
+      "id": "mannequin_static",
+      "path": "WarfireAssetStudio/examples/mannequin_static.glb",
+      "source_type": "real_example_fixture_unskinned",
+      "body_type": "standard_mannequin_tpose_1.735m",
+      "independent_body_type": true,
+      "count_in_quantiles": true,
+      "same_source_group": "mannequin",
+      "reference": {
+        "type": "armature",
+        "path": "WarfireAssetStudio/examples/mannequin_rig.glb",
+        "joint_map": "was18",
+        "source": "mannequin_rig.glb authored 18-bone armature",
+        "measurement_method": "armature_bone_head_world_normalized_to_target_bounds",
+        "views": ["front", "side"]
+      }
+    },
+    {
+      "id": "mannequin_rig",
+      "path": "WarfireAssetStudio/examples/mannequin_rig.glb",
+      "source_type": "real_example_fixture_rigged_with_armature_ground_truth",
+      "body_type": "standard_mannequin_tpose_1.735m",
+      "independent_body_type": true,
+      "count_in_quantiles": true,
+      "same_source_group": "mannequin",
+      "reference": {
+        "type": "armature",
+        "path": "WarfireAssetStudio/examples/mannequin_rig.glb",
+        "joint_map": "was18",
+        "source": "mannequin_rig.glb authored 18-bone armature (self mesh recovery check)",
+        "measurement_method": "armature_bone_head_world_normalized_to_target_bounds",
+        "views": ["front", "side"]
+      }
+    },
+    {
+      "id": "mannequin_scale_0.82",
+      "generated_from": "WarfireAssetStudio/examples/mannequin_static.glb",
+      "generator": "uniform_root_scale",
+      "generator_args": {"scale": 0.82},
+      "source_type": "generated_geometry_scale_only",
+      "body_type": "standard_mannequin_uniform_scale_0.82x",
+      "independent_body_type": false,
+      "geometry_scale_only": true,
+      "count_in_quantiles": false,
+      "same_source_group": "mannequin",
+      "note": "几何缩放不代替独立体型，仅用于核对归一化/诊断流程对尺度的稳定性，不纳入体型多样性统计。",
+      "reference": {
+        "type": "armature",
+        "path": "WarfireAssetStudio/examples/mannequin_rig.glb",
+        "joint_map": "was18",
+        "source": "mannequin_rig.glb authored 18-bone armature normalized to scaled target",
+        "measurement_method": "armature_bone_head_world_normalized_to_target_bounds",
+        "views": ["front", "side"]
+      }
+    },
+    {
+      "id": "soldier_textured",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/士兵/textured_mesh.glb",
+      "source_type": "real_user_fixture_unskinned_textured",
+      "body_type": "user_soldier_apose_1.988m",
+      "independent_body_type": true,
+      "count_in_quantiles": true,
+      "same_source_group": "soldier",
+      "reference": {
+        "type": "armature",
+        "path": "WarfireAssetStudio/测试GLB模型/古埃及/士兵/Meshy_AI_textured_mesh_20261228_animate.glb",
+        "joint_map": "mixamo52",
+        "source": "same-character Meshy 52-bone Mixamo armature (independent of WAS 18-bone fit)",
+        "measurement_method": "mixamo_bone_head_world_normalized_to_target_bounds",
+        "views": ["front", "side"]
+      }
+    },
+    {
+      "id": "soldier_white",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/士兵/white_mesh.glb",
+      "source_type": "real_user_fixture_unskinned_white",
+      "body_type": "user_soldier_apose_1.988m",
+      "independent_body_type": true,
+      "count_in_quantiles": true,
+      "same_source_group": "soldier",
+      "reference": {
+        "type": "armature",
+        "path": "WarfireAssetStudio/测试GLB模型/古埃及/士兵/Meshy_AI_textured_mesh_20261228_animate.glb",
+        "joint_map": "mixamo52",
+        "source": "same-character Meshy 52-bone Mixamo armature (independent of WAS 18-bone fit)",
+        "measurement_method": "mixamo_bone_head_world_normalized_to_target_bounds",
+        "views": ["front", "side"]
+      }
+    },
+    {
+      "id": "sword_shield_textured",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/剑盾兵/textured_mesh (1).glb",
+      "source_type": "real_user_fixture_unskinned_textured",
+      "body_type": "user_sword_shield_apose_wider_outfit_1.988m",
+      "independent_body_type": true,
+      "count_in_quantiles": true,
+      "same_source_group": "sword_shield",
+      "reference": {
+        "type": "manual",
+        "annotation_set": "sword_shield",
+        "source": "manual_front_side_silhouette_annotation_v1",
+        "measurement_method": "orthographic_front_side_manual_joint_annotation",
+        "views": ["front", "side"]
+      }
+    },
+    {
+      "id": "sword_shield_white",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/剑盾兵/white_mesh (2).glb",
+      "source_type": "real_user_fixture_unskinned_white",
+      "body_type": "user_sword_shield_apose_wider_outfit_1.988m",
+      "independent_body_type": true,
+      "count_in_quantiles": true,
+      "same_source_group": "sword_shield",
+      "reference": {
+        "type": "manual",
+        "annotation_set": "sword_shield",
+        "source": "manual_front_side_silhouette_annotation_v1",
+        "measurement_method": "orthographic_front_side_manual_joint_annotation",
+        "views": ["front", "side"]
+      }
+    },
+    {
+      "id": "tall_slim_tpose",
+      "generated_from": "apps/warfire_asset_studio/backend/tests/r9_humanoid_fixture.py",
+      "generator": "r9_humanoid_fixture",
+      "generator_args": {"variant": "tall_slim_tpose"},
+      "source_type": "generated_parametric_fixture_not_production_art",
+      "body_type": "tall_slim_tpose_2.10m_generated",
+      "independent_body_type": true,
+      "count_in_quantiles": true,
+      "same_source_group": "procedural_humanoid",
+      "reference": {
+        "type": "parametric_variant",
+        "variant": "tall_slim_tpose",
+        "source": "r9_humanoid_fixture.py construction parameters (ground truth)",
+        "measurement_method": "parametric_generation_ground_truth_after_ground_shift",
+        "views": ["front", "side"]
+      }
+    },
+    {
+      "id": "short_broad_apose",
+      "generated_from": "apps/warfire_asset_studio/backend/tests/r9_humanoid_fixture.py",
+      "generator": "r9_humanoid_fixture",
+      "generator_args": {"variant": "short_broad_apose"},
+      "source_type": "generated_parametric_fixture_not_production_art",
+      "body_type": "short_broad_apose_1.55m_generated",
+      "independent_body_type": true,
+      "count_in_quantiles": true,
+      "same_source_group": "procedural_humanoid",
+      "reference": {
+        "type": "parametric_variant",
+        "variant": "short_broad_apose",
+        "source": "r9_humanoid_fixture.py construction parameters (ground truth)",
+        "measurement_method": "parametric_generation_ground_truth_after_ground_shift",
+        "views": ["front", "side"]
+      }
+    }
+  ]
+}

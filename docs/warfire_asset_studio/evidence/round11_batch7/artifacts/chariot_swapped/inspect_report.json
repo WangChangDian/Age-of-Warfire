@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "path": "/private/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_r11_b7_real_probe_o6gq6twp/workspace/jobs/job_80d91d0ddf9c/composed.glb",
+  "filename": "composed.glb",
+  "bytes": 196268,
+  "sha256": "320c68c3b487feee68a37899fb80792bdd4df0a8cb22b5cf51edfb695871ab75",
+  "ok": true,
+  "checks": [
+    {
+      "id": "file_integrity",
+      "label": "GLB 文件完整性",
+      "status": "pass",
+      "detail": "glTF 2.0，2 个 chunk，196268 bytes"
+    },
+    {
+      "id": "mesh_integrity",
+      "label": "网格完整性",
+      "status": "pass",
+      "detail": "5660 三角面；边界边 0，非流形边 0，退化面 0，松散顶点 0"
+    },
+    {
+      "id": "normals_materials",
+      "label": "法线与材质",
+      "status": "pass",
+      "detail": "法线 3018 条，零法线 0；材质 3，贴图 0"
+    },
+    {
+      "id": "uv",
+      "label": "UV / 纹理坐标",
+      "status": "pass",
+      "detail": "贴图图元 0；所需 UV 集 无；默认/常量材质图元 3"
+    },
+    {
+      "id": "bounds_orientation",
+      "label": "尺寸与朝向 / 贴地",
+      "status": "pass",
+      "detail": "高 1.7404 m，宽 1.7500 m，深 1.7839 m；最低点 Y=-0.0000 m（glTF Y-up）"
+    },
+    {
+      "id": "rig",
+      "label": "骨骼与蒙皮",
+      "status": "pass",
+      "detail": "22 骨；已绑定图元 3；未绑定顶点 0；非法权重分量 0；最大权重和误差 9.68575e-08；最大影响 4"
+    },
+    {
+      "id": "rest_skeleton_metadata",
+      "label": "静止骨架记录",
+      "status": "warn",
+      "detail": "未发现可验证的 was_bone_rest v2；仅允许显式未验证回退，不得作为新缓存权威结果"
+    },
+    {
+      "id": "animations",
+      "label": "动作片段",
+      "status": "pass",
+      "detail": "chariot_idle, chariot_roll, rider_seat_0_elbow_test"
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "未发现内嵌贴图（仅常量材质时可接受）"
+  ],
+  "summary": {
+    "scene_count": 1,
+    "node_count": 27,
+    "mesh_count": 2,
+    "primitive_count": 3,
+    "vertex_count": 3018,
+    "triangle_count": 5660,
+    "material_count": 3,
+    "texture_count": 0,
+    "image_count": 0,
+    "animation_count": 3,
+    "skin_count": 2,
+    "textured_primitive_count": 0,
+    "untextured_primitive_count": 3,
+    "default_material_primitive_count": 0
+  },
+  "bounds": {
+    "min": [
+      -0.8749999403953552,
+      -2.2204479021348852e-17,
+      -1.1089396963645424
+    ],
+    "max": [
+      0.8749999403953552,
+      1.740370252560597,
+      0.6749998927116394
+    ],
+    "size": [
+      1.7499998807907104,
+      1.740370252560597,
+      1.7839395890761818
+    ],
+    "center": [
+      0.0,
+      0.8701851262802985,
+      -0.21696990182645148
+    ],
+    "height": 1.740370252560597,
+    "ground_y": -2.2204479021348852e-17
+  },
+  "topology": {
+    "degenerate_triangles": 0,
+    "invalid_indices": 0,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "loose_vertices": 0,
+    "triangles": 5660
+  },
+  "normals": {
+    "normal_records": 3018,
+    "zero_normals": 0,
+    "non_finite_normals": 0
+  },
+  "materials": {
+    "materials": [
+      "WAS_MountBody",
+      "WAS_MountAccent",
+      "Jade"
+    ],
+    "used_material_indices": [
+      0,
+      1,
+      2
+    ],
+    "textures": 0,
+    "images": [],
+    "default_material_used": false,
+    "untextured_primitives": 3,
+    "textured_primitives": 0
+  },
+  "rig": {
+    "has_skin": true,
+    "joint_count": 22,
+    "joint_names": [
+      "root",
+      "chassis",
+      "wheel_L",
+      "wheel_R",
+      "hips",
+      "spine",
+      "clavicle.L",
+      "upper_arm.L",
+      "forearm.L",
+      "hand.L",
+      "clavicle.R",
+      "upper_arm.R",
+      "forearm.R",
+      "hand.R",
+      "neck",
+      "head",
+      "thigh.L",
+      "shin.L",
+      "foot.L",
+      "thigh.R",
+      "shin.R",
+      "foot.R"
+    ],
+    "weighted_vertex_count": 3018,
+    "unweighted_vertices": 0,
+    "max_influences": 4,
+    "max_weight_error": 9.685754776000977e-08,
+    "invalid_joint_references": 0,
+    "invalid_weight_components": 0,
+    "invalid_weight_rows": 0,
+    "duplicate_joint_references": 0,
+    "influence_set_count": 1,
+    "unsupported_influence_set_count": 0,
+    "skinned_primitive_count": 3,
+    "binding_mode": "multi_skin",
+    "terminal_multi_skin_assembly": true,
+    "rule_version": "skin-binding-v3",
+    "rest_metadata": {
+      "status": "missing",
+      "schema_version": null,
+      "record": null,
+      "records": [],
+      "errors": [],
+      "warnings": [
+        "GLB 缺少 was_bone_rest；不得把 importer 推断骨尾当作权威记录"
+      ]
+    }
+  },
+  "animations": {
+    "count": 3,
+    "items": [
+      {
+        "name": "chariot_idle",
+        "channels": 12,
+        "duration_seconds": 1.0
+      },
+      {
+        "name": "chariot_roll",
+        "channels": 12,
+        "duration_seconds": 1.0
+      },
+      {
+        "name": "rider_seat_0_elbow_test",
+        "channels": 54,
+        "duration_seconds": 1.0
+      }
+    ],
+    "names": [
+      "chariot_idle",
+      "chariot_roll",
+      "rider_seat_0_elbow_test"
+    ]
+  },
+  "uv": {
+    "ok": true,
+    "required_sets": [],
+    "present_sets": [
+      0
+    ],
+    "textured_primitives": 0,
+    "untextured_primitives": 3,
+    "default_material_primitives": 0,
+    "bindings": [],
+    "errors": [],
+    "policy": "constant_or_default_material_requires_no_uv"
+  }
+}

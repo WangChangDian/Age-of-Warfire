@@ -1,0 +1,117 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/apps/warfire_asset_studio/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{
+  "delivery_ready_with_only_diagnostic_only_registrations": false,
+  "eligible_records": 0,
+  "acceptance_covered": 0,
+  "acceptance_total": 9,
+  "acceptance_rows": [
+    {
+      "id": "coverage.building.independent",
+      "status": "blocked",
+      "eligible": [],
+      "blockers": [
+        "sample_missing",
+        "sample_duplicate_content",
+        "sample_category_conflict",
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed",
+        "sample_purpose_not_coverage"
+      ]
+    },
+    {
+      "id": "coverage.elephant.body",
+      "status": "blocked",
+      "eligible": [],
+      "blockers": [
+        "sample_missing",
+        "sample_duplicate_content",
+        "sample_category_conflict",
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed",
+        "sample_purpose_not_coverage",
+        "sample_diagnostic_missing"
+      ]
+    },
+    {
+      "id": "coverage.elephant.trunk",
+      "status": "blocked",
+      "eligible": [],
+      "blockers": [
+        "sample_missing",
+        "sample_purpose_not_coverage",
+        "sample_diagnostic_missing"
+      ]
+    },
+    {
+      "id": "coverage.horse.riderless",
+      "status": "blocked",
+      "eligible": [],
+      "blockers": [
+        "sample_missing",
+        "sample_purpose_not_coverage",
+        "sample_diagnostic_missing"
+      ]
+    },
+    {
+      "id": "coverage.chariot.independent",
+      "status": "blocked",
+      "eligible": [],
+      "blockers": [
+        "sample_missing",
+        "sample_purpose_not_coverage",
+        "sample_diagnostic_missing"
+      ]
+    },
+    {
+      "id": "coverage.sword",
+      "status": "blocked",
+      "eligible": [],
+      "blockers": [
+        "sample_missing",
+        "sample_purpose_not_coverage"
+      ]
+    },
+    {
+      "id": "coverage.shield",
+      "status": "blocked",
+      "eligible": [],
+      "blockers": [
+        "sample_missing",
+        "sample_purpose_not_coverage"
+      ]
+    },
+    {
+      "id": "coverage.scabbard",
+      "status": "blocked",
+      "eligible": [],
+      "blockers": [
+        "sample_missing",
+        "sample_purpose_not_coverage"
+      ]
+    },
+    {
+      "id": "coverage.farmer.wide_clothing",
+      "status": "blocked",
+      "eligible": [],
+      "blockers": [
+        "sample_missing",
+        "sample_purpose_not_coverage",
+        "sample_diagnostic_missing"
+      ]
+    }
+  ],
+  "all_registered_purposes": [
+    "diagnostic_only",
+    "diagnostic_only",
+    "diagnostic_only",
+    "diagnostic_only",
+    "diagnostic_only",
+    "diagnostic_only",
+    "diagnostic_only",
+    "diagnostic_only",
+    "diagnostic_only"
+  ]
+}

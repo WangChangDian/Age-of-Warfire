@@ -1,0 +1,50 @@
+{
+  "ok": false,
+  "prefix": "before_fix",
+  "browser_errors": [],
+  "screenshots": {
+    "new_report": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/docs/warfire_asset_studio/evidence/round11_batch7_1/screenshots/before_fix_new_report_evidence_1440x849.png",
+    "legacy_report": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/docs/warfire_asset_studio/evidence/round11_batch7_1/screenshots/before_fix_legacy_report_evidence_1440x849.png",
+    "resynthesized_report": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/docs/warfire_asset_studio/evidence/round11_batch7_1/screenshots/before_fix_resynthesized_report_evidence_1440x849.png"
+  },
+  "combo_id": "combo_f62a50cae8e4",
+  "report_before_rotation_fields": {
+    "seat_0": [
+      "hips_rotation_follow_error_deg",
+      "max_travel_rotation_deg"
+    ],
+    "seat_1": [
+      "hips_rotation_follow_error_deg",
+      "max_travel_rotation_deg"
+    ]
+  },
+  "report_after_rotation_fields": {
+    "seat_0": [],
+    "seat_1": []
+  },
+  "resynthesized_rotation_fields": {
+    "seat_0": [
+      "hips_rotation_follow_error_deg",
+      "max_travel_rotation_deg"
+    ],
+    "seat_1": [
+      "hips_rotation_follow_error_deg",
+      "max_travel_rotation_deg"
+    ]
+  },
+  "mutated_report_files": [
+    "combinations/combo_f62a50cae8e4/releases/job_9e38ef7731fd-fe14b39a3bf7/compose_report.json",
+    "jobs/job_9e38ef7731fd/compose_report.json"
+  ],
+  "new_report_evidence_text": "验收证据（Blender + Godot 实算）\n座位/姿态\nstanding_chariot · 2 座 · chariot_roll\n座位跟随\n位置跟随误差 0.0000m · 转向跟随误差 1.73e-5°\n座位行程\n最大位移 0.637m / 转向 45.00°\n根运动\n乘员重复根位移 否 · 残留根通道 0（已移除 6）\n轮轴\nwheel_L 360.0° · wheel_R 360.0°\n轮轴同步\n滚动比 1.000 · 同步误差 7.0e-4°",
+  "legacy_evidence_text": "验收证据（Blender + Godot 实算）\n座位/姿态\nstanding_chariot · 2 座 · chariot_roll\n座位跟随\n位置跟随误差 0.0000m · 转向跟随误差 0.000°\n座位行程\n最大位移 0.637m / 转向 0.00°\n根运动\n乘员重复根位移 否 · 残留根通道 0（已移除 6）\n轮轴\nwheel_L 360.0° · wheel_R 360.0°\n轮轴同步\n滚动比 1.000 · 同步误差 7.0e-4°",
+  "resynthesized_evidence_text": "验收证据（Blender + Godot 实算）\n座位/姿态\nstanding_chariot · 2 座 · chariot_roll\n座位跟随\n位置跟随误差 0.0000m · 转向跟随误差 1.73e-5°\n座位行程\n最大位移 0.637m / 转向 45.00°\n根运动\n乘员重复根位移 否 · 残留根通道 0（已移除 6）\n轮轴\nwheel_L 360.0° · wheel_R 360.0°\n轮轴同步\n滚动比 1.000 · 同步误差 7.0e-4°",
+  "legacy_warning_attribute": false,
+  "ui_displays_measured_zero_for_missing_fields": true,
+  "ui_labels_legacy_missing_as_unmeasured": false,
+  "legacy_preserves_measured_fields": true,
+  "new_report_numbers_ok": true,
+  "compose_recovery_clicked": true,
+  "resynthesized_report_restored": true,
+  "fixture_sha_unchanged": true
+}

@@ -175,6 +175,198 @@ export interface RecoveryAction {
   label: string
   route: string
   action: string
+  code?: string
+}
+
+export interface GovernanceBlockerDetail {
+  code: string
+  label: string
+  message: string
+}
+
+export interface GovernanceRecovery extends RecoveryAction {}
+
+export interface GovernanceSummary {
+  catalog_paths: number
+  total_records: number
+  unique_sha256: number
+  duplicate_groups: number
+  duplicate_paths: number
+  eligible_records: number
+  blocked_records: number
+  coverage_requirements_total: number
+  coverage_requirements_covered: number
+  coverage_requirements_blocked: number
+  diagnostic_requirements_total: number
+  diagnostic_requirements_completed: number
+  delivery_ready: boolean
+  blocker_counts: Record<string, number>
+  [key: string]: unknown
+}
+
+export interface BindingDiagnosisRecord {
+  id: string
+  asset_id: string
+  asset_version: string
+  content_sha256: string
+  bytes: number
+  job_id: string
+  report_path: string
+  report_sha256: string
+  rule_version: string
+  blender_version: string
+  status: string
+  created_at: string
+  evidence?: Record<string, any>
+  valid_for_current_version?: boolean
+  invalid_reason?: string
+  [key: string]: unknown
+}
+
+export interface BindingDiagnosisStatus {
+  status: string
+  valid: boolean
+  reason: string
+  record?: BindingDiagnosisRecord | null
+  asset_id?: string
+  asset_version?: string
+  content_sha256?: string | null
+  bytes?: number | null
+  [key: string]: unknown
+}
+
+export interface BindingDiagnosisListResponse {
+  asset_id: string
+  version: string
+  latest: BindingDiagnosisStatus
+  diagnoses: BindingDiagnosisRecord[]
+}
+
+export interface BindingDiagnosisTriggerResponse extends BindingDiagnosisListResponse {
+  job?: JobRecord | null
+  reused_active_job?: boolean
+  reused_existing_diagnosis?: boolean
+}
+
+export interface AssetGovernanceStatus {
+  asset_id: string
+  version?: string | null
+  tracked: boolean
+  ok: boolean
+  status: string
+  code: string
+  message: string
+  coverage_eligible?: boolean | null
+  blockers: string[]
+  blocker_details: GovernanceBlockerDetail[]
+  recovery?: GovernanceRecovery | null
+  sample?: Record<string, any> | null
+  registration?: Record<string, any> | null
+  ledger_summary?: GovernanceSummary | null
+  binding_diagnosis?: BindingDiagnosisStatus | null
+  [key: string]: unknown
+}
+
+export interface GovernanceLedger {
+  ok: boolean
+  delivery_ready: boolean
+  diagnostic_policy_by_category?: Record<string, string>
+  binding_diagnosis_rule_version?: string
+  binding_diagnosis_job_type?: string
+  summary: GovernanceSummary
+  coverage_matrix: Array<{
+    requirement_id: string
+    kind: string
+    label: string
+    category: string
+    roles: string[]
+    required: boolean
+    status: string
+    blockers: string[]
+    reasons: string[]
+    recovery?: RecoveryAction | null
+    [key: string]: unknown
+  }>
+  blockers: string[]
+  blocker_details?: GovernanceBlockerDetail[]
+  records: Array<Record<string, any>>
+  duplicate_groups: Array<Record<string, any>>
+  [key: string]: unknown
+}
+
+export interface RigCalibrationMarkerMap {
+  L: Record<string, Vec3>
+  R: Record<string, Vec3>
+  [key: string]: Record<string, Vec3>
+}
+
+export interface RigCalibrationCheck {
+  code: string
+  severity: string
+  message: string
+  joint?: string
+  recovery?: string
+}
+
+export interface RigCalibrationAssessment {
+  rule_version: string
+  status: string
+  blocked: boolean
+  requires_confirmation: boolean
+  user_confirmed: boolean
+  can_bind: boolean
+  markers_complete: boolean
+  manual_markers_changed: boolean
+  views_reviewed: string[]
+  blockers: RigCalibrationCheck[]
+  reviews: RigCalibrationCheck[]
+  checks: RigCalibrationCheck[]
+  recovery?: RecoveryAction | null
+  confidence?: number | null
+  provisional_reference?: Record<string, any>
+  [key: string]: unknown
+}
+
+export interface RigCalibrationAnnotation {
+  world: Vec3
+  front_px: [number, number]
+  side_px: [number, number]
+  views: string[]
+  source: string
+  measurement_method: string
+}
+
+export interface RigCalibrationDraft {
+  id: string
+  asset_id: string
+  asset_version: string
+  source_sha256: string
+  source_bytes: number
+  template_id: string
+  status: string
+  revision: number
+  options: Record<string, any>
+  auto_markers: RigCalibrationMarkerMap
+  markers: RigCalibrationMarkerMap
+  probe: Record<string, any>
+  assessment: RigCalibrationAssessment
+  views: {
+    canvas: number
+    margin: number
+    front_basis: string
+    side_basis: string
+    auto: Record<string, RigCalibrationAnnotation>
+    current: Record<string, RigCalibrationAnnotation>
+  }
+  report_path?: string | null
+  report_sha256?: string | null
+  user_confirmed: boolean
+  views_reviewed: string[]
+  confirmed_at?: string | null
+  created_at: string
+  updated_at: string
+  provisional_reference?: Record<string, any>
+  [key: string]: unknown
 }
 
 export interface PreconditionResult {
@@ -291,15 +483,24 @@ export interface LibraryResponse {
   mounts?: Array<Record<string, any>>
   sounds?: Array<Record<string, any>>
   items?: Array<Record<string, any>>
+  action_capabilities?: Record<string, any>
+  action_quality_policy?: Record<string, any>
   compatible_kinds?: Record<string, string[]>
   static_categories: string[]
   humanoid_categories: string[]
+}
+
+export interface ToastAction {
+  label: string
+  to?: string
+  app_action?: 'open-help'
 }
 
 export interface ToastMessage {
   id: number
   message: string
   tone: 'info' | 'success' | 'warning' | 'error'
+  action?: ToastAction
 }
 
 export interface EquipmentDefinition {
@@ -342,6 +543,8 @@ export interface ActionDefinition {
   description?: string
   tracks?: Array<Record<string, unknown>>
   events?: Array<Record<string, unknown>>
+  data_grade?: string
+  quality?: Record<string, any>
   [key: string]: unknown
 }
 

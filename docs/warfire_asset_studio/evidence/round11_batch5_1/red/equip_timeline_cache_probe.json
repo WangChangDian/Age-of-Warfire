@@ -1,0 +1,36 @@
+{
+  "first": {
+    "state": "passed",
+    "version": "v0002",
+    "cache_hit": false
+  },
+  "target_before_edit": [
+    {
+      "label": "E1-equip-source",
+      "target": {
+        "v": 1
+      }
+    }
+  ],
+  "source_after_edit": [
+    {
+      "label": "E2-equip-source-edited",
+      "target": {
+        "v": 2
+      }
+    }
+  ],
+  "rerun": {
+    "state": "passed",
+    "version": "v0002",
+    "cache_hit": true
+  },
+  "target_after_rerun": [
+    {
+      "label": "E1-equip-source",
+      "target": {
+        "v": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/apps/warfire_asset_studio/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_governance_endpoints_expose_real_matrix_and_ordinary_assets_are_not_blocked (apps.warfire_asset_studio.backend.tests.test_round11_batch3.Round11Batch3GovernanceGateTests.test_governance_endpoints_expose_real_matrix_and_ordinary_assets_are_not_blocked) ... ok
+test_registered_positive_coverage_batch_reaches_ready_and_ordinary_asset_still_plans (apps.warfire_asset_studio.backend.tests.test_round11_batch3.Round11Batch3GovernanceGateTests.test_registered_positive_coverage_batch_reaches_ready_and_ordinary_asset_still_plans) ... ok
+test_registered_positive_sample_passes_and_missing_authorization_blocks_jobs_and_batches (apps.warfire_asset_studio.backend.tests.test_round11_batch3.Round11Batch3GovernanceGateTests.test_registered_positive_sample_passes_and_missing_authorization_blocks_jobs_and_batches) ... ok
+test_duplicate_copy_rename_hardlink_symlink_and_category_conflict (apps.warfire_asset_studio.backend.tests.test_round11_batch3.Round11Batch3LedgerTests.test_duplicate_copy_rename_hardlink_symlink_and_category_conflict) ... ok
+test_failed_diagnostic_is_blocked (apps.warfire_asset_studio.backend.tests.test_round11_batch3.Round11Batch3LedgerTests.test_failed_diagnostic_is_blocked) ... ok
+test_missing_source_authorization_diagnostic_and_file_are_blocked (apps.warfire_asset_studio.backend.tests.test_round11_batch3.Round11Batch3LedgerTests.test_missing_source_authorization_diagnostic_and_file_are_blocked) ... ok
+test_positive_unique_confirmed_authorized_diagnosed_sample_counts_for_coverage (apps.warfire_asset_studio.backend.tests.test_round11_batch3.Round11Batch3LedgerTests.test_positive_unique_confirmed_authorized_diagnosed_sample_counts_for_coverage) ... ok
+test_real_ledger_reports_nine_paths_seven_sha_two_duplicate_pairs_and_missing_coverage (apps.warfire_asset_studio.backend.tests.test_round11_batch3.Round11Batch3LedgerTests.test_real_ledger_reports_nine_paths_seven_sha_two_duplicate_pairs_and_missing_coverage) ... ok
+test_tampered_file_fails_closed_without_reusing_old_diagnostic (apps.warfire_asset_studio.backend.tests.test_round11_batch3.Round11Batch3LedgerTests.test_tampered_file_fails_closed_without_reusing_old_diagnostic) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 5.355s
+
+OK

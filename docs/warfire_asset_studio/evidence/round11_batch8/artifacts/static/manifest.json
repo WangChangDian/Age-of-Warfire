@@ -1,0 +1,677 @@
+{
+  "schema_version": 1,
+  "artifact_contract_version": "was-dual-artifact-export-v1",
+  "render_id": "render_f612236be5c9",
+  "asset_id": "asset_a629ae91eda5",
+  "source_version": "v0001",
+  "operation": "sprite_render",
+  "created_at": "2027-01-02T05:34:14Z",
+  "action": "static",
+  "static": true,
+  "profile": {
+    "packer": "was-p3-pillow-atlas-v1",
+    "projection": "orthographic",
+    "camera_yaw_deg": 45.0,
+    "camera_elevation_deg": 30.0,
+    "fps": 1,
+    "loop": false,
+    "duration_seconds": 0.0,
+    "frame_size": 32,
+    "frame_count": 1,
+    "direction_count": 1,
+    "directions": [
+      "S"
+    ],
+    "direction_step_deg": 45.0,
+    "anchor": {
+      "x": 16,
+      "y": 28,
+      "space": "pixels",
+      "shared": true
+    },
+    "pivot": {
+      "x": 16,
+      "y": 28,
+      "space": "pixels",
+      "shared": true
+    },
+    "frame_coords": {
+      "columns": 1,
+      "rows": 1,
+      "cell": 32,
+      "width": 32,
+      "height": 32,
+      "origin": [
+        0,
+        0
+      ],
+      "x_step": 32,
+      "y_step": 32
+    },
+    "supersample": 1.0,
+    "render_size": 32,
+    "color_management": "AgX / Medium High Contrast (beauty), Standard (mask)",
+    "transparent": true,
+    "atlas_columns": 1,
+    "atlas_rows": 1,
+    "auto_crop": {
+      "union_bbox_raw": [
+        12,
+        4,
+        20,
+        29
+      ],
+      "content_size_raw": [
+        8,
+        25
+      ],
+      "scale": 0.9728,
+      "content_size": [
+        8,
+        24
+      ],
+      "destination": [
+        12,
+        4
+      ]
+    }
+  },
+  "mask_semantics": {
+    "mode": "combined",
+    "material_indices": [],
+    "material_names": [],
+    "z_band_fraction": [
+      0.34,
+      0.68
+    ],
+    "include_equipment": false,
+    "semantics": "RGB grayscale mask factor (white=tint, black=forbidden, gray=soft); A=geometry coverage"
+  },
+  "atlas": {
+    "path": "atlases/static_atlas.png",
+    "sha256": "216ad1d3748c8ab2c925233932ec35670b41f75952ab681b276afe26148b88c7",
+    "bytes": 674,
+    "width": 32,
+    "height": 32,
+    "cell": 32,
+    "columns": 1,
+    "rows": 1,
+    "pivot": {
+      "x": 16,
+      "y": 28,
+      "space": "pixels",
+      "shared": true
+    },
+    "frame_coords": {
+      "columns": 1,
+      "rows": 1,
+      "cell": 32,
+      "width": 32,
+      "height": 32,
+      "origin": [
+        0,
+        0
+      ],
+      "x_step": 32,
+      "y_step": 32
+    }
+  },
+  "mask_atlas": {
+    "path": "atlases/static_mask_atlas.png",
+    "sha256": "6f54501f65acd0a1e87e016fd68fc8a86ff1ebde90f81ae2fc7e2a5e74b8b7f1",
+    "bytes": 422,
+    "width": 32,
+    "height": 32,
+    "cell": 32,
+    "columns": 1,
+    "rows": 1,
+    "pivot": {
+      "x": 16,
+      "y": 28,
+      "space": "pixels",
+      "shared": true
+    },
+    "frame_coords": {
+      "columns": 1,
+      "rows": 1,
+      "cell": 32,
+      "width": 32,
+      "height": 32,
+      "origin": [
+        0,
+        0
+      ],
+      "x_step": 32,
+      "y_step": 32
+    }
+  },
+  "frames": {
+    "S": [
+      {
+        "frame": 0,
+        "time_seconds": 0.0,
+        "beauty": {
+          "path": "frames/static/S/frame_000.png",
+          "sha256": "216ad1d3748c8ab2c925233932ec35670b41f75952ab681b276afe26148b88c7",
+          "bytes": 674
+        },
+        "mask": {
+          "path": "mask_frames/static/S/frame_000.png",
+          "sha256": "6f54501f65acd0a1e87e016fd68fc8a86ff1ebde90f81ae2fc7e2a5e74b8b7f1",
+          "bytes": 422
+        },
+        "bbox": [
+          12,
+          4,
+          20,
+          28
+        ],
+        "mask_stats": {
+          "opaque_pixels": 128,
+          "forbidden_pixels": 62,
+          "tintable_pixels": 64
+        }
+      }
+    ]
+  },
+  "mask_stats": {
+    "frames_checked": 1,
+    "frames_with_forbidden_region": 1,
+    "frames_with_tintable_region": 1,
+    "min_forbidden_pixels": 62,
+    "min_tintable_pixels": 64,
+    "forbidden_threshold_luminance": 8,
+    "tintable_threshold_luminance": 32
+  },
+  "events": [
+    {
+      "id": "evt_69f62b3e3255",
+      "action": "static",
+      "time_seconds": 0.0,
+      "event_type": "step",
+      "label": "静态落点",
+      "sound_id": "sound.step",
+      "target": {}
+    }
+  ],
+  "quality": {
+    "ok": true,
+    "checks": [
+      {
+        "id": "atlas_dimensions",
+        "status": "pass",
+        "detail": "基础图集 32×32"
+      },
+      {
+        "id": "mask_atlas_dimensions",
+        "status": "pass",
+        "detail": "遮罩图集 32×32"
+      },
+      {
+        "id": "frame_count",
+        "status": "pass",
+        "detail": "帧记录 1/1"
+      },
+      {
+        "id": "atlas_file",
+        "status": "pass",
+        "detail": "atlases/static_atlas.png"
+      },
+      {
+        "id": "mask_atlas_file",
+        "status": "pass",
+        "detail": "atlases/static_mask_atlas.png"
+      },
+      {
+        "id": "atlas_hash",
+        "status": "pass",
+        "detail": "基础图集 SHA-256"
+      },
+      {
+        "id": "mask_atlas_hash",
+        "status": "pass",
+        "detail": "遮罩图集 SHA-256"
+      },
+      {
+        "id": "frame_manifest_layout",
+        "status": "pass",
+        "detail": "方向帧数/索引错误 0"
+      },
+      {
+        "id": "frame_manifest_files",
+        "status": "pass",
+        "detail": "帧路径/元数据错误 0"
+      },
+      {
+        "id": "frame_manifest_hashes",
+        "status": "pass",
+        "detail": "帧 SHA-256/字节错误 0"
+      },
+      {
+        "id": "frame_dimensions",
+        "status": "pass",
+        "detail": "帧尺寸错误 0"
+      },
+      {
+        "id": "frame_decode",
+        "status": "pass",
+        "detail": "帧 PNG 解析失败 0"
+      },
+      {
+        "id": "non_empty_frames",
+        "status": "pass",
+        "detail": "空白/缺失帧 0"
+      },
+      {
+        "id": "no_clipping",
+        "status": "pass",
+        "detail": "触边裁切帧 0"
+      },
+      {
+        "id": "shared_anchor",
+        "status": "pass",
+        "detail": "公共底边 28 / 锚点 28"
+      },
+      {
+        "id": "mask_alignment",
+        "status": "pass",
+        "detail": "最低遮罩 alpha IoU 1.000"
+      },
+      {
+        "id": "mask_grayscale_semantics",
+        "status": "pass",
+        "detail": "禁染区 RGB=0、参与区为灰度单通道"
+      },
+      {
+        "id": "mask_forbidden_region",
+        "status": "pass",
+        "detail": "禁染区帧 1/1（逐帧最小 62 像素）"
+      },
+      {
+        "id": "mask_tintable_region",
+        "status": "pass",
+        "detail": "可染区帧 1/1（逐帧最小 64 像素）"
+      },
+      {
+        "id": "mask_stats_integrity",
+        "status": "pass",
+        "detail": "遮罩统计不符 0"
+      },
+      {
+        "id": "atlas_mask_same_grid",
+        "status": "pass",
+        "detail": "基础与遮罩共享行列/裁切/锚点/pivot/帧坐标"
+      }
+    ],
+    "min_mask_iou": 1.0,
+    "mask_stats": {
+      "frames_checked": 1,
+      "frames_with_forbidden_region": 1,
+      "frames_with_tintable_region": 1,
+      "min_forbidden_pixels": 62,
+      "min_tintable_pixels": 64,
+      "forbidden_threshold_luminance": 8,
+      "tintable_threshold_luminance": 32
+    },
+    "artifact_contract_version": "was-dual-artifact-export-v1",
+    "warning": "自动技术检查不等于人工美术审核"
+  },
+  "sounds": [
+    {
+      "id": "sound.step",
+      "path": "sounds/sound_step.wav",
+      "sha256": "0eb513320905ae73c8d8f85fb268ec8e4d6a2f0237435eff873911895f97199a",
+      "bytes": 12392
+    }
+  ],
+  "events_manifest": "events.json",
+  "events_manifest_sha256": "77529b7a9084d400d99e5a5b1d430275eb0857e0fef66aec8154722225bdebfa",
+  "events_manifest_bytes": 274,
+  "render_dependencies_sha256": "0f7b870c2ac581d2dd251f2345d81eabfcc9711c5f12984eb736375dc6dd994c",
+  "render_rule_version": "render-sprites-dual-v1",
+  "render_parameters": {
+    "action": "static",
+    "static": true,
+    "fps": 1,
+    "loop": false,
+    "frame_size": 32,
+    "supersample": 1,
+    "directions": [
+      "S"
+    ],
+    "mask_mode": "combined",
+    "mask_material_indices": [],
+    "mask_material_names": [],
+    "mask_z_min_frac": 0.34,
+    "mask_z_max_frac": 0.68,
+    "include_equipment_in_mask": false,
+    "samples": 2,
+    "frame_count": 1,
+    "artifact_contract_version": "was-dual-artifact-export-v1",
+    "sprite_verify_rule_version": "godot-sprite-atlas-v2",
+    "glb_verify_rule_version": "godot-animation-coverage-v3",
+    "events_sha256": "71762eaa3af2a8fde5cfff40910823107944b84d2bb71ac3775dc81dacc95110",
+    "sounds_sha256": "20c87dcc095e3d0fd93bc02330373156580453bdac5d88c5b603fb70850ce478",
+    "templates_sha256": "58ff14cca11e8d268fec7862ea47b5371000c4c9a86336da1d4b4439613751c1",
+    "render_dependencies_sha256": "0f7b870c2ac581d2dd251f2345d81eabfcc9711c5f12984eb736375dc6dd994c"
+  },
+  "exported_at": "2027-01-02T05:34:20Z",
+  "source_glb": {
+    "path": "model.glb",
+    "asset_id": "asset_a629ae91eda5",
+    "version": "v0001",
+    "sha256": "a7bf3f323f287edbf270f7e301e2e4fad2bf6d3fd2963ec396fb5a22490ca64c",
+    "bytes": 142520,
+    "source_sha256": "a7bf3f323f287edbf270f7e301e2e4fad2bf6d3fd2963ec396fb5a22490ca64c",
+    "artifact_sha256": "a7bf3f323f287edbf270f7e301e2e4fad2bf6d3fd2963ec396fb5a22490ca64c",
+    "registered_artifact_sha256": "a7bf3f323f287edbf270f7e301e2e4fad2bf6d3fd2963ec396fb5a22490ca64c"
+  },
+  "dual_export": {
+    "contract": "was-dual-artifact-export-v1",
+    "complete": true,
+    "render_id": "render_f612236be5c9",
+    "source_version": "v0001",
+    "source_glb_sha256": "a7bf3f323f287edbf270f7e301e2e4fad2bf6d3fd2963ec396fb5a22490ca64c",
+    "source_glb_bytes": 142520,
+    "action": "static",
+    "static": true,
+    "fps": 1,
+    "duration_seconds": 0.0,
+    "frame_count": 1,
+    "direction_count": 1,
+    "render_rule_version": "render-sprites-dual-v1",
+    "exported_at": "2027-01-02T05:34:20Z"
+  },
+  "godot": {
+    "ok": true,
+    "rule_version": "godot-sprite-atlas-v2",
+    "godot_version": "4.8-stable (official)",
+    "result": {
+      "anchor": {
+        "guide_y": 170.0,
+        "x": 16,
+        "y": 28
+      },
+      "atlas_size": [
+        32,
+        32
+      ],
+      "cells_checked": 1,
+      "checks": [
+        {
+          "id": "godot_texture_import",
+          "pass": true
+        },
+        {
+          "detail": "0 empty",
+          "id": "all_atlas_cells_non_empty",
+          "pass": true
+        },
+        {
+          "detail": "0 cells",
+          "id": "mask_grayscale_in_godot",
+          "pass": true
+        },
+        {
+          "detail": "1/1 frames",
+          "id": "mask_forbidden_region",
+          "pass": true
+        },
+        {
+          "detail": "1/1 frames",
+          "id": "mask_tintable_region",
+          "pass": true
+        },
+        {
+          "detail": "1 events",
+          "id": "events_json_matches_manifest",
+          "pass": true
+        },
+        {
+          "detail": "0 invalid",
+          "id": "event_type_canonical",
+          "pass": true
+        },
+        {
+          "id": "pause_and_single_frame_step",
+          "pass": true
+        },
+        {
+          "id": "eight_direction_region_switch",
+          "pass": true
+        },
+        {
+          "id": "eight_team_colors_shared_atlas",
+          "pass": true
+        },
+        {
+          "detail": "8 colors",
+          "id": "eight_team_colors_pixel_semantics",
+          "pass": true
+        },
+        {
+          "detail": "(16,28)",
+          "id": "anchor_metadata_and_guide",
+          "pass": true
+        },
+        {
+          "detail": "mode=non_loop elapsed=0.000 frames=1",
+          "id": "real_playback_progress",
+          "pass": true
+        },
+        {
+          "detail": "1 callbacks",
+          "id": "audio_playback_callbacks",
+          "pass": true
+        },
+        {
+          "detail": "dispatched=1 cycles=1",
+          "id": "events_fire_once_without_loop_double_trigger",
+          "pass": true
+        },
+        {
+          "detail": "sound_events=1 missing=0 type_mismatch=0",
+          "id": "event_dispatch_type_and_audio",
+          "pass": true
+        },
+        {
+          "detail": "playing=false frame=0/0 elapsed=0.000",
+          "id": "non_loop_stops_on_last_frame",
+          "pass": true
+        }
+      ],
+      "directions_checked": 1,
+      "events": {
+        "audio_finished_callbacks": 1,
+        "checked": 1,
+        "dispatched": 1,
+        "duplicate_dispatches": 0,
+        "event_type_mismatches": 0,
+        "missing_audio": 0,
+        "sound_events_started": 1
+      },
+      "events_source": "manifest",
+      "failures": [],
+      "godot_version": "4.8-stable (official)",
+      "mask": {
+        "empty_cells": 0,
+        "forbidden_frames": 1,
+        "grayscale_cells": 1,
+        "min_forbidden_pixels": 15,
+        "min_tintable_pixels": 17,
+        "tintable_frames": 1
+      },
+      "ok": true,
+      "playback": {
+        "completed": true,
+        "current_direction": 0,
+        "current_frame": 0,
+        "duration_seconds": 0.0,
+        "elapsed_seconds": 0.0,
+        "fps": 1,
+        "frames_observed": 1,
+        "loop_count": 0,
+        "mode": "non_loop",
+        "playing": false,
+        "playing_at_sample": false
+      },
+      "rule_version": "godot-sprite-atlas-v2",
+      "shared_atlas_texture_instance_id": -9223372008081848791,
+      "shared_mask_texture_instance_id": -9223372007813413332,
+      "team_color_pixel_checks": {
+        "colors": [
+          {
+            "color": [
+              0.321568638086319,
+              0.470588237047195,
+              0.862745106220245
+            ],
+            "forbidden_total": 15,
+            "forbidden_unchanged": 15,
+            "index": 0,
+            "ok": true,
+            "tinted_changed": 18,
+            "tinted_total": 19
+          },
+          {
+            "color": [
+              0.839215695858002,
+              0.352941185235977,
+              0.290196090936661
+            ],
+            "forbidden_total": 15,
+            "forbidden_unchanged": 15,
+            "index": 1,
+            "ok": true,
+            "tinted_changed": 18,
+            "tinted_total": 19
+          },
+          {
+            "color": [
+              0.839215695858002,
+              0.647058844566345,
+              0.258823543787003
+            ],
+            "forbidden_total": 15,
+            "forbidden_unchanged": 15,
+            "index": 2,
+            "ok": true,
+            "tinted_changed": 19,
+            "tinted_total": 19
+          },
+          {
+            "color": [
+              0.333333343267441,
+              0.666666686534882,
+              0.407843142747879
+            ],
+            "forbidden_total": 15,
+            "forbidden_unchanged": 15,
+            "index": 3,
+            "ok": true,
+            "tinted_changed": 19,
+            "tinted_total": 19
+          },
+          {
+            "color": [
+              0.607843160629272,
+              0.403921574354172,
+              0.839215695858002
+            ],
+            "forbidden_total": 15,
+            "forbidden_unchanged": 15,
+            "index": 4,
+            "ok": true,
+            "tinted_changed": 18,
+            "tinted_total": 19
+          },
+          {
+            "color": [
+              0.24705882370472,
+              0.721568644046783,
+              0.690196096897125
+            ],
+            "forbidden_total": 15,
+            "forbidden_unchanged": 15,
+            "index": 5,
+            "ok": true,
+            "tinted_changed": 19,
+            "tinted_total": 19
+          },
+          {
+            "color": [
+              0.823529422283173,
+              0.419607847929001,
+              0.603921592235565
+            ],
+            "forbidden_total": 15,
+            "forbidden_unchanged": 15,
+            "index": 6,
+            "ok": true,
+            "tinted_changed": 18,
+            "tinted_total": 19
+          },
+          {
+            "color": [
+              0.603921592235565,
+              0.639215707778931,
+              0.678431391716003
+            ],
+            "forbidden_total": 15,
+            "forbidden_unchanged": 15,
+            "index": 7,
+            "ok": true,
+            "tinted_changed": 19,
+            "tinted_total": 19
+          }
+        ],
+        "ok": true
+      },
+      "team_colors_checked": 8,
+      "timeline_validation": {
+        "canonical_event_types": true,
+        "dispatch_records": [
+          {
+            "audio_error": "",
+            "audio_finished": true,
+            "audio_loaded": true,
+            "audio_started": true,
+            "cycle": 0,
+            "event_index": 0,
+            "event_type": "step",
+            "has_event_type": true,
+            "has_legacy_type": false,
+            "sound_id": "sound.step",
+            "time_seconds": 0.0
+          }
+        ],
+        "dispatched_cycles": 1,
+        "events_count": 1,
+        "events_json_consistent": true
+      }
+    },
+    "report": "godot_sprite_report.json",
+    "report_sha256": "6fcdbb72b72eb802b6866581e32f62e38b7b184922c26930a25c3d09b6fce870"
+  },
+  "glb_godot": {
+    "ok": true,
+    "rule_version": "godot-animation-coverage-v3",
+    "godot_version": "4.8-stable (official)",
+    "source_glb_sha256": "a7bf3f323f287edbf270f7e301e2e4fad2bf6d3fd2963ec396fb5a22490ca64c",
+    "result": {
+      "godot_version": "4.8-stable (official)",
+      "has_skeleton": false,
+      "meshes": 1,
+      "mode": "static",
+      "ok": true,
+      "players": 0,
+      "reason": "",
+      "rule_version": "godot-animation-coverage-v3",
+      "skeletons": 0,
+      "surfaces": 1,
+      "triangles": 1984
+    },
+    "report": "godot_glb_report.json",
+    "report_sha256": "72654ee9586f89b23763e71c435dd5f918695d2613199a22b846dbc8a92809a4"
+  }
+}

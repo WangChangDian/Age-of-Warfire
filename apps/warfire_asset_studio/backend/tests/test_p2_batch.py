@@ -19,6 +19,10 @@ from warfire_asset_studio import batch, db, pipeline
 from warfire_asset_studio.api import create_app
 from warfire_asset_studio.config import load_settings
 from warfire_asset_studio.glb_inspect import inspect_glb
+try:
+    from round11_batch4_helpers import create_confirmed_draft, rig_params
+except ImportError:  # package-style execution
+    from .round11_batch4_helpers import create_confirmed_draft, rig_params
 
 REPO = Path(__file__).resolve().parents[4]
 FIXTURES = REPO / "WarfireAssetStudio" / "examples"
@@ -360,6 +364,18 @@ class P2RealPipelineTests(P2BatchBase):
     def test_full_batch_preview_cache_and_height_independent_actions(self) -> None:
         with self.client() as client:
             asset_id = self.import_bytes(client, FIXTURES / "mannequin_static.glb", name="P2 全链人形")["id"]
+            # R11-B4.1: unskinned creation happens only after explicit
+            # pre-bind confirmation on the single-asset route. The batch then
+            # reuses that published rig and exercises equipment/actions/cache.
+            first_draft = create_confirmed_draft(client, asset_id, headers=AUTH, auto_ground=True)
+            first_rig = client.post(
+                "/api/jobs", headers=AUTH,
+                json={"type": "rig", "asset_id": asset_id, "params": rig_params(first_draft, auto_ground=True)},
+            )
+            self.assertEqual(first_rig.status_code, 200, first_rig.text)
+            first_rig_done = self.wait_job(client, first_rig.json()["id"], timeout=120)
+            self.assertEqual(first_rig_done["state"], "passed", first_rig_done.get("error_message"))
+            self.assertEqual(first_rig_done["result"]["version"], "v0002")
             options = {
                 "steps": {"rig": True, "equip": True, "action": True},
                 "required_equipment_slots": ["hand.R", "hand.L"],
@@ -374,19 +390,23 @@ class P2RealPipelineTests(P2BatchBase):
             self.assertEqual(preview.status_code, 200, preview.text)
             preview_job = self.wait_job(client, preview.json()["jobs"][0]["id"], timeout=120)
             self.assertEqual(preview_job["state"], "passed", preview_job.get("error_message"))
-            self.assertTrue(preview_job["result"]["stages"]["rig"]["version"])
+            self.assertTrue(preview_job["result"]["stages"]["rig"].get("skipped"))
+            self.assertTrue(preview_job["result"]["stages"]["equip"]["version"])
+            self.assertTrue(preview_job["result"]["stages"]["action"]["version"])
             after_preview = client.get(f"/api/batches/{snap['id']}", headers=AUTH).json()
             self.assertEqual(after_preview["rows"][0]["state"], "ready")
             self.assertEqual(after_preview["rows"][0]["result"]["preview"]["state"], "passed")
             preview_asset = client.get(f"/api/assets/{asset_id}", headers=AUTH).json()
             preview_versions = [(v["version"], v["operation"]) for v in preview_asset["versions"]]
             self.assertEqual([op for _, op in preview_versions], ["actions", "equip", "rig", "import"])
-            # Preview is candidate-only: latest still points at the frozen import
-            # version and no published pointer is created before formal approval.
-            self.assertEqual(preview_asset["latest_version"], "v0001")
-            self.assertEqual(preview_asset["latest"]["version"], "v0001")
+            # Preview is candidate-only: latest still points at the frozen,
+            # already-confirmed rig source version and no new published
+            # pointer is created for equip/actions before formal approval.
+            self.assertEqual(preview_asset["latest_version"], "v0002")
+            self.assertEqual(preview_asset["latest"]["version"], "v0002")
             candidates = [v for v in preview_asset["versions"] if v.get("state") == "candidate"]
-            self.assertEqual(len(candidates), 3)
+            self.assertEqual(len(candidates), 2)
+            self.assertEqual(next(v for v in preview_asset["versions"] if v["operation"] == "rig")["state"], "published")
             preview_action = next(v for v in preview_asset["versions"] if v["operation"] == "actions")
             self.assertEqual(preview_action["state"], "candidate")
             action_manifest = preview_action["manifest"]
@@ -467,6 +487,15 @@ class P2RealPipelineTests(P2BatchBase):
     def test_failed_row_retry_reuses_published_rig_without_duplicates(self) -> None:
         with self.client() as client:
             asset_id = self.import_bytes(client, FIXTURES / "mannequin_static.glb", name="P2 失败恢复")["id"]
+            authority_draft = create_confirmed_draft(client, asset_id, headers=AUTH, auto_ground=True)
+            authority = client.post(
+                "/api/jobs", headers=AUTH,
+                json={"type": "rig", "asset_id": asset_id, "params": rig_params(authority_draft, auto_ground=True)},
+            )
+            self.assertEqual(authority.status_code, 200, authority.text)
+            authority_done = self.wait_job(client, authority.json()["id"], timeout=120)
+            self.assertEqual(authority_done["state"], "passed", authority_done.get("error_message"))
+            self.assertEqual(authority_done["result"]["version"], "v0002")
             options = {
                 "steps": {"rig": True, "equip": True, "action": False},
                 "required_equipment_slots": ["hand.R"], "equipment_defaults": {"hand.R": "equipment.bronze_sword"},

@@ -507,8 +507,8 @@ useTabGuard({
 
       <section class="phase-center panel">
         <div class="panel-head">
-          <span>装配预览</span>
-          <span class="badge" :class="{ 'badge-accent': Boolean(transitionPreviewVersion) }">{{ asset?.name || '未选择资产' }} · {{ displayVersion?.version || '—' }}{{ transitionPreviewVersion ? ' · 候选' : '' }}</span>
+          <span class="phase-title">装配预览</span>
+          <span class="badge phase-asset-badge" :title="`${asset?.name || '未选择资产'} · ${displayVersion?.version || '—'}${transitionPreviewVersion ? ' · 候选' : ''}`" :class="{ 'badge-accent': Boolean(transitionPreviewVersion) }">{{ asset?.name || '未选择资产' }} · {{ displayVersion?.version || '—' }}{{ transitionPreviewVersion ? ' · 候选' : '' }}</span>
           <span class="spacer" />
           <button class="btn btn-sm" type="button" @click="router.push('/library')"><Icon name="library" :size="14" /> 选择资产</button>
         </div>
@@ -617,6 +617,10 @@ useTabGuard({
 .phase-model-page { flex: 1; display: grid; grid-template-columns: 250px minmax(0, 1fr) 310px; gap: 12px; height: calc(100vh - 148px); min-height: 560px; padding-top: 0; }
 .phase-side, .phase-inspector { display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-radius: 0 0 8px 8px; }
 .phase-center { display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-radius: 0 0 8px 8px; }
+.phase-center .panel-head { min-width: 0; gap: 8px; }
+.phase-title { flex: none; white-space: nowrap; }
+.phase-asset-badge { display: block; flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 21px; }
+.phase-center .panel-head .btn { flex: none; }
 .phase-panel-body { flex: 1; min-height: 0; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
 .equipment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .equipment-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px; border: 1px solid var(--stroke-soft); border-radius: 6px; background: var(--input-bg); color: var(--text-secondary); font-size: 11.5px; cursor: grab; }

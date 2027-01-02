@@ -1,0 +1,276 @@
+{
+  "ok": true,
+  "original_sha256": "df7ccca1d840cc6c242a44c3b82c49c0e46a67d5e483a8ed1dde7aafa42b5655",
+  "environment": {
+    "blender": "5.3.1",
+    "godot": "4.8"
+  },
+  "checks": {
+    "candidate_version": "v0002",
+    "candidate_state": "candidate",
+    "latest_version": "v0001",
+    "cache_hit": false,
+    "manifest_actions": [
+      "Running",
+      "Walking",
+      "was_retarget_idle",
+      "was_retarget_walk"
+    ],
+    "retarget_state": "preview_candidate_not_published",
+    "original_actions": [
+      "Running",
+      "Walking"
+    ],
+    "preview_actions": [
+      "was_retarget_idle",
+      "was_retarget_walk"
+    ],
+    "validation": {
+      "ok": true,
+      "failures": [],
+      "checks": {
+        "rest_grounded": true,
+        "root_yaw_ok": true,
+        "clips": 2
+      }
+    },
+    "preservation": {
+      "ok": true,
+      "original_clips_preserved": true,
+      "original_clip_names": [
+        "Running",
+        "Walking"
+      ],
+      "new_clips": [
+        "was_retarget_idle",
+        "was_retarget_walk"
+      ],
+      "new_clips_present": true,
+      "unexpected_clips": [],
+      "images_textures_materials_preserved": true,
+      "meshes_nodes_skins_preserved": true,
+      "buffer_views_prefix_preserved": true,
+      "accessors_prefix_preserved": true,
+      "original_buffer_bytes_preserved": true,
+      "original_buffer_sha256": "ef22a5ca43e556595dd197d31206a270713363d9a01b2262b227a95e781f61a5",
+      "preview_original_prefix_sha256": "ef22a5ca43e556595dd197d31206a270713363d9a01b2262b227a95e781f61a5",
+      "source_glb_sha256": "df7ccca1d840cc6c242a44c3b82c49c0e46a67d5e483a8ed1dde7aafa42b5655",
+      "preview_glb_sha256": "79dd392c5b547d47997ebe046764e725e38096aefb06dfa4d19044c3ed2e8902"
+    },
+    "godot_deformation": {
+      "Running": {
+        "passed": true,
+        "duration_seconds": 0.633333325386047,
+        "max_deformation_m": 1.41519996523857,
+        "moved_vertices": 1920
+      },
+      "Walking": {
+        "passed": true,
+        "duration_seconds": 1.03333330154419,
+        "max_deformation_m": 0.775260165333748,
+        "moved_vertices": 1920
+      },
+      "was_retarget_idle": {
+        "passed": true,
+        "duration_seconds": 1.0,
+        "max_deformation_m": 0.0372746586799622,
+        "moved_vertices": 974
+      },
+      "was_retarget_walk": {
+        "passed": true,
+        "duration_seconds": 1.0,
+        "max_deformation_m": 0.645995169878006,
+        "moved_vertices": 1753
+      }
+    },
+    "metrics": {
+      "rule_version": "was-skeleton-retarget-v1",
+      "source_height_m": 1.9,
+      "clips": {
+        "was_retarget_idle": {
+          "source_action": "idle",
+          "max_joint_displacement_m": 0.019117,
+          "max_joint_displacement_role": "hand.L",
+          "max_joint_displacement_time_s": 0.0,
+          "max_non_root_rotation_deg": 2.5,
+          "max_non_root_rotation_role": "hand.R",
+          "per_role_max_displacement_m": {
+            "hips": 0.0,
+            "spine": 0.0,
+            "neck": 0.012047,
+            "head": 0.014184,
+            "clavicle.L": 0.011102,
+            "upper_arm.L": 0.01147,
+            "forearm.L": 0.012845,
+            "hand.L": 0.019117,
+            "clavicle.R": 0.011102,
+            "upper_arm.R": 0.01147,
+            "forearm.R": 0.012342,
+            "hand.R": 0.019063,
+            "thigh.L": 0.0,
+            "shin.L": 0.0,
+            "foot.L": 0.0,
+            "thigh.R": 0.0,
+            "shin.R": 0.0,
+            "foot.R": 0.0
+          },
+          "foot_displacement_at_max_m": {
+            "foot.L": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "foot.R": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "gait_counter_phase_z": true,
+          "rest_lowest_joint_y_m": 0.007422,
+          "min_lowest_joint_y_m": 0.007422,
+          "max_foot_lift_m": 0.0,
+          "displacement_within_height_limit": true
+        },
+        "was_retarget_walk": {
+          "source_action": "walk",
+          "max_joint_displacement_m": 0.369065,
+          "max_joint_displacement_role": "foot.L",
+          "max_joint_displacement_time_s": 0.0,
+          "max_non_root_rotation_deg": 25.0,
+          "max_non_root_rotation_role": "shin.R",
+          "per_role_max_displacement_m": {
+            "hips": 0.0,
+            "spine": 0.0,
+            "neck": 0.0,
+            "head": 0.0,
+            "clavicle.L": 0.0,
+            "upper_arm.L": 0.0,
+            "forearm.L": 0.074628,
+            "hand.L": 0.150807,
+            "clavicle.R": 0.0,
+            "upper_arm.R": 0.0,
+            "forearm.R": 0.074628,
+            "hand.R": 0.150807,
+            "thigh.L": 0.0,
+            "shin.L": 0.181263,
+            "foot.L": 0.369065,
+            "thigh.R": 0.0,
+            "shin.R": 0.181263,
+            "foot.R": 0.369065
+          },
+          "foot_displacement_at_max_m": {
+            "foot.L": [
+              0.0266,
+              0.093131,
+              -0.356129
+            ],
+            "foot.R": [
+              0.04301,
+              0.065721,
+              0.36061
+            ]
+          },
+          "gait_counter_phase_z": true,
+          "rest_lowest_joint_y_m": 0.007422,
+          "min_lowest_joint_y_m": -0.001701,
+          "max_foot_lift_m": 0.0,
+          "displacement_within_height_limit": true
+        }
+      }
+    },
+    "candidate_glb_sha256": "79dd392c5b547d47997ebe046764e725e38096aefb06dfa4d19044c3ed2e8902",
+    "candidate_glb_bytes": 4769488,
+    "inspect_candidate_ok": true,
+    "negative_api": {
+      "retarget_status": "blocked",
+      "mapping_state": "blocked",
+      "precondition": "retarget_mapping_blocked",
+      "job_http_status": 409,
+      "job_error_code": "retarget_mapping_blocked",
+      "jobs_delta": 0,
+      "versions": [
+        "v0001"
+      ],
+      "latest_version": "v0001",
+      "original_clips": [
+        "Running",
+        "Walking"
+      ]
+    }
+  },
+  "mapping": {
+    "status": "mapped",
+    "mapped_count": 18,
+    "total_roles": 18,
+    "unmapped_count": 34,
+    "mapping_sha256": "e6c200f78ac9fb97c62341e29ddb5720c240d5c446513929d2e370cfd612e814",
+    "correction": {
+      "correction_version": "rest-delta-conjugation-v1",
+      "target_template_id": "standard_humanoid_18",
+      "target_height_m": 1.8,
+      "source_height_m": 1.9,
+      "height_scale": 0.947368,
+      "scaled_height_m": 1.8,
+      "source_hip_height_m": 0.957421,
+      "scaled_hip_height_m": 0.907031,
+      "target_hip_height_m": 0.8874,
+      "hip_height_residual_m": 0.019631,
+      "source_ground_y_m": -0.0,
+      "ground_offset_m": 0.0,
+      "grounding_residual_m": 0.0,
+      "source_min_joint_y_m": 0.007422,
+      "toe_joint_count": 2,
+      "root_yaw_deg": 0.0,
+      "root_yaw_spread_deg": 9.866,
+      "root_orientation_rule": "glTF Y-up: character faces +Z, left side is +X; yaw computed from foot->toe direction",
+      "rotation_transfer_rule": "world_delta_conjugation",
+      "rotation_transfer_formula": "q_source_local = A * q_target_local * A^-1; A = R_source_rest^T * R_target_rest",
+      "translation_policy": "无根位移轨道的标准占位动作只烘焙骨骼局部旋转；不修改源静止姿势、网格与 bind 矩阵"
+    },
+    "proportions": {
+      "height_m": 1.632812,
+      "leg_length_m": 0.853024,
+      "arm_length_m": 0.548595,
+      "leg_height_ratio": 0.522426,
+      "arm_height_ratio": 0.335982,
+      "shoulder_width_m": 0.385937,
+      "shoulder_width_ratio": 0.236364,
+      "hip_width_m": 0.222657,
+      "hip_width_ratio": 0.136364,
+      "head_above_hips_m": 0.682813,
+      "feet_below_hips_m": 0.83125,
+      "hands_below_head_m": 0.55664
+    }
+  },
+  "negative_missing_forearm": {
+    "status": "blocked",
+    "mapped_count": 16,
+    "blockers": [
+      {
+        "role": "forearm.L",
+        "label": "左前臂",
+        "status": "missing",
+        "message": "缺少核心角色 forearm.L（左前臂）：没有骨名线索匹配 forearml, lowerarml, leftforearm, leftlowerarm",
+        "codes": [
+          "missing_role"
+        ],
+        "candidates": []
+      },
+      {
+        "role": "hand.L",
+        "label": "左手",
+        "status": "parent_unmapped",
+        "message": "核心角色 hand.L 的父角色 forearm.L 未能映射",
+        "codes": [
+          "parent_role_unmapped"
+        ],
+        "candidates": [
+          "mixamorig:LeftHand"
+        ]
+      }
+    ]
+  },
+  "original_sha_after": "df7ccca1d840cc6c242a44c3b82c49c0e46a67d5e483a8ed1dde7aafa42b5655",
+  "original_unchanged": true
+}

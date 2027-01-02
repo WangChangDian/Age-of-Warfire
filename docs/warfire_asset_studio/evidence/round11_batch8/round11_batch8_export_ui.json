@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "checks": {
+    "dual_panel": "同版本双产物\n同版本绑定通过\n版本 v0001 · GLB a7bf3f323f28… · 1 帧/方向 × 1 方向 · 静态单帧\nGodot 图集规则 godot-sprite-atlas-v2 · GLB 规则 godot-animation-coverage-v3\n导出双产物（GLB+图集+遮罩+清单/事件/音效）",
+    "downloads": [
+      {
+        "name": "B8 Chrome 静态双产物_v0001_static_atlas.png",
+        "bytes": 674,
+        "sha256": "216ad1d3748c8ab2c925233932ec35670b41f75952ab681b276afe26148b88c7"
+      },
+      {
+        "name": "B8 Chrome 静态双产物_v0001_static_events.json",
+        "bytes": 274,
+        "sha256": "798d57901bf72748a6c77649aabb6b74b47dfcd3590825e9022a87bf175c0716"
+      },
+      {
+        "name": "B8 Chrome 静态双产物_v0001_static_manifest.json",
+        "bytes": 17688,
+        "sha256": "c9ce95e0444587054caf9f539e9d0a96502b9560f397bcea843cf4504b957a35"
+      },
+      {
+        "name": "B8 Chrome 静态双产物_v0001_static_mask_atlas.png",
+        "bytes": 422,
+        "sha256": "6f54501f65acd0a1e87e016fd68fc8a86ff1ebde90f81ae2fc7e2a5e74b8b7f1"
+      },
+      {
+        "name": "B8 Chrome 静态双产物_v0001_static_model.glb",
+        "bytes": 142520,
+        "sha256": "a7bf3f323f287edbf270f7e301e2e4fad2bf6d3fd2963ec396fb5a22490ca64c"
+      },
+      {
+        "name": "B8 Chrome 静态双产物_v0001_static_sound_step.wav",
+        "bytes": 12392,
+        "sha256": "0eb513320905ae73c8d8f85fb268ec8e4d6a2f0237435eff873911895f97199a"
+      }
+    ],
+    "manifest_sha256": "c9ce95e0444587054caf9f539e9d0a96502b9560f397bcea843cf4504b957a35",
+    "failure_text": "双产物校验失败：glb_artifact: model.glb SHA-256/字节不一致；glb_godot_identity: a7bf3f323f287edbf270f7e301e2e4fad2bf6d3fd2963ec396fb5a22490ca64c",
+    "recovered_downloads": 4
+  },
+  "screenshots": [
+    "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/docs/warfire_asset_studio/evidence/round11_batch8/screenshots/was_round11_batch8_export_1440x849.png",
+    "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/docs/warfire_asset_studio/evidence/round11_batch8/screenshots/was_round11_batch8_export_480x849.png",
+    "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/docs/warfire_asset_studio/evidence/round11_batch8/screenshots/was_round11_batch8_export_light_1440x849.png",
+    "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/docs/warfire_asset_studio/evidence/round11_batch8/screenshots/was_round11_batch8_team_color_1440x849.png",
+    "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/docs/warfire_asset_studio/evidence/round11_batch8/screenshots/was_round11_batch8_export_failure_1440x849.png"
+  ],
+  "browser_errors": [],
+  "source_fixture_sha_unchanged": true
+}

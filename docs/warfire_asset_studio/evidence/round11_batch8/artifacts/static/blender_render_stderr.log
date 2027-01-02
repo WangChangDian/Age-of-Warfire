@@ -1,0 +1,2 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/backend/warfire_asset_studio/blender_scripts/render_sprites.py:77: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True

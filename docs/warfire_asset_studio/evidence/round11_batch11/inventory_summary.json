@@ -1,0 +1,22 @@
+{
+  "generated_at_utc": "2027-01-02T13:57:23.592160+00:00",
+  "historical_package_root": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/WarfireAssetStudio",
+  "historical_audit_root": "/Users/wangchangdian/Downloads/WAS-final-audit",
+  "manifest_counts": {
+    "main": 91,
+    "ui": 27,
+    "baseline": 45
+  },
+  "manifest_mismatch_counts": {
+    "main": 4,
+    "ui": 3,
+    "baseline": 0
+  },
+  "handoff_file_count": 101,
+  "audit_file_count": 12,
+  "diff_row_count": 7,
+  "decisions": {
+    "historical_package": "保留旧包（所有差异均不覆盖旧文件/旧清单；另建新版本快照清单）",
+    "historical_audit": "保留只读审计包，不改写历史证据"
+  }
+}

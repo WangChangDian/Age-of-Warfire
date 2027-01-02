@@ -1,0 +1,24 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/apps/warfire_asset_studio/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_attack_default_and_explicit_false_use_single_shot_profile (tests.test_round5_render.Round5RenderTests.test_attack_default_and_explicit_false_use_single_shot_profile) ... ok
+test_attack_rejects_explicit_loop_true (tests.test_round5_render.Round5RenderTests.test_attack_rejects_explicit_loop_true) ... ok
+test_cache_hit_returns_independent_copy_and_edit_isolated_from_owner (tests.test_round5_render.Round5RenderTests.test_cache_hit_returns_independent_copy_and_edit_isolated_from_owner) ... ok
+test_idle_and_walk_inherit_or_accept_loop_true (tests.test_round5_render.Round5RenderTests.test_idle_and_walk_inherit_or_accept_loop_true) ... ok
+test_interrupted_swap_rolls_back_on_startup (tests.test_round5_render.Round5RenderTests.test_interrupted_swap_rolls_back_on_startup) ... ok
+test_legacy_cache_alias_mask_edit_materializes_without_touching_owner (tests.test_round5_render.Round5RenderTests.test_legacy_cache_alias_mask_edit_materializes_without_touching_owner) ... ok
+test_mask_edit_rejects_wrong_action_and_version_mismatch (tests.test_round5_render.Round5RenderTests.test_mask_edit_rejects_wrong_action_and_version_mismatch) ... ok
+test_r4_01_cache_validator_rejects_foreign_render_id (tests.test_round5_render.Round5RenderTests.test_r4_01_cache_validator_rejects_foreign_render_id) ... ok
+test_render_action_loop_profile_resolution (tests.test_round5_render.Round5RenderTests.test_render_action_loop_profile_resolution) ... ok
+test_render_file_rejects_tampered_artifact_and_wrong_action (tests.test_round5_render.Round5RenderTests.test_render_file_rejects_tampered_artifact_and_wrong_action) ... ok
+test_rendering_validator_rejects_frame_tamper_and_layout_errors (tests.test_round5_render.Round5RenderTests.test_rendering_validator_rejects_frame_tamper_and_layout_errors) ... ok
+test_reverify_report_is_cache_validator_compatible (tests.test_round5_render.Round5RenderTests.test_reverify_report_is_cache_validator_compatible) ... ok
+test_swap_journal_recovery_handles_each_phase_and_cleans_orphans (tests.test_round5_render.Round5RenderTests.test_swap_journal_recovery_handles_each_phase_and_cleans_orphans) ... ok
+test_timeline_failed_sync_rollback_never_overwrites_concurrent_success (tests.test_round5_render.Round5RenderTests.test_timeline_failed_sync_rollback_never_overwrites_concurrent_success) ... ok
+test_timeline_put_expected_revision_cas_and_concurrent_writers (tests.test_round5_render.Round5RenderTests.test_timeline_put_expected_revision_cas_and_concurrent_writers) ... ok
+test_timeline_put_serializes_with_render_sync_in_one_lock (tests.test_round5_render.Round5RenderTests.test_timeline_put_serializes_with_render_sync_in_one_lock) ... ok
+test_unknown_external_action_requires_explicit_loop_and_honors_it (tests.test_round5_render.Round5RenderTests.test_unknown_external_action_requires_explicit_loop_and_honors_it) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 13.930s
+
+OK

@@ -6,7 +6,10 @@ import json
 import math
 import re
 import struct
-from collections import Counter
+import sys
+import threading
+from array import array as native_array
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any
 
@@ -47,6 +50,39 @@ TOP_LEVEL_LIST_FIELDS = (
     "scenes", "nodes", "meshes", "materials", "textures", "images", "samplers",
     "accessors", "bufferViews", "buffers", "skins", "animations", "cameras",
 )
+
+
+class _Vec3Sequence:
+    """Lazy VEC3 view over a compact flat numeric buffer.
+
+    Large GLB meshes can contain millions of vertices.  Materialising a Python
+    tuple per vertex costs hundreds of megabytes for no benefit; this sequence
+    keeps the accessor in a compact ``array``/``memoryview`` and only builds a
+    transient tuple when a caller explicitly asks for one element.
+    """
+
+    __slots__ = ("flat", "count")
+
+    def __init__(self, flat: Any, count: int):
+        self.flat = flat
+        self.count = count
+
+    def __len__(self) -> int:
+        return self.count
+
+    def __iter__(self):
+        flat = self.flat
+        for index in range(self.count):
+            offset = index * 3
+            yield (flat[offset], flat[offset + 1], flat[offset + 2])
+
+    def __getitem__(self, index: int) -> tuple[float, float, float]:
+        if index < 0:
+            index += self.count
+        if index < 0 or index >= self.count:
+            raise IndexError(index)
+        offset = index * 3
+        return (self.flat[offset], self.flat[offset + 1], self.flat[offset + 2])
 
 
 def _is_int(value: Any) -> bool:
@@ -1199,7 +1235,11 @@ def sha256_file(path: str | Path) -> str:
     return digest.hexdigest()
 
 
-def read_glb(path: str | Path) -> tuple[bytes, dict[str, Any], bytes, list[dict[str, Any]]]:
+def read_glb(
+    path: str | Path,
+    *,
+    share_bin: bool = False,
+) -> tuple[bytes, dict[str, Any], bytes | memoryview, list[dict[str, Any]]]:
     try:
         raw = Path(path).read_bytes()
     except OSError as exc:
@@ -1227,7 +1267,7 @@ def read_glb(path: str | Path) -> tuple[bytes, dict[str, Any], bytes, list[dict[
         raise ValueError("GLB JSON 顶层必须是对象")
     chunks = [{"type": "JSON", "bytes": json_len}]
     offset = 20 + json_len
-    bin_chunk = b""
+    bin_chunk: bytes | memoryview = b""
     while offset + 8 <= len(raw):
         try:
             length, kind = struct.unpack_from("<I4s", raw, offset)
@@ -1242,7 +1282,10 @@ def read_glb(path: str | Path) -> tuple[bytes, dict[str, Any], bytes, list[dict[
         label = kind.rstrip(b"\x00").decode("ascii", errors="replace")
         chunks.append({"type": label, "bytes": length})
         if kind == b"BIN\x00":
-            bin_chunk = raw[start:end]
+            # Inspection only reads the BIN chunk.  A zero-copy view avoids a
+            # second ~59MB allocation for large GLBs; other callers retain the
+            # historical bytes return value unless they explicitly opt in.
+            bin_chunk = memoryview(raw)[start:end] if share_bin else raw[start:end]
         offset = end
     if offset != len(raw):
         raise ValueError("GLB chunk 尾部存在未解析字节")
@@ -1250,7 +1293,7 @@ def read_glb(path: str | Path) -> tuple[bytes, dict[str, Any], bytes, list[dict[
 
 
 class GlbDocument:
-    def __init__(self, doc: dict[str, Any], blob: bytes):
+    def __init__(self, doc: dict[str, Any], blob: bytes | bytearray | memoryview):
         self.doc = doc
         self.blob = blob
 
@@ -1552,17 +1595,72 @@ class GlbDocument:
                 raise ValueError(f"accessors[{index}] 数据超出 BIN chunk 范围")
         return acc, fmt_char, component_size, count_comp, count, stride, view_offset + acc_offset
 
-    def accessor(self, index: int) -> list[Any]:
+    def accessor_count(self, index: int) -> int:
+        return int(self._accessor_layout(index)[4])
+
+    def iter_accessor(self, index: int):
         acc, fmt_char, _component_size, count_comp, count, stride, start = self._accessor_layout(index)
-        result: list[Any] = []
+        unpacker = struct.Struct("<" + fmt_char * count_comp)
+        normalized = bool(acc.get("normalized") and acc.get("componentType") in NORMALIZE_MAX)
+        denom = float(NORMALIZE_MAX.get(acc.get("componentType"), 1.0))
         for i in range(count):
             off = start + i * stride
-            vals = struct.unpack_from("<" + fmt_char * count_comp, self.blob, off)
-            if acc.get("normalized") and acc.get("componentType") in NORMALIZE_MAX:
-                denom = NORMALIZE_MAX[acc["componentType"]]
+            vals = unpacker.unpack_from(self.blob, off)
+            if normalized:
                 vals = tuple(max(-1.0, v / denom) if fmt_char in {"b", "h"} else v / denom for v in vals)
-            result.append(vals[0] if count_comp == 1 else tuple(float(v) if isinstance(v, float) else v for v in vals))
-        return result
+            if count_comp == 1:
+                yield vals[0]
+            else:
+                yield tuple(float(v) if isinstance(v, float) else v for v in vals)
+
+    def accessor(self, index: int) -> list[Any]:
+        return list(self.iter_accessor(index))
+
+    def accessor_float_view(self, index: int, components: int) -> tuple[Any, int]:
+        """Return a compact native float buffer for a FLOAT accessor.
+
+        Contiguous little-endian accessors (the normal glTF layout) are exposed
+        as a zero-copy ``memoryview.cast`` slice.  Strided accessors are copied
+        into an ``array('f')`` so callers still never materialise Python tuples.
+        """
+        acc, fmt_char, component_size, count_comp, count, stride, start = self._accessor_layout(index)
+        if fmt_char != "f" or count_comp != components or acc.get("normalized"):
+            raise ValueError(f"accessor[{index}] 不是原生 {components} 分量 FLOAT 数组")
+        element_size = component_size * count_comp
+        if stride == element_size and sys.byteorder == "little":
+            view = memoryview(self.blob)[start : start + count * element_size]
+            try:
+                return view.cast("f"), count
+            except (TypeError, ValueError):
+                pass
+        out = native_array("f")
+        unpacker = struct.Struct("<" + "f" * components)
+        for i in range(count):
+            out.extend(unpacker.unpack_from(self.blob, start + i * stride))
+        if sys.byteorder != "little":
+            out.byteswap()
+        return out, count
+
+    def accessor_uint_view(self, index: int, expected_components: int = 1) -> tuple[Any, int]:
+        """Return a compact native unsigned-int buffer for scalar/vector indices."""
+        acc, fmt_char, component_size, count_comp, count, stride, start = self._accessor_layout(index)
+        if fmt_char not in {"B", "H", "I"} or count_comp != expected_components or acc.get("normalized"):
+            raise ValueError(f"accessor[{index}] 不是无符号整数数组")
+        typecode = {"B": "B", "H": "H", "I": "I"}[fmt_char]
+        element_size = component_size * count_comp
+        if stride == element_size and sys.byteorder == "little":
+            view = memoryview(self.blob)[start : start + count * element_size]
+            try:
+                return view.cast(typecode), count
+            except (TypeError, ValueError):
+                pass
+        out = native_array(typecode)
+        unpacker = struct.Struct("<" + fmt_char * count_comp)
+        for i in range(count):
+            out.extend(unpacker.unpack_from(self.blob, start + i * stride))
+        if sys.byteorder != "little":
+            out.byteswap()
+        return out, count
 
     def accessor_minmax(self, index: int) -> tuple[list[float], list[float]]:
         acc, _fmt, _size, count_comp, _count, _stride, _start = self._accessor_layout(index)
@@ -1608,7 +1706,7 @@ def _image_info(doc: GlbDocument) -> list[dict[str, Any]]:
             length = _require_int(view.get("byteLength"), "image bufferView.byteLength", minimum=0)
             if start + length > len(doc.blob):
                 raise ValueError(f"images[{image_index}].bufferView 超出 BIN chunk 范围")
-            data = doc.blob[start : start + length]
+            data = bytes(doc.blob[start : start + length])
             info["embedded"] = True
             info["bytes"] = len(data)
             if data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24:
@@ -1645,50 +1743,91 @@ def _image_info(doc: GlbDocument) -> list[dict[str, Any]]:
 
 def _topology_for_primitive(
     doc: GlbDocument,
-    positions: list[tuple[float, float, float]],
-    indices: list[int] | None,
+    positions: Any,
+    indices: Any | None,
 ) -> dict[str, int]:
-    # Weld vertices by position for topology checks across hard-normal export seams.
+    # Weld vertices by position for topology checks across hard-normal export
+    # seams, but keep every large collection compact.  The previous naive path
+    # materialised tuples for every vertex/edge and peaked above 1.6GB on the
+    # 56MB / 2.45M-triangle reference building.
+    n = len(positions)
+    flat = getattr(positions, "flat", None)
     weld: dict[tuple[int, int, int], int] = {}
-    remap: list[int] = []
-    for pos in positions:
-        key = (round(pos[0] * 1_000_000), round(pos[1] * 1_000_000), round(pos[2] * 1_000_000))
-        if key not in weld:
-            weld[key] = len(weld)
-        remap.append(weld[key])
-    if indices is None:
-        indices = list(range(len(positions)))
-    if len(indices) % 3 != 0:
+    remap = native_array("I")
+    if flat is not None:
+        for index in range(n):
+            offset = index * 3
+            key = (
+                round(flat[offset] * 1_000_000),
+                round(flat[offset + 1] * 1_000_000),
+                round(flat[offset + 2] * 1_000_000),
+            )
+            welded = weld.get(key)
+            if welded is None:
+                welded = len(weld)
+                weld[key] = welded
+            remap.append(welded)
+    else:
+        for index in range(n):
+            pos = positions[index]
+            key = (round(pos[0] * 1_000_000), round(pos[1] * 1_000_000), round(pos[2] * 1_000_000))
+            welded = weld.get(key)
+            if welded is None:
+                welded = len(weld)
+                weld[key] = welded
+            remap.append(welded)
+    weld_count = len(weld)
+    del weld
+    index_count = n if indices is None else len(indices)
+    if index_count % 3 != 0:
         return {"degenerate_triangles": 0, "invalid_indices": 1, "boundary_edges": 0, "non_manifold_edges": 0, "loose_vertices": 0, "triangles": 0}
     invalid = 0
     degenerate = 0
-    edges: Counter[tuple[int, int]] = Counter()
-    used: set[int] = set()
-    n = len(positions)
-    for t in range(0, len(indices), 3):
-        tri = [indices[t], indices[t + 1], indices[t + 2]]
-        if any(i < 0 or i >= n for i in tri):
+    edges: dict[int, int] = {}
+    used = bytearray(weld_count)
+    for t in range(0, index_count, 3):
+        if indices is None:
+            i0, i1, i2 = t, t + 1, t + 2
+        else:
+            i0, i1, i2 = int(indices[t]), int(indices[t + 1]), int(indices[t + 2])
+        if i0 < 0 or i0 >= n or i1 < 0 or i1 >= n or i2 < 0 or i2 >= n:
             invalid += 1
             continue
-        a, b, c = (remap[i] for i in tri)
+        a, b, c = int(remap[i0]), int(remap[i1]), int(remap[i2])
         if a == b or b == c or a == c:
             degenerate += 1
             continue
-        pa, pb, pc = positions[tri[0]], positions[tri[1]], positions[tri[2]]
-        ux, uy, uz = pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]
-        vx, vy, vz = pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2]
+        if flat is not None:
+            pa0, pa1, pa2 = flat[i0 * 3], flat[i0 * 3 + 1], flat[i0 * 3 + 2]
+            pb0, pb1, pb2 = flat[i1 * 3], flat[i1 * 3 + 1], flat[i1 * 3 + 2]
+            pc0, pc1, pc2 = flat[i2 * 3], flat[i2 * 3 + 1], flat[i2 * 3 + 2]
+        else:
+            pa, pb, pc = positions[i0], positions[i1], positions[i2]
+            pa0, pa1, pa2 = pa[0], pa[1], pa[2]
+            pb0, pb1, pb2 = pb[0], pb[1], pb[2]
+            pc0, pc1, pc2 = pc[0], pc[1], pc[2]
+        ux, uy, uz = pb0 - pa0, pb1 - pa1, pb2 - pa2
+        vx, vy, vz = pc0 - pa0, pc1 - pa1, pc2 - pa2
         cx, cy, cz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
         if math.sqrt(cx * cx + cy * cy + cz * cz) <= 1e-12:
             degenerate += 1
             continue
-        used.update((a, b, c))
-        for e in ((a, b), (b, c), (c, a)):
-            edges[(e[0], e[1]) if e[0] < e[1] else (e[1], e[0])] += 1
-    boundary = sum(1 for c in edges.values() if c == 1)
-    nonmanifold = sum(1 for c in edges.values() if c > 2)
-    loose = len(weld) - len(used)
+        used[a] = 1
+        used[b] = 1
+        used[c] = 1
+        for u, v in ((a, b), (b, c), (c, a)):
+            key = (u << 32) | v if u < v else (v << 32) | u
+            edges[key] = edges.get(key, 0) + 1
+    boundary = 0
+    nonmanifold = 0
+    for count in edges.values():
+        if count == 1:
+            boundary += 1
+        elif count > 2:
+            nonmanifold += 1
+    loose = weld_count - sum(used)
     return {
-        "triangles": len(indices) // 3,
+        "triangles": index_count // 3,
         "degenerate_triangles": degenerate,
         "invalid_indices": invalid,
         "boundary_edges": boundary,
@@ -1731,12 +1870,75 @@ def _scene_mesh_instances(doc: GlbDocument) -> list[tuple[int, list[list[float]]
     return instances
 
 
-def _new_inspection_report(file_path: Path) -> dict[str, Any]:
-    byte_count = 0
-    digest: str | None = None
+_INSPECTION_CACHE_MAX = 16
+_INSPECTION_CACHE_LOCK = threading.RLock()
+_INSPECTION_CACHE: OrderedDict[str, tuple[int, int, str, dict[str, Any]]] = OrderedDict()
+_INSPECTION_CONTENT_CACHE: OrderedDict[str, dict[str, Any]] = OrderedDict()
+_INSPECTION_CACHE_STATS = {"hits": 0, "misses": 0, "stores": 0, "evictions": 0}
+
+
+def inspection_cache_stats() -> dict[str, int]:
+    with _INSPECTION_CACHE_LOCK:
+        return {**_INSPECTION_CACHE_STATS, "entries": len(_INSPECTION_CACHE), "max_entries": _INSPECTION_CACHE_MAX}
+
+
+def clear_inspection_cache() -> None:
+    with _INSPECTION_CACHE_LOCK:
+        _INSPECTION_CACHE.clear()
+        _INSPECTION_CONTENT_CACHE.clear()
+
+
+def _store_inspection_cache(
+    cache_key: str,
+    mtime_ns: int,
+    size: int,
+    digest: str,
+    report: dict[str, Any],
+) -> None:
+    with _INSPECTION_CACHE_LOCK:
+        stored = copy.deepcopy(report)
+        _INSPECTION_CACHE[cache_key] = (mtime_ns, size, digest, stored)
+        _INSPECTION_CACHE.move_to_end(cache_key)
+        _INSPECTION_CONTENT_CACHE[digest] = stored
+        _INSPECTION_CONTENT_CACHE.move_to_end(digest)
+        _INSPECTION_CACHE_STATS["stores"] += 1
+        while len(_INSPECTION_CACHE) > _INSPECTION_CACHE_MAX:
+            _INSPECTION_CACHE.popitem(last=False)
+            _INSPECTION_CACHE_STATS["evictions"] += 1
+        while len(_INSPECTION_CONTENT_CACHE) > _INSPECTION_CACHE_MAX:
+            _INSPECTION_CONTENT_CACHE.popitem(last=False)
+
+
+def prime_inspection_cache(path: str | Path, report: dict[str, Any]) -> bool:
+    """Seed the path cache after an atomic move/copy of an already-inspected GLB."""
+    if not isinstance(report, dict):
+        return False
+    digest = str(report.get("sha256") or "").strip().lower()
+    if len(digest) != 64:
+        return False
+    file_path = Path(path)
     try:
-        byte_count = file_path.stat().st_size
-        digest = sha256_file(file_path)
+        file_stat = file_path.stat()
+    except OSError:
+        return False
+    _store_inspection_cache(str(file_path.resolve()), file_stat.st_mtime_ns, file_stat.st_size, digest, report)
+    return True
+
+
+def _new_inspection_report(
+    file_path: Path,
+    *,
+    raw: bytes | None = None,
+    digest: str | None = None,
+) -> dict[str, Any]:
+    byte_count = 0
+    try:
+        if raw is not None:
+            byte_count = len(raw)
+            digest = digest or hashlib.sha256(raw).hexdigest()
+        else:
+            byte_count = file_path.stat().st_size
+            digest = sha256_file(file_path)
     except OSError:
         pass
     return {
@@ -1773,31 +1975,119 @@ def _safe_name(value: Any, fallback: str) -> str:
 
 def inspect_glb(path: str | Path) -> dict[str, Any]:
     file_path = Path(path)
-    report = _new_inspection_report(file_path)
     try:
-        raw, raw_doc, blob, chunks = read_glb(file_path)
+        cache_key = str(file_path.resolve())
+        file_stat = file_path.stat()
+    except OSError:
+        cache_key = str(file_path)
+        file_stat = None
+    if file_stat is not None:
+        with _INSPECTION_CACHE_LOCK:
+            cached = _INSPECTION_CACHE.get(cache_key)
+        if cached is not None and cached[0] == file_stat.st_mtime_ns and cached[1] == file_stat.st_size:
+            try:
+                digest = sha256_file(file_path)
+            except OSError:
+                digest = ""
+            if digest and digest == cached[2]:
+                with _INSPECTION_CACHE_LOCK:
+                    _INSPECTION_CACHE.move_to_end(cache_key)
+                    _INSPECTION_CACHE_STATS["hits"] += 1
+                result = copy.deepcopy(cached[3])
+                result["path"] = str(file_path)
+                result["filename"] = file_path.name
+                return result
+    # Content cache: the same bytes may be moved/copied to another workspace
+    # path (for example an environment copy or retry).  A streaming SHA-256
+    # check avoids re-parsing millions of vertices while never trusting mtime.
+    try:
+        pre_digest = sha256_file(file_path)
+    except OSError:
+        pre_digest = ""
+    if pre_digest:
+        with _INSPECTION_CACHE_LOCK:
+            content_cached = _INSPECTION_CONTENT_CACHE.get(pre_digest)
+        if content_cached is not None:
+            result = copy.deepcopy(content_cached)
+            result["path"] = str(file_path)
+            result["filename"] = file_path.name
+            if file_stat is not None:
+                _store_inspection_cache(cache_key, file_stat.st_mtime_ns, file_stat.st_size, pre_digest, result)
+            with _INSPECTION_CACHE_LOCK:
+                _INSPECTION_CACHE_STATS["hits"] += 1
+            return result
+    with _INSPECTION_CACHE_LOCK:
+        _INSPECTION_CACHE_STATS["misses"] += 1
+    try:
+        raw, raw_doc, blob, chunks = read_glb(file_path, share_bin=True)
     except Exception as exc:
+        report = _new_inspection_report(file_path)
         return _append_report_failure(report, "file_integrity", "GLB 文件完整性", f"GLB 文件无效: {exc}")
 
+    raw_len = len(raw)
+    digest = pre_digest or hashlib.sha256(raw).hexdigest()
+    report = _new_inspection_report(file_path, raw=raw, digest=digest)
     doc = GlbDocument(raw_doc, blob)
-    report["checks"].append({"id": "file_integrity", "label": "GLB 文件完整性", "status": "pass", "detail": f"glTF 2.0，{len(chunks)} 个 chunk，{len(raw)} bytes"})
+    report["checks"].append({"id": "file_integrity", "label": "GLB 文件完整性", "status": "pass", "detail": f"glTF 2.0，{len(chunks)} 个 chunk，{raw_len} bytes"})
     try:
         doc.validate_structure()
     except Exception as exc:
         return _append_report_failure(report, "gltf_structure", "GLB 结构校验", f"GLB 结构无效: {exc}")
     try:
-        return _inspect_document(report, doc)
+        result = _inspect_document(report, doc)
     except Exception as exc:
-        return _append_report_failure(
+        result = _append_report_failure(
             report,
             "inspection_complete",
             "GLB 检查完成性",
             f"GLB 检查失败: {type(exc).__name__}: {exc}",
         )
+    if file_stat is not None:
+        try:
+            after_stat = file_path.stat()
+        except OSError:
+            after_stat = None
+        if after_stat is not None and after_stat.st_size == file_stat.st_size and after_stat.st_mtime_ns == file_stat.st_mtime_ns:
+            _store_inspection_cache(cache_key, file_stat.st_mtime_ns, file_stat.st_size, digest, result)
+    return result
+
+
+def _load_position_values(doc: GlbDocument, accessor_index: Any) -> tuple[_Vec3Sequence, int]:
+    if not _is_int(accessor_index):
+        raise ValueError("POSITION accessor 索引必须为整数")
+    _require_index(accessor_index, len(doc.doc.get("accessors", [])), "POSITION accessor")
+    accessor = doc.doc["accessors"][accessor_index]
+    if not isinstance(accessor, dict) or accessor.get("type") != "VEC3" or accessor.get("componentType") != 5126:
+        raise ValueError("POSITION accessor 必须为 FLOAT VEC3")
+    flat, count = doc.accessor_float_view(int(accessor_index), 3)
+    nonfinite = 0
+    for vertex_index in range(count):
+        offset = vertex_index * 3
+        if not all(math.isfinite(float(flat[offset + axis])) for axis in range(3)):
+            nonfinite += 1
+    if not nonfinite:
+        return _Vec3Sequence(flat, count), 0
+    cleaned = native_array("f")
+    for vertex_index in range(count):
+        offset = vertex_index * 3
+        values = (float(flat[offset]), float(flat[offset + 1]), float(flat[offset + 2]))
+        cleaned.extend(values if all(math.isfinite(value) for value in values) else (0.0, 0.0, 0.0))
+    return _Vec3Sequence(cleaned, count), nonfinite
+
+
+def _load_index_values(doc: GlbDocument, accessor_index: Any) -> Any:
+    if not _is_int(accessor_index):
+        raise ValueError("indices accessor 索引必须为整数")
+    _require_index(accessor_index, len(doc.doc.get("accessors", [])), "indices accessor")
+    accessor = doc.doc["accessors"][accessor_index]
+    if not isinstance(accessor, dict) or accessor.get("type") != "SCALAR" or accessor.get("componentType") not in (5121, 5123, 5125):
+        raise ValueError("indices accessor 必须为无符号整数 SCALAR")
+    values, _count = doc.accessor_uint_view(int(accessor_index), 1)
+    return values
 
 
 def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any]:
-    primitive_positions: dict[tuple[int, int], list[tuple[float, float, float]]] = {}
+    primitive_positions: dict[tuple[int, int], _Vec3Sequence] = {}
     primitive_skin: dict[tuple[int, int], dict[str, Any]] = {}
     total_verts = total_tris = total_prims = 0
     topo = {"degenerate_triangles": 0, "invalid_indices": 0, "boundary_edges": 0, "non_manifold_edges": 0, "loose_vertices": 0, "triangles": 0}
@@ -1859,23 +2149,11 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
                 primitive_errors.append(f"mesh {mesh_index} primitive {prim_index} 缺少 POSITION")
                 continue
             try:
-                position_accessor = doc.doc["accessors"][attrs["POSITION"]]
-                if position_accessor.get("type") != "VEC3" or position_accessor.get("componentType") != 5126:
-                    raise ValueError("POSITION accessor 必须为 FLOAT VEC3")
-                positions = doc.accessor(attrs["POSITION"])
+                positions, nonfinite_pos = _load_position_values(doc, attrs["POSITION"])
             except Exception as exc:
                 primitive_errors.append(f"mesh {mesh_index} primitive {prim_index} POSITION 非法: {exc}")
                 continue
-            pos_clean: list[tuple[float, float, float]] = []
-            nonfinite_pos = 0
-            for p in positions:
-                if not isinstance(p, tuple) or len(p) != 3 or not all(math.isfinite(float(x)) for x in p):
-                    nonfinite_pos += 1
-                    pos_clean.append((0.0, 0.0, 0.0))
-                else:
-                    t = (float(p[0]), float(p[1]), float(p[2]))
-                    pos_clean.append(t)
-            primitive_positions[(mesh_index, prim_index)] = pos_clean
+            primitive_positions[(mesh_index, prim_index)] = positions
             for semantic in attrs:
                 if isinstance(semantic, str) and semantic.startswith("TEXCOORD_"):
                     try:
@@ -1885,22 +2163,16 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
             if nonfinite_pos:
                 primitive_errors.append(f"mesh {mesh_index} primitive {prim_index} 发现 {nonfinite_pos} 个非有限顶点坐标")
             total_verts += len(positions)
-            indices: list[int] | None = None
+            indices: Any | None = None
             indices_valid = True
             if "indices" in prim:
                 try:
-                    index_accessor = doc.doc["accessors"][prim["indices"]]
-                    if index_accessor.get("type") != "SCALAR" or index_accessor.get("componentType") not in (5121, 5123, 5125):
-                        raise ValueError("indices accessor 必须为无符号整数 SCALAR")
-                    raw_indices = doc.accessor(prim["indices"])
-                    if any(not _is_int(value) for value in raw_indices):
-                        raise ValueError("indices accessor 返回了非整数索引")
-                    indices = [int(v) for v in raw_indices]
+                    indices = _load_index_values(doc, prim["indices"])
                 except Exception as exc:
                     primitive_errors.append(f"mesh {mesh_index} primitive {prim_index} indices 非法: {exc}")
                     indices_valid = False
             if indices_valid:
-                t = _topology_for_primitive(doc, pos_clean, indices)
+                t = _topology_for_primitive(doc, positions, indices)
             else:
                 t = {"degenerate_triangles": 0, "invalid_indices": 1, "boundary_edges": 0, "non_manifold_edges": 0, "loose_vertices": 0, "triangles": 0}
             for key in topo:
@@ -1978,12 +2250,14 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
                     normal_accessor = doc.doc["accessors"][attrs["NORMAL"]]
                     if normal_accessor.get("type") != "VEC3" or normal_accessor.get("componentType") != 5126:
                         raise ValueError("NORMAL accessor 必须为 FLOAT VEC3")
-                    normals = doc.accessor(attrs["NORMAL"])
-                    normal_count += len(normals)
-                    for n in normals:
-                        if not isinstance(n, tuple) or len(n) != 3 or any(not math.isfinite(float(x)) for x in n):
+                    normal_flat, normal_len = doc.accessor_float_view(attrs["NORMAL"], 3)
+                    normal_count += normal_len
+                    for normal_index in range(normal_len):
+                        offset = normal_index * 3
+                        x, y, z = normal_flat[offset], normal_flat[offset + 1], normal_flat[offset + 2]
+                        if not math.isfinite(float(x)) or not math.isfinite(float(y)) or not math.isfinite(float(z)):
                             normal_nonfinite += 1
-                        elif sum(float(x) * float(x) for x in n) <= 1e-12:
+                        elif float(x) * float(x) + float(y) * float(y) + float(z) * float(z) <= 1e-12:
                             normal_zero += 1
                 except Exception as exc:
                     primitive_errors.append(f"mesh {mesh_index} primitive {prim_index} NORMAL 非法: {exc}")
@@ -2394,15 +2668,33 @@ def _inspect_document(report: dict[str, Any], doc: GlbDocument) -> dict[str, Any
                 animation_errors.append(f"animations[{animation_index}].samplers[{sampler_index}].input 非法: {exc}")
         animations.append({"name": _safe_name(anim.get("name"), f"animation_{animation_index}"), "channels": len(channels), "duration_seconds": round(duration, 6)})
 
-    mesh_positions: list[tuple[float, float, float]] = []
+    mins: list[float] | None = None
+    maxs: list[float] | None = None
     for mesh_index, world_matrix in _scene_mesh_instances(doc):
         for (position_mesh_index, _prim_index), positions in primitive_positions.items():
             if position_mesh_index != mesh_index:
                 continue
             for position in positions:
-                mesh_positions.append(_transform_point(world_matrix, position))
-    mins = [min(p[i] for p in mesh_positions) for i in range(3)] if mesh_positions else [0.0, 0.0, 0.0]
-    maxs = [max(p[i] for p in mesh_positions) for i in range(3)] if mesh_positions else [0.0, 0.0, 0.0]
+                point = _transform_point(world_matrix, position)
+                if mins is None or maxs is None:
+                    mins = [point[0], point[1], point[2]]
+                    maxs = [point[0], point[1], point[2]]
+                else:
+                    if point[0] < mins[0]:
+                        mins[0] = point[0]
+                    if point[1] < mins[1]:
+                        mins[1] = point[1]
+                    if point[2] < mins[2]:
+                        mins[2] = point[2]
+                    if point[0] > maxs[0]:
+                        maxs[0] = point[0]
+                    if point[1] > maxs[1]:
+                        maxs[1] = point[1]
+                    if point[2] > maxs[2]:
+                        maxs[2] = point[2]
+    if mins is None or maxs is None:
+        mins = [0.0, 0.0, 0.0]
+        maxs = [0.0, 0.0, 0.0]
     size = [maxs[i] - mins[i] for i in range(3)]
     center = [(maxs[i] + mins[i]) * 0.5 for i in range(3)]
     try:

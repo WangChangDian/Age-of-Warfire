@@ -1,0 +1,60 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/apps/warfire_asset_studio/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{
+  "version_mismatch": {
+    "registered_version": "v0001",
+    "registered_expected_sha256": "308694018a42d2c2d6d4bf6710fea32bbc1e0d853a108534eff34a5a7df24c79",
+    "actual_v0002_sha256": "423b310def4db6347bf567e83d5c64f62bf9d1ca8b32fc19ff05ee001e9ffb05",
+    "status_v0001": {
+      "ok": false,
+      "code": "sample_diagnostic_missing",
+      "version": "v0001",
+      "sample_sha": "308694018a42d2c2d6d4bf6710fea32bbc1e0d853a108534eff34a5a7df24c79"
+    },
+    "status_latest_v0002": {
+      "ok": false,
+      "code": "sample_version_mismatch",
+      "version": "v0002",
+      "sample_sha": "423b310def4db6347bf567e83d5c64f62bf9d1ca8b32fc19ff05ee001e9ffb05",
+      "sample_path": "/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_p2_1a8xia8k/v0002_mutated.glb"
+    },
+    "gate_v0002": {
+      "ok": false,
+      "code": "sample_version_mismatch",
+      "coverage_eligible": false,
+      "sample_sha": "423b310def4db6347bf567e83d5c64f62bf9d1ca8b32fc19ff05ee001e9ffb05"
+    }
+  },
+  "diagnostic_only_purpose": {
+    "purpose": "diagnostic_only",
+    "status_ok": true,
+    "status_code": "diagnostic_only",
+    "sample_purpose": "diagnostic_only",
+    "coverage_eligible": false,
+    "acceptance_row_status": "blocked",
+    "acceptance_row_eligible_ids": [],
+    "acceptance_row_blockers": [
+      "sample_missing",
+      "sample_duplicate_content",
+      "sample_category_conflict",
+      "sample_source_missing",
+      "sample_authorization_missing",
+      "sample_category_unconfirmed",
+      "sample_purpose_not_coverage"
+    ]
+  },
+  "rigged_structural_policy": {
+    "diagnostic_policy": "binding_required",
+    "coverage_eligible": false,
+    "status_ok": false,
+    "status_code": "sample_diagnostic_missing",
+    "inspection_ok": true,
+    "binding": {
+      "status": "structural_only",
+      "reason": "源 GLB 已含 18 骨/1 动作；已完成结构诊断，本批未执行 Blender 权重实机诊断"
+    },
+    "blockers": [
+      "sample_diagnostic_missing"
+    ]
+  }
+}

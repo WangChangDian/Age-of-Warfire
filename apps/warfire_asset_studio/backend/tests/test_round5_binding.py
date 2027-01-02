@@ -22,6 +22,10 @@ from warfire_asset_studio.config import load_settings
 from warfire_asset_studio.glb_inspect import inspect_glb
 from warfire_asset_studio.subprocess_env import clean_subprocess_env
 from warfire_asset_studio.templates import template_by_id
+try:
+    from round11_batch4_helpers import create_confirmed_draft, rig_params
+except ImportError:  # package-style execution
+    from .round11_batch4_helpers import create_confirmed_draft, rig_params
 
 
 REPO = Path(__file__).resolve().parents[4]
@@ -66,6 +70,8 @@ def _bind_with_blender(source: Path, root: Path) -> tuple[subprocess.CompletedPr
         "auto_ground": True,
         "target_height": None,
         "source_sha256": _sha256(copied),
+        "pre_bind_confirmed": True,
+        "views_reviewed": ["front", "side"],
     }
     config_path = root / "bind_config.json"
     config_path.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -379,11 +385,11 @@ class TexturedRigPipelineTests(unittest.TestCase):
             self.assertTrue(imported_body["inspection"]["ok"])
             self.assertFalse(imported_body["inspection"]["rig"]["has_skin"])
             asset_id = imported_body["asset"]["id"]
-
+            draft = create_confirmed_draft(client, asset_id, headers=AUTH, auto_ground=True)
             created = client.post(
                 "/api/jobs",
                 headers=AUTH,
-                json={"type": "rig", "asset_id": asset_id, "params": {"template_id": "standard_humanoid_18", "auto_ground": True}},
+                json={"type": "rig", "asset_id": asset_id, "params": rig_params(draft, auto_ground=True)},
             )
             self.assertEqual(created.status_code, 200, created.text)
             job = self._wait_job(client, created.json()["id"])

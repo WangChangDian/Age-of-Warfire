@@ -1,0 +1,12 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/apps/warfire_asset_studio/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_inspection_cache_is_sha_verified_and_not_stale_when_content_changes (tests.test_round11_batch9.Round11Batch9LargeFileTests.test_inspection_cache_is_sha_verified_and_not_stale_when_content_changes) ... ok
+test_real_large_building_and_character_use_compact_inspection_and_cache (tests.test_round11_batch9.Round11Batch9LargeFileTests.test_real_large_building_and_character_use_compact_inspection_and_cache) ... ok
+test_frontend_batch9_lifecycle_wiring_is_present (tests.test_round11_batch9.Round11Batch9StreamingImportTests.test_frontend_batch9_lifecycle_wiring_is_present) ... ok
+test_stream_limit_and_empty_temp_cleanup (tests.test_round11_batch9.Round11Batch9StreamingImportTests.test_stream_limit_and_empty_temp_cleanup) ... ok
+test_streamed_import_writes_temp_file_off_event_loop_and_cleans_up (tests.test_round11_batch9.Round11Batch9StreamingImportTests.test_streamed_import_writes_temp_file_off_event_loop_and_cleans_up) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 4.712s
+
+OK

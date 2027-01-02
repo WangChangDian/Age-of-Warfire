@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -15,7 +16,12 @@ config/name=\"WAS local verification\"
 renderer/rendering_method=\"gl_compatibility\"
 """
 
-GODOT_ANIMATION_VERIFY_RULE_VERSION = "godot-animation-coverage-v2"
+# v3 (batch 5.1): adds mandatory clip_metadata / track / loop / event time /
+# import_fps and equipment grip + socket-switch continuity evidence on top of
+# the v2 full-clip deformation coverage contract.
+GODOT_ANIMATION_VERIFY_RULE_VERSION = "godot-animation-coverage-v3"
+EQUIPMENT_GRIP_DRIFT_LIMIT_M = 0.001
+EQUIPMENT_SWITCH_HAND_RELEASE_MIN_M = 0.2
 
 VERIFY_GD = r'''extends SceneTree
 var result: Dictionary = {}
@@ -24,7 +30,10 @@ var expected_bones: int = __EXPECTED_BONES__
 var expected_action: String = "__EXPECTED_ACTION__"
 var require_bend: bool = __REQUIRE_BEND__
 var expected_actions: Variant = __EXPECTED_ACTIONS__
-const RULE_VERSION := "godot-animation-coverage-v2"
+var expected_action_meta: Dictionary = __EXPECTED_ACTION_META__
+var expected_equipment: Array = __EXPECTED_EQUIPMENT__
+var import_fps: int = __IMPORT_FPS__
+const RULE_VERSION := "godot-animation-coverage-v3"
 const DEFORM_SAMPLE_LIMIT := 128
 const DEFORM_SAMPLE_FRAMES := 17
 const DEFORM_EPSILON_M := 0.00001
@@ -40,6 +49,7 @@ func finish(ok: bool, reason: String = "") -> void:
     result["reason"] = reason
     result["mode"] = mode
     result["rule_version"] = RULE_VERSION
+    result["godot_version"] = str(Engine.get_version_info().get("string", ""))
     print("WAS_VERIFY_JSON ", JSON.stringify(result))
     quit(0 if ok else 1)
 
@@ -58,6 +68,233 @@ func sampled_vertex_indices(vertex_count: int) -> PackedInt32Array:
             indices.append(vertex_index)
             previous = vertex_index
     return indices
+
+func world_transform_of(node: Node3D) -> Transform3D:
+    var result: Transform3D = node.transform
+    var parent := node.get_parent()
+    while parent != null:
+        if parent is Node3D:
+            result = (parent as Node3D).transform * result
+        parent = parent.get_parent()
+    return result
+
+func track_bone_name(track_path: String) -> String:
+    var colon := track_path.rfind(":")
+    if colon >= 0:
+        return track_path.substr(colon + 1, track_path.length() - colon - 1)
+    return track_path
+
+func equipment_skeleton(mi: MeshInstance3D, default_sk: Skeleton3D) -> Skeleton3D:
+    if str(mi.skeleton) != "":
+        var found := mi.get_node_or_null(mi.skeleton)
+        if found != null and found is Skeleton3D:
+            return found as Skeleton3D
+    return default_sk
+
+func max_vector_delta(first: PackedVector3Array, second: PackedVector3Array) -> float:
+    var maximum := 0.0
+    var count: int = mini(first.size(), second.size())
+    for index in range(count):
+        maximum = max(maximum, first[index].distance_to(second[index]))
+    return maximum
+
+func local_vertices_to_bone(mi: MeshInstance3D, sk: Skeleton3D, indices: PackedInt32Array, bone_index: int) -> PackedVector3Array:
+    var posed := skin_sampled_vertices(mi, sk, indices)
+    var inverse := sk.get_bone_global_pose(bone_index).affine_inverse()
+    var local := PackedVector3Array()
+    for vertex in posed:
+        local.append(inverse * vertex)
+    return local
+
+func collect_clip_metadata(clip_name: String, anim: Animation, sk: Skeleton3D) -> Dictionary:
+    var meta: Dictionary = {}
+    if typeof(expected_action_meta) == TYPE_DICTIONARY and expected_action_meta.has(clip_name):
+        var raw_meta = expected_action_meta.get(clip_name)
+        if typeof(raw_meta) == TYPE_DICTIONARY:
+            meta = raw_meta
+    var track_paths: Array = []
+    var track_bones: Array = []
+    var key_counts: Array = []
+    for track_index in range(anim.get_track_count()):
+        var path := str(anim.track_get_path(track_index))
+        track_paths.append(path)
+        var bone_name := track_bone_name(path)
+        if bone_name != "" and not track_bones.has(bone_name):
+            track_bones.append(bone_name)
+        key_counts.append(anim.track_get_key_count(track_index))
+    var expected_tracks: Array = []
+    if meta.has("track_bones") and typeof(meta.get("track_bones")) == TYPE_ARRAY:
+        for raw_bone in meta.get("track_bones"):
+            expected_tracks.append(str(raw_bone))
+    var missing_tracks: Array = []
+    for bone in expected_tracks:
+        if not track_bones.has(str(bone)):
+            missing_tracks.append(str(bone))
+    var expected_events: Array = []
+    if meta.has("events") and typeof(meta.get("events")) == TYPE_ARRAY:
+        for raw_event in meta.get("events"):
+            if typeof(raw_event) == TYPE_DICTIONARY:
+                expected_events.append(raw_event)
+    var events_within := true
+    for event in expected_events:
+        var event_time := float(event.get("time_seconds", event.get("time", 0.0)))
+        if not is_finite(event_time) or event_time < -0.0001 or event_time > anim.length + 0.0001:
+            events_within = false
+    var original_loop_mode: int = int(anim.loop_mode)
+    var declared_loop: Variant = null
+    var applied_mode: int = original_loop_mode
+    if meta.has("loop") and typeof(meta.get("loop")) == TYPE_BOOL:
+        declared_loop = bool(meta.get("loop"))
+        anim.loop_mode = Animation.LOOP_LINEAR if declared_loop else Animation.LOOP_NONE
+        applied_mode = int(anim.loop_mode)
+    return {
+        "clip": clip_name,
+        "duration_seconds": anim.length,
+        "track_count": anim.get_track_count(),
+        "track_paths": track_paths,
+        "track_bones": track_bones,
+        "key_counts": key_counts,
+        "expected_track_bones": expected_tracks,
+        "missing_expected_tracks": missing_tracks,
+        "expected_events": expected_events,
+        "events_within_duration": events_within,
+        "declared_loop": declared_loop,
+        "original_loop_mode": original_loop_mode,
+        "applied_loop_mode": applied_mode,
+        "import_fps": import_fps,
+    }
+
+func analyze_equipment_grip(ap: AnimationPlayer, default_sk: Skeleton3D, clip_name: String, entries: Array) -> Array:
+    var output: Array = []
+    var anim := ap.get_animation(clip_name)
+    var fps: int = max(1, import_fps if import_fps > 0 else 12)
+    var frame_count: int = max(2, int(round(anim.length * float(fps))))
+    ap.play(clip_name)
+    ap.seek(0.0, true)
+    default_sk.force_update_all_bone_transforms()
+    for raw_entry in entries:
+        if typeof(raw_entry) != TYPE_DICTIONARY:
+            continue
+        var entry: Dictionary = raw_entry
+        var mesh_node := str(entry.get("mesh_node", ""))
+        var result := {
+            "mesh_node": mesh_node,
+            "slot": str(entry.get("slot", "")),
+            "equipment_id": str(entry.get("equipment_id", "")),
+            "bone": str(entry.get("bone", "")),
+            "mesh_found": false,
+            "grip_drift_m": 0.0,
+            "interpolated_60hz_drift_m": 0.0,
+            "switch_action": str(entry.get("switch_action", "")),
+            "pre_switch_grip_drift_m": 0.0,
+            "interpolated_pre_switch_drift_m": 0.0,
+            "max_step_before_switch_m": 0.0,
+            "step_at_switch_m": 0.0,
+            "step_after_switch_m": 0.0,
+            "max_frame_step_m": 0.0,
+            "hand_release_m": 0.0,
+            "switch_continuity_ok": true,
+            "reason": "",
+        }
+        var mi := root.find_child(mesh_node, true, false) as MeshInstance3D
+        if mi == null or mi.mesh == null or mi.skin == null:
+            result["reason"] = "equipment_mesh_missing"
+            output.append(result)
+            continue
+        result["mesh_found"] = true
+        var skeleton := equipment_skeleton(mi, default_sk)
+        var bone_name := str(entry.get("bone", ""))
+        var bone_index := skeleton.find_bone(bone_name)
+        if bone_index < 0:
+            result["reason"] = "expected_bone_missing"
+            output.append(result)
+            continue
+        var vertex_count := 0
+        for surface_index in range(mi.mesh.get_surface_count()):
+            var arrays := mi.mesh.surface_get_arrays(surface_index)
+            if arrays.size() > Mesh.ARRAY_VERTEX and arrays[Mesh.ARRAY_VERTEX] != null:
+                vertex_count = max(vertex_count, arrays[Mesh.ARRAY_VERTEX].size())
+        var indices := sampled_vertex_indices(vertex_count)
+        var switch_action := str(entry.get("switch_action", ""))
+        var switch_time := float(entry.get("switch_time", -1.0))
+        var is_switch_clip := switch_action == clip_name and switch_time >= 0.0
+        if is_switch_clip:
+            var switch_frame_count: int = max(1, int(round(switch_time * float(fps))))
+            var base_local := PackedVector3Array()
+            for sample_index in range(switch_frame_count + 1):
+                var sample_time: float = min(float(sample_index) / float(fps), anim.length)
+                ap.seek(sample_time, true)
+                skeleton.force_update_all_bone_transforms()
+                var local := local_vertices_to_bone(mi, skeleton, indices, bone_index)
+                if sample_index == 0:
+                    base_local = local
+                else:
+                    result["pre_switch_grip_drift_m"] = max(float(result["pre_switch_grip_drift_m"]), max_vector_delta(base_local, local))
+            ap.seek(min(switch_time, anim.length), true)
+            skeleton.force_update_all_bone_transforms()
+            var switch_local := local_vertices_to_bone(mi, skeleton, indices, bone_index)
+            ap.seek(anim.length, true)
+            skeleton.force_update_all_bone_transforms()
+            var end_local := local_vertices_to_bone(mi, skeleton, indices, bone_index)
+            result["hand_release_m"] = max_vector_delta(switch_local, end_local)
+            var steps: int = max(2, int(round(anim.length * 60.0)))
+            var step_seconds: float = anim.length / float(steps)
+            var switch_step_index: int = int(round(switch_time / step_seconds)) if step_seconds > 0.0 else 0
+            var previous := PackedVector3Array()
+            var base_hand_local := PackedVector3Array()
+            var max_before := 0.0
+            var max_overall := 0.0
+            var step_at := 0.0
+            var step_after := 0.0
+            for sample_index in range(steps + 1):
+                var sample_time: float = anim.length * float(sample_index) / float(steps)
+                ap.seek(sample_time, true)
+                skeleton.force_update_all_bone_transforms()
+                var posed := skin_sampled_vertices(mi, skeleton, indices)
+                var hand_local := local_vertices_to_bone(mi, skeleton, indices, bone_index)
+                if sample_index == 0:
+                    base_hand_local = hand_local
+                elif sample_index <= switch_step_index:
+                    result["interpolated_pre_switch_drift_m"] = max(float(result["interpolated_pre_switch_drift_m"]), max_vector_delta(base_hand_local, hand_local))
+                if sample_index > 0:
+                    var delta := max_vector_delta(previous, posed)
+                    max_overall = max(max_overall, delta)
+                    if sample_index < switch_step_index:
+                        max_before = max(max_before, delta)
+                    if sample_index == switch_step_index:
+                        step_at = delta
+                    elif sample_index == switch_step_index + 1:
+                        step_after = delta
+                previous = posed
+            result["max_step_before_switch_m"] = max_before
+            result["step_at_switch_m"] = step_at
+            result["step_after_switch_m"] = step_after
+            result["max_frame_step_m"] = max_overall
+            result["switch_continuity_ok"] = step_at <= max(0.005, 2.0 * max_before) and step_after <= max(0.05, 4.0 * max(step_at, max_before))
+        else:
+            var base_local := PackedVector3Array()
+            for sample_index in range(frame_count + 1):
+                var sample_time: float = anim.length * float(sample_index) / float(frame_count)
+                ap.seek(sample_time, true)
+                skeleton.force_update_all_bone_transforms()
+                var local := local_vertices_to_bone(mi, skeleton, indices, bone_index)
+                if sample_index == 0:
+                    base_local = local
+                else:
+                    result["grip_drift_m"] = max(float(result["grip_drift_m"]), max_vector_delta(base_local, local))
+            var steps_60: int = max(2, int(round(anim.length * 60.0)))
+            var base_60 := PackedVector3Array()
+            for sample_index in range(steps_60 + 1):
+                var sample_time: float = anim.length * float(sample_index) / float(steps_60)
+                ap.seek(sample_time, true)
+                skeleton.force_update_all_bone_transforms()
+                var local := local_vertices_to_bone(mi, skeleton, indices, bone_index)
+                if sample_index == 0:
+                    base_60 = local
+                else:
+                    result["interpolated_60hz_drift_m"] = max(float(result["interpolated_60hz_drift_m"]), max_vector_delta(base_60, local))
+        output.append(result)
+    return output
 
 func skin_sampled_vertices(mi: MeshInstance3D, sk: Skeleton3D, indices: PackedInt32Array) -> PackedVector3Array:
     var output := PackedVector3Array()
@@ -289,6 +526,31 @@ func run() -> void:
     result["bones"] = bone_count
     result["binds"] = bind_count
     result["skinned_meshes"] = skinned_meshes
+    # Real world-space geometry evidence (includes any correction wrapper node).
+    var sk_world := world_transform_of(sk)
+    result["skeleton_global_scale"] = sk_world.basis.get_scale().x
+    var hips_bone := sk.find_bone("hips")
+    if hips_bone < 0:
+        hips_bone = sk.find_bone("mixamorig:Hips")
+    if hips_bone < 0:
+        for bone_index in range(sk.get_bone_count()):
+            var bone_name := str(sk.get_bone_name(bone_index))
+            var compact_name := bone_name.to_lower().replace(":", "").replace("_", "")
+            if compact_name.ends_with("hips"):
+                hips_bone = bone_index
+                break
+    if hips_bone >= 0:
+        var hips_rest_world := sk_world * sk.get_bone_global_rest(hips_bone)
+        result["hips_global_rest_y_m"] = hips_rest_world.origin.y
+        result["hips_bone_name"] = str(sk.get_bone_name(hips_bone))
+    var skinned_world_height := 0.0
+    for entry in skinned_entries:
+        var geometry_mesh := entry["mesh"] as MeshInstance3D
+        if geometry_mesh.mesh == null:
+            continue
+        var world_box: AABB = world_transform_of(geometry_mesh) * geometry_mesh.get_aabb()
+        skinned_world_height = max(skinned_world_height, world_box.size.y)
+    result["skinned_mesh_world_height_m"] = skinned_world_height
     if bone_count != expected_bones or bind_count != expected_bones:
         finish(false, "骨骼或 bind 数量不匹配")
         return
@@ -355,6 +617,21 @@ func run() -> void:
     if not deformation_failures.is_empty():
         finish(false, "蒙皮形变门禁失败: " + "；".join(deformation_failures))
         return
+    var has_expected_meta: bool = typeof(expected_action_meta) == TYPE_DICTIONARY and not expected_action_meta.is_empty()
+    var has_expected_equipment: bool = typeof(expected_equipment) == TYPE_ARRAY and not expected_equipment.is_empty()
+    if has_expected_meta or has_expected_equipment:
+        result["import_fps"] = import_fps
+        var clip_metadata: Dictionary = {}
+        for clip_name in clips_to_check:
+            var clip_key := str(clip_name)
+            clip_metadata[clip_key] = collect_clip_metadata(clip_key, ap.get_animation(clip_key), sk)
+        result["clip_metadata"] = clip_metadata
+        if has_expected_equipment:
+            var grip_checks: Dictionary = {}
+            for clip_name in clips_to_check:
+                var clip_key := str(clip_name)
+                grip_checks[clip_key] = analyze_equipment_grip(ap, sk, clip_key, expected_equipment)
+            result["equipment_grip_checks"] = grip_checks
     if not require_bend:
         var sample_name: String = expected_action if expected_action != "" and ap.has_animation(expected_action) else str(clips[0])
         var sample_anim := ap.get_animation(sample_name)
@@ -400,7 +677,7 @@ def _run_godot(godot: str, project_dir: Path, *args: str, timeout: int = 120) ->
     )
 
 
-def _disable_animation_optimizer(import_file: Path) -> bool:
+def _disable_animation_optimizer(import_file: Path, import_fps: int | None = None) -> bool:
     if not import_file.is_file():
         return False
     text = import_file.read_text(encoding="utf-8")
@@ -413,7 +690,12 @@ def _disable_animation_optimizer(import_file: Path) -> bool:
 }
 }
 }'''
-    import_file.write_text(text.replace("_subresources={}", replacement, 1), encoding="utf-8")
+    text = text.replace("_subresources={}", replacement, 1)
+    if import_fps is not None:
+        if not re.search(r"(?m)^animation/fps=\d+\s*$", text):
+            return False
+        text = re.sub(r"(?m)^animation/fps=\d+\s*$", f"animation/fps={int(import_fps)}", text)
+    import_file.write_text(text, encoding="utf-8")
     return True
 
 
@@ -428,6 +710,9 @@ def verify_glb(
     timeout: int = 120,
     require_bend: bool = True,
     expected_actions: list[str] | None = None,
+    expected_action_meta: dict[str, Any] | None = None,
+    expected_equipment: list[dict[str, Any]] | None = None,
+    import_fps: int | None = None,
 ) -> dict[str, Any]:
     """Run a real Godot 4.8 headless import/instantiate/animation check."""
     godot = str(godot_path)
@@ -464,6 +749,9 @@ def verify_glb(
             "__EXPECTED_ACTIONS__",
             "null" if expected_actions is None else json.dumps([str(item) for item in expected_actions], ensure_ascii=False),
         )
+        .replace("__EXPECTED_ACTION_META__", json.dumps(expected_action_meta or {}, ensure_ascii=False))
+        .replace("__EXPECTED_EQUIPMENT__", json.dumps(expected_equipment or [], ensure_ascii=False))
+        .replace("__IMPORT_FPS__", str(int(import_fps)) if import_fps is not None else "0")
     )
     (project_dir / "verify.gd").write_text(script, encoding="utf-8")
 
@@ -473,10 +761,11 @@ def verify_glb(
         report["errors"].append(f"Godot 首次导入失败: {(first.stderr or first.stdout)[-800:]}")
         return report
     if mode == "rig":
-        changed = _disable_animation_optimizer(project_dir / "asset.glb.import")
+        changed = _disable_animation_optimizer(project_dir / "asset.glb.import", import_fps=import_fps)
         report["optimizer_disabled"] = changed
+        report["import_fps_configured"] = int(import_fps) if import_fps is not None else None
         if not changed:
-            report["errors"].append("未找到或未能修改 asset.glb.import 的动画优化器配置")
+            report["errors"].append("未找到或未能修改 asset.glb.import 的动画优化器/导入帧率配置")
             return report
         # Editing the .import file alone can share the same second-resolution
         # mtime as the first imported scene; force a clean re-import so the
@@ -503,6 +792,7 @@ def verify_glb(
         report["errors"].append("Godot 未返回 WAS_VERIFY_JSON 结果")
         return report
     report["godot_result"] = parsed
+    report["godot_version"] = str(parsed.get("godot_version") or "")
     report["ok"] = bool(parsed.get("ok")) and result.returncode == 0
     if not report["ok"]:
         report["errors"].append(parsed.get("reason") or "Godot 校验失败")

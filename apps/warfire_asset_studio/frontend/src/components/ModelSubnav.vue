@@ -6,6 +6,7 @@ const tabs = [
   { label: '骨骼蒙皮', to: '/model/rigging' },
   { label: '装备挂点', to: '/model/equipment' },
   { label: '骑乘装配', to: '/model/mounts' },
+  { label: '模型对比', to: '/compare' },
 ]
 </script>
 

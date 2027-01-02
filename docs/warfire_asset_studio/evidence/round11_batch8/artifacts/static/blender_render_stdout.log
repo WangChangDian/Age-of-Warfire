@@ -1,0 +1,7 @@
+13:34:14 | INFO: Data are loaded, start creating Blender stuff
+13:34:14 | INFO: Blender create Mesh node Sphere
+13:34:14 | INFO: glTF import finished in 0.00s
+00:00.416  render           | Saved: '/private/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_r11_b8_probe_zs_69gwi/workspace/jobs/job_255497d8bede/raw/S/beauty_00.png'
+00:00.455  render           | Saved: '/private/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_r11_b8_probe_zs_69gwi/workspace/jobs/job_255497d8bede/raw/S/mask_00.png'
+WAS_BLENDER_RENDER_OK
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)

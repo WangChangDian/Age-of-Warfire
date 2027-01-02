@@ -1,0 +1,65 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/apps/warfire_asset_studio/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{
+  "tagged_source_missing": {
+    "before": {
+      "innerHeight": 762,
+      "innerWidth": 1440,
+      "rect": {
+        "top": 178.125,
+        "bottom": 379.296875,
+        "height": 201.171875,
+        "visible": true
+      },
+      "cardText": "测试/验收治理\n治理阻断\n\n样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。\n\n来源缺失：样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。\n唯一性\n唯一\n来源/授权\nmissing / missing\n诊断\n结构诊断完成\n类别覆盖\n缺 9 类\n缺项：独立建筑 GLB、独立战象（躯干）、战象象鼻控制/验收（单列） 等 9 项\n底账：9 路径 / 8 唯一 SHA / 2 重复组 / 可计入覆盖 0 条 / 类别覆盖 0/9\n登记为验收样本（填写来源授权）\n移除交付覆盖标签",
+      "editableControlsInCard": 0,
+      "cardButtons": [
+        "登记为验收样本（填写来源授权）",
+        "移除交付覆盖标签"
+      ],
+      "registerOrEditButtons": [
+        "登记为验收样本（填写来源授权）",
+        "登记为验收样本（填写来源授权）"
+      ],
+      "cancelRegistrationVisible": false,
+      "footerNote": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。 登记为验收样本（填写来源授权）"
+    },
+    "clicked_refresh": true,
+    "after": {
+      "cardText": "测试/验收治理\n治理阻断\n\n样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。\n\n来源缺失：样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。\n唯一性\n唯一\n来源/授权\nmissing / missing\n诊断\n结构诊断完成\n类别覆盖\n缺 9 类\n缺项：独立建筑 GLB、独立战象（躯干）、战象象鼻控制/验收（单列） 等 9 项\n底账：9 路径 / 8 唯一 SHA / 2 重复组 / 可计入覆盖 0 条 / 类别覆盖 0/9\n登记为验收样本（填写来源授权）\n移除交付覆盖标签\n资产 ID：asset_ef54b5a6e973\n版本：v0001\nSHA-256：907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a\n类别 category\n角色 role\n用途 purpose\nacceptance_coverage\ndelivery_coverage\ndiagnostic_only\n诊断策略\nstructural（结构检查）\nbinding_required（真实 Blender 绑定诊断）\n来源状态\nmissing\nunknown\nverified\n来源引用\n来源说明\n授权状态\nmissing\nunknown\npending\ninternal_only\ncleared\napproved\n授权引用\n授权说明\n这是负责人提供的真实来源/授权记录，我确认保存后按服务端门禁重新计算\n保存验收登记并重新检查\n取消",
+      "toasts": "",
+      "editableControlsInCard": 11
+    }
+  },
+  "registered_auth_missing": {
+    "before": {
+      "innerHeight": 762,
+      "innerWidth": 1440,
+      "rect": {
+        "top": 178.125,
+        "bottom": 379.296875,
+        "height": 201.171875,
+        "visible": true
+      },
+      "cardText": "测试/验收治理\n治理阻断\n\n样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。\n\n授权缺失：样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。\n唯一性\n唯一\n来源/授权\nverified / missing\n诊断\n结构诊断完成\n类别覆盖\n缺 9 类\n缺项：独立建筑 GLB、独立战象（躯干）、战象象鼻控制/验收（单列） 等 9 项\n底账：9 路径 / 8 唯一 SHA / 2 重复组 / 可计入覆盖 0 条 / 类别覆盖 0/9\n编辑验收登记（补充来源/授权）\n取消验收登记",
+      "editableControlsInCard": 0,
+      "cardButtons": [
+        "编辑验收登记（补充来源/授权）",
+        "取消验收登记"
+      ],
+      "registerOrEditButtons": [
+        "编辑验收登记（补充来源/授权）",
+        "编辑验收登记（补充来源/授权）"
+      ],
+      "cancelRegistrationVisible": true,
+      "footerNote": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。 编辑验收登记（补充来源/授权）"
+    },
+    "clicked_refresh": true,
+    "after": {
+      "cardText": "测试/验收治理\n治理阻断\n\n样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。\n\n授权缺失：样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。\n唯一性\n唯一\n来源/授权\nverified / missing\n诊断\n结构诊断完成\n类别覆盖\n缺 9 类\n缺项：独立建筑 GLB、独立战象（躯干）、战象象鼻控制/验收（单列） 等 9 项\n底账：9 路径 / 8 唯一 SHA / 2 重复组 / 可计入覆盖 0 条 / 类别覆盖 0/9\n编辑验收登记（补充来源/授权）\n取消验收登记\n资产 ID：asset_438020651981\n版本：v0001\nSHA-256：7ffaddc9c2e3347d427cb28b90bdf474e3d51189552a09df4f3d4d718b602ad4\n类别 category\n角色 role\n用途 purpose\nacceptance_coverage\ndelivery_coverage\ndiagnostic_only\n诊断策略\nstructural（结构检查）\nbinding_required（真实 Blender 绑定诊断）\n来源状态\nmissing\nunknown\nverified\n来源引用\n来源说明\n授权状态\nmissing\nunknown\npending\ninternal_only\ncleared\napproved\n授权引用\n授权说明\n这是负责人提供的真实来源/授权记录，我确认保存后按服务端门禁重新计算\n保存验收登记并重新检查\n取消",
+      "toasts": "",
+      "editableControlsInCard": 11
+    }
+  },
+  "browser_errors": []
+}

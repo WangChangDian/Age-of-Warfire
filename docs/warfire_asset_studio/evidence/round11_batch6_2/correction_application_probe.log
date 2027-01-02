@@ -1,0 +1,100 @@
+{
+  "declared_correction": {
+    "target_height_m": 1.8,
+    "height_scale": 0.947368,
+    "declared_scaled_height_m": 1.8,
+    "declared_scaled_hip_height_m": 0.907031,
+    "ground_offset_m": 0.0,
+    "root_yaw_deg": 0.0
+  },
+  "source": {
+    "file": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/WarfireAssetStudio/测试GLB模型/古埃及/士兵/Meshy_AI_textured_mesh_20261228_animate.glb",
+    "sha256": "df7ccca1d840cc6c242a44c3b82c49c0e46a67d5e483a8ed1dde7aafa42b5655",
+    "bytes": 4766444,
+    "mesh_y_bounds_m": [
+      -4.161730515761519e-09,
+      1.9000000953674316
+    ],
+    "hips_world_position_m": [
+      -6.05359673500061e-09,
+      0.9574214816093445,
+      -0.022266123443841934
+    ],
+    "scene_root_nodes": [
+      53
+    ],
+    "root_node": {
+      "children": [
+        52,
+        51
+      ],
+      "name": "SmartRigArmature"
+    },
+    "generated_channel_paths": {},
+    "animations": [
+      "Running",
+      "Walking"
+    ]
+  },
+  "preview": {
+    "file": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/docs/warfire_asset_studio/evidence/round11_batch6_2/artifacts/retarget_preview_v0002.glb",
+    "sha256": "8f754f11586741217680801da25b1887fd4d0e8d68fe3282769e12004a5677df",
+    "bytes": 4771132,
+    "mesh_y_bounds_m": [
+      -3.942690315255959e-09,
+      1.799999290348053
+    ],
+    "hips_world_position_m": [
+      -5.7349838316440586e-09,
+      0.9070304741892814,
+      -0.021094212834745645
+    ],
+    "scene_root_nodes": [
+      54
+    ],
+    "root_node": {
+      "name": "WAS_RetargetCorrection",
+      "children": [
+        53
+      ],
+      "scale": [
+        0.947368,
+        0.947368,
+        0.947368
+      ]
+    },
+    "generated_channel_paths": {
+      "was_retarget_idle": {
+        "rotation": 3,
+        "translation": 1,
+        "scale": 1
+      },
+      "was_retarget_walk": {
+        "rotation": 4,
+        "translation": 1,
+        "scale": 1
+      }
+    },
+    "animations": [
+      "Running",
+      "Walking",
+      "was_retarget_idle",
+      "was_retarget_walk"
+    ]
+  },
+  "measured": {
+    "source_height_from_mesh_bounds_m": 1.9,
+    "preview_height_from_mesh_bounds_m": 1.799999,
+    "height_scale_actually_applied_to_preview": 0.947368,
+    "preview_hips_y_m": 0.90703,
+    "hips_y_change_m": -0.050391
+  },
+  "checks": {
+    "declared_target_height_is_1_8": true,
+    "declared_scaled_height_is_1_8": true,
+    "preview_height_matches_declared_scaled_height": true,
+    "preview_scaled_from_source": true,
+    "preview_hips_scaled_to_declared": true,
+    "new_clips_have_scale_or_translation_channels": true
+  }
+}

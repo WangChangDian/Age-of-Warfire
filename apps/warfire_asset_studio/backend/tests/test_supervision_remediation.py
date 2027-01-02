@@ -18,6 +18,10 @@ from warfire_asset_studio.api import create_app
 from warfire_asset_studio.config import load_settings
 from warfire_asset_studio.glb_inspect import sha256_file
 from warfire_asset_studio.templates import load_template_bundle
+try:
+    from round11_batch4_helpers import create_confirmed_draft, rig_params
+except ImportError:  # package-style execution
+    from .round11_batch4_helpers import create_confirmed_draft, rig_params
 
 REPO = Path(__file__).resolve().parents[4]
 FIXTURE = REPO / "WarfireAssetStudio" / "examples" / "mannequin_static.glb"
@@ -291,12 +295,24 @@ class BackendIntegrationRemediationTests(RemediationBase):
     def test_cancel_atomic_put_explicit_version_and_corrupt_manifest(self) -> None:
         db.init_db(self.settings)
         with self.client() as client:
-            client.post("/api/queue/pause", headers=AUTH).raise_for_status()
             first_id = self.import_fixture(client, "取消原子件 A")
+            # R11-B4.1: obtain the authoritative rig through the explicit
+            # single-asset pre-bind confirmation; batch then exercises a real
+            # equip job that can be cancelled while queued.
+            authority_draft = create_confirmed_draft(client, first_id, headers=AUTH, auto_ground=True)
+            authority_job = client.post(
+                "/api/jobs", headers=AUTH,
+                json={"type": "rig", "asset_id": first_id, "params": rig_params(authority_draft, auto_ground=True)},
+            )
+            self.assertEqual(authority_job.status_code, 200, authority_job.text)
+            authority_done = self.wait_job(client, authority_job.json()["id"], timeout=120.0)
+            self.assertEqual(authority_done["state"], "passed", authority_done.get("error_message"))
+            client.post("/api/queue/pause", headers=AUTH).raise_for_status()
             second_id = self.import_fixture(client, "取消原子件 B", kind="building")
             options = {
-                "steps": {"rig": True, "equip": False, "action": False},
-                "required_equipment_slots": [],
+                "steps": {"rig": False, "equip": True, "action": False},
+                "required_equipment_slots": ["hand.R"],
+                "equipment_defaults": {"hand.R": "equipment.bronze_sword"},
                 "skip_blocked": True,
             }
             snap = client.post(

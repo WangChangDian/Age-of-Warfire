@@ -1,0 +1,18 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/apps/warfire_asset_studio/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_atomic_publish_fault_recovery_and_concurrency (tests.test_p5_mounts.P5MountTests.test_atomic_publish_fault_recovery_and_concurrency) ... ok
+test_blender_and_godot_subprocesses_use_minimal_env (tests.test_p5_mounts.P5MountTests.test_blender_and_godot_subprocesses_use_minimal_env) ... ok
+test_capacity_switching_and_asset_independence (tests.test_p5_mounts.P5MountTests.test_capacity_switching_and_asset_independence) ... ok
+test_compose_horse_chariot_elephant_godot_and_numeric_evidence (tests.test_p5_mounts.P5MountTests.test_compose_horse_chariot_elephant_godot_and_numeric_evidence) ... ok
+test_create_compose_job_is_atomic_and_concurrency_safe (tests.test_p5_mounts.P5MountTests.test_create_compose_job_is_atomic_and_concurrency_safe) ... ok
+test_godot_wheel_verifier_rejects_real_axis_direction_ratio_sync_mutations (tests.test_p5_mounts.P5MountTests.test_godot_wheel_verifier_rejects_real_axis_direction_ratio_sync_mutations) ... ok
+test_independent_quadruped_templates_and_fixture_bootstrap (tests.test_p5_mounts.P5MountTests.test_independent_quadruped_templates_and_fixture_bootstrap) ... ok
+test_invalid_action_and_mount_version_lock (tests.test_p5_mounts.P5MountTests.test_invalid_action_and_mount_version_lock) ... ok
+test_pose_enum_and_wheel_configuration_gates (tests.test_p5_mounts.P5MountTests.test_pose_enum_and_wheel_configuration_gates) ... ok
+test_real_action_copy_root_motion_evaluator (tests.test_p5_mounts.P5MountTests.test_real_action_copy_root_motion_evaluator) ... ok
+test_wheel_evidence_rejects_axis_direction_ratio_sync_action_and_length_mismatches (tests.test_p5_mounts.P5MountTests.test_wheel_evidence_rejects_axis_direction_ratio_sync_action_and_length_mismatches) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 55.103s
+
+OK

@@ -1,0 +1,2533 @@
+{
+  "ok": false,
+  "delivery_ready": false,
+  "schema_version": 1,
+  "ledger_version": "was-test-asset-ledger-v1",
+  "ledger_path": "apps/warfire_asset_studio/resources/test_asset_ledger.json",
+  "asset_root": "WarfireAssetStudio/测试GLB模型",
+  "ledger_sha256": "aec0ef60e0f83fb70c7eadc92105584f26080b4ef19db347a1a21952086ec82a",
+  "evaluated_at": "2027-01-01T07:16:12Z",
+  "records": [
+    {
+      "sample_id": "sample.egypt.sword_shield.textured",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/剑盾兵/textured_mesh (1).glb",
+      "sha256": "e3d8a1e18789a2d68f79764e27b3a481124372b56f2a9629539221945b8c5335",
+      "bytes": 4943004,
+      "category": "sword_shield_infantry",
+      "category_status": "unconfirmed",
+      "role": "textured_source",
+      "purpose": "diagnostic_only",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "structural",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "e3d8a1e18789a2d68f79764e27b3a481124372b56f2a9629539221945b8c5335",
+        "bytes": 4943004,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 25402,
+          "triangle_count": 40000,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 1,
+          "texture_count": 1,
+          "image_count": 1,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 40000,
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        },
+        "binding": {
+          "status": "not_applicable",
+          "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+        },
+        "errors": [],
+        "warnings": [
+          "GLB 没有骨架/蒙皮"
+        ]
+      },
+      "origin": "catalog",
+      "recorded_sha256": "e3d8a1e18789a2d68f79764e27b3a481124372b56f2a9629539221945b8c5335",
+      "recorded_bytes": 4943004,
+      "sha_matches_recorded": true,
+      "effective_category": null,
+      "requested_diagnostic_policy": "structural",
+      "diagnostics_reused": true,
+      "binding_verification": null,
+      "blockers": [
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed",
+        "sample_purpose_not_coverage"
+      ],
+      "coverage_eligible": false,
+      "link_kind": "file",
+      "structural_blockers": [
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "purpose_blockers": [
+        "sample_purpose_not_coverage"
+      ],
+      "diagnostic_eligible": false,
+      "acceptance_eligible": false,
+      "blocker_details": [
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        },
+        {
+          "code": "sample_purpose_not_coverage",
+          "label": "用途非覆盖",
+          "message": "该登记用途为 diagnostic_only，仅用于诊断证据，不计入验收/交付覆盖。"
+        }
+      ],
+      "recovery": {
+        "label": "补充可核验来源记录并刷新",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_source_missing"
+      },
+      "diagnostic_status": "completed",
+      "binding_diagnostic": {
+        "status": "not_applicable",
+        "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+      },
+      "server_binding_diagnosis": null,
+      "binding_diagnosis_valid": null,
+      "binding_diagnosis_reason": "",
+      "technical_metrics": {
+        "summary": {
+          "vertex_count": 25402,
+          "triangle_count": 40000,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 1,
+          "texture_count": 1,
+          "image_count": 1,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 40000,
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        }
+      }
+    },
+    {
+      "sample_id": "sample.egypt.sword_shield.white",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/剑盾兵/white_mesh (2).glb",
+      "sha256": "ea23d9f21c5d9615466db0dbd664ddab16020a0103975f383b4d3f8dc5b8dd1b",
+      "bytes": 4184296,
+      "category": "sword_shield_infantry",
+      "category_status": "unconfirmed",
+      "role": "white_source",
+      "purpose": "diagnostic_only",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "structural",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "ea23d9f21c5d9615466db0dbd664ddab16020a0103975f383b4d3f8dc5b8dd1b",
+        "bytes": 4184296,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 87148,
+          "triangle_count": 174308,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 0,
+          "texture_count": 0,
+          "image_count": 0,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 174308,
+          "boundary_edges": 6,
+          "degenerate_triangles": 6,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        },
+        "binding": {
+          "status": "not_applicable",
+          "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+        },
+        "errors": [],
+        "warnings": [
+          "网格存在 6 条边界边（可能是开口/破洞，或独立开口部件）",
+          "网格存在 6 个退化三角面",
+          "未声明材质：使用 glTF 默认材质（无贴图白模），可进入绑定/修复但不会推断屏幕颜色",
+          "GLB 没有骨架/蒙皮"
+        ]
+      },
+      "origin": "catalog",
+      "recorded_sha256": "ea23d9f21c5d9615466db0dbd664ddab16020a0103975f383b4d3f8dc5b8dd1b",
+      "recorded_bytes": 4184296,
+      "sha_matches_recorded": true,
+      "effective_category": null,
+      "requested_diagnostic_policy": "structural",
+      "diagnostics_reused": true,
+      "binding_verification": null,
+      "blockers": [
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed",
+        "sample_purpose_not_coverage"
+      ],
+      "coverage_eligible": false,
+      "link_kind": "file",
+      "structural_blockers": [
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "purpose_blockers": [
+        "sample_purpose_not_coverage"
+      ],
+      "diagnostic_eligible": false,
+      "acceptance_eligible": false,
+      "blocker_details": [
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        },
+        {
+          "code": "sample_purpose_not_coverage",
+          "label": "用途非覆盖",
+          "message": "该登记用途为 diagnostic_only，仅用于诊断证据，不计入验收/交付覆盖。"
+        }
+      ],
+      "recovery": {
+        "label": "补充可核验来源记录并刷新",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_source_missing"
+      },
+      "diagnostic_status": "completed",
+      "binding_diagnostic": {
+        "status": "not_applicable",
+        "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+      },
+      "server_binding_diagnosis": null,
+      "binding_diagnosis_valid": null,
+      "binding_diagnosis_reason": "",
+      "technical_metrics": {
+        "summary": {
+          "vertex_count": 87148,
+          "triangle_count": 174308,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 0,
+          "texture_count": 0,
+          "image_count": 0,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 174308,
+          "boundary_edges": 6,
+          "degenerate_triangles": 6,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        }
+      }
+    },
+    {
+      "sample_id": "sample.egypt.meshy_52_bone",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/士兵/Meshy_AI_textured_mesh_20261228_animate.glb",
+      "sha256": "df7ccca1d840cc6c242a44c3b82c49c0e46a67d5e483a8ed1dde7aafa42b5655",
+      "bytes": 4766444,
+      "category": "humanoid_mixamo_52",
+      "category_status": "unconfirmed",
+      "role": "animated_52_bone",
+      "purpose": "diagnostic_only",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "structural",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "df7ccca1d840cc6c242a44c3b82c49c0e46a67d5e483a8ed1dde7aafa42b5655",
+        "bytes": 4766444,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 24713,
+          "triangle_count": 40000,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 1,
+          "texture_count": 1,
+          "image_count": 1,
+          "animation_count": 2,
+          "skin_count": 1
+        },
+        "topology": {
+          "triangles": 40000,
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": true,
+          "joint_count": 52,
+          "binding_mode": "single_skin",
+          "rest_metadata_status": "missing",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 2,
+          "names": [
+            "Running",
+            "Walking"
+          ],
+          "items": [
+            {
+              "name": "Running",
+              "channels": 156,
+              "duration_seconds": 0.633333
+            },
+            {
+              "name": "Walking",
+              "channels": 156,
+              "duration_seconds": 1.033333
+            }
+          ]
+        },
+        "binding": {
+          "status": "structural_only",
+          "reason": "源 GLB 已含 52 骨/2 动作；已完成结构诊断，本批未执行 Blender 权重实机诊断"
+        },
+        "errors": [],
+        "warnings": []
+      },
+      "origin": "catalog",
+      "recorded_sha256": "df7ccca1d840cc6c242a44c3b82c49c0e46a67d5e483a8ed1dde7aafa42b5655",
+      "recorded_bytes": 4766444,
+      "sha_matches_recorded": true,
+      "effective_category": null,
+      "requested_diagnostic_policy": "structural",
+      "diagnostics_reused": true,
+      "binding_verification": null,
+      "blockers": [
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed",
+        "sample_purpose_not_coverage"
+      ],
+      "coverage_eligible": false,
+      "link_kind": "file",
+      "structural_blockers": [
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "purpose_blockers": [
+        "sample_purpose_not_coverage"
+      ],
+      "diagnostic_eligible": false,
+      "acceptance_eligible": false,
+      "blocker_details": [
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        },
+        {
+          "code": "sample_purpose_not_coverage",
+          "label": "用途非覆盖",
+          "message": "该登记用途为 diagnostic_only，仅用于诊断证据，不计入验收/交付覆盖。"
+        }
+      ],
+      "recovery": {
+        "label": "补充可核验来源记录并刷新",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_source_missing"
+      },
+      "diagnostic_status": "completed",
+      "binding_diagnostic": {
+        "status": "structural_only",
+        "reason": "源 GLB 已含 52 骨/2 动作；已完成结构诊断，本批未执行 Blender 权重实机诊断"
+      },
+      "server_binding_diagnosis": null,
+      "binding_diagnosis_valid": null,
+      "binding_diagnosis_reason": "",
+      "technical_metrics": {
+        "summary": {
+          "vertex_count": 24713,
+          "triangle_count": 40000,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 1,
+          "texture_count": 1,
+          "image_count": 1,
+          "animation_count": 2,
+          "skin_count": 1
+        },
+        "topology": {
+          "triangles": 40000,
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": true,
+          "joint_count": 52,
+          "binding_mode": "single_skin",
+          "rest_metadata_status": "missing",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 2,
+          "names": [
+            "Running",
+            "Walking"
+          ],
+          "items": [
+            {
+              "name": "Running",
+              "channels": 156,
+              "duration_seconds": 0.633333
+            },
+            {
+              "name": "Walking",
+              "channels": 156,
+              "duration_seconds": 1.033333
+            }
+          ]
+        }
+      }
+    },
+    {
+      "sample_id": "sample.egypt.soldier.textured",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/士兵/textured_mesh.glb",
+      "sha256": "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8",
+      "bytes": 4274744,
+      "category": "soldier",
+      "category_status": "unconfirmed",
+      "role": "textured_source",
+      "purpose": "diagnostic_only",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "structural",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8",
+        "bytes": 4274744,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 24696,
+          "triangle_count": 40000,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 1,
+          "texture_count": 1,
+          "image_count": 1,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 40000,
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        },
+        "binding": {
+          "status": "not_applicable",
+          "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+        },
+        "errors": [],
+        "warnings": [
+          "GLB 没有骨架/蒙皮"
+        ]
+      },
+      "origin": "catalog",
+      "recorded_sha256": "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8",
+      "recorded_bytes": 4274744,
+      "sha_matches_recorded": true,
+      "effective_category": null,
+      "requested_diagnostic_policy": "structural",
+      "diagnostics_reused": true,
+      "binding_verification": null,
+      "blockers": [
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed",
+        "sample_purpose_not_coverage"
+      ],
+      "coverage_eligible": false,
+      "link_kind": "file",
+      "structural_blockers": [
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "purpose_blockers": [
+        "sample_purpose_not_coverage"
+      ],
+      "diagnostic_eligible": false,
+      "acceptance_eligible": false,
+      "blocker_details": [
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        },
+        {
+          "code": "sample_purpose_not_coverage",
+          "label": "用途非覆盖",
+          "message": "该登记用途为 diagnostic_only，仅用于诊断证据，不计入验收/交付覆盖。"
+        }
+      ],
+      "recovery": {
+        "label": "补充可核验来源记录并刷新",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_source_missing"
+      },
+      "diagnostic_status": "completed",
+      "binding_diagnostic": {
+        "status": "not_applicable",
+        "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+      },
+      "server_binding_diagnosis": null,
+      "binding_diagnosis_valid": null,
+      "binding_diagnosis_reason": "",
+      "technical_metrics": {
+        "summary": {
+          "vertex_count": 24696,
+          "triangle_count": 40000,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 1,
+          "texture_count": 1,
+          "image_count": 1,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 40000,
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        }
+      }
+    },
+    {
+      "sample_id": "sample.egypt.soldier.white",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/士兵/white_mesh.glb",
+      "sha256": "22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291",
+      "bytes": 3719000,
+      "category": "soldier",
+      "category_status": "unconfirmed",
+      "role": "white_source",
+      "purpose": "diagnostic_only",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "structural",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291",
+        "bytes": 3719000,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 77455,
+          "triangle_count": 154918,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 0,
+          "texture_count": 0,
+          "image_count": 0,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 154918,
+          "boundary_edges": 3,
+          "degenerate_triangles": 3,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        },
+        "binding": {
+          "status": "not_applicable",
+          "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+        },
+        "errors": [],
+        "warnings": [
+          "网格存在 3 条边界边（可能是开口/破洞，或独立开口部件）",
+          "网格存在 3 个退化三角面",
+          "未声明材质：使用 glTF 默认材质（无贴图白模），可进入绑定/修复但不会推断屏幕颜色",
+          "GLB 没有骨架/蒙皮"
+        ]
+      },
+      "origin": "catalog",
+      "recorded_sha256": "22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291",
+      "recorded_bytes": 3719000,
+      "sha_matches_recorded": true,
+      "effective_category": null,
+      "requested_diagnostic_policy": "structural",
+      "diagnostics_reused": true,
+      "binding_verification": null,
+      "blockers": [
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed",
+        "sample_purpose_not_coverage"
+      ],
+      "coverage_eligible": false,
+      "link_kind": "file",
+      "structural_blockers": [
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "purpose_blockers": [
+        "sample_purpose_not_coverage"
+      ],
+      "diagnostic_eligible": false,
+      "acceptance_eligible": false,
+      "blocker_details": [
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        },
+        {
+          "code": "sample_purpose_not_coverage",
+          "label": "用途非覆盖",
+          "message": "该登记用途为 diagnostic_only，仅用于诊断证据，不计入验收/交付覆盖。"
+        }
+      ],
+      "recovery": {
+        "label": "补充可核验来源记录并刷新",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_source_missing"
+      },
+      "diagnostic_status": "completed",
+      "binding_diagnostic": {
+        "status": "not_applicable",
+        "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+      },
+      "server_binding_diagnosis": null,
+      "binding_diagnosis_valid": null,
+      "binding_diagnosis_reason": "",
+      "technical_metrics": {
+        "summary": {
+          "vertex_count": 77455,
+          "triangle_count": 154918,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 0,
+          "texture_count": 0,
+          "image_count": 0,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 154918,
+          "boundary_edges": 3,
+          "degenerate_triangles": 3,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        }
+      }
+    },
+    {
+      "sample_id": "sample.egypt.building.textured",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/建筑/textured_mesh (3).glb",
+      "sha256": "5c9115a56fa85c94cf869817a7e7bf5723ece2ecc23d04f24fe13686150a7b4a",
+      "bytes": 5381672,
+      "category": "building",
+      "category_status": "unconfirmed",
+      "role": "static_textured",
+      "purpose": "acceptance_coverage",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "structural",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "5c9115a56fa85c94cf869817a7e7bf5723ece2ecc23d04f24fe13686150a7b4a",
+        "bytes": 5381672,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 29559,
+          "triangle_count": 40000,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 1,
+          "texture_count": 1,
+          "image_count": 1,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 40000,
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        },
+        "binding": {
+          "status": "not_applicable",
+          "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+        },
+        "errors": [],
+        "warnings": [
+          "GLB 没有骨架/蒙皮"
+        ]
+      },
+      "origin": "catalog",
+      "recorded_sha256": "5c9115a56fa85c94cf869817a7e7bf5723ece2ecc23d04f24fe13686150a7b4a",
+      "recorded_bytes": 5381672,
+      "sha_matches_recorded": true,
+      "effective_category": null,
+      "requested_diagnostic_policy": "structural",
+      "diagnostics_reused": true,
+      "binding_verification": null,
+      "blockers": [
+        "sample_duplicate_content",
+        "sample_category_conflict",
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "coverage_eligible": false,
+      "link_kind": "file",
+      "duplicate_group_count": 2,
+      "structural_blockers": [
+        "sample_duplicate_content",
+        "sample_category_conflict",
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "purpose_blockers": [],
+      "diagnostic_eligible": false,
+      "acceptance_eligible": false,
+      "blocker_details": [
+        {
+          "code": "sample_duplicate_content",
+          "label": "内容重复",
+          "message": "相同内容 SHA-256 出现在多个路径、副本、硬链接、软链接或类别中，默认全部不可计数。"
+        },
+        {
+          "code": "sample_category_conflict",
+          "label": "类别冲突",
+          "message": "相同内容被声明为多个类别，无法确认唯一验收类别；需负责人确认唯一类别或替换独立样本。"
+        },
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        }
+      ],
+      "recovery": {
+        "label": "确认唯一类别并移除重复副本",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_duplicate_content"
+      },
+      "diagnostic_status": "completed",
+      "binding_diagnostic": {
+        "status": "not_applicable",
+        "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+      },
+      "server_binding_diagnosis": null,
+      "binding_diagnosis_valid": null,
+      "binding_diagnosis_reason": "",
+      "technical_metrics": {
+        "summary": {
+          "vertex_count": 29559,
+          "triangle_count": 40000,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 1,
+          "texture_count": 1,
+          "image_count": 1,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 40000,
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        }
+      }
+    },
+    {
+      "sample_id": "sample.egypt.building.white",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/建筑/white_mesh (4).glb",
+      "sha256": "c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6",
+      "bytes": 58814128,
+      "category": "building",
+      "category_status": "unconfirmed",
+      "role": "static_white",
+      "purpose": "acceptance_coverage",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "structural",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6",
+        "bytes": 58814128,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 1225268,
+          "triangle_count": 2450558,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 0,
+          "texture_count": 0,
+          "image_count": 0,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 2450558,
+          "boundary_edges": 27,
+          "degenerate_triangles": 123,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        },
+        "binding": {
+          "status": "not_applicable",
+          "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+        },
+        "errors": [],
+        "warnings": [
+          "网格存在 27 条边界边（可能是开口/破洞，或独立开口部件）",
+          "网格存在 123 个退化三角面",
+          "未声明材质：使用 glTF 默认材质（无贴图白模），可进入绑定/修复但不会推断屏幕颜色",
+          "GLB 没有骨架/蒙皮"
+        ]
+      },
+      "origin": "catalog",
+      "recorded_sha256": "c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6",
+      "recorded_bytes": 58814128,
+      "sha_matches_recorded": true,
+      "effective_category": null,
+      "requested_diagnostic_policy": "structural",
+      "diagnostics_reused": true,
+      "binding_verification": null,
+      "blockers": [
+        "sample_duplicate_content",
+        "sample_category_conflict",
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "coverage_eligible": false,
+      "link_kind": "file",
+      "duplicate_group_count": 2,
+      "structural_blockers": [
+        "sample_duplicate_content",
+        "sample_category_conflict",
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "purpose_blockers": [],
+      "diagnostic_eligible": false,
+      "acceptance_eligible": false,
+      "blocker_details": [
+        {
+          "code": "sample_duplicate_content",
+          "label": "内容重复",
+          "message": "相同内容 SHA-256 出现在多个路径、副本、硬链接、软链接或类别中，默认全部不可计数。"
+        },
+        {
+          "code": "sample_category_conflict",
+          "label": "类别冲突",
+          "message": "相同内容被声明为多个类别，无法确认唯一验收类别；需负责人确认唯一类别或替换独立样本。"
+        },
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        }
+      ],
+      "recovery": {
+        "label": "确认唯一类别并移除重复副本",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_duplicate_content"
+      },
+      "diagnostic_status": "completed",
+      "binding_diagnostic": {
+        "status": "not_applicable",
+        "reason": "源 GLB 无骨架/蒙皮；结构检查已完成，未执行实机绑定诊断"
+      },
+      "server_binding_diagnosis": null,
+      "binding_diagnosis_valid": null,
+      "binding_diagnosis_reason": "",
+      "technical_metrics": {
+        "summary": {
+          "vertex_count": 1225268,
+          "triangle_count": 2450558,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 0,
+          "texture_count": 0,
+          "image_count": 0,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 2450558,
+          "boundary_edges": 27,
+          "degenerate_triangles": 123,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        }
+      }
+    },
+    {
+      "sample_id": "sample.egypt.elephant.textured",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/战象/textured_mesh (3).glb",
+      "sha256": "5c9115a56fa85c94cf869817a7e7bf5723ece2ecc23d04f24fe13686150a7b4a",
+      "bytes": 5381672,
+      "category": "elephant",
+      "category_status": "unconfirmed",
+      "role": "body_unspecified",
+      "purpose": "acceptance_coverage",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "binding_required",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "5c9115a56fa85c94cf869817a7e7bf5723ece2ecc23d04f24fe13686150a7b4a",
+        "bytes": 5381672,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 29559,
+          "triangle_count": 40000,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 1,
+          "texture_count": 1,
+          "image_count": 1,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 40000,
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        },
+        "binding": {
+          "status": "not_applicable",
+          "reason": "缺少服务端签发的 Blender 5.3.1 绑定诊断记录",
+          "server_verified": false,
+          "provenance": "server_binding_diagnosis_required"
+        },
+        "errors": [],
+        "warnings": [
+          "GLB 没有骨架/蒙皮"
+        ]
+      },
+      "origin": "catalog",
+      "recorded_sha256": "5c9115a56fa85c94cf869817a7e7bf5723ece2ecc23d04f24fe13686150a7b4a",
+      "recorded_bytes": 5381672,
+      "sha_matches_recorded": true,
+      "effective_category": null,
+      "requested_diagnostic_policy": "structural",
+      "diagnostics_reused": true,
+      "binding_verification": {
+        "valid": false,
+        "reason": "缺少服务端签发的 Blender 5.3.1 绑定诊断记录",
+        "record": null
+      },
+      "blockers": [
+        "sample_duplicate_content",
+        "sample_category_conflict",
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed",
+        "sample_diagnostic_missing"
+      ],
+      "coverage_eligible": false,
+      "link_kind": "file",
+      "duplicate_group_count": 2,
+      "structural_blockers": [
+        "sample_duplicate_content",
+        "sample_category_conflict",
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed",
+        "sample_diagnostic_missing"
+      ],
+      "purpose_blockers": [],
+      "diagnostic_eligible": false,
+      "acceptance_eligible": false,
+      "blocker_details": [
+        {
+          "code": "sample_duplicate_content",
+          "label": "内容重复",
+          "message": "相同内容 SHA-256 出现在多个路径、副本、硬链接、软链接或类别中，默认全部不可计数。"
+        },
+        {
+          "code": "sample_category_conflict",
+          "label": "类别冲突",
+          "message": "相同内容被声明为多个类别，无法确认唯一验收类别；需负责人确认唯一类别或替换独立样本。"
+        },
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        },
+        {
+          "code": "sample_diagnostic_missing",
+          "label": "诊断缺失",
+          "message": "样本缺少所需诊断结果，不能计入交付覆盖。"
+        }
+      ],
+      "recovery": {
+        "label": "确认唯一类别并移除重复副本",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_duplicate_content"
+      },
+      "diagnostic_status": "completed",
+      "binding_diagnostic": {
+        "status": "not_applicable",
+        "reason": "缺少服务端签发的 Blender 5.3.1 绑定诊断记录",
+        "server_verified": false,
+        "provenance": "server_binding_diagnosis_required"
+      },
+      "server_binding_diagnosis": null,
+      "binding_diagnosis_valid": false,
+      "binding_diagnosis_reason": "缺少服务端签发的 Blender 5.3.1 绑定诊断记录",
+      "technical_metrics": {
+        "summary": {
+          "vertex_count": 29559,
+          "triangle_count": 40000,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 1,
+          "texture_count": 1,
+          "image_count": 1,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 40000,
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        }
+      }
+    },
+    {
+      "sample_id": "sample.egypt.elephant.white",
+      "path": "WarfireAssetStudio/测试GLB模型/古埃及/战象/white_mesh (4).glb",
+      "sha256": "c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6",
+      "bytes": 58814128,
+      "category": "elephant",
+      "category_status": "unconfirmed",
+      "role": "body_unspecified",
+      "purpose": "acceptance_coverage",
+      "source": {
+        "status": "missing",
+        "reference": "",
+        "note": "交接目录未提供可核验来源；目录名/文件名/Meshy 命名不能代替来源证明"
+      },
+      "authorization": {
+        "status": "missing",
+        "reference": "",
+        "note": "未提供授权/许可记录；不得作为可交付验收覆盖"
+      },
+      "diagnostic_policy": "binding_required",
+      "diagnostic": {
+        "status": "completed",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "content_sha256": "c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6",
+        "bytes": 58814128,
+        "inspection_ok": true,
+        "summary": {
+          "vertex_count": 1225268,
+          "triangle_count": 2450558,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 0,
+          "texture_count": 0,
+          "image_count": 0,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 2450558,
+          "boundary_edges": 27,
+          "degenerate_triangles": 123,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        },
+        "binding": {
+          "status": "not_applicable",
+          "reason": "缺少服务端签发的 Blender 5.3.1 绑定诊断记录",
+          "server_verified": false,
+          "provenance": "server_binding_diagnosis_required"
+        },
+        "errors": [],
+        "warnings": [
+          "网格存在 27 条边界边（可能是开口/破洞，或独立开口部件）",
+          "网格存在 123 个退化三角面",
+          "未声明材质：使用 glTF 默认材质（无贴图白模），可进入绑定/修复但不会推断屏幕颜色",
+          "GLB 没有骨架/蒙皮"
+        ]
+      },
+      "origin": "catalog",
+      "recorded_sha256": "c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6",
+      "recorded_bytes": 58814128,
+      "sha_matches_recorded": true,
+      "effective_category": null,
+      "requested_diagnostic_policy": "structural",
+      "diagnostics_reused": true,
+      "binding_verification": {
+        "valid": false,
+        "reason": "缺少服务端签发的 Blender 5.3.1 绑定诊断记录",
+        "record": null
+      },
+      "blockers": [
+        "sample_duplicate_content",
+        "sample_category_conflict",
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed",
+        "sample_diagnostic_missing"
+      ],
+      "coverage_eligible": false,
+      "link_kind": "file",
+      "duplicate_group_count": 2,
+      "structural_blockers": [
+        "sample_duplicate_content",
+        "sample_category_conflict",
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed",
+        "sample_diagnostic_missing"
+      ],
+      "purpose_blockers": [],
+      "diagnostic_eligible": false,
+      "acceptance_eligible": false,
+      "blocker_details": [
+        {
+          "code": "sample_duplicate_content",
+          "label": "内容重复",
+          "message": "相同内容 SHA-256 出现在多个路径、副本、硬链接、软链接或类别中，默认全部不可计数。"
+        },
+        {
+          "code": "sample_category_conflict",
+          "label": "类别冲突",
+          "message": "相同内容被声明为多个类别，无法确认唯一验收类别；需负责人确认唯一类别或替换独立样本。"
+        },
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        },
+        {
+          "code": "sample_diagnostic_missing",
+          "label": "诊断缺失",
+          "message": "样本缺少所需诊断结果，不能计入交付覆盖。"
+        }
+      ],
+      "recovery": {
+        "label": "确认唯一类别并移除重复副本",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_duplicate_content"
+      },
+      "diagnostic_status": "completed",
+      "binding_diagnostic": {
+        "status": "not_applicable",
+        "reason": "缺少服务端签发的 Blender 5.3.1 绑定诊断记录",
+        "server_verified": false,
+        "provenance": "server_binding_diagnosis_required"
+      },
+      "server_binding_diagnosis": null,
+      "binding_diagnosis_valid": false,
+      "binding_diagnosis_reason": "缺少服务端签发的 Blender 5.3.1 绑定诊断记录",
+      "technical_metrics": {
+        "summary": {
+          "vertex_count": 1225268,
+          "triangle_count": 2450558,
+          "mesh_count": 1,
+          "primitive_count": 1,
+          "material_count": 0,
+          "texture_count": 0,
+          "image_count": 0,
+          "animation_count": 0,
+          "skin_count": 0
+        },
+        "topology": {
+          "triangles": 2450558,
+          "boundary_edges": 27,
+          "degenerate_triangles": 123,
+          "non_manifold_edges": 0,
+          "loose_vertices": 0,
+          "invalid_indices": 0
+        },
+        "rig": {
+          "has_skin": false,
+          "joint_count": 0,
+          "binding_mode": "none",
+          "rest_metadata_status": "not_applicable",
+          "invalid_joint_references": 0,
+          "terminal_multi_skin_assembly": false
+        },
+        "animations": {
+          "count": 0,
+          "names": [],
+          "items": []
+        }
+      }
+    }
+  ],
+  "coverage_matrix": [
+    {
+      "requirement_id": "coverage.building.independent",
+      "kind": "acceptance",
+      "label": "独立建筑 GLB",
+      "category": "building",
+      "roles": [
+        "static_textured",
+        "static_white",
+        "static_building"
+      ],
+      "required": true,
+      "diagnostic_policy": "structural",
+      "status": "blocked",
+      "matched_sample_ids": [
+        "sample.egypt.building.textured",
+        "sample.egypt.building.white"
+      ],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 2,
+      "blockers": [
+        "sample_missing",
+        "sample_duplicate_content",
+        "sample_category_conflict",
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        },
+        {
+          "code": "sample_duplicate_content",
+          "label": "内容重复",
+          "message": "相同内容 SHA-256 出现在多个路径、副本、硬链接、软链接或类别中，默认全部不可计数。"
+        },
+        {
+          "code": "sample_category_conflict",
+          "label": "类别冲突",
+          "message": "相同内容被声明为多个类别，无法确认唯一验收类别；需负责人确认唯一类别或替换独立样本。"
+        },
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。",
+        "相同内容 SHA-256 出现在多个路径、副本、硬链接、软链接或类别中，默认全部不可计数。",
+        "相同内容被声明为多个类别，无法确认唯一验收类别；需负责人确认唯一类别或替换独立样本。",
+        "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。",
+        "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。",
+        "样本类别尚未由负责人确认，不能计入交付覆盖。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "coverage.elephant.body",
+      "kind": "acceptance",
+      "label": "独立战象（躯干）",
+      "category": "elephant",
+      "roles": [
+        "body",
+        "body_unspecified",
+        "body_controls"
+      ],
+      "required": true,
+      "diagnostic_policy": "binding_required",
+      "status": "blocked",
+      "matched_sample_ids": [
+        "sample.egypt.elephant.textured",
+        "sample.egypt.elephant.white"
+      ],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 2,
+      "blockers": [
+        "sample_missing",
+        "sample_duplicate_content",
+        "sample_category_conflict",
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed",
+        "sample_diagnostic_missing"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        },
+        {
+          "code": "sample_duplicate_content",
+          "label": "内容重复",
+          "message": "相同内容 SHA-256 出现在多个路径、副本、硬链接、软链接或类别中，默认全部不可计数。"
+        },
+        {
+          "code": "sample_category_conflict",
+          "label": "类别冲突",
+          "message": "相同内容被声明为多个类别，无法确认唯一验收类别；需负责人确认唯一类别或替换独立样本。"
+        },
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        },
+        {
+          "code": "sample_diagnostic_missing",
+          "label": "诊断缺失",
+          "message": "样本缺少所需诊断结果，不能计入交付覆盖。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。",
+        "相同内容 SHA-256 出现在多个路径、副本、硬链接、软链接或类别中，默认全部不可计数。",
+        "相同内容被声明为多个类别，无法确认唯一验收类别；需负责人确认唯一类别或替换独立样本。",
+        "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。",
+        "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。",
+        "样本类别尚未由负责人确认，不能计入交付覆盖。",
+        "样本缺少所需诊断结果，不能计入交付覆盖。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "coverage.elephant.trunk",
+      "kind": "acceptance",
+      "label": "战象象鼻控制/验收（单列）",
+      "category": "elephant",
+      "roles": [
+        "trunk",
+        "trunk_controlled",
+        "trunk_controls"
+      ],
+      "required": true,
+      "diagnostic_policy": "binding_required",
+      "status": "blocked",
+      "matched_sample_ids": [],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 0,
+      "blockers": [
+        "sample_missing"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "coverage.horse.riderless",
+      "kind": "acceptance",
+      "label": "无骑手战马",
+      "category": "horse",
+      "roles": [
+        "riderless",
+        "riderless_mount",
+        "horse_body"
+      ],
+      "required": true,
+      "diagnostic_policy": "binding_required",
+      "status": "blocked",
+      "matched_sample_ids": [],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 0,
+      "blockers": [
+        "sample_missing"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "coverage.chariot.independent",
+      "kind": "acceptance",
+      "label": "独立战车",
+      "category": "chariot",
+      "roles": [
+        "vehicle",
+        "chariot_body"
+      ],
+      "required": true,
+      "diagnostic_policy": "binding_required",
+      "status": "blocked",
+      "matched_sample_ids": [],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 0,
+      "blockers": [
+        "sample_missing"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "coverage.sword",
+      "kind": "acceptance",
+      "label": "独立剑",
+      "category": "sword",
+      "roles": [
+        "weapon",
+        "sword"
+      ],
+      "required": true,
+      "diagnostic_policy": "structural",
+      "status": "blocked",
+      "matched_sample_ids": [],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 0,
+      "blockers": [
+        "sample_missing"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "coverage.shield",
+      "kind": "acceptance",
+      "label": "独立盾",
+      "category": "shield",
+      "roles": [
+        "shield"
+      ],
+      "required": true,
+      "diagnostic_policy": "structural",
+      "status": "blocked",
+      "matched_sample_ids": [],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 0,
+      "blockers": [
+        "sample_missing"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "coverage.scabbard",
+      "kind": "acceptance",
+      "label": "独立剑鞘",
+      "category": "scabbard",
+      "roles": [
+        "sheath",
+        "scabbard"
+      ],
+      "required": true,
+      "diagnostic_policy": "structural",
+      "status": "blocked",
+      "matched_sample_ids": [],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 0,
+      "blockers": [
+        "sample_missing"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "coverage.farmer.wide_clothing",
+      "kind": "acceptance",
+      "label": "宽衣农民",
+      "category": "farmer",
+      "roles": [
+        "wide_clothing",
+        "wide_clothed_farmer"
+      ],
+      "required": true,
+      "diagnostic_policy": "binding_required",
+      "status": "blocked",
+      "matched_sample_ids": [],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 0,
+      "blockers": [
+        "sample_missing"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_missing",
+          "label": "缺样",
+          "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+        }
+      ],
+      "reasons": [
+        "缺少独立、来源授权完整且可计入覆盖的样本。"
+      ],
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_missing"
+      },
+      "requirement_recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "diagnostic.sword_shield",
+      "kind": "diagnostic",
+      "label": "剑盾兵（贴图/白模）结构诊断",
+      "category": "sword_shield_infantry",
+      "roles": [
+        "textured_source",
+        "white_source"
+      ],
+      "required": false,
+      "diagnostic_policy": "structural",
+      "status": "diagnostic_only",
+      "matched_sample_ids": [
+        "sample.egypt.sword_shield.textured",
+        "sample.egypt.sword_shield.white"
+      ],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 2,
+      "blockers": [
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        }
+      ],
+      "reasons": [
+        "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。",
+        "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。",
+        "样本类别尚未由负责人确认，不能计入交付覆盖。"
+      ],
+      "recovery": {
+        "label": "补充可核验来源记录并刷新",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_source_missing"
+      },
+      "requirement_recovery": {
+        "label": "保留并复核诊断证据",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "diagnostic.soldier",
+      "kind": "diagnostic",
+      "label": "士兵（贴图/白模）结构诊断",
+      "category": "soldier",
+      "roles": [
+        "textured_source",
+        "white_source"
+      ],
+      "required": false,
+      "diagnostic_policy": "structural",
+      "status": "diagnostic_only",
+      "matched_sample_ids": [
+        "sample.egypt.soldier.textured",
+        "sample.egypt.soldier.white"
+      ],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 2,
+      "blockers": [
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        }
+      ],
+      "reasons": [
+        "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。",
+        "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。",
+        "样本类别尚未由负责人确认，不能计入交付覆盖。"
+      ],
+      "recovery": {
+        "label": "补充可核验来源记录并刷新",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_source_missing"
+      },
+      "requirement_recovery": {
+        "label": "保留并复核诊断证据",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    },
+    {
+      "requirement_id": "diagnostic.meshy_52_bone",
+      "kind": "diagnostic",
+      "label": "Meshy 52 骨自带动作诊断",
+      "category": "humanoid_mixamo_52",
+      "roles": [
+        "animated_52_bone"
+      ],
+      "required": false,
+      "diagnostic_policy": "structural",
+      "status": "diagnostic_only",
+      "matched_sample_ids": [
+        "sample.egypt.meshy_52_bone"
+      ],
+      "eligible_sample_ids": [],
+      "diagnostic_completed_count": 1,
+      "blockers": [
+        "sample_source_missing",
+        "sample_authorization_missing",
+        "sample_category_unconfirmed"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_source_missing",
+          "label": "来源缺失",
+          "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+        },
+        {
+          "code": "sample_authorization_missing",
+          "label": "授权缺失",
+          "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        }
+      ],
+      "reasons": [
+        "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。",
+        "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。",
+        "样本类别尚未由负责人确认，不能计入交付覆盖。"
+      ],
+      "recovery": {
+        "label": "补充可核验来源记录并刷新",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_source_missing"
+      },
+      "requirement_recovery": {
+        "label": "保留并复核诊断证据",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      }
+    }
+  ],
+  "duplicate_groups": [
+    {
+      "sha256": "5c9115a56fa85c94cf869817a7e7bf5723ece2ecc23d04f24fe13686150a7b4a",
+      "path_count": 2,
+      "sample_ids": [
+        "sample.egypt.building.textured",
+        "sample.egypt.elephant.textured"
+      ],
+      "paths": [
+        "WarfireAssetStudio/测试GLB模型/古埃及/建筑/textured_mesh (3).glb",
+        "WarfireAssetStudio/测试GLB模型/古埃及/战象/textured_mesh (3).glb"
+      ],
+      "declared_categories": [
+        "building",
+        "elephant"
+      ],
+      "category_conflict": true
+    },
+    {
+      "sha256": "c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6",
+      "path_count": 2,
+      "sample_ids": [
+        "sample.egypt.building.white",
+        "sample.egypt.elephant.white"
+      ],
+      "paths": [
+        "WarfireAssetStudio/测试GLB模型/古埃及/建筑/white_mesh (4).glb",
+        "WarfireAssetStudio/测试GLB模型/古埃及/战象/white_mesh (4).glb"
+      ],
+      "declared_categories": [
+        "building",
+        "elephant"
+      ],
+      "category_conflict": true
+    }
+  ],
+  "blockers": [
+    "sample_missing",
+    "sample_duplicate_content",
+    "sample_category_conflict",
+    "sample_source_missing",
+    "sample_authorization_missing",
+    "sample_category_unconfirmed",
+    "sample_diagnostic_missing"
+  ],
+  "blocker_details": [
+    {
+      "code": "sample_missing",
+      "label": "缺样",
+      "message": "缺少独立、来源授权完整且可计入覆盖的样本。"
+    },
+    {
+      "code": "sample_duplicate_content",
+      "label": "内容重复",
+      "message": "相同内容 SHA-256 出现在多个路径、副本、硬链接、软链接或类别中，默认全部不可计数。"
+    },
+    {
+      "code": "sample_category_conflict",
+      "label": "类别冲突",
+      "message": "相同内容被声明为多个类别，无法确认唯一验收类别；需负责人确认唯一类别或替换独立样本。"
+    },
+    {
+      "code": "sample_source_missing",
+      "label": "来源缺失",
+      "message": "样本缺少可核验来源记录；目录名、文件名或 Meshy 命名不能代替来源证明。"
+    },
+    {
+      "code": "sample_authorization_missing",
+      "label": "授权缺失",
+      "message": "样本缺少可交付授权/许可记录；unknown、pending、internal_only 均不可计入交付覆盖。"
+    },
+    {
+      "code": "sample_category_unconfirmed",
+      "label": "类别未确认",
+      "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+    },
+    {
+      "code": "sample_diagnostic_missing",
+      "label": "诊断缺失",
+      "message": "样本缺少所需诊断结果，不能计入交付覆盖。"
+    }
+  ],
+  "coverage_requirements": [
+    {
+      "requirement_id": "coverage.building.independent",
+      "kind": "acceptance",
+      "label": "独立建筑 GLB",
+      "category": "building",
+      "roles": [
+        "static_textured",
+        "static_white",
+        "static_building"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "structural"
+    },
+    {
+      "requirement_id": "coverage.elephant.body",
+      "kind": "acceptance",
+      "label": "独立战象（躯干）",
+      "category": "elephant",
+      "roles": [
+        "body",
+        "body_unspecified",
+        "body_controls"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "binding_required"
+    },
+    {
+      "requirement_id": "coverage.elephant.trunk",
+      "kind": "acceptance",
+      "label": "战象象鼻控制/验收（单列）",
+      "category": "elephant",
+      "roles": [
+        "trunk",
+        "trunk_controlled",
+        "trunk_controls"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "binding_required"
+    },
+    {
+      "requirement_id": "coverage.horse.riderless",
+      "kind": "acceptance",
+      "label": "无骑手战马",
+      "category": "horse",
+      "roles": [
+        "riderless",
+        "riderless_mount",
+        "horse_body"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "binding_required"
+    },
+    {
+      "requirement_id": "coverage.chariot.independent",
+      "kind": "acceptance",
+      "label": "独立战车",
+      "category": "chariot",
+      "roles": [
+        "vehicle",
+        "chariot_body"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "binding_required"
+    },
+    {
+      "requirement_id": "coverage.sword",
+      "kind": "acceptance",
+      "label": "独立剑",
+      "category": "sword",
+      "roles": [
+        "weapon",
+        "sword"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "structural"
+    },
+    {
+      "requirement_id": "coverage.shield",
+      "kind": "acceptance",
+      "label": "独立盾",
+      "category": "shield",
+      "roles": [
+        "shield"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "structural"
+    },
+    {
+      "requirement_id": "coverage.scabbard",
+      "kind": "acceptance",
+      "label": "独立剑鞘",
+      "category": "scabbard",
+      "roles": [
+        "sheath",
+        "scabbard"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "structural"
+    },
+    {
+      "requirement_id": "coverage.farmer.wide_clothing",
+      "kind": "acceptance",
+      "label": "宽衣农民",
+      "category": "farmer",
+      "roles": [
+        "wide_clothing",
+        "wide_clothed_farmer"
+      ],
+      "required": true,
+      "recovery": {
+        "label": "补充独立样本并登记来源/授权后刷新治理底账",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "binding_required"
+    },
+    {
+      "requirement_id": "diagnostic.sword_shield",
+      "kind": "diagnostic",
+      "label": "剑盾兵（贴图/白模）结构诊断",
+      "category": "sword_shield_infantry",
+      "roles": [
+        "textured_source",
+        "white_source"
+      ],
+      "required": false,
+      "recovery": {
+        "label": "保留并复核诊断证据",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "structural"
+    },
+    {
+      "requirement_id": "diagnostic.soldier",
+      "kind": "diagnostic",
+      "label": "士兵（贴图/白模）结构诊断",
+      "category": "soldier",
+      "roles": [
+        "textured_source",
+        "white_source"
+      ],
+      "required": false,
+      "recovery": {
+        "label": "保留并复核诊断证据",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "structural"
+    },
+    {
+      "requirement_id": "diagnostic.meshy_52_bone",
+      "kind": "diagnostic",
+      "label": "Meshy 52 骨自带动作诊断",
+      "category": "humanoid_mixamo_52",
+      "roles": [
+        "animated_52_bone"
+      ],
+      "required": false,
+      "recovery": {
+        "label": "保留并复核诊断证据",
+        "route": "/model/inspect",
+        "action": "open_governance"
+      },
+      "diagnostic_policy": "structural"
+    }
+  ],
+  "diagnostic_policy_by_category": {
+    "building": "structural",
+    "sword_shield_infantry": "structural",
+    "soldier": "structural",
+    "humanoid_mixamo_52": "structural",
+    "sword": "structural",
+    "shield": "structural",
+    "scabbard": "structural",
+    "elephant": "binding_required",
+    "horse": "binding_required",
+    "chariot": "binding_required",
+    "farmer": "binding_required"
+  },
+  "binding_diagnosis_rule_version": "was-binding-diagnosis-v1",
+  "binding_diagnosis_job_type": "binding_diagnosis",
+  "summary": {
+    "catalog_paths": 9,
+    "total_records": 9,
+    "unique_sha256": 7,
+    "duplicate_groups": 2,
+    "duplicate_paths": 4,
+    "eligible_records": 0,
+    "acceptance_eligible_records": 0,
+    "diagnostic_eligible_records": 0,
+    "blocked_records": 9,
+    "coverage_requirements_total": 9,
+    "coverage_requirements_covered": 0,
+    "coverage_requirements_blocked": 9,
+    "diagnostic_requirements_total": 3,
+    "diagnostic_requirements_completed": 3,
+    "delivery_ready": false,
+    "blocker_counts": {
+      "sample_authorization_missing": 14,
+      "sample_category_conflict": 6,
+      "sample_category_unconfirmed": 14,
+      "sample_diagnostic_missing": 3,
+      "sample_duplicate_content": 6,
+      "sample_missing": 9,
+      "sample_purpose_not_coverage": 5,
+      "sample_source_missing": 14
+    }
+  }
+}

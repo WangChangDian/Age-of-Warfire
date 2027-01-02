@@ -14,6 +14,10 @@ from fastapi.testclient import TestClient
 
 from warfire_asset_studio import db
 from warfire_asset_studio.api import create_app
+try:
+    from round11_batch4_helpers import create_confirmed_draft, rig_params
+except ImportError:  # package-style execution
+    from .round11_batch4_helpers import create_confirmed_draft, rig_params
 from warfire_asset_studio.config import load_settings
 from warfire_asset_studio.glb_inspect import inspect_glb, sha256_file
 from warfire_asset_studio.subprocess_env import clean_subprocess_env
@@ -334,13 +338,14 @@ class R9TexturedMeshBoneEditTests(unittest.TestCase):
             )
             self.assertEqual(imported.status_code, 200, imported.text)
             asset_id = imported.json()["asset"]["id"]
+            draft = create_confirmed_draft(client, asset_id, headers=AUTH, auto_ground=True)
             rig = client.post(
                 "/api/jobs",
                 headers=AUTH,
                 json={
                     "type": "rig",
                     "asset_id": asset_id,
-                    "params": {"template_id": "standard_humanoid_18", "auto_ground": True},
+                    "params": rig_params(draft, auto_ground=True),
                 },
             )
             self.assertEqual(rig.status_code, 200, rig.text)

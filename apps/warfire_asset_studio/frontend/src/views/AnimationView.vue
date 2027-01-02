@@ -14,15 +14,35 @@ import { actionPrecondition, operationPrecondition, preconditionIssue, precondit
 import type { ActionDefinition } from '../types'
 import { latestVersion } from '../utils'
 
+interface ClipMotionSummary {
+  hasHorizontalRootMotion: boolean
+  maxHorizontalDisplacement: number
+  maxVerticalDisplacement: number
+  supported: boolean
+  reason: string
+  rootBones: string[]
+  rootTranslationTracks: number
+  rootRotationTracks: number
+  nonRootRotationTracks: number
+}
+
 const router = useRouter()
 const tab = useTabAsset()
 const asset = tab.asset
 const version = computed(() => latestVersion(asset.value))
-const inspection = computed(() => version.value?.inspection ?? null)
-const previewUrl = computed(() => version.value?.glb_url ?? null)
+// Heterogeneous skeleton retarget preview: a candidate preview version may be
+// loaded into the real Three.js viewer without becoming latest/published.
+const previewCandidateVersion = ref<any | null>(null)
+const effectiveVersion = computed(() => previewCandidateVersion.value || version.value)
+const inspection = computed(() => effectiveVersion.value?.inspection ?? null)
+const previewUrl = computed(() => effectiveVersion.value?.glb_url ?? null)
+// While a retarget preview candidate is open, the timeline/event panel is strictly
+// read-only: candidate clips belong to the unpublished candidate version only and must
+// never be written into the original published/imported version timeline.
+const candidatePreviewActive = computed(() => Boolean(previewCandidateVersion.value))
 const isStatic = computed(() => ['building', 'static', 'environment'].includes(asset.value?.kind ?? ''))
-const clips = computed(() => inspection.value?.animations?.names ?? [])
-const clipItems = computed(() => inspection.value?.animations?.items ?? clips.value.map((name) => ({ name, channels: 0, duration_seconds: 1 })))
+const clips = computed<string[]>(() => ((inspection.value as any)?.animations?.names ?? []) as string[])
+const clipItems = computed<Array<{ name: string; channels: number; duration_seconds: number }>>(() => (((inspection.value as any)?.animations?.items ?? clips.value.map((name: string) => ({ name, channels: 0, duration_seconds: 1 }))) as Array<{ name: string; channels: number; duration_seconds: number }>))
 const actionSearch = ref('')
 const visibleClips = computed(() => {
   const q = actionSearch.value.trim().toLowerCase()
@@ -33,6 +53,8 @@ const checkedClips = ref(new Set<string>())
 const playing = ref(false)
 const loop = ref(false)
 const speed = ref(1)
+const inPlacePreview = ref(false)
+const clipMotion = ref<Record<string, ClipMotionSummary>>({})
 const time = ref(0)
 const duration = ref(0)
 const showGrid = ref(true)
@@ -84,6 +106,7 @@ function cloneTimeline(events: TimelineEvent[]): TimelineEvent[] {
 }
 
 function timelineKey(): string {
+  if (previewCandidateVersion.value) return `${asset.value?.id || ''}|candidate:${previewCandidateVersion.value.version}|${selectedClip.value || ''}`
   return `${asset.value?.id || ''}|${version.value?.version || ''}|${selectedClip.value || ''}`
 }
 
@@ -140,6 +163,19 @@ const checkedActionRecovery = computed(() => {
   const checked = templates.value.find(item => checkedClips.value.has(item.id))
   return checked ? preconditionRecovery(actionPrecondition(asset.value, checked.id, version.value?.version)) : null
 })
+const visibleActionIssueRecovery = computed(() => {
+  for (const item of visibleTemplates.value) {
+    const result = actionPrecondition(asset.value, item.id, version.value?.version)
+    if (!result.ok && result.recovery) return result.recovery
+  }
+  return null
+})
+const actionFooterMessage = computed(() => {
+  if (checkIssue.value) return checkIssue.value
+  if (checkedActionIssue.value) return checkedActionIssue.value
+  if (!isStatic.value && !toAdd.value.length) return '请先在内置人形动作中勾选至少 1 个可用动作（已添加或当前不可用的动作不会重复提交）。'
+  return '生成新版本，保留原动作。需要武器或盾牌时需要先装装备；基础/占位动作不替代正式美术验收。'
+})
 function openRecovery(route?: string): void {
   if (route) void router.push(route)
 }
@@ -180,6 +216,228 @@ const rulerTicks = computed(() => {
   return Array.from({ length: count + 1 }, (_, index) => ({ index, label: ((total * index) / count).toFixed(1), percent: (index / count) * 100 }))
 })
 const hasAnimations = computed(() => clips.value.length > 0 && Boolean(inspection.value?.rig?.has_skin) && !isStatic.value)
+const selectedClipMotion = computed(() => selectedClip.value ? clipMotion.value[selectedClip.value] || null : null)
+const inPlaceSupported = computed(() => selectedClipMotion.value?.supported !== false)
+const inPlaceAvailable = computed(() => Boolean(selectedClipMotion.value?.hasHorizontalRootMotion))
+const inPlaceDisabledReason = computed(() => {
+  if (!hasAnimations.value || !selectedClip.value) return '请先完成骨骼绑定并选择动作片段'
+  if (!selectedClipMotion.value) return '正在读取该片段的根位移信息'
+  if (!inPlaceSupported.value) return selectedClipMotion.value.reason || '该片段无法安全去根位移，已禁用原地预览'
+  if (!inPlaceAvailable.value) return '当前片段没有根骨骼水平位移，无需原地预览；按原动作播放'
+  return ''
+})
+const twoHandedCapability = computed(() => {
+  const caps = (store.library as any)?.action_capabilities || {}
+  return caps.two_handed_constraint || { supported: false, reason: '当前版本不支持双手约束' }
+})
+const twoHandedReason = computed(() => String(twoHandedCapability.value?.reason || '当前版本不支持双手约束'))
+const selectedTemplateMeta = computed(() => templates.value.find((item) => item.id === selectedClip.value) || null)
+const actionQualityNote = '内置 12 个标准人形动作均为基础/占位示意，不是正式战斗动作；握点、脚滑、循环、事件与局限见动作属性与质量表。'
+
+interface RetargetPreviewVersion {
+  version: string
+  state: string
+  state_label?: string
+  parent_version?: string | null
+  glb_url: string
+  preview_actions: string[]
+  original_actions: string[]
+  correction?: Record<string, any> | null
+  correction_applied?: Record<string, any> | null
+  godot_geometry?: Record<string, any> | null
+  validation?: Record<string, any> | null
+  godot_deformation?: Record<string, any> | null
+}
+interface RetargetStatus {
+  asset_id: string
+  version: string
+  status: string
+  mapping_state: string
+  message?: string
+  analysis?: Record<string, any> | null
+  record?: Record<string, any> | null
+  gate?: Record<string, any> | null
+  preview_precondition?: Record<string, any> | null
+  preview_versions?: RetargetPreviewVersion[]
+  candidate_version?: string | null
+  supported_actions?: string[]
+}
+const RETARGET_STANDARD_ROLES = ['hips', 'spine', 'neck', 'head', 'clavicle.L', 'upper_arm.L', 'forearm.L', 'hand.L', 'clavicle.R', 'upper_arm.R', 'forearm.R', 'hand.R', 'thigh.L', 'shin.L', 'foot.L', 'thigh.R', 'shin.R', 'foot.R']
+const retargetStatus = ref<RetargetStatus | null>(null)
+const retargetLoading = ref(false)
+const retargetSaving = ref(false)
+const retargetRunning = ref(false)
+const retargetError = ref('')
+const retargetNotice = ref('')
+const retargetActiveCandidate = ref('')
+const retargetEligible = computed(() => {
+  const rig = (inspection.value?.rig || null) as Record<string, any> | null
+  if (!asset.value || isStatic.value || !rig?.has_skin) return false
+  const names: string[] = Array.isArray(rig.joint_names) ? rig.joint_names.map(String) : []
+  const standard = names.length === 18 && RETARGET_STANDARD_ROLES.every((name: string) => names.includes(name))
+  return !standard
+})
+const retargetAnalysis = computed(() => (retargetStatus.value?.analysis || null) as Record<string, any> | null)
+const retargetMappingState = computed(() => String(retargetStatus.value?.mapping_state || ''))
+const retargetCanPreview = computed(() => retargetStatus.value?.status === 'mapped' && retargetMappingState.value === 'current' && Boolean(retargetStatus.value?.preview_precondition?.ok))
+const retargetSaveLabel = computed(() => retargetMappingState.value === 'stale' ? '重新分析并保存映射' : '分析并保存映射')
+const retargetCandidate = computed<RetargetPreviewVersion | null>(() => {
+  const list = retargetStatus.value?.preview_versions || []
+  if (!list.length) return null
+  if (retargetActiveCandidate.value) return list.find((item) => item.version === retargetActiveCandidate.value) || list[list.length - 1]
+  return list[list.length - 1]
+})
+const retargetUnmappedSummary = computed(() => {
+  const items = (retargetAnalysis.value?.unmapped_bones || []) as Array<{ kind?: string }>
+  const counts: Record<string, number> = {}
+  for (const item of items) {
+    const kind = String(item.kind || 'extra')
+    counts[kind] = (counts[kind] || 0) + 1
+  }
+  return counts
+})
+
+async function loadRetarget(): Promise<void> {
+  retargetError.value = ''
+  if (!asset.value || !version.value || !retargetEligible.value) {
+    retargetStatus.value = null
+    return
+  }
+  retargetLoading.value = true
+  const assetId = asset.value.id
+  const versionName = version.value.version
+  try {
+    const base = '/api/assets/' + encodeURIComponent(assetId) + '/retarget?version=' + encodeURIComponent(versionName)
+    const status = await apiRequest<RetargetStatus>(base)
+    if (!componentActive || asset.value?.id !== assetId || version.value?.version !== versionName) return
+    retargetStatus.value = status
+    if (status.candidate_version && !retargetActiveCandidate.value) retargetActiveCandidate.value = String(status.candidate_version)
+  } catch (error) {
+    retargetError.value = error instanceof Error ? error.message : String(error)
+  } finally {
+    retargetLoading.value = false
+  }
+}
+
+async function saveRetargetMapping(): Promise<void> {
+  if (!asset.value || !version.value || retargetSaving.value) return
+  retargetSaving.value = true
+  retargetError.value = ''
+  retargetNotice.value = ''
+  try {
+    const revision = retargetStatus.value?.record ? Number(retargetStatus.value.record.revision ?? 0) : 0
+    const path = '/api/assets/' + encodeURIComponent(asset.value.id) + '/retarget/mapping'
+    const saved = await apiRequest<Record<string, any>>(path, { method: 'PUT', body: { version: version.value.version, revision } })
+    if (saved && saved.ok === false) {
+      retargetNotice.value = String(saved.message || '骨架映射未通过，已保留原动作播放')
+    } else {
+      retargetNotice.value = '已保存骨架映射（revision ' + String(saved?.record?.revision ?? revision + 1) + '，与当前版本/SHA/骨集合/校正版本绑定）'
+    }
+    await loadRetarget()
+  } catch (error) {
+    retargetError.value = error instanceof Error ? error.message : String(error)
+    await loadRetarget()
+  } finally {
+    retargetSaving.value = false
+  }
+}
+
+async function openRetargetCandidate(versionName: string): Promise<void> {
+  if (!asset.value) return
+  const assetId = asset.value.id
+  retargetActiveCandidate.value = versionName
+  try {
+    const path = '/api/assets/' + encodeURIComponent(assetId) + '/versions/' + encodeURIComponent(versionName) + '/report'
+    const manifest = await apiRequest<Record<string, any>>(path)
+    if (!componentActive || asset.value?.id !== assetId) return
+    const insp = (manifest?.inspection || null) as Record<string, any> | null
+    if (!insp) {
+      retargetError.value = '预览候选缺少 inspection 证据'
+      return
+    }
+    previewCandidateVersion.value = {
+      version: versionName,
+      state: 'candidate',
+      glb_url: '/api/assets/' + encodeURIComponent(assetId) + '/versions/' + encodeURIComponent(versionName) + '/file',
+      inspection: insp,
+      manifest,
+    }
+    retargetNotice.value = '正在 Three.js 预览候选 ' + versionName + '（预览候选未发布；当前正式版本仍为 ' + String(version.value?.version || '') + '）'
+    const names: string[] = insp?.animations?.names || []
+    const preferred = names.find((name: string) => name === 'was_retarget_walk') || names.find((name: string) => name.startsWith('was_retarget_')) || names[0] || ''
+    if (preferred) {
+      checkedClips.value.clear()
+      selectedClip.value = preferred
+      window.setTimeout(() => {
+        if (previewCandidateVersion.value?.version === versionName && selectedClip.value === preferred) {
+          loop.value = true
+          playing.value = true
+        }
+      }, 80)
+    }
+  } catch (error) {
+    retargetError.value = error instanceof Error ? error.message : String(error)
+  }
+}
+
+async function runRetargetPreview(actionIds: string[]): Promise<void> {
+  if (!asset.value || !version.value || retargetRunning.value || !retargetCanPreview.value) return
+  retargetRunning.value = true
+  retargetError.value = ''
+  retargetNotice.value = ''
+  playing.value = false
+  try {
+    const job = await runJob('retarget_preview', asset.value.id, { source_version: version.value.version, actions: actionIds })
+    if (job.state !== 'passed') {
+      retargetError.value = String(job.error_message || '重定向预览任务失败')
+      await loadRetarget()
+      return
+    }
+    const candidate = String((job.result as any)?.version || '')
+    retargetNotice.value = '重定向预览候选 ' + candidate + ' 已生成（仅预览，未发布；latest 仍为 ' + String(version.value.version) + '）'
+    await loadRetarget()
+    if (candidate) await openRetargetCandidate(candidate)
+  } catch (error) {
+    retargetError.value = error instanceof Error ? error.message : String(error)
+    await loadRetarget()
+  } finally {
+    retargetRunning.value = false
+  }
+}
+
+function keepOriginalActions(): void {
+  previewCandidateVersion.value = null
+  retargetActiveCandidate.value = ''
+  playing.value = false
+  const names = clips.value
+  if (names.length) selectedClip.value = names[0]
+  retargetNotice.value = '已切回原版本：保留原动作播放（未发布任何重定向结果）'
+}
+
+watch([() => asset.value?.id, () => version.value?.version], () => {
+  previewCandidateVersion.value = null
+  retargetActiveCandidate.value = ''
+  retargetNotice.value = ''
+  retargetError.value = ''
+  void loadRetarget()
+}, { immediate: true })
+
+function actionGradeLabel(item: ActionDefinition | null | undefined): string {
+  if (!item) return '既有/手工片段（未重新评估）'
+  const grade = String(item.data_grade || 'basic_placeholder')
+  if (grade === 'basic_placeholder') return '基础/占位'
+  return grade
+}
+
+function clipGradeLabel(name: string): string {
+  const meta = templates.value.find((item) => item.id === name)
+  return meta ? actionGradeLabel(meta) : '既有/手工片段（未重新评估）'
+}
+
+function onClipMotion(summary: Record<string, ClipMotionSummary>): void {
+  clipMotion.value = summary || {}
+  if (!inPlaceAvailable.value || !inPlaceSupported.value) inPlacePreview.value = false
+}
 
 watch(
   clips,
@@ -194,6 +452,7 @@ watch(selectedClip, (name) => {
   playing.value = false
   loop.value = false
   duration.value = name ? clipDuration(name) : 0
+  if (!inPlaceAvailable.value || !inPlaceSupported.value) inPlacePreview.value = false
 })
 
 function selectClip(name: string): void {
@@ -343,6 +602,12 @@ async function loadTimeline(): Promise<void> {
     timelineLoadedKey = key
     return
   }
+  if (candidatePreviewActive.value) {
+    // Candidate preview is read-only: never load/save the original version timeline while
+    // a candidate clip (was_retarget_*) is selected.
+    timelineLoadedKey = key
+    return
+  }
   try {
     const response = await apiRequest<{ events: TimelineEvent[]; sounds: SoundItem[]; source: string }>(
       `/api/assets/${encodeURIComponent(targetAsset.id)}/versions/${encodeURIComponent(targetVersion.version)}/timeline?action=${encodeURIComponent(targetClip)}`,
@@ -372,6 +637,7 @@ function selectEvent(event: TimelineEvent): void {
 }
 
 function addTimelineEvent(): void {
+  if (candidatePreviewActive.value) return
   if (!selectedClip.value) return
   const event: TimelineEvent = {
     id: `draft_${++eventSequence}`,
@@ -387,12 +653,18 @@ function addTimelineEvent(): void {
 }
 
 function deleteSelectedEvent(): void {
+  if (candidatePreviewActive.value) return
   if (!selectedEvent.value) return
   timelineEvents.value = timelineEvents.value.filter((event) => event.id !== selectedEventId.value)
   selectedEventId.value = timelineEvents.value[0]?.id || ''
 }
 
 async function saveTimeline(): Promise<boolean> {
+  if (candidatePreviewActive.value) {
+    timelineError.value = '候选预览只读：当前是未发布的预览候选，不能写入原版本时间轴；请先退出候选预览再编辑原动作。'
+    pushToast('候选预览只读：未发布，退出候选后可编辑原动作', 'warning')
+    return false
+  }
   if (!asset.value || !version.value || !selectedClip.value || timelineBusy.value) return false
   const epoch = lifecycleEpoch
   const targetAsset = asset.value
@@ -632,7 +904,7 @@ useTabGuard({
 </script>
 
 <template>
-  <div class="page animation-page" :data-audio-active="audioActive ? 'true' : 'false'" :data-save-busy="timelineBusy ? 'true' : 'false'" :data-event-count="timelineEvents.length">
+  <div class="page animation-page" :data-audio-active="audioActive ? 'true' : 'false'" :data-save-busy="timelineBusy ? 'true' : 'false'" :data-event-count="timelineEvents.length" :data-action-catalog-count="templates.length" :data-selected-action-count="checkedClips.size" :data-in-place="inPlacePreview ? 'true' : 'false'" :data-in-place-available="inPlaceAvailable ? 'true' : 'false'" :data-in-place-supported="inPlaceSupported ? 'true' : 'false'" :data-in-place-reason="inPlaceDisabledReason" :data-two-handed-supported="String(Boolean(twoHandedCapability?.supported))" :data-active-clip="selectedClip" :data-preview-candidate="previewCandidateVersion?.version || ''" :data-retarget-mapping-state="retargetMappingState" :data-retarget-status="retargetStatus?.status || ''" :data-playing="playing ? 'true' : 'false'" :data-playhead="Number(time).toFixed(3)" :data-timeline-readonly="candidatePreviewActive ? 'true' : 'false'" :data-timeline-version="candidatePreviewActive ? '' : (version?.version || '')">
     <template v-if="asset">
       <aside class="animation-library panel">
         <div class="panel-head">动作库</div>
@@ -645,33 +917,100 @@ useTabGuard({
           <div v-for="item in visibleClips" :key="item.name" class="action-row" :class="{ selected: selectedClip === item.name }" @click="selectClip(item.name)">
             <button class="action-select" type="button" :aria-pressed="selectedClip === item.name" :title="`选择动作 ${actionLabel(item.name)}`" @click.stop="selectClip(item.name)" @keydown.enter.prevent="selectClip(item.name)" @keydown.space.prevent="selectClip(item.name)">
               <span class="action-glyph"><Icon :name="item.name.includes('attack') ? 'sword' : item.name === 'elbow_test' ? 'bone' : 'animation'" :size="21" /></span>
-              <span class="action-copy"><b>{{ actionLabel(item.name) }}</b><small class="mono">{{ item.name }} · {{ item.duration_seconds.toFixed(2) }}s</small></span>
+              <span class="action-copy"><b>{{ actionLabel(item.name) }}</b><small class="mono">{{ item.name }} · {{ item.duration_seconds.toFixed(2) }}s</small><small class="action-grade" :data-grade="selectedTemplateMeta?.id === item.name ? String(selectedTemplateMeta?.data_grade || '') : ''">{{ clipGradeLabel(item.name) }}</small></span>
             </button>
             <button class="action-play" type="button" title="预览动作" :aria-label="`预览动作 ${actionLabel(item.name)}`" @click.stop="playClip(item.name)"><Icon name="play" :size="14" /></button>
           </div>
           <template v-if="!isStatic">
+            <p class="small muted action-quality-note" data-action-quality-note>{{ actionQualityNote }}</p>
             <div class="section-title">内置人形动作 · {{ templates.length }}</div>
-            <p v-if="needsMapping" class="small muted">本模型的骨骼名称和模板不同。可以预览自带动作。要用下列动作，请另导入无骨架的原件，绑定标准人形。当前还不能自动转换骨架。</p>
+            <p v-if="needsMapping" class="small muted" data-mapping-hint>本模型的骨骼名称和模板不同。自带动作仍可预览；标准动作需先在右侧“异构骨架适配”面板确认静姿映射并生成重定向预览（仅预览候选，不自动发布）；无法适配时保留原动作播放。</p>
             <div v-else-if="!bindingIssue" class="row two-actions">
               <button class="btn btn-sm" :disabled="applying || !selectable.length" @click="selectAll">全选可用</button>
               <button class="btn btn-sm" :disabled="applying || !selectable.length" @click="invertSelection">反选</button>
             </div>
-            <label v-for="item in visibleTemplates" :key="item.id" class="template-option" :title="item.description">
+            <label v-for="item in visibleTemplates" :key="item.id" class="template-option" :title="`${item.description || item.name}｜${actionGradeLabel(item)}`" :data-template-id="item.id" :data-data-grade="String(item.data_grade || 'basic_placeholder')">
               <input type="checkbox" v-model="checkedClips" :value="item.id"
                 :disabled="!!bindingIssue || !!actionUiIssue(item) || applying" />
               <span>{{ item.name }}</span>
-              <small v-if="!needsMapping" class="muted">{{ actionUiIssue(item) || (item.loop ? '循环' : '单次') }}</small>
+              <small v-if="!needsMapping" class="muted">{{ actionUiIssue(item) || (item.loop ? '循环' : '单次') }} · {{ actionGradeLabel(item) }}</small>
             </label>
             <p v-if="!visibleTemplates.length" class="small muted">没有匹配的模板</p>
           </template>
+        <div v-if="retargetEligible" class="panel retarget-panel" data-retarget-panel
+          :data-retarget-status="retargetStatus?.status || 'loading'"
+          :data-retarget-mapping-state="retargetStatus?.mapping_state || ''"
+          :data-retarget-mapped="retargetAnalysis?.mapped_count ?? ''"
+          :data-retarget-total="retargetAnalysis?.total_roles ?? ''"
+          :data-retarget-candidate="retargetCandidate?.version || ''"
+          :data-retarget-candidate-state="retargetCandidate?.state || ''">
+          <div class="panel-head">异构骨架适配 <span class="muted small">（静姿语义映射 · 标准动作重定向预览）</span></div>
+          <div class="retarget-body">
+            <p v-if="retargetLoading && !retargetStatus" class="small muted" data-retarget-loading>正在分析骨架静姿映射…</p>
+            <template v-else-if="retargetStatus">
+              <p class="small" data-retarget-summary>
+                核心角色映射 <b>{{ retargetAnalysis?.mapped_count ?? 0 }}/{{ retargetAnalysis?.total_roles ?? 18 }}</b>
+                · 映射记录 <b>{{ retargetMappingState || 'unknown' }}</b>
+                · 未驱动/透传 {{ retargetAnalysis?.unmapped_count ?? 0 }} 骨
+                · 规则 {{ retargetAnalysis?.rule_version }}
+              </p>
+              <template v-if="retargetStatus.status === 'blocked'">
+                <p class="small retarget-error" data-retarget-blocked-summary>
+                  无法自动适配：{{ retargetStatus.message || '核心角色缺失或静姿校验失败' }}。已保留原动作播放（{{ clips.filter((n: string) => !n.startsWith('was_retarget_')).join(' / ') }}），标准动作已禁用，不会创建预览版本。
+                </p>
+                <ul class="retarget-blockers">
+                  <li v-for="blocker in (retargetAnalysis?.blockers || [])" :key="blocker.role" data-retarget-blocker :data-role="blocker.role" :data-status="blocker.status">
+                    <b>{{ blocker.label || blocker.role }}</b>（{{ blocker.role }}）：{{ blocker.message }}
+                  </li>
+                </ul>
+              </template>
+              <template v-else>
+                <p class="small muted" data-retarget-correction>
+                  校正 {{ retargetAnalysis?.correction?.correction_version }}：身高 {{ retargetAnalysis?.correction?.source_height_m }}m ×{{ retargetAnalysis?.correction?.height_scale }} → {{ retargetAnalysis?.correction?.scaled_height_m }}m；
+                  髋高缩放后 {{ retargetAnalysis?.correction?.scaled_hip_height_m }}m（残差 {{ retargetAnalysis?.correction?.hip_height_residual_m }}m）；接地残差 {{ retargetAnalysis?.correction?.grounding_residual_m }}m；根朝向 {{ retargetAnalysis?.correction?.root_yaw_deg }}°；
+                  旋转迁移 {{ retargetAnalysis?.correction?.rotation_transfer_rule }}。
+                </p>
+                <p class="small muted" data-retarget-unmapped>
+                  未驱动/透传（不写轨道、不声称已驱动）：{{ retargetAnalysis?.unmapped_count }} 骨
+                  <span v-for="(count, kind) in retargetUnmappedSummary" :key="kind"> · {{ kind }} {{ count }}</span>
+                </p>
+                <p v-if="retargetMappingState !== 'current'" class="small retarget-warn" data-retarget-mapping-warning>
+                  {{ retargetMappingState === 'missing' ? '尚未保存骨架映射记录（将与当前版本 / GLB SHA / 字节数 / 源骨集合 / 校正版本绑定）。' : (retargetStatus.message || '已保存映射已失效，请重新分析保存。') }}
+                </p>
+                <div class="retarget-actions">
+                  <button v-if="retargetMappingState !== 'current'" class="btn btn-primary btn-sm" type="button" :disabled="retargetSaving || retargetLoading" data-retarget-save @click="saveRetargetMapping">{{ retargetSaving ? '正在保存…' : retargetSaveLabel }}</button>
+                  <template v-else>
+                    <button class="btn btn-primary btn-sm" type="button" :disabled="retargetRunning || !retargetCanPreview" data-retarget-preview-action="idle" @click="runRetargetPreview(['idle'])">{{ retargetRunning ? '正在生成…' : '重定向预览：idle（待机）' }}</button>
+                    <button class="btn btn-primary btn-sm" type="button" :disabled="retargetRunning || !retargetCanPreview" data-retarget-preview-action="walk" @click="runRetargetPreview(['walk'])">{{ retargetRunning ? '正在生成…' : '重定向预览：walk（行走）' }}</button>
+                  </template>
+                </div>
+              </template>
+              <div v-if="retargetCandidate" class="retarget-candidate" data-retarget-candidate-panel :data-version="retargetCandidate.version">
+                <p class="small"><b>预览候选 {{ retargetCandidate.version }}</b> · {{ retargetCandidate.state_label || retargetCandidate.state }} · 仅预览不改 latest（当前 latest {{ version?.version }}）</p>
+                <p class="small muted">保留原片段 {{ (retargetCandidate.original_actions || []).join(' / ') }}；新重定向片段 {{ (retargetCandidate.preview_actions || []).join(' / ') }}；Godot 形变证据 {{ retargetCandidate.godot_deformation ? Object.keys(retargetCandidate.godot_deformation).length : 0 }} 段。</p>
+                <p v-if="retargetCandidate.correction_applied" class="small" data-retarget-correction-applied>
+                  校正已实际应用到候选根节点 {{ retargetCandidate.correction_applied.wrapper_node }}：scale={{ retargetCandidate.correction_applied.height_scale }}
+                  <span v-if="retargetCandidate.godot_geometry">；Godot 实测骨架缩放 {{ retargetCandidate.godot_geometry.skeleton_global_scale }}、世界网格总高 {{ retargetCandidate.godot_geometry.skinned_mesh_world_height_m }}m、hips 世界 Y {{ retargetCandidate.godot_geometry.hips_global_rest_y_m }}m</span>
+                </p>
+                <div class="retarget-actions">
+                  <button class="btn btn-sm" type="button" data-retarget-open-candidate @click="openRetargetCandidate(retargetCandidate.version)">在 Three.js 预览候选</button>
+                  <button class="btn btn-sm" type="button" data-retarget-keep-original @click="keepOriginalActions">保留原动作（退出候选预览）</button>
+                </div>
+              </div>
+              <p v-if="retargetNotice" class="small" data-retarget-notice>{{ retargetNotice }}</p>
+              <p v-if="retargetError" class="small retarget-error" data-retarget-error>{{ retargetError }}</p>
+            </template>
+          </div>
+        </div>
         </div>
         <div class="panel-footer action-footer">
-          <p class="small muted">{{ checkIssue || checkedActionIssue || '生成新版本，保留原动作。需要武器或盾牌时先装装备。' }}</p>
+          <p class="small muted">{{ actionFooterMessage }}</p>
           <button v-if="bindingIssue && !isStatic && bindingRecovery" class="btn btn-wide" type="button" @click="openRecovery(bindingRecovery.route)">{{ bindingRecovery.label }}</button>
           <button v-if="!isStatic" class="btn btn-primary btn-wide" type="button" :disabled="!!bindingIssue || !!checkIssue || applying || !toAdd.length" @click="applySelected">
             {{ applying ? '正在添加…' : `添加选中的 ${toAdd.length} 个动作` }}
           </button>
           <button v-if="!bindingIssue && checkedActionIssue && checkedActionRecovery" class="btn btn-wide" type="button" @click="openRecovery(checkedActionRecovery.route)">{{ checkedActionRecovery.label }}</button>
+          <button v-else-if="!bindingIssue && visibleActionIssueRecovery" class="btn btn-wide" type="button" @click="openRecovery(visibleActionIssueRecovery.route)">{{ visibleActionIssueRecovery.label }}</button>
         </div>
       </aside>
 
@@ -706,10 +1045,12 @@ useTabGuard({
                 :loop="loop"
                 :speed="speed"
                 :time="time"
+                :in-place="inPlacePreview"
                 view-direction="SE"
                 @time="onViewerTime"
                 @duration="onDuration"
                 @ended="playing = false"
+                @clip-motion="onClipMotion"
               />
               <div class="viewer-label">{{ currentLabel }} · {{ selectedClip }}</div>
               <div class="viewer-meta-right">{{ time.toFixed(2) }} / {{ (duration || clipDuration(selectedClip)).toFixed(2) }} 秒</div>
@@ -774,11 +1115,27 @@ useTabGuard({
         <div class="panel-body">
           <div class="form-field"><label class="field-label" for="anim-name">动作名称</label><input id="anim-name" type="text" :value="currentLabel" readonly /></div>
           <div class="form-row"><label>循环播放</label><ToggleSwitch :model-value="loop" :disabled="!hasAnimations || !selectedClip" @update:model-value="loop = $event" /></div>
-          <div class="form-row"><label><TermHelp term="原地播放" /></label><span class="muted">按原动作播放</span></div>
+          <div class="form-row" data-setting="in-place-preview" :data-in-place-available="inPlaceAvailable ? 'true' : 'false'" :data-in-place-supported="inPlaceSupported ? 'true' : 'false'">
+            <label><TermHelp term="原地播放" /></label>
+            <ToggleSwitch :model-value="inPlacePreview" :disabled="!hasAnimations || !selectedClip || !inPlaceAvailable || !inPlaceSupported" label="原地预览（仅预览，不改文件）" :title="inPlaceDisabledReason || '仅预览，不改文件'" @update:model-value="inPlacePreview = $event" />
+          </div>
+          <p class="small muted in-place-note" data-in-place-note>{{ inPlaceDisabledReason || '仅预览，不改文件：移除根骨骼水平位移，保留非根旋转、关节形变与竖向运动；关闭后恢复原动作根位移。' }}</p>
           <div class="prop-slider"><div class="row"><label>播放速度</label><span class="mono small">{{ speed.toFixed(2) }}×</span></div><input v-model.number="speed" type="range" min="0.25" max="2" step="0.05" :disabled="!hasAnimations || !selectedClip" /></div>
-          <div class="form-row"><label><TermHelp term="双手约束" /></label><span class="muted">暂不支持</span></div>
+          <div class="form-row" data-setting="two-handed-constraint" :data-supported="String(Boolean(twoHandedCapability?.supported))">
+            <label><TermHelp term="双手约束" /></label>
+            <ToggleSwitch :model-value="false" :disabled="true" label="双手约束（当前不支持）" :title="twoHandedReason" />
+          </div>
+          <p class="small muted constraint-note" data-two-handed-reason>{{ twoHandedReason }}</p>
+          <div v-if="selectedTemplateMeta" class="action-quality-card" data-action-quality-card :data-data-grade="String(selectedTemplateMeta.data_grade || 'basic_placeholder')">
+            <div class="section-title">质量与局限 · {{ actionGradeLabel(selectedTemplateMeta) }}</div>
+            <p class="small muted">握点：{{ selectedTemplateMeta.quality?.grip || '未评估' }}</p>
+            <p class="small muted">脚滑/落地：{{ selectedTemplateMeta.quality?.foot_slide || '未评估' }}</p>
+            <p class="small muted">循环：{{ selectedTemplateMeta.quality?.loop || '未评估' }}；事件：{{ selectedTemplateMeta.quality?.events || '无' }}</p>
+            <p v-if="selectedTemplateMeta.quality?.limitations?.length" class="small warn-text">局限：{{ selectedTemplateMeta.quality.limitations.join('；') }}</p>
+          </div>
           <div class="divider" />
-          <div class="section-title event-heading"><span>音效与表现事件（{{ timelineEvents.length }}）</span><span class="spacer" /><button class="btn btn-sm" type="button" :disabled="!hasAnimations || !selectedClip || timelineBusy" @click="addTimelineEvent"><Icon name="plus" :size="12" /> 新增</button></div>
+          <div class="section-title event-heading"><span>音效与表现事件（{{ timelineEvents.length }}）</span><span class="spacer" /><button class="btn btn-sm" type="button" :disabled="!hasAnimations || !selectedClip || timelineBusy || candidatePreviewActive" :data-candidate-disabled="candidatePreviewActive ? 'true' : 'false'" @click="addTimelineEvent"><Icon name="plus" :size="12" /> 新增</button></div>
+          <div v-if="candidatePreviewActive" class="phase-banner info compact-banner" data-candidate-timeline-notice><Icon name="info" :size="14" /><span>候选预览只读：当前查看的是未发布预览候选（{{ previewCandidateVersion?.version }}），事件与音效不可编辑，也不会写入原版本 {{ version?.version }}。请退出候选预览后再编辑原动作事件。</span></div>
           <div v-if="timelineError" class="phase-banner error compact-banner" role="alert"><Icon name="warning" :size="14" /><span>{{ timelineError }}</span></div>
           <div v-if="!timelineEvents.length" class="event-empty small muted">当前片段没有事件。可添加脚步、命中、发射、装备切换等表现事件；不改变权威战斗判定。</div>
           <div v-else class="event-list">
@@ -789,16 +1146,16 @@ useTabGuard({
             </button>
           </div>
           <template v-if="selectedEvent">
-            <div class="form-row"><label><TermHelp term="触发时间" /></label><input v-model.number="selectedEvent.time_seconds" type="number" min="0" :max="duration || 1" step="0.01" :disabled="timelineBusy" /><span class="small muted">s</span></div>
-            <div class="form-row"><label><TermHelp term="事件类型" /></label><input v-model="selectedEvent.event_type" type="text" :disabled="timelineBusy" /></div>
-            <div class="form-row"><label>事件标签</label><input v-model="selectedEvent.label" type="text" :disabled="timelineBusy" /></div>
-            <div class="form-row"><label>音效</label><select v-model="selectedEvent.sound_id" :disabled="timelineBusy"><option value="">无音效</option><option v-for="sound in sounds" :key="sound.id" :value="sound.id">{{ sound.name }}</option></select></div>
-            <div class="test-row"><button class="btn btn-sm" type="button" :disabled="!selectedEvent.sound_id" @click="playSound(selectedEvent.sound_id)"><Icon name="play" :size="13" /> 试听</button><button class="btn btn-sm" type="button" :disabled="timelineBusy" @click="deleteSelectedEvent">删除事件</button></div>
+            <div class="form-row"><label><TermHelp term="触发时间" /></label><input v-model.number="selectedEvent.time_seconds" type="number" min="0" :max="duration || 1" step="0.01" :disabled="timelineBusy || candidatePreviewActive" /><span class="small muted">s</span></div>
+            <div class="form-row"><label><TermHelp term="事件类型" /></label><input v-model="selectedEvent.event_type" type="text" :disabled="timelineBusy || candidatePreviewActive" /></div>
+            <div class="form-row"><label>事件标签</label><input v-model="selectedEvent.label" type="text" :disabled="timelineBusy || candidatePreviewActive" /></div>
+            <div class="form-row"><label>音效</label><select v-model="selectedEvent.sound_id" :disabled="timelineBusy || candidatePreviewActive"><option value="">无音效</option><option v-for="sound in sounds" :key="sound.id" :value="sound.id">{{ sound.name }}</option></select></div>
+            <div class="test-row"><button class="btn btn-sm" type="button" :disabled="!selectedEvent.sound_id" @click="playSound(selectedEvent.sound_id)"><Icon name="play" :size="13" /> 试听</button><button class="btn btn-sm" type="button" :disabled="timelineBusy || candidatePreviewActive" @click="deleteSelectedEvent">删除事件</button></div>
           </template>
           <div class="phase-banner info compact-banner"><Icon name="info" :size="14" /><span>触发时间按秒计算。只改音效或标签时会保留原来的画面，不用重新出图。</span></div>
         </div>
         <div class="inspector-footer">
-          <button class="btn btn-primary btn-wide btn-lg" type="button" :disabled="!hasAnimations || !selectedClip || timelineBusy" @click="saveTimeline"><Icon name="save" :size="14" /> {{ timelineBusy ? '保存中…' : '保存事件与音效' }}</button>
+          <button class="btn btn-primary btn-wide btn-lg" type="button" :disabled="!hasAnimations || !selectedClip || timelineBusy || candidatePreviewActive" data-save-timeline @click="saveTimeline"><Icon name="save" :size="14" /> {{ timelineBusy ? '保存中…' : '保存事件与音效' }}</button>
         </div>
       </aside>
     </template>
@@ -844,6 +1201,14 @@ useTabGuard({
 .animation-view-bones { display: inline-flex; align-items: center; gap: 4px; margin-right: 9px; }
 .animation-view-bones button { height: 26px; display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; border: 1px solid var(--stroke-soft); border-radius: 5px; background: transparent; color: var(--text-secondary); font-size: 11px; }
 .animation-view-bones button:hover:not(:disabled) { color: var(--text); background: var(--raised); }
+.retarget-panel { margin-bottom: 10px; }
+.retarget-body { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; }
+.retarget-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.retarget-blockers { margin: 0; padding-left: 18px; font-size: 12px; color: var(--text); }
+.retarget-blockers li { margin: 2px 0; }
+.retarget-error { color: var(--danger, #c0392b); }
+.retarget-warn { color: var(--warn, #b9770e); }
+.retarget-candidate { border: 1px dashed var(--border, #555); border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
 .animation-view-bones button.active { color: var(--accent); border-color: rgba(97, 234, 195, 0.38); background: var(--accent-soft); }
 .animation-view-bones button:disabled { opacity: 0.48; }
 .animation-stage { flex: 1; min-height: 0; border: 0; border-radius: 0; background: var(--surface-stage); }
@@ -899,6 +1264,11 @@ useTabGuard({
 .compact-banner { margin-top: 16px; padding: 9px 10px; font-size: 11.5px; }
 .full-empty { grid-column: 1 / -1; height: 100%; }
 .small-empty { min-height: 150px; }
+.action-grade { color: var(--warning); font-size: 10px; }
+.action-quality-note { margin: 8px 0 4px; line-height: 1.45; }
+.action-quality-card { border: 1px solid var(--stroke-soft); border-radius: 6px; padding: 8px 9px; background: var(--input-bg); display: flex; flex-direction: column; gap: 4px; }
+.action-quality-card .section-title { margin: 0; }
+.in-place-note, .constraint-note { margin: -2px 0 10px; line-height: 1.45; }
 @media (max-width: 1200px) { .animation-page { grid-template-columns: 235px minmax(0, 1fr) 270px; } }
 @media (max-width: 960px) {
   .animation-page { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; padding: 8px; overflow-x: hidden; }

@@ -12,7 +12,11 @@ from typing import Any, Iterator
 from .config import Settings, ensure_workspace
 from .templates import TemplateBundle, load_template_bundle
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 15
+
+
+class StaleRevisionError(RuntimeError):
+    """Raised when an optimistic conditional update loses a revision race."""
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -33,6 +37,86 @@ CREATE TABLE IF NOT EXISTS assets (
   source_filename TEXT,
   latest_version TEXT,
   notes TEXT
+);
+
+CREATE TABLE IF NOT EXISTS asset_governance_registrations (
+  asset_id TEXT PRIMARY KEY,
+  sample_id TEXT NOT NULL,
+  category TEXT NOT NULL,
+  role TEXT NOT NULL,
+  purpose TEXT NOT NULL,
+  source_json TEXT NOT NULL DEFAULT '{}',
+  authorization_json TEXT NOT NULL DEFAULT '{}',
+  diagnostic_policy TEXT NOT NULL DEFAULT 'structural',
+  diagnostic_json TEXT NOT NULL DEFAULT '{}',
+  asset_version TEXT,
+  expected_sha256 TEXT NOT NULL,
+  expected_bytes INTEGER NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  FOREIGN KEY(asset_id) REFERENCES assets(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS rig_calibration_drafts (
+  id TEXT PRIMARY KEY,
+  asset_id TEXT NOT NULL,
+  asset_version TEXT NOT NULL,
+  source_sha256 TEXT NOT NULL,
+  source_bytes INTEGER NOT NULL,
+  template_id TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'prepared',
+  revision INTEGER NOT NULL DEFAULT 1,
+  options_json TEXT NOT NULL DEFAULT '{}',
+  auto_markers_json TEXT NOT NULL DEFAULT '{}',
+  markers_json TEXT NOT NULL DEFAULT '{}',
+  probe_json TEXT NOT NULL DEFAULT '{}',
+  assessment_json TEXT NOT NULL DEFAULT '{}',
+  report_path TEXT,
+  report_sha256 TEXT,
+  user_confirmed INTEGER NOT NULL DEFAULT 0,
+  views_reviewed_json TEXT NOT NULL DEFAULT '[]',
+  confirmed_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  FOREIGN KEY(asset_id) REFERENCES assets(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS retarget_mappings (
+  asset_id TEXT PRIMARY KEY,
+  asset_version TEXT NOT NULL,
+  content_sha256 TEXT NOT NULL,
+  content_bytes INTEGER NOT NULL,
+  template_id TEXT NOT NULL,
+  rule_version TEXT NOT NULL,
+  correction_version TEXT NOT NULL,
+  source_joint_count INTEGER NOT NULL,
+  source_joint_names_sha256 TEXT NOT NULL,
+  mapped_count INTEGER NOT NULL,
+  total_roles INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'mapped',
+  report_sha256 TEXT NOT NULL,
+  report_json TEXT NOT NULL DEFAULT '{}',
+  revision INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  FOREIGN KEY(asset_id) REFERENCES assets(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS asset_binding_diagnoses (
+  id TEXT PRIMARY KEY,
+  asset_id TEXT NOT NULL,
+  asset_version TEXT NOT NULL,
+  content_sha256 TEXT NOT NULL,
+  bytes INTEGER NOT NULL,
+  job_id TEXT NOT NULL,
+  report_path TEXT NOT NULL,
+  report_sha256 TEXT NOT NULL,
+  rule_version TEXT NOT NULL,
+  blender_version TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'passed',
+  evidence_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL,
+  FOREIGN KEY(asset_id) REFERENCES assets(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS versions (
@@ -108,6 +192,10 @@ CREATE INDEX IF NOT EXISTS idx_assets_updated ON assets(updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_versions_asset ON versions(asset_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_versions_cache ON versions(asset_id, cache_key, state);
 CREATE INDEX IF NOT EXISTS idx_jobs_state ON jobs(state, created_at);
+CREATE INDEX IF NOT EXISTS idx_rig_cal_draft_asset ON rig_calibration_drafts(asset_id, asset_version, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_binding_diag_asset_version ON asset_binding_diagnoses(asset_id, asset_version, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_binding_diag_content ON asset_binding_diagnoses(content_sha256, bytes, status);
+CREATE INDEX IF NOT EXISTS idx_retarget_mappings_asset ON retarget_mappings(asset_id, asset_version);
 CREATE INDEX IF NOT EXISTS idx_job_events_job ON job_events(job_id, seq);
 CREATE INDEX IF NOT EXISTS idx_library_category ON library_items(category, name);
 
@@ -451,6 +539,16 @@ def _decode_json_fields(data: dict[str, Any]) -> dict[str, Any]:
         "wheels_json": "wheels",
         "limitations_json": "limitations",
         "riders_json": "riders",
+        "source_json": "source",
+        "authorization_json": "authorization",
+        "diagnostic_json": "diagnostic",
+        "evidence_json": "evidence",
+        "auto_markers_json": "auto_markers",
+        "markers_json": "markers",
+        "probe_json": "probe",
+        "assessment_json": "assessment",
+        "views_reviewed_json": "views_reviewed",
+        "report_json": "report",
     }
     for raw_key, key in pairs.items():
         if raw_key in data:
@@ -493,6 +591,13 @@ def init_db(settings: Settings) -> None:
         outbox_columns = {row[1] for row in conn.execute("PRAGMA table_info(version_activation_outbox)").fetchall()}
         if "previous_latest_version" not in outbox_columns:
             conn.execute("ALTER TABLE version_activation_outbox ADD COLUMN previous_latest_version TEXT")
+        governance_columns = {
+            row[1] for row in conn.execute("PRAGMA table_info(asset_governance_registrations)").fetchall()
+        }
+        if "diagnostic_json" not in governance_columns:
+            conn.execute(
+                "ALTER TABLE asset_governance_registrations ADD COLUMN diagnostic_json TEXT NOT NULL DEFAULT '{}'"
+            )
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_versions_cache ON versions(asset_id, cache_key, state)"
         )
@@ -1112,6 +1217,392 @@ def update_asset(settings: Settings, asset_id: str, **fields: Any) -> None:
     with get_conn(settings) as conn:
         conn.execute(f"UPDATE assets SET {', '.join(pairs)} WHERE id=?", values)
         conn.commit()
+
+
+def upsert_asset_governance_registration(
+    settings: Settings,
+    *,
+    asset_id: str,
+    sample_id: str,
+    category: str,
+    role: str,
+    purpose: str,
+    source: dict[str, Any],
+    authorization: dict[str, Any],
+    diagnostic_policy: str,
+    diagnostic: dict[str, Any] | None = None,
+    asset_version: str | None,
+    expected_sha256: str,
+    expected_bytes: int,
+) -> dict[str, Any]:
+    now = utc_now()
+    with get_conn(settings) as conn:
+        existing = conn.execute(
+            "SELECT created_at FROM asset_governance_registrations WHERE asset_id=?",
+            (asset_id,),
+        ).fetchone()
+        created_at = str(existing["created_at"]) if existing else now
+        conn.execute(
+            """INSERT INTO asset_governance_registrations(
+                   asset_id, sample_id, category, role, purpose, source_json, authorization_json,
+                   diagnostic_policy, diagnostic_json, asset_version, expected_sha256, expected_bytes,
+                   created_at, updated_at
+               ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(asset_id) DO UPDATE SET
+                   sample_id=excluded.sample_id, category=excluded.category, role=excluded.role,
+                   purpose=excluded.purpose, source_json=excluded.source_json,
+                   authorization_json=excluded.authorization_json,
+                   diagnostic_policy=excluded.diagnostic_policy,
+                   diagnostic_json=excluded.diagnostic_json,
+                   asset_version=excluded.asset_version,
+                   expected_sha256=excluded.expected_sha256, expected_bytes=excluded.expected_bytes,
+                   updated_at=excluded.updated_at""",
+            (
+                asset_id, sample_id, category, role, purpose, _json(source), _json(authorization),
+                diagnostic_policy, _json(diagnostic or {}), asset_version, expected_sha256,
+                int(expected_bytes), created_at, now,
+            ),
+        )
+        conn.commit()
+    return get_asset_governance_registration(settings, asset_id) or {}
+
+
+def get_asset_governance_registration(settings: Settings, asset_id: str) -> dict[str, Any] | None:
+    with get_conn(settings) as conn:
+        row = conn.execute(
+            "SELECT * FROM asset_governance_registrations WHERE asset_id=?",
+            (asset_id,),
+        ).fetchone()
+        return _decode_json_fields(dict(row)) if row else None
+
+
+def list_asset_governance_registrations(settings: Settings) -> list[dict[str, Any]]:
+    with get_conn(settings) as conn:
+        rows = conn.execute(
+            "SELECT * FROM asset_governance_registrations ORDER BY updated_at ASC, asset_id ASC"
+        ).fetchall()
+        return [_decode_json_fields(dict(row)) for row in rows]
+
+
+def get_retarget_mapping(settings: Settings, asset_id: str) -> dict[str, Any] | None:
+    with get_conn(settings) as conn:
+        row = conn.execute(
+            "SELECT * FROM retarget_mappings WHERE asset_id=?",
+            (asset_id,),
+        ).fetchone()
+        return _decode_json_fields(dict(row)) if row else None
+
+
+def list_retarget_mappings(settings: Settings) -> list[dict[str, Any]]:
+    with get_conn(settings) as conn:
+        rows = conn.execute(
+            "SELECT * FROM retarget_mappings ORDER BY updated_at ASC, asset_id ASC"
+        ).fetchall()
+        return [_decode_json_fields(dict(row)) for row in rows]
+
+
+def upsert_retarget_mapping(
+    settings: Settings,
+    *,
+    asset_id: str,
+    asset_version: str,
+    content_sha256: str,
+    content_bytes: int,
+    template_id: str,
+    rule_version: str,
+    correction_version: str,
+    source_joint_count: int,
+    source_joint_names_sha256: str,
+    mapped_count: int,
+    total_roles: int,
+    status: str,
+    report_sha256: str,
+    report: dict[str, Any],
+    expected_revision: int | None = None,
+) -> dict[str, Any]:
+    """Create or update the versioned retarget mapping with an atomic CAS gate.
+
+    When expected_revision is provided it must equal the stored revision
+    (0 for a first write); otherwise StaleRevisionError is raised and nothing
+    is modified.  Passing None performs an unconditional write (used when the
+    server refreshes a mapping it computed itself in the same transaction).
+    """
+    now = utc_now()
+    with get_conn(settings) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute(
+            "SELECT revision, created_at FROM retarget_mappings WHERE asset_id=?",
+            (asset_id,),
+        ).fetchone()
+        current_revision = int(row["revision"]) if row else 0
+        if expected_revision is not None and int(expected_revision) != current_revision:
+            conn.rollback()
+            raise StaleRevisionError(
+                f"骨架映射版本已变化: expected={expected_revision}, current={current_revision}"
+            )
+        created_at = str(row["created_at"]) if row else now
+        new_revision = current_revision + 1
+        conn.execute(
+            """INSERT INTO retarget_mappings(
+                   asset_id, asset_version, content_sha256, content_bytes, template_id,
+                   rule_version, correction_version, source_joint_count, source_joint_names_sha256,
+                   mapped_count, total_roles, status, report_sha256, report_json,
+                   revision, created_at, updated_at
+               ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(asset_id) DO UPDATE SET
+                   asset_version=excluded.asset_version, content_sha256=excluded.content_sha256,
+                   content_bytes=excluded.content_bytes, template_id=excluded.template_id,
+                   rule_version=excluded.rule_version, correction_version=excluded.correction_version,
+                   source_joint_count=excluded.source_joint_count,
+                   source_joint_names_sha256=excluded.source_joint_names_sha256,
+                   mapped_count=excluded.mapped_count, total_roles=excluded.total_roles,
+                   status=excluded.status, report_sha256=excluded.report_sha256,
+                   report_json=excluded.report_json, revision=excluded.revision,
+                   updated_at=excluded.updated_at""",
+            (
+                asset_id, asset_version, content_sha256, int(content_bytes), template_id,
+                rule_version, correction_version, int(source_joint_count), source_joint_names_sha256,
+                int(mapped_count), int(total_roles), status, report_sha256, _json(report),
+                new_revision, created_at, now,
+            ),
+        )
+        conn.commit()
+    return get_retarget_mapping(settings, asset_id) or {}
+
+
+def delete_retarget_mapping(settings: Settings, asset_id: str) -> bool:
+    with get_conn(settings) as conn:
+        cur = conn.execute("DELETE FROM retarget_mappings WHERE asset_id=?", (asset_id,))
+        conn.commit()
+        return bool(cur.rowcount)
+
+
+def delete_asset_governance_registration(settings: Settings, asset_id: str) -> bool:
+    with get_conn(settings) as conn:
+        cur = conn.execute(
+            "DELETE FROM asset_governance_registrations WHERE asset_id=?",
+            (asset_id,),
+        )
+        conn.commit()
+        return bool(cur.rowcount)
+
+
+def issue_binding_diagnosis(
+    settings: Settings,
+    *,
+    asset_id: str,
+    asset_version: str,
+    content_sha256: str,
+    bytes_: int,
+    job_id: str,
+    report_path: str,
+    report_sha256: str,
+    rule_version: str,
+    blender_version: str,
+    status: str = "passed",
+    evidence: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    if not asset_id or not asset_version or not content_sha256 or not job_id:
+        raise ValueError("绑定诊断记录缺少必要标识")
+    if not report_path or not report_sha256 or not rule_version or not blender_version:
+        raise ValueError("绑定诊断记录缺少报告或规则版本信息")
+    if int(bytes_) <= 0:
+        raise ValueError("绑定诊断记录字节数无效")
+    if status not in {"passed", "failed"}:
+        raise ValueError("绑定诊断状态无效")
+    now = utc_now()
+    with get_conn(settings) as conn:
+        existing = conn.execute(
+            "SELECT * FROM asset_binding_diagnoses WHERE job_id=? AND content_sha256=? ORDER BY created_at DESC LIMIT 1",
+            (job_id, content_sha256),
+        ).fetchone()
+        if existing:
+            return _decode_json_fields(dict(existing))
+        diagnosis_id = new_id("binddiag")
+        conn.execute(
+            """INSERT INTO asset_binding_diagnoses(
+                   id, asset_id, asset_version, content_sha256, bytes, job_id, report_path,
+                   report_sha256, rule_version, blender_version, status, evidence_json, created_at
+               ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                diagnosis_id, asset_id, asset_version, content_sha256, int(bytes_), job_id,
+                report_path, report_sha256, rule_version, blender_version, status,
+                _json(evidence or {}), now,
+            ),
+        )
+        conn.commit()
+    return get_binding_diagnosis(settings, diagnosis_id) or {}
+
+
+def get_binding_diagnosis(settings: Settings, diagnosis_id: str) -> dict[str, Any] | None:
+    with get_conn(settings) as conn:
+        row = conn.execute(
+            "SELECT * FROM asset_binding_diagnoses WHERE id=?", (diagnosis_id,)
+        ).fetchone()
+        return _decode_json_fields(dict(row)) if row else None
+
+
+def list_binding_diagnoses(
+    settings: Settings,
+    *,
+    asset_id: str | None = None,
+    asset_version: str | None = None,
+) -> list[dict[str, Any]]:
+    sql = "SELECT * FROM asset_binding_diagnoses"
+    clauses: list[str] = []
+    args: list[Any] = []
+    if asset_id:
+        clauses.append("asset_id=?")
+        args.append(asset_id)
+    if asset_version:
+        clauses.append("asset_version=?")
+        args.append(asset_version)
+    if clauses:
+        sql += " WHERE " + " AND ".join(clauses)
+    sql += " ORDER BY created_at DESC, id DESC"
+    with get_conn(settings) as conn:
+        return [_decode_json_fields(dict(row)) for row in conn.execute(sql, args).fetchall()]
+
+
+def get_latest_binding_diagnosis(
+    settings: Settings,
+    *,
+    asset_id: str,
+    asset_version: str,
+    content_sha256: str | None = None,
+    bytes_: int | None = None,
+) -> dict[str, Any] | None:
+    sql = "SELECT * FROM asset_binding_diagnoses WHERE asset_id=? AND asset_version=?"
+    args: list[Any] = [asset_id, asset_version]
+    if content_sha256 is not None:
+        sql += " AND content_sha256=?"
+        args.append(content_sha256)
+    if bytes_ is not None:
+        sql += " AND bytes=?"
+        args.append(int(bytes_))
+    sql += " ORDER BY created_at DESC, id DESC LIMIT 1"
+    with get_conn(settings) as conn:
+        row = conn.execute(sql, args).fetchone()
+        return _decode_json_fields(dict(row)) if row else None
+
+
+def create_rig_calibration_draft(
+    settings: Settings,
+    *,
+    draft_id: str | None = None,
+    asset_id: str,
+    asset_version: str,
+    source_sha256: str,
+    source_bytes: int,
+    template_id: str,
+    options: dict[str, Any],
+    auto_markers: dict[str, Any],
+    markers: dict[str, Any],
+    probe: dict[str, Any],
+    assessment: dict[str, Any],
+    report_path: str | None = None,
+    report_sha256: str | None = None,
+) -> dict[str, Any]:
+    identifier = draft_id or new_id("cal")
+    now = utc_now()
+    with get_conn(settings) as conn:
+        conn.execute(
+            """INSERT INTO rig_calibration_drafts(
+                   id, asset_id, asset_version, source_sha256, source_bytes, template_id,
+                   status, revision, options_json, auto_markers_json, markers_json,
+                   probe_json, assessment_json, report_path, report_sha256,
+                   user_confirmed, views_reviewed_json, confirmed_at, created_at, updated_at
+               ) VALUES(?, ?, ?, ?, ?, ?, 'prepared', 1, ?, ?, ?, ?, ?, ?, ?, 0, '[]', NULL, ?, ?)""",
+            (
+                identifier, asset_id, asset_version, source_sha256, int(source_bytes), template_id,
+                _json(options), _json(auto_markers), _json(markers), _json(probe), _json(assessment),
+                report_path, report_sha256, now, now,
+            ),
+        )
+        conn.commit()
+    return get_rig_calibration_draft(settings, identifier) or {}
+
+
+def get_rig_calibration_draft(settings: Settings, draft_id: str) -> dict[str, Any] | None:
+    with get_conn(settings) as conn:
+        row = conn.execute(
+            "SELECT * FROM rig_calibration_drafts WHERE id=?", (draft_id,)
+        ).fetchone()
+        return _decode_json_fields(dict(row)) if row else None
+
+
+def list_rig_calibration_drafts(
+    settings: Settings,
+    *,
+    asset_id: str | None = None,
+    asset_version: str | None = None,
+    include_cancelled: bool = False,
+) -> list[dict[str, Any]]:
+    sql = "SELECT * FROM rig_calibration_drafts"
+    clauses: list[str] = []
+    args: list[Any] = []
+    if asset_id:
+        clauses.append("asset_id=?")
+        args.append(asset_id)
+    if asset_version:
+        clauses.append("asset_version=?")
+        args.append(asset_version)
+    if not include_cancelled:
+        clauses.append("status!='cancelled'")
+    if clauses:
+        sql += " WHERE " + " AND ".join(clauses)
+    sql += " ORDER BY created_at DESC, id DESC"
+    with get_conn(settings) as conn:
+        return [_decode_json_fields(dict(row)) for row in conn.execute(sql, args).fetchall()]
+
+
+def update_rig_calibration_draft(
+    settings: Settings,
+    draft_id: str,
+    *,
+    expected_revision: int | None = None,
+    **fields: Any,
+) -> dict[str, Any]:
+    allowed = {
+        "status", "revision", "options", "auto_markers", "markers", "probe",
+        "assessment", "report_path", "report_sha256", "user_confirmed",
+        "views_reviewed", "confirmed_at",
+    }
+    json_keys = {"options": "options_json", "auto_markers": "auto_markers_json", "markers": "markers_json",
+                 "probe": "probe_json", "assessment": "assessment_json", "views_reviewed": "views_reviewed_json"}
+    pairs: list[str] = []
+    values: list[Any] = []
+    for key, value in fields.items():
+        if key not in allowed:
+            raise KeyError(key)
+        if key in json_keys:
+            pairs.append(f"{json_keys[key]}=?")
+            values.append(_json(value))
+        elif key == "user_confirmed":
+            pairs.append("user_confirmed=?")
+            values.append(1 if value else 0)
+        else:
+            pairs.append(f"{key}=?")
+            values.append(value)
+    if not pairs:
+        return get_rig_calibration_draft(settings, draft_id) or {}
+    pairs.append("updated_at=?")
+    values.append(utc_now())
+    where = "id=?"
+    values.append(draft_id)
+    if expected_revision is not None:
+        where += " AND revision=?"
+        values.append(int(expected_revision))
+    with get_conn(settings) as conn:
+        cursor = conn.execute(
+            f"UPDATE rig_calibration_drafts SET {', '.join(pairs)} WHERE {where}",
+            values,
+        )
+        if cursor.rowcount != 1:
+            conn.rollback()
+            raise StaleRevisionError("rig calibration draft revision no longer matches")
+        conn.commit()
+    return get_rig_calibration_draft(settings, draft_id) or {}
 
 
 def create_job(
@@ -2037,6 +2528,20 @@ def get_timeline_revision(
             (asset_id, version, action),
         ).fetchone()
         return int(row["revision"]) if row else 0
+
+
+def list_timeline_revisions(
+    settings: Settings,
+    asset_id: str,
+    version: str,
+) -> dict[str, int]:
+    """Return every stored timeline revision for one asset version, keyed by action."""
+    with get_conn(settings) as conn:
+        rows = conn.execute(
+            "SELECT action, revision FROM timeline_revisions WHERE asset_id=? AND version=?",
+            (asset_id, version),
+        ).fetchall()
+        return {str(row["action"]): int(row["revision"]) for row in rows}
 
 
 def replace_timeline_events(

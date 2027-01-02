@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "action": "static",
+  "events": [
+    {
+      "id": "evt_69f62b3e3255",
+      "action": "static",
+      "time_seconds": 0.0,
+      "event_type": "step",
+      "label": "静态落点",
+      "sound_id": "sound.step",
+      "target": {}
+    }
+  ]
+}

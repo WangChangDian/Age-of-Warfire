@@ -1,0 +1,3 @@
+apps/warfire_asset_studio/dist/Warfire Asset Studio.app: valid on disk
+apps/warfire_asset_studio/dist/Warfire Asset Studio.app: satisfies its Designated Requirement
+CODESIGN_EXIT=0

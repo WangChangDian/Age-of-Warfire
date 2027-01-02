@@ -1,0 +1,357 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/apps/warfire_asset_studio/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{
+  "v1_expected_sha": "308694018a42d2c2d6d4bf6710fea32bbc1e0d853a108534eff34a5a7df24c79",
+  "v2_actual_sha": "016f4e96e26d1c387d1c941bc16dea9c51fb89f8a72385c1307b1a41914e02b0",
+  "v2_governance_gate": {
+    "asset_id": "asset_8841f606099a",
+    "tracked": true,
+    "gate_applies": true,
+    "ok": false,
+    "status": "blocked",
+    "code": "sample_version_mismatch",
+    "message": "当前请求的资产版本与登记绑定的 asset_version 不一致；旧版本确认/诊断/授权不得复用于新版本，请为当前版本重新登记。",
+    "coverage_eligible": false,
+    "acceptance_eligible": false,
+    "diagnostic_eligible": false,
+    "blockers": [
+      "sample_version_mismatch",
+      "sample_category_unconfirmed"
+    ],
+    "blocker_details": [
+      {
+        "code": "sample_version_mismatch",
+        "label": "版本不匹配",
+        "message": "当前请求的资产版本与登记绑定的 asset_version 不一致；旧版本确认/诊断/授权不得复用于新版本，请为当前版本重新登记。"
+      },
+      {
+        "code": "sample_category_unconfirmed",
+        "label": "类别未确认",
+        "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+      }
+    ],
+    "recovery": {
+      "label": "为当前资产版本重新登记并确认来源授权",
+      "route": "/model/inspect",
+      "action": "open_governance",
+      "code": "sample_version_mismatch"
+    },
+    "sample": {
+      "sample_id": "probe.version.gate",
+      "path": "workspace:assets/asset_8841f606099a/source/v0002_probe.glb",
+      "sha256": "016f4e96e26d1c387d1c941bc16dea9c51fb89f8a72385c1307b1a41914e02b0",
+      "bytes": 180760,
+      "recorded_sha256": "308694018a42d2c2d6d4bf6710fea32bbc1e0d853a108534eff34a5a7df24c79",
+      "recorded_bytes": 180700,
+      "sha_matches_recorded": false,
+      "category": "farmer",
+      "category_status": "unconfirmed",
+      "effective_category": null,
+      "role": "wide_clothed_farmer",
+      "purpose": "acceptance_coverage",
+      "source": {
+        "status": "verified",
+        "reference": "probe://source",
+        "note": "probe"
+      },
+      "authorization": {
+        "status": "cleared",
+        "reference": "probe://auth",
+        "note": "probe"
+      },
+      "diagnostic_policy": "binding_required",
+      "requested_diagnostic_policy": "binding_required",
+      "diagnostic": {
+        "status": "invalidated_version_mismatch",
+        "rule_version": "was-test-asset-diagnostics-v1",
+        "reason": "登记绑定的资产版本与当前请求版本不一致；旧版本诊断/覆盖资格不得复用",
+        "content_sha256": "016f4e96e26d1c387d1c941bc16dea9c51fb89f8a72385c1307b1a41914e02b0",
+        "bytes": 180760
+      },
+      "diagnostics_reused": false,
+      "blockers": [
+        "sample_version_mismatch",
+        "sample_category_unconfirmed"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_version_mismatch",
+          "label": "版本不匹配",
+          "message": "当前请求的资产版本与登记绑定的 asset_version 不一致；旧版本确认/诊断/授权不得复用于新版本，请为当前版本重新登记。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        }
+      ],
+      "recovery": {
+        "label": "为当前资产版本重新登记并确认来源授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_version_mismatch"
+      },
+      "coverage_eligible": false,
+      "acceptance_eligible": false,
+      "diagnostic_eligible": false,
+      "diagnostic_status": "invalidated_version_mismatch",
+      "binding_diagnostic": null,
+      "technical_metrics": {},
+      "asset_id": "asset_8841f606099a",
+      "asset_version": "v0002",
+      "registered_version": "v0001",
+      "origin": "registration",
+      "link_kind": "file"
+    },
+    "coverage_tags": [],
+    "ledger_summary": {
+      "catalog_paths": 9,
+      "total_records": 10,
+      "unique_sha256": 8,
+      "duplicate_groups": 2,
+      "duplicate_paths": 4,
+      "eligible_records": 0,
+      "acceptance_eligible_records": 0,
+      "diagnostic_eligible_records": 0,
+      "blocked_records": 10,
+      "coverage_requirements_total": 9,
+      "coverage_requirements_covered": 0,
+      "coverage_requirements_blocked": 9,
+      "diagnostic_requirements_total": 3,
+      "diagnostic_requirements_completed": 3,
+      "delivery_ready": false,
+      "blocker_counts": {
+        "sample_authorization_missing": 14,
+        "sample_category_conflict": 6,
+        "sample_category_unconfirmed": 14,
+        "sample_diagnostic_missing": 5,
+        "sample_duplicate_content": 6,
+        "sample_missing": 9,
+        "sample_purpose_not_coverage": 5,
+        "sample_source_missing": 14
+      }
+    },
+    "registration": {
+      "asset_id": "asset_8841f606099a",
+      "sample_id": "probe.version.gate",
+      "category": "farmer",
+      "role": "wide_clothed_farmer",
+      "purpose": "acceptance_coverage",
+      "diagnostic_policy": "binding_required",
+      "asset_version": "v0001",
+      "expected_sha256": "308694018a42d2c2d6d4bf6710fea32bbc1e0d853a108534eff34a5a7df24c79",
+      "expected_bytes": 180700,
+      "created_at": "2027-01-01T07:13:39Z",
+      "updated_at": "2027-01-01T07:13:39Z",
+      "source": {
+        "status": "verified",
+        "reference": "probe://source",
+        "note": "probe"
+      },
+      "authorization": {
+        "status": "cleared",
+        "reference": "probe://auth",
+        "note": "probe"
+      },
+      "diagnostic": {}
+    },
+    "version": "v0002"
+  },
+  "v2_precheck": {
+    "state": "blocked",
+    "reason_code": "sample_version_mismatch",
+    "reason": "当前请求的资产版本与登记绑定的 asset_version 不一致；旧版本确认/诊断/授权不得复用于新版本，请为当前版本重新登记。",
+    "governance": {
+      "asset_id": "asset_8841f606099a",
+      "tracked": true,
+      "gate_applies": true,
+      "ok": false,
+      "status": "blocked",
+      "code": "sample_version_mismatch",
+      "message": "当前请求的资产版本与登记绑定的 asset_version 不一致；旧版本确认/诊断/授权不得复用于新版本，请为当前版本重新登记。",
+      "coverage_eligible": false,
+      "acceptance_eligible": false,
+      "diagnostic_eligible": false,
+      "blockers": [
+        "sample_version_mismatch",
+        "sample_category_unconfirmed"
+      ],
+      "blocker_details": [
+        {
+          "code": "sample_version_mismatch",
+          "label": "版本不匹配",
+          "message": "当前请求的资产版本与登记绑定的 asset_version 不一致；旧版本确认/诊断/授权不得复用于新版本，请为当前版本重新登记。"
+        },
+        {
+          "code": "sample_category_unconfirmed",
+          "label": "类别未确认",
+          "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+        }
+      ],
+      "recovery": {
+        "label": "为当前资产版本重新登记并确认来源授权",
+        "route": "/model/inspect",
+        "action": "open_governance",
+        "code": "sample_version_mismatch"
+      },
+      "sample": {
+        "sample_id": "probe.version.gate",
+        "path": "workspace:assets/asset_8841f606099a/source/v0002_probe.glb",
+        "sha256": "016f4e96e26d1c387d1c941bc16dea9c51fb89f8a72385c1307b1a41914e02b0",
+        "bytes": 180760,
+        "recorded_sha256": "308694018a42d2c2d6d4bf6710fea32bbc1e0d853a108534eff34a5a7df24c79",
+        "recorded_bytes": 180700,
+        "sha_matches_recorded": false,
+        "category": "farmer",
+        "category_status": "unconfirmed",
+        "effective_category": null,
+        "role": "wide_clothed_farmer",
+        "purpose": "acceptance_coverage",
+        "source": {
+          "status": "verified",
+          "reference": "probe://source",
+          "note": "probe"
+        },
+        "authorization": {
+          "status": "cleared",
+          "reference": "probe://auth",
+          "note": "probe"
+        },
+        "diagnostic_policy": "binding_required",
+        "requested_diagnostic_policy": "binding_required",
+        "diagnostic": {
+          "status": "invalidated_version_mismatch",
+          "rule_version": "was-test-asset-diagnostics-v1",
+          "reason": "登记绑定的资产版本与当前请求版本不一致；旧版本诊断/覆盖资格不得复用",
+          "content_sha256": "016f4e96e26d1c387d1c941bc16dea9c51fb89f8a72385c1307b1a41914e02b0",
+          "bytes": 180760
+        },
+        "diagnostics_reused": false,
+        "blockers": [
+          "sample_version_mismatch",
+          "sample_category_unconfirmed"
+        ],
+        "blocker_details": [
+          {
+            "code": "sample_version_mismatch",
+            "label": "版本不匹配",
+            "message": "当前请求的资产版本与登记绑定的 asset_version 不一致；旧版本确认/诊断/授权不得复用于新版本，请为当前版本重新登记。"
+          },
+          {
+            "code": "sample_category_unconfirmed",
+            "label": "类别未确认",
+            "message": "样本类别尚未由负责人确认，不能计入交付覆盖。"
+          }
+        ],
+        "recovery": {
+          "label": "为当前资产版本重新登记并确认来源授权",
+          "route": "/model/inspect",
+          "action": "open_governance",
+          "code": "sample_version_mismatch"
+        },
+        "coverage_eligible": false,
+        "acceptance_eligible": false,
+        "diagnostic_eligible": false,
+        "diagnostic_status": "invalidated_version_mismatch",
+        "binding_diagnostic": null,
+        "technical_metrics": {},
+        "asset_id": "asset_8841f606099a",
+        "asset_version": "v0002",
+        "registered_version": "v0001",
+        "origin": "registration",
+        "link_kind": "file"
+      },
+      "coverage_tags": [],
+      "ledger_summary": {
+        "catalog_paths": 9,
+        "total_records": 10,
+        "unique_sha256": 8,
+        "duplicate_groups": 2,
+        "duplicate_paths": 4,
+        "eligible_records": 0,
+        "acceptance_eligible_records": 0,
+        "diagnostic_eligible_records": 0,
+        "blocked_records": 10,
+        "coverage_requirements_total": 9,
+        "coverage_requirements_covered": 0,
+        "coverage_requirements_blocked": 9,
+        "diagnostic_requirements_total": 3,
+        "diagnostic_requirements_completed": 3,
+        "delivery_ready": false,
+        "blocker_counts": {
+          "sample_authorization_missing": 14,
+          "sample_category_conflict": 6,
+          "sample_category_unconfirmed": 14,
+          "sample_diagnostic_missing": 5,
+          "sample_duplicate_content": 6,
+          "sample_missing": 9,
+          "sample_purpose_not_coverage": 5,
+          "sample_source_missing": 14
+        }
+      },
+      "registration": {
+        "asset_id": "asset_8841f606099a",
+        "sample_id": "probe.version.gate",
+        "category": "farmer",
+        "role": "wide_clothed_farmer",
+        "purpose": "acceptance_coverage",
+        "diagnostic_policy": "binding_required",
+        "asset_version": "v0001",
+        "expected_sha256": "308694018a42d2c2d6d4bf6710fea32bbc1e0d853a108534eff34a5a7df24c79",
+        "expected_bytes": 180700,
+        "created_at": "2027-01-01T07:13:39Z",
+        "updated_at": "2027-01-01T07:13:39Z",
+        "source": {
+          "status": "verified",
+          "reference": "probe://source",
+          "note": "probe"
+        },
+        "authorization": {
+          "status": "cleared",
+          "reference": "probe://auth",
+          "note": "probe"
+        },
+        "diagnostic": {}
+      },
+      "version": "v0002"
+    }
+  },
+  "batch_create_status": 200,
+  "batch_row": {
+    "state": "blocked",
+    "reason_code": "sample_version_mismatch",
+    "governance_code": "sample_version_mismatch",
+    "governance_ok": false
+  },
+  "batch_execute": {
+    "status": 409,
+    "body": {
+      "detail": {
+        "code": "sample_version_mismatch",
+        "message": "当前请求的资产版本与登记绑定的 asset_version 不一致；旧版本确认/诊断/授权不得复用于新版本，请为当前版本重新登记。",
+        "details": {
+          "rows": [
+            {
+              "asset_id": "asset_8841f606099a",
+              "reason_code": "sample_version_mismatch",
+              "reason": "当前请求的资产版本与登记绑定的 asset_version 不一致；旧版本确认/诊断/授权不得复用于新版本，请为当前版本重新登记。",
+              "recovery": {
+                "label": "为当前资产版本重新登记并确认来源授权",
+                "route": "/model/inspect",
+                "action": "open_governance",
+                "code": "sample_version_mismatch"
+              }
+            }
+          ],
+          "recovery": {
+            "label": "为当前资产版本重新登记并确认来源授权",
+            "route": "/model/inspect",
+            "action": "open_governance",
+            "code": "sample_version_mismatch"
+          }
+        }
+      }
+    }
+  },
+  "jobs_after_execute": []
+}

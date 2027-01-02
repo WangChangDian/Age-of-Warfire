@@ -10,10 +10,15 @@ import { BoneOverlay, cloneBoneRestMap, type BonePickPart } from '../threeBoneOv
 import type { BoneRestMap, BoneTopologyFrame, Vec3 } from '../types'
 import {
   markModelDisposed,
+  markAnimationUpdate,
+  markRendererCreated,
+  markRendererDisposed,
+  markRenderFrame,
   markRenderLoopStarted,
   markRenderLoopStopped,
   markStaleModelDisposed,
 } from '../lifecycle'
+import { registerModelView, unregisterModelView, updateModelViewCache } from '../modelViewCache'
 
 const props = withDefaults(defineProps<{
   glbUrl?: string | null
@@ -29,6 +34,7 @@ const props = withDefaults(defineProps<{
   time?: number
   loop?: boolean
   speed?: number
+  inPlace?: boolean
   viewDirection?: string
   cameraDistance?: number
   cameraYaw?: number | null
@@ -58,6 +64,7 @@ const props = withDefaults(defineProps<{
   skeletonOpacity?: number
   showBoneLabels?: boolean
   modelOpacity?: number
+  cacheWhenInactive?: boolean
 }>(), {
   glbUrl: null,
   interactive: true,
@@ -72,6 +79,7 @@ const props = withDefaults(defineProps<{
   time: 0,
   loop: true,
   speed: 1,
+  inPlace: false,
   viewDirection: 'SE',
   cameraDistance: 0,
   cameraYaw: null,
@@ -101,6 +109,7 @@ const props = withDefaults(defineProps<{
   skeletonOpacity: 0.84,
   showBoneLabels: true,
   modelOpacity: 1,
+  cacheWhenInactive: true,
 })
 
 const emit = defineEmits<{
@@ -116,7 +125,20 @@ const emit = defineEmits<{
   (e: 'bone-change', value: { bones: BoneRestMap; commit: boolean; reason: string; bone: string; part: BonePickPart }): void
   (e: 'pose-state', value: Record<string, unknown>): void
   (e: 'pose-target', value: { target: Vec3 }): void
+  (e: 'clip-motion', value: Record<string, ClipMotionSummary>): void
 }>()
+
+interface ClipMotionSummary {
+  hasHorizontalRootMotion: boolean
+  maxHorizontalDisplacement: number
+  maxVerticalDisplacement: number
+  supported: boolean
+  reason: string
+  rootBones: string[]
+  rootTranslationTracks: number
+  rootRotationTracks: number
+  nonRootRotationTracks: number
+}
 
 const host = ref<HTMLDivElement | null>(null)
 const loading = ref(false)
@@ -126,6 +148,13 @@ const activeCameraDistance = ref(0)
 const clipNames = ref<string[]>([])
 const rafActive = ref(false)
 const lifecycleState = ref<'deactivated' | 'hidden' | 'offscreen' | 'idle' | 'running'>('idle')
+const modelLoadedAt = ref(0)
+const firstFrameAt = ref(0)
+const cameraYawDeg = ref(0)
+const cameraElevationDeg = ref(0)
+const viewerCacheId = `glb-viewer-${typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+  ? crypto.randomUUID()
+  : `${Date.now()}-${Math.random().toString(36).slice(2)}`}`
 
 let renderer: THREE.WebGLRenderer | null = null
 let scene: THREE.Scene | null = null
@@ -134,6 +163,14 @@ let controls: OrbitControls | null = null
 let mixer: THREE.AnimationMixer | null = null
 let activeAction: THREE.AnimationAction | null = null
 let actions = new Map<string, THREE.AnimationAction>()
+let rawClipList: THREE.AnimationClip[] = []
+let activeClipList: THREE.AnimationClip[] = []
+let bonesList: THREE.Bone[] = []
+let rootBoneNames: string[] = []
+let rootBonesByName = new Map<string, THREE.Bone>()
+let rootRestPositions = new Map<string, THREE.Vector3>()
+let restBoneQuaternions = new Map<string, THREE.Quaternion>()
+let clipMotionSummaries: Record<string, ClipMotionSummary> = {}
 let model: THREE.Object3D | null = null
 let boneOverlay: BoneOverlay | null = null
 let gridHelper: THREE.GridHelper | null = null
@@ -155,8 +192,15 @@ let inViewport = true
 let renderLoopActive = false
 let visibilityAttached = false
 let leasedBlobPath: string | null = null
+let leasedBlobUrl: string | null = null
 let loadedUrl: string | null = null
 let playbackPausedByInactive = false
+let sceneSuspended = false
+let mountedReady = false
+let activationSerial = 0
+let modelEstimatedBytes = 0
+let modelGeometryCount = 0
+let modelTextureCount = 0
 let brushCursor: THREE.Mesh | null = null
 let brushPainting = false
 let lastBrushAt = 0
@@ -181,6 +225,13 @@ let boneDrag: {
 let poseDrag: { pointerId: number; plane: THREE.Plane; startTarget: Vec3; chain: [string, string, string] } | null = null
 let boneClickCandidate: { pointerId: number; bone: string; part: BonePickPart; x: number; y: number } | null = null
 let hoveredBone: string | null = null
+let savedCameraState: {
+  position: [number, number, number]
+  target: [number, number, number]
+  near: number
+  far: number
+  distance: number
+} | null = null
 const modelMaterialOriginals = new Map<THREE.Material, { transparent: boolean; opacity: number; depthWrite: boolean }>()
 
 function loopAllowed(): boolean {
@@ -207,6 +258,11 @@ function stopRenderLoop(): void {
   }
   rafActive.value = false
   updateLifecycleState()
+}
+
+function scheduleRender(): void {
+  needsRender = true
+  if (componentActive && renderer && animateFrame && !renderLoopActive) syncRenderLoop()
 }
 
 function startRenderLoop(): void {
@@ -299,6 +355,7 @@ function releaseBlobLease(onlyGeneration?: number): void {
   if (!leasedBlobPath) return
   releaseCachedBlobUrl(leasedBlobPath)
   leasedBlobPath = null
+  leasedBlobUrl = null
 }
 
 function cancelPendingLoad(): void {
@@ -337,6 +394,39 @@ function disposeObjectTree(root: THREE.Object3D): void {
   }
 }
 
+function measureModelResources(root: THREE.Object3D): { bytes: number; geometries: number; textures: number } {
+  const geometries = new Set<THREE.BufferGeometry>()
+  const textures = new Set<THREE.Texture>()
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh
+    if (mesh.geometry) geometries.add(mesh.geometry)
+    const materials = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : []
+    for (const material of materials) {
+      for (const value of Object.values(material as unknown as Record<string, unknown>)) {
+        if (value instanceof THREE.Texture) textures.add(value)
+      }
+    }
+  })
+  let bytes = 0
+  for (const geometry of geometries) {
+    for (const attribute of Object.values(geometry.attributes)) {
+      const array = (attribute as { array?: ArrayBufferView }).array
+      if (array?.byteLength) bytes += array.byteLength
+    }
+    const indexArray = geometry.index?.array
+    if (indexArray?.byteLength) bytes += indexArray.byteLength
+  }
+  for (const texture of textures) {
+    const image = texture.image as { width?: number; height?: number } | undefined
+    if (Number(image?.width) > 0 && Number(image?.height) > 0) bytes += Number(image?.width) * Number(image?.height) * 4
+  }
+  return {
+    bytes: Math.max(0, Math.round(bytes)),
+    geometries: geometries.size,
+    textures: textures.size,
+  }
+}
+
 function disposeBoneOverlay(): void {
   boneOverlay?.dispose()
   boneOverlay = null
@@ -354,6 +444,14 @@ function clearModel(): void {
   }
   activeAction = null
   actions.clear()
+  rawClipList = []
+  activeClipList = []
+  bonesList = []
+  rootBoneNames = []
+  rootBonesByName.clear()
+  rootRestPositions.clear()
+  restBoneQuaternions.clear()
+  clipMotionSummaries = {}
   clipNames.value = []
   disposeBoneOverlay()
   if (model) {
@@ -362,6 +460,10 @@ function clearModel(): void {
     markModelDisposed()
   }
   model = null
+  modelEstimatedBytes = 0
+  modelGeometryCount = 0
+  modelTextureCount = 0
+  updateModelViewCache(viewerCacheId, { resident: false, estimatedBytes: 0, geometries: 0, textures: 0 })
   modelMaterialOriginals.clear()
   loadedUrl = null
   playbackPausedByInactive = false
@@ -369,7 +471,9 @@ function clearModel(): void {
   lastBrushPoint = null
   if (brushCursor) brushCursor.visible = false
   hasModel.value = false
-  needsRender = true
+  modelLoadedAt.value = 0
+  firstFrameAt.value = 0
+  scheduleRender()
 }
 
 function brushCursorRadius(): number {
@@ -381,7 +485,7 @@ function updateBrushCursor(point: THREE.Vector3 | null): void {
   if (!brushCursor) return
   if (!point || !props.weightBrush) {
     brushCursor.visible = false
-    needsRender = true
+    scheduleRender()
     return
   }
   brushCursor.position.copy(point)
@@ -389,7 +493,7 @@ function updateBrushCursor(point: THREE.Vector3 | null): void {
   brushCursor.visible = true
   const material = brushCursor.material as THREE.MeshBasicMaterial
   material.color.set(props.brushMode === 'subtract' ? 0xff8c55 : props.brushMode === 'smooth' ? 0x67d9ff : 0x65f0a6)
-  needsRender = true
+  scheduleRender()
 }
 
 function raycastBrush(event: PointerEvent): { point: THREE.Vector3; mesh: string } | null {
@@ -472,7 +576,7 @@ function applyInteractionMode(): void {
   controls.enableRotate = enabled
   controls.enableZoom = enabled
   if (!props.weightBrush || props.boneEdit) updateBrushCursor(null)
-  needsRender = true
+  scheduleRender()
 }
 
 function triangleCount(root: THREE.Object3D): { triangles: number; meshes: number } {
@@ -540,8 +644,49 @@ function applyCameraView(direction = 'SE'): void {
   controls.target.set(targetX, targetY, targetZ)
   controls.update()
   applyingExternalCamera = false
-  needsRender = true
+  captureCameraState()
+  scheduleRender()
 }
+
+function captureCameraState(): void {
+  if (!camera || !controls) return
+  const offset = camera.position.clone().sub(controls.target)
+  const distance = Math.max(0.001, offset.length())
+  const yaw = Math.atan2(offset.x, offset.z)
+  const elevation = Math.asin(Math.max(-1, Math.min(1, offset.y / distance)))
+  activeCameraDistance.value = distance
+  cameraYawDeg.value = THREE.MathUtils.radToDeg(yaw)
+  cameraElevationDeg.value = THREE.MathUtils.radToDeg(elevation)
+  savedCameraState = {
+    position: camera.position.toArray() as [number, number, number],
+    target: controls.target.toArray() as [number, number, number],
+    near: camera.near,
+    far: camera.far,
+    distance,
+  }
+}
+
+function restoreCameraState(): boolean {
+  if (!savedCameraState || !camera || !controls) return false
+  camera.position.fromArray(savedCameraState.position)
+  controls.target.fromArray(savedCameraState.target)
+  camera.near = savedCameraState.near
+  camera.far = savedCameraState.far
+  camera.updateProjectionMatrix()
+  controls.update()
+  activeCameraDistance.value = savedCameraState.distance
+  scheduleRender()
+  return true
+}
+
+function resetView(): boolean {
+  if (!camera || !controls || !hasModel.value) return false
+  savedCameraState = null
+  applyCameraView(props.viewDirection)
+  return true
+}
+
+defineExpose({ resetView })
 
 function applyBoneFocus(name: string | null | undefined): void {
   if (!name || !camera || !controls || !boneOverlay) return
@@ -566,7 +711,8 @@ function applyBoneFocus(name: string | null | undefined): void {
   camera.updateProjectionMatrix()
   controls.update()
   activeCameraDistance.value = distance
-  needsRender = true
+  captureCameraState()
+  scheduleRender()
 }
 
 function updateGrid(): void {
@@ -582,7 +728,7 @@ function updateGrid(): void {
     gridHelper.position.set(modelCenter.x, modelMinY - 0.001, modelCenter.z)
     scene.add(gridHelper)
   }
-  needsRender = true
+  scheduleRender()
 }
 
 function rebuildAxes(): void {
@@ -598,7 +744,7 @@ function rebuildAxes(): void {
     axesHelper.position.set(modelCenter.x, modelMinY, modelCenter.z)
     scene.add(axesHelper)
   }
-  needsRender = true
+  scheduleRender()
 }
 
 function applyBoneOverlayAppearance(): void {
@@ -611,7 +757,7 @@ function applyBoneOverlayAppearance(): void {
     showLabels: Boolean(props.showBoneLabels),
   })
   boneOverlay.setIsolation(props.boneIsolate && props.boneEdit ? (props.selectedBone || null) : null)
-  needsRender = true
+  scheduleRender()
 }
 
 function captureModelMaterials(): void {
@@ -643,7 +789,7 @@ function applyModelOpacity(): void {
     material.depthWrite = translucent ? false : original.depthWrite
     material.needsUpdate = true
   }
-  needsRender = true
+  scheduleRender()
 }
 
 function buildBoneOverlay(): void {
@@ -667,7 +813,7 @@ function buildBoneOverlay(): void {
   applyBoneOverlayAppearance()
   if (props.posePreview) applyPosePreview()
   emit('bones-ready', { base: ready.base, current: cloneBoneRestMap(editableRest || ready.current), frame: boneOverlay.getTopologyFrame() })
-  needsRender = true
+  scheduleRender()
 }
 
 function syncBoneOverlayRest(): void {
@@ -679,7 +825,7 @@ function syncBoneOverlayRest(): void {
     boneOverlay.setRestMode(false)
     boneOverlay.setRestOverride(props.boneRest, false)
   }
-  needsRender = true
+  scheduleRender()
 }
 
 function restoreBoneOverlayAnimation(): void {
@@ -694,6 +840,7 @@ function setClip(name: string | null | undefined, seekTime = props.time): void {
   if (!mixer || !actions.size) return
   if (props.posePreview) {
     if (activeAction) activeAction.paused = true
+    updateAnimationDiagnostics()
     return
   }
   const nextName = name && actions.has(name) ? name : clipNames.value[0]
@@ -705,7 +852,8 @@ function setClip(name: string | null | undefined, seekTime = props.time): void {
     activeAction = null
     emit('duration', next.getClip().duration)
     emit('time', Math.max(0, Math.min(seekTime || 0, next.getClip().duration)))
-    needsRender = true
+    scheduleRender()
+    updateAnimationDiagnostics()
     return
   }
   if (activeAction && activeAction !== next) activeAction.stop()
@@ -719,9 +867,11 @@ function setClip(name: string | null | undefined, seekTime = props.time): void {
   activeAction.time = Math.max(0, Math.min(seekTime || 0, next.getClip().duration))
   activeAction.paused = !props.playing || props.boneEdit
   activeAction.play()
+  mixer.update(0)
   emit('duration', next.getClip().duration)
   emit('time', activeAction.time)
-  needsRender = true
+  scheduleRender()
+  updateAnimationDiagnostics()
 }
 
 function updateBonePointer(event: PointerEvent): boolean {
@@ -940,7 +1090,7 @@ function applyPosePreview(): void {
     resetPoseBones()
     boneOverlay.setRestMode(Boolean(props.boneEdit))
     clearPoseDiagnostics()
-    needsRender = true
+    scheduleRender()
     return
   }
   boneOverlay.setRestMode(false)
@@ -982,7 +1132,7 @@ function applyPosePreview(): void {
       } : {}),
     })
     emit('pose-state', { ...reportBase, ok: true, bone: props.poseBone, rotation: [...rotation] })
-    needsRender = true
+    scheduleRender()
     return
   }
   const chain = props.poseIkChain
@@ -1073,7 +1223,7 @@ function applyPosePreview(): void {
     end: actualEnd,
     restDirty: false,
   })
-  needsRender = true
+  scheduleRender()
 }
 
 function modelSnapPoint(
@@ -1277,7 +1427,7 @@ function onBonePointerDown(event: PointerEvent): void {
     // Synthetic tests do not always implement pointer capture.
   }
   renderer.domElement.style.cursor = 'grabbing'
-  needsRender = true
+  scheduleRender()
 }
 
 function onBonePointerMove(event: PointerEvent): void {
@@ -1350,7 +1500,7 @@ function onBonePointerMove(event: PointerEvent): void {
       bone: boneDrag.bone,
       part: boneDrag.part,
     })
-    needsRender = true
+    scheduleRender()
     return
   }
   if (event.buttons !== 0) return
@@ -1359,7 +1509,7 @@ function onBonePointerMove(event: PointerEvent): void {
   if (nextHover !== hoveredBone) {
     hoveredBone = nextHover
     boneOverlay.setHovered(nextHover)
-    needsRender = true
+    scheduleRender()
   }
   renderer.domElement.style.cursor = nextHover ? (props.boneEdit ? 'grab' : 'pointer') : ''
 }
@@ -1388,7 +1538,7 @@ function cancelBoneDrag(pointerId?: number): void {
     bone: finished.bone,
     part: finished.part,
   })
-  needsRender = true
+  scheduleRender()
 }
 
 function cancelPoseDrag(pointerId?: number): void {
@@ -1405,7 +1555,7 @@ function cancelPoseDrag(pointerId?: number): void {
   }
   if (renderer) renderer.domElement.style.cursor = ''
   emit('pose-target', { target: [...finished.startTarget] as Vec3 })
-  needsRender = true
+  scheduleRender()
 }
 
 function onBonePointerCancel(event: PointerEvent): void {
@@ -1449,7 +1599,7 @@ function onBonePointerUp(event: PointerEvent): void {
       // Ignore synthetic pointer capture failures.
     }
     if (renderer) renderer.domElement.style.cursor = ''
-    needsRender = true
+    scheduleRender()
     return
   }
   if (boneDrag && event.pointerId === boneDrag.pointerId) {
@@ -1475,7 +1625,7 @@ function onBonePointerUp(event: PointerEvent): void {
         part: finished.part,
       })
     }
-    needsRender = true
+    scheduleRender()
     return
   }
   if (boneClickCandidate && event.pointerId === boneClickCandidate.pointerId) {
@@ -1493,22 +1643,223 @@ function onBonePointerLeave(): void {
   if (hoveredBone) {
     hoveredBone = null
     boneOverlay?.setHovered(null)
-    needsRender = true
+    scheduleRender()
   }
   if (renderer && !props.weightBrush) renderer.domElement.style.cursor = ''
 }
 
-async function loadModel(url: string): Promise<void> {
+function trackNodeName(track: THREE.KeyframeTrack): string {
+  try {
+    return THREE.PropertyBinding.parseTrackName(track.name).nodeName || ''
+  } catch {
+    return ''
+  }
+}
+
+function clipMotionSummary(clip: THREE.AnimationClip | null | undefined): ClipMotionSummary {
+  const roots = new Set(rootBoneNames)
+  let rootTranslationTracks = 0
+  let rootRotationTracks = 0
+  let nonRootRotationTracks = 0
+  let maxHorizontal = 0
+  let maxVertical = 0
+  let supported = true
+  let reason = ''
+  if (clip) {
+    for (const track of clip.tracks) {
+      const nodeName = trackNodeName(track)
+      const isRoot = roots.has(nodeName)
+      const isPosition = track.name.endsWith('.position')
+      const isRotation = track.name.endsWith('.quaternion') || track.name.endsWith('.rotation')
+      if (isRoot && isPosition) {
+        rootTranslationTracks += 1
+        const values = (track as THREE.VectorKeyframeTrack).values as ArrayLike<number> | undefined
+        if (!values || values.length < 3 || values.length % 3 !== 0) {
+          supported = false
+          reason = '根骨骼位移轨道格式无法安全处理'
+          continue
+        }
+        const baseX = Number(values[0])
+        const baseY = Number(values[1])
+        const baseZ = Number(values[2])
+        for (let index = 0; index < values.length; index += 3) {
+          const x = Number(values[index])
+          const y = Number(values[index + 1])
+          const z = Number(values[index + 2])
+          if (![x, y, z].every(Number.isFinite)) {
+            supported = false
+            reason = '根骨骼位移包含非有限数值'
+            break
+          }
+          maxHorizontal = Math.max(maxHorizontal, Math.hypot(x - baseX, z - baseZ))
+          maxVertical = Math.max(maxVertical, Math.abs(y - baseY))
+        }
+      } else if (isRoot && isRotation) {
+        rootRotationTracks += 1
+      } else if (!isRoot && isRotation) {
+        nonRootRotationTracks += 1
+      }
+    }
+  }
+  if (!supported && !reason) reason = '根骨骼位移动画无法安全去除'
+  return {
+    hasHorizontalRootMotion: supported && maxHorizontal > 1e-6,
+    maxHorizontalDisplacement: Number(maxHorizontal.toFixed(6)),
+    maxVerticalDisplacement: Number(maxVertical.toFixed(6)),
+    supported,
+    reason,
+    rootBones: [...rootBoneNames],
+    rootTranslationTracks,
+    rootRotationTracks,
+    nonRootRotationTracks,
+  }
+}
+
+function collectRigBones(root: THREE.Object3D): void {
+  const bones: THREE.Bone[] = []
+  root.traverse((obj) => {
+    if ((obj as THREE.Bone).isBone) bones.push(obj as THREE.Bone)
+  })
+  bonesList = bones
+  rootBoneNames = bones
+    .filter((bone) => !bone.parent || !(bone.parent as THREE.Bone).isBone)
+    .map((bone) => bone.name)
+  rootBonesByName = new Map()
+  rootRestPositions = new Map()
+  restBoneQuaternions = new Map()
+  for (const bone of bones) {
+    restBoneQuaternions.set(bone.name, bone.quaternion.clone())
+    if (rootBoneNames.includes(bone.name)) {
+      rootBonesByName.set(bone.name, bone)
+      rootRestPositions.set(bone.name, bone.position.clone())
+    }
+  }
+}
+
+function publishClipMotion(): void {
+  const summary: Record<string, ClipMotionSummary> = {}
+  for (const clip of rawClipList) summary[clip.name] = clipMotionSummary(clip)
+  clipMotionSummaries = summary
+  emit('clip-motion', summary)
+}
+
+function buildPreviewClip(clip: THREE.AnimationClip): THREE.AnimationClip {
+  if (!props.inPlace) return clip
+  const summary = clipMotionSummaries[clip.name] || clipMotionSummary(clip)
+  if (!summary.supported || !summary.hasHorizontalRootMotion) return clip
+  const roots = new Set(rootBoneNames)
+  const tracks = clip.tracks.map((track) => {
+    if (!track.name.endsWith('.position') || !roots.has(trackNodeName(track))) return track
+    const source = track as THREE.VectorKeyframeTrack
+    const values = Array.from(source.values as ArrayLike<number>)
+    if (values.length < 3 || values.length % 3 !== 0) return track
+    const baseX = Number(values[0])
+    const baseZ = Number(values[2])
+    for (let index = 0; index < values.length; index += 3) {
+      values[index] = baseX
+      values[index + 2] = baseZ
+    }
+    return new THREE.VectorKeyframeTrack(
+      source.name,
+      Array.from(source.times as ArrayLike<number>),
+      values,
+      source.getInterpolation(),
+    )
+  })
+  return new THREE.AnimationClip(clip.name, clip.duration, tracks, clip.blendMode)
+}
+
+function rebuildClipActions(preserveName?: string | null, preserveTime?: number): void {
+  if (!mixer || !model) return
+  const previousName = preserveName ?? (activeAction?.getClip().name || props.clipName || clipNames.value[0] || null)
+  const previousTime = preserveTime ?? (activeAction ? activeAction.time : props.time)
+  for (const action of actions.values()) action.stop()
+  for (const clip of activeClipList) mixer.uncacheClip(clip)
+  actions.clear()
+  activeClipList = []
+  activeAction = null
+  for (const raw of rawClipList) {
+    const effective = buildPreviewClip(raw)
+    activeClipList.push(effective)
+    actions.set(raw.name, mixer.clipAction(effective, model))
+  }
+  if (previousName) setClip(previousName, previousTime)
+  updateAnimationDiagnostics()
+}
+
+function updateAnimationDiagnostics(): void {
+  const root = host.value?.closest('.glb-viewer') as HTMLElement | null
+  if (!root) return
+  const activeName = activeAction?.getClip().name || props.clipName || ''
+  const rawClip = rawClipList.find((clip) => clip.name === activeName)
+  const rawSummary = rawClip ? clipMotionSummary(rawClip) : null
+  const effectiveSummary = activeAction ? clipMotionSummary(activeAction.getClip()) : null
+  root.dataset.animationClip = activeName
+  root.dataset.animationInPlace = props.inPlace ? 'true' : 'false'
+  root.dataset.animationInPlaceApplied = props.inPlace && Boolean(rawSummary?.supported) && Boolean(rawSummary?.hasHorizontalRootMotion) ? 'true' : 'false'
+  root.dataset.animationRootHorizontalMax = String(rawSummary?.maxHorizontalDisplacement ?? 0)
+  root.dataset.animationRootHorizontalEffective = String(effectiveSummary?.maxHorizontalDisplacement ?? 0)
+  root.dataset.animationRootBones = (rawSummary?.rootBones || []).join(',')
+  root.dataset.animationRootTranslationTracks = String(rawSummary?.rootTranslationTracks ?? 0)
+  root.dataset.animationRootRotationTracks = String(rawSummary?.rootRotationTracks ?? 0)
+  root.dataset.animationNonRootRotationTracks = String(rawSummary?.nonRootRotationTracks ?? 0)
+  if (activeAction) root.dataset.animationTime = activeAction.time.toFixed(4)
+  let rootHorizontalDelta = 0
+  let rootVerticalDelta = 0
+  let rootRotationDeg = 0
+  for (const name of rootBoneNames) {
+    const bone = rootBonesByName.get(name)
+    if (!bone) continue
+    const restPosition = rootRestPositions.get(name)
+    if (restPosition) {
+      rootHorizontalDelta = Math.max(rootHorizontalDelta, Math.hypot(bone.position.x - restPosition.x, bone.position.z - restPosition.z))
+      rootVerticalDelta = Math.max(rootVerticalDelta, Math.abs(bone.position.y - restPosition.y))
+    }
+    const restQuaternion = restBoneQuaternions.get(name)
+    if (restQuaternion) rootRotationDeg = Math.max(rootRotationDeg, THREE.MathUtils.radToDeg(bone.quaternion.angleTo(restQuaternion)))
+  }
+  let nonRootRotationDeg = 0
+  const rootSet = new Set(rootBoneNames)
+  for (const bone of bonesList) {
+    if (rootSet.has(bone.name)) continue
+    const restQuaternion = restBoneQuaternions.get(bone.name)
+    if (restQuaternion) {
+      nonRootRotationDeg = Math.max(nonRootRotationDeg, THREE.MathUtils.radToDeg(bone.quaternion.angleTo(restQuaternion)))
+    }
+  }
+  const firstRootBone = rootBoneNames.length ? rootBonesByName.get(rootBoneNames[0]) : null
+  if (firstRootBone) {
+    firstRootBone.updateWorldMatrix(true, false)
+    const rootWorld = new THREE.Vector3()
+    firstRootBone.getWorldPosition(rootWorld)
+    root.dataset.animationRootWorldY = rootWorld.y.toFixed(6)
+  }
+  root.dataset.animationRootHorizontalDelta = rootHorizontalDelta.toFixed(6)
+  root.dataset.animationRootVerticalDelta = rootVerticalDelta.toFixed(6)
+  root.dataset.animationRootRotationDeg = rootRotationDeg.toFixed(4)
+  root.dataset.animationNonRootRotationDeg = nonRootRotationDeg.toFixed(4)
+}
+
+async function loadModel(url: string, reuseExistingLease = false): Promise<void> {
   if (!componentActive || !scene || !url) return
   const generation = ++loadGeneration
-  releaseBlobLease()
+  const switchingModel = Boolean(leasedBlobPath && leasedBlobPath !== url)
+  if (switchingModel) savedCameraState = null
+  if (reuseExistingLease && leasedBlobPath === url && leasedBlobUrl) {
+    // Keep the existing Blob URL lease when a model was suspended by the
+    // viewer cache.  Reactivation must not re-fetch or create duplicate URLs.
+  } else {
+    releaseBlobLease()
+  }
   clearModel()
   syncRenderLoop()
   loading.value = true
   errorText.value = ''
   leasedBlobPath = url
   try {
-    const blobUrl = await acquireCachedBlobUrl(url)
+    const reuseUrl = reuseExistingLease && leasedBlobUrl ? leasedBlobUrl : null
+    const blobUrl = reuseUrl ?? await acquireCachedBlobUrl(url)
+    leasedBlobUrl = blobUrl
     if (!isCurrent(generation) || !componentActive) {
       releaseBlobLease(generation)
       return
@@ -1524,6 +1875,20 @@ async function loadModel(url: string): Promise<void> {
     model = gltf.scene
     model.name = 'WAS_Model'
     scene.add(model)
+    const measured = measureModelResources(model)
+    modelEstimatedBytes = measured.bytes
+    modelGeometryCount = measured.geometries
+    modelTextureCount = measured.textures
+    modelLoadedAt.value = performance.now()
+    firstFrameAt.value = 0
+    updateModelViewCache(viewerCacheId, {
+      active: componentActive,
+      resident: true,
+      suspended: false,
+      estimatedBytes: modelEstimatedBytes,
+      geometries: modelGeometryCount,
+      textures: modelTextureCount,
+    })
     captureModelMaterials()
     applyModelOpacity()
     const box = boxFor(model)
@@ -1531,14 +1896,28 @@ async function loadModel(url: string): Promise<void> {
     const size = box.getSize(new THREE.Vector3())
     modelRadius = Math.max(size.length() * 0.5, 0.75)
     modelMinY = box.min.y
+    const worldBoundsHost = host.value?.closest('.glb-viewer') as HTMLElement | null
+    if (worldBoundsHost) {
+      worldBoundsHost.dataset.modelWorldHeight = (box.max.y - box.min.y).toFixed(4)
+      worldBoundsHost.dataset.modelWorldMinY = box.min.y.toFixed(4)
+      worldBoundsHost.dataset.modelWorldMaxY = box.max.y.toFixed(4)
+    }
 
     mixer = new THREE.AnimationMixer(model)
-    clipNames.value = gltf.animations.map((clip, index) => clip.name || `clip_${index + 1}`)
-    actions.clear()
-    gltf.animations.forEach((clip, index) => {
-      const name = clip.name || `clip_${index + 1}`
-      actions.set(name, mixer!.clipAction(clip, model!))
+    rawClipList = gltf.animations.map((clip, index) => {
+      if (!clip.name) clip.name = `clip_${index + 1}`
+      return clip
     })
+    clipNames.value = rawClipList.map((clip) => clip.name)
+    collectRigBones(model)
+    publishClipMotion()
+    actions.clear()
+    activeClipList = []
+    for (const rawClip of rawClipList) {
+      const effectiveClip = buildPreviewClip(rawClip)
+      activeClipList.push(effectiveClip)
+      actions.set(rawClip.name, mixer.clipAction(effectiveClip, model))
+    }
     updateGrid()
     rebuildAxes()
     buildBoneOverlay()
@@ -1561,8 +1940,8 @@ async function loadModel(url: string): Promise<void> {
     emit('ready', { clips: clipNames.value, duration, bones, binds, ...counts })
     hasModel.value = true
     loading.value = false
-    applyCameraView(props.viewDirection)
-    needsRender = true
+    if (!restoreCameraState()) applyCameraView(props.viewDirection)
+    scheduleRender()
     syncRenderLoop()
   } catch (error) {
     if (!isCurrent(generation) || !componentActive) {
@@ -1571,6 +1950,14 @@ async function loadModel(url: string): Promise<void> {
     }
     if (isAbortError(error)) return
     clearModel()
+    updateModelViewCache(viewerCacheId, {
+      active: componentActive,
+      resident: false,
+      suspended: false,
+      estimatedBytes: 0,
+      geometries: 0,
+      textures: 0,
+    })
     syncRenderLoop()
     releaseBlobLease()
     loading.value = false
@@ -1590,7 +1977,7 @@ function applyWireframe(): void {
       if ('wireframe' in mat) mat.wireframe = props.wireframe
     }
   })
-  needsRender = true
+  scheduleRender()
 }
 
 function resize(): void {
@@ -1601,12 +1988,13 @@ function resize(): void {
   renderer.setSize(width, height, false)
   camera.aspect = width / height
   camera.updateProjectionMatrix()
-  needsRender = true
+  scheduleRender()
 }
 
 function initScene(): void {
-  if (!host.value) return
+  if (!host.value || renderer) return
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: props.compact })
+  markRendererCreated()
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -1626,6 +2014,7 @@ function initScene(): void {
   renderer.domElement.addEventListener('pointerup', onBonePointerUp)
   renderer.domElement.addEventListener('pointercancel', onBonePointerCancel)
   renderer.domElement.addEventListener('pointerleave', onBonePointerLeave)
+  window.addEventListener('keydown', onBoneKeyDown)
 
   scene = new THREE.Scene()
   camera = new THREE.PerspectiveCamera(38, 1, 0.02, 200)
@@ -1640,7 +2029,8 @@ function initScene(): void {
   controls.minDistance = 0.4
   controls.maxDistance = 50
   controls.addEventListener('change', () => {
-    needsRender = true
+    scheduleRender()
+    if (!applyingExternalCamera) captureCameraState()
     if (!applyingExternalCamera && controls && camera && props.cameraYaw != null && props.cameraElevation != null) {
       const offset = camera.position.clone().sub(controls.target)
       const distance = Math.max(0.001, offset.length())
@@ -1687,19 +2077,22 @@ function initScene(): void {
     }
     const delta = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000))
     lastFrame = now
-    if (controls) controls.update()
+    const controlsChanged = controls ? controls.update() : false
+    if (controlsChanged) scheduleRender()
     if (boneOverlay && camera && renderer) {
       boneOverlay.setSpatialView(camera, Math.max(1, renderer.domElement.clientHeight))
     }
-    if (mixer && activeAction && props.playing) {
+    if (mixer && activeAction && props.playing && !activeAction.paused) {
       const clip = activeAction.getClip()
       const before = activeAction.time
       mixer.update(delta * (props.speed || 1))
+      markAnimationUpdate()
       if (!props.loop && activeAction.time >= clip.duration - 0.001) {
         if (before < clip.duration - 0.001) emit('ended')
         activeAction.paused = true
       }
       emit('time', Math.min(activeAction.time, clip.duration))
+      updateAnimationDiagnostics()
       needsRender = true
     }
     if (boneOverlay && props.showSkeleton) boneOverlay.update(props.boneEdit)
@@ -1712,8 +2105,10 @@ function initScene(): void {
       )
     }
     if (props.selectedBone) updateSelectedBoneScreenDiagnostics()
-    if (renderer && scene && camera && (needsRender || props.playing || props.interactive && controls?.enableDamping)) {
+    if (renderer && scene && camera && needsRender) {
       renderer.render(scene, camera)
+      markRenderFrame()
+      if (!firstFrameAt.value) firstFrameAt.value = performance.now()
       needsRender = false
     }
     if (loopAllowed()) raf = requestAnimationFrame(animate)
@@ -1723,7 +2118,7 @@ function initScene(): void {
   updateLifecycleState()
 }
 
-function disposeScene(): void {
+function disposeScene(preserveBlobLease = false): void {
   loadGeneration += 1
   componentActive = false
   stopRenderLoop()
@@ -1732,7 +2127,7 @@ function disposeScene(): void {
   animateFrame = null
   resizeObserver?.disconnect()
   resizeObserver = null
-  releaseBlobLease()
+  if (!preserveBlobLease) releaseBlobLease()
   clearModel()
   if (gridHelper && scene) {
     scene.remove(gridHelper)
@@ -1763,19 +2158,43 @@ function disposeScene(): void {
   renderer?.domElement.removeEventListener('pointercancel', onBonePointerCancel)
   renderer?.domElement.removeEventListener('pointerleave', onBonePointerLeave)
   window.removeEventListener('keydown', onBoneKeyDown)
+  const hadRenderer = Boolean(renderer)
   renderer?.dispose()
   renderer?.forceContextLoss()
   renderer?.domElement.remove()
   renderer = null
+  if (hadRenderer) markRendererDisposed()
   scene = null
   camera = null
   updateLifecycleState()
 }
 
-function activateViewer(): void {
-  if (!renderer || !host.value) return
+function suspendViewerForCache(_reason: string): void {
+  captureCameraState()
+  sceneSuspended = true
+  disposeScene(true)
+}
+
+async function activateViewer(): Promise<void> {
+  const serial = ++activationSerial
   componentActive = true
   pageVisible = !document.hidden
+  updateModelViewCache(viewerCacheId, { active: true })
+  if (!renderer) {
+    await nextTick()
+    if (!componentActive || serial !== activationSerial) return
+    initScene()
+  }
+  if (!renderer || !host.value) return
+  if (sceneSuspended) {
+    sceneSuspended = false
+    updateModelViewCache(viewerCacheId, { suspended: false })
+    attachVisibilityListener()
+    attachIntersectionObserver()
+    if (props.glbUrl) await loadModel(props.glbUrl, true)
+    else syncRenderLoop()
+    return
+  }
   attachVisibilityListener()
   attachIntersectionObserver()
   if (!props.glbUrl) {
@@ -1797,9 +2216,9 @@ function activateViewer(): void {
     applyWireframe()
     applyInteractionMode()
     if (!props.posePreview) setClip(props.clipName, props.time)
-    applyCameraView(props.viewDirection)
+    if (!restoreCameraState()) applyCameraView(props.viewDirection)
   }
-  needsRender = true
+  scheduleRender()
   syncRenderLoop()
 }
 
@@ -1833,13 +2252,18 @@ watch(() => props.playing, (playing) => {
   } else {
     activeAction.paused = true
   }
-  needsRender = true
+  scheduleRender()
 })
 watch(() => props.loop, () => {
   if (componentActive) setClip(props.clipName, activeAction?.time ?? props.time)
 })
 watch(() => props.speed, (speed) => {
   if (componentActive) activeAction?.setEffectiveTimeScale(speed || 1)
+})
+watch(() => props.inPlace, () => {
+  if (!componentActive || !mixer || !rawClipList.length) return
+  rebuildClipActions()
+  scheduleRender()
 })
 watch(() => props.time, (value) => {
   if (!componentActive || !activeAction) return
@@ -1848,7 +2272,8 @@ watch(() => props.time, (value) => {
     activeAction.time = target
     mixer?.update(0)
     emit('time', target)
-    needsRender = true
+    updateAnimationDiagnostics()
+    scheduleRender()
   }
 })
 watch(() => props.showGrid, () => { if (componentActive) updateGrid() })
@@ -1860,12 +2285,12 @@ watch(() => props.selectedBone, () => {
   if (!componentActive || !boneOverlay) return
   boneOverlay.setSelected(props.selectedBone || null)
   if (props.boneIsolate && props.boneEdit) boneOverlay.setIsolation(props.selectedBone || null)
-  needsRender = true
+  scheduleRender()
 })
 watch(() => props.boneIsolate, (isolate) => {
   if (!componentActive || !boneOverlay) return
   boneOverlay.setIsolation(isolate && props.boneEdit ? (props.selectedBone || null) : null)
-  needsRender = true
+  scheduleRender()
 })
 watch(
   () => [
@@ -1898,7 +2323,7 @@ watch(
         restoreBoneOverlayAnimation()
         setClip(props.clipName, props.time)
       }
-      needsRender = true
+      scheduleRender()
     }
   },
 )
@@ -1926,7 +2351,7 @@ watch(() => props.boneEdit, (editing) => {
   }
   applyInteractionMode()
   applyBoneOverlayAppearance()
-  needsRender = true
+  scheduleRender()
 })
 watch(() => props.boneRest, () => {
   if (!componentActive || !boneOverlay) return
@@ -1934,7 +2359,7 @@ watch(() => props.boneRest, () => {
   else {
     boneOverlay.setRestMode(false)
     boneOverlay.setRestOverride(props.boneRest, false)
-    needsRender = true
+    scheduleRender()
   }
 })
 watch(() => props.wireframe, () => { if (componentActive) applyWireframe() })
@@ -1953,10 +2378,12 @@ watch(() => [props.brushRadius, props.brushMode], () => {
 })
 
 onActivated(() => {
-  activateViewer()
+  if (mountedReady) void activateViewer()
 })
 
 onDeactivated(() => {
+  activationSerial += 1
+  captureCameraState()
   componentActive = false
   stopRenderLoop()
   pausePlaybackForInactive()
@@ -1966,32 +2393,77 @@ onDeactivated(() => {
     // Abort an in-flight download when the tab is hidden; a fully loaded model keeps
     // its shared blob lease so reactivation can reuse the cached viewer without re-fetch.
     cancelPendingLoad()
+    if (!model) {
+      // A cancelled half-load must not leave an idle WebGL context/renderer behind.
+      sceneSuspended = true
+      updateModelViewCache(viewerCacheId, {
+        active: false,
+        resident: false,
+        suspended: true,
+        estimatedBytes: 0,
+        geometries: 0,
+        textures: 0,
+      })
+      disposeScene(true)
+      updateLifecycleState()
+      return
+    }
   }
+  const resident = Boolean(model && renderer) && !sceneSuspended
+  if (!props.cacheWhenInactive) {
+    sceneSuspended = true
+    updateModelViewCache(viewerCacheId, {
+      active: false,
+      resident: false,
+      suspended: true,
+      estimatedBytes: 0,
+      geometries: 0,
+      textures: 0,
+    })
+    disposeScene(true)
+    updateLifecycleState()
+    return
+  }
+  updateModelViewCache(viewerCacheId, {
+    active: false,
+    resident,
+    estimatedBytes: resident ? modelEstimatedBytes : 0,
+    geometries: resident ? modelGeometryCount : 0,
+    textures: resident ? modelTextureCount : 0,
+  })
   updateLifecycleState()
 })
 
 onMounted(async () => {
   componentActive = true
   pageVisible = !document.hidden
-  window.addEventListener('keydown', onBoneKeyDown)
+  registerModelView(viewerCacheId, suspendViewerForCache)
+  updateModelViewCache(viewerCacheId, { active: true })
   attachVisibilityListener()
   await nextTick()
+  if (!componentActive) {
+    mountedReady = true
+    return
+  }
   initScene()
+  mountedReady = true
   attachIntersectionObserver()
   if (props.glbUrl) await loadModel(props.glbUrl)
   else syncRenderLoop()
 })
 
 onBeforeUnmount(() => {
+  activationSerial += 1
   componentActive = false
   disposeScene()
   detachVisibilityListener()
   detachIntersectionObserver()
+  unregisterModelView(viewerCacheId)
 })
 </script>
 
 <template>
-  <div class="glb-viewer" :class="{ 'is-compact': compact, 'is-checker': checker, 'is-loading': loading, 'is-brush': weightBrush, 'is-bone-edit': boneEdit }" :data-raf-active="rafActive ? 'true' : 'false'" :data-lifecycle="lifecycleState" :data-camera-distance="activeCameraDistance.toFixed(4)" :data-align-feet="alignFeet ? 'true' : 'false'" :data-weight-brush="weightBrush ? 'true' : 'false'" :data-bone-edit="boneEdit ? 'true' : 'false'" :data-skeleton-xray="skeletonXray ? 'true' : 'false'" :data-model-opacity="Number(modelOpacity).toFixed(2)">
+  <div class="glb-viewer" :class="{ 'is-compact': compact, 'is-checker': checker, 'is-loading': loading, 'is-brush': weightBrush, 'is-bone-edit': boneEdit }" :data-has-model="hasModel ? 'true' : 'false'" :data-model-loaded-at="modelLoadedAt ? modelLoadedAt.toFixed(2) : ''" :data-first-frame-at="firstFrameAt ? firstFrameAt.toFixed(2) : ''" :data-raf-active="rafActive ? 'true' : 'false'" :data-lifecycle="lifecycleState" :data-camera-distance="activeCameraDistance.toFixed(4)" :data-camera-yaw-deg="cameraYawDeg.toFixed(3)" :data-camera-elevation-deg="cameraElevationDeg.toFixed(3)" :data-align-feet="alignFeet ? 'true' : 'false'" :data-weight-brush="weightBrush ? 'true' : 'false'" :data-bone-edit="boneEdit ? 'true' : 'false'" :data-skeleton-xray="skeletonXray ? 'true' : 'false'" :data-model-opacity="Number(modelOpacity).toFixed(2)">
     <div ref="host" class="glb-canvas-host" />
     <div v-if="showAxes && !compact" class="axis-gizmo" aria-hidden="true">
       <svg viewBox="0 0 72 60">

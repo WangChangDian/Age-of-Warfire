@@ -1,0 +1,1960 @@
+{
+  "ok": true,
+  "source_glb": "/private/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_r11_b7_real_probe_o6gq6twp/workspace/jobs/job_8636aacffb2e/composed.glb",
+  "project_dir": "/private/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_r11_b7_real_probe_o6gq6twp/workspace/jobs/job_8636aacffb2e/godot_mount/godot_mount_project",
+  "steps": [
+    {
+      "name": "import",
+      "returncode": 0,
+      "stderr_tail": "is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\nWhile attempting to print an error, another error was printed:\nERROR: Condition \"p_image.is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\nERROR: Condition \"p_image.is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\nWhile attempting to print an error, another error was printed:\nERROR: Condition \"p_image.is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\n"
+    },
+    {
+      "name": "verify",
+      "returncode": 0,
+      "stdout_tail": "d_turn_deg\":359.432661088621,\"step_count\":24,\"total_turn_deg\":359.432661088621},\"wheel_R\":{\"action\":\"chariot_roll\",\"axis\":[1.0,-0.00000241103884945915,0.000000482207724417094],\"axis_consistent\":true,\"axis_max_deviation_deg\":0.0,\"bone\":\"wheel_R\",\"canonical_axis\":[1.0,-0.00000096441783625778,-0.0000028932533950865],\"clip\":\"chariot_roll\",\"direction\":1,\"direction_consistent\":true,\"expected_roll_ratio\":1.0,\"max_angle_deg\":359.431895422627,\"roll_ratio\":0.999997869792934,\"rotation_track_keys\":19,\"sample_count\":25,\"side\":\"R\",\"signed_turn_deg\":359.431895422627,\"step_count\":24,\"total_turn_deg\":359.431895422627}},\"wheel_verification\":{\"action\":\"chariot_roll\",\"all_wheels_same_action\":true,\"axis_consistent\":true,\"axis_space\":\"bone_pose\",\"axis_tolerance_deg\":5.0,\"clip\":\"chariot_roll\",\"direction_consistent\":true,\"errors\":[],\"expected_roll_ratios\":{\"wheel_R|wheel_L\":1.0},\"left_right\":{\"action\":\"chariot_roll\",\"axis_ok\":true,\"checked\":true,\"direction_ok\":true,\"expected_roll_ratio\":1.0,\"left_bone\":\"wheel_L\",\"ok\":true,\"right_bone\":\"wheel_R\",\"roll_ratio\":0.999997869792934,\"roll_ratio_ok\":true,\"same_action\":true,\"sync_max_error_deg\":0.000765665994322262,\"sync_ok\":true,\"sync_tolerance_deg\":3.59432661088621},\"ok\":true,\"required\":true,\"roll_ratio_ok\":true,\"roll_ratio_tolerance\":0.02,\"roll_ratios\":{\"wheel_R|wheel_L\":0.999997869792934},\"sample_count\":25,\"sync_max_error_deg\":0.000765665994322262,\"sync_ok\":true,\"sync_tolerance_deg\":3.59432661088621,\"wheels\":{\"wheel_L\":{\"action\":\"chariot_roll\",\"axis\":[1.0,-0.00000096441783625778,-0.0000028932533950865],\"axis_consistent\":true,\"axis_max_deviation_deg\":0.0,\"bone\":\"wheel_L\",\"canonical_axis\":[1.0,-0.00000096441783625778,-0.0000028932533950865],\"clip\":\"chariot_roll\",\"direction\":1,\"direction_consistent\":true,\"expected_roll_ratio\":1.0,\"max_angle_deg\":359.432661088621,\"roll_ratio\":1.0,\"rotation_track_keys\":19,\"sample_count\":25,\"side\":\"L\",\"signed_turn_deg\":359.432661088621,\"step_count\":24,\"total_turn_deg\":359.432661088621},\"wheel_R\":{\"action\":\"chariot_roll\",\"axis\":[1.0,-0.00000241103884945915,0.000000482207724417094],\"axis_consistent\":true,\"axis_max_deviation_deg\":0.0,\"bone\":\"wheel_R\",\"canonical_axis\":[1.0,-0.00000096441783625778,-0.0000028932533950865],\"clip\":\"chariot_roll\",\"direction\":1,\"direction_consistent\":true,\"expected_roll_ratio\":1.0,\"max_angle_deg\":359.431895422627,\"roll_ratio\":0.999997869792934,\"rotation_track_keys\":19,\"sample_count\":25,\"side\":\"R\",\"signed_turn_deg\":359.431895422627,\"step_count\":24,\"total_turn_deg\":359.431895422627}}}}\n",
+      "stderr_tail": ""
+    }
+  ],
+  "errors": [],
+  "godot_result": {
+    "bone_count": 42,
+    "bone_names": [
+      "root",
+      "chassis",
+      "ProbeSkeleton",
+      "hips",
+      "spine",
+      "clavicle.L",
+      "upper_arm.L",
+      "forearm.L",
+      "hand.L",
+      "clavicle.R",
+      "upper_arm.R",
+      "forearm.R",
+      "hand.R",
+      "neck",
+      "head",
+      "thigh.L",
+      "shin.L",
+      "foot.L",
+      "thigh.R",
+      "shin.R",
+      "foot.R",
+      "ProbeSkeleton.001",
+      "hips_2",
+      "spine_2",
+      "clavicle.L_2",
+      "upper_arm.L_2",
+      "forearm.L_2",
+      "hand.L_2",
+      "clavicle.R_2",
+      "upper_arm.R_2",
+      "forearm.R_2",
+      "hand.R_2",
+      "neck_2",
+      "head_2",
+      "thigh.L_2",
+      "shin.L_2",
+      "foot.L_2",
+      "thigh.R_2",
+      "shin.R_2",
+      "foot.R_2",
+      "wheel_L",
+      "wheel_R"
+    ],
+    "clips": [
+      "chariot_idle",
+      "chariot_roll",
+      "rider_seat_0_elbow_test",
+      "rider_seat_1_elbow_test"
+    ],
+    "errors": [],
+    "expected_wheel_specs": [
+      {
+        "bone": "wheel_L",
+        "radius": 1.0,
+        "side": "L"
+      },
+      {
+        "bone": "wheel_R",
+        "radius": 1.0,
+        "side": "R"
+      }
+    ],
+    "meshes": 3,
+    "ok": true,
+    "players": 1,
+    "rider_action_checks": {
+      "seat_0": {
+        "bone_tracks": 15,
+        "clip": "rider_seat_0_elbow_test",
+        "expected_pose": "standing_chariot",
+        "other_rider_upper_body_max_motion_deg": 0.0,
+        "pose_max_delta_deg": {
+          "shin.L": 8.00005336767377,
+          "shin.R": 8.00005336767377,
+          "thigh.L": 10.7684640805189,
+          "thigh.R": 10.7684640805189
+        },
+        "pose_min_delta_deg": 8.00005336767377,
+        "pose_sample_angles_deg": {
+          "shin.L": [
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377
+          ],
+          "shin.R": [
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377
+          ],
+          "thigh.L": [
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189
+          ],
+          "thigh.R": [
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189
+          ]
+        },
+        "pose_sample_max_error_deg": 9.83676737682515e-05,
+        "pose_samples_checked": true,
+        "pose_samples_ok": true,
+        "pose_transform_applied": true,
+        "position_3d_tracks": 0,
+        "root_hips_nonconstant_position_tracks": 0,
+        "root_hips_position_tracks": 0,
+        "root_motion_max_displacement_m": 0.0,
+        "rotation_3d_tracks": 15,
+        "sampled_frames": 25,
+        "scale_3d_tracks": 0,
+        "seat_id": "seat_0",
+        "seats": {
+          "seat_0": {
+            "root_hips": {
+              "hips": {
+                "max_displacement_m": 0.0,
+                "net_displacement_m": 0.0
+              }
+            },
+            "root_hips_max_displacement_m": 0.0,
+            "root_hips_max_net_displacement_m": 0.0,
+            "upper_body": {
+              "clavicle.L": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "clavicle.R": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "forearm.L": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "forearm.R": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 62.5925912144272
+              },
+              "hand.L": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "hand.R": {
+                "max_position_delta_m": 0.259731829166412,
+                "max_rotation_deg": 62.5925912144272
+              },
+              "head": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "neck": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "spine": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "upper_arm.L": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "upper_arm.R": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              }
+            },
+            "upper_body_moving_bones": [
+              "forearm.R",
+              "hand.R"
+            ]
+          },
+          "seat_1": {
+            "root_hips": {
+              "hips_2": {
+                "max_displacement_m": 0.0,
+                "net_displacement_m": 0.0
+              }
+            },
+            "root_hips_max_displacement_m": 0.0,
+            "root_hips_max_net_displacement_m": 0.0,
+            "upper_body": {
+              "clavicle.L_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "clavicle.R_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "forearm.L_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "forearm.R_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "hand.L_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "hand.R_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "head_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "neck_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "spine_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "upper_arm.L_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "upper_arm.R_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              }
+            },
+            "upper_body_moving_bones": []
+          }
+        },
+        "target_seat_bind_names": [
+          "hips",
+          "spine",
+          "clavicle.L",
+          "upper_arm.L",
+          "forearm.L",
+          "hand.L",
+          "clavicle.R",
+          "upper_arm.R",
+          "forearm.R",
+          "hand.R",
+          "neck",
+          "head",
+          "thigh.L",
+          "shin.L",
+          "foot.L",
+          "thigh.R",
+          "shin.R",
+          "foot.R"
+        ],
+        "target_seat_nonconstant_upper_tracks": 1,
+        "target_seat_rotation_tracks": 6,
+        "target_seat_tracks": [
+          {
+            "base_bone_name": "clavicle.R",
+            "bone_index": 9,
+            "bone_name": "clavicle.R",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "forearm.R",
+            "bone_index": 11,
+            "bone_name": "forearm.R",
+            "keys": 16,
+            "nonconstant": true,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "thigh.L",
+            "bone_index": 15,
+            "bone_name": "thigh.L",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "shin.L",
+            "bone_index": 16,
+            "bone_name": "shin.L",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "thigh.R",
+            "bone_index": 18,
+            "bone_name": "thigh.R",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "shin.R",
+            "bone_index": 19,
+            "bone_name": "shin.R",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          }
+        ],
+        "track_count": 15,
+        "upper_body_max_motion_deg": 62.5925912144272,
+        "upper_body_moving_bones": [
+          "forearm.R",
+          "hand.R"
+        ]
+      },
+      "seat_1": {
+        "bone_tracks": 15,
+        "clip": "rider_seat_1_elbow_test",
+        "expected_pose": "standing_chariot",
+        "other_rider_upper_body_max_motion_deg": 0.0,
+        "pose_max_delta_deg": {
+          "shin.L": 8.00005336767377,
+          "shin.R": 8.00005336767377,
+          "thigh.L": 10.7684640805189,
+          "thigh.R": 10.7684640805189
+        },
+        "pose_min_delta_deg": 8.00005336767377,
+        "pose_sample_angles_deg": {
+          "shin.L": [
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377
+          ],
+          "shin.R": [
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377
+          ],
+          "thigh.L": [
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189
+          ],
+          "thigh.R": [
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189
+          ]
+        },
+        "pose_sample_max_error_deg": 9.83676737682515e-05,
+        "pose_samples_checked": true,
+        "pose_samples_ok": true,
+        "pose_transform_applied": true,
+        "position_3d_tracks": 0,
+        "root_hips_nonconstant_position_tracks": 0,
+        "root_hips_position_tracks": 0,
+        "root_motion_max_displacement_m": 0.0,
+        "rotation_3d_tracks": 15,
+        "sampled_frames": 25,
+        "scale_3d_tracks": 0,
+        "seat_id": "seat_1",
+        "seats": {
+          "seat_0": {
+            "root_hips": {
+              "hips": {
+                "max_displacement_m": 0.0,
+                "net_displacement_m": 0.0
+              }
+            },
+            "root_hips_max_displacement_m": 0.0,
+            "root_hips_max_net_displacement_m": 0.0,
+            "upper_body": {
+              "clavicle.L": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "clavicle.R": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "forearm.L": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "forearm.R": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "hand.L": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "hand.R": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "head": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "neck": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "spine": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "upper_arm.L": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "upper_arm.R": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              }
+            },
+            "upper_body_moving_bones": []
+          },
+          "seat_1": {
+            "root_hips": {
+              "hips_2": {
+                "max_displacement_m": 0.0,
+                "net_displacement_m": 0.0
+              }
+            },
+            "root_hips_max_displacement_m": 0.0,
+            "root_hips_max_net_displacement_m": 0.0,
+            "upper_body": {
+              "clavicle.L_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "clavicle.R_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "forearm.L_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "forearm.R_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 62.5925912144272
+              },
+              "hand.L_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "hand.R_2": {
+                "max_position_delta_m": 0.259731829166412,
+                "max_rotation_deg": 62.5925912144272
+              },
+              "head_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "neck_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "spine_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "upper_arm.L_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "upper_arm.R_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              }
+            },
+            "upper_body_moving_bones": [
+              "forearm.R_2",
+              "hand.R_2"
+            ]
+          }
+        },
+        "target_seat_bind_names": [
+          "hips_2",
+          "spine_2",
+          "clavicle.L_2",
+          "upper_arm.L_2",
+          "forearm.L_2",
+          "hand.L_2",
+          "clavicle.R_2",
+          "upper_arm.R_2",
+          "forearm.R_2",
+          "hand.R_2",
+          "neck_2",
+          "head_2",
+          "thigh.L_2",
+          "shin.L_2",
+          "foot.L_2",
+          "thigh.R_2",
+          "shin.R_2",
+          "foot.R_2"
+        ],
+        "target_seat_nonconstant_upper_tracks": 1,
+        "target_seat_rotation_tracks": 6,
+        "target_seat_tracks": [
+          {
+            "base_bone_name": "clavicle.R",
+            "bone_index": 28,
+            "bone_name": "clavicle.R_2",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "forearm.R",
+            "bone_index": 30,
+            "bone_name": "forearm.R_2",
+            "keys": 16,
+            "nonconstant": true,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "thigh.L",
+            "bone_index": 34,
+            "bone_name": "thigh.L_2",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "shin.L",
+            "bone_index": 35,
+            "bone_name": "shin.L_2",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "thigh.R",
+            "bone_index": 37,
+            "bone_name": "thigh.R_2",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "shin.R",
+            "bone_index": 38,
+            "bone_name": "shin.R_2",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          }
+        ],
+        "track_count": 15,
+        "upper_body_max_motion_deg": 62.5925912144272,
+        "upper_body_moving_bones": [
+          "forearm.R_2",
+          "hand.R_2"
+        ]
+      }
+    },
+    "rider_action_checks_by_clip": {
+      "rider_seat_0_elbow_test": {
+        "bone_tracks": 15,
+        "clip": "rider_seat_0_elbow_test",
+        "expected_pose": "standing_chariot",
+        "other_rider_upper_body_max_motion_deg": 0.0,
+        "pose_max_delta_deg": {
+          "shin.L": 8.00005336767377,
+          "shin.R": 8.00005336767377,
+          "thigh.L": 10.7684640805189,
+          "thigh.R": 10.7684640805189
+        },
+        "pose_min_delta_deg": 8.00005336767377,
+        "pose_sample_angles_deg": {
+          "shin.L": [
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377
+          ],
+          "shin.R": [
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377
+          ],
+          "thigh.L": [
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189
+          ],
+          "thigh.R": [
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189
+          ]
+        },
+        "pose_sample_max_error_deg": 9.83676737682515e-05,
+        "pose_samples_checked": true,
+        "pose_samples_ok": true,
+        "pose_transform_applied": true,
+        "position_3d_tracks": 0,
+        "root_hips_nonconstant_position_tracks": 0,
+        "root_hips_position_tracks": 0,
+        "root_motion_max_displacement_m": 0.0,
+        "rotation_3d_tracks": 15,
+        "sampled_frames": 25,
+        "scale_3d_tracks": 0,
+        "seat_id": "seat_0",
+        "seats": {
+          "seat_0": {
+            "root_hips": {
+              "hips": {
+                "max_displacement_m": 0.0,
+                "net_displacement_m": 0.0
+              }
+            },
+            "root_hips_max_displacement_m": 0.0,
+            "root_hips_max_net_displacement_m": 0.0,
+            "upper_body": {
+              "clavicle.L": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "clavicle.R": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "forearm.L": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "forearm.R": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 62.5925912144272
+              },
+              "hand.L": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "hand.R": {
+                "max_position_delta_m": 0.259731829166412,
+                "max_rotation_deg": 62.5925912144272
+              },
+              "head": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "neck": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "spine": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "upper_arm.L": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "upper_arm.R": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              }
+            },
+            "upper_body_moving_bones": [
+              "forearm.R",
+              "hand.R"
+            ]
+          },
+          "seat_1": {
+            "root_hips": {
+              "hips_2": {
+                "max_displacement_m": 0.0,
+                "net_displacement_m": 0.0
+              }
+            },
+            "root_hips_max_displacement_m": 0.0,
+            "root_hips_max_net_displacement_m": 0.0,
+            "upper_body": {
+              "clavicle.L_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "clavicle.R_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "forearm.L_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "forearm.R_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "hand.L_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "hand.R_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "head_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "neck_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "spine_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "upper_arm.L_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "upper_arm.R_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              }
+            },
+            "upper_body_moving_bones": []
+          }
+        },
+        "target_seat_bind_names": [
+          "hips",
+          "spine",
+          "clavicle.L",
+          "upper_arm.L",
+          "forearm.L",
+          "hand.L",
+          "clavicle.R",
+          "upper_arm.R",
+          "forearm.R",
+          "hand.R",
+          "neck",
+          "head",
+          "thigh.L",
+          "shin.L",
+          "foot.L",
+          "thigh.R",
+          "shin.R",
+          "foot.R"
+        ],
+        "target_seat_nonconstant_upper_tracks": 1,
+        "target_seat_rotation_tracks": 6,
+        "target_seat_tracks": [
+          {
+            "base_bone_name": "clavicle.R",
+            "bone_index": 9,
+            "bone_name": "clavicle.R",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "forearm.R",
+            "bone_index": 11,
+            "bone_name": "forearm.R",
+            "keys": 16,
+            "nonconstant": true,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "thigh.L",
+            "bone_index": 15,
+            "bone_name": "thigh.L",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "shin.L",
+            "bone_index": 16,
+            "bone_name": "shin.L",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "thigh.R",
+            "bone_index": 18,
+            "bone_name": "thigh.R",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "shin.R",
+            "bone_index": 19,
+            "bone_name": "shin.R",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          }
+        ],
+        "track_count": 15,
+        "upper_body_max_motion_deg": 62.5925912144272,
+        "upper_body_moving_bones": [
+          "forearm.R",
+          "hand.R"
+        ]
+      },
+      "rider_seat_1_elbow_test": {
+        "bone_tracks": 15,
+        "clip": "rider_seat_1_elbow_test",
+        "expected_pose": "standing_chariot",
+        "other_rider_upper_body_max_motion_deg": 0.0,
+        "pose_max_delta_deg": {
+          "shin.L": 8.00005336767377,
+          "shin.R": 8.00005336767377,
+          "thigh.L": 10.7684640805189,
+          "thigh.R": 10.7684640805189
+        },
+        "pose_min_delta_deg": 8.00005336767377,
+        "pose_sample_angles_deg": {
+          "shin.L": [
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377
+          ],
+          "shin.R": [
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377,
+            8.00005336767377
+          ],
+          "thigh.L": [
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189
+          ],
+          "thigh.R": [
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189,
+            10.7684640805189
+          ]
+        },
+        "pose_sample_max_error_deg": 9.83676737682515e-05,
+        "pose_samples_checked": true,
+        "pose_samples_ok": true,
+        "pose_transform_applied": true,
+        "position_3d_tracks": 0,
+        "root_hips_nonconstant_position_tracks": 0,
+        "root_hips_position_tracks": 0,
+        "root_motion_max_displacement_m": 0.0,
+        "rotation_3d_tracks": 15,
+        "sampled_frames": 25,
+        "scale_3d_tracks": 0,
+        "seat_id": "seat_1",
+        "seats": {
+          "seat_0": {
+            "root_hips": {
+              "hips": {
+                "max_displacement_m": 0.0,
+                "net_displacement_m": 0.0
+              }
+            },
+            "root_hips_max_displacement_m": 0.0,
+            "root_hips_max_net_displacement_m": 0.0,
+            "upper_body": {
+              "clavicle.L": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "clavicle.R": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "forearm.L": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "forearm.R": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "hand.L": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "hand.R": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "head": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "neck": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "spine": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "upper_arm.L": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "upper_arm.R": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              }
+            },
+            "upper_body_moving_bones": []
+          },
+          "seat_1": {
+            "root_hips": {
+              "hips_2": {
+                "max_displacement_m": 0.0,
+                "net_displacement_m": 0.0
+              }
+            },
+            "root_hips_max_displacement_m": 0.0,
+            "root_hips_max_net_displacement_m": 0.0,
+            "upper_body": {
+              "clavicle.L_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "clavicle.R_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "forearm.L_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "forearm.R_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 62.5925912144272
+              },
+              "hand.L_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "hand.R_2": {
+                "max_position_delta_m": 0.259731829166412,
+                "max_rotation_deg": 62.5925912144272
+              },
+              "head_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "neck_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "spine_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "upper_arm.L_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              },
+              "upper_arm.R_2": {
+                "max_position_delta_m": 0.0,
+                "max_rotation_deg": 0.0
+              }
+            },
+            "upper_body_moving_bones": [
+              "forearm.R_2",
+              "hand.R_2"
+            ]
+          }
+        },
+        "target_seat_bind_names": [
+          "hips_2",
+          "spine_2",
+          "clavicle.L_2",
+          "upper_arm.L_2",
+          "forearm.L_2",
+          "hand.L_2",
+          "clavicle.R_2",
+          "upper_arm.R_2",
+          "forearm.R_2",
+          "hand.R_2",
+          "neck_2",
+          "head_2",
+          "thigh.L_2",
+          "shin.L_2",
+          "foot.L_2",
+          "thigh.R_2",
+          "shin.R_2",
+          "foot.R_2"
+        ],
+        "target_seat_nonconstant_upper_tracks": 1,
+        "target_seat_rotation_tracks": 6,
+        "target_seat_tracks": [
+          {
+            "base_bone_name": "clavicle.R",
+            "bone_index": 28,
+            "bone_name": "clavicle.R_2",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "forearm.R",
+            "bone_index": 30,
+            "bone_name": "forearm.R_2",
+            "keys": 16,
+            "nonconstant": true,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "thigh.L",
+            "bone_index": 34,
+            "bone_name": "thigh.L_2",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "shin.L",
+            "bone_index": 35,
+            "bone_name": "shin.L_2",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "thigh.R",
+            "bone_index": 37,
+            "bone_name": "thigh.R_2",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          },
+          {
+            "base_bone_name": "shin.R",
+            "bone_index": 38,
+            "bone_name": "shin.R_2",
+            "keys": 1,
+            "nonconstant": false,
+            "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+            "type": 2
+          }
+        ],
+        "track_count": 15,
+        "upper_body_max_motion_deg": 62.5925912144272,
+        "upper_body_moving_bones": [
+          "forearm.R_2",
+          "hand.R_2"
+        ]
+      }
+    },
+    "rider_groups": {
+      "seat_0": {
+        "ancestor_bones": [
+          "hips",
+          "ProbeSkeleton",
+          "chassis",
+          "root"
+        ],
+        "armature_group_bone": "ProbeSkeleton",
+        "bind_count": 18,
+        "bind_indices": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "bind_names": [
+          "hips",
+          "spine",
+          "clavicle.L",
+          "upper_arm.L",
+          "forearm.L",
+          "hand.L",
+          "clavicle.R",
+          "upper_arm.R",
+          "forearm.R",
+          "hand.R",
+          "neck",
+          "head",
+          "thigh.L",
+          "shin.L",
+          "foot.L",
+          "thigh.R",
+          "shin.R",
+          "foot.R"
+        ],
+        "mesh_path": "/root/asset/WAS_MountRig/Skeleton3D/Mannequin",
+        "root_hips_indices": [
+          3
+        ],
+        "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+        "skin_instance_id": "-9223372009591798282",
+        "skin_path": "res://asset.glb::Skin_c4pdy",
+        "upper_body_indices": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      },
+      "seat_1": {
+        "ancestor_bones": [
+          "hips_2",
+          "ProbeSkeleton.001",
+          "chassis",
+          "root"
+        ],
+        "armature_group_bone": "ProbeSkeleton.001",
+        "bind_count": 18,
+        "bind_indices": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        "bind_names": [
+          "hips_2",
+          "spine_2",
+          "clavicle.L_2",
+          "upper_arm.L_2",
+          "forearm.L_2",
+          "hand.L_2",
+          "clavicle.R_2",
+          "upper_arm.R_2",
+          "forearm.R_2",
+          "hand.R_2",
+          "neck_2",
+          "head_2",
+          "thigh.L_2",
+          "shin.L_2",
+          "foot.L_2",
+          "thigh.R_2",
+          "shin.R_2",
+          "foot.R_2"
+        ],
+        "mesh_path": "/root/asset/WAS_MountRig/Skeleton3D/Mannequin_001",
+        "root_hips_indices": [
+          22
+        ],
+        "skeleton_path": "/root/asset/WAS_MountRig/Skeleton3D",
+        "skin_instance_id": "-9223372009541466631",
+        "skin_path": "res://asset.glb::Skin_2rjx3",
+        "upper_body_indices": [
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ]
+      }
+    },
+    "rider_root_motion_max_displacement_m": 0.0,
+    "rider_root_translation_tracks": 0,
+    "rolling_wheel_action_checks": {
+      "chariot_roll": {
+        "action": "chariot_roll",
+        "all_wheels_same_action": true,
+        "axis_consistent": true,
+        "axis_space": "bone_pose",
+        "axis_tolerance_deg": 5.0,
+        "clip": "chariot_roll",
+        "direction_consistent": true,
+        "errors": [],
+        "expected_roll_ratios": {
+          "wheel_R|wheel_L": 1.0
+        },
+        "left_right": {
+          "action": "chariot_roll",
+          "axis_ok": true,
+          "checked": true,
+          "direction_ok": true,
+          "expected_roll_ratio": 1.0,
+          "left_bone": "wheel_L",
+          "ok": true,
+          "right_bone": "wheel_R",
+          "roll_ratio": 0.999997869792934,
+          "roll_ratio_ok": true,
+          "same_action": true,
+          "sync_max_error_deg": 0.000765665994322262,
+          "sync_ok": true,
+          "sync_tolerance_deg": 3.59432661088621
+        },
+        "ok": true,
+        "required": true,
+        "roll_ratio_ok": true,
+        "roll_ratio_tolerance": 0.02,
+        "roll_ratios": {
+          "wheel_R|wheel_L": 0.999997869792934
+        },
+        "sample_count": 25,
+        "sync_max_error_deg": 0.000765665994322262,
+        "sync_ok": true,
+        "sync_tolerance_deg": 3.59432661088621,
+        "wheels": {
+          "wheel_L": {
+            "action": "chariot_roll",
+            "axis": [
+              1.0,
+              -9.6441783625778e-07,
+              -2.8932533950865e-06
+            ],
+            "axis_consistent": true,
+            "axis_max_deviation_deg": 0.0,
+            "bone": "wheel_L",
+            "canonical_axis": [
+              1.0,
+              -9.6441783625778e-07,
+              -2.8932533950865e-06
+            ],
+            "clip": "chariot_roll",
+            "direction": 1,
+            "direction_consistent": true,
+            "expected_roll_ratio": 1.0,
+            "max_angle_deg": 359.432661088621,
+            "roll_ratio": 1.0,
+            "rotation_track_keys": 19,
+            "sample_count": 25,
+            "side": "L",
+            "signed_turn_deg": 359.432661088621,
+            "step_count": 24,
+            "total_turn_deg": 359.432661088621
+          },
+          "wheel_R": {
+            "action": "chariot_roll",
+            "axis": [
+              1.0,
+              -2.41103884945915e-06,
+              4.82207724417094e-07
+            ],
+            "axis_consistent": true,
+            "axis_max_deviation_deg": 0.0,
+            "bone": "wheel_R",
+            "canonical_axis": [
+              1.0,
+              -9.6441783625778e-07,
+              -2.8932533950865e-06
+            ],
+            "clip": "chariot_roll",
+            "direction": 1,
+            "direction_consistent": true,
+            "expected_roll_ratio": 1.0,
+            "max_angle_deg": 359.431895422627,
+            "roll_ratio": 0.999997869792934,
+            "rotation_track_keys": 19,
+            "sample_count": 25,
+            "side": "R",
+            "signed_turn_deg": 359.431895422627,
+            "step_count": 24,
+            "total_turn_deg": 359.431895422627
+          }
+        }
+      }
+    },
+    "root_motion_suppressed_nodes": 3,
+    "seat_action_checks": {
+      "chariot_idle": {
+        "follow_error_m": {
+          "seat_0": 1.19260434416901e-07,
+          "seat_1": 1.19227479444817e-07
+        },
+        "pair_distance_min_m": {
+          "seat_0|seat_1": 0.479999929666519
+        },
+        "rotation_follow_error_deg": {
+          "seat_0": 0.0,
+          "seat_1": 0.0
+        },
+        "rotation_travel_deg": {
+          "seat_0": 1.19089571108414,
+          "seat_1": 1.19089571108414
+        }
+      },
+      "chariot_roll": {
+        "follow_error_m": {
+          "seat_0": 0.0,
+          "seat_1": 0.0
+        },
+        "pair_distance_min_m": {
+          "seat_0|seat_1": 0.479999929666519
+        },
+        "rotation_follow_error_deg": {
+          "seat_0": 0.0,
+          "seat_1": 0.0
+        },
+        "rotation_travel_deg": {
+          "seat_0": 0.0,
+          "seat_1": 0.0
+        }
+      }
+    },
+    "seat_verification": {
+      "all_actions_checked": [
+        "chariot_idle",
+        "chariot_roll"
+      ],
+      "clip": "chariot_idle",
+      "pair_distance_min_m": {
+        "seat_0|seat_1": 0.479999929666519
+      },
+      "pair_distance_rest_m": {
+        "seat_0|seat_1": 0.479999929666519
+      },
+      "sample_count": 25,
+      "seats": {
+        "seat_0": {
+          "hips_follow_error_m": 1.19260434416901e-07,
+          "hips_rest_distance_m": 2.14907601048253e-07,
+          "hips_rotation_follow_error_deg": 0.0,
+          "max_travel_m": 0.00207889545708895,
+          "max_travel_rotation_deg": 1.19089571108414,
+          "peak_rotation_quaternion": [
+            -9.08840718238935e-08,
+            0.999945938587189,
+            -6.91231747396159e-08,
+            -0.0103990724310279
+          ],
+          "peak_world": [
+            -0.00207980326376855,
+            0.899999976158142,
+            -0.499978363513947
+          ],
+          "rest_rotation_quaternion": [
+            -9.26114438470904e-08,
+            1.0,
+            -1.87371512083701e-07,
+            -4.59894181403797e-06
+          ],
+          "rest_world": [
+            -1.02166211490839e-06,
+            0.899999856948853,
+            -0.50000011920929
+          ]
+        },
+        "seat_1": {
+          "hips_follow_error_m": 1.19227479444817e-07,
+          "hips_rest_distance_m": 1.46806684142575e-07,
+          "hips_rotation_follow_error_deg": 0.0,
+          "max_travel_m": 0.00789979659020901,
+          "max_travel_rotation_deg": 1.19089571108414,
+          "peak_rotation_quaternion": [
+            -9.08840718238935e-08,
+            0.999945938587189,
+            -6.91231747396159e-08,
+            -0.0103990724310279
+          ],
+          "peak_world": [
+            0.00790276471525431,
+            0.899999976158142,
+            -0.0200822353363037
+          ],
+          "rest_rotation_quaternion": [
+            -9.26114438470904e-08,
+            1.0,
+            -1.87371512083701e-07,
+            -4.59894181403797e-06
+          ],
+          "rest_world": [
+            3.39332177645701e-06,
+            0.899999976158142,
+            -0.0200001895427704
+          ]
+        }
+      }
+    },
+    "seats_found": [
+      "seat_0",
+      "seat_1"
+    ],
+    "skeletons": 1,
+    "wheel_rotation_deg": {
+      "wheel_L": {
+        "action": "chariot_roll",
+        "axis": [
+          1.0,
+          -9.6441783625778e-07,
+          -2.8932533950865e-06
+        ],
+        "axis_consistent": true,
+        "axis_max_deviation_deg": 0.0,
+        "bone": "wheel_L",
+        "canonical_axis": [
+          1.0,
+          -9.6441783625778e-07,
+          -2.8932533950865e-06
+        ],
+        "clip": "chariot_roll",
+        "direction": 1,
+        "direction_consistent": true,
+        "expected_roll_ratio": 1.0,
+        "max_angle_deg": 359.432661088621,
+        "roll_ratio": 1.0,
+        "rotation_track_keys": 19,
+        "sample_count": 25,
+        "side": "L",
+        "signed_turn_deg": 359.432661088621,
+        "step_count": 24,
+        "total_turn_deg": 359.432661088621
+      },
+      "wheel_R": {
+        "action": "chariot_roll",
+        "axis": [
+          1.0,
+          -2.41103884945915e-06,
+          4.82207724417094e-07
+        ],
+        "axis_consistent": true,
+        "axis_max_deviation_deg": 0.0,
+        "bone": "wheel_R",
+        "canonical_axis": [
+          1.0,
+          -9.6441783625778e-07,
+          -2.8932533950865e-06
+        ],
+        "clip": "chariot_roll",
+        "direction": 1,
+        "direction_consistent": true,
+        "expected_roll_ratio": 1.0,
+        "max_angle_deg": 359.431895422627,
+        "roll_ratio": 0.999997869792934,
+        "rotation_track_keys": 19,
+        "sample_count": 25,
+        "side": "R",
+        "signed_turn_deg": 359.431895422627,
+        "step_count": 24,
+        "total_turn_deg": 359.431895422627
+      }
+    },
+    "wheel_verification": {
+      "action": "chariot_roll",
+      "all_wheels_same_action": true,
+      "axis_consistent": true,
+      "axis_space": "bone_pose",
+      "axis_tolerance_deg": 5.0,
+      "clip": "chariot_roll",
+      "direction_consistent": true,
+      "errors": [],
+      "expected_roll_ratios": {
+        "wheel_R|wheel_L": 1.0
+      },
+      "left_right": {
+        "action": "chariot_roll",
+        "axis_ok": true,
+        "checked": true,
+        "direction_ok": true,
+        "expected_roll_ratio": 1.0,
+        "left_bone": "wheel_L",
+        "ok": true,
+        "right_bone": "wheel_R",
+        "roll_ratio": 0.999997869792934,
+        "roll_ratio_ok": true,
+        "same_action": true,
+        "sync_max_error_deg": 0.000765665994322262,
+        "sync_ok": true,
+        "sync_tolerance_deg": 3.59432661088621
+      },
+      "ok": true,
+      "required": true,
+      "roll_ratio_ok": true,
+      "roll_ratio_tolerance": 0.02,
+      "roll_ratios": {
+        "wheel_R|wheel_L": 0.999997869792934
+      },
+      "sample_count": 25,
+      "sync_max_error_deg": 0.000765665994322262,
+      "sync_ok": true,
+      "sync_tolerance_deg": 3.59432661088621,
+      "wheels": {
+        "wheel_L": {
+          "action": "chariot_roll",
+          "axis": [
+            1.0,
+            -9.6441783625778e-07,
+            -2.8932533950865e-06
+          ],
+          "axis_consistent": true,
+          "axis_max_deviation_deg": 0.0,
+          "bone": "wheel_L",
+          "canonical_axis": [
+            1.0,
+            -9.6441783625778e-07,
+            -2.8932533950865e-06
+          ],
+          "clip": "chariot_roll",
+          "direction": 1,
+          "direction_consistent": true,
+          "expected_roll_ratio": 1.0,
+          "max_angle_deg": 359.432661088621,
+          "roll_ratio": 1.0,
+          "rotation_track_keys": 19,
+          "sample_count": 25,
+          "side": "L",
+          "signed_turn_deg": 359.432661088621,
+          "step_count": 24,
+          "total_turn_deg": 359.432661088621
+        },
+        "wheel_R": {
+          "action": "chariot_roll",
+          "axis": [
+            1.0,
+            -2.41103884945915e-06,
+            4.82207724417094e-07
+          ],
+          "axis_consistent": true,
+          "axis_max_deviation_deg": 0.0,
+          "bone": "wheel_R",
+          "canonical_axis": [
+            1.0,
+            -9.6441783625778e-07,
+            -2.8932533950865e-06
+          ],
+          "clip": "chariot_roll",
+          "direction": 1,
+          "direction_consistent": true,
+          "expected_roll_ratio": 1.0,
+          "max_angle_deg": 359.431895422627,
+          "roll_ratio": 0.999997869792934,
+          "rotation_track_keys": 19,
+          "sample_count": 25,
+          "side": "R",
+          "signed_turn_deg": 359.431895422627,
+          "step_count": 24,
+          "total_turn_deg": 359.431895422627
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+﻿relative_path,bytes,sha256,role,decision,root
+README.txt,427,875a0f590a3e4c69adef8556fb25c83458160472956dc440e9207c90dd483529,historical_audit_read_only,保留旧包；不修改、不重构审计历史,/Users/wangchangdian/Downloads/WAS-final-audit
+WAS-changes.patch,227237,cebbdc51de0dec654f1c4958c527fbd55713b512f02dd6e893741adfcf1877ff,historical_audit_read_only,保留旧包；不修改、不重构审计历史,/Users/wangchangdian/Downloads/WAS-final-audit
+WAS-final-audit.md,17412,71f7561bc09995ba055a856671319ca6ac05be35166e7943c581b6299346511f,historical_audit_read_only,保留旧包；不修改、不重构审计历史,/Users/wangchangdian/Downloads/WAS-final-audit
+WAS-final-checklist.xlsx,45210,ee94aa870bdfbcca68437b75d8f68efc26e8daab407af9c7130100d649d33f5f,historical_audit_read_only,保留旧包；不修改、不重构审计历史,/Users/wangchangdian/Downloads/WAS-final-audit
+WAS-final-review.html,63375,deb3a777634ffb4b2db55c498b6516343e209145c0e41fc3bf956252862987a1,historical_audit_read_only,保留旧包；不修改、不重构审计历史,/Users/wangchangdian/Downloads/WAS-final-audit
+evidence/final-review/browser.txt,5912,0d7abd12279181ab96234599db5ae7ec9c459b6126ef00283f80ee81a9181af7,historical_audit_read_only,保留旧包；不修改、不重构审计历史,/Users/wangchangdian/Downloads/WAS-final-audit
+evidence/final-review/diagnostics.json,50902,9920d193ae45c7878f66316ac185519c7f8515c0282e031c98420411601e2431,historical_audit_read_only,保留旧包；不修改、不重构审计历史,/Users/wangchangdian/Downloads/WAS-final-audit
+evidence/final-review/models.csv,2225,4ff4f6f20842227a65822548a33669804dabf9b8ba60ac0f5d833f1667641f04,historical_audit_read_only,保留旧包；不修改、不重构审计历史,/Users/wangchangdian/Downloads/WAS-final-audit
+evidence/final-review/qa25.csv,3964,2c65856b7a78e92628f1f22b034d798dbb67348549cb165945047cf8222c7efb,historical_audit_read_only,保留旧包；不修改、不重构审计历史,/Users/wangchangdian/Downloads/WAS-final-audit
+evidence/final-review/regression.csv,16672,b9c479e1f02618d1931e724a1dae5daea368e1a807d848458f7a168fadbc5d9a,historical_audit_read_only,保留旧包；不修改、不重构审计历史,/Users/wangchangdian/Downloads/WAS-final-audit
+evidence/final-review/tasks.csv,5610,198921a95b3d81e8ab78e502206187643c7d913a8458243c1c0aee9ddec75e60,historical_audit_read_only,保留旧包；不修改、不重构审计历史,/Users/wangchangdian/Downloads/WAS-final-audit
+evidence/final-review/ui54.csv,14511,af4d7f66eb67a2c82f20e7ade577fa7deff84ecdbd7eaae83706f5555620b9d4,historical_audit_read_only,保留旧包；不修改、不重构审计历史,/Users/wangchangdian/Downloads/WAS-final-audit

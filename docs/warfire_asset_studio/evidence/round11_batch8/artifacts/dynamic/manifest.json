@@ -1,0 +1,3153 @@
+{
+  "schema_version": 1,
+  "artifact_contract_version": "was-dual-artifact-export-v1",
+  "render_id": "render_503041d4ada6",
+  "asset_id": "asset_7a69822ff4b6",
+  "source_version": "v0003",
+  "operation": "sprite_render",
+  "created_at": "2027-01-02T05:34:44Z",
+  "action": "idle",
+  "static": false,
+  "profile": {
+    "packer": "was-p3-pillow-atlas-v1",
+    "projection": "orthographic",
+    "camera_yaw_deg": 45.0,
+    "camera_elevation_deg": 30.0,
+    "fps": 12,
+    "loop": true,
+    "duration_seconds": 1.0,
+    "frame_size": 64,
+    "frame_count": 12,
+    "direction_count": 8,
+    "directions": [
+      "N",
+      "NE",
+      "E",
+      "SE",
+      "S",
+      "SW",
+      "W",
+      "NW"
+    ],
+    "direction_step_deg": 45.0,
+    "anchor": {
+      "x": 32,
+      "y": 56,
+      "space": "pixels",
+      "shared": true
+    },
+    "pivot": {
+      "x": 32,
+      "y": 56,
+      "space": "pixels",
+      "shared": true
+    },
+    "frame_coords": {
+      "columns": 12,
+      "rows": 8,
+      "cell": 64,
+      "width": 768,
+      "height": 512,
+      "origin": [
+        0,
+        0
+      ],
+      "x_step": 64,
+      "y_step": 64
+    },
+    "supersample": 1.0,
+    "render_size": 64,
+    "color_management": "AgX / Medium High Contrast (beauty), Standard (mask)",
+    "transparent": true,
+    "atlas_columns": 12,
+    "atlas_rows": 8,
+    "auto_crop": {
+      "union_bbox_raw": [
+        15,
+        6,
+        49,
+        41
+      ],
+      "content_size_raw": [
+        34,
+        35
+      ],
+      "scale": 1.38971429,
+      "content_size": [
+        47,
+        49
+      ],
+      "destination": [
+        9,
+        7
+      ]
+    }
+  },
+  "mask_semantics": {
+    "mode": "z_band",
+    "material_indices": [],
+    "material_names": [],
+    "z_band_fraction": [
+      0.34,
+      0.68
+    ],
+    "include_equipment": false,
+    "semantics": "RGB grayscale mask factor (white=tint, black=forbidden, gray=soft); A=geometry coverage"
+  },
+  "atlas": {
+    "path": "atlases/idle_atlas.png",
+    "sha256": "e9c8ee7cb2ea966c577a8aea9b3a70771cc200b1b9c4a310db12ce8aa28260fa",
+    "bytes": 81134,
+    "width": 768,
+    "height": 512,
+    "cell": 64,
+    "columns": 12,
+    "rows": 8,
+    "pivot": {
+      "x": 32,
+      "y": 56,
+      "space": "pixels",
+      "shared": true
+    },
+    "frame_coords": {
+      "columns": 12,
+      "rows": 8,
+      "cell": 64,
+      "width": 768,
+      "height": 512,
+      "origin": [
+        0,
+        0
+      ],
+      "x_step": 64,
+      "y_step": 64
+    }
+  },
+  "mask_atlas": {
+    "path": "atlases/idle_mask_atlas.png",
+    "sha256": "42110bc4757c74813c4dba79239aa9cd0bcfb9d2de2f08dcf04e53fff84d32be",
+    "bytes": 38155,
+    "width": 768,
+    "height": 512,
+    "cell": 64,
+    "columns": 12,
+    "rows": 8,
+    "pivot": {
+      "x": 32,
+      "y": 56,
+      "space": "pixels",
+      "shared": true
+    },
+    "frame_coords": {
+      "columns": 12,
+      "rows": 8,
+      "cell": 64,
+      "width": 768,
+      "height": 512,
+      "origin": [
+        0,
+        0
+      ],
+      "x_step": 64,
+      "y_step": 64
+    }
+  },
+  "frames": {
+    "N": [
+      {
+        "frame": 0,
+        "time_seconds": 0.0,
+        "beauty": {
+          "path": "frames/idle/N/frame_000.png",
+          "sha256": "6deda6128693d634c878895c52c005f9a8dd2259f8f65ab19709e6036018a471",
+          "bytes": 2692
+        },
+        "mask": {
+          "path": "mask_frames/idle/N/frame_000.png",
+          "sha256": "655a78e50add51efdecd7dfea49fb4e0c3163caa640197d397cf569ee7835c94",
+          "bytes": 1656
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 525,
+          "forbidden_pixels": 302,
+          "tintable_pixels": 220
+        }
+      },
+      {
+        "frame": 1,
+        "time_seconds": 0.08333333333333333,
+        "beauty": {
+          "path": "frames/idle/N/frame_001.png",
+          "sha256": "c539f6a447fa73b55177eea5aab4c704a225ba11d0e784c11b66e3b13f11015d",
+          "bytes": 2721
+        },
+        "mask": {
+          "path": "mask_frames/idle/N/frame_001.png",
+          "sha256": "cf5ecf6bf425dc0b799bc6b0ec2c31b3826607cfc3e7dc1a3407479c841a935c",
+          "bytes": 1647
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 527,
+          "forbidden_pixels": 304,
+          "tintable_pixels": 220
+        }
+      },
+      {
+        "frame": 2,
+        "time_seconds": 0.16666666666666666,
+        "beauty": {
+          "path": "frames/idle/N/frame_002.png",
+          "sha256": "b53f198a2ddcea0a1b6d2af82c22548f4c1aea6158c4a44faa1281370095564a",
+          "bytes": 2685
+        },
+        "mask": {
+          "path": "mask_frames/idle/N/frame_002.png",
+          "sha256": "cd1f6051549cd9c2d6e6f603cf6e27b6d7de1d7bfe39e75c1e42729f1e5401c0",
+          "bytes": 1623
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 525,
+          "forbidden_pixels": 302,
+          "tintable_pixels": 220
+        }
+      },
+      {
+        "frame": 3,
+        "time_seconds": 0.25,
+        "beauty": {
+          "path": "frames/idle/N/frame_003.png",
+          "sha256": "ab816869e06573d1d59ce057fc19cdbfe19992d7e5f5d8d5f00d7f8c727c2aa9",
+          "bytes": 2716
+        },
+        "mask": {
+          "path": "mask_frames/idle/N/frame_003.png",
+          "sha256": "18ced03ad42bbef4a5f343ff626591851d337e5928431422214730d56a824083",
+          "bytes": 1673
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 524,
+          "forbidden_pixels": 301,
+          "tintable_pixels": 220
+        }
+      },
+      {
+        "frame": 4,
+        "time_seconds": 0.3333333333333333,
+        "beauty": {
+          "path": "frames/idle/N/frame_004.png",
+          "sha256": "d679bff4512cbd266e53c3400a8bee2dc62ecf16e3d7417607469cf531104140",
+          "bytes": 2713
+        },
+        "mask": {
+          "path": "mask_frames/idle/N/frame_004.png",
+          "sha256": "b0fedce60dc7701a3c4229857c1098d4fd728cba0781580b692e87bead31e26b",
+          "bytes": 1656
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 524,
+          "forbidden_pixels": 301,
+          "tintable_pixels": 220
+        }
+      },
+      {
+        "frame": 5,
+        "time_seconds": 0.4166666666666667,
+        "beauty": {
+          "path": "frames/idle/N/frame_005.png",
+          "sha256": "075d5f5d3335c16aec457ad3c05dd85a8deaa6941842e13c3107f97729a1fafa",
+          "bytes": 2747
+        },
+        "mask": {
+          "path": "mask_frames/idle/N/frame_005.png",
+          "sha256": "d4a9f73d8adc465c982d8c17b723d984bb77ac2c0c63ad1e29aa5c6cb19bd3b5",
+          "bytes": 1661
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 528,
+          "forbidden_pixels": 305,
+          "tintable_pixels": 220
+        }
+      },
+      {
+        "frame": 6,
+        "time_seconds": 0.5,
+        "beauty": {
+          "path": "frames/idle/N/frame_006.png",
+          "sha256": "56b2c6b81ea5ed373b0485f673fa1d597d3ac36e189ca5d6e8420fc2261f3912",
+          "bytes": 2771
+        },
+        "mask": {
+          "path": "mask_frames/idle/N/frame_006.png",
+          "sha256": "331db1f45acaafbe5fd852c87fc428c1de93c8fe33ea5ec5ffa7ed5c82771397",
+          "bytes": 1656
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 528,
+          "forbidden_pixels": 305,
+          "tintable_pixels": 220
+        }
+      },
+      {
+        "frame": 7,
+        "time_seconds": 0.5833333333333334,
+        "beauty": {
+          "path": "frames/idle/N/frame_007.png",
+          "sha256": "075d5f5d3335c16aec457ad3c05dd85a8deaa6941842e13c3107f97729a1fafa",
+          "bytes": 2747
+        },
+        "mask": {
+          "path": "mask_frames/idle/N/frame_007.png",
+          "sha256": "d4a9f73d8adc465c982d8c17b723d984bb77ac2c0c63ad1e29aa5c6cb19bd3b5",
+          "bytes": 1661
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 528,
+          "forbidden_pixels": 305,
+          "tintable_pixels": 220
+        }
+      },
+      {
+        "frame": 8,
+        "time_seconds": 0.6666666666666666,
+        "beauty": {
+          "path": "frames/idle/N/frame_008.png",
+          "sha256": "054da626acdbd035c971aaf22820dce7f4e2b48ad2c690a4d1a0c1674b8056b2",
+          "bytes": 2713
+        },
+        "mask": {
+          "path": "mask_frames/idle/N/frame_008.png",
+          "sha256": "b0fedce60dc7701a3c4229857c1098d4fd728cba0781580b692e87bead31e26b",
+          "bytes": 1656
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 524,
+          "forbidden_pixels": 301,
+          "tintable_pixels": 220
+        }
+      },
+      {
+        "frame": 9,
+        "time_seconds": 0.75,
+        "beauty": {
+          "path": "frames/idle/N/frame_009.png",
+          "sha256": "ab816869e06573d1d59ce057fc19cdbfe19992d7e5f5d8d5f00d7f8c727c2aa9",
+          "bytes": 2716
+        },
+        "mask": {
+          "path": "mask_frames/idle/N/frame_009.png",
+          "sha256": "18ced03ad42bbef4a5f343ff626591851d337e5928431422214730d56a824083",
+          "bytes": 1673
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 524,
+          "forbidden_pixels": 301,
+          "tintable_pixels": 220
+        }
+      },
+      {
+        "frame": 10,
+        "time_seconds": 0.8333333333333334,
+        "beauty": {
+          "path": "frames/idle/N/frame_010.png",
+          "sha256": "b53f198a2ddcea0a1b6d2af82c22548f4c1aea6158c4a44faa1281370095564a",
+          "bytes": 2685
+        },
+        "mask": {
+          "path": "mask_frames/idle/N/frame_010.png",
+          "sha256": "cd1f6051549cd9c2d6e6f603cf6e27b6d7de1d7bfe39e75c1e42729f1e5401c0",
+          "bytes": 1623
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 525,
+          "forbidden_pixels": 302,
+          "tintable_pixels": 220
+        }
+      },
+      {
+        "frame": 11,
+        "time_seconds": 0.9166666666666666,
+        "beauty": {
+          "path": "frames/idle/N/frame_011.png",
+          "sha256": "c539f6a447fa73b55177eea5aab4c704a225ba11d0e784c11b66e3b13f11015d",
+          "bytes": 2721
+        },
+        "mask": {
+          "path": "mask_frames/idle/N/frame_011.png",
+          "sha256": "cf5ecf6bf425dc0b799bc6b0ec2c31b3826607cfc3e7dc1a3407479c841a935c",
+          "bytes": 1647
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 527,
+          "forbidden_pixels": 304,
+          "tintable_pixels": 220
+        }
+      }
+    ],
+    "NE": [
+      {
+        "frame": 0,
+        "time_seconds": 0.0,
+        "beauty": {
+          "path": "frames/idle/NE/frame_000.png",
+          "sha256": "a6f49f2b8166a4ef39300c67e5431eacf5e3505bfff62a45c2df6333f4e5566b",
+          "bytes": 1493
+        },
+        "mask": {
+          "path": "mask_frames/idle/NE/frame_000.png",
+          "sha256": "2128371c3f9b5b3b72916ce1cfdc77097bedccbf2103a2bd3de1a936ecc976be",
+          "bytes": 1019
+        },
+        "bbox": [
+          24,
+          8,
+          40,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 307,
+          "forbidden_pixels": 162,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 1,
+        "time_seconds": 0.08333333333333333,
+        "beauty": {
+          "path": "frames/idle/NE/frame_001.png",
+          "sha256": "d04b3e6b89d29804745c5b1fd19749b33b0b31acdf75849b61350318ad12925e",
+          "bytes": 1493
+        },
+        "mask": {
+          "path": "mask_frames/idle/NE/frame_001.png",
+          "sha256": "f3300fdce18bc939e1fd374da54384829166abf896debae44074be92045a0260",
+          "bytes": 1019
+        },
+        "bbox": [
+          24,
+          8,
+          40,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 307,
+          "forbidden_pixels": 162,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 2,
+        "time_seconds": 0.16666666666666666,
+        "beauty": {
+          "path": "frames/idle/NE/frame_002.png",
+          "sha256": "13c3f57755e1b5932dad3421098aae02d1de91c2ccf672b2d90f4679647296e6",
+          "bytes": 1496
+        },
+        "mask": {
+          "path": "mask_frames/idle/NE/frame_002.png",
+          "sha256": "f3300fdce18bc939e1fd374da54384829166abf896debae44074be92045a0260",
+          "bytes": 1019
+        },
+        "bbox": [
+          24,
+          8,
+          40,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 307,
+          "forbidden_pixels": 162,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 3,
+        "time_seconds": 0.25,
+        "beauty": {
+          "path": "frames/idle/NE/frame_003.png",
+          "sha256": "377b97fa1cb768f14e289b054fc14e108aaac72e0f148b8bf38bacd31b0479a8",
+          "bytes": 1502
+        },
+        "mask": {
+          "path": "mask_frames/idle/NE/frame_003.png",
+          "sha256": "ebc2f0f928aa4cecee5b44e322a084c6a12fc8feafbce4f080a6b4dbe062a93b",
+          "bytes": 1023
+        },
+        "bbox": [
+          24,
+          7,
+          40,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 306,
+          "forbidden_pixels": 161,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 4,
+        "time_seconds": 0.3333333333333333,
+        "beauty": {
+          "path": "frames/idle/NE/frame_004.png",
+          "sha256": "f68a0c240104730c5e7ff7dbe42270ff3681945e8b4ff200249a52482777d655",
+          "bytes": 1522
+        },
+        "mask": {
+          "path": "mask_frames/idle/NE/frame_004.png",
+          "sha256": "13761db966167cfe7f9cb6b2c35d660bdfefdc6168de300e9f0fd0c51b808de7",
+          "bytes": 1027
+        },
+        "bbox": [
+          24,
+          7,
+          40,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 307,
+          "forbidden_pixels": 162,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 5,
+        "time_seconds": 0.4166666666666667,
+        "beauty": {
+          "path": "frames/idle/NE/frame_005.png",
+          "sha256": "549001c50138f17017f9a0c53ac501d7cb3f1a02a0c6ac58c02b95e5cebf3780",
+          "bytes": 1518
+        },
+        "mask": {
+          "path": "mask_frames/idle/NE/frame_005.png",
+          "sha256": "57661896e87d8d5603b6cda4c8cc6437e5ba68a98b16a4fc9449ec099f633c95",
+          "bytes": 1029
+        },
+        "bbox": [
+          24,
+          7,
+          40,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 307,
+          "forbidden_pixels": 162,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 6,
+        "time_seconds": 0.5,
+        "beauty": {
+          "path": "frames/idle/NE/frame_006.png",
+          "sha256": "6974c3ed9d34e52ff0c23736d675e5924a17ac6d1ee1a52e51764dcc484b7222",
+          "bytes": 1524
+        },
+        "mask": {
+          "path": "mask_frames/idle/NE/frame_006.png",
+          "sha256": "21d60d6552655a0d052290671e750816d9a6aeb31ad674c2a3ad8c239e862383",
+          "bytes": 1018
+        },
+        "bbox": [
+          24,
+          7,
+          40,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 311,
+          "forbidden_pixels": 166,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 7,
+        "time_seconds": 0.5833333333333334,
+        "beauty": {
+          "path": "frames/idle/NE/frame_007.png",
+          "sha256": "549001c50138f17017f9a0c53ac501d7cb3f1a02a0c6ac58c02b95e5cebf3780",
+          "bytes": 1518
+        },
+        "mask": {
+          "path": "mask_frames/idle/NE/frame_007.png",
+          "sha256": "57661896e87d8d5603b6cda4c8cc6437e5ba68a98b16a4fc9449ec099f633c95",
+          "bytes": 1029
+        },
+        "bbox": [
+          24,
+          7,
+          40,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 307,
+          "forbidden_pixels": 162,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 8,
+        "time_seconds": 0.6666666666666666,
+        "beauty": {
+          "path": "frames/idle/NE/frame_008.png",
+          "sha256": "f68a0c240104730c5e7ff7dbe42270ff3681945e8b4ff200249a52482777d655",
+          "bytes": 1522
+        },
+        "mask": {
+          "path": "mask_frames/idle/NE/frame_008.png",
+          "sha256": "13761db966167cfe7f9cb6b2c35d660bdfefdc6168de300e9f0fd0c51b808de7",
+          "bytes": 1027
+        },
+        "bbox": [
+          24,
+          7,
+          40,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 307,
+          "forbidden_pixels": 162,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 9,
+        "time_seconds": 0.75,
+        "beauty": {
+          "path": "frames/idle/NE/frame_009.png",
+          "sha256": "377b97fa1cb768f14e289b054fc14e108aaac72e0f148b8bf38bacd31b0479a8",
+          "bytes": 1502
+        },
+        "mask": {
+          "path": "mask_frames/idle/NE/frame_009.png",
+          "sha256": "ebc2f0f928aa4cecee5b44e322a084c6a12fc8feafbce4f080a6b4dbe062a93b",
+          "bytes": 1023
+        },
+        "bbox": [
+          24,
+          7,
+          40,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 306,
+          "forbidden_pixels": 161,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 10,
+        "time_seconds": 0.8333333333333334,
+        "beauty": {
+          "path": "frames/idle/NE/frame_010.png",
+          "sha256": "13c3f57755e1b5932dad3421098aae02d1de91c2ccf672b2d90f4679647296e6",
+          "bytes": 1496
+        },
+        "mask": {
+          "path": "mask_frames/idle/NE/frame_010.png",
+          "sha256": "f3300fdce18bc939e1fd374da54384829166abf896debae44074be92045a0260",
+          "bytes": 1019
+        },
+        "bbox": [
+          24,
+          8,
+          40,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 307,
+          "forbidden_pixels": 162,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 11,
+        "time_seconds": 0.9166666666666666,
+        "beauty": {
+          "path": "frames/idle/NE/frame_011.png",
+          "sha256": "d04b3e6b89d29804745c5b1fd19749b33b0b31acdf75849b61350318ad12925e",
+          "bytes": 1493
+        },
+        "mask": {
+          "path": "mask_frames/idle/NE/frame_011.png",
+          "sha256": "f3300fdce18bc939e1fd374da54384829166abf896debae44074be92045a0260",
+          "bytes": 1019
+        },
+        "bbox": [
+          24,
+          8,
+          40,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 307,
+          "forbidden_pixels": 162,
+          "tintable_pixels": 143
+        }
+      }
+    ],
+    "E": [
+      {
+        "frame": 0,
+        "time_seconds": 0.0,
+        "beauty": {
+          "path": "frames/idle/E/frame_000.png",
+          "sha256": "46c01aba2d979bc9e91a21347a48ba46cfc46051e811f720ecb16dd94ef431f1",
+          "bytes": 2792
+        },
+        "mask": {
+          "path": "mask_frames/idle/E/frame_000.png",
+          "sha256": "2e9b6a94d1da7aff6b418e6a678f7f7af3b681b03593fce3d4da9c2ca2a3a99d",
+          "bytes": 1694
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 533,
+          "forbidden_pixels": 297,
+          "tintable_pixels": 233
+        }
+      },
+      {
+        "frame": 1,
+        "time_seconds": 0.08333333333333333,
+        "beauty": {
+          "path": "frames/idle/E/frame_001.png",
+          "sha256": "882e7ce4c4ececb48d6e340050e7031e477f24d11d0c73a4000fb289024e2645",
+          "bytes": 2807
+        },
+        "mask": {
+          "path": "mask_frames/idle/E/frame_001.png",
+          "sha256": "88f0407a22bf30a5f84bf14e7c7a3eb7e071ddc233816144be8ced514bbd664d",
+          "bytes": 1697
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 533,
+          "forbidden_pixels": 297,
+          "tintable_pixels": 233
+        }
+      },
+      {
+        "frame": 2,
+        "time_seconds": 0.16666666666666666,
+        "beauty": {
+          "path": "frames/idle/E/frame_002.png",
+          "sha256": "3d2a62fa1072a694c297a3b5c6779cee61d2d1a5667046e4dddd7d875d5a1570",
+          "bytes": 2808
+        },
+        "mask": {
+          "path": "mask_frames/idle/E/frame_002.png",
+          "sha256": "862533013769c95a0c004d20f0bcf6522963229aadb53e66204bb94d60670e20",
+          "bytes": 1683
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 535,
+          "forbidden_pixels": 299,
+          "tintable_pixels": 233
+        }
+      },
+      {
+        "frame": 3,
+        "time_seconds": 0.25,
+        "beauty": {
+          "path": "frames/idle/E/frame_003.png",
+          "sha256": "e3c71f01a32b491e585a1635ac5daf67022863468fd03c0115f183e5a8561210",
+          "bytes": 2788
+        },
+        "mask": {
+          "path": "mask_frames/idle/E/frame_003.png",
+          "sha256": "5934dfd55c54fa203fbe440be4f7410b64c525aecc18c31be5f5f36ecee90c87",
+          "bytes": 1701
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 534,
+          "forbidden_pixels": 298,
+          "tintable_pixels": 233
+        }
+      },
+      {
+        "frame": 4,
+        "time_seconds": 0.3333333333333333,
+        "beauty": {
+          "path": "frames/idle/E/frame_004.png",
+          "sha256": "efe6b31d8f332a9d7be0518e222ded1211244fed7c2b187910b4266fa8ced693",
+          "bytes": 2794
+        },
+        "mask": {
+          "path": "mask_frames/idle/E/frame_004.png",
+          "sha256": "e1000319c60cf099ca15899dddef9b39e44a2230dc49d243b8641433bc525017",
+          "bytes": 1709
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 537,
+          "forbidden_pixels": 301,
+          "tintable_pixels": 233
+        }
+      },
+      {
+        "frame": 5,
+        "time_seconds": 0.4166666666666667,
+        "beauty": {
+          "path": "frames/idle/E/frame_005.png",
+          "sha256": "42e63fc037f0d86c1eb88e3580c8effcc076b00bdf2e529d73b3cbf43cdfda8b",
+          "bytes": 2772
+        },
+        "mask": {
+          "path": "mask_frames/idle/E/frame_005.png",
+          "sha256": "1bd7c3ad27f16810a06ab715443977c6cb1758e62797592e9c17785af5b1558d",
+          "bytes": 1697
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 536,
+          "forbidden_pixels": 300,
+          "tintable_pixels": 233
+        }
+      },
+      {
+        "frame": 6,
+        "time_seconds": 0.5,
+        "beauty": {
+          "path": "frames/idle/E/frame_006.png",
+          "sha256": "f587291c9699b4cff7a4030a0b344f52a955f1b78ace04919ebfbe87f886edbb",
+          "bytes": 2796
+        },
+        "mask": {
+          "path": "mask_frames/idle/E/frame_006.png",
+          "sha256": "3fa014d71bbe24767f2ca520accda025b1c3d273a40156d5f57ac5ae64e241d4",
+          "bytes": 1694
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 534,
+          "forbidden_pixels": 298,
+          "tintable_pixels": 233
+        }
+      },
+      {
+        "frame": 7,
+        "time_seconds": 0.5833333333333334,
+        "beauty": {
+          "path": "frames/idle/E/frame_007.png",
+          "sha256": "42e63fc037f0d86c1eb88e3580c8effcc076b00bdf2e529d73b3cbf43cdfda8b",
+          "bytes": 2772
+        },
+        "mask": {
+          "path": "mask_frames/idle/E/frame_007.png",
+          "sha256": "1bd7c3ad27f16810a06ab715443977c6cb1758e62797592e9c17785af5b1558d",
+          "bytes": 1697
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 536,
+          "forbidden_pixels": 300,
+          "tintable_pixels": 233
+        }
+      },
+      {
+        "frame": 8,
+        "time_seconds": 0.6666666666666666,
+        "beauty": {
+          "path": "frames/idle/E/frame_008.png",
+          "sha256": "efe6b31d8f332a9d7be0518e222ded1211244fed7c2b187910b4266fa8ced693",
+          "bytes": 2794
+        },
+        "mask": {
+          "path": "mask_frames/idle/E/frame_008.png",
+          "sha256": "e1000319c60cf099ca15899dddef9b39e44a2230dc49d243b8641433bc525017",
+          "bytes": 1709
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 537,
+          "forbidden_pixels": 301,
+          "tintable_pixels": 233
+        }
+      },
+      {
+        "frame": 9,
+        "time_seconds": 0.75,
+        "beauty": {
+          "path": "frames/idle/E/frame_009.png",
+          "sha256": "e3c71f01a32b491e585a1635ac5daf67022863468fd03c0115f183e5a8561210",
+          "bytes": 2788
+        },
+        "mask": {
+          "path": "mask_frames/idle/E/frame_009.png",
+          "sha256": "5934dfd55c54fa203fbe440be4f7410b64c525aecc18c31be5f5f36ecee90c87",
+          "bytes": 1701
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 534,
+          "forbidden_pixels": 298,
+          "tintable_pixels": 233
+        }
+      },
+      {
+        "frame": 10,
+        "time_seconds": 0.8333333333333334,
+        "beauty": {
+          "path": "frames/idle/E/frame_010.png",
+          "sha256": "3d2a62fa1072a694c297a3b5c6779cee61d2d1a5667046e4dddd7d875d5a1570",
+          "bytes": 2808
+        },
+        "mask": {
+          "path": "mask_frames/idle/E/frame_010.png",
+          "sha256": "862533013769c95a0c004d20f0bcf6522963229aadb53e66204bb94d60670e20",
+          "bytes": 1683
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 535,
+          "forbidden_pixels": 299,
+          "tintable_pixels": 233
+        }
+      },
+      {
+        "frame": 11,
+        "time_seconds": 0.9166666666666666,
+        "beauty": {
+          "path": "frames/idle/E/frame_011.png",
+          "sha256": "882e7ce4c4ececb48d6e340050e7031e477f24d11d0c73a4000fb289024e2645",
+          "bytes": 2807
+        },
+        "mask": {
+          "path": "mask_frames/idle/E/frame_011.png",
+          "sha256": "88f0407a22bf30a5f84bf14e7c7a3eb7e071ddc233816144be8ced514bbd664d",
+          "bytes": 1697
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 533,
+          "forbidden_pixels": 297,
+          "tintable_pixels": 233
+        }
+      }
+    ],
+    "SE": [
+      {
+        "frame": 0,
+        "time_seconds": 0.0,
+        "beauty": {
+          "path": "frames/idle/SE/frame_000.png",
+          "sha256": "09bd000e948296047d0676e83563f86f07f07c4f1643c065f934c20b0c45ae57",
+          "bytes": 2735
+        },
+        "mask": {
+          "path": "mask_frames/idle/SE/frame_000.png",
+          "sha256": "2e1f110367e9ca1945a6622b029198779cad268195fed222e8cd8a0eae88d061",
+          "bytes": 1648
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 596,
+          "forbidden_pixels": 356,
+          "tintable_pixels": 234
+        }
+      },
+      {
+        "frame": 1,
+        "time_seconds": 0.08333333333333333,
+        "beauty": {
+          "path": "frames/idle/SE/frame_001.png",
+          "sha256": "d915b9713b9bef381bd321fc971475e8837b468204e0eb5c543011b4dd4edb9c",
+          "bytes": 2721
+        },
+        "mask": {
+          "path": "mask_frames/idle/SE/frame_001.png",
+          "sha256": "161bf2066ed9bfaa2550e0799898f5c36aca3bc05172a20aa660640ff797e238",
+          "bytes": 1647
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 592,
+          "forbidden_pixels": 352,
+          "tintable_pixels": 234
+        }
+      },
+      {
+        "frame": 2,
+        "time_seconds": 0.16666666666666666,
+        "beauty": {
+          "path": "frames/idle/SE/frame_002.png",
+          "sha256": "003478782d040e6a6488b1ac9253c755060e910b7933370010f72b68fa29be96",
+          "bytes": 2670
+        },
+        "mask": {
+          "path": "mask_frames/idle/SE/frame_002.png",
+          "sha256": "ce9d77402eec8f317397279f8c2c36bf4edc393cfb983b4b081094ec2c812300",
+          "bytes": 1637
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 592,
+          "forbidden_pixels": 352,
+          "tintable_pixels": 234
+        }
+      },
+      {
+        "frame": 3,
+        "time_seconds": 0.25,
+        "beauty": {
+          "path": "frames/idle/SE/frame_003.png",
+          "sha256": "81cce6e105f0cf39feb685304098ba6a63349287fc4f2f98f9f46c8e9227d3be",
+          "bytes": 2660
+        },
+        "mask": {
+          "path": "mask_frames/idle/SE/frame_003.png",
+          "sha256": "59570a104580d656ab05dbae765843c31fe6081ce3838621ec9b21833674fffa",
+          "bytes": 1616
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 594,
+          "forbidden_pixels": 354,
+          "tintable_pixels": 234
+        }
+      },
+      {
+        "frame": 4,
+        "time_seconds": 0.3333333333333333,
+        "beauty": {
+          "path": "frames/idle/SE/frame_004.png",
+          "sha256": "e02d9cc693a021f97398c6313565078a0d56f2a4aa7925a59534c3f764ddd57b",
+          "bytes": 2680
+        },
+        "mask": {
+          "path": "mask_frames/idle/SE/frame_004.png",
+          "sha256": "ee7576f52b05aa70d50f23d9491dcd2495bd096c6aafba371f197b7981cc1f77",
+          "bytes": 1628
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 599,
+          "forbidden_pixels": 359,
+          "tintable_pixels": 234
+        }
+      },
+      {
+        "frame": 5,
+        "time_seconds": 0.4166666666666667,
+        "beauty": {
+          "path": "frames/idle/SE/frame_005.png",
+          "sha256": "abd5ffa7e891afd2490a28459daa15544718ea95fb137686613e7a11e4f310f4",
+          "bytes": 2727
+        },
+        "mask": {
+          "path": "mask_frames/idle/SE/frame_005.png",
+          "sha256": "f1985df589c37fd9cfe5535480b52a2c15bffc618b9b9b3655f11fbd96cc8a26",
+          "bytes": 1659
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 594,
+          "forbidden_pixels": 354,
+          "tintable_pixels": 234
+        }
+      },
+      {
+        "frame": 6,
+        "time_seconds": 0.5,
+        "beauty": {
+          "path": "frames/idle/SE/frame_006.png",
+          "sha256": "8d6c7f3610ab4b14a779bbfee525676d4037bd1e867640b0c9b93c8cf22ef19f",
+          "bytes": 2705
+        },
+        "mask": {
+          "path": "mask_frames/idle/SE/frame_006.png",
+          "sha256": "132b38b29724e7a9a835215d4147b54f84423b48971fa110e397ffe315d32eb5",
+          "bytes": 1659
+        },
+        "bbox": [
+          10,
+          7,
+          55,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 592,
+          "forbidden_pixels": 352,
+          "tintable_pixels": 234
+        }
+      },
+      {
+        "frame": 7,
+        "time_seconds": 0.5833333333333334,
+        "beauty": {
+          "path": "frames/idle/SE/frame_007.png",
+          "sha256": "abd5ffa7e891afd2490a28459daa15544718ea95fb137686613e7a11e4f310f4",
+          "bytes": 2727
+        },
+        "mask": {
+          "path": "mask_frames/idle/SE/frame_007.png",
+          "sha256": "f1985df589c37fd9cfe5535480b52a2c15bffc618b9b9b3655f11fbd96cc8a26",
+          "bytes": 1659
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 594,
+          "forbidden_pixels": 354,
+          "tintable_pixels": 234
+        }
+      },
+      {
+        "frame": 8,
+        "time_seconds": 0.6666666666666666,
+        "beauty": {
+          "path": "frames/idle/SE/frame_008.png",
+          "sha256": "e02d9cc693a021f97398c6313565078a0d56f2a4aa7925a59534c3f764ddd57b",
+          "bytes": 2680
+        },
+        "mask": {
+          "path": "mask_frames/idle/SE/frame_008.png",
+          "sha256": "ee7576f52b05aa70d50f23d9491dcd2495bd096c6aafba371f197b7981cc1f77",
+          "bytes": 1628
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 599,
+          "forbidden_pixels": 359,
+          "tintable_pixels": 234
+        }
+      },
+      {
+        "frame": 9,
+        "time_seconds": 0.75,
+        "beauty": {
+          "path": "frames/idle/SE/frame_009.png",
+          "sha256": "81cce6e105f0cf39feb685304098ba6a63349287fc4f2f98f9f46c8e9227d3be",
+          "bytes": 2660
+        },
+        "mask": {
+          "path": "mask_frames/idle/SE/frame_009.png",
+          "sha256": "59570a104580d656ab05dbae765843c31fe6081ce3838621ec9b21833674fffa",
+          "bytes": 1616
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 594,
+          "forbidden_pixels": 354,
+          "tintable_pixels": 234
+        }
+      },
+      {
+        "frame": 10,
+        "time_seconds": 0.8333333333333334,
+        "beauty": {
+          "path": "frames/idle/SE/frame_010.png",
+          "sha256": "003478782d040e6a6488b1ac9253c755060e910b7933370010f72b68fa29be96",
+          "bytes": 2670
+        },
+        "mask": {
+          "path": "mask_frames/idle/SE/frame_010.png",
+          "sha256": "ce9d77402eec8f317397279f8c2c36bf4edc393cfb983b4b081094ec2c812300",
+          "bytes": 1637
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 592,
+          "forbidden_pixels": 352,
+          "tintable_pixels": 234
+        }
+      },
+      {
+        "frame": 11,
+        "time_seconds": 0.9166666666666666,
+        "beauty": {
+          "path": "frames/idle/SE/frame_011.png",
+          "sha256": "d915b9713b9bef381bd321fc971475e8837b468204e0eb5c543011b4dd4edb9c",
+          "bytes": 2721
+        },
+        "mask": {
+          "path": "mask_frames/idle/SE/frame_011.png",
+          "sha256": "161bf2066ed9bfaa2550e0799898f5c36aca3bc05172a20aa660640ff797e238",
+          "bytes": 1647
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 592,
+          "forbidden_pixels": 352,
+          "tintable_pixels": 234
+        }
+      }
+    ],
+    "S": [
+      {
+        "frame": 0,
+        "time_seconds": 0.0,
+        "beauty": {
+          "path": "frames/idle/S/frame_000.png",
+          "sha256": "4a77a2bdff3d94d34ef2a406065907117d13c6eba1eddecbacc8d786b9772700",
+          "bytes": 2818
+        },
+        "mask": {
+          "path": "mask_frames/idle/S/frame_000.png",
+          "sha256": "e8dd5b7bfffa86a12e74655dea84912cb6cde29991aefc94c7deac080590786e",
+          "bytes": 1697
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 539,
+          "forbidden_pixels": 304,
+          "tintable_pixels": 231
+        }
+      },
+      {
+        "frame": 1,
+        "time_seconds": 0.08333333333333333,
+        "beauty": {
+          "path": "frames/idle/S/frame_001.png",
+          "sha256": "bcdd199a70f2962eb5f2b50af2285a3dd1d6b1c5e4c85a604e3afff7fa295d3e",
+          "bytes": 2793
+        },
+        "mask": {
+          "path": "mask_frames/idle/S/frame_001.png",
+          "sha256": "97afc435fcbf97d0255eda3b47a7670a37fff20ede5f377d7e6ab58bf8caff0e",
+          "bytes": 1682
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 540,
+          "forbidden_pixels": 305,
+          "tintable_pixels": 231
+        }
+      },
+      {
+        "frame": 2,
+        "time_seconds": 0.16666666666666666,
+        "beauty": {
+          "path": "frames/idle/S/frame_002.png",
+          "sha256": "ecb7e044a9e845892ce01db1f330446c92f915854e266f11f6934514446111bc",
+          "bytes": 2811
+        },
+        "mask": {
+          "path": "mask_frames/idle/S/frame_002.png",
+          "sha256": "43b3e45ed47b066f4f32e70dce7aff23b9f3e2261ec3d8431d19042d56022dd5",
+          "bytes": 1700
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 536,
+          "forbidden_pixels": 301,
+          "tintable_pixels": 231
+        }
+      },
+      {
+        "frame": 3,
+        "time_seconds": 0.25,
+        "beauty": {
+          "path": "frames/idle/S/frame_003.png",
+          "sha256": "a8927dfef43eaa9273c540ae8994a31b623d27caaa967c4f05ae0f3966a14d84",
+          "bytes": 2796
+        },
+        "mask": {
+          "path": "mask_frames/idle/S/frame_003.png",
+          "sha256": "2a1a682e89c8d638b007283e53b9540ebbc7d5484875288f2054d894c51658b3",
+          "bytes": 1696
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 536,
+          "forbidden_pixels": 301,
+          "tintable_pixels": 231
+        }
+      },
+      {
+        "frame": 4,
+        "time_seconds": 0.3333333333333333,
+        "beauty": {
+          "path": "frames/idle/S/frame_004.png",
+          "sha256": "4675835297b1e8ef6000fa002fb59e84172afae48a580c56baaeb023f26c43a7",
+          "bytes": 2776
+        },
+        "mask": {
+          "path": "mask_frames/idle/S/frame_004.png",
+          "sha256": "ce7fba0a4e424344405bf7d21dbd3ecb5a45dfb21027fb60bb551c2c5505ebc0",
+          "bytes": 1698
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 538,
+          "forbidden_pixels": 303,
+          "tintable_pixels": 231
+        }
+      },
+      {
+        "frame": 5,
+        "time_seconds": 0.4166666666666667,
+        "beauty": {
+          "path": "frames/idle/S/frame_005.png",
+          "sha256": "70e263dd5e228a4e5dd734f6ffc406fa8ce8f53afabf4981b6d731df61158232",
+          "bytes": 2770
+        },
+        "mask": {
+          "path": "mask_frames/idle/S/frame_005.png",
+          "sha256": "59c515b3c80b5aa4c7b26c55f8477df19eb8bfc60ad34bf2ec606708788856b0",
+          "bytes": 1701
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 534,
+          "forbidden_pixels": 299,
+          "tintable_pixels": 231
+        }
+      },
+      {
+        "frame": 6,
+        "time_seconds": 0.5,
+        "beauty": {
+          "path": "frames/idle/S/frame_006.png",
+          "sha256": "0f39f34f62b7fdf855881a3aef3facaefa913f34930ba5f2844f27e80fea3049",
+          "bytes": 2768
+        },
+        "mask": {
+          "path": "mask_frames/idle/S/frame_006.png",
+          "sha256": "15afddf8dd3cae92199e907d31945634c5914ba3e2d59d22dc99df3a63dbdd69",
+          "bytes": 1683
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 536,
+          "forbidden_pixels": 301,
+          "tintable_pixels": 231
+        }
+      },
+      {
+        "frame": 7,
+        "time_seconds": 0.5833333333333334,
+        "beauty": {
+          "path": "frames/idle/S/frame_007.png",
+          "sha256": "70e263dd5e228a4e5dd734f6ffc406fa8ce8f53afabf4981b6d731df61158232",
+          "bytes": 2770
+        },
+        "mask": {
+          "path": "mask_frames/idle/S/frame_007.png",
+          "sha256": "59c515b3c80b5aa4c7b26c55f8477df19eb8bfc60ad34bf2ec606708788856b0",
+          "bytes": 1701
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 534,
+          "forbidden_pixels": 299,
+          "tintable_pixels": 231
+        }
+      },
+      {
+        "frame": 8,
+        "time_seconds": 0.6666666666666666,
+        "beauty": {
+          "path": "frames/idle/S/frame_008.png",
+          "sha256": "4675835297b1e8ef6000fa002fb59e84172afae48a580c56baaeb023f26c43a7",
+          "bytes": 2776
+        },
+        "mask": {
+          "path": "mask_frames/idle/S/frame_008.png",
+          "sha256": "ce7fba0a4e424344405bf7d21dbd3ecb5a45dfb21027fb60bb551c2c5505ebc0",
+          "bytes": 1698
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 538,
+          "forbidden_pixels": 303,
+          "tintable_pixels": 231
+        }
+      },
+      {
+        "frame": 9,
+        "time_seconds": 0.75,
+        "beauty": {
+          "path": "frames/idle/S/frame_009.png",
+          "sha256": "a8927dfef43eaa9273c540ae8994a31b623d27caaa967c4f05ae0f3966a14d84",
+          "bytes": 2796
+        },
+        "mask": {
+          "path": "mask_frames/idle/S/frame_009.png",
+          "sha256": "2a1a682e89c8d638b007283e53b9540ebbc7d5484875288f2054d894c51658b3",
+          "bytes": 1696
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 536,
+          "forbidden_pixels": 301,
+          "tintable_pixels": 231
+        }
+      },
+      {
+        "frame": 10,
+        "time_seconds": 0.8333333333333334,
+        "beauty": {
+          "path": "frames/idle/S/frame_010.png",
+          "sha256": "ecb7e044a9e845892ce01db1f330446c92f915854e266f11f6934514446111bc",
+          "bytes": 2811
+        },
+        "mask": {
+          "path": "mask_frames/idle/S/frame_010.png",
+          "sha256": "43b3e45ed47b066f4f32e70dce7aff23b9f3e2261ec3d8431d19042d56022dd5",
+          "bytes": 1700
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 536,
+          "forbidden_pixels": 301,
+          "tintable_pixels": 231
+        }
+      },
+      {
+        "frame": 11,
+        "time_seconds": 0.9166666666666666,
+        "beauty": {
+          "path": "frames/idle/S/frame_011.png",
+          "sha256": "bcdd199a70f2962eb5f2b50af2285a3dd1d6b1c5e4c85a604e3afff7fa295d3e",
+          "bytes": 2793
+        },
+        "mask": {
+          "path": "mask_frames/idle/S/frame_011.png",
+          "sha256": "97afc435fcbf97d0255eda3b47a7670a37fff20ede5f377d7e6ab58bf8caff0e",
+          "bytes": 1682
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 540,
+          "forbidden_pixels": 305,
+          "tintable_pixels": 231
+        }
+      }
+    ],
+    "SW": [
+      {
+        "frame": 0,
+        "time_seconds": 0.0,
+        "beauty": {
+          "path": "frames/idle/SW/frame_000.png",
+          "sha256": "e331a5aec27df25a13fe04f0de59bc6c9790c070654502c70b7ffdce4f787f6c",
+          "bytes": 1519
+        },
+        "mask": {
+          "path": "mask_frames/idle/SW/frame_000.png",
+          "sha256": "a48c5ede3468523410240b094cd10c76a6e3e2245e910c4baebbf1c11d27802b",
+          "bytes": 1021
+        },
+        "bbox": [
+          25,
+          7,
+          40,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 308,
+          "forbidden_pixels": 163,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 1,
+        "time_seconds": 0.08333333333333333,
+        "beauty": {
+          "path": "frames/idle/SW/frame_001.png",
+          "sha256": "e6b77bb61e009c403c2adf8380129887acc545c3aeefc0adf6c3d2675f43620b",
+          "bytes": 1518
+        },
+        "mask": {
+          "path": "mask_frames/idle/SW/frame_001.png",
+          "sha256": "a48c5ede3468523410240b094cd10c76a6e3e2245e910c4baebbf1c11d27802b",
+          "bytes": 1021
+        },
+        "bbox": [
+          25,
+          7,
+          40,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 308,
+          "forbidden_pixels": 163,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 2,
+        "time_seconds": 0.16666666666666666,
+        "beauty": {
+          "path": "frames/idle/SW/frame_002.png",
+          "sha256": "96a01d416a68c43ce2b9881476f884c3ba0cd0f639dd9b81db2d980fd61510e3",
+          "bytes": 1520
+        },
+        "mask": {
+          "path": "mask_frames/idle/SW/frame_002.png",
+          "sha256": "a48c5ede3468523410240b094cd10c76a6e3e2245e910c4baebbf1c11d27802b",
+          "bytes": 1021
+        },
+        "bbox": [
+          25,
+          7,
+          40,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 308,
+          "forbidden_pixels": 163,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 3,
+        "time_seconds": 0.25,
+        "beauty": {
+          "path": "frames/idle/SW/frame_003.png",
+          "sha256": "140adaabcd19523b639ef09d744865dee6c3dee6ba2d188b02400c0f8f223506",
+          "bytes": 1501
+        },
+        "mask": {
+          "path": "mask_frames/idle/SW/frame_003.png",
+          "sha256": "986890919785521339755cc18d366fa71951e0cc7718af738e89fbb8b5bbaa0d",
+          "bytes": 1007
+        },
+        "bbox": [
+          25,
+          7,
+          40,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 306,
+          "forbidden_pixels": 161,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 4,
+        "time_seconds": 0.3333333333333333,
+        "beauty": {
+          "path": "frames/idle/SW/frame_004.png",
+          "sha256": "4111cc8f268fd89f6a855864e8f3ebbfd86b97a9768a24aef079151aea632e3a",
+          "bytes": 1509
+        },
+        "mask": {
+          "path": "mask_frames/idle/SW/frame_004.png",
+          "sha256": "4f0c6839436a307f80c8def23de63d580c9a3434ed79c6f87f51d540d7168d8a",
+          "bytes": 1007
+        },
+        "bbox": [
+          25,
+          7,
+          40,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 305,
+          "forbidden_pixels": 160,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 5,
+        "time_seconds": 0.4166666666666667,
+        "beauty": {
+          "path": "frames/idle/SW/frame_005.png",
+          "sha256": "e6bfe88eae6d4fcf18e903bfe87a8fefe5f5ca192465d69587ad7f252e6e1343",
+          "bytes": 1488
+        },
+        "mask": {
+          "path": "mask_frames/idle/SW/frame_005.png",
+          "sha256": "0b8b7ee03a593eb007e02c93f7c78f12de82e76f88e55676056ee7ca00f104b0",
+          "bytes": 1005
+        },
+        "bbox": [
+          25,
+          8,
+          40,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 306,
+          "forbidden_pixels": 161,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 6,
+        "time_seconds": 0.5,
+        "beauty": {
+          "path": "frames/idle/SW/frame_006.png",
+          "sha256": "1212c613d8d849232053760b8ae967f1d7181b0ffd33cb6e97407d0badbbc0fd",
+          "bytes": 1488
+        },
+        "mask": {
+          "path": "mask_frames/idle/SW/frame_006.png",
+          "sha256": "ec5354e0611b106406592ad877f998b9855cda633f43060e7ca34b190bd651da",
+          "bytes": 1005
+        },
+        "bbox": [
+          25,
+          8,
+          40,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 306,
+          "forbidden_pixels": 161,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 7,
+        "time_seconds": 0.5833333333333334,
+        "beauty": {
+          "path": "frames/idle/SW/frame_007.png",
+          "sha256": "e6bfe88eae6d4fcf18e903bfe87a8fefe5f5ca192465d69587ad7f252e6e1343",
+          "bytes": 1488
+        },
+        "mask": {
+          "path": "mask_frames/idle/SW/frame_007.png",
+          "sha256": "0b8b7ee03a593eb007e02c93f7c78f12de82e76f88e55676056ee7ca00f104b0",
+          "bytes": 1005
+        },
+        "bbox": [
+          25,
+          8,
+          40,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 306,
+          "forbidden_pixels": 161,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 8,
+        "time_seconds": 0.6666666666666666,
+        "beauty": {
+          "path": "frames/idle/SW/frame_008.png",
+          "sha256": "4111cc8f268fd89f6a855864e8f3ebbfd86b97a9768a24aef079151aea632e3a",
+          "bytes": 1509
+        },
+        "mask": {
+          "path": "mask_frames/idle/SW/frame_008.png",
+          "sha256": "4f0c6839436a307f80c8def23de63d580c9a3434ed79c6f87f51d540d7168d8a",
+          "bytes": 1007
+        },
+        "bbox": [
+          25,
+          7,
+          40,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 305,
+          "forbidden_pixels": 160,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 9,
+        "time_seconds": 0.75,
+        "beauty": {
+          "path": "frames/idle/SW/frame_009.png",
+          "sha256": "140adaabcd19523b639ef09d744865dee6c3dee6ba2d188b02400c0f8f223506",
+          "bytes": 1501
+        },
+        "mask": {
+          "path": "mask_frames/idle/SW/frame_009.png",
+          "sha256": "986890919785521339755cc18d366fa71951e0cc7718af738e89fbb8b5bbaa0d",
+          "bytes": 1007
+        },
+        "bbox": [
+          25,
+          7,
+          40,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 306,
+          "forbidden_pixels": 161,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 10,
+        "time_seconds": 0.8333333333333334,
+        "beauty": {
+          "path": "frames/idle/SW/frame_010.png",
+          "sha256": "96a01d416a68c43ce2b9881476f884c3ba0cd0f639dd9b81db2d980fd61510e3",
+          "bytes": 1520
+        },
+        "mask": {
+          "path": "mask_frames/idle/SW/frame_010.png",
+          "sha256": "a48c5ede3468523410240b094cd10c76a6e3e2245e910c4baebbf1c11d27802b",
+          "bytes": 1021
+        },
+        "bbox": [
+          25,
+          7,
+          40,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 308,
+          "forbidden_pixels": 163,
+          "tintable_pixels": 143
+        }
+      },
+      {
+        "frame": 11,
+        "time_seconds": 0.9166666666666666,
+        "beauty": {
+          "path": "frames/idle/SW/frame_011.png",
+          "sha256": "e6b77bb61e009c403c2adf8380129887acc545c3aeefc0adf6c3d2675f43620b",
+          "bytes": 1518
+        },
+        "mask": {
+          "path": "mask_frames/idle/SW/frame_011.png",
+          "sha256": "a48c5ede3468523410240b094cd10c76a6e3e2245e910c4baebbf1c11d27802b",
+          "bytes": 1021
+        },
+        "bbox": [
+          25,
+          7,
+          40,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 308,
+          "forbidden_pixels": 163,
+          "tintable_pixels": 143
+        }
+      }
+    ],
+    "W": [
+      {
+        "frame": 0,
+        "time_seconds": 0.0,
+        "beauty": {
+          "path": "frames/idle/W/frame_000.png",
+          "sha256": "064ae8452278b5e0cedee7ee204fe91f8afaba08f0568f7600b6046c1cc16b95",
+          "bytes": 2793
+        },
+        "mask": {
+          "path": "mask_frames/idle/W/frame_000.png",
+          "sha256": "55a31dd1970cb3d0819c3b286452945ad74e423961c9bd6134650bc728226f2e",
+          "bytes": 1662
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 526,
+          "forbidden_pixels": 301,
+          "tintable_pixels": 223
+        }
+      },
+      {
+        "frame": 1,
+        "time_seconds": 0.08333333333333333,
+        "beauty": {
+          "path": "frames/idle/W/frame_001.png",
+          "sha256": "d038daa89c71e4c41a4d5567f2faca0d1bba29a0ec5a1de881c25f9d313982bb",
+          "bytes": 2782
+        },
+        "mask": {
+          "path": "mask_frames/idle/W/frame_001.png",
+          "sha256": "c4942df400b9863a1d51d9f3bfa635af211e2c4f0171aeb81f3e9c50bb9d61e1",
+          "bytes": 1678
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 529,
+          "forbidden_pixels": 304,
+          "tintable_pixels": 223
+        }
+      },
+      {
+        "frame": 2,
+        "time_seconds": 0.16666666666666666,
+        "beauty": {
+          "path": "frames/idle/W/frame_002.png",
+          "sha256": "247df7720eea9f9151c616487c1d042df05a8c7ca4bb3883183768535b09cba9",
+          "bytes": 2762
+        },
+        "mask": {
+          "path": "mask_frames/idle/W/frame_002.png",
+          "sha256": "77a42b862dd58550c530440d40995fca55dfbf5f957afc524f3646b5c34205ea",
+          "bytes": 1670
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 524,
+          "forbidden_pixels": 299,
+          "tintable_pixels": 223
+        }
+      },
+      {
+        "frame": 3,
+        "time_seconds": 0.25,
+        "beauty": {
+          "path": "frames/idle/W/frame_003.png",
+          "sha256": "93b3c47ff0b58572f596a2fb9da58338adf60b1702a0fa169623f35fa818d357",
+          "bytes": 2783
+        },
+        "mask": {
+          "path": "mask_frames/idle/W/frame_003.png",
+          "sha256": "a89ba41c7b738ef204c55f399b8ceb24167811be81ffee4f998a3dfc7b583794",
+          "bytes": 1658
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 523,
+          "forbidden_pixels": 298,
+          "tintable_pixels": 223
+        }
+      },
+      {
+        "frame": 4,
+        "time_seconds": 0.3333333333333333,
+        "beauty": {
+          "path": "frames/idle/W/frame_004.png",
+          "sha256": "a852e53a87c1e3fad9a5c2162a29cf05002fe23beef177f0bdefe7b60683d49f",
+          "bytes": 2769
+        },
+        "mask": {
+          "path": "mask_frames/idle/W/frame_004.png",
+          "sha256": "7df6233cb3312800c87a58998faf9c2588f37dec982febf9c7cc0021a7be81e7",
+          "bytes": 1668
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 523,
+          "forbidden_pixels": 298,
+          "tintable_pixels": 223
+        }
+      },
+      {
+        "frame": 5,
+        "time_seconds": 0.4166666666666667,
+        "beauty": {
+          "path": "frames/idle/W/frame_005.png",
+          "sha256": "61dc437fa9ccd40f56e7b84e9131aabd54528af027c9aa4513ead49f434b95db",
+          "bytes": 2759
+        },
+        "mask": {
+          "path": "mask_frames/idle/W/frame_005.png",
+          "sha256": "5a1c35a015e056ae6fbdb6977d779793ea69883c26caef46ab51f2c020153d2b",
+          "bytes": 1673
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 525,
+          "forbidden_pixels": 300,
+          "tintable_pixels": 223
+        }
+      },
+      {
+        "frame": 6,
+        "time_seconds": 0.5,
+        "beauty": {
+          "path": "frames/idle/W/frame_006.png",
+          "sha256": "8fb4ffd4d521967bc0918683e04e8080a19b52fb35c3526db5f0fdf782e6b44f",
+          "bytes": 2761
+        },
+        "mask": {
+          "path": "mask_frames/idle/W/frame_006.png",
+          "sha256": "1937bb2b36551a1d4e61ab7d76b745cbda66421213482b5775539594875983c0",
+          "bytes": 1673
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 524,
+          "forbidden_pixels": 299,
+          "tintable_pixels": 223
+        }
+      },
+      {
+        "frame": 7,
+        "time_seconds": 0.5833333333333334,
+        "beauty": {
+          "path": "frames/idle/W/frame_007.png",
+          "sha256": "61dc437fa9ccd40f56e7b84e9131aabd54528af027c9aa4513ead49f434b95db",
+          "bytes": 2759
+        },
+        "mask": {
+          "path": "mask_frames/idle/W/frame_007.png",
+          "sha256": "5a1c35a015e056ae6fbdb6977d779793ea69883c26caef46ab51f2c020153d2b",
+          "bytes": 1673
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 525,
+          "forbidden_pixels": 300,
+          "tintable_pixels": 223
+        }
+      },
+      {
+        "frame": 8,
+        "time_seconds": 0.6666666666666666,
+        "beauty": {
+          "path": "frames/idle/W/frame_008.png",
+          "sha256": "05cef0708264c6acacbbd4e0d4349adc6641a6cdb9c821887e56fb5b394520f1",
+          "bytes": 2769
+        },
+        "mask": {
+          "path": "mask_frames/idle/W/frame_008.png",
+          "sha256": "7df6233cb3312800c87a58998faf9c2588f37dec982febf9c7cc0021a7be81e7",
+          "bytes": 1668
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 523,
+          "forbidden_pixels": 298,
+          "tintable_pixels": 223
+        }
+      },
+      {
+        "frame": 9,
+        "time_seconds": 0.75,
+        "beauty": {
+          "path": "frames/idle/W/frame_009.png",
+          "sha256": "93b3c47ff0b58572f596a2fb9da58338adf60b1702a0fa169623f35fa818d357",
+          "bytes": 2783
+        },
+        "mask": {
+          "path": "mask_frames/idle/W/frame_009.png",
+          "sha256": "a89ba41c7b738ef204c55f399b8ceb24167811be81ffee4f998a3dfc7b583794",
+          "bytes": 1658
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 523,
+          "forbidden_pixels": 298,
+          "tintable_pixels": 223
+        }
+      },
+      {
+        "frame": 10,
+        "time_seconds": 0.8333333333333334,
+        "beauty": {
+          "path": "frames/idle/W/frame_010.png",
+          "sha256": "247df7720eea9f9151c616487c1d042df05a8c7ca4bb3883183768535b09cba9",
+          "bytes": 2762
+        },
+        "mask": {
+          "path": "mask_frames/idle/W/frame_010.png",
+          "sha256": "77a42b862dd58550c530440d40995fca55dfbf5f957afc524f3646b5c34205ea",
+          "bytes": 1670
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 524,
+          "forbidden_pixels": 299,
+          "tintable_pixels": 223
+        }
+      },
+      {
+        "frame": 11,
+        "time_seconds": 0.9166666666666666,
+        "beauty": {
+          "path": "frames/idle/W/frame_011.png",
+          "sha256": "d038daa89c71e4c41a4d5567f2faca0d1bba29a0ec5a1de881c25f9d313982bb",
+          "bytes": 2782
+        },
+        "mask": {
+          "path": "mask_frames/idle/W/frame_011.png",
+          "sha256": "c4942df400b9863a1d51d9f3bfa635af211e2c4f0171aeb81f3e9c50bb9d61e1",
+          "bytes": 1678
+        },
+        "bbox": [
+          13,
+          7,
+          52,
+          56
+        ],
+        "mask_stats": {
+          "opaque_pixels": 529,
+          "forbidden_pixels": 304,
+          "tintable_pixels": 223
+        }
+      }
+    ],
+    "NW": [
+      {
+        "frame": 0,
+        "time_seconds": 0.0,
+        "beauty": {
+          "path": "frames/idle/NW/frame_000.png",
+          "sha256": "0d5b5ea0bad2f01e64ad66a38a7eef159bffa9af732842f1393b6e380c3a5b7c",
+          "bytes": 2593
+        },
+        "mask": {
+          "path": "mask_frames/idle/NW/frame_000.png",
+          "sha256": "21d3f4435cde15388d588bf62355a39d8beae5f981d1d31bbcfee8572f98ad0d",
+          "bytes": 1647
+        },
+        "bbox": [
+          10,
+          7,
+          56,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 575,
+          "forbidden_pixels": 356,
+          "tintable_pixels": 214
+        }
+      },
+      {
+        "frame": 1,
+        "time_seconds": 0.08333333333333333,
+        "beauty": {
+          "path": "frames/idle/NW/frame_001.png",
+          "sha256": "203919091ce30ce4e2284ac6f96f8146886f3897a94e30707a458daa0f7fba0c",
+          "bytes": 2586
+        },
+        "mask": {
+          "path": "mask_frames/idle/NW/frame_001.png",
+          "sha256": "f6a98de45e59058da1bda5a9bde897f74c4a637e1392e9b7800b40db06c2ba5a",
+          "bytes": 1642
+        },
+        "bbox": [
+          10,
+          7,
+          56,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 575,
+          "forbidden_pixels": 356,
+          "tintable_pixels": 214
+        }
+      },
+      {
+        "frame": 2,
+        "time_seconds": 0.16666666666666666,
+        "beauty": {
+          "path": "frames/idle/NW/frame_002.png",
+          "sha256": "d9233a849ed778bcfef4a894f846662a0a1160b8cf28d003b4a80fe6440439d2",
+          "bytes": 2545
+        },
+        "mask": {
+          "path": "mask_frames/idle/NW/frame_002.png",
+          "sha256": "f75bda8038278132edc12ed20fc4c5ddde1476bbf34c9bfc075c0dec8099014c",
+          "bytes": 1606
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 575,
+          "forbidden_pixels": 356,
+          "tintable_pixels": 214
+        }
+      },
+      {
+        "frame": 3,
+        "time_seconds": 0.25,
+        "beauty": {
+          "path": "frames/idle/NW/frame_003.png",
+          "sha256": "62a9fd4284df432a0988dfbd02d4b5bd24f3b00d3c0ad144a470c0a27350e086",
+          "bytes": 2552
+        },
+        "mask": {
+          "path": "mask_frames/idle/NW/frame_003.png",
+          "sha256": "f84f2409038824a090eda141c24b2ce3ffdb6195abac8bce04b8e42465482b35",
+          "bytes": 1580
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 575,
+          "forbidden_pixels": 356,
+          "tintable_pixels": 214
+        }
+      },
+      {
+        "frame": 4,
+        "time_seconds": 0.3333333333333333,
+        "beauty": {
+          "path": "frames/idle/NW/frame_004.png",
+          "sha256": "3bb8efb78c47ee34a02aa39d5074343fe0ac605d784bd556d71943a80160faa4",
+          "bytes": 2544
+        },
+        "mask": {
+          "path": "mask_frames/idle/NW/frame_004.png",
+          "sha256": "a91c2ec2cbae67c1cd9b4bde294fc75cb795102c215daa7b3e26532dac2ffa75",
+          "bytes": 1607
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 577,
+          "forbidden_pixels": 358,
+          "tintable_pixels": 214
+        }
+      },
+      {
+        "frame": 5,
+        "time_seconds": 0.4166666666666667,
+        "beauty": {
+          "path": "frames/idle/NW/frame_005.png",
+          "sha256": "fcd5072e27441de9aa6fdd14a228e76586115aa874773969897420bf94531845",
+          "bytes": 2613
+        },
+        "mask": {
+          "path": "mask_frames/idle/NW/frame_005.png",
+          "sha256": "9959899eff489c6651e0f73c0c326f551c6f2b0681652730433d8c4e520d6765",
+          "bytes": 1635
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 570,
+          "forbidden_pixels": 351,
+          "tintable_pixels": 214
+        }
+      },
+      {
+        "frame": 6,
+        "time_seconds": 0.5,
+        "beauty": {
+          "path": "frames/idle/NW/frame_006.png",
+          "sha256": "447ee76fafbfe38e8c5a2b45aedc62fb63498f4aa181e39dd21bcc6aa26aec1e",
+          "bytes": 2628
+        },
+        "mask": {
+          "path": "mask_frames/idle/NW/frame_006.png",
+          "sha256": "5618b7c1b05ca4085c30ce11f94aebf45abbc2633242be62d4be44acb7792a6c",
+          "bytes": 1625
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 569,
+          "forbidden_pixels": 350,
+          "tintable_pixels": 214
+        }
+      },
+      {
+        "frame": 7,
+        "time_seconds": 0.5833333333333334,
+        "beauty": {
+          "path": "frames/idle/NW/frame_007.png",
+          "sha256": "fcd5072e27441de9aa6fdd14a228e76586115aa874773969897420bf94531845",
+          "bytes": 2613
+        },
+        "mask": {
+          "path": "mask_frames/idle/NW/frame_007.png",
+          "sha256": "9959899eff489c6651e0f73c0c326f551c6f2b0681652730433d8c4e520d6765",
+          "bytes": 1635
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 570,
+          "forbidden_pixels": 351,
+          "tintable_pixels": 214
+        }
+      },
+      {
+        "frame": 8,
+        "time_seconds": 0.6666666666666666,
+        "beauty": {
+          "path": "frames/idle/NW/frame_008.png",
+          "sha256": "28f0b7d4f3ac543ed0ed6d4ce767a7463116ae661e6e24c65cda6119a94022a7",
+          "bytes": 2543
+        },
+        "mask": {
+          "path": "mask_frames/idle/NW/frame_008.png",
+          "sha256": "a91c2ec2cbae67c1cd9b4bde294fc75cb795102c215daa7b3e26532dac2ffa75",
+          "bytes": 1607
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 577,
+          "forbidden_pixels": 358,
+          "tintable_pixels": 214
+        }
+      },
+      {
+        "frame": 9,
+        "time_seconds": 0.75,
+        "beauty": {
+          "path": "frames/idle/NW/frame_009.png",
+          "sha256": "62a9fd4284df432a0988dfbd02d4b5bd24f3b00d3c0ad144a470c0a27350e086",
+          "bytes": 2552
+        },
+        "mask": {
+          "path": "mask_frames/idle/NW/frame_009.png",
+          "sha256": "f84f2409038824a090eda141c24b2ce3ffdb6195abac8bce04b8e42465482b35",
+          "bytes": 1580
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 575,
+          "forbidden_pixels": 356,
+          "tintable_pixels": 214
+        }
+      },
+      {
+        "frame": 10,
+        "time_seconds": 0.8333333333333334,
+        "beauty": {
+          "path": "frames/idle/NW/frame_010.png",
+          "sha256": "d9233a849ed778bcfef4a894f846662a0a1160b8cf28d003b4a80fe6440439d2",
+          "bytes": 2545
+        },
+        "mask": {
+          "path": "mask_frames/idle/NW/frame_010.png",
+          "sha256": "f75bda8038278132edc12ed20fc4c5ddde1476bbf34c9bfc075c0dec8099014c",
+          "bytes": 1606
+        },
+        "bbox": [
+          9,
+          7,
+          55,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 575,
+          "forbidden_pixels": 356,
+          "tintable_pixels": 214
+        }
+      },
+      {
+        "frame": 11,
+        "time_seconds": 0.9166666666666666,
+        "beauty": {
+          "path": "frames/idle/NW/frame_011.png",
+          "sha256": "203919091ce30ce4e2284ac6f96f8146886f3897a94e30707a458daa0f7fba0c",
+          "bytes": 2586
+        },
+        "mask": {
+          "path": "mask_frames/idle/NW/frame_011.png",
+          "sha256": "f6a98de45e59058da1bda5a9bde897f74c4a637e1392e9b7800b40db06c2ba5a",
+          "bytes": 1642
+        },
+        "bbox": [
+          10,
+          7,
+          56,
+          55
+        ],
+        "mask_stats": {
+          "opaque_pixels": 575,
+          "forbidden_pixels": 356,
+          "tintable_pixels": 214
+        }
+      }
+    ]
+  },
+  "mask_stats": {
+    "frames_checked": 96,
+    "frames_with_forbidden_region": 96,
+    "frames_with_tintable_region": 96,
+    "min_forbidden_pixels": 160,
+    "min_tintable_pixels": 143,
+    "forbidden_threshold_luminance": 8,
+    "tintable_threshold_luminance": 32
+  },
+  "events": [
+    {
+      "id": "evt_a8e4d306b886",
+      "action": "idle",
+      "time_seconds": 0.5,
+      "event_type": "footstep",
+      "label": "落脚",
+      "sound_id": "sound.step",
+      "target": {}
+    }
+  ],
+  "quality": {
+    "ok": true,
+    "checks": [
+      {
+        "id": "atlas_dimensions",
+        "status": "pass",
+        "detail": "基础图集 768×512"
+      },
+      {
+        "id": "mask_atlas_dimensions",
+        "status": "pass",
+        "detail": "遮罩图集 768×512"
+      },
+      {
+        "id": "frame_count",
+        "status": "pass",
+        "detail": "帧记录 96/96"
+      },
+      {
+        "id": "atlas_file",
+        "status": "pass",
+        "detail": "atlases/idle_atlas.png"
+      },
+      {
+        "id": "mask_atlas_file",
+        "status": "pass",
+        "detail": "atlases/idle_mask_atlas.png"
+      },
+      {
+        "id": "atlas_hash",
+        "status": "pass",
+        "detail": "基础图集 SHA-256"
+      },
+      {
+        "id": "mask_atlas_hash",
+        "status": "pass",
+        "detail": "遮罩图集 SHA-256"
+      },
+      {
+        "id": "frame_manifest_layout",
+        "status": "pass",
+        "detail": "方向帧数/索引错误 0"
+      },
+      {
+        "id": "frame_manifest_files",
+        "status": "pass",
+        "detail": "帧路径/元数据错误 0"
+      },
+      {
+        "id": "frame_manifest_hashes",
+        "status": "pass",
+        "detail": "帧 SHA-256/字节错误 0"
+      },
+      {
+        "id": "frame_dimensions",
+        "status": "pass",
+        "detail": "帧尺寸错误 0"
+      },
+      {
+        "id": "frame_decode",
+        "status": "pass",
+        "detail": "帧 PNG 解析失败 0"
+      },
+      {
+        "id": "non_empty_frames",
+        "status": "pass",
+        "detail": "空白/缺失帧 0"
+      },
+      {
+        "id": "no_clipping",
+        "status": "pass",
+        "detail": "触边裁切帧 0"
+      },
+      {
+        "id": "shared_anchor",
+        "status": "pass",
+        "detail": "公共底边 56 / 锚点 56"
+      },
+      {
+        "id": "mask_alignment",
+        "status": "pass",
+        "detail": "最低遮罩 alpha IoU 1.000"
+      },
+      {
+        "id": "mask_grayscale_semantics",
+        "status": "pass",
+        "detail": "禁染区 RGB=0、参与区为灰度单通道"
+      },
+      {
+        "id": "mask_forbidden_region",
+        "status": "pass",
+        "detail": "禁染区帧 96/96（逐帧最小 160 像素）"
+      },
+      {
+        "id": "mask_tintable_region",
+        "status": "pass",
+        "detail": "可染区帧 96/96（逐帧最小 143 像素）"
+      },
+      {
+        "id": "mask_stats_integrity",
+        "status": "pass",
+        "detail": "遮罩统计不符 0"
+      },
+      {
+        "id": "atlas_mask_same_grid",
+        "status": "pass",
+        "detail": "基础与遮罩共享行列/裁切/锚点/pivot/帧坐标"
+      }
+    ],
+    "min_mask_iou": 1.0,
+    "mask_stats": {
+      "frames_checked": 96,
+      "frames_with_forbidden_region": 96,
+      "frames_with_tintable_region": 96,
+      "min_forbidden_pixels": 160,
+      "min_tintable_pixels": 143,
+      "forbidden_threshold_luminance": 8,
+      "tintable_threshold_luminance": 32
+    },
+    "artifact_contract_version": "was-dual-artifact-export-v1",
+    "warning": "自动技术检查不等于人工美术审核"
+  },
+  "sounds": [
+    {
+      "id": "sound.step",
+      "path": "sounds/sound_step.wav",
+      "sha256": "0eb513320905ae73c8d8f85fb268ec8e4d6a2f0237435eff873911895f97199a",
+      "bytes": 12392
+    }
+  ],
+  "events_manifest": "events.json",
+  "events_manifest_sha256": "ae63a4746b9f1d8c9c7dd2277f12d673351c8fde7ec47ef4de1ad061c8913ba5",
+  "events_manifest_bytes": 268,
+  "render_dependencies_sha256": "7dd685c70e2607dce9d48624801693b9d12551ab7c2fd2aa97376cc264f8d2b4",
+  "render_rule_version": "render-sprites-dual-v1",
+  "render_parameters": {
+    "action": "idle",
+    "static": false,
+    "fps": 12,
+    "loop": true,
+    "frame_size": 64,
+    "supersample": 1,
+    "directions": [
+      "N",
+      "NE",
+      "E",
+      "SE",
+      "S",
+      "SW",
+      "W",
+      "NW"
+    ],
+    "mask_mode": "z_band",
+    "mask_material_indices": [],
+    "mask_material_names": [],
+    "mask_z_min_frac": 0.34,
+    "mask_z_max_frac": 0.68,
+    "include_equipment_in_mask": false,
+    "samples": 4,
+    "frame_count": 12,
+    "artifact_contract_version": "was-dual-artifact-export-v1",
+    "sprite_verify_rule_version": "godot-sprite-atlas-v2",
+    "glb_verify_rule_version": "godot-animation-coverage-v3",
+    "events_sha256": "83bb3d59b1ab458e9d102e689945940c545880b5a0f511b28936fd53780a8738",
+    "sounds_sha256": "20c87dcc095e3d0fd93bc02330373156580453bdac5d88c5b603fb70850ce478",
+    "templates_sha256": "58ff14cca11e8d268fec7862ea47b5371000c4c9a86336da1d4b4439613751c1",
+    "render_dependencies_sha256": "7dd685c70e2607dce9d48624801693b9d12551ab7c2fd2aa97376cc264f8d2b4"
+  },
+  "exported_at": "2027-01-02T05:34:52Z",
+  "source_glb": {
+    "path": "model.glb",
+    "asset_id": "asset_7a69822ff4b6",
+    "version": "v0003",
+    "sha256": "e9f3d65d1d984dacc864f1b57bed260f6dbcd1b2422bbd0ed6c6995ac356d14a",
+    "bytes": 190848,
+    "source_sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+    "artifact_sha256": "e9f3d65d1d984dacc864f1b57bed260f6dbcd1b2422bbd0ed6c6995ac356d14a",
+    "registered_artifact_sha256": "e9f3d65d1d984dacc864f1b57bed260f6dbcd1b2422bbd0ed6c6995ac356d14a"
+  },
+  "dual_export": {
+    "contract": "was-dual-artifact-export-v1",
+    "complete": true,
+    "render_id": "render_503041d4ada6",
+    "source_version": "v0003",
+    "source_glb_sha256": "e9f3d65d1d984dacc864f1b57bed260f6dbcd1b2422bbd0ed6c6995ac356d14a",
+    "source_glb_bytes": 190848,
+    "action": "idle",
+    "static": false,
+    "fps": 12,
+    "duration_seconds": 1.0,
+    "frame_count": 12,
+    "direction_count": 8,
+    "render_rule_version": "render-sprites-dual-v1",
+    "exported_at": "2027-01-02T05:34:52Z"
+  },
+  "godot": {
+    "ok": true,
+    "rule_version": "godot-sprite-atlas-v2",
+    "godot_version": "4.8-stable (official)",
+    "result": {
+      "anchor": {
+        "guide_y": 240.0,
+        "x": 32,
+        "y": 56
+      },
+      "atlas_size": [
+        768,
+        512
+      ],
+      "cells_checked": 96,
+      "checks": [
+        {
+          "id": "godot_texture_import",
+          "pass": true
+        },
+        {
+          "detail": "0 empty",
+          "id": "all_atlas_cells_non_empty",
+          "pass": true
+        },
+        {
+          "detail": "0 cells",
+          "id": "mask_grayscale_in_godot",
+          "pass": true
+        },
+        {
+          "detail": "96/96 frames",
+          "id": "mask_forbidden_region",
+          "pass": true
+        },
+        {
+          "detail": "96/96 frames",
+          "id": "mask_tintable_region",
+          "pass": true
+        },
+        {
+          "detail": "1 events",
+          "id": "events_json_matches_manifest",
+          "pass": true
+        },
+        {
+          "detail": "0 invalid",
+          "id": "event_type_canonical",
+          "pass": true
+        },
+        {
+          "id": "pause_and_single_frame_step",
+          "pass": true
+        },
+        {
+          "id": "eight_direction_region_switch",
+          "pass": true
+        },
+        {
+          "id": "eight_team_colors_shared_atlas",
+          "pass": true
+        },
+        {
+          "detail": "8 colors",
+          "id": "eight_team_colors_pixel_semantics",
+          "pass": true
+        },
+        {
+          "detail": "(32,56)",
+          "id": "anchor_metadata_and_guide",
+          "pass": true
+        },
+        {
+          "detail": "mode=loop elapsed=0.005 frames=12",
+          "id": "real_playback_progress",
+          "pass": true
+        },
+        {
+          "detail": "1 callbacks",
+          "id": "audio_playback_callbacks",
+          "pass": true
+        },
+        {
+          "detail": "dispatched=1 cycles=2",
+          "id": "events_fire_once_without_loop_double_trigger",
+          "pass": true
+        },
+        {
+          "detail": "sound_events=1 missing=0 type_mismatch=0",
+          "id": "event_dispatch_type_and_audio",
+          "pass": true
+        },
+        {
+          "detail": "loops=1 frame=0",
+          "id": "loop_wraps_real_playback",
+          "pass": true
+        }
+      ],
+      "directions_checked": 8,
+      "events": {
+        "audio_finished_callbacks": 1,
+        "checked": 1,
+        "dispatched": 1,
+        "duplicate_dispatches": 0,
+        "event_type_mismatches": 0,
+        "missing_audio": 0,
+        "sound_events_started": 1
+      },
+      "events_source": "manifest",
+      "failures": [],
+      "godot_version": "4.8-stable (official)",
+      "mask": {
+        "empty_cells": 0,
+        "forbidden_frames": 96,
+        "grayscale_cells": 96,
+        "min_forbidden_pixels": 35,
+        "min_tintable_pixels": 35,
+        "tintable_frames": 96
+      },
+      "ok": true,
+      "playback": {
+        "completed": true,
+        "current_direction": 0,
+        "current_frame": 0,
+        "duration_seconds": 1.0,
+        "elapsed_seconds": 0.00503433333333261,
+        "fps": 12,
+        "frames_observed": 12,
+        "loop_count": 1,
+        "mode": "loop",
+        "playing": false,
+        "playing_at_sample": true
+      },
+      "rule_version": "godot-sprite-atlas-v2",
+      "shared_atlas_texture_instance_id": -9223372008081848791,
+      "shared_mask_texture_instance_id": -9223372007813413332,
+      "team_color_pixel_checks": {
+        "colors": [
+          {
+            "color": [
+              0.321568638086319,
+              0.470588237047195,
+              0.862745106220245
+            ],
+            "forbidden_total": 7269,
+            "forbidden_unchanged": 7269,
+            "index": 0,
+            "ok": true,
+            "tinted_changed": 4884,
+            "tinted_total": 5688
+          },
+          {
+            "color": [
+              0.839215695858002,
+              0.352941185235977,
+              0.290196090936661
+            ],
+            "forbidden_total": 7269,
+            "forbidden_unchanged": 7269,
+            "index": 1,
+            "ok": true,
+            "tinted_changed": 5688,
+            "tinted_total": 5688
+          },
+          {
+            "color": [
+              0.839215695858002,
+              0.647058844566345,
+              0.258823543787003
+            ],
+            "forbidden_total": 7269,
+            "forbidden_unchanged": 7269,
+            "index": 2,
+            "ok": true,
+            "tinted_changed": 5688,
+            "tinted_total": 5688
+          },
+          {
+            "color": [
+              0.333333343267441,
+              0.666666686534882,
+              0.407843142747879
+            ],
+            "forbidden_total": 7269,
+            "forbidden_unchanged": 7269,
+            "index": 3,
+            "ok": true,
+            "tinted_changed": 4824,
+            "tinted_total": 5688
+          },
+          {
+            "color": [
+              0.607843160629272,
+              0.403921574354172,
+              0.839215695858002
+            ],
+            "forbidden_total": 7269,
+            "forbidden_unchanged": 7269,
+            "index": 4,
+            "ok": true,
+            "tinted_changed": 5448,
+            "tinted_total": 5688
+          },
+          {
+            "color": [
+              0.24705882370472,
+              0.721568644046783,
+              0.690196096897125
+            ],
+            "forbidden_total": 7269,
+            "forbidden_unchanged": 7269,
+            "index": 5,
+            "ok": true,
+            "tinted_changed": 4836,
+            "tinted_total": 5688
+          },
+          {
+            "color": [
+              0.823529422283173,
+              0.419607847929001,
+              0.603921592235565
+            ],
+            "forbidden_total": 7269,
+            "forbidden_unchanged": 7269,
+            "index": 6,
+            "ok": true,
+            "tinted_changed": 5316,
+            "tinted_total": 5688
+          },
+          {
+            "color": [
+              0.603921592235565,
+              0.639215707778931,
+              0.678431391716003
+            ],
+            "forbidden_total": 7269,
+            "forbidden_unchanged": 7269,
+            "index": 7,
+            "ok": true,
+            "tinted_changed": 4944,
+            "tinted_total": 5688
+          }
+        ],
+        "ok": true
+      },
+      "team_colors_checked": 8,
+      "timeline_validation": {
+        "canonical_event_types": true,
+        "dispatch_records": [
+          {
+            "audio_error": "",
+            "audio_finished": true,
+            "audio_loaded": true,
+            "audio_started": true,
+            "cycle": 0,
+            "event_index": 0,
+            "event_type": "footstep",
+            "has_event_type": true,
+            "has_legacy_type": false,
+            "sound_id": "sound.step",
+            "time_seconds": 0.5
+          }
+        ],
+        "dispatched_cycles": 2,
+        "events_count": 1,
+        "events_json_consistent": true
+      }
+    },
+    "report": "godot_sprite_report.json",
+    "report_sha256": "d15834d7cfa694ecdfca4448634b35d82b4573bd6edd90f4696e26a1afc0c61e"
+  },
+  "glb_godot": {
+    "ok": true,
+    "rule_version": "godot-animation-coverage-v3",
+    "godot_version": "4.8-stable (official)",
+    "source_glb_sha256": "e9f3d65d1d984dacc864f1b57bed260f6dbcd1b2422bbd0ed6c6995ac356d14a",
+    "result": {
+      "binds": 18,
+      "bones": 18,
+      "checked_clips": [
+        "elbow_test",
+        "idle"
+      ],
+      "clip_duration": 1.0,
+      "clips": [
+        "elbow_test",
+        "idle"
+      ],
+      "coverage_complete": true,
+      "declared_clips": [
+        "elbow_test",
+        "idle"
+      ],
+      "deformation_checks": {
+        "elbow_test": {
+          "clip": "elbow_test",
+          "deform_required": true,
+          "duration_seconds": 1.0,
+          "max_deformation_m": 0.286036491394043,
+          "max_non_root_rotation_deg": 65.0000075006141,
+          "max_non_root_translation_m": 0.0,
+          "max_raw_displacement_m": 0.362415373325348,
+          "motion_class": "skinned_deformation",
+          "moved_non_root_bones": [
+            "forearm.R"
+          ],
+          "moved_root_bones": [],
+          "moved_vertices": 270,
+          "non_root_local_pose_changed": true,
+          "passed": true,
+          "pure_root_motion": false,
+          "reason": "",
+          "rigid_mesh_motion": false,
+          "sample_frames": 17,
+          "sampled_vertices": 2754
+        },
+        "idle": {
+          "clip": "idle",
+          "deform_required": true,
+          "duration_seconds": 1.0,
+          "max_deformation_m": 0.0356103181838989,
+          "max_non_root_rotation_deg": 2.99996145022511,
+          "max_non_root_translation_m": 0.0,
+          "max_raw_displacement_m": 0.0508354343473911,
+          "motion_class": "skinned_deformation",
+          "moved_non_root_bones": [
+            "spine",
+            "upper_arm.L",
+            "upper_arm.R"
+          ],
+          "moved_root_bones": [],
+          "moved_vertices": 1046,
+          "non_root_local_pose_changed": true,
+          "passed": true,
+          "pure_root_motion": false,
+          "reason": "",
+          "rigid_mesh_motion": false,
+          "sample_frames": 17,
+          "sampled_vertices": 2754
+        }
+      },
+      "godot_version": "4.8-stable (official)",
+      "hips_bone_name": "hips",
+      "hips_global_rest_y_m": 0.910000026226044,
+      "loaded_clips": [
+        "elbow_test",
+        "idle"
+      ],
+      "meshes": 1,
+      "mode": "rig",
+      "ok": true,
+      "players": 1,
+      "reason": "",
+      "rule_version": "godot-animation-coverage-v3",
+      "sampled_clip": "idle",
+      "skeleton_global_scale": 1.0,
+      "skeletons": 1,
+      "skinned_mesh_world_height_m": 1.73480355739594,
+      "skinned_meshes": 1,
+      "surfaces": 1,
+      "triangles": 5504
+    },
+    "report": "godot_glb_report.json",
+    "report_sha256": "e81506978fb16d5b4dfed703dd224618f0bc40b52b45bc3454e9030634900a77"
+  }
+}

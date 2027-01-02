@@ -1,0 +1,16 @@
+{
+  "original_version_put_status": 409,
+  "original_version_timeline": {
+    "source": "manifest_default",
+    "events": []
+  },
+  "latest_version": "v0001",
+  "versions": [
+    "v0001"
+  ],
+  "ui_binding": {
+    "timelineKey_uses": "version.value.version (original latest), not previewCandidateVersion",
+    "saveTimeline_targets": "/api/assets/{id}/versions/{version.value.version}/timeline",
+    "candidate_save_button_disabled": false
+  }
+}

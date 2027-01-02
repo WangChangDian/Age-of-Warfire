@@ -1,0 +1,59 @@
+{
+  "single_precheck": {
+    "state": "blocked",
+    "reason_code": "prebind_calibration_draft_required",
+    "reason": "无骨架模型不能由批量任务直接自动绑定；请先在骨骼蒙皮页完成绑前校准并显式确认关节标记",
+    "operations": [
+      {
+        "step": "rig",
+        "action": "blocked",
+        "template_id": "standard_humanoid_18",
+        "reason_code": "prebind_calibration_draft_required",
+        "reason": "无骨架模型不能由批量任务直接自动绑定；请先在骨骼蒙皮页完成绑前校准并显式确认关节标记"
+      },
+      {
+        "step": "equip",
+        "action": "skip",
+        "reason_code": "step_disabled",
+        "reason": "未启用装配"
+      },
+      {
+        "step": "action",
+        "action": "skip",
+        "reason_code": "step_disabled",
+        "reason": "未启用动作"
+      }
+    ]
+  },
+  "single_job_post": {
+    "status": 409,
+    "body": {
+      "detail": "无骨架模型必须先经过服务端绑前校准并由用户显式确认；请回到骨骼蒙皮页生成、核对并确认关节标记后再绑定"
+    }
+  },
+  "batch_create": {
+    "status": 200
+  },
+  "batch_row": {
+    "state": "blocked",
+    "reason_code": "prebind_calibration_draft_required",
+    "reason": "无骨架模型不能由批量任务直接自动绑定；请先在骨骼蒙皮页完成绑前校准并显式确认关节标记",
+    "precheck_state": "blocked"
+  },
+  "batch_execute": {
+    "status": 409,
+    "body": {
+      "detail": "no_ready_rows"
+    }
+  },
+  "after": {
+    "latest_version": "v0001",
+    "versions": [
+      [
+        "v0001",
+        "imported"
+      ]
+    ],
+    "jobs_delta": 0
+  }
+}

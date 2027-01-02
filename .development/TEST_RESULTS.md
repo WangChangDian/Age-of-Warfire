@@ -1,10 +1,318 @@
 # Warfire Asset Studio · 测试结果记录
-
-> 最近更新：2026-12-31。只记录实际执行过的命令与结果；未执行项明确标注。测试通过不等于监督问题已关闭。
-> 当前监督状态（2026-12-31 第十一轮收尾批次 2）：**R10-18-R1、R10-19 已由监督方独立复验通过/关闭**；R10-02/R10-03/R10-11/R10-13/R10-17 保持关闭；批次 2 统一前置条件与批量恢复为**整改中/待监督独立复验**；完整 **249/249 OK（684.759s，0 skipped）**；不得自行写“完成/关闭”。
-
+> 最近更新：2027-01-02（批次 11）。只记录实际执行过的命令与结果；未执行项明确标注。测试通过不等于监督问题已关闭。
+> 当前监督状态（2027-01-02 第十一轮收尾批次 11）：批次 10（R11-B10-01/B10-02/B10-03）、批次 9、批次 8、批次 7 已由监督独立复验通过并全部关闭；**R11-B11-01/B11-02/B11-03 均为整改中 / 待监督独立复验**，批次 11 暂不关闭；完整 run_tests.sh → Ran 321 tests in 889.876s — OK（0 skipped）；vue-tsc通过、Vite 110 modules / built in 1.11s；旧交接包4+3差异保留旧包并另建新快照；Release bytes=91456554、R10-19 pycache0/digest不变、源码→三副本2414文件一致；真实底账/缺样阻塞与 delivery_ready=false 保持。
 
 
+
+
+## 第十一轮收尾批次 11 实跑结果（交付包一致性与文档；2027-01-02；R11-B11-01/B11-02/B11-03 整改中 / 待监督独立复验；批次 11 不关闭）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 只读HANDOFF/审计清单 | `scripts/round11_batch11_inventory.py` | `ROUND11_BATCH11_INVENTORY_OK`；主91/4差异、UI27/3差异、baseline45/0、diff7行、交接101文件、审计12文件；全部裁决保留旧包 | `inventory_summary.json`、`handoff_diff.csv`、`handoff_snapshot.csv`、`audit_snapshot.csv`、`logs/inventory.log` |
+| 新版本交付快照 | `scripts/round11_batch11_delivery.py` | `ROUND11_BATCH11_DELIVERY_OK`，2655条SHA-256；`source_snapshot_sha256.txt`、`delivery_manifest.json`、`SHA256SUMS` | `delivery/round11-batch11-2027-01-02/`、`logs/delivery_manifest_build.log` |
+| Release构建 | `scripts/build_app.sh release` | `WAS_BUNDLE_VERIFY_OK files=2414 macho=98 symlinks=0 sbom_packages=514 bytes=91456554`；`WAS_RELOCATED_SMOKE_OK`；strict codesign valid | `logs/build_app_release.log`、`logs/codesign_verify.log` |
+| R10-19/搬迁安全复核 | `package_verify.py dist/app --smoke`（真实 Blender 5.3.1 绑定） | `WAS_BUNDLE_VERIFY_OK ...`；`WAS_RELOCATED_BLENDER_BIND_OK files=2414 digest=88c88463…f0b4b5 pycache=0`；`WAS_RELOCATED_SMOKE_OK` | `logs/package_verify_smoke.log` |
+| 源码→产物→安装副本 | `package_source_sync.py --self-test`/`--bundle dist --installed tmp`；全App快照脚本 | `WAS_SOURCE_SYNC_SELFTEST_OK cases=4`；后端 **41/41**（dist/installed）；target/dist/installed 三副本2414 files/0 symlinks/digest `88c88463…f0b4b5` | `logs/source_sync.json`、`logs/source_sync_selftest.log`、`logs/full_app_sync.json`、`logs/install_temp.log` |
+| 批次11契约单测 | `test_round11_batch11.py -v` | 3/3 — 清单4+3/保留旧包、新快照SHA/产物、批次11文档与ui54口径 | `logs/batch11_unit.log` |
+| 完整后端+前端 | `apps/warfire_asset_studio/scripts/run_tests.sh`（Mac 5.3.1/4.8 默认TMPDIR） | **Ran 321 tests in 889.876s — OK（0 skipped）**；vue-tsc通过、Vite 110 modules / built in 1.11s；既有318项保留+3项新回归、0删除/0 skipped | `logs/full_run_tests.log` |
+
+## 历史第十一轮收尾批次 10 实跑结果（监督后续已复验通过并关闭 R11-B10-01/B10-02/B10-03，批次 10 正式关闭；以下保留当轮自测）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 批次10契约单测 | `unittest ...test_round11_batch10 -v` | Ran 3 tests in 0.001s — OK（预处理边界/相机/候选语义、通知、54术语） | `test_round11_batch10.py` |
+| 真实Chrome聚焦回归 | `tests/round11_batch10_ui.py` | **ROUND11_BATCH10_UI_OK**，63 screenshots / 52 layouts / 0 browser error；空库/加载/错误重连、13页×4布局、真实修复候选边界、通知/术语54/长名称 | `chrome_ui_probe.json`、`logs/chrome_ui_probe.log`、`screenshots/chrome_*` |
+| 真实Tauri/WKWebView | `tests/round11_batch10_wkwebview.py` | **ROUND11_BATCH10_WKWEBVIEW_OK**，52场景/60截图/54术语；macOS27.3.1 arm64/WebKit22626；隔离workspace+bundled Python；相机/通知/键盘/480抽屉/错误态 | `wkwebview_probe.json`、`logs/wkwebview_probe.log`、`logs/wkwebview_ax/*.json`、`screenshots/wkwebview_*` |
+| 既有Chrome UI | `ui_smoke.py` / `a11y_ui.py` / `round11_batch2_precondition_ui.py` / `round11_batch3_governance_ui.py` / `round11_batch4_calibration_ui.py` | `UI_SMOKE_OK` 18屏 cards=6 0error；`A11Y_UI_OK`；precondition/governance/calibration UI OK | `logs/{ui_smoke,a11y_ui,round11_batch2_precondition_ui,round11_batch3_governance_ui,round11_batch4_calibration_ui}.log`、`screenshots/ui_smoke_*` |
+| Release构建 | `scripts/build_app.sh release` | `WAS_APP_READY dist/Warfire Asset Studio.app`；`WAS_BUNDLE_VERIFY_OK files=2414 macho=98 bytes=91456554`；`WAS_RELOCATED_SMOKE_OK`；strict codesign通过 | `logs/build_app_release.log` |
+| 完整后端+前端 | `apps/warfire_asset_studio/scripts/run_tests.sh`（Mac 5.3.1/4.8 默认TMPDIR） | **Ran 318 tests in 934.261s — OK（0 skipped）**；vue-tsc通过、Vite 110 modules / built in 1.58s；既有315项保留+3项新回归、0删除/0 skipped | `logs/full_run_tests.log` |
+
+## 历史第十一轮收尾批次 9 实跑结果（监督后续已复验通过并关闭 R11-B9-01/B9-02/B9-03，批次 9 正式关闭；以下保留当轮自测）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 批次 9 单元/负例 | `python -m unittest -v tests.test_round11_batch9` | Ran 5 tests in 4.712s — OK；真实 56MB/40k 文件字节/SHA/几何、紧凑 accessor path、内容变化缓存失效、流式导入大小上限/空文件/临时清理、前端生命周期接线 | `logs/batch9_unit.log` |
+| 真实 Mac/Chrome 基准与生命周期 | `tests/round11_batch9_probe.py`（临时 workspace + Chrome，真实 56MB 建筑/40k 角色） | **ROUND11_BATCH9_REAL_PROBE_OK 21/21 checks**；大建筑 58,814,128B / 2,450,558 面；后端峰值 595.83MB、重复大文件导入 0.05s、详情缓存 0.074s；冷预览 477.86ms、Inspect 217.18ms；5 标签 20 次切换 avg 23.79ms / max 102.50ms；backend/Chrome RSS、JS heap、DOM nodes、RAF/renderer/cache/WebSocket/Blob URL 曲线；后台停绘 delta 0；动画 audio stop、draft/playhead/相机恢复；缓存淘汰 8 次；错误/取消/刷新清理 | `probe.json`、`performance_samples.csv`、`stage_samples.csv`、`logs/probe.log`、`screenshots/was_round11_batch9_*` |
+| 真实 Chrome UI 冒烟 | `tests/ui_smoke.py` | **UI_SMOKE_OK**，18 屏 / cards=6 / 0 browser error | `logs/ui_smoke.log`、`screenshots/ui_smoke_*` |
+| 小模型既有内存探针 | `tests/memory_probe.py`（5 标签 20 切换） | **MEMORY_PROBE_OK**；5 blob URL、0 active RAF/audio、5 resident loaders | `logs/memory_probe_small_5tabs_20switches.log` |
+| 前端构建 | `npm run typecheck && npm run build` | vue-tsc 通过，Vite 109 modules / built in 1.09s | `logs/frontend_build.log`、`logs/full_run_tests.log` |
+| 完整后端 + 前端 | `apps/warfire_asset_studio/scripts/run_tests.sh`（默认 TMPDIR，Mac 5.3.1/4.8） | **Ran 315 tests in 884.746s — OK（0 skipped）**；既有 310 项未删除/未跳过 + 5 项新回归 | `logs/full_run_tests.log` |
+| 只读 SHA / 代码与文档检查 | 只读大/小夹具、用户原始 GLB、底账 SHA；`git diff --check`；`python3 tools/check_docs_links.py` | `READ_ONLY_SHA_OK=True`；见日志 | `sha256_verify.log`、`original_sha256.txt`、`git_diff_check.log`、`docs_links.log` |
+
+- 结果：R11-B9-01/02/03 保持**整改中 / 待监督独立复验**；未 commit/push、未改 `.supervision/` 或用户原始 GLB；未设新产品毫秒/MB 硬门槛；56MB/40k 仅性能输入，未减面/扁平化。
+- 边界：真实底账 9/7/2/0/9 缺样阻塞、`delivery_ready=false`；52 骨 Meshy `diagnostic_only`、12 动作 `basic_placeholder`；未实机 Linux/4.3.2/Godot 4.7.2；未调用收费 API/上传/TRELLIS.2；旧 `frontend_remediation_ui.py` 在现行 `was_bone_rest v2` 门禁处失败（见 `logs/legacy_frontend_remediation_ui.log`，非 315 项回归）。
+
+> 以下批次 8 及更早记录为历史当轮自测；批次 8、批次 7 已由监督独立复验通过并关闭。
+
+## 第十一轮收尾批次 8 实跑结果（同版本双产物渲染导出闭环；2027-01-02；监督后续已复验通过并关闭 R11-B8-01/B8-02/B8-03，批次 8 正式关闭）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 批次 8 专项（最终代码含锚点） | `python -m unittest -v tests.test_round11_batch8` | Ran 2 tests in 65.832s — OK；覆盖动态 96 帧/事件音效不重绘/8 色/双报告/静态单帧/单环节失败重试/遮罩回滚/缓存与清单篡改 | `logs/b8_after_anchor.log` |
+| P3 渲染既有回归 | `python -m unittest -v tests.test_p3_render` | Ran 6 tests in 89.174s — OK（首轮暴露缓存命中回归见 `logs/p3_dynamic_debug.log`，修复后全绿） | `logs/p3_full_after_anchor.log` |
+| Round5 渲染/缓存/遮罩回归 | `python -m unittest -v tests.test_round5_render` | Ran 17 tests in 13.930s — OK | `logs/round5_render_after_anchor.log` |
+| 真实 Mac 双产物探针 | `tests/round11_batch8_dual_export_probe.py`（临时 workspace，Blender 5.3.1 + Godot 4.8） | **ROUND11_BATCH8_REAL_PROBE_OK**；静态 1 帧 32×32，动态 8×12=96 帧 768×512；96/96 帧禁染/可染；Godot v2/v3 实测；`read_only_unchanged=true`；证据副本 34 项校验通过 | `probe.json`、`logs/probe.log`、`artifacts/**` |
+| 真实 Chrome 导出/失败恢复 | `tests/round11_batch8_export_ui.py`（1440×849/480×849/浅色/阵营色，0 browser error） | **ROUND11_BATCH8_EXPORT_UI_OK**；下载 6 个双产物并核对 SHA；篡改 GLB 后直接显示原因且无旧文件下载，恢复后成功重新导出 | `round11_batch8_export_ui.json`、`logs/chrome_export_ui.log`、`screenshots/was_round11_batch8_*` |
+| 真实 Chrome UI 冒烟 | `tests/ui_smoke.py` | **UI_SMOKE_OK**，18 屏 / cards=6 / 0 browser error | `logs/ui_smoke.log`、`screenshots/ui_smoke_*` |
+| 前端构建 | `npm run typecheck && npm run build`（完整脚本内复跑） | vue-tsc 通过，Vite 108 modules / built in 1.13s | `logs/frontend_typecheck.log`、`logs/full_run_tests.log` |
+| 完整后端 + 前端 | `apps/warfire_asset_studio/scripts/run_tests.sh`（默认 TMPDIR，Mac 5.3.1/4.8） | **Ran 310 tests in 936.454s — OK（0 skipped）**；既有 308 项未删除/未跳过 + 2 项新回归 | `logs/full_run_tests.log` |
+| 只读 SHA / 代码与文档检查 | 只读原 GLB/夹具/底账 SHA 核对；`git diff --check`；`python3 tools/check_docs_links.py` | `READ_ONLY_SHA_OK=True`；见对应日志 | `sha256_verify.log`、`original_sha256.txt`、`git_diff_check.log`、`docs_links.log` |
+
+- 结果：所有新增事项仍为**整改中 / 待监督独立复验**；未 commit/push、未改 `.supervision/` 或用户原始 GLB；开发夹具仅行为回归，不代表正式授权复杂美术验收。
+- 边界：真实底账 9/7/2/0/9 缺样阻塞、`delivery_ready=false`；52 骨 Meshy `diagnostic_only`、12 动作 `basic_placeholder`；未实机 Linux/4.3.2/Godot 4.7.2；未调用收费 API/上传/TRELLIS.2；未做长时压测/正式美术人工验收/Tauri 原生逐按钮。
+
+> 以下批次 7.1 及更早记录为历史当轮自测；批次 7（含 7.1）后续已由监督独立复验通过并全部关闭。
+
+## 第十一轮收尾批次 7.1 实跑结果（旧报告缺失转向测量字段不得显示为 0；2027-01-02；监督后续已复验通过并关闭 R11-B7-01/B7-02/B7-03，批次 7 正式关闭）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 真实 Chrome 旧报告回归（红） | round11_batch7_1_legacy_report_ui.py，隔离 workspace 真实合成后移除持久化报告两个旋转字段 | 修复前 FAIL：UI 显示“转向跟随误差 0.000° / 转向 0.00°”；ui_labels_legacy_missing_as_unmeasured=false；browser_errors=[] | red_b7_03_legacy_report_ui.log、before_fix_legacy_report_ui.json、screenshots/before_fix_* |
+| 真实 Chrome 旧报告回归（绿） | 同上，修复后运行；并继续移除位置/根运动字段验证兜底、点击“合成并验证”重新生成报告 | ROUND11_BATCH7_1_LEGACY_UI_OK：旧报告显示未测量/旧报告/重新合成，不出现 0.000°/0.00°；其它缺失字段同样未测量；已测位置/根运动/轮轴字段保留；重新合成恢复 1.73e-5°/45.00°；browser_errors=[] | green_b7_03_legacy_report_ui.log、after_fix_legacy_report_ui.json、screenshots/after_fix_* |
+| 新报告 Chrome 骑乘页 | round11_batch7_mounts_ui.py（容量/姿态/根运动/转向/轮轴证据/第三乘员/刷新/480px/浅色） | ROUND11_BATCH7_MOUNTS_UI_OK，0 browser error | green_b7_1_mounts_ui.log、screenshots/was_round11_batch7_mounts_* |
+| 真实 Chrome UI 冒烟 | ui_smoke.py | UI_SMOKE_OK，18 屏 / cards=6 / 0 browser error | green_b7_1_ui_smoke.log、screenshots/ui_smoke_05_mounts.png |
+| 真实 Mac 组合 probe | round11_batch7_mount_probe.py | ROUND11_BATCH7_REAL_PROBE_OK；seat 0.6374359m / 44.99998° / 1.73e-05°；read_only_unchanged=true | mount_probe.json、mount_probe.log |
+| 前端构建 | npm run typecheck && npm run build | vue-tsc 通过，Vite 108 modules / built in 1.15s（单独构建）；完整脚本内 build 1.60s | green_b7_1_frontend_build.log、full_tests.log |
+| 完整后端 + 前端 | apps/warfire_asset_studio/scripts/run_tests.sh（默认 TMPDIR） | Ran 308 tests in 965.357s — OK（0 skipped）；vue-tsc 通过，Vite 108 modules / built in 1.60s | full_tests.log |
+
+- 结果：只修前端证据呈现，不改 Blender/Godot 组合实现、阈值与既有 308 项测试；旧报告保持只读并标未测量；重新合成产生的新报告恢复正常数字；未 commit/push、未改 .supervision/ 或原始 GLB。
+- 边界：开发夹具仅行为回归，不是正式授权马/象/车；真实底账 9/7/2/0/9 缺样阻塞、delivery_ready=false；未实机 Linux/4.3.2/Godot 4.7.2；未调用收费 API/上传/TRELLIS.2；未做长时压测/正式美术人工验收/Tauri 原生逐按钮验收。
+
+> 以下批次 7.0 记录为历史当轮自测；R11-B7-01/B7-02 后续已关闭，R11-B7-03 转入 7.1。
+
+## 第十一轮收尾批次 7 实跑结果（骑乘/战车 Mac 复现与组合验收；2027-01-02；批次 6 已关闭；R11-B7-01/R11-B7-02/R11-B7-03 仍为整改中 / 待监督独立复验；批次 7 未关闭）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| R11-B7-01 Mac 复现 | Mac arm64 + Blender 5.3.1 + Godot 4.8 单独运行 test_p5_mounts.test_real_action_copy_root_motion_evaluator、test_round5_mounts.test_real_blender_compose_rejects_bad_second_rolling_action、test_round5_mounts.test_real_godot_rejects_pose_error_and_bad_second_rolling_action | 3/3 OK：5.527s / 2.361s / 13.045s；Linux 环境/夹具差异，Mac 未复现 | repro_b7_01_*.log |
+| 红→绿定向回归 | test_round11_batch7.py（终态再组合、容量/换人/移除/第三乘员、真实根运动/转向/轮轴） | 修复前 3 个 RED（200 vs 409、200 vs 400、缺字段）；修复后 3/3 OK，17.839s | red_b7_*.log、green_b7_targeted.log |
+| 真实 Mac 组合 probe | round11_batch7_mount_probe.py（horse/elephant/chariot + swapped + turn-derived + negatives） | ROUND11_BATCH7_REAL_PROBE_OK；read_only_unchanged=true；seat 0.6374359m / 44.99998° / 1.73e-05°；wheel 359.99848°/359.99917°；terminal 409 jobs/files 不变 | mount_probe.json、mount_probe.log、artifacts/ |
+| 真实 Chrome 骑乘页 | round11_batch7_mounts_ui.py（容量/姿态/根运动/转向/轮轴证据/第三乘员/刷新/480px/浅色） | ROUND11_BATCH7_MOUNTS_UI_OK，0 browser error；ui_smoke.py → UI_SMOKE_OK，18 屏 / 0 error | chrome_mounts_ui.log、ui_smoke.log、screenshots/ |
+| 完整后端 + 前端 | apps/warfire_asset_studio/scripts/run_tests.sh（默认 TMPDIR） | Ran 308 tests in 844.555s — OK（0 skipped）；vue-tsc 通过，Vite 108 modules / 1.18s；既有 305 项保留、+3 项新回归 | full_tests.log |
+| 首次全量失败与修正 | full_tests_first_attempt_failed.log（test_round3_core...test_mount_profile_api_rejects_empty_wheel_config_for_vehicle 因 _upsert_profile 过早要求版本） | 修正后 test_round3_core... + test_round11_batch7.py 4/4 OK 17.722s；第二次完整 308 OK | green_b7_after_full_fix.log、full_tests.log |
+| 受影响的既有机理 | test_p5_mounts.py、test_round5_mounts.py | 11/11 OK 55.103s、8/8 OK 17.381s | green_b7_p5_mounts.log、green_b7_round5_mounts.log |
+
+- 边界：仅开发夹具行为回归（fixture=true / data_grade=development_fixture），不是正式授权马/象/车；真实资产底账 9 路径 / 7 唯一 SHA / 2 重复 / 0 eligible / 9 缺样阻塞 / delivery_ready=false 保持；52 骨 Meshy 仍 diagnostic_only，12 动作仍 basic_placeholder；未调用收费 API、未上传、未安装 TRELLIS.2；未实机 Linux/Blender 4.3.2/Godot 4.7.2；未做长时压测、正式美术人工审核、Tauri 原生逐按钮验收；未 commit/push、未改 .supervision/ 或原始 GLB。
+
+> 以下批次 6/6.1/6.2 测试记录为历史当轮自测；监督后续已关闭批次 6。
+
+## 第十一轮收尾批次 6.2 实跑结果（retarget 预览重试保留 source_version_superseded 共享门禁；2027-01-01；R11-B6-01/B6-02 已关闭；R11-B6-03 仍为**整改中 / 待监督独立复验**；批次 6 未关闭、未进入批次 7）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 监督探针等价：superseded | 副本 retarget_retry_superseded_probe.py（v0001 有效映射+failed retarget 任务，登记 latest=v0002） | latest_after_new_version=v0002（imported）；ordinary_writer_control={ok:false, source_version_superseded}；**shared_retry_precondition={ok:false, code:source_version_superseded}**；**retry_api_status=409**；jobs 2→2；retried_job_final={state:failed, attempt:1, error_code:retarget_mapping_missing, result_version:null}；latest_after_retry=v0002；versions 仅 [v0002 imported, v0001 imported]，无 v0003/pointer | `retarget_retry_superseded_probe.{json,log}` |
+| 监督探针等价：既有保持 | retarget_retry_gate_probe / correction_application_probe / candidate_timeline_target_probe 副本 | retry(missing)：direct=shared=retarget_mapping_missing、retry_api 409、attempt 1→1、retry_created_job=false；correction checks 6/6 true（preview_height 1.799999m / height_scale 0.947368 / hips 0.907030m / translation+scale 通道）；candidate timeline PUT 409 / events=[] / revision 0 / versions=[v0001] | `retarget_retry_gate_probe.*`、`correction_application_probe.*`、`candidate_timeline_target_probe.*` |
+| 新增回归 | `PYTHONPATH=$PWD .venv/bin/python -m unittest tests.test_round11_batch6 -v`（cwd apps/warfire_asset_studio/backend） | **Ran 7 tests in 22.083s — OK**（原 6 项 + test_retry_gate_rejects_superseded_source_version_for_retarget_jobs：failed+interrupted、普通写任务对照、_job_public.retry_precondition、POST retry 409、attempt/state/jobs/versions/latest 不变、无 v0003/pointer） | `targeted_batch6_62.log` |
+| 真实 Mac 批 6 探针 | `round11_batch6_retarget_probe.py --output docs/warfire_asset_studio/evidence/round11_batch6_2/retarget_probe.json` | **`ROUND11_BATCH6_REAL_PROBE_OK`**：候选 v0002 candidate、latest v0001、SHA-256 8f754f11… / 4,771,132 bytes；Godot scale 0.947368 / hips 0.907031 / height 1.799999；4 片段形变全部 passed；保留校验全真 | `retarget_probe.{json,log}`、`artifacts/` |
+| 真实 Chrome 批 6 UI | `WAS_R11_B6_SCREEN_DIR=.../round11_batch6_2/screenshots apps/warfire_asset_studio/backend/.venv/bin/python apps/warfire_asset_studio/tests/round11_batch6_retarget_ui.py` | **`ROUND11_BATCH6_RETARGET_UI_OK`**（0 browser error）：Three.js modelWorldHeight=1.8 / rootWorldY=0.907031；候选期间时间轴只读、PUT 409、原 v0001 was_retarget_walk events=[]/revision 0；退出后原 Walking 事件保存 revision 1；缺前臂负例保持；480+light 截图 | `chrome_retarget_ui.log`、`screenshots/` |
+| 完整回归 | `WAS_BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender WAS_GODOT_PATH=/Applications/Godot.app/Contents/MacOS/Godot apps/warfire_asset_studio/scripts/run_tests.sh` | **Ran 305 tests in 881.757s — OK（0 skipped）**（既有 304 项全部保留 + 1 项 6.2 新回归）；`vue-tsc --noEmit` 通过；Vite **108 modules transformed / built in 1.40s** | `full_tests.log` |
+| 真实 Chrome 回归 | `ui_smoke.py` | `UI_SMOKE_OK`（18 屏、cards=6、0 browser error） | `regression_ui_smoke.log` |
+| 原始只读 SHA | `shasum -a 256` 52 骨 Meshy GLB、用户两份 GLB、mannequin 夹具、资源底账 | 未变化（Meshy df7ccca1…b5655、textured 31ba6714…efe8、white 22699fb8…1291、mannequin_static 907763b8…e25a、mannequin_rig 465e5fb0…373e、ledger aec0ef60…c82a） | `original_sha256.txt` |
+| 代码与文档卫生 | `git diff --check`；`python3 tools/check_docs_links.py` | 见 `git_diff_check.log`、`docs_links.log` | `git_diff_check.log`、`docs_links.log` |
+
+**状态**：R11-B6-01、R11-B6-02 已由监督独立复验通过并关闭；R11-B6-03 仍为**整改中 / 待监督独立复验**；批次 6 未关闭、未进入批次 7。等待监督方基于新冻结快照独立复验。
+
+## 第十一轮收尾批次 6.1 实跑结果（校正实际应用、retry 门禁、候选时间轴隔离；2027-01-01；R11-B6-01/R11-B6-02/R11-B6-03 仍为**整改中 / 待监督独立复验**；批次 6 未关闭、未进入批次 7）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 监督探针等价：correction | 副本 correction_application_probe.py（PREVIEW=evidence/round11_batch6_1/artifacts/retarget_preview_v0002.glb） | **checks 6/6 true**：source_height 1.9 → preview_height 1.799999、height_scale_actually_applied 0.947368、preview_hips_y 0.907030（−0.050391）、mesh_y_bounds [−3.94e-9, 1.799999]、channels idle {rotation 3, translation 1, scale 1} / walk {rotation 4, translation 1, scale 1} | `correction_application_probe.{json,log}` |
+| 监督探针等价：retry gate | 副本 retarget_retry_gate_probe.py | direct_retarget_gate={ok:false, retarget_mapping_missing}；**shared_retry_precondition={ok:false, retarget_mapping_missing}**；**retry_api_status=409**；attempt 1→1；state failed；jobs 1→1；retry_created_job=false | `retarget_retry_gate_probe.{json,log}` |
+| 监督探针等价：candidate timeline | 副本 candidate_timeline_target_probe.py | **original_version_put_status=409**；original_version_timeline {source:manifest_default, events:[]}；latest v0001；versions [v0001] | `candidate_timeline_target_probe.{json,log}` |
+| 新增/修改回归 | `PYTHONPATH=$PWD .venv/bin/python -m unittest tests.test_round11_batch6 -v`（cwd apps/warfire_asset_studio/backend） | **Ran 6 tests in 21.189s — OK**（4 项原有 + retry 门禁 + timeline API 拒绝；正例新增 applied correction/world bounds/wrapper/通道断言）；`test_round11_batch5.py` 4/4 OK（无 idle 片段残留事件夹具改直接写 DB 旧行） | `targeted_batch6_61.log` |
+| 真实 Mac 批 6 探针 | `PYTHONPATH=apps/warfire_asset_studio/backend apps/warfire_asset_studio/backend/.venv/bin/python apps/warfire_asset_studio/tests/round11_batch6_retarget_probe.py --output docs/warfire_asset_studio/evidence/round11_batch6_1/retarget_probe.json` | **`ROUND11_BATCH6_REAL_PROBE_OK`**：候选 v0002 state=candidate、latest v0001、无 pointer；产物 SHA-256 `8f754f11…` / 4,771,132 bytes；applied wrapper WAS_RetargetCorrection（scale 0.947368、translation 0、rotation 0）；measured preview_height 1.799999m / hips 0.907030m；Godot 4.8 实测 scale 0.947368 / height 1.799999m / hips 0.907031m；4 片段形变全部 passed；保留校验全真 | `retarget_probe.{json,log}`、`artifacts/` |
+| 真实 Chrome 批 6 UI | `WAS_R11_B6_SCREEN_DIR=.../round11_batch6_1/screenshots apps/warfire_asset_studio/backend/.venv/bin/python apps/warfire_asset_studio/tests/round11_batch6_retarget_ui.py` | **`ROUND11_BATCH6_RETARGET_UI_OK`**（0 browser error）：Three.js modelWorldHeight=1.8 / rootWorldY=0.907031；校正应用文案显示；候选期间 timeline-readonly=true、保存/新增 disabled、PUT 409、原 was_retarget_walk timeline events=[]/revision 0；退出候选 readonly=false、原 Walking 新增并保存事件成功（revision 1、source=stored）；was_retarget_walk 原版本仍空；缺前臂负例保持；480+light 截图 | `chrome_retarget_ui.log`、`screenshots/` |
+| 完整回归 | `WAS_BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender WAS_GODOT_PATH=/Applications/Godot.app/Contents/MacOS/Godot apps/warfire_asset_studio/scripts/run_tests.sh` | **Ran 304 tests in 867.042s — OK（0 skipped）**（既有 302 项全部保留 + 2 项 6.1 新回归）；`vue-tsc --noEmit` 通过；Vite **108 modules transformed / built in 1.48s** | `full_tests.log` |
+| 真实回归 | `ui_smoke.py`；`round11_batch5_animation_ui.py`；`round11_batch5_real_probe.py`；`round11_batch2_recovery_probe.py`；`round11_batch4_calibration_ui.py` | `UI_SMOKE_OK`；`ROUND11_BATCH5_ANIMATION_UI_OK`；`ROUND11_BATCH5_REAL_PROBE_OK`；`ROUND11_BATCH2_REAL_PROBE_OK`；`ROUND11_BATCH4_CALIBRATION_UI_OK` | `regression_*.log` |
+| 原始只读 SHA | `shasum -a 256` 52 骨 Meshy GLB、用户两份 GLB、mannequin 夹具、资源底账 | 未变化（Meshy df7ccca1…b5655、textured 31ba6714…efe8、white 22699fb8…1291、mannequin_static 907763b8…e25a、mannequin_rig 465e5fb0…373e、ledger aec0ef60…c82a） | `original_sha256.txt` |
+| 代码与文档卫生 | `git diff --check`；`python3 tools/check_docs_links.py` | 见 `git_diff_check.log`、`docs_links.log` | `git_diff_check.log`、`docs_links.log` |
+
+**状态**：R11-B6-01、R11-B6-02、R11-B6-03 仍为**整改中 / 待监督独立复验**；批次 6 未关闭、未进入批次 7。等待监督方基于新冻结快照独立复验。
+
+## 第十一轮收尾批次 6 实跑结果（异构骨架静态语义映射与标准动作重定向预览；2027-01-01；R11-B6-01/R11-B6-02/R11-B6-03 仍为**整改中 / 待监督独立复验**；批次 5（含 5.1）、批次 4 已由监督独立复验关闭；批次 6 未关闭、未进入批次 7）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 新增回归 | cwd `apps/warfire_asset_studio/backend`；`PYTHONPATH=$PWD .venv/bin/python -m unittest tests.test_round11_batch6 -v`（真实 Godot 4.8） | **Ran 4 tests in 13.086s — OK**（52 骨正例/映射 CAS/候选不发布/保留校验/Godot 形变/FK 接地/缓存；缺关键骨/重复骨名/左右名称互换/异常比例负例；内容/版本/源骨集合/规则 stale；标准 18 骨不回退） | `round11_batch6_targeted.log` |
+| 完整回归 | `WAS_BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender WAS_GODOT_PATH=/Applications/Godot.app/Contents/MacOS/Godot apps/warfire_asset_studio/scripts/run_tests.sh`（Mac 默认 TMPDIR） | **Ran 302 tests in 855.316s — OK（0 failure/error/skipped）**（既有 298 项全部保留 + 4 项 R11-B6 新回归）；`vue-tsc --noEmit` 通过；Vite **108 modules transformed / built in 1.62s** | `full_tests.log` |
+| 真实 Mac 批 6 探针 | `PYTHONPATH=apps/warfire_asset_studio/backend apps/warfire_asset_studio/backend/.venv/bin/python apps/warfire_asset_studio/tests/round11_batch6_retarget_probe.py --output docs/warfire_asset_studio/evidence/round11_batch6/retarget_probe.json` | **`ROUND11_BATCH6_REAL_PROBE_OK`**：52 骨 mapped 18/18、34 透传；候选 v0002 state=candidate、latest v0001、无 pointer；manifest actions=[Running, Walking, was_retarget_idle, was_retarget_walk]；产物 SHA-256 `79dd392c…` / 4,769,488 bytes；保留校验 7 项全真 + 原二进制前缀 SHA 前后一致；Godot 4 片段全 passed（1.4152 / 0.7753 / 0.0373 / 0.6460 m）；缺前臂 409 `retarget_mapping_blocked`、jobs_delta=0、versions 仅 v0001 | `retarget_probe.json`、`retarget_probe.log`、`mapping_report.json`、`artifacts/` |
+| 真实 Chrome 批 6 UI | `WAS_R11_B6_SCREEN_DIR=.../round11_batch6/screenshots apps/warfire_asset_studio/backend/.venv/bin/python apps/warfire_asset_studio/tests/round11_batch6_retarget_ui.py` | **`ROUND11_BATCH6_RETARGET_UI_OK`**：面板 18/18、34 透传分类、校正/接地摘要；保存映射 missing→current；walk 预览 → 候选 v0002（预览候选未发布）→ Three.js 真实播放 `was_retarget_walk`（时间采样 0.0→0.2666→0.5166→0.7665→循环，非根旋转 3.3201°，lifecycle running）；退出候选原 Walking 播放 0.0167→…→1.0333；缺前臂负例 16/18、阻断项 forearm.L missing/hand.L parent_unmapped、标准动作全禁用、原 Walking 可播放（0→1.0333）、无 job/版本/pointer；0 browser error；480×849 + light 截图 | `chrome_retarget_ui.log`、`screenshots/` |
+| 真实回归 | `ui_smoke.py`；`round11_batch5_animation_ui.py`；`round11_batch5_real_probe.py`；`round11_batch2_recovery_probe.py`；`round11_batch4_calibration_ui.py` | `UI_SMOKE_OK`（18 屏、cards=6、0 browser error）；`ROUND11_BATCH5_ANIMATION_UI_OK`；`ROUND11_BATCH5_REAL_PROBE_OK`；`ROUND11_BATCH2_REAL_PROBE_OK`；`ROUND11_BATCH4_CALIBRATION_UI_OK` | `regression_*.log` |
+| 原始只读 SHA | `shasum -a 256` 52 骨 Meshy GLB、用户两份 GLB、mannequin 夹具、资源底账 | `Meshy_52 df7ccca1…b5655`、`textured_mesh.glb 31ba6714…efe8`、`white_mesh.glb 22699fb8…1291`、`mannequin_static.glb 907763b8…e25a`、`mannequin_rig.glb 465e5fb0…373e`、`test_asset_ledger.json aec0ef60…c82a`（前后一致未变化） | `original_sha256.txt` |
+| 代码与文档卫生 | `git diff --check`；`python3 tools/check_docs_links.py` | 见证据目录 `git_diff_check.log`、`docs_links.log` | `git_diff_check.log`、`docs_links.log` |
+
+**状态**：R11-B6-01、R11-B6-02、R11-B6-03 仍为**整改中 / 待监督独立复验**；批次 6 未关闭、未进入批次 7。等待监督方基于新冻结快照独立复验。
+
+## 历史第十一轮收尾批次 5.1 实跑结果（监督复验通过并关闭，批次 5 正式关闭；2027-01-01）：派生时间轴事件缓存一致性与 Godot 动画验证规则版本 v3
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 监督探针：修复前（red） | 临时副本 `probes/{timeline_cache_probe,equip_timeline_cache_probe,history_inventory_legacy_probe,preview_candidate_timeline_probe}.py`（输出写本目录，未改 `.supervision/`） | actions E1→E2 后相同请求 `{state:passed, version:v0003, cache_hit:true}`，v0003 仍为 E1；equip `{version:v0002, cache_hit:true}` 仍为 E1；`current_rule_version=godot-animation-coverage-v2`、旧 v2 manifest `recheck_required=false, reasons=[]`；preview 候选无事件、confirm 409、state 保持 candidate | `red/*.json`、`red_*.log` |
+| 监督探针：修复后（green） | 同上副本复跑 | actions → `{state:passed, version:v0004, cache_hit:false}`，v0004 事件 `E2-source-edited / target {v:2}`、`source=stored`、latest v0004；equip → `{version:v0003, cache_hit:false}`，v0003 事件 `E2-equip-source-edited / target {v:2}`；`current_rule_version=godot-animation-coverage-v3`、旧 v2 manifest `recheck_required=true`（legacy + animation_v3_evidence_missing:action_details/action_event_validation/clip_metadata/import_fps）；preview 边界不变（候选无事件、confirm 409、candidate） | `green/*.json`、`green_*.log` |
+| 新增回归红测（修复前） | cwd `apps/warfire_asset_studio/backend`；`PYTHONPATH=$PWD/backend .venv/bin/python -m unittest tests.test_round11_batch5.Round11Batch5ActionLibraryTests.test_equip_timeline_event_cache_invalidation_and_recovery tests.test_round11_batch5.Round11Batch5ActionLibraryTests.test_actions_timeline_event_cache_invalidation_and_recovery -v` | **Ran 2 tests in 19.771s — FAILED (failures=2)**：两处 `AssertionError: 'manifest_default' != 'stored'`（publish 后 wiped timeline 的 cache-hit 重试未补齐事件） | `red_new_tests.log` |
+| 新增历史清单回归红测（修复前） | `PYTHONPATH=$PWD/backend .venv/bin/python -m unittest tests.test_round8_history_inventory -v` | 新测试 `test_animation_rule_v3_and_new_evidence_are_required_for_actions_and_equip` FAIL：旧 v2 manifest `recheck_required=False / reasons=[] / godot_rule_version=godot-animation-coverage-v2`；原只读 inventory 测试 ok（终端摘要，原始日志未落盘） | 终端摘要（见证据 README §3） |
+| 新增回归绿测（修复后） | 同上两条 batch5 新回归 | **Ran 2 tests in 63.742s — OK** | `green_new_tests.log` |
+| R11-B5.1 定向回归 | `PYTHONPATH=$PWD/backend .venv/bin/python -m unittest tests.test_round11_batch5 tests.test_round8_history_inventory -v`（真实 Blender 5.3.1 + Godot 4.8） | **Ran 6 tests in 85.346s — OK**（batch5 4 项：既有 2 + 新增 2；history 2 项：既有 1 + 新增 1） | `targeted_batch5_51.log` |
+| 受影响旧回归 | `test_round8_actions_preserve tests.test_round8_animation_gate`；`test_round2_core tests.test_round3_core` | **Ran 15 tests in 162.366s — OK**；**Ran 22 tests in 18.236s — OK**（既有 v2→v3 断言同步更新，未删除测试） | `targeted_r8.log`、`targeted_r2_r3.log` |
+| 完整回归 | `WAS_BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender WAS_GODOT_PATH=/Applications/Godot.app/Contents/MacOS/Godot apps/warfire_asset_studio/scripts/run_tests.sh`（Mac 默认 TMPDIR） | **Ran 298 tests in 807.880s — OK（0 failure/error/skipped）**（既有 295 项全部保留 + 3 项 R11-B5.1 新回归）；`vue-tsc --noEmit` 通过；Vite **108 modules transformed / built in 1.09s**（仅既有 GlbViewer >500 kB 提示） | `full_tests.log` |
+| 真实 Mac 批次 5 探针 | `apps/warfire_asset_studio/tests/round11_batch5_real_probe.py --output docs/warfire_asset_studio/evidence/round11_batch5_1/real_probe.json` | **`ROUND11_BATCH5_REAL_PROBE_OK`**：baseline 12 动作全部真实 Blender 5.3.1 + Godot 4.8（godot.rule_version=v3），0.72 均匀缩放副本仅尺度验证 6 动作；draw_weapon 13/13 帧烘焙误差 1.79e-7、结束后 hand.R 脱离 1.7467m、switch_continuity_ok=true；帧对齐握点漂移最大 1.81e-6m；60Hz 插值漂移仍作为占位局限；two_handed 409 | `real_probe.log`、`real_probe.json` |
+| 真实 Mac 普通资产回归 | `apps/warfire_asset_studio/tests/round11_batch2_recovery_probe.py --output .../real_recovery_probe.json` | **`ROUND11_BATCH2_REAL_PROBE_OK`**（六行/换剑/补盾重试/取消/中断重启/损坏缓存/换版） | `real_recovery_probe.log`、`real_recovery_probe.json` |
+| 真实 Chrome 新 UI | `WAS_R11_B5_SCREEN_DIR=.../round11_batch5_1/screenshots apps/warfire_asset_studio/backend/.venv/bin/python apps/warfire_asset_studio/tests/round11_batch5_animation_ui.py` | **`ROUND11_BATCH5_ANIMATION_UI_OK`**：多选 5 动作→单独试播 elbow_test 且选中保持 5→应用 v0004→重开 7 片段（attack/block/draw_weapon/elbow_test/idle/manual_wave/walk）；握点/切换/事件证据齐全；原地预览关闭 1.000000m → 开启 0.000000m、非根旋转 60.1852° 保留；0 browser error | `chrome_animation_ui.log`、`screenshots/*.png` |
+| 既有 Chrome 回归 | `ui_smoke.py`；`round11_batch4_calibration_ui.py` | **`UI_SMOKE_OK`**（18 屏、cards=6、0 browser error）；**`ROUND11_BATCH4_CALIBRATION_UI_OK`**（v2 pre-bind manifest、1440×849/480×849/浅色、latest v0002、0 error） | `chrome_ui_smoke.log`、`chrome_calibration_ui.log` |
+| 原始只读 SHA | `shasum -a 256` 用户两份 GLB、mannequin 夹具、资源底账 | `textured_mesh.glb 31ba6714…efe8`、`white_mesh.glb 22699fb8…1291`、`mannequin_static.glb 907763b8…e25a`、`mannequin_rig.glb 465e5fb0…373e`、`test_asset_ledger.json aec0ef60…c82a`，与批次 5 记录一致（未变化） | `original_sha256.txt` |
+| 代码与文档卫生 | `git diff --check`；`python3 tools/check_docs_links.py` | 见证据目录 `git_diff_check.log`、`docs_links.log` | `git_diff_check.log`、`docs_links.log` |
+
+**状态**：R11-B5-03 已由监督独立复验通过并关闭；R11-B5-01、R11-B5-02 仍为**整改中 / 待监督独立复验**；批次 5 不关闭、暂不进入批次 6。等待监督方基于新冻结快照独立复验。
+
+## 第十一轮收尾批次 5 实跑结果（动作库多选闭环、装备握持/收剑切换、原地预览与双手约束；2027-01-01，R11-B5-01/R11-B5-02/R11-B5-03 仍为**整改中 / 待监督独立复验**；批次 4 已由监督独立复验正式关闭；批次 5 暂不关闭，暂不进入批次 6）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 新增回归红测（修复前） | 冻结 4.2 快照 `/private/tmp/was_round11_batch4_2_audit_20270101_200822` APFS 临时副本 + 当前 `test_round11_batch5.py`（未改快照/`.supervision/`） | **Ran 2 tests in 6.257s — FAILED (failures=2)**：`elbow_test` 缺 `data_grade`（`None != 'basic_placeholder'`）；equip 后手写 timeline 事件变 `manifest_default` 而非 `stored` | `red_4_2_new_tests.log` |
+| R11-B5 定向回归与 P6 draw_weapon | `PYTHONPATH=apps/warfire_asset_studio/backend apps/warfire_asset_studio/backend/.venv/bin/python -m unittest -v apps.warfire_asset_studio.backend.tests.test_round11_batch5 apps.warfire_asset_studio.backend.tests.test_p6_remediation.P6RemediationTests.test_draw_weapon_parent_switch_is_baked_and_reimported`（真实 Blender 5.3.1 + Godot 4.8） | **Ran 3 tests in 36.115s — OK**（质量元数据/双手边界/前置；多选动作+手工片段+手写事件+draw_weapon 候选/正式发布+Godot 握点/切换+缓存；P6 draw_weapon 重导入） | `targeted_new_tests_and_p6.log` |
+| 完整回归 | `WAS_BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender WAS_GODOT_PATH=/Applications/Godot.app/Contents/MacOS/Godot apps/warfire_asset_studio/scripts/run_tests.sh`（Mac 默认 TMPDIR） | **Ran 295 tests in 751.118s — OK（0 failure/error/skipped）**（既有 293 项全部保留 + 2 项 R11-B5 新回归）；`vue-tsc --noEmit` 通过；Vite **108 modules transformed，built in 1.19s** | `full_tests.log` |
+| 真实 Mac 批次 5 探针 | `apps/warfire_asset_studio/backend/.venv/bin/python apps/warfire_asset_studio/tests/round11_batch5_real_probe.py --output docs/warfire_asset_studio/evidence/round11_batch5/real_probe.json` | **`ROUND11_BATCH5_REAL_PROBE_OK`**：baseline 12 动作 + 0.72 均匀缩放副本（仅尺度验证）全链；帧对齐握点漂移 ≤1.81e-6 m；draw_weapon 13/13 帧烘焙误差 1.79e-7、切换前漂移 4.93e-7 m、结束后 hand.R 脱离 1.7467 m、`switch_continuity_ok=true`；候选预览不发布、正式 v0005；two_handed 409 `two_handed_constraint_unsupported` | `real_probe.log`、`real_probe.json` |
+| 真实 Chrome 新 UI | `WAS_R11_B5_SCREEN_DIR=.../round11_batch5/screenshots apps/warfire_asset_studio/backend/.venv/bin/python apps/warfire_asset_studio/tests/round11_batch5_animation_ui.py` | **`ROUND11_BATCH5_ANIMATION_UI_OK`**：多选 5 动作→单独试播 elbow_test 且选中保持 5→v0004→关闭重开 7 片段齐全；`manual_wave`/`elbow_test` 手写事件保留；Godot 轨道/循环/事件/握点/收剑指标断言通过；原地预览关闭根水平位移 1.000000m/开启 0.000000m、非根旋转 60.1852° 保持、关闭恢复 1.000000m、源 SHA/版本/job 不变；双手约束禁用+直接原因；480×849/浅色、0 browser error | `chrome_animation_ui.log`、`screenshots/was_round11_batch5_*.png` |
+| 真实 Mac 普通资产回归 | `round11_batch2_recovery_probe.py --output .../real_recovery_probe.json` | **`ROUND11_BATCH2_REAL_PROBE_OK`**（六行/换剑/补盾重试/取消/中断重启/损坏缓存/换版全部通过） | `real_recovery_probe.log`、`real_recovery_probe.json` |
+| 既有 Chrome 回归 | `ui_smoke.py`、`round11_batch2_precondition_ui.py`、`round11_batch4_calibration_ui.py` | **`UI_SMOKE_OK`**（18 屏、cards=6、0 browser error）；**`ROUND11_BATCH2_PRECONDITION_UI_OK`**；**`ROUND11_BATCH4_CALIBRATION_UI_OK`**（v2 pre-bind manifest、1440×849/480×849/浅色、0 error） | `existing_chrome_ui_smoke.log`、`existing_chrome_precondition.log`、`existing_chrome_calibration.log` |
+| 逐动作质量/局限表 | `action_quality_table.{md,csv,json}`（由 `templates.json` + `real_probe.json` 生成） | 12 个标准人形动作全部 `basic_placeholder`；含握点/脚滑/循环/事件/装备/局限/帧对齐与 60Hz 插值握点漂移；脚滑硬阈值 `null`；60Hz 插值漂移 ranged_attack≈0.308m/build≈0.169m/attack≈0.075m 等明确为占位质量局限；0.72 副本仅尺度验证 | `action_quality_table.md`、`.csv`、`.json` |
+| 原始只读 SHA | `shasum -a 256` 用户两份 GLB、mannequin 夹具、资源底账并与 4.2 记录 diff | `textured_mesh.glb 31ba6714…efe8`、`white_mesh.glb 22699fb8…1291`、`mannequin_static.glb 907763b8…e25a`、`mannequin_rig.glb 465e5fb0…373e`、`test_asset_ledger.json aec0ef60…c82a`，`SHA_UNCHANGED_OK` | `original_sha256.txt` |
+| 代码与文档卫生 | `git diff --check`；`python3 tools/check_docs_links.py` | 见证据目录 `git_diff_check.log`、`docs_links.log`（最终 `DIFF_CHECK_OK`；`DOC_LINKS_OK`） | `git_diff_check.log`、`docs_links.log` |
+
+## 历史第十一轮收尾批次 4.2 实跑结果（已落库旧草稿的未确认升级绕过；监督复验通过并关闭，批次 4 正式关闭；2027-01-01）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 监督原探针：修复前 4.1 快照 | 临时目录复制 `legacy_draft_probe.py`；`WAS_DRAFT_PROBE_PHASE=seed` 用冻结 4.0 快照 `/private/tmp/was_round11_batch4_audit_20270101_170653` 创建真实旧草稿；同一临时 workspace 用冻结 4.1 快照 `/private/tmp/was_round11_batch4_1_audit_20270101_192239` `consume` | 4.0 落库 `user_confirmed=0 / views_reviewed=[] / assessment.status=ready / assessment.user_confirmed=false / assessment.can_bind=true / rule_version=rig-prebind-gate-v1`；4.1 `operation_precondition={ok:true, code:ready}`、`POST /api/jobs` **200**、`jobs_before=0 → jobs_after_post=1`、最终 job failed `prebind_confirmation_required`；`latest=v0001`、versions 仅 v0001 | `legacy_probe_4_1_red.json`、`legacy_probe_4_1_red_consume.log`、`legacy_probe_4_1_seed.log` |
+| 监督原探针：当前工作树 | 同上 seed（新临时 workspace），`consume` 使用当前 worktree | `operation_precondition={ok:false, code:prebind_confirmation_required}`；`POST /api/jobs` **409**；headers `X-WAS-Precondition-Code: prebind_confirmation_required`、`X-WAS-Recovery-Route: /model/rigging`、`X-WAS-Recovery-Action: confirm_prebind_calibration`；`jobs_before=0 / jobs_after_post=0 / jobs_after=0`；`latest_before=latest_after=v0001`、versions 仅 `[v0001 imported]`；无 v0002/published pointer | `legacy_probe_current_green.json`、`legacy_probe_current_green_consume.log`、`legacy_probe_current_seed.log` |
+| 新增升级回归红测（修复前） | 冻结 4.1 快照 APFS 临时副本 + 当前 `test_round11_batch4.py` 的 4 项新测试（未改快照/`.supervision/`） | **Ran 4 tests in 2.219s — FAILED (failures=1, errors=3)**：重试路径直接 `retry_precondition` 返回 `ok=true/code=ready`；其余因 4.1 缺少 v2 重算/`provenance_conflict`/`stored_assessment_rule_version`/`auto_accepted` 等新行为失败 | `red_4_1_new_tests.log` |
+| R11-B4.2 定向回归 | `PYTHONPATH=apps/warfire_asset_studio/backend apps/warfire_asset_studio/backend/.venv/bin/python -m unittest -v apps.warfire_asset_studio.backend.tests.test_round11_batch4`（真实 Blender 5.3.1 + Godot 4.8） | **Ran 15 tests in 43.981s — OK**（原 11 项全部保留 + 4 项新增：旧未确认两变体阻断与 PUT 恢复、6 类矛盾/缺失 provenance、旧已确认 v2 重验真实绑定 v0002 与缓存键、旧草稿重试门禁） | `targeted_round11_batch4.log` |
+| 完整回归 | `WAS_BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender WAS_GODOT_PATH=/Applications/Godot.app/Contents/MacOS/Godot apps/warfire_asset_studio/scripts/run_tests.sh`（Mac 默认 TMPDIR） | **Ran 293 tests in 729.428s — OK（0 failure/error/skipped）**（既有 289 项全部保留 + 4 项 R11-B4.2 新回归）；`vue-tsc --noEmit` 通过；Vite **108 modules transformed，built in 1.15s** | `full_tests.log` |
+| 真实 Mac 批量/恢复探针 | `WAS_BLENDER_PATH=... WAS_GODOT_PATH=... apps/warfire_asset_studio/backend/.venv/bin/python apps/warfire_asset_studio/tests/round11_batch2_recovery_probe.py --output docs/warfire_asset_studio/evidence/round11_batch4_2/real_mac_probe.json` | **`ROUND11_BATCH2_REAL_PROBE_OK`**（Blender 5.3.1 + Godot 4.8；`six_row_exclusion_template / huaxia_sword_only / maya_add_shield_retry / cancel_stage_boundary_retry / process_interrupt_restart / corrupt_cache_and_version_switch` 全部通过） | `real_mac_probe.log`、`real_mac_probe.json` |
+| 真实 Chrome 校准/默认保存 UI | `WAS_R11_B4_SCREEN_DIR=.../round11_batch4_2/screenshots apps/warfire_asset_studio/backend/.venv/bin/python apps/warfire_asset_studio/tests/round11_batch4_calibration_ui.py` | **`ROUND11_BATCH4_CALIBRATION_UI_OK`**：默认“保存绑定”先打开“待人工确认”遮罩、确认前无 job/v0002；确认后真实 v0001→v0002；manifest `pre_bind_calibration.rule_version=rig-prebind-gate-v2`、`status=confirmed`、`user_confirmed=true`、`auto_accepted=false`、`views_reviewed=[front,side]`、`manual_markers_changed=true`；1440×849 卡 1080×809、480×849 卡 464×833、浅色卡 `rgb(255,255,255)`、内部滚动且底部按钮可达、0 browser error；6 张截图 | `chrome_calibration_ui.log`、`screenshots/was_round11_batch4_*.png` |
+| 既有 Chrome 回归 | `ui_smoke.py`、`round11_batch3_governance_ui.py`、`round11_batch2_precondition_ui.py` | **`UI_SMOKE_OK`**（18 屏、cards=6、0 browser error）；**`ROUND11_BATCH3_GOVERNANCE_UI_OK`**；**`ROUND11_BATCH2_PRECONDITION_UI_OK`** | `existing_chrome_ui_smoke.log`、`existing_chrome_governance.log`、`existing_chrome_precondition.log` |
+| 原始只读 SHA | `shasum -a 256` 用户两份 GLB、mannequin 夹具、资源底账并与 4.1 记录 diff | `textured_mesh.glb 31ba6714…efe8`、`white_mesh.glb 22699fb8…1291`、`mannequin_static.glb 907763b8…e25a`、`mannequin_rig.glb 465e5fb0…373e`、`test_asset_ledger.json aec0ef60…c82a`，`SHA_UNCHANGED_OK` | `original_sha256.txt` |
+| 代码与文档卫生 | `git diff --check`；`python3 tools/check_docs_links.py` | `DIFF_CHECK_OK`；`DOC_LINKS_OK files=137 links=825 images=1` | `git_diff_check.log`、`docs_links.log` |
+
+## 历史第十一轮收尾批次 4.1 实跑结果（无草稿门禁、真实 provenance、revision 并发；2027-01-01，R11-B4-02、R11-B4-03 仍为**整改中 / 待监督独立复验**；R11-B4-01 已由监督独立复验通过并关闭；批次 4 暂不关闭，暂不进入批次 5）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 监督原探针复跑（当前工作树） | `auto_bind_probe.py` | 单件无草稿 `single_post_status=409`，`latest=v0001`、versions 仅 `v0001/imported`、`draft_count=0`、无 job | `auto_bind_probe.log/.json` |
+| 监督原探针复跑 | `batch_auto_probe.py` | batch row `state=blocked/reason_code=prebind_calibration_draft_required`、rig operation blocked；execute `409`；`jobs_after=[]`；`latest=v0001`；`drafts=0` | `batch_auto_probe.log/.json` |
+| 监督原探针复跑 | `prebind_gate_probe.py` | 低把握 `single_job_post.status=409`；batch row blocked；`batch_execute.status=409`；`jobs_delta=0`；`latest_version=v0001` | `prebind_gate_probe.log/.json` |
+| 监督原探针复跑 | `draft_provenance_probe.py` | draft `status=ready/can_bind=false/manual_confirmation_required=true/user_confirmed=false/auto_accepted=false/views_reviewed=[]`；`job_post_status=409`；`latest=v0001`；不伪造 confirmed | `draft_provenance_probe.log/.json` |
+| 监督原探针复跑 | `revision_probe.py` | `missing_revision_accepted=false`（必须提供 revision）；探针后续 stale 分支因 `u` 未赋值自报 `name 'u' is not defined`；正式 stale/并发行为见下一定向回归 | `revision_probe.log/.json` |
+| R11-B4.1 定向回归 | `PYTHONPATH=apps/warfire_asset_studio/backend apps/warfire_asset_studio/backend/.venv/bin/python -m unittest apps.warfire_asset_studio.backend.tests.test_round11_batch4 -v`（真实 Blender 5.3.1 + Godot 4.8） | **Ran 11 tests in 41.162s — OK**：原 8 项 + 无草稿高/低把握单件/批量阻断 + 未确认 provenance + revision 缺省/过期/并发 | `targeted_round11_batch4.log` |
+| 更高层既有回归适配 | `test_p1_e2e`、`test_p2_batch`（真实全链/失败恢复等）、`test_round5_binding`、`test_round9_anatomical_fit`、`test_round9_bone_edit`、`test_round10_rest_contract`、`test_round11_batch2/3` 定向复跑 | 全部保留并通过：既有正常绑定改为显式确认草稿；已有蒙皮复用/重绑、手工骨骼/动作/渲染无回退；真实低把握无草稿在前置阻断 | 对应定向日志与 `full_tests.log` |
+| 完整回归 | `WAS_BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender WAS_GODOT_PATH=/Applications/Godot.app/Contents/MacOS/Godot apps/warfire_asset_studio/scripts/run_tests.sh`（Mac 默认 TMPDIR） | **Ran 289 tests in 923.759s — OK（0 failure/error/skipped）**；`vue-tsc` 通过；Vite **108 modules / 1.47s** | `full_tests.log` |
+| 真实 Mac 普通资产探针 | `round11_batch2_recovery_probe.py --output .../real_mac_probe.json` | **`ROUND11_BATCH2_REAL_PROBE_OK`**（Blender 5.3.1 + Godot 4.8；六行/换剑/补盾重试/取消/中断/损坏缓存/换版通过；普通资产不误伤） | `real_mac_probe.log/.json` |
+| 真实 Chrome 校准/默认保存 UI | `tests/round11_batch4_calibration_ui.py`（WAS_R11_B4_SCREEN_DIR=evidence/.../screenshots） | **`ROUND11_BATCH4_CALIBRATION_UI_OK`**：默认“保存绑定”打开可审阅预览、初始草稿未确认且无 job/v0002；显示“待人工确认”；勾选确认前按钮禁用；确认后真实 v0001→v0002、manifest user_confirmed=true/auto_accepted=false/views_reviewed=[front,side]；1440×849/480×849/浅色、0 browser error | `chrome_calibration_ui.log`、`screenshots/was_round11_batch4_*.png` |
+| 既有 Chrome 回归 | `round11_batch3_governance_ui.py`、`round11_batch2_precondition_ui.py`、`ui_smoke.py` | **ROUND11_BATCH3_GOVERNANCE_UI_OK / ROUND11_BATCH2_PRECONDITION_UI_OK / UI_SMOKE_OK**；`UI_SMOKE_OK` 18 屏/0 error；`ui_smoke` 已按新政策在默认“保存绑定”后真实勾选确认 | `existing_chrome_*.log` |
+| 原始只读 SHA | `shasum -a 256` 用户 GLB、mannequin 夹具、资源底账 | `31ba6714…efe8`、`22699fb8…1291`、`907763b8…e25a`、`465e5fb0…373e`、`aec0ef60…c82a` 前后一致 | `original_sha256.txt` |
+
+**状态**：R11-B4-02、R11-B4-03 仍为**整改中 / 待监督独立复验**；R11-B4-01 已由监督独立复验通过并关闭；批次 4 暂不关闭，暂不进入批次 5。R11-B4-01 统计口径提醒：96 观测为 8 个样本行 × 12 个核心关节，包含 static/rig、texture/white 同源成对样本，**不是 96 个独立人体**；按 `same_source_group` 去重后的 P95 与报告总体不同（监督记录约 2.345%/7.061%），试行参考线仍为 `provisional_reference_not_a_gate`，`hard_gate_applied=false`。真实底账 9/7/2/0、9 验收类缺样阻塞、`delivery_ready=false` 保持；未调用收费 API/上传资产/安装 TRELLIS.2/实机 Blender 4.3.2；正式复杂美术人工验收/长时压测/Tauri 原生窗口逐按钮体验未做；ad-hoc 对外分发/公证暂缓。等待监督方基于新冻结快照独立复验，不自行关闭。
+
+> 监督复验更新（2027-01-01）：R11-B4-01 已通过并关闭；R11-B4-02/03 转入批次 4.1，以下为历史批次 4 实跑记录。
+
+## 第十一轮收尾批次 4 实跑结果（自动绑骨校准与低把握拦截；2027-01-01，R11-B4-01 / R11-B4-02 / R11-B4-03 均为**整改中 / 待监督独立复验**）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 新增测试实现前反证 | 将 `test_round11_batch4.py` 放入 `HEAD=1d0cc46` 临时快照运行 `unittest discover -p test_round11_batch4.py -v` | **FAILED (errors=1)**：新模块/接口不存在，`ImportError: cannot import name 'rig_calibration'` | `red_against_baseline_head.log` |
+| R11-B4 定向后端回归（绿） | `WAS_BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender WAS_GODOT_PATH=/Applications/Godot.app/Contents/MacOS/Godot PYTHONPATH=apps/warfire_asset_studio/backend apps/warfire_asset_studio/backend/.venv/bin/python -m unittest apps.warfire_asset_studio.backend.tests.test_round11_batch4 -v` | **Ran 8 tests in 22.129s — OK**：3 项评估单测 + 1 项基准 + 4 项 API/真实 Blender 测试 | `targeted_round11_batch4.log` |
+| R11-B4-01 校准基准 | `WAS_BLENDER_PATH=... PYTHONPATH=... python -m warfire_asset_studio.rig_calibration_baseline --repo-root "$PWD" --output-dir docs/warfire_asset_studio/evidence/round11_batch4` | **`RIG_CALIBRATION_BASELINE_OK`**：9 样本、96 观测；median 2.256171% 身高（0.040905m）、P95 5.362349%（0.106556m）、worst 8.312811%（0.128871m）；试行线 `hard_gate_applied=false/approved=false/is_gate=false` | `rig_calibration_baseline.json`、`rig_calibration_joint_errors.csv`、`front_side_views/`（18 SVG）、`rig_calibration_baseline.log` |
+| 正/负例真实绑定 | FastAPI TestClient + 真实 JobRunner，Blender 5.3.1 + Godot 4.8，workspace/GLB 临时副本 | 正例 `mannequin_static.glb` 确认手工肘标记后 `v0001→v0002`，rest record 实际坐标等于提交标记；左右颠倒 `left_right_conflict` 409、未确认 `prebind_confirmation_required` 409、取消 `prebind_calibration_cancelled` 409、几何选项过期 `preview_options_stale` 409、裸校准字段 `prebind_calibration_draft_required` 409、歧义 blob blocked；全部失败路径无新 job/版本/指针/成功缓存；源 SHA 不变 | 本次 `targeted_round11_batch4.log`；详情见 `README.md` |
+| 真实 Chrome 校准 UI | `WAS_BLENDER_PATH=... WAS_GODOT_PATH=... WAS_R11_B4_SCREEN_DIR=docs/warfire_asset_studio/evidence/round11_batch4/screenshots PYTHONPATH=... python apps/warfire_asset_studio/tests/round11_batch4_calibration_ui.py` | **`ROUND11_BATCH4_CALIBRATION_UI_OK`**：真实预览轮廓+32 自动点+32 当前点+48 输入；正/背镜像持久化；交换左右阻断、撤销/重做、取消回预览；手工修改触发 `needs_confirmation` 与中文原因；未核对/未勾选禁用；确认后真实绑定 `v0002`；1440×849/480×849/浅色均无横向溢出并能滚动到底；0 browser error | `chrome_calibration_ui.log`、`screenshots/was_round11_batch4_*.png`（6 张） |
+| 真实 Mac 普通资产探针 | `python apps/warfire_asset_studio/tests/round11_batch2_recovery_probe.py --output .../real_mac_probe.json` | **`ROUND11_BATCH2_REAL_PROBE_OK`**：临时 workspace，Blender 5.3.1 + Godot 4.8，普通资产六行/换剑/补盾/取消/中断/损坏缓存/换版不误伤 | `real_mac_probe.log`、`real_mac_probe.json` |
+| 既有 Chrome 回归 | `round11_batch3_governance_ui.py`、`round11_batch2_precondition_ui.py`、`ui_smoke.py` | **ROUND11_BATCH3_GOVERNANCE_UI_OK / ROUND11_BATCH2_PRECONDITION_UI_OK / UI_SMOKE_OK**；18 屏、0 browser error；既有治理/前置/普通绑定流程未回退 | `existing_chrome_*.log` |
+| 完整回归 | `WAS_BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender WAS_GODOT_PATH=/Applications/Godot.app/Contents/MacOS/Godot apps/warfire_asset_studio/scripts/run_tests.sh`（Mac 默认 TMPDIR） | **Ran 286 tests in 698.486s — OK（0 failure/error/skipped）**；`vue-tsc` 通过，Vite **108 modules / 1.16s** | `full_tests.log` |
+| 原件只读 | `shasum -a 256` 原始用户 GLB、示例夹具与资源底账 | `textured_mesh.glb=31ba6714…efe8`、`white_mesh.glb=22699fb8…1291`、`mannequin_static.glb=907763b8…e25a`、`mannequin_rig.glb=465e5fb0…373e`、`test_asset_ledger.json=aec0ef60…c82a`；运行前后未变 | `original_sha256.txt` |
+
+**状态**：R11-B4-01 / R11-B4-02 / R11-B4-03 均为**整改中 / 待监督独立复验**。批次 3 已由监督独立复验正式关闭（R11-B3-02 关闭；R11-B3-01-R1/R11-B3-03-R1/R11-B3-03-R2 保持关闭）；缺样类别保持**缺样阻塞**，真实底账仍 9/7/2/0、9 验收类 blocked、`delivery_ready=false`。未调用收费 API、未上传资产、未安装 TRELLIS.2、未实机 Blender 4.3.2；试行参考线未获批准不是硬门禁；未做正式复杂美术人工验收、长时大批量压测、Tauri 原生窗口逐按钮人工体验；ad-hoc 对外分发/公证暂缓。等待监督方基于新冻结快照独立复验，不自行关闭。
+
+> 监督结论更新（2027-01-01）：`R11-B3-02` 已通过独立复验并关闭，真实测试资产治理批次 3 正式关闭；以下批次 3.2 为历史实跑记录。
+
+## 第十一轮收尾批次 3.2 实跑结果（真实绑定诊断证据链；2027-01-01，R11-B3-02 整改中 / 待监督独立复验，批次 3 不关闭）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 新增 4 项回归红测 | 在批次 3.1 冻结快照（`/private/tmp/was_round11_batch3_1_audit_20270101_131355`）上运行当前 `test_round11_batch3.py` 的 4 个新增测试 | **Ran 4 tests in 1.562s — FAILED (failures=2, errors=2)**：伪造 `diagnostic` 仍 HTTP 200/`coverage_ready`；`/governance/diagnose` 404；服务端字段缺失 | `red_new_regressions_against_batch3_1_snapshot.log` |
+| 新增 4 项回归绿测 | 当前实现运行同一组 4 项 | **Ran 4 tests in 14.283s — OK**：伪造请求被忽略并 blocked；既有蒙皮/临时绑定真实 Blender 正例通过；11 类服务端诊断失配全部 blocked | `green_new_regressions.log` |
+| 治理文件 23 项 | `PYTHONPATH=apps/warfire_asset_studio/backend apps/warfire_asset_studio/backend/.venv/bin/python -m unittest apps.warfire_asset_studio.backend.tests.test_round11_batch3 -v`（WAS Blender/Godot 路径已设置） | **Ran 23 tests in 21.770s — OK** | `targeted_23_tests.log` |
+| 监督绑定来源探针（红） | `.supervision/evidence/round11_batch3_1_review/binding_provenance_probe.py` 对旧快照运行 | 伪造 diagnostic 请求：**HTTP 200 / ok=true / `coverage_ready` / `coverage_eligible=true`** | `red_binding_provenance_snapshot.log`、`.json` |
+| 监督绑定来源探针（绿） | 同一探针对当前工作树运行 | 同一伪造请求：**HTTP 200 / ok=false / `sample_diagnostic_missing` / `coverage_eligible=false`**；binding 为 `structural_only` + `server_verified=false` + `provenance=server_binding_diagnosis_required` | `binding_provenance_probe.log`、`.json` |
+| 真实服务端绑定诊断探针 | `real_binding_diagnosis_probe.py`（临时 workspace；Blender 5.3.1 + Godot 4.8；运行 fastapi TestClient + 真实 JobRunner） | **`ROUND11_BATCH3_2_REAL_BINDING_DIAGNOSIS_OK`**：`mannequin_rig.glb` 既有蒙皮验证 → `binddiag_*`/`coverage_ready`/报告 SHA `243cb65c…`；`mannequin_static.glb` 临时真实绑定 → `binddiag_*`/`coverage_ready`/报告 SHA `eb519251…`；两例源 GLB SHA 前后不变、无版本/指针变化 | `real_binding_diagnosis_probe.{py,log,json}`、`real_binding_diagnosis_{skinned_mannequin,fresh_bind_mannequin}_report.json` |
+| 其他监督探针复跑 | `version_action_probe`、`refresh_probe`、`logic_probe`、`delivery_purpose_probe`、`ui_gap_probe` | 全部通过：v2 版本/SHA 仍 blocked、刷新仍重置确认/授权、diagnostic_only 不计覆盖、`delivery_ready=false`、治理卡首屏可见且恢复表单 11 控件/0 browser error | `version_action_probe.*`、`refresh_probe.*`、`logic_probe.*`、`delivery_purpose_probe.*`、`ui_gap_probe.*` |
+| 完整回归 | `WAS_BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender WAS_GODOT_PATH=/Applications/Godot.app/Contents/MacOS/Godot apps/warfire_asset_studio/scripts/run_tests.sh`（Mac 默认 TMPDIR） | **Ran 278 tests in 704.880s — OK（0 failure/error/skipped）**；`vue-tsc` 通过，Vite **108 modules / 1.54s** | `full_tests.log` |
+| 真实 Mac 普通资产探针 | `round11_batch2_recovery_probe.py --output .../real_mac_probe.json` | **`ROUND11_BATCH2_REAL_PROBE_OK`**：六行/排除/换剑/补盾重试/取消/中断/损坏缓存/换版通过，普通资产不被治理误伤 | `real_mac_probe.log`、`.json` |
+| 真实 Chrome 治理 UI（含绑定诊断） | `tests/round11_batch3_governance_ui.py`（真实 Blender 5.3.1 subprocess） | **`ROUND11_BATCH3_GOVERNANCE_UI_OK`**：绑定类表单未诊断时保存禁用；强制运行真实 Blender 诊断→通过→保存→`coverage_ready`；不可绑定静态样例真实诊断失败→错误可读/保存禁用/保持 blocked；既有 tagged/registered 恢复与取消/移除标签流程保留；0 browser error | `governance_ui.log`、`was_round11_batch3_ui_binding_diagnosed.png`、`was_round11_batch3_ui_governance_recovered.png`、`was_round11_batch3_ui_governance_registered_ready.png` |
+| 旧前置 UI 回归 | `tests/round11_batch2_precondition_ui.py` | **`ROUND11_BATCH2_PRECONDITION_UI_OK`** | `batch2_ui_regression.log` |
+| 全 UI 冒烟 | `tests/ui_smoke.py` | **`UI_SMOKE_OK`**：18 屏、`cards=6`、0 browser error | `ui_smoke.log` |
+| 真实静态底账 | `python -m warfire_asset_studio.asset_governance --repo-root "$PWD" --ledger apps/warfire_asset_studio/resources/test_asset_ledger.json --evidence-dir docs/warfire_asset_studio/evidence/round11_batch3_2` | **9 路径 / 7 唯一 SHA / 2 对重复 / 0 eligible / 9 验收类 blocked / 3 诊断项保留 / `delivery_ready=false`**；运行前后资源 ledger SHA 均 `aec0ef60…` 未变 | `asset_ledger.json`、`coverage_matrix.json`、`raw_hashes.json`、`summary.json` |
+| 原始 GLB 只读 | `shasum -a 256` 两份用户 GLB | `textured_mesh.glb=31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8`；`white_mesh.glb=22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291`（未变） | 本次命令输出 |
+
+**状态**：批次 3.1 的 R11-B3-01-R1/R11-B3-03-R1/R11-B3-03-R2 已由监督复验通过；**R11-B3-02 真实绑定诊断证据链仍为整改中 / 待监督独立复验，批次 3 不关闭**。缺样类别保持**缺样阻塞**；现有 9 份文件来源/授权 `missing`。未调用收费 API、未安装 TRELLIS.2、未实机 Blender 4.3.2、未对缺样类别冒充实机诊断、未做正式复杂美术/人工 GUI 逐项验收；方案 A 继续显式拒绝多组 `JOINTS_n/WEIGHTS_n`。等待监督方基于新冻结快照独立复验，不自行关闭。
+
+## 第十一轮收尾批次 3.1 实跑结果（治理身份、刷新重新授权、用途/诊断策略与真实恢复入口；2027-01-01，整改中 / 待监督独立复验）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 批次 3.1 红测 | 实现前 `PYTHONPATH=apps/warfire_asset_studio/backend apps/warfire_asset_studio/backend/.venv/bin/python -m unittest apps.warfire_asset_studio.backend.tests.test_round11_batch3 -v` | **Ran 17 tests in 5.650s — FAILED (failures=8)**：版本未绑定、刷新沿用旧确认、diagnostic_only 计入覆盖、binding 策略可降级、covered 行带 blockers 等先失败 | `red_before.log` |
+| 批次 3.1 绿测 | 同一组修复后 | **Ran 17 tests in 6.285s — OK** | `green_after.log` |
+| 新增边界红测（一） | `test_delivery_ready_requires_clean_diagnostic_rows` | 修复前 **FAIL**：诊断行仍有 `sample_source_missing` 时 `delivery_ready=true` | `delivery_ready_diag_red.log` |
+| 新增边界绿测（一） | 收紧 `_summary` 后 | **OK**：脏诊断行 `delivery_ready=false`；补齐来源/授权后为 `true` | `delivery_ready_diag_green.log` |
+| 新增边界红测（二） | `test_diagnostic_only_registration_binds_exact_version_and_content` | 修复前 **FAIL**：v0002 请求仍返回 `diagnostic_only`，复用 v0001 登记/诊断 | `diagnostic_only_version_red.log` |
+| 新增边界绿测（二） | 为 `diagnostic_only` 增加同一版本/SHA 校验后 | **OK**：v0002 返回 `sample_version_mismatch`、`gate_applies=false`、`diagnostic_eligible=false`；v0001 按绑定仍可匹配；重登记 v0002 后恢复 | `diagnostic_only_version_green.log` |
+| 治理定向 19 项 | `PYTHONPATH=apps/warfire_asset_studio/backend apps/warfire_asset_studio/backend/.venv/bin/python -m unittest apps.warfire_asset_studio.backend.tests.test_round11_batch3 -v` | **Ran 19 tests in 6.977s — OK** | `targeted_19_tests.log` |
+| 完整回归 | `WAS_BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender WAS_GODOT_PATH=/Applications/Godot.app/Contents/MacOS/Godot apps/warfire_asset_studio/scripts/run_tests.sh`（Mac 默认 TMPDIR，Blender 5.3.1 + Godot 4.8） | **Ran 274 tests in 653.801s — OK（0 failure/error/skipped）**；`vue-tsc` 通过、Vite **108 modules / 1.12s** | `full_tests.log` |
+| 监督版本探针 | `.supervision/evidence/round11_batch3_review/version_action_probe.py`（只读，临时 workspace） | v0002 gate `ok=false/code=sample_version_mismatch`；batch execute 409；`jobs_after_execute=[]` | `version_action_probe.log`、`.json` |
+| 监督刷新探针 | `.supervision/evidence/round11_batch3_review/refresh_probe.py` | `before_eligible=true` → 篡改后 `false` → refresh 后 `false`；`category_status=unconfirmed`、source/authorization `missing`、SHA changed `true` | `refresh_probe.log`、`.json` |
+| 监督逻辑探针 | `.supervision/evidence/round11_batch3_review/logic_probe.py` | diagnostic_only：`status=diagnostic_only/ok=true/coverage=false`，acceptance 行 blocked；farmer 强制 `binding_required`、binding `structural_only`、`sample_diagnostic_missing` | `logic_probe.log`、`.json` |
+| 监督用途探针 | `.supervision/evidence/round11_batch3_review/delivery_purpose_probe.py` | 9 个 diagnostic_only 登记：`delivery_ready=false`、`eligible_records=0`、`acceptance_covered=0/9` | `delivery_purpose_probe.log`、`.json` |
+| 监督 UI 缺口探针 | `.supervision/evidence/round11_batch3_review/ui_gap_probe.py "$PWD"`（1440×849 Chrome，页内高 762） | 治理卡 `top=178.125 / bottom=379.297 / visible=true`；tagged/registered 点击主按钮后 `editableControlsInCard=11`；`browser_errors=[]` | `ui_gap_probe.log`、`.json`、`ui_gap_tagged_blocked.png`、`ui_gap_registered_blocked.png` |
+| 真实 Mac 普通资产探针 | `round11_batch2_recovery_probe.py --output .../real_mac_probe.json`（Blender 5.3.1 + Godot 4.8，临时 workspace） | **`ROUND11_BATCH2_REAL_PROBE_OK`**：六行 6/5/1、排除保持、华夏换剑只改该行、玛雅补盾重试 attempt 2、取消/中断/损坏缓存/换版均无重复发布；普通未登记资产不误伤 | `real_mac_probe.log`、`.json` |
+| 真实 Chrome 治理 UI | `tests/round11_batch3_governance_ui.py` | **`ROUND11_BATCH3_GOVERNANCE_UI_OK`**：真实登记→`coverage_ready`→取消登记仍 blocked→移除 tag→`ordinary`；registered 补授权→`coverage_ready`→取消→`ordinary`；0 browser error | `governance_ui.log`、`was_round11_batch3_ui_governance_recovered.png`、`was_round11_batch3_ui_governance_registered_ready.png` |
+| 旧前置 UI 回归 | `tests/round11_batch2_precondition_ui.py` | **`ROUND11_BATCH2_PRECONDITION_UI_OK`** | `batch2_ui_regression.log` |
+| 全 UI 冒烟 | `tests/ui_smoke.py` | **`UI_SMOKE_OK`**：18 屏、`cards=6`、0 browser error | `ui_smoke.log` |
+| 真实底账 | `python -m warfire_asset_studio.asset_governance --repo-root "$PWD" --ledger apps/warfire_asset_studio/resources/test_asset_ledger.json --evidence-dir docs/warfire_asset_studio/evidence/round11_batch3_1` | **9 路径 / 7 唯一 SHA / 2 对重复 / 0 eligible / 9 验收类 blocked / 3 诊断项保留 / `delivery_ready=false`**；所有 9 份文件来源/授权 `missing`；不修改原始 GLB 或资源底账（运行前后 SHA 相同） | `asset_ledger.json`、`coverage_matrix.json`、`raw_hashes.json`、`summary.json` |
+| 原始 GLB 只读 | `shasum -a 256` 两份用户 GLB | `textured_mesh.glb=31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8`；`white_mesh.glb=22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291`（未变） | 本次命令输出 |
+
+**状态**：R11-B3-01/R11-B3-02/R11-B3-03 均为**整改中 / 待监督独立复验**；独立建筑、独立战象躯干、象鼻控制、无骑手战马、战车、剑、盾、剑鞘、宽衣农民均为**缺样阻塞**；现有 9 份文件来源/授权 `missing`。未调用收费 API、未安装 TRELLIS.2、未实机 Blender 4.3.2、未对缺失类别冒充实机诊断、未做正式复杂美术/人工 GUI 逐项验收；方案 A 继续显式拒绝任意多组 `JOINTS_n/WEIGHTS_n`。等待监督方基于新冻结快照独立复验，不自行关闭。
+
+## 第十一轮收尾批次 3 实跑结果（真实测试资产治理；2027-01-01，整改中 / 待监督独立复验）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 真实底账 | `python -m warfire_asset_studio.asset_governance --repo-root "$PWD" --ledger apps/warfire_asset_studio/resources/test_asset_ledger.json --write-ledger --evidence-dir docs/warfire_asset_studio/evidence/round11_batch3` | **9 路径 / 7 唯一 SHA / 2 对重复（建筑×战象）**；`eligible_records=0`、验收覆盖 `0/9`、3 个诊断项保留（剑盾兵2/士兵2/Meshy52骨1）、`delivery_ready=false`；9 份文件来源/授权均 `missing`，全部 `sample_source_missing`+`sample_authorization_missing`；不修改原始 GLB | `asset_ledger.json`、`coverage_matrix.json`、`raw_hashes.json`、`summary.json` |
+| 红测 | 实现前当前工作树运行 `python -m unittest apps.warfire_asset_studio.backend.tests.test_round11_batch3 -v` | **Ran 9 tests in 0.620s — FAILED (failures=3, errors=6)**：治理模块不存在、治理 API 404；`red_before.log` | `red_before.log` |
+| 绿测 | 实现后同一组 | **Ran 9 tests in 5.355s — OK**：真实9/7/2、重复/硬/软链接、篡改失效、缺样/来源授权/诊断缺失/失败、正例唯一授权可计入、API/预检/批量拒绝无副作用、普通资产不阻断、登记正例可规划 | `green_after.log` |
+| 定向兼容 | `test_p2_batch + test_round11_batch2 + test_round11_batch3` | **Ran 29 tests in 67.919s — OK**（既有 P2/批次2真实路径无回退） | 本次命令输出 |
+| 完整回归 | `WAS_BLENDER_PATH=... WAS_GODOT_PATH=... apps/warfire_asset_studio/scripts/run_tests.sh`（Mac 默认 TMPDIR） | **Ran 264 tests in 657.278s — OK（0 failure/error/skipped）**；`vue-tsc` 通过、Vite build **108 modules / 1.07s** | `full_tests.log` |
+| 真实 Mac 普通资产探针 | `round11_batch2_recovery_probe.py --output /tmp/was_r11_b3_real_probe.json`（临时 workspace；Blender 5.3.1 + Godot 4.8） | **`ROUND11_BATCH2_REAL_PROBE_OK`**：未登记/未加覆盖标签的普通资产仍正常批量、装备、动作、恢复、缓存与换版；证明治理门禁未误伤普通导入 | `real_mac_probe.log`、`real_mac_probe.json` |
+| 真实 Chrome 治理 UI | `tests/round11_batch3_governance_ui.py`（临时 workspace/FastAPI/Vite/Chrome） | **`ROUND11_BATCH3_GOVERNANCE_UI_OK`**：覆盖样本治理卡显示“治理阻断”、来源缺失中文原因、唯一性/来源授权/诊断/缺样维度、底账 9/7/2、主按钮禁用、恢复入口刷新；普通资产显示“普通编辑资产”且不阻断 | `governance_ui.log`、`was_round11_batch3_ui_governance_blocked.png`、`was_round11_batch3_ui_governance_ordinary.png` |
+| 旧 Chrome 回归 | `tests/round11_batch2_precondition_ui.py` | **`ROUND11_BATCH2_PRECONDITION_UI_OK`**（既有前置/恢复入口无回退） | `batch2_ui_regression.log` |
+| 原始 GLB 只读 | `shasum -a 256` 两份用户 GLB | `textured_mesh.glb=31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8`；`white_mesh.glb=22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291`（未变） | 本次命令输出 |
+
+**状态**：R11-B3-01/R11-B3-02/R11-B3-03 均为**整改中 / 待监督独立复验**；独立建筑、独立战象躯干、象鼻控制、无骑手战马、战车、剑、盾、剑鞘、宽衣农民均为**缺样阻塞**；现有 9 份文件来源/授权待负责人补充确认。未调用收费 API、未安装 TRELLIS.2、未实机 Blender 4.3.2、未对缺失类别冒充实机诊断、未做正式复杂美术/人工 GUI 逐项验收。等待监督方基于新冻结快照独立复验，不自行关闭。
+
+> 监督结论更新（2027-01-01）：批次 2/2.1、R11-B2-01、R11-B2-02 已由监督方独立复验通过/关闭；以下批次 2 记录保留为当轮历史。
+
+## 第十一轮收尾批次 2 残余实跑结果（R11-B2-01 + R11-B2-02；2026-12-31，整改中 / 待监督独立复验）
+
+| 范围 | 命令 / 场景 | 实际结果 | 证据 |
+|---|---|---|---|
+| 基线 HEAD 说明 | `git status --short --branch`、`git show -s --format=... 1d0cc46` | 实际分支 `was-final-audit-batch0`（与本地 `main`）在 `1d0cc46c36886d3a2a9d51ae9765d3b4595ce976`；父 `6c4cbbe`；`8597122` 为祖先；未 reset/amend/commit/push | 本次命令输出 |
+| R11-B2-01/02 红测 | 当前新增测试文件复制到临时 HEAD 快照 `/tmp/was_r11_b2_red_audit`，运行 `unittest discover -s tests -p test_round11_batch2.py -v` | **Ran 12 tests in 7.213s — FAILED (failures=10)**：busy gate 未阻断，模板/动作/装备/外部依赖指纹未变化，`config_hash` 变化未清空 checkpoint（`/tmp/was_r11_b2_red_tests.log`） | `/tmp/was_r11_b2_red_tests.log` |
+| R11-B2-01/02 绿测 | 当前工作树 `python -m unittest apps.warfire_asset_studio.backend.tests.test_round11_batch2 -v` | **Ran 12 tests in 7.878s — OK**（模板内容/版本、动作内容/版本、装备定义/socket/grip、外部依赖、依赖不变、config_hash 兜底、busy queued/running/API/different-version） | 本次命令输出 |
+| P2 + R11 定向 | `python -m unittest test_p2_batch test_round11_batch2 -v` | **Ran 20 tests in 63.298s — OK**（真实 Blender/Godot P2 批量路径未回退） | 本次命令输出 |
+| 完整回归 | Mac 默认 TMPDIR：`WAS_BLENDER_PATH=... WAS_GODOT_PATH=...; apps/warfire_asset_studio/scripts/run_tests.sh` | **Ran 255 tests in 696.342s — OK（0 FAIL/ERROR/skipped）**；`vue-tsc --noEmit` 通过，Vite build **108 modules / 1.53s**（既有 >500kB chunk warning） | `/tmp/was_r11_b2_full_tests.log` |
+| 真实 Mac 批量恢复探针 | `round11_batch2_recovery_probe.py --output /tmp/was_r11_b2_real_probe.json`（Blender 5.3.1 + Godot 4.8，临时 workspace/临时 GLB） | **`ROUND11_BATCH2_REAL_PROBE_OK`**：六行 initial 5 selected/1 excluded/3 ready/2 pending，排除罗马后 2 ready，换模板仍排除；华夏换剑仅该行 v0002 equip + v0003 actions，`elbow_test`/`idle` 两段 Godot 形变通过且其他行不变；玛雅补盾重试 attempt 2、仅 1 个 equip 版本；取消/重启中断重试不重复发布；损坏缓存 `cache_hit=false` 发布 v0003；旧快照 `source_version_superseded` 409 | `/tmp/was_r11_b2_real_probe.log`、`/tmp/was_r11_b2_real_probe.json` |
+| 真实 Chrome 前置/恢复 UI | `tests/round11_batch2_precondition_ui.py`（1440×849，真实 FastAPI+Vite+Chrome） | **`ROUND11_BATCH2_PRECONDITION_UI_OK`**：Rigging/Equipment/Animation/Batch/Tasks 无效主按钮禁用并显示服务端原因/恢复入口；新增同版本 busy 场景显示“等待当前任务完成或刷新后重试”，点击后真实刷新任务状态（toast 出现），0 browser error | `/tmp/was_r11_b2_precondition_ui.log`、`/tmp/was_round11_batch2_ui_busy_refresh.png` |
+| 用户原 GLB 只读核验 | `shasum -a 256` | `textured_mesh.glb` = `31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8`；`white_mesh.glb` = `22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291`（与冻结值一致，测试均在临时副本） | 本次命令输出 |
+
+**状态**：R11-B2-01（stage fingerprint 依赖版本/内容）与 R11-B2-02（retry 同资产版本 busy 门禁）均为**整改中/待监督独立复验**；R10-18-R1、R10-19 已按监督方结论关闭，R10-02/03/11/13/17 保持关闭。未验证：Blender 4.3.2 实机、收费 API/外部 Provider 权重、长时大批量压测、正式复杂美术/人工 GUI 逐项体验、对外分发 Developer ID/公证。等待监督方基于新冻结快照独立复验，不自行关闭。
 
 ## 第十一轮收尾批次 2 实跑结果（2026-12-31，整改中 / 待监督独立复验）
 

@@ -1,0 +1,36 @@
+{
+  "source_timeline": {
+    "source": "stored",
+    "revision": 1,
+    "events": [
+      {
+        "label": "E-preview-source",
+        "target": {
+          "v": 1
+        }
+      }
+    ]
+  },
+  "candidate": {
+    "state": "passed",
+    "version": "v0003",
+    "candidate": true,
+    "timeline": {
+      "source": "manifest_default",
+      "revision": 0,
+      "events": []
+    }
+  },
+  "confirm": {
+    "status": 409
+  },
+  "after_confirm": {
+    "state": "candidate",
+    "latest_version": "v0002",
+    "timeline": {
+      "source": "manifest_default",
+      "revision": 0,
+      "events": []
+    }
+  }
+}

@@ -1,0 +1,29 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/apps/warfire_asset_studio/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_action_cache_key_includes_socket_dependency (tests.test_round2_core.Round2CoreTests.test_action_cache_key_includes_socket_dependency) ... ok
+test_activation_outbox_reconciles_pointer_written_crash_once (tests.test_round2_core.Round2CoreTests.test_activation_outbox_reconciles_pointer_written_crash_once) ... ok
+test_cache_hit_validates_manifest_artifact_hashes (tests.test_round2_core.Round2CoreTests.test_cache_hit_validates_manifest_artifact_hashes) ... ok
+test_candidate_formal_reuse_updates_manifest_and_preview_skips_publish_recovery (tests.test_round2_core.Round2CoreTests.test_candidate_formal_reuse_updates_manifest_and_preview_skips_publish_recovery) ... ok
+test_concurrent_job_event_appends_allocate_unique_sequences (tests.test_round2_core.Round2CoreTests.test_concurrent_job_event_appends_allocate_unique_sequences) ... ok
+test_external_equipment_dependency_is_persisted_and_reused_by_batch_override (tests.test_round2_core.Round2CoreTests.test_external_equipment_dependency_is_persisted_and_reused_by_batch_override) ... ok
+test_nested_gltf_texture_indices_and_import_are_rejected_structurally (tests.test_round2_core.Round2CoreTests.test_nested_gltf_texture_indices_and_import_are_rejected_structurally) ... ok
+test_package_cleanup_matches_only_warfire_backend_python (tests.test_round2_core.Round2CoreTests.test_package_cleanup_matches_only_warfire_backend_python) ... ok
+test_pointer_failure_and_db_activation_failure_keep_consistent_state (tests.test_round2_core.Round2CoreTests.test_pointer_failure_and_db_activation_failure_keep_consistent_state) ... ok
+test_running_cancel_finalize_and_restart_recovery_are_atomic (tests.test_round2_core.Round2CoreTests.test_running_cancel_finalize_and_restart_recovery_are_atomic) ... ok
+test_semantic_manifest_corruption_blocks_batch_auto_bind (tests.test_round2_core.Round2CoreTests.test_semantic_manifest_corruption_blocks_batch_auto_bind) ... ok
+test_subprocess_environment_strips_service_secrets (tests.test_round2_core.Round2CoreTests.test_subprocess_environment_strips_service_secrets) ... ok
+test_template_runtime_change_reseeds_library_and_cross_refs_are_checked (tests.test_round2_core.Round2CoreTests.test_template_runtime_change_reseeds_library_and_cross_refs_are_checked) ... ok
+test_aborted_outbox_never_auto_activates_on_restart (tests.test_round3_core.Round3CoreTests.test_aborted_outbox_never_auto_activates_on_restart) ... ok
+test_action_cache_key_and_manifest_include_manual_protection (tests.test_round3_core.Round3CoreTests.test_action_cache_key_and_manifest_include_manual_protection) ... ok
+test_concurrent_activation_is_serialized_and_pointer_matches_db (tests.test_round3_core.Round3CoreTests.test_concurrent_activation_is_serialized_and_pointer_matches_db) ... ok
+test_external_equipment_replacement_alias_and_manifest_edge_checks (tests.test_round3_core.Round3CoreTests.test_external_equipment_replacement_alias_and_manifest_edge_checks) ... ok
+test_gltf_extension_indices_are_validated (tests.test_round3_core.Round3CoreTests.test_gltf_extension_indices_are_validated) ... ok
+test_mount_profile_api_rejects_empty_wheel_config_for_vehicle (tests.test_round3_core.Round3CoreTests.test_mount_profile_api_rejects_empty_wheel_config_for_vehicle) ... ok
+test_render_cache_validator_rejects_quality_godot_and_artifact_tampering (tests.test_round3_core.Round3CoreTests.test_render_cache_validator_rejects_quality_godot_and_artifact_tampering) ... ok
+test_render_dependency_fingerprint_tracks_templates_and_sound_bytes (tests.test_round3_core.Round3CoreTests.test_render_dependency_fingerprint_tracks_templates_and_sound_bytes) ... ok
+test_template_sound_change_syncs_sound_file_and_timeline_library (tests.test_round3_core.Round3CoreTests.test_template_sound_change_syncs_sound_file_and_timeline_library) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 18.236s
+
+OK

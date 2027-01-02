@@ -1,0 +1,5 @@
+stage,loading_screenshot_captured,wall_ms_from_selection_to_first_frame_with_throttle,model_loaded_at_ms,first_frame_at_ms,open_ms,seconds
+cold_preview,True,477.86,1492,1517.8,,
+inspect_big,,,,,217.18,
+backend_detail_first,,,,,,0.416
+backend_detail_cached,,,,,,0.074

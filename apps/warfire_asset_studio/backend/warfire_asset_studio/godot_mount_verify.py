@@ -33,6 +33,7 @@ const UPPER_BODY_BASES := [
 ]
 const POSITION_TOLERANCE_M := 0.001
 const UPPER_BODY_MOTION_DEG := 1.0
+const SEAT_ROTATION_SYNC_TOLERANCE_DEG := 1.0
 const WHEEL_MIN_TURN_DEG := 5.0
 const WHEEL_AXIS_TOLERANCE_DEG := 5.0
 const WHEEL_ROLL_RATIO_TOLERANCE := 0.02
@@ -202,6 +203,16 @@ func quat_shortest_delta(previous: Quaternion, current: Quaternion) -> Quaternio
 	if delta.w < 0.0:
 		delta = Quaternion(-delta.x, -delta.y, -delta.z, -delta.w)
 	return delta.normalized()
+
+func quat_world_delta(rest: Quaternion, current: Quaternion) -> Quaternion:
+	var delta := current.normalized() * rest.normalized().inverse()
+	if delta.w < 0.0:
+		delta = Quaternion(-delta.x, -delta.y, -delta.z, -delta.w)
+	return delta.normalized()
+
+func quat_angle_deg(value: Quaternion) -> float:
+	var q := value.normalized()
+	return rad_to_deg(2.0 * acos(clampf(absf(q.w), 0.0, 1.0)))
 
 func wheel_raw_steps(samples: Array) -> Array:
 	var steps: Array = []
@@ -1049,10 +1060,12 @@ func run() -> void:
 		var seat_positions: Dictionary = {}
 		var seat_rotations: Dictionary = {}
 		var hips_positions: Dictionary = {}
+		var hips_rotations: Dictionary = {}
 		for seat in rider_runtime.keys():
 			seat_positions[seat] = []
 			seat_rotations[seat] = []
 			hips_positions[seat] = []
+			hips_rotations[seat] = []
 		for time_s in times:
 			await seek_clip_settled(ap, clip_name, float(time_s), skeletons)
 			for bone in wheel_quats.keys():
@@ -1068,6 +1081,8 @@ func run() -> void:
 					(seat_positions[seat] as Array).append(seat_node.global_position)
 					(seat_rotations[seat] as Array).append(transform_rotation(seat_node))
 				(hips_positions[seat] as Array).append(bone_global_origin(skeleton, int(group["hips_index"])))
+				if int(group["hips_index"]) >= 0:
+					(hips_rotations[seat] as Array).append(bone_global_rotation(skeleton, int(group["hips_index"])))
 		stop_and_reset(players, skeletons)
 
 		for spec in wheel_specs:
@@ -1080,11 +1095,12 @@ func run() -> void:
 					+ " samples=" + str((wheel_quats[bone] as Array).size()) + " expected=" + str(times.size())
 				)
 		for seat in seat_positions.keys():
-			if (seat_positions[seat] as Array).size() != times.size() or (hips_positions[seat] as Array).size() != times.size():
+			if (seat_positions[seat] as Array).size() != times.size() or (hips_positions[seat] as Array).size() != times.size() or (hips_rotations[seat] as Array).size() != times.size():
 				result["errors"].append(
 					"seat sample array length mismatch: clip=" + clip_name + " seat=" + str(seat)
 					+ " seats=" + str((seat_positions[seat] as Array).size())
-					+ " hips=" + str((hips_positions[seat] as Array).size()) + " expected=" + str(times.size())
+					+ " hips=" + str((hips_positions[seat] as Array).size())
+					+ " hips_rotations=" + str((hips_rotations[seat] as Array).size()) + " expected=" + str(times.size())
 				)
 		var steps_by_bone: Dictionary = {}
 		for bone in wheel_quats.keys():
@@ -1127,6 +1143,7 @@ func run() -> void:
 			"seat_positions": seat_positions,
 			"seat_rotations": seat_rotations,
 			"hips_positions": hips_positions,
+			"hips_rotations": hips_rotations,
 			"sample_count": times.size(),
 		}
 
@@ -1223,22 +1240,32 @@ func run() -> void:
 	for clip_name in mount_samples.keys():
 		var sample_data: Dictionary = mount_samples[clip_name]
 		var seat_positions: Dictionary = sample_data["seat_positions"]
+		var seat_rotations: Dictionary = sample_data["seat_rotations"]
 		var hips_positions: Dictionary = sample_data["hips_positions"]
+		var hips_rotations: Dictionary = sample_data["hips_rotations"]
 		var sample_count := int(sample_data["sample_count"])
-		var checks: Dictionary = {"pair_distance_min_m": {}, "follow_error_m": {}}
+		var checks: Dictionary = {
+			"pair_distance_min_m": {}, "follow_error_m": {},
+			"rotation_follow_error_deg": {}, "rotation_travel_deg": {},
+		}
 		var seat_ids_for_check: Array = rider_runtime.keys()
 		seat_ids_for_check.sort()
 		for seat in seat_ids_for_check:
 			var left := str(seat)
 			var positions: Array = seat_positions.get(left, [])
 			var hips_list: Array = hips_positions.get(left, [])
-			if positions.size() != sample_count or hips_list.size() != sample_count or positions.size() != hips_list.size():
+			var seat_rotations_list: Array = seat_rotations.get(left, [])
+			var hips_rotations_list: Array = hips_rotations.get(left, [])
+			if positions.size() != sample_count or hips_list.size() != sample_count or positions.size() != hips_list.size() or seat_rotations_list.size() != sample_count or hips_rotations_list.size() != sample_count:
 				result["errors"].append(
 					"seat/hips sample array length mismatch: clip=" + str(clip_name) + " seat=" + left
 					+ " seat_samples=" + str(positions.size()) + " hips_samples=" + str(hips_list.size())
+					+ " rotations=" + str(seat_rotations_list.size()) + " hips_rotations=" + str(hips_rotations_list.size())
 					+ " expected=" + str(sample_count)
 				)
 				checks["follow_error_m"][left] = null
+				checks["rotation_follow_error_deg"][left] = null
+				checks["rotation_travel_deg"][left] = null
 				continue
 			var follow_error := 0.0
 			for index in range(positions.size()):
@@ -1248,6 +1275,22 @@ func run() -> void:
 			checks["follow_error_m"][left] = follow_error
 			if follow_error > 0.01:
 				result["errors"].append("rider hips do not follow seat in Godot: clip=" + str(clip_name) + " seat=" + left + " error=" + str(follow_error))
+			var rotation_follow_error := 0.0
+			var rotation_travel := 0.0
+			if not seat_rotations_list.is_empty():
+				var rest_seat: Quaternion = (seat_rotations_list[0] as Quaternion).normalized()
+				var rest_hips: Quaternion = (hips_rotations_list[0] as Quaternion).normalized()
+				for index in range(seat_rotations_list.size()):
+					var seat_now: Quaternion = (seat_rotations_list[index] as Quaternion).normalized()
+					var hips_now: Quaternion = (hips_rotations_list[index] as Quaternion).normalized()
+					var seat_delta := quat_world_delta(rest_seat, seat_now)
+					var hips_delta := quat_world_delta(rest_hips, hips_now)
+					rotation_travel = max(rotation_travel, quat_angle_deg(quat_shortest_delta(rest_seat, seat_now)))
+					rotation_follow_error = max(rotation_follow_error, quat_angle_deg(quat_shortest_delta(seat_delta, hips_delta)))
+			checks["rotation_follow_error_deg"][left] = rotation_follow_error
+			checks["rotation_travel_deg"][left] = rotation_travel
+			if rotation_follow_error > SEAT_ROTATION_SYNC_TOLERANCE_DEG:
+				result["errors"].append("rider hips do not follow seat rotation in Godot: clip=" + str(clip_name) + " seat=" + left + " error_deg=" + str(rotation_follow_error))
 		for i in range(seat_ids_for_check.size()):
 			var left := str(seat_ids_for_check[i])
 			var left_positions: Array = seat_positions.get(left, [])
@@ -1280,7 +1323,10 @@ func run() -> void:
 		for seat in seat_positions.keys():
 			var samples: Array = seat_positions[seat]
 			if samples.size() > 1:
-				total_travel += (samples[0] as Vector3).distance_to(samples[samples.size() - 1] as Vector3)
+				var peak_travel := 0.0
+				for index in range(samples.size()):
+					peak_travel = max(peak_travel, (samples[0] as Vector3).distance_to(samples[index] as Vector3))
+				total_travel += peak_travel
 		if total_travel > best_seat_travel:
 			best_seat_travel = total_travel
 			best_seat_clip = str(clip_name)
@@ -1289,6 +1335,7 @@ func run() -> void:
 		var seat_positions: Dictionary = mount_samples[best_seat_clip]["seat_positions"]
 		var seat_rotations: Dictionary = mount_samples[best_seat_clip]["seat_rotations"]
 		var hips_positions: Dictionary = mount_samples[best_seat_clip]["hips_positions"]
+		var seat_checks: Dictionary = seat_action_checks.get(best_seat_clip, {})
 		var seats_json: Dictionary = {}
 		var pair_rest: Dictionary = {}
 		var pair_min: Dictionary = {}
@@ -1323,8 +1370,10 @@ func run() -> void:
 				"rest_rotation_quaternion": quat_json(seat_rotations[left][0] as Quaternion),
 				"peak_world": vec3_json(left_positions[peak_index] as Vector3),
 				"peak_rotation_quaternion": quat_json(seat_rotations[left][peak_index] as Quaternion),
+				"max_travel_rotation_deg": float((seat_checks.get("rotation_travel_deg", {}) as Dictionary).get(left, 0.0)),
 				"max_travel_m": travel,
 				"hips_follow_error_m": follow_error,
+				"hips_rotation_follow_error_deg": float((seat_checks.get("rotation_follow_error_deg", {}) as Dictionary).get(left, 0.0)),
 				"hips_rest_distance_m": own_seat_distance,
 			}
 			if follow_error > 0.01:

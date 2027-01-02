@@ -1,0 +1,119 @@
+{
+  "ok": true,
+  "render_id": "render_503041d4ada6",
+  "asset_id": "asset_7a69822ff4b6",
+  "source_version": "v0003",
+  "source_glb_sha256": "e9f3d65d1d984dacc864f1b57bed260f6dbcd1b2422bbd0ed6c6995ac356d14a",
+  "source_glb_bytes": 190848,
+  "mode": "rig",
+  "rule_version": "godot-animation-coverage-v3",
+  "godot_version": "4.8-stable (official)",
+  "godot_result": {
+    "binds": 18,
+    "bones": 18,
+    "checked_clips": [
+      "elbow_test",
+      "idle"
+    ],
+    "clip_duration": 1.0,
+    "clips": [
+      "elbow_test",
+      "idle"
+    ],
+    "coverage_complete": true,
+    "declared_clips": [
+      "elbow_test",
+      "idle"
+    ],
+    "deformation_checks": {
+      "elbow_test": {
+        "clip": "elbow_test",
+        "deform_required": true,
+        "duration_seconds": 1.0,
+        "max_deformation_m": 0.286036491394043,
+        "max_non_root_rotation_deg": 65.0000075006141,
+        "max_non_root_translation_m": 0.0,
+        "max_raw_displacement_m": 0.362415373325348,
+        "motion_class": "skinned_deformation",
+        "moved_non_root_bones": [
+          "forearm.R"
+        ],
+        "moved_root_bones": [],
+        "moved_vertices": 270,
+        "non_root_local_pose_changed": true,
+        "passed": true,
+        "pure_root_motion": false,
+        "reason": "",
+        "rigid_mesh_motion": false,
+        "sample_frames": 17,
+        "sampled_vertices": 2754
+      },
+      "idle": {
+        "clip": "idle",
+        "deform_required": true,
+        "duration_seconds": 1.0,
+        "max_deformation_m": 0.0356103181838989,
+        "max_non_root_rotation_deg": 2.99996145022511,
+        "max_non_root_translation_m": 0.0,
+        "max_raw_displacement_m": 0.0508354343473911,
+        "motion_class": "skinned_deformation",
+        "moved_non_root_bones": [
+          "spine",
+          "upper_arm.L",
+          "upper_arm.R"
+        ],
+        "moved_root_bones": [],
+        "moved_vertices": 1046,
+        "non_root_local_pose_changed": true,
+        "passed": true,
+        "pure_root_motion": false,
+        "reason": "",
+        "rigid_mesh_motion": false,
+        "sample_frames": 17,
+        "sampled_vertices": 2754
+      }
+    },
+    "godot_version": "4.8-stable (official)",
+    "hips_bone_name": "hips",
+    "hips_global_rest_y_m": 0.910000026226044,
+    "loaded_clips": [
+      "elbow_test",
+      "idle"
+    ],
+    "meshes": 1,
+    "mode": "rig",
+    "ok": true,
+    "players": 1,
+    "reason": "",
+    "rule_version": "godot-animation-coverage-v3",
+    "sampled_clip": "idle",
+    "skeleton_global_scale": 1.0,
+    "skeletons": 1,
+    "skinned_mesh_world_height_m": 1.73480355739594,
+    "skinned_meshes": 1,
+    "surfaces": 1,
+    "triangles": 5504
+  },
+  "errors": [],
+  "steps": [
+    {
+      "name": "import_initial",
+      "returncode": 0,
+      "stdout_tail": "……\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mreimport\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Started 正在导入或重新导入资产 (1 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | 正在执行重新导入的后置操作……\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mreimport\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Started 正在加载编辑器 (5 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | 正在加载编辑器布局……\u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | 正在加载停靠面板……\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mloading_editor_layout\u001b[22m\n\u001b[0m\n",
+      "stderr_tail": "is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\nWhile attempting to print an error, another error was printed:\nERROR: Condition \"p_image.is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\nERROR: Condition \"p_image.is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\nWhile attempting to print an error, another error was printed:\nERROR: Condition \"p_image.is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\n"
+    },
+    {
+      "name": "import_optimizer_disabled",
+      "returncode": 0,
+      "stdout_tail": "……\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mreimport\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | Started 正在导入或重新导入资产 (1 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mreimport\u001b[22m | 正在执行重新导入的后置操作……\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mreimport\u001b[22m\n\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | Started 正在加载编辑器 (5 steps)\u001b[39m\u001b[0m\n[   0% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | 正在加载编辑器布局……\u001b[39m\u001b[0m\n[  16% ] \u001b[90m\u001b[1mloading_editor_layout\u001b[22m | 正在加载停靠面板……\u001b[39m\u001b[0m\n\u001b[92m[ DONE ]\u001b[39m \u001b[1mloading_editor_layout\u001b[22m\n\u001b[0m\n",
+      "stderr_tail": "is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\nWhile attempting to print an error, another error was printed:\nERROR: Condition \"p_image.is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\nERROR: Condition \"p_image.is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\nWhile attempting to print an error, another error was printed:\nERROR: Condition \"p_image.is_null()\" is true.\n   at: add_image (scene/gui/rich_text_label.cpp:4565)\n"
+    },
+    {
+      "name": "verify",
+      "returncode": 0,
+      "stdout_tail": "ed_clips\":[\"elbow_test\",\"idle\"],\"deformation_checks\":{\"elbow_test\":{\"clip\":\"elbow_test\",\"deform_required\":true,\"duration_seconds\":1.0,\"max_deformation_m\":0.286036491394043,\"max_non_root_rotation_deg\":65.0000075006141,\"max_non_root_translation_m\":0.0,\"max_raw_displacement_m\":0.362415373325348,\"motion_class\":\"skinned_deformation\",\"moved_non_root_bones\":[\"forearm.R\"],\"moved_root_bones\":[],\"moved_vertices\":270,\"non_root_local_pose_changed\":true,\"passed\":true,\"pure_root_motion\":false,\"reason\":\"\",\"rigid_mesh_motion\":false,\"sample_frames\":17,\"sampled_vertices\":2754},\"idle\":{\"clip\":\"idle\",\"deform_required\":true,\"duration_seconds\":1.0,\"max_deformation_m\":0.0356103181838989,\"max_non_root_rotation_deg\":2.99996145022511,\"max_non_root_translation_m\":0.0,\"max_raw_displacement_m\":0.0508354343473911,\"motion_class\":\"skinned_deformation\",\"moved_non_root_bones\":[\"spine\",\"upper_arm.L\",\"upper_arm.R\"],\"moved_root_bones\":[],\"moved_vertices\":1046,\"non_root_local_pose_changed\":true,\"passed\":true,\"pure_root_motion\":false,\"reason\":\"\",\"rigid_mesh_motion\":false,\"sample_frames\":17,\"sampled_vertices\":2754}},\"godot_version\":\"4.8-stable (official)\",\"hips_bone_name\":\"hips\",\"hips_global_rest_y_m\":0.910000026226044,\"loaded_clips\":[\"elbow_test\",\"idle\"],\"meshes\":1,\"mode\":\"rig\",\"ok\":true,\"players\":1,\"reason\":\"\",\"rule_version\":\"godot-animation-coverage-v3\",\"sampled_clip\":\"idle\",\"skeleton_global_scale\":1.0,\"skeletons\":1,\"skinned_mesh_world_height_m\":1.73480355739594,\"skinned_meshes\":1,\"surfaces\":1,\"triangles\":5504}\n",
+      "stderr_tail": ""
+    }
+  ],
+  "verified_at": "2027-01-02T05:34:52Z"
+}

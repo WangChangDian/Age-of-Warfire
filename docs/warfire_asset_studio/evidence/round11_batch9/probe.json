@@ -1,0 +1,3567 @@
+{
+  "schema_version": 1,
+  "status": "pending_supervisor_review",
+  "ok": true,
+  "environment": {
+    "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "hardware_model": "Mac17,3",
+    "cpu": "Apple M5",
+    "unified_memory_bytes": 25769803776,
+    "blender": "/Applications/Blender.app/Contents/MacOS/Blender",
+    "godot": "/Applications/Godot.app/Contents/MacOS/Godot",
+    "chrome": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+  },
+  "read_only_before": {
+    "big_building_56mb": {
+      "path": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/WarfireAssetStudio/测试GLB模型/古埃及/建筑/white_mesh (4).glb",
+      "exists": true,
+      "bytes": 58814128,
+      "sha256": "c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6"
+    },
+    "textured_character_40k": {
+      "path": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/WarfireAssetStudio/测试GLB模型/古埃及/士兵/textured_mesh.glb",
+      "exists": true,
+      "bytes": 4274744,
+      "sha256": "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8"
+    },
+    "user_textured_mesh": {
+      "path": "/Users/wangchangdian/Downloads/埃及模型/战士/textured_mesh.glb",
+      "exists": true,
+      "bytes": 4274744,
+      "sha256": "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8"
+    },
+    "user_white_mesh": {
+      "path": "/Users/wangchangdian/Downloads/埃及模型/战士/white_mesh.glb",
+      "exists": true,
+      "bytes": 3719000,
+      "sha256": "22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291"
+    },
+    "mannequin_rig": {
+      "path": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/WarfireAssetStudio/examples/mannequin_rig.glb",
+      "exists": true,
+      "bytes": 173088,
+      "sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e"
+    },
+    "mannequin_static": {
+      "path": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/WarfireAssetStudio/examples/mannequin_static.glb",
+      "exists": true,
+      "bytes": 100220,
+      "sha256": "907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a"
+    },
+    "static_fixture": {
+      "path": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/WarfireAssetStudio/baseline/cases/static.glb",
+      "exists": true,
+      "bytes": 142520,
+      "sha256": "a7bf3f323f287edbf270f7e301e2e4fad2bf6d3fd2963ec396fb5a22490ca64c"
+    },
+    "test_asset_ledger": {
+      "path": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/resources/test_asset_ledger.json",
+      "exists": true,
+      "bytes": 27983,
+      "sha256": "aec0ef60e0f83fb70c7eadc92105584f26080b4ef19db347a1a21952086ec82a"
+    }
+  },
+  "files": {
+    "big_building_56mb": {
+      "path": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/WarfireAssetStudio/测试GLB模型/古埃及/建筑/white_mesh (4).glb",
+      "bytes": 58814128,
+      "sha256": "c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6",
+      "geometry": {
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "vertex_count": 1225268,
+        "triangle_count": 2450558,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "animation_count": 0,
+        "skin_count": 0,
+        "textured_primitive_count": 0,
+        "untextured_primitive_count": 1,
+        "default_material_primitive_count": 1
+      },
+      "topology": {
+        "degenerate_triangles": 123,
+        "invalid_indices": 0,
+        "boundary_edges": 27,
+        "non_manifold_edges": 0,
+        "loose_vertices": 0,
+        "triangles": 2450558
+      },
+      "rig": {
+        "has_skin": false,
+        "joint_count": 0,
+        "joint_names": [],
+        "weighted_vertex_count": 0,
+        "unweighted_vertices": 0,
+        "max_influences": 0,
+        "max_weight_error": 0.0,
+        "invalid_joint_references": 0,
+        "invalid_weight_components": 0,
+        "invalid_weight_rows": 0,
+        "duplicate_joint_references": 0,
+        "influence_set_count": 0,
+        "unsupported_influence_set_count": 0,
+        "skinned_primitive_count": 0,
+        "binding_mode": "none",
+        "terminal_multi_skin_assembly": false,
+        "rule_version": "skin-binding-v3",
+        "rest_metadata": {
+          "status": "not_applicable",
+          "schema_version": null,
+          "record": null,
+          "records": [],
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "textured_character_40k": {
+      "path": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/WarfireAssetStudio/测试GLB模型/古埃及/士兵/textured_mesh.glb",
+      "bytes": 4274744,
+      "sha256": "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8",
+      "geometry": {
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "vertex_count": 24696,
+        "triangle_count": 40000,
+        "material_count": 1,
+        "texture_count": 1,
+        "image_count": 1,
+        "animation_count": 0,
+        "skin_count": 0,
+        "textured_primitive_count": 1,
+        "untextured_primitive_count": 0,
+        "default_material_primitive_count": 0
+      },
+      "materials": {
+        "materials": [
+          "material_0"
+        ],
+        "used_material_indices": [
+          0
+        ],
+        "textures": 1,
+        "images": [
+          {
+            "name": null,
+            "mime": "image/png",
+            "width": 2048,
+            "height": 2048,
+            "embedded": true,
+            "bytes": 3002876
+          }
+        ],
+        "default_material_used": false,
+        "untextured_primitives": 0,
+        "textured_primitives": 1
+      }
+    }
+  },
+  "backend": {
+    "base_group_rss_mb": 62.77,
+    "peak_group_rss_mb": 595.83,
+    "imports": [
+      {
+        "name": "B9 大建筑",
+        "kind": "building",
+        "bytes": 58814128,
+        "sha256": "c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6",
+        "wall_seconds": 3.885,
+        "peak_backend_group_rss_mb": 595.83,
+        "deduplicated": false,
+        "inspection": {
+          "ok": true,
+          "sha256": "c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6",
+          "bytes": 58814128,
+          "summary": {
+            "scene_count": 1,
+            "node_count": 1,
+            "mesh_count": 1,
+            "primitive_count": 1,
+            "vertex_count": 1225268,
+            "triangle_count": 2450558,
+            "material_count": 0,
+            "texture_count": 0,
+            "image_count": 0,
+            "animation_count": 0,
+            "skin_count": 0,
+            "textured_primitive_count": 0,
+            "untextured_primitive_count": 1,
+            "default_material_primitive_count": 1
+          },
+          "bounds": {
+            "min": [
+              -0.8918116092681885,
+              -0.584523618221283,
+              -0.9994379878044128
+            ],
+            "max": [
+              0.8814032673835754,
+              0.5891596674919128,
+              0.9951857328414917
+            ],
+            "size": [
+              1.773214876651764,
+              1.1736832857131958,
+              1.9946237206459045
+            ],
+            "center": [
+              -0.0052041709423065186,
+              0.0023180246353149414,
+              -0.0021261274814605713
+            ],
+            "height": 1.1736832857131958,
+            "ground_y": -0.584523618221283
+          },
+          "topology": {
+            "degenerate_triangles": 123,
+            "invalid_indices": 0,
+            "boundary_edges": 27,
+            "non_manifold_edges": 0,
+            "loose_vertices": 0,
+            "triangles": 2450558
+          },
+          "normals": {
+            "normal_records": 1225268,
+            "zero_normals": 0,
+            "non_finite_normals": 0
+          },
+          "materials": {
+            "materials": [],
+            "used_material_indices": [],
+            "textures": 0,
+            "images": [],
+            "default_material_used": true,
+            "untextured_primitives": 1,
+            "textured_primitives": 0
+          },
+          "uv": {
+            "ok": true,
+            "required_sets": [],
+            "present_sets": [],
+            "textured_primitives": 0,
+            "untextured_primitives": 1,
+            "default_material_primitives": 1,
+            "bindings": [],
+            "errors": [],
+            "policy": "constant_or_default_material_requires_no_uv"
+          },
+          "rig": {
+            "has_skin": false,
+            "joint_count": 0,
+            "joint_names": [],
+            "weighted_vertex_count": 0,
+            "unweighted_vertices": 0,
+            "max_influences": 0,
+            "max_weight_error": 0.0,
+            "invalid_joint_references": 0,
+            "invalid_weight_components": 0,
+            "invalid_weight_rows": 0,
+            "duplicate_joint_references": 0,
+            "influence_set_count": 0,
+            "unsupported_influence_set_count": 0,
+            "skinned_primitive_count": 0,
+            "binding_mode": "none",
+            "terminal_multi_skin_assembly": false,
+            "rule_version": "skin-binding-v3",
+            "rest_metadata": {
+              "status": "not_applicable",
+              "schema_version": null,
+              "record": null,
+              "records": [],
+              "errors": [],
+              "warnings": []
+            }
+          },
+          "animations": {
+            "count": 0,
+            "items": [],
+            "names": []
+          },
+          "checks": [
+            {
+              "id": "file_integrity",
+              "label": "GLB 文件完整性",
+              "status": "pass",
+              "detail": "glTF 2.0，2 个 chunk，58814128 bytes"
+            },
+            {
+              "id": "mesh_integrity",
+              "label": "网格完整性",
+              "status": "warn",
+              "detail": "2450558 三角面；边界边 27，非流形边 0，退化面 123，松散顶点 0"
+            },
+            {
+              "id": "normals_materials",
+              "label": "法线与材质",
+              "status": "pass",
+              "detail": "法线 1225268 条，零法线 0；材质 0，贴图 0"
+            },
+            {
+              "id": "uv",
+              "label": "UV / 纹理坐标",
+              "status": "pass",
+              "detail": "贴图图元 0；所需 UV 集 无；默认/常量材质图元 1"
+            },
+            {
+              "id": "bounds_orientation",
+              "label": "尺寸与朝向 / 贴地",
+              "status": "warn",
+              "detail": "高 1.1737 m，宽 1.7732 m，深 1.9946 m；最低点 Y=-0.5845 m（glTF Y-up）"
+            },
+            {
+              "id": "rig",
+              "label": "骨骼与蒙皮",
+              "status": "skipped",
+              "detail": "源文件没有蒙皮；静态资产可跳过绑骨，人形等待模板绑定"
+            },
+            {
+              "id": "rest_skeleton_metadata",
+              "label": "静止骨架记录",
+              "status": "skipped",
+              "detail": "无骨架/蒙皮，静态资产跳过 rest record"
+            },
+            {
+              "id": "animations",
+              "label": "动作片段",
+              "status": "skipped",
+              "detail": "尚未写入动作片段"
+            }
+          ],
+          "warnings": [
+            "网格存在 27 条边界边（可能是开口/破洞，或独立开口部件）",
+            "网格存在 123 个退化三角面",
+            "未声明材质：使用 glTF 默认材质（无贴图白模），可进入绑定/修复但不会推断屏幕颜色",
+            "GLB 没有骨架/蒙皮"
+          ],
+          "errors": []
+        }
+      },
+      {
+        "name": "B9 贴图战士",
+        "kind": "humanoid",
+        "bytes": 4274744,
+        "sha256": "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8",
+        "wall_seconds": 0.087,
+        "peak_backend_group_rss_mb": 489.78,
+        "deduplicated": false,
+        "inspection": {
+          "ok": true,
+          "sha256": "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8",
+          "bytes": 4274744,
+          "summary": {
+            "scene_count": 1,
+            "node_count": 1,
+            "mesh_count": 1,
+            "primitive_count": 1,
+            "vertex_count": 24696,
+            "triangle_count": 40000,
+            "material_count": 1,
+            "texture_count": 1,
+            "image_count": 1,
+            "animation_count": 0,
+            "skin_count": 0,
+            "textured_primitive_count": 1,
+            "untextured_primitive_count": 0,
+            "default_material_primitive_count": 0
+          },
+          "bounds": {
+            "min": [
+              -0.6927130222320557,
+              -0.9981651306152344,
+              -0.20041224360466003
+            ],
+            "max": [
+              0.6847512125968933,
+              0.9898960590362549,
+              0.1993088722229004
+            ],
+            "size": [
+              1.377464234828949,
+              1.9880611896514893,
+              0.3997211158275604
+            ],
+            "center": [
+              -0.003980904817581177,
+              -0.004134535789489746,
+              -0.0005516856908798218
+            ],
+            "height": 1.9880611896514893,
+            "ground_y": -0.9981651306152344
+          },
+          "topology": {
+            "degenerate_triangles": 0,
+            "invalid_indices": 0,
+            "boundary_edges": 0,
+            "non_manifold_edges": 0,
+            "loose_vertices": 0,
+            "triangles": 40000
+          },
+          "normals": {
+            "normal_records": 24696,
+            "zero_normals": 0,
+            "non_finite_normals": 0
+          },
+          "materials": {
+            "materials": [
+              "material_0"
+            ],
+            "used_material_indices": [
+              0
+            ],
+            "textures": 1,
+            "images": [
+              {
+                "name": null,
+                "mime": "image/png",
+                "width": 2048,
+                "height": 2048,
+                "embedded": true,
+                "bytes": 3002876
+              }
+            ],
+            "default_material_used": false,
+            "untextured_primitives": 0,
+            "textured_primitives": 1
+          },
+          "uv": {
+            "ok": true,
+            "required_sets": [
+              0
+            ],
+            "present_sets": [
+              0
+            ],
+            "textured_primitives": 1,
+            "untextured_primitives": 0,
+            "default_material_primitives": 0,
+            "bindings": [
+              {
+                "mesh": 0,
+                "primitive": 0,
+                "material": 0,
+                "texture_path": "pbrMetallicRoughness.baseColorTexture",
+                "tex_coord": 0
+              }
+            ],
+            "errors": [],
+            "policy": "constant_or_default_material_requires_no_uv"
+          },
+          "rig": {
+            "has_skin": false,
+            "joint_count": 0,
+            "joint_names": [],
+            "weighted_vertex_count": 0,
+            "unweighted_vertices": 0,
+            "max_influences": 0,
+            "max_weight_error": 0.0,
+            "invalid_joint_references": 0,
+            "invalid_weight_components": 0,
+            "invalid_weight_rows": 0,
+            "duplicate_joint_references": 0,
+            "influence_set_count": 0,
+            "unsupported_influence_set_count": 0,
+            "skinned_primitive_count": 0,
+            "binding_mode": "none",
+            "terminal_multi_skin_assembly": false,
+            "rule_version": "skin-binding-v3",
+            "rest_metadata": {
+              "status": "not_applicable",
+              "schema_version": null,
+              "record": null,
+              "records": [],
+              "errors": [],
+              "warnings": []
+            }
+          },
+          "animations": {
+            "count": 0,
+            "items": [],
+            "names": []
+          },
+          "checks": [
+            {
+              "id": "file_integrity",
+              "label": "GLB 文件完整性",
+              "status": "pass",
+              "detail": "glTF 2.0，2 个 chunk，4274744 bytes"
+            },
+            {
+              "id": "mesh_integrity",
+              "label": "网格完整性",
+              "status": "pass",
+              "detail": "40000 三角面；边界边 0，非流形边 0，退化面 0，松散顶点 0"
+            },
+            {
+              "id": "normals_materials",
+              "label": "法线与材质",
+              "status": "pass",
+              "detail": "法线 24696 条，零法线 0；材质 1，贴图 1"
+            },
+            {
+              "id": "uv",
+              "label": "UV / 纹理坐标",
+              "status": "pass",
+              "detail": "贴图图元 1；所需 UV 集 [0]；默认/常量材质图元 0"
+            },
+            {
+              "id": "bounds_orientation",
+              "label": "尺寸与朝向 / 贴地",
+              "status": "warn",
+              "detail": "高 1.9881 m，宽 1.3775 m，深 0.3997 m；最低点 Y=-0.9982 m（glTF Y-up）"
+            },
+            {
+              "id": "rig",
+              "label": "骨骼与蒙皮",
+              "status": "skipped",
+              "detail": "源文件没有蒙皮；静态资产可跳过绑骨，人形等待模板绑定"
+            },
+            {
+              "id": "rest_skeleton_metadata",
+              "label": "静止骨架记录",
+              "status": "skipped",
+              "detail": "无骨架/蒙皮，静态资产跳过 rest record"
+            },
+            {
+              "id": "animations",
+              "label": "动作片段",
+              "status": "skipped",
+              "detail": "尚未写入动作片段"
+            }
+          ],
+          "warnings": [
+            "GLB 没有骨架/蒙皮"
+          ],
+          "errors": []
+        }
+      },
+      {
+        "name": "Memory C",
+        "kind": "building",
+        "bytes": 142520,
+        "sha256": "a7bf3f323f287edbf270f7e301e2e4fad2bf6d3fd2963ec396fb5a22490ca64c",
+        "wall_seconds": 0.018,
+        "peak_backend_group_rss_mb": 489.2,
+        "deduplicated": false,
+        "inspection": {
+          "ok": true,
+          "sha256": "a7bf3f323f287edbf270f7e301e2e4fad2bf6d3fd2963ec396fb5a22490ca64c",
+          "bytes": 142520,
+          "summary": {
+            "scene_count": 1,
+            "node_count": 1,
+            "mesh_count": 1,
+            "primitive_count": 1,
+            "vertex_count": 4032,
+            "triangle_count": 1984,
+            "material_count": 1,
+            "texture_count": 1,
+            "image_count": 1,
+            "animation_count": 0,
+            "skin_count": 0,
+            "textured_primitive_count": 1,
+            "untextured_primitive_count": 0,
+            "default_material_primitive_count": 0
+          },
+          "bounds": {
+            "min": [
+              -0.2199997901916504,
+              0.0,
+              -0.21999973058700562
+            ],
+            "max": [
+              0.21999993920326233,
+              2.0,
+              0.21999984979629517
+            ],
+            "size": [
+              0.4399997293949127,
+              2.0,
+              0.4399995803833008
+            ],
+            "center": [
+              7.450580596923828e-08,
+              1.0,
+              5.960464477539063e-08
+            ],
+            "height": 2.0,
+            "ground_y": 0.0
+          },
+          "topology": {
+            "degenerate_triangles": 0,
+            "invalid_indices": 0,
+            "boundary_edges": 0,
+            "non_manifold_edges": 0,
+            "loose_vertices": 0,
+            "triangles": 1984
+          },
+          "normals": {
+            "normal_records": 4032,
+            "zero_normals": 0,
+            "non_finite_normals": 0
+          },
+          "materials": {
+            "materials": [
+              "UV_Probe"
+            ],
+            "used_material_indices": [
+              0
+            ],
+            "textures": 1,
+            "images": [
+              {
+                "name": "SyntheticCheck",
+                "mime": "image/png",
+                "width": 16,
+                "height": 16,
+                "embedded": true,
+                "bytes": 225
+              }
+            ],
+            "default_material_used": false,
+            "untextured_primitives": 0,
+            "textured_primitives": 1
+          },
+          "uv": {
+            "ok": true,
+            "required_sets": [
+              0
+            ],
+            "present_sets": [
+              0
+            ],
+            "textured_primitives": 1,
+            "untextured_primitives": 0,
+            "default_material_primitives": 0,
+            "bindings": [
+              {
+                "mesh": 0,
+                "primitive": 0,
+                "material": 0,
+                "texture_path": "pbrMetallicRoughness.baseColorTexture",
+                "tex_coord": 0
+              }
+            ],
+            "errors": [],
+            "policy": "constant_or_default_material_requires_no_uv"
+          },
+          "rig": {
+            "has_skin": false,
+            "joint_count": 0,
+            "joint_names": [],
+            "weighted_vertex_count": 0,
+            "unweighted_vertices": 0,
+            "max_influences": 0,
+            "max_weight_error": 0.0,
+            "invalid_joint_references": 0,
+            "invalid_weight_components": 0,
+            "invalid_weight_rows": 0,
+            "duplicate_joint_references": 0,
+            "influence_set_count": 0,
+            "unsupported_influence_set_count": 0,
+            "skinned_primitive_count": 0,
+            "binding_mode": "none",
+            "terminal_multi_skin_assembly": false,
+            "rule_version": "skin-binding-v3",
+            "rest_metadata": {
+              "status": "not_applicable",
+              "schema_version": null,
+              "record": null,
+              "records": [],
+              "errors": [],
+              "warnings": []
+            }
+          },
+          "animations": {
+            "count": 0,
+            "items": [],
+            "names": []
+          },
+          "checks": [
+            {
+              "id": "file_integrity",
+              "label": "GLB 文件完整性",
+              "status": "pass",
+              "detail": "glTF 2.0，2 个 chunk，142520 bytes"
+            },
+            {
+              "id": "mesh_integrity",
+              "label": "网格完整性",
+              "status": "pass",
+              "detail": "1984 三角面；边界边 0，非流形边 0，退化面 0，松散顶点 0"
+            },
+            {
+              "id": "normals_materials",
+              "label": "法线与材质",
+              "status": "pass",
+              "detail": "法线 4032 条，零法线 0；材质 1，贴图 1"
+            },
+            {
+              "id": "uv",
+              "label": "UV / 纹理坐标",
+              "status": "pass",
+              "detail": "贴图图元 1；所需 UV 集 [0]；默认/常量材质图元 0"
+            },
+            {
+              "id": "bounds_orientation",
+              "label": "尺寸与朝向 / 贴地",
+              "status": "pass",
+              "detail": "高 2.0000 m，宽 0.4400 m，深 0.4400 m；最低点 Y=0.0000 m（glTF Y-up）"
+            },
+            {
+              "id": "rig",
+              "label": "骨骼与蒙皮",
+              "status": "skipped",
+              "detail": "源文件没有蒙皮；静态资产可跳过绑骨，人形等待模板绑定"
+            },
+            {
+              "id": "rest_skeleton_metadata",
+              "label": "静止骨架记录",
+              "status": "skipped",
+              "detail": "无骨架/蒙皮，静态资产跳过 rest record"
+            },
+            {
+              "id": "animations",
+              "label": "动作片段",
+              "status": "skipped",
+              "detail": "尚未写入动作片段"
+            }
+          ],
+          "warnings": [
+            "GLB 没有骨架/蒙皮"
+          ],
+          "errors": []
+        }
+      },
+      {
+        "name": "Memory D",
+        "kind": "static",
+        "bytes": 36720,
+        "sha256": "5e548a45e5f1ee84996be4eca3b55dc835529adb29cb081fe14344ad7749efcd",
+        "wall_seconds": 0.016,
+        "peak_backend_group_rss_mb": 489.23,
+        "deduplicated": false,
+        "inspection": {
+          "ok": true,
+          "sha256": "5e548a45e5f1ee84996be4eca3b55dc835529adb29cb081fe14344ad7749efcd",
+          "bytes": 36720,
+          "summary": {
+            "scene_count": 1,
+            "node_count": 1,
+            "mesh_count": 1,
+            "primitive_count": 1,
+            "vertex_count": 994,
+            "triangle_count": 1984,
+            "material_count": 1,
+            "texture_count": 0,
+            "image_count": 0,
+            "animation_count": 0,
+            "skin_count": 0,
+            "textured_primitive_count": 0,
+            "untextured_primitive_count": 1,
+            "default_material_primitive_count": 0
+          },
+          "bounds": {
+            "min": [
+              -0.2199997901916504,
+              0.0,
+              -0.21999973058700562
+            ],
+            "max": [
+              0.21999993920326233,
+              2.0,
+              0.21999984979629517
+            ],
+            "size": [
+              0.4399997293949127,
+              2.0,
+              0.4399995803833008
+            ],
+            "center": [
+              7.450580596923828e-08,
+              1.0,
+              5.960464477539063e-08
+            ],
+            "height": 2.0,
+            "ground_y": 0.0
+          },
+          "topology": {
+            "degenerate_triangles": 0,
+            "invalid_indices": 0,
+            "boundary_edges": 0,
+            "non_manifold_edges": 0,
+            "loose_vertices": 0,
+            "triangles": 1984
+          },
+          "normals": {
+            "normal_records": 994,
+            "zero_normals": 0,
+            "non_finite_normals": 0
+          },
+          "materials": {
+            "materials": [
+              "UV_Probe"
+            ],
+            "used_material_indices": [
+              0
+            ],
+            "textures": 0,
+            "images": [],
+            "default_material_used": false,
+            "untextured_primitives": 1,
+            "textured_primitives": 0
+          },
+          "uv": {
+            "ok": true,
+            "required_sets": [],
+            "present_sets": [],
+            "textured_primitives": 0,
+            "untextured_primitives": 1,
+            "default_material_primitives": 0,
+            "bindings": [],
+            "errors": [],
+            "policy": "constant_or_default_material_requires_no_uv"
+          },
+          "rig": {
+            "has_skin": false,
+            "joint_count": 0,
+            "joint_names": [],
+            "weighted_vertex_count": 0,
+            "unweighted_vertices": 0,
+            "max_influences": 0,
+            "max_weight_error": 0.0,
+            "invalid_joint_references": 0,
+            "invalid_weight_components": 0,
+            "invalid_weight_rows": 0,
+            "duplicate_joint_references": 0,
+            "influence_set_count": 0,
+            "unsupported_influence_set_count": 0,
+            "skinned_primitive_count": 0,
+            "binding_mode": "none",
+            "terminal_multi_skin_assembly": false,
+            "rule_version": "skin-binding-v3",
+            "rest_metadata": {
+              "status": "not_applicable",
+              "schema_version": null,
+              "record": null,
+              "records": [],
+              "errors": [],
+              "warnings": []
+            }
+          },
+          "animations": {
+            "count": 0,
+            "items": [],
+            "names": []
+          },
+          "checks": [
+            {
+              "id": "file_integrity",
+              "label": "GLB 文件完整性",
+              "status": "pass",
+              "detail": "glTF 2.0，2 个 chunk，36720 bytes"
+            },
+            {
+              "id": "mesh_integrity",
+              "label": "网格完整性",
+              "status": "pass",
+              "detail": "1984 三角面；边界边 0，非流形边 0，退化面 0，松散顶点 0"
+            },
+            {
+              "id": "normals_materials",
+              "label": "法线与材质",
+              "status": "pass",
+              "detail": "法线 994 条，零法线 0；材质 1，贴图 0"
+            },
+            {
+              "id": "uv",
+              "label": "UV / 纹理坐标",
+              "status": "pass",
+              "detail": "贴图图元 0；所需 UV 集 无；默认/常量材质图元 1"
+            },
+            {
+              "id": "bounds_orientation",
+              "label": "尺寸与朝向 / 贴地",
+              "status": "pass",
+              "detail": "高 2.0000 m，宽 0.4400 m，深 0.4400 m；最低点 Y=0.0000 m（glTF Y-up）"
+            },
+            {
+              "id": "rig",
+              "label": "骨骼与蒙皮",
+              "status": "skipped",
+              "detail": "源文件没有蒙皮；静态资产可跳过绑骨，人形等待模板绑定"
+            },
+            {
+              "id": "rest_skeleton_metadata",
+              "label": "静止骨架记录",
+              "status": "skipped",
+              "detail": "无骨架/蒙皮，静态资产跳过 rest record"
+            },
+            {
+              "id": "animations",
+              "label": "动作片段",
+              "status": "skipped",
+              "detail": "尚未写入动作片段"
+            }
+          ],
+          "warnings": [
+            "未发现内嵌贴图（仅常量材质时可接受）",
+            "GLB 没有骨架/蒙皮"
+          ],
+          "errors": []
+        }
+      },
+      {
+        "name": "Memory E",
+        "kind": "unit",
+        "bytes": 228828,
+        "sha256": "b37145858a7b0a0204ad3eff3127bf6415d9212fda8eff07d0e1a58aa23b3049",
+        "wall_seconds": 0.035,
+        "peak_backend_group_rss_mb": 489.23,
+        "deduplicated": false,
+        "inspection": {
+          "ok": true,
+          "sha256": "b37145858a7b0a0204ad3eff3127bf6415d9212fda8eff07d0e1a58aa23b3049",
+          "bytes": 228828,
+          "summary": {
+            "scene_count": 1,
+            "node_count": 4,
+            "mesh_count": 1,
+            "primitive_count": 1,
+            "vertex_count": 4089,
+            "triangle_count": 1984,
+            "material_count": 1,
+            "texture_count": 1,
+            "image_count": 1,
+            "animation_count": 1,
+            "skin_count": 1,
+            "textured_primitive_count": 1,
+            "untextured_primitive_count": 0,
+            "default_material_primitive_count": 0
+          },
+          "bounds": {
+            "min": [
+              -0.2199997901916504,
+              0.0,
+              -0.21999973058700562
+            ],
+            "max": [
+              0.21999993920326233,
+              2.0,
+              0.21999984979629517
+            ],
+            "size": [
+              0.4399997293949127,
+              2.0,
+              0.4399995803833008
+            ],
+            "center": [
+              7.450580596923828e-08,
+              1.0,
+              5.960464477539063e-08
+            ],
+            "height": 2.0,
+            "ground_y": 0.0
+          },
+          "topology": {
+            "degenerate_triangles": 0,
+            "invalid_indices": 0,
+            "boundary_edges": 0,
+            "non_manifold_edges": 0,
+            "loose_vertices": 0,
+            "triangles": 1984
+          },
+          "normals": {
+            "normal_records": 4089,
+            "zero_normals": 0,
+            "non_finite_normals": 0
+          },
+          "materials": {
+            "materials": [
+              "UV_Probe"
+            ],
+            "used_material_indices": [
+              0
+            ],
+            "textures": 1,
+            "images": [
+              {
+                "name": "SyntheticCheck",
+                "mime": "image/png",
+                "width": 16,
+                "height": 16,
+                "embedded": true,
+                "bytes": 225
+              }
+            ],
+            "default_material_used": false,
+            "untextured_primitives": 0,
+            "textured_primitives": 1
+          },
+          "uv": {
+            "ok": true,
+            "required_sets": [
+              0
+            ],
+            "present_sets": [
+              0
+            ],
+            "textured_primitives": 1,
+            "untextured_primitives": 0,
+            "default_material_primitives": 0,
+            "bindings": [
+              {
+                "mesh": 0,
+                "primitive": 0,
+                "material": 0,
+                "texture_path": "pbrMetallicRoughness.baseColorTexture",
+                "tex_coord": 0
+              }
+            ],
+            "errors": [],
+            "policy": "constant_or_default_material_requires_no_uv"
+          },
+          "rig": {
+            "has_skin": true,
+            "joint_count": 2,
+            "joint_names": [
+              "base",
+              "tip"
+            ],
+            "weighted_vertex_count": 4089,
+            "unweighted_vertices": 0,
+            "max_influences": 2,
+            "max_weight_error": 2.9802322387695312e-08,
+            "invalid_joint_references": 0,
+            "invalid_weight_components": 0,
+            "invalid_weight_rows": 0,
+            "duplicate_joint_references": 0,
+            "influence_set_count": 1,
+            "unsupported_influence_set_count": 0,
+            "skinned_primitive_count": 1,
+            "binding_mode": "single_skin",
+            "terminal_multi_skin_assembly": false,
+            "rule_version": "skin-binding-v3",
+            "rest_metadata": {
+              "status": "missing",
+              "schema_version": null,
+              "record": null,
+              "records": [],
+              "errors": [],
+              "warnings": [
+                "GLB 缺少 was_bone_rest；不得把 importer 推断骨尾当作权威记录"
+              ]
+            }
+          },
+          "animations": {
+            "count": 1,
+            "items": [
+              {
+                "name": "bend",
+                "channels": 6,
+                "duration_seconds": 1.0
+              }
+            ],
+            "names": [
+              "bend"
+            ]
+          },
+          "checks": [
+            {
+              "id": "file_integrity",
+              "label": "GLB 文件完整性",
+              "status": "pass",
+              "detail": "glTF 2.0，2 个 chunk，228828 bytes"
+            },
+            {
+              "id": "mesh_integrity",
+              "label": "网格完整性",
+              "status": "pass",
+              "detail": "1984 三角面；边界边 0，非流形边 0，退化面 0，松散顶点 0"
+            },
+            {
+              "id": "normals_materials",
+              "label": "法线与材质",
+              "status": "pass",
+              "detail": "法线 4089 条，零法线 0；材质 1，贴图 1"
+            },
+            {
+              "id": "uv",
+              "label": "UV / 纹理坐标",
+              "status": "pass",
+              "detail": "贴图图元 1；所需 UV 集 [0]；默认/常量材质图元 0"
+            },
+            {
+              "id": "bounds_orientation",
+              "label": "尺寸与朝向 / 贴地",
+              "status": "pass",
+              "detail": "高 2.0000 m，宽 0.4400 m，深 0.4400 m；最低点 Y=0.0000 m（glTF Y-up）"
+            },
+            {
+              "id": "rig",
+              "label": "骨骼与蒙皮",
+              "status": "pass",
+              "detail": "2 骨；已绑定图元 1；未绑定顶点 0；非法权重分量 0；最大权重和误差 2.98023e-08；最大影响 2"
+            },
+            {
+              "id": "rest_skeleton_metadata",
+              "label": "静止骨架记录",
+              "status": "warn",
+              "detail": "未发现可验证的 was_bone_rest v2；仅允许显式未验证回退，不得作为新缓存权威结果"
+            },
+            {
+              "id": "animations",
+              "label": "动作片段",
+              "status": "pass",
+              "detail": "bend"
+            }
+          ],
+          "warnings": [],
+          "errors": []
+        }
+      },
+      {
+        "name": "B9 动画绑定夹具",
+        "kind": "humanoid",
+        "bytes": 173088,
+        "sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+        "wall_seconds": 0.029,
+        "peak_backend_group_rss_mb": 489.25,
+        "deduplicated": false,
+        "inspection": {
+          "ok": true,
+          "sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+          "bytes": 173088,
+          "summary": {
+            "scene_count": 1,
+            "node_count": 20,
+            "mesh_count": 1,
+            "primitive_count": 1,
+            "vertex_count": 2754,
+            "triangle_count": 5504,
+            "material_count": 1,
+            "texture_count": 0,
+            "image_count": 0,
+            "animation_count": 1,
+            "skin_count": 1,
+            "textured_primitive_count": 0,
+            "untextured_primitive_count": 1,
+            "default_material_primitive_count": 0
+          },
+          "bounds": {
+            "min": [
+              -0.8355796337127686,
+              0.02556702494621277,
+              -0.10893969237804413
+            ],
+            "max": [
+              0.8355796337127686,
+              1.7603704929351807,
+              0.1496141105890274
+            ],
+            "size": [
+              1.671159267425537,
+              1.734803467988968,
+              0.25855380296707153
+            ],
+            "center": [
+              0.0,
+              0.8929687589406967,
+              0.020337209105491638
+            ],
+            "height": 1.734803467988968,
+            "ground_y": 0.02556702494621277
+          },
+          "topology": {
+            "degenerate_triangles": 0,
+            "invalid_indices": 0,
+            "boundary_edges": 0,
+            "non_manifold_edges": 0,
+            "loose_vertices": 0,
+            "triangles": 5504
+          },
+          "normals": {
+            "normal_records": 2754,
+            "zero_normals": 0,
+            "non_finite_normals": 0
+          },
+          "materials": {
+            "materials": [
+              "Jade"
+            ],
+            "used_material_indices": [
+              0
+            ],
+            "textures": 0,
+            "images": [],
+            "default_material_used": false,
+            "untextured_primitives": 1,
+            "textured_primitives": 0
+          },
+          "uv": {
+            "ok": true,
+            "required_sets": [],
+            "present_sets": [],
+            "textured_primitives": 0,
+            "untextured_primitives": 1,
+            "default_material_primitives": 0,
+            "bindings": [],
+            "errors": [],
+            "policy": "constant_or_default_material_requires_no_uv"
+          },
+          "rig": {
+            "has_skin": true,
+            "joint_count": 18,
+            "joint_names": [
+              "hips",
+              "spine",
+              "neck",
+              "head",
+              "clavicle.L",
+              "upper_arm.L",
+              "forearm.L",
+              "hand.L",
+              "clavicle.R",
+              "upper_arm.R",
+              "forearm.R",
+              "hand.R",
+              "thigh.L",
+              "shin.L",
+              "foot.L",
+              "thigh.R",
+              "shin.R",
+              "foot.R"
+            ],
+            "weighted_vertex_count": 2754,
+            "unweighted_vertices": 0,
+            "max_influences": 4,
+            "max_weight_error": 1.1548399925231934e-07,
+            "invalid_joint_references": 0,
+            "invalid_weight_components": 0,
+            "invalid_weight_rows": 0,
+            "duplicate_joint_references": 0,
+            "influence_set_count": 1,
+            "unsupported_influence_set_count": 0,
+            "skinned_primitive_count": 1,
+            "binding_mode": "single_skin",
+            "terminal_multi_skin_assembly": false,
+            "rule_version": "skin-binding-v3",
+            "rest_metadata": {
+              "status": "missing",
+              "schema_version": null,
+              "record": null,
+              "records": [],
+              "errors": [],
+              "warnings": [
+                "GLB 缺少 was_bone_rest；不得把 importer 推断骨尾当作权威记录"
+              ]
+            }
+          },
+          "animations": {
+            "count": 1,
+            "items": [
+              {
+                "name": "elbow_test",
+                "channels": 54,
+                "duration_seconds": 1.0
+              }
+            ],
+            "names": [
+              "elbow_test"
+            ]
+          },
+          "checks": [
+            {
+              "id": "file_integrity",
+              "label": "GLB 文件完整性",
+              "status": "pass",
+              "detail": "glTF 2.0，2 个 chunk，173088 bytes"
+            },
+            {
+              "id": "mesh_integrity",
+              "label": "网格完整性",
+              "status": "pass",
+              "detail": "5504 三角面；边界边 0，非流形边 0，退化面 0，松散顶点 0"
+            },
+            {
+              "id": "normals_materials",
+              "label": "法线与材质",
+              "status": "pass",
+              "detail": "法线 2754 条，零法线 0；材质 1，贴图 0"
+            },
+            {
+              "id": "uv",
+              "label": "UV / 纹理坐标",
+              "status": "pass",
+              "detail": "贴图图元 0；所需 UV 集 无；默认/常量材质图元 1"
+            },
+            {
+              "id": "bounds_orientation",
+              "label": "尺寸与朝向 / 贴地",
+              "status": "pass",
+              "detail": "高 1.7348 m，宽 1.6712 m，深 0.2586 m；最低点 Y=0.0256 m（glTF Y-up）"
+            },
+            {
+              "id": "rig",
+              "label": "骨骼与蒙皮",
+              "status": "pass",
+              "detail": "18 骨；已绑定图元 1；未绑定顶点 0；非法权重分量 0；最大权重和误差 1.15484e-07；最大影响 4"
+            },
+            {
+              "id": "rest_skeleton_metadata",
+              "label": "静止骨架记录",
+              "status": "warn",
+              "detail": "未发现可验证的 was_bone_rest v2；仅允许显式未验证回退，不得作为新缓存权威结果"
+            },
+            {
+              "id": "animations",
+              "label": "动作片段",
+              "status": "pass",
+              "detail": "elbow_test"
+            }
+          ],
+          "warnings": [
+            "未发现内嵌贴图（仅常量材质时可接受）"
+          ],
+          "errors": []
+        }
+      },
+      {
+        "name": "B9 静态角色夹具",
+        "kind": "humanoid",
+        "bytes": 100220,
+        "sha256": "907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a",
+        "wall_seconds": 0.022,
+        "peak_backend_group_rss_mb": 489.33,
+        "deduplicated": false,
+        "inspection": {
+          "ok": true,
+          "sha256": "907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a",
+          "bytes": 100220,
+          "summary": {
+            "scene_count": 1,
+            "node_count": 1,
+            "mesh_count": 1,
+            "primitive_count": 1,
+            "vertex_count": 2754,
+            "triangle_count": 5504,
+            "material_count": 1,
+            "texture_count": 0,
+            "image_count": 0,
+            "animation_count": 0,
+            "skin_count": 0,
+            "textured_primitive_count": 0,
+            "untextured_primitive_count": 1,
+            "default_material_primitive_count": 0
+          },
+          "bounds": {
+            "min": [
+              -0.8355796337127686,
+              0.02556702494621277,
+              -0.10893969237804413
+            ],
+            "max": [
+              0.8355796337127686,
+              1.7603704929351807,
+              0.1496141105890274
+            ],
+            "size": [
+              1.671159267425537,
+              1.734803467988968,
+              0.25855380296707153
+            ],
+            "center": [
+              0.0,
+              0.8929687589406967,
+              0.020337209105491638
+            ],
+            "height": 1.734803467988968,
+            "ground_y": 0.02556702494621277
+          },
+          "topology": {
+            "degenerate_triangles": 0,
+            "invalid_indices": 0,
+            "boundary_edges": 0,
+            "non_manifold_edges": 0,
+            "loose_vertices": 0,
+            "triangles": 5504
+          },
+          "normals": {
+            "normal_records": 2754,
+            "zero_normals": 0,
+            "non_finite_normals": 0
+          },
+          "materials": {
+            "materials": [
+              "Jade"
+            ],
+            "used_material_indices": [
+              0
+            ],
+            "textures": 0,
+            "images": [],
+            "default_material_used": false,
+            "untextured_primitives": 1,
+            "textured_primitives": 0
+          },
+          "uv": {
+            "ok": true,
+            "required_sets": [],
+            "present_sets": [],
+            "textured_primitives": 0,
+            "untextured_primitives": 1,
+            "default_material_primitives": 0,
+            "bindings": [],
+            "errors": [],
+            "policy": "constant_or_default_material_requires_no_uv"
+          },
+          "rig": {
+            "has_skin": false,
+            "joint_count": 0,
+            "joint_names": [],
+            "weighted_vertex_count": 0,
+            "unweighted_vertices": 0,
+            "max_influences": 0,
+            "max_weight_error": 0.0,
+            "invalid_joint_references": 0,
+            "invalid_weight_components": 0,
+            "invalid_weight_rows": 0,
+            "duplicate_joint_references": 0,
+            "influence_set_count": 0,
+            "unsupported_influence_set_count": 0,
+            "skinned_primitive_count": 0,
+            "binding_mode": "none",
+            "terminal_multi_skin_assembly": false,
+            "rule_version": "skin-binding-v3",
+            "rest_metadata": {
+              "status": "not_applicable",
+              "schema_version": null,
+              "record": null,
+              "records": [],
+              "errors": [],
+              "warnings": []
+            }
+          },
+          "animations": {
+            "count": 0,
+            "items": [],
+            "names": []
+          },
+          "checks": [
+            {
+              "id": "file_integrity",
+              "label": "GLB 文件完整性",
+              "status": "pass",
+              "detail": "glTF 2.0，2 个 chunk，100220 bytes"
+            },
+            {
+              "id": "mesh_integrity",
+              "label": "网格完整性",
+              "status": "pass",
+              "detail": "5504 三角面；边界边 0，非流形边 0，退化面 0，松散顶点 0"
+            },
+            {
+              "id": "normals_materials",
+              "label": "法线与材质",
+              "status": "pass",
+              "detail": "法线 2754 条，零法线 0；材质 1，贴图 0"
+            },
+            {
+              "id": "uv",
+              "label": "UV / 纹理坐标",
+              "status": "pass",
+              "detail": "贴图图元 0；所需 UV 集 无；默认/常量材质图元 1"
+            },
+            {
+              "id": "bounds_orientation",
+              "label": "尺寸与朝向 / 贴地",
+              "status": "pass",
+              "detail": "高 1.7348 m，宽 1.6712 m，深 0.2586 m；最低点 Y=0.0256 m（glTF Y-up）"
+            },
+            {
+              "id": "rig",
+              "label": "骨骼与蒙皮",
+              "status": "skipped",
+              "detail": "源文件没有蒙皮；静态资产可跳过绑骨，人形等待模板绑定"
+            },
+            {
+              "id": "rest_skeleton_metadata",
+              "label": "静止骨架记录",
+              "status": "skipped",
+              "detail": "无骨架/蒙皮，静态资产跳过 rest record"
+            },
+            {
+              "id": "animations",
+              "label": "动作片段",
+              "status": "skipped",
+              "detail": "尚未写入动作片段"
+            }
+          ],
+          "warnings": [
+            "未发现内嵌贴图（仅常量材质时可接受）",
+            "GLB 没有骨架/蒙皮"
+          ],
+          "errors": []
+        }
+      }
+    ],
+    "duplicate_big_import": {
+      "wall_seconds": 0.05,
+      "deduplicated": true,
+      "peak_group_rss_mb": 489.31
+    },
+    "asset_detail_first_s": 0.416,
+    "asset_detail_cached_s": 0.074
+  },
+  "browser": {
+    "screenshots": [
+      "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/docs/warfire_asset_studio/evidence/round11_batch9/screenshots/was_round11_batch9_loading_1440x849.png",
+      "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/docs/warfire_asset_studio/evidence/round11_batch9/screenshots/was_round11_batch9_big_inspect_1440x849.png",
+      "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/docs/warfire_asset_studio/evidence/round11_batch9/screenshots/was_round11_batch9_big_inspect_480x849.png",
+      "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/docs/warfire_asset_studio/evidence/round11_batch9/screenshots/was_round11_batch9_big_inspect_light_1440x849.png",
+      "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/docs/warfire_asset_studio/evidence/round11_batch9/screenshots/was_round11_batch9_animation_1440x849.png",
+      "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/docs/warfire_asset_studio/evidence/round11_batch9/screenshots/was_round11_batch9_error_1440x849.png"
+    ],
+    "gpu_memory_measurement": "unavailable_to_chrome_browser_sandbox",
+    "cpu_observation": "Chrome/backend process-group CPU percent and CDP TaskDuration are sampled per stage; no fixed CPU/RSS threshold is asserted.",
+    "blank_chrome_group_rss_mb": 827.34,
+    "cold_preview": {
+      "loading_screenshot_captured": true,
+      "wall_ms_from_selection_to_first_frame_with_throttle": 477.86,
+      "model_loaded_at_ms": 1492,
+      "first_frame_at_ms": 1517.8
+    },
+    "camera_interaction": {
+      "before": {
+        "yaw": 135,
+        "elevation": 16.043
+      },
+      "after": {
+        "yaw": 96.365,
+        "elevation": 1.619
+      },
+      "latency_ms": 90.8
+    },
+    "inspect_big_open_ms": 217.18,
+    "responsive_480_no_horizontal_overflow": true,
+    "inspect_camera_interaction": {
+      "before": {
+        "yaw": 135,
+        "elevation": 16.043
+      },
+      "after": {
+        "yaw": 97.662,
+        "elevation": 2.103
+      },
+      "latency_ms": 105.39
+    },
+    "primary_open_ms": {
+      "B9 大建筑": 217.18,
+      "B9 贴图战士": 212.08,
+      "Memory C": 211.07,
+      "Memory D": 211.92,
+      "Memory E": 212.16
+    },
+    "seventh_tab_open_ms": 211.89,
+    "browser_errors": [],
+    "intentional_error_count": 1,
+    "final_lifecycle": {
+      "activeRenderLoops": 0,
+      "renderLoopStarts": 7,
+      "renderLoopStops": 7,
+      "activeAudio": 0,
+      "audioStarts": 0,
+      "audioStops": 0,
+      "blobUrlsCreated": 6,
+      "blobUrlsRevoked": 0,
+      "activeBlobUrls": 6,
+      "blobLeasesReleased": 2,
+      "disposedModels": 7,
+      "staleModelsDisposed": 0,
+      "activeRenderers": 0,
+      "renderersCreated": 7,
+      "renderersDisposed": 7,
+      "residentModelViews": 0,
+      "suspendedModelViews": 7,
+      "modelCacheEvictions": 0,
+      "estimatedResidentModelBytes": 0,
+      "renderedFrames": 7,
+      "animationUpdates": 0,
+      "websocketOpened": 1,
+      "websocketClosed": 0,
+      "activeWebSockets": 1
+    },
+    "final_model_cache": {
+      "policy": {
+        "maxResidentViews": 6,
+        "maxResidentBytes": 402653184,
+        "lruClock": "monotonic-activation-sequence"
+      },
+      "registeredViews": 7,
+      "activeViews": 0,
+      "residentViews": 0,
+      "suspendedViews": 7,
+      "estimatedResidentBytes": 0,
+      "residentGeometries": 0,
+      "residentTextures": 0,
+      "evictions": 0,
+      "lastEvictionReason": "",
+      "lastEvictedIds": [],
+      "lastEstimatedBytes": {}
+    }
+  },
+  "switches": {
+    "count": 20,
+    "assets": [
+      "B9 大建筑",
+      "B9 贴图战士",
+      "Memory C",
+      "Memory D",
+      "Memory E"
+    ],
+    "samples": [
+      {
+        "switch": 1,
+        "asset": "B9 大建筑",
+        "latency_ms": 2.25,
+        "heap_used_bytes": 16502520,
+        "heap_total_bytes": 61521920,
+        "dom_nodes": 3860,
+        "js_listeners": 586,
+        "task_duration_s": 2.184959,
+        "chrome_group_rss_mb": 1858.27,
+        "backend_group_rss_mb": 495.08,
+        "chrome_group_cpu_percent": 25.3,
+        "backend_group_cpu_percent": 38.0,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 69,
+          "renderLoopStops": 68,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 2,
+          "renderersCreated": 59,
+          "renderersDisposed": 57,
+          "residentModelViews": 2,
+          "suspendedModelViews": 13,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 58912248,
+          "renderedFrames": 318,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 2,
+          "suspendedViews": 13,
+          "estimatedResidentBytes": 58912248,
+          "residentGeometries": 2,
+          "residentTextures": 0,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 2,
+        "resident_model_views": 2,
+        "suspended_model_views": 13,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 318,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 2,
+        "asset": "B9 贴图战士",
+        "latency_ms": 102.5,
+        "heap_used_bytes": 15854844,
+        "heap_total_bytes": 61521920,
+        "dom_nodes": 3855,
+        "js_listeners": 605,
+        "task_duration_s": 2.251629,
+        "chrome_group_rss_mb": 1800.44,
+        "backend_group_rss_mb": 495.08,
+        "chrome_group_cpu_percent": 51.6,
+        "backend_group_cpu_percent": 63.5,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 70,
+          "renderLoopStops": 69,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 3,
+          "renderersCreated": 60,
+          "renderersDisposed": 57,
+          "residentModelViews": 3,
+          "suspendedModelViews": 12,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 76959736,
+          "renderedFrames": 319,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 3,
+          "suspendedViews": 12,
+          "estimatedResidentBytes": 76959736,
+          "residentGeometries": 3,
+          "residentTextures": 1,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 3,
+        "resident_model_views": 3,
+        "suspended_model_views": 12,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 319,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 3,
+        "asset": "Memory C",
+        "latency_ms": 100.53,
+        "heap_used_bytes": 18922540,
+        "heap_total_bytes": 61521920,
+        "dom_nodes": 3876,
+        "js_listeners": 643,
+        "task_duration_s": 2.276448,
+        "chrome_group_rss_mb": 1801.56,
+        "backend_group_rss_mb": 495.08,
+        "chrome_group_cpu_percent": 24.4,
+        "backend_group_cpu_percent": 29.0,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 71,
+          "renderLoopStops": 70,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 4,
+          "renderersCreated": 61,
+          "renderersDisposed": 57,
+          "residentModelViews": 4,
+          "suspendedModelViews": 11,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77101688,
+          "renderedFrames": 320,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 4,
+          "suspendedViews": 11,
+          "estimatedResidentBytes": 77101688,
+          "residentGeometries": 4,
+          "residentTextures": 2,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 4,
+        "resident_model_views": 4,
+        "suspended_model_views": 11,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 320,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 4,
+        "asset": "Memory D",
+        "latency_ms": 99.13,
+        "heap_used_bytes": 22009344,
+        "heap_total_bytes": 61521920,
+        "dom_nodes": 3897,
+        "js_listeners": 681,
+        "task_duration_s": 2.298792,
+        "chrome_group_rss_mb": 1774.44,
+        "backend_group_rss_mb": 495.08,
+        "chrome_group_cpu_percent": 18.5,
+        "backend_group_cpu_percent": 25.1,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 72,
+          "renderLoopStops": 71,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 5,
+          "renderersCreated": 62,
+          "renderersDisposed": 57,
+          "residentModelViews": 5,
+          "suspendedModelViews": 10,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77137448,
+          "renderedFrames": 322,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 5,
+          "suspendedViews": 10,
+          "estimatedResidentBytes": 77137448,
+          "residentGeometries": 5,
+          "residentTextures": 2,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 5,
+        "resident_model_views": 5,
+        "suspended_model_views": 10,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 322,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 5,
+        "asset": "Memory E",
+        "latency_ms": 100.64,
+        "heap_used_bytes": 14003300,
+        "heap_total_bytes": 15122432,
+        "dom_nodes": 3853,
+        "js_listeners": 662,
+        "task_duration_s": 2.340732,
+        "chrome_group_rss_mb": 1711.91,
+        "backend_group_rss_mb": 495.08,
+        "chrome_group_cpu_percent": 17.9,
+        "backend_group_cpu_percent": 28.2,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 73,
+          "renderLoopStops": 72,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 6,
+          "renderersCreated": 63,
+          "renderersDisposed": 57,
+          "residentModelViews": 6,
+          "suspendedModelViews": 9,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77363004,
+          "renderedFrames": 324,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 6,
+          "suspendedViews": 9,
+          "estimatedResidentBytes": 77363004,
+          "residentGeometries": 6,
+          "residentTextures": 3,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 6,
+        "resident_model_views": 6,
+        "suspended_model_views": 9,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 324,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 6,
+        "asset": "B9 大建筑",
+        "latency_ms": 10.64,
+        "heap_used_bytes": 14820216,
+        "heap_total_bytes": 16171008,
+        "dom_nodes": 3870,
+        "js_listeners": 673,
+        "task_duration_s": 2.354657,
+        "chrome_group_rss_mb": 1713.23,
+        "backend_group_rss_mb": 495.08,
+        "chrome_group_cpu_percent": 27.4,
+        "backend_group_cpu_percent": 56.9,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 74,
+          "renderLoopStops": 73,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 6,
+          "renderersCreated": 63,
+          "renderersDisposed": 57,
+          "residentModelViews": 6,
+          "suspendedModelViews": 9,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77363004,
+          "renderedFrames": 326,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 6,
+          "suspendedViews": 9,
+          "estimatedResidentBytes": 77363004,
+          "residentGeometries": 6,
+          "residentTextures": 3,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 6,
+        "resident_model_views": 6,
+        "suspended_model_views": 9,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 326,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 7,
+        "asset": "B9 贴图战士",
+        "latency_ms": 3.33,
+        "heap_used_bytes": 15025884,
+        "heap_total_bytes": 17219584,
+        "dom_nodes": 3888,
+        "js_listeners": 684,
+        "task_duration_s": 2.367632,
+        "chrome_group_rss_mb": 1714.64,
+        "backend_group_rss_mb": 495.78,
+        "chrome_group_cpu_percent": 26.2,
+        "backend_group_cpu_percent": 58.5,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 75,
+          "renderLoopStops": 74,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 6,
+          "renderersCreated": 63,
+          "renderersDisposed": 57,
+          "residentModelViews": 6,
+          "suspendedModelViews": 9,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77363004,
+          "renderedFrames": 328,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 6,
+          "suspendedViews": 9,
+          "estimatedResidentBytes": 77363004,
+          "residentGeometries": 6,
+          "residentTextures": 3,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 6,
+        "resident_model_views": 6,
+        "suspended_model_views": 9,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 328,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 8,
+        "asset": "Memory C",
+        "latency_ms": 3.11,
+        "heap_used_bytes": 14724980,
+        "heap_total_bytes": 18530304,
+        "dom_nodes": 3904,
+        "js_listeners": 695,
+        "task_duration_s": 2.380691,
+        "chrome_group_rss_mb": 1716.17,
+        "backend_group_rss_mb": 495.78,
+        "chrome_group_cpu_percent": 24.9,
+        "backend_group_cpu_percent": 43.7,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 76,
+          "renderLoopStops": 75,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 6,
+          "renderersCreated": 63,
+          "renderersDisposed": 57,
+          "residentModelViews": 6,
+          "suspendedModelViews": 9,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77363004,
+          "renderedFrames": 330,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 6,
+          "suspendedViews": 9,
+          "estimatedResidentBytes": 77363004,
+          "residentGeometries": 6,
+          "residentTextures": 3,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 6,
+        "resident_model_views": 6,
+        "suspended_model_views": 9,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 330,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 9,
+        "asset": "Memory D",
+        "latency_ms": 3.3,
+        "heap_used_bytes": 15557404,
+        "heap_total_bytes": 19054592,
+        "dom_nodes": 3920,
+        "js_listeners": 706,
+        "task_duration_s": 2.393492,
+        "chrome_group_rss_mb": 1716.97,
+        "backend_group_rss_mb": 495.78,
+        "chrome_group_cpu_percent": 26.8,
+        "backend_group_cpu_percent": 49.3,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 77,
+          "renderLoopStops": 76,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 6,
+          "renderersCreated": 63,
+          "renderersDisposed": 57,
+          "residentModelViews": 6,
+          "suspendedModelViews": 9,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77363004,
+          "renderedFrames": 332,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 6,
+          "suspendedViews": 9,
+          "estimatedResidentBytes": 77363004,
+          "residentGeometries": 6,
+          "residentTextures": 3,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 6,
+        "resident_model_views": 6,
+        "suspended_model_views": 9,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 332,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 10,
+        "asset": "Memory E",
+        "latency_ms": 8.22,
+        "heap_used_bytes": 14048832,
+        "heap_total_bytes": 15384576,
+        "dom_nodes": 3853,
+        "js_listeners": 662,
+        "task_duration_s": 2.415718,
+        "chrome_group_rss_mb": 1713.7,
+        "backend_group_rss_mb": 495.78,
+        "chrome_group_cpu_percent": 27.5,
+        "backend_group_cpu_percent": 44.4,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 78,
+          "renderLoopStops": 77,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 6,
+          "renderersCreated": 63,
+          "renderersDisposed": 57,
+          "residentModelViews": 6,
+          "suspendedModelViews": 9,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77363004,
+          "renderedFrames": 334,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 6,
+          "suspendedViews": 9,
+          "estimatedResidentBytes": 77363004,
+          "residentGeometries": 6,
+          "residentTextures": 3,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 6,
+        "resident_model_views": 6,
+        "suspended_model_views": 9,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 334,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 11,
+        "asset": "B9 大建筑",
+        "latency_ms": 3.28,
+        "heap_used_bytes": 14752660,
+        "heap_total_bytes": 16171008,
+        "dom_nodes": 3869,
+        "js_listeners": 673,
+        "task_duration_s": 2.427474,
+        "chrome_group_rss_mb": 1714.77,
+        "backend_group_rss_mb": 495.78,
+        "chrome_group_cpu_percent": 29.0,
+        "backend_group_cpu_percent": 63.3,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 79,
+          "renderLoopStops": 78,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 6,
+          "renderersCreated": 63,
+          "renderersDisposed": 57,
+          "residentModelViews": 6,
+          "suspendedModelViews": 9,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77363004,
+          "renderedFrames": 336,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 6,
+          "suspendedViews": 9,
+          "estimatedResidentBytes": 77363004,
+          "residentGeometries": 6,
+          "residentTextures": 3,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 6,
+        "resident_model_views": 6,
+        "suspended_model_views": 9,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 336,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 12,
+        "asset": "B9 贴图战士",
+        "latency_ms": 3.44,
+        "heap_used_bytes": 15110876,
+        "heap_total_bytes": 17481728,
+        "dom_nodes": 3888,
+        "js_listeners": 684,
+        "task_duration_s": 2.441153,
+        "chrome_group_rss_mb": 1716.28,
+        "backend_group_rss_mb": 495.78,
+        "chrome_group_cpu_percent": 28.9,
+        "backend_group_cpu_percent": 63.6,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 80,
+          "renderLoopStops": 79,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 6,
+          "renderersCreated": 63,
+          "renderersDisposed": 57,
+          "residentModelViews": 6,
+          "suspendedModelViews": 9,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77363004,
+          "renderedFrames": 338,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 6,
+          "suspendedViews": 9,
+          "estimatedResidentBytes": 77363004,
+          "residentGeometries": 6,
+          "residentTextures": 3,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 6,
+        "resident_model_views": 6,
+        "suspended_model_views": 9,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 338,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 13,
+        "asset": "Memory C",
+        "latency_ms": 7.8,
+        "heap_used_bytes": 14794280,
+        "heap_total_bytes": 18530304,
+        "dom_nodes": 3904,
+        "js_listeners": 695,
+        "task_duration_s": 2.453362,
+        "chrome_group_rss_mb": 1717.47,
+        "backend_group_rss_mb": 495.78,
+        "chrome_group_cpu_percent": 19.3,
+        "backend_group_cpu_percent": 50.8,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 81,
+          "renderLoopStops": 80,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 6,
+          "renderersCreated": 63,
+          "renderersDisposed": 57,
+          "residentModelViews": 6,
+          "suspendedModelViews": 9,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77363004,
+          "renderedFrames": 340,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 6,
+          "suspendedViews": 9,
+          "estimatedResidentBytes": 77363004,
+          "residentGeometries": 6,
+          "residentTextures": 3,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 6,
+        "resident_model_views": 6,
+        "suspended_model_views": 9,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 340,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 14,
+        "asset": "Memory D",
+        "latency_ms": 3.3,
+        "heap_used_bytes": 15623412,
+        "heap_total_bytes": 18792448,
+        "dom_nodes": 3920,
+        "js_listeners": 706,
+        "task_duration_s": 2.46565,
+        "chrome_group_rss_mb": 1718.33,
+        "backend_group_rss_mb": 495.78,
+        "chrome_group_cpu_percent": 21.6,
+        "backend_group_cpu_percent": 54.0,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 82,
+          "renderLoopStops": 81,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 6,
+          "renderersCreated": 63,
+          "renderersDisposed": 57,
+          "residentModelViews": 6,
+          "suspendedModelViews": 9,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77363004,
+          "renderedFrames": 342,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 6,
+          "suspendedViews": 9,
+          "estimatedResidentBytes": 77363004,
+          "residentGeometries": 6,
+          "residentTextures": 3,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 6,
+        "resident_model_views": 6,
+        "suspended_model_views": 9,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 342,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 15,
+        "asset": "Memory E",
+        "latency_ms": 3.16,
+        "heap_used_bytes": 14082488,
+        "heap_total_bytes": 15122432,
+        "dom_nodes": 3853,
+        "js_listeners": 662,
+        "task_duration_s": 2.487513,
+        "chrome_group_rss_mb": 1714.81,
+        "backend_group_rss_mb": 495.78,
+        "chrome_group_cpu_percent": 21.8,
+        "backend_group_cpu_percent": 44.1,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 83,
+          "renderLoopStops": 82,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 6,
+          "renderersCreated": 63,
+          "renderersDisposed": 57,
+          "residentModelViews": 6,
+          "suspendedModelViews": 9,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77363004,
+          "renderedFrames": 344,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 6,
+          "suspendedViews": 9,
+          "estimatedResidentBytes": 77363004,
+          "residentGeometries": 6,
+          "residentTextures": 3,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 6,
+        "resident_model_views": 6,
+        "suspended_model_views": 9,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 344,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 16,
+        "asset": "B9 大建筑",
+        "latency_ms": 3.36,
+        "heap_used_bytes": 14812336,
+        "heap_total_bytes": 15908864,
+        "dom_nodes": 3869,
+        "js_listeners": 673,
+        "task_duration_s": 2.498985,
+        "chrome_group_rss_mb": 1715.83,
+        "backend_group_rss_mb": 495.78,
+        "chrome_group_cpu_percent": 24.9,
+        "backend_group_cpu_percent": 61.2,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 84,
+          "renderLoopStops": 83,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 6,
+          "renderersCreated": 63,
+          "renderersDisposed": 57,
+          "residentModelViews": 6,
+          "suspendedModelViews": 9,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77363004,
+          "renderedFrames": 346,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 6,
+          "suspendedViews": 9,
+          "estimatedResidentBytes": 77363004,
+          "residentGeometries": 6,
+          "residentTextures": 3,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 6,
+        "resident_model_views": 6,
+        "suspended_model_views": 9,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 346,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 17,
+        "asset": "B9 贴图战士",
+        "latency_ms": 3.34,
+        "heap_used_bytes": 15172556,
+        "heap_total_bytes": 17219584,
+        "dom_nodes": 3888,
+        "js_listeners": 684,
+        "task_duration_s": 2.512987,
+        "chrome_group_rss_mb": 1717.14,
+        "backend_group_rss_mb": 495.78,
+        "chrome_group_cpu_percent": 25.6,
+        "backend_group_cpu_percent": 66.3,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 85,
+          "renderLoopStops": 84,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 6,
+          "renderersCreated": 63,
+          "renderersDisposed": 57,
+          "residentModelViews": 6,
+          "suspendedModelViews": 9,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77363004,
+          "renderedFrames": 348,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 6,
+          "suspendedViews": 9,
+          "estimatedResidentBytes": 77363004,
+          "residentGeometries": 6,
+          "residentTextures": 3,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 6,
+        "resident_model_views": 6,
+        "suspended_model_views": 9,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 348,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 18,
+        "asset": "Memory C",
+        "latency_ms": 8.07,
+        "heap_used_bytes": 14825204,
+        "heap_total_bytes": 18792448,
+        "dom_nodes": 3904,
+        "js_listeners": 695,
+        "task_duration_s": 2.525506,
+        "chrome_group_rss_mb": 1718.56,
+        "backend_group_rss_mb": 495.78,
+        "chrome_group_cpu_percent": 18.3,
+        "backend_group_cpu_percent": 51.4,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 86,
+          "renderLoopStops": 85,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 6,
+          "renderersCreated": 63,
+          "renderersDisposed": 57,
+          "residentModelViews": 6,
+          "suspendedModelViews": 9,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77363004,
+          "renderedFrames": 350,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 6,
+          "suspendedViews": 9,
+          "estimatedResidentBytes": 77363004,
+          "residentGeometries": 6,
+          "residentTextures": 3,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 6,
+        "resident_model_views": 6,
+        "suspended_model_views": 9,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 350,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 19,
+        "asset": "Memory D",
+        "latency_ms": 3.14,
+        "heap_used_bytes": 15638244,
+        "heap_total_bytes": 19054592,
+        "dom_nodes": 3920,
+        "js_listeners": 706,
+        "task_duration_s": 2.537743,
+        "chrome_group_rss_mb": 1714.47,
+        "backend_group_rss_mb": 495.78,
+        "chrome_group_cpu_percent": 19.8,
+        "backend_group_cpu_percent": 53.8,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 87,
+          "renderLoopStops": 86,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 6,
+          "renderersCreated": 63,
+          "renderersDisposed": 57,
+          "residentModelViews": 6,
+          "suspendedModelViews": 9,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77363004,
+          "renderedFrames": 352,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 6,
+          "suspendedViews": 9,
+          "estimatedResidentBytes": 77363004,
+          "residentGeometries": 6,
+          "residentTextures": 3,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 6,
+        "resident_model_views": 6,
+        "suspended_model_views": 9,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 352,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      },
+      {
+        "switch": 20,
+        "asset": "Memory E",
+        "latency_ms": 3.18,
+        "heap_used_bytes": 14104132,
+        "heap_total_bytes": 15384576,
+        "dom_nodes": 3853,
+        "js_listeners": 662,
+        "task_duration_s": 2.56035,
+        "chrome_group_rss_mb": 1710.45,
+        "backend_group_rss_mb": 495.78,
+        "chrome_group_cpu_percent": 28.5,
+        "backend_group_cpu_percent": 41.9,
+        "lifecycle": {
+          "activeRenderLoops": 1,
+          "renderLoopStarts": 88,
+          "renderLoopStops": 87,
+          "activeAudio": 0,
+          "audioStarts": 1,
+          "audioStops": 1,
+          "blobUrlsCreated": 8,
+          "blobUrlsRevoked": 0,
+          "activeBlobUrls": 8,
+          "blobLeasesReleased": 8,
+          "disposedModels": 62,
+          "staleModelsDisposed": 3,
+          "activeRenderers": 6,
+          "renderersCreated": 63,
+          "renderersDisposed": 57,
+          "residentModelViews": 6,
+          "suspendedModelViews": 9,
+          "modelCacheEvictions": 8,
+          "estimatedResidentModelBytes": 77363004,
+          "renderedFrames": 354,
+          "animationUpdates": 5,
+          "websocketOpened": 1,
+          "websocketClosed": 0,
+          "activeWebSockets": 1
+        },
+        "model_cache": {
+          "policy": {
+            "maxResidentViews": 6,
+            "maxResidentBytes": 402653184,
+            "lruClock": "monotonic-activation-sequence"
+          },
+          "registeredViews": 15,
+          "activeViews": 1,
+          "residentViews": 6,
+          "suspendedViews": 9,
+          "estimatedResidentBytes": 77363004,
+          "residentGeometries": 6,
+          "residentTextures": 3,
+          "evictions": 8,
+          "lastEvictionReason": "views",
+          "lastEvictedIds": [
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+          ],
+          "lastEstimatedBytes": {
+            "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+            "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+            "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+            "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+            "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+            "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+            "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+          }
+        },
+        "active_render_loops": 1,
+        "active_renderers": 6,
+        "resident_model_views": 6,
+        "suspended_model_views": 9,
+        "model_cache_evictions": 8,
+        "blob_urls_created": 8,
+        "rendered_frames": 354,
+        "animation_updates": 5,
+        "websocket_opened": 1,
+        "active_websockets": 1
+      }
+    ],
+    "blob_urls_created_before": 8,
+    "blob_urls_created_after": 8,
+    "latency_ms": {
+      "average": 23.79,
+      "max": 102.5
+    },
+    "summary": {
+      "latency_ms": {
+        "average": 23.79,
+        "max": 102.5
+      },
+      "final_heap_growth_bytes": -2387940,
+      "peak_chrome_group_rss_mb": 1858.27,
+      "final_chrome_group_rss_mb": 1710.48,
+      "final_backend_group_rss_mb": 495.78,
+      "note": "No absolute latency/RSS product threshold is declared; RSS includes the headless Chrome group and is sampled for trend/invariant review. Existing conservative JS heap and lifecycle invariants are checked."
+    }
+  },
+  "lifecycle": {
+    "active_idle_render_delta": 0,
+    "hidden_background": {
+      "active_render_loops_while_hidden": 0,
+      "rendered_frames_delta_while_hidden": 0
+    },
+    "big_camera_before_switches": {
+      "yaw": 97.662,
+      "elevation": 2.103
+    },
+    "animation_restore": {
+      "before": {
+        "clip": "elbow_test",
+        "eventCount": 2,
+        "playhead": 0.083,
+        "yaw": 75.141,
+        "elevation": -6.305
+      },
+      "after": {
+        "clip": "elbow_test",
+        "eventCount": 2,
+        "playhead": 0.083,
+        "yaw": 75.133,
+        "elevation": -6.307,
+        "playing": "false"
+      },
+      "audio_stops_delta": 1,
+      "camera_drag": {
+        "before": {
+          "yaw": 135,
+          "elevation": 16.043
+        },
+        "after": {
+          "yaw": 109.9,
+          "elevation": 6.672
+        },
+        "latency_ms": 91.73
+      }
+    },
+    "cache_after_seven_tabs": {
+      "policy": {
+        "maxResidentViews": 6,
+        "maxResidentBytes": 402653184,
+        "lruClock": "monotonic-activation-sequence"
+      },
+      "registeredViews": 15,
+      "activeViews": 1,
+      "residentViews": 1,
+      "suspendedViews": 14,
+      "estimatedResidentBytes": 99120,
+      "residentGeometries": 1,
+      "residentTextures": 0,
+      "evictions": 8,
+      "lastEvictionReason": "views",
+      "lastEvictedIds": [
+        "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+      ],
+      "lastEstimatedBytes": {
+        "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+        "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+        "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+        "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+        "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+        "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+        "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+      }
+    },
+    "cache_evictions_before_seven": 5,
+    "big_camera_after_eviction": {
+      "yaw": 97.656,
+      "elevation": 2.101
+    },
+    "final": {
+      "heap_used_bytes": 14114580,
+      "heap_total_bytes": 15122432,
+      "dom_nodes": 3850,
+      "js_listeners": 661,
+      "task_duration_s": 2.570275,
+      "chrome_group_rss_mb": 1710.48,
+      "backend_group_rss_mb": 495.78,
+      "chrome_group_cpu_percent": 28.5,
+      "backend_group_cpu_percent": 41.9,
+      "lifecycle": {
+        "activeRenderLoops": 0,
+        "renderLoopStarts": 88,
+        "renderLoopStops": 88,
+        "activeAudio": 0,
+        "audioStarts": 1,
+        "audioStops": 1,
+        "blobUrlsCreated": 8,
+        "blobUrlsRevoked": 0,
+        "activeBlobUrls": 8,
+        "blobLeasesReleased": 8,
+        "disposedModels": 62,
+        "staleModelsDisposed": 3,
+        "activeRenderers": 6,
+        "renderersCreated": 63,
+        "renderersDisposed": 57,
+        "residentModelViews": 6,
+        "suspendedModelViews": 9,
+        "modelCacheEvictions": 8,
+        "estimatedResidentModelBytes": 77363004,
+        "renderedFrames": 354,
+        "animationUpdates": 5,
+        "websocketOpened": 1,
+        "websocketClosed": 0,
+        "activeWebSockets": 1
+      },
+      "model_cache": {
+        "policy": {
+          "maxResidentViews": 6,
+          "maxResidentBytes": 402653184,
+          "lruClock": "monotonic-activation-sequence"
+        },
+        "registeredViews": 15,
+        "activeViews": 0,
+        "residentViews": 6,
+        "suspendedViews": 9,
+        "estimatedResidentBytes": 77363004,
+        "residentGeometries": 6,
+        "residentTextures": 3,
+        "evictions": 8,
+        "lastEvictionReason": "views",
+        "lastEvictedIds": [
+          "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e"
+        ],
+        "lastEstimatedBytes": {
+          "glb-viewer-aebe0575-55cd-4c5f-95f2-f3ed30ba65b3": 58813128,
+          "glb-viewer-70a16bb5-e675-43d6-b41b-a521ef169ba0": 18047488,
+          "glb-viewer-e97d3620-0c9c-4511-89f0-f172e59d51f8": 141952,
+          "glb-viewer-b4f9259a-8c98-4ef3-a1a7-5130e0cd2385": 35760,
+          "glb-viewer-83c26af7-cb8b-4393-afcd-50e6c58c50b8": 225556,
+          "glb-viewer-bcd7f233-f310-4af4-8dc8-99caffc51a0a": 154200,
+          "glb-viewer-a0ad73bf-aeb0-48a0-9073-0bf5ecf5c64e": 154200
+        }
+      }
+    },
+    "render_loop_counts": {
+      "starts": 88,
+      "stops": 88
+    },
+    "refresh_restore": {
+      "tabs": 9,
+      "selected_asset": "asset_ff6f655f806c",
+      "lifecycle": {
+        "activeRenderLoops": 6,
+        "renderLoopStarts": 6,
+        "renderLoopStops": 0,
+        "activeAudio": 0,
+        "audioStarts": 0,
+        "audioStops": 0,
+        "blobUrlsCreated": 6,
+        "blobUrlsRevoked": 0,
+        "activeBlobUrls": 6,
+        "blobLeasesReleased": 0,
+        "disposedModels": 0,
+        "staleModelsDisposed": 0,
+        "activeRenderers": 7,
+        "renderersCreated": 7,
+        "renderersDisposed": 0,
+        "residentModelViews": 6,
+        "suspendedModelViews": 0,
+        "modelCacheEvictions": 0,
+        "estimatedResidentModelBytes": 882144,
+        "renderedFrames": 2,
+        "animationUpdates": 0,
+        "websocketOpened": 1,
+        "websocketClosed": 0,
+        "activeWebSockets": 1
+      },
+      "browser_errors": []
+    },
+    "error_state": {
+      "error": "预览加载失败：版本文件缺失",
+      "hasModel": "false",
+      "lifecycle": {
+        "activeRenderLoops": 6,
+        "renderLoopStarts": 7,
+        "renderLoopStops": 1,
+        "activeAudio": 0,
+        "audioStarts": 0,
+        "audioStops": 0,
+        "blobUrlsCreated": 6,
+        "blobUrlsRevoked": 0,
+        "activeBlobUrls": 6,
+        "blobLeasesReleased": 1,
+        "disposedModels": 1,
+        "staleModelsDisposed": 0,
+        "activeRenderers": 7,
+        "renderersCreated": 7,
+        "renderersDisposed": 0,
+        "residentModelViews": 6,
+        "suspendedModelViews": 0,
+        "modelCacheEvictions": 0,
+        "estimatedResidentModelBytes": 18704076,
+        "renderedFrames": 7,
+        "animationUpdates": 0,
+        "websocketOpened": 1,
+        "websocketClosed": 0,
+        "activeWebSockets": 1
+      },
+      "cache": {
+        "policy": {
+          "maxResidentViews": 6,
+          "maxResidentBytes": 402653184,
+          "lruClock": "monotonic-activation-sequence"
+        },
+        "registeredViews": 7,
+        "activeViews": 7,
+        "residentViews": 6,
+        "suspendedViews": 0,
+        "estimatedResidentBytes": 18704076,
+        "residentGeometries": 6,
+        "residentTextures": 3,
+        "evictions": 0,
+        "lastEvictionReason": "",
+        "lastEvictedIds": [],
+        "lastEstimatedBytes": {}
+      }
+    },
+    "intentional_error_entries": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "cancel_in_flight": {
+      "before": {
+        "activeRenderLoops": 1,
+        "renderLoopStarts": 2,
+        "renderLoopStops": 1,
+        "activeAudio": 0,
+        "audioStarts": 0,
+        "audioStops": 0,
+        "blobUrlsCreated": 1,
+        "blobUrlsRevoked": 0,
+        "activeBlobUrls": 1,
+        "blobLeasesReleased": 1,
+        "disposedModels": 1,
+        "staleModelsDisposed": 0,
+        "activeRenderers": 7,
+        "renderersCreated": 7,
+        "renderersDisposed": 0,
+        "residentModelViews": 1,
+        "suspendedModelViews": 0,
+        "modelCacheEvictions": 0,
+        "estimatedResidentModelBytes": 141952,
+        "renderedFrames": 1,
+        "animationUpdates": 0,
+        "websocketOpened": 1,
+        "websocketClosed": 0,
+        "activeWebSockets": 1
+      },
+      "after": {
+        "activeRenderLoops": 0,
+        "renderLoopStarts": 7,
+        "renderLoopStops": 7,
+        "activeAudio": 0,
+        "audioStarts": 0,
+        "audioStops": 0,
+        "blobUrlsCreated": 6,
+        "blobUrlsRevoked": 0,
+        "activeBlobUrls": 6,
+        "blobLeasesReleased": 2,
+        "disposedModels": 7,
+        "staleModelsDisposed": 0,
+        "activeRenderers": 0,
+        "renderersCreated": 7,
+        "renderersDisposed": 7,
+        "residentModelViews": 0,
+        "suspendedModelViews": 7,
+        "modelCacheEvictions": 0,
+        "estimatedResidentModelBytes": 0,
+        "renderedFrames": 7,
+        "animationUpdates": 0,
+        "websocketOpened": 1,
+        "websocketClosed": 0,
+        "activeWebSockets": 1
+      },
+      "cancel_wall_ms": 207.06,
+      "blob_leases_released_delta": 1,
+      "active_renderers_delta": -7
+    }
+  },
+  "limitations": [
+    "GPU/VRAM is not exposed to the Chrome browser sandbox; Chrome process-group RSS, JS heap, DOM nodes and lifecycle resource counters are recorded instead.",
+    "The 56MB building and 40k character are read-only performance inputs, not formal authorized art samples."
+  ],
+  "read_only_after": {
+    "big_building_56mb": {
+      "path": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/WarfireAssetStudio/测试GLB模型/古埃及/建筑/white_mesh (4).glb",
+      "exists": true,
+      "bytes": 58814128,
+      "sha256": "c2e9cdadf431268bf05ea74a889f344665bbb776d936c4c411b8470785d065b6"
+    },
+    "textured_character_40k": {
+      "path": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/WarfireAssetStudio/测试GLB模型/古埃及/士兵/textured_mesh.glb",
+      "exists": true,
+      "bytes": 4274744,
+      "sha256": "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8"
+    },
+    "user_textured_mesh": {
+      "path": "/Users/wangchangdian/Downloads/埃及模型/战士/textured_mesh.glb",
+      "exists": true,
+      "bytes": 4274744,
+      "sha256": "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8"
+    },
+    "user_white_mesh": {
+      "path": "/Users/wangchangdian/Downloads/埃及模型/战士/white_mesh.glb",
+      "exists": true,
+      "bytes": 3719000,
+      "sha256": "22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291"
+    },
+    "mannequin_rig": {
+      "path": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/WarfireAssetStudio/examples/mannequin_rig.glb",
+      "exists": true,
+      "bytes": 173088,
+      "sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e"
+    },
+    "mannequin_static": {
+      "path": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/WarfireAssetStudio/examples/mannequin_static.glb",
+      "exists": true,
+      "bytes": 100220,
+      "sha256": "907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a"
+    },
+    "static_fixture": {
+      "path": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/WarfireAssetStudio/baseline/cases/static.glb",
+      "exists": true,
+      "bytes": 142520,
+      "sha256": "a7bf3f323f287edbf270f7e301e2e4fad2bf6d3fd2963ec396fb5a22490ca64c"
+    },
+    "test_asset_ledger": {
+      "path": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/resources/test_asset_ledger.json",
+      "exists": true,
+      "bytes": 27983,
+      "sha256": "aec0ef60e0f83fb70c7eadc92105584f26080b4ef19db347a1a21952086ec82a"
+    }
+  },
+  "read_only_unchanged": true,
+  "checks": {
+    "read_only_unchanged": true,
+    "loading_overlay_captured": true,
+    "big_preview_first_frame": true,
+    "active_idle_no_redraw": true,
+    "hidden_stops_drawing": true,
+    "animation_draft_restored": true,
+    "animation_audio_stopped": true,
+    "animation_time_not_reset": true,
+    "animation_playhead_restored": true,
+    "camera_restore": true,
+    "cache_eviction_observed": true,
+    "switch_blob_urls_not_recreated": true,
+    "switch_loops_bounded": true,
+    "switch_audio_zero": true,
+    "websocket_single": true,
+    "render_loop_balance": true,
+    "error_overlay_visible": true,
+    "cancel_released_lease": true,
+    "cancel_no_half_loaded_model": true,
+    "refresh_restores_tabs": true,
+    "browser_errors_empty": true
+  }
+}

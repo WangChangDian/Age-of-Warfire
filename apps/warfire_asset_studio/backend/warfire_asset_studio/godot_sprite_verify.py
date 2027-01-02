@@ -16,6 +16,7 @@ from .render_events import EVENTS_FILENAME, SOUNDS_DIRNAME, validate_render_time
 from .subprocess_env import clean_subprocess_env
 
 _REPORT_MARKER = "WAS_SPRITE_VERIFY_JSON "
+GODOT_SPRITE_VERIFY_RULE_VERSION = "godot-sprite-atlas-v2"
 
 
 def _run(
@@ -151,6 +152,7 @@ def verify_sprite_atlas(
     work_temp = Path(out_dir) / "godot_sprite_tmp"
     report: dict[str, Any] = {
         "ok": False,
+        "rule_version": GODOT_SPRITE_VERIFY_RULE_VERSION,
         "source_manifest": str(manifest_path),
         "project_dir": str(project_dir),
         "steps": [],
@@ -216,7 +218,15 @@ def verify_sprite_atlas(
         report["errors"].append("Godot 验收 JSON 根节点不是对象")
         return report
     report["godot_result"] = parsed
+    report["rule_version"] = str(parsed.get("rule_version") or GODOT_SPRITE_VERIFY_RULE_VERSION)
+    report["godot_version"] = str(parsed.get("godot_version") or "")
+    if report["rule_version"] != GODOT_SPRITE_VERIFY_RULE_VERSION:
+        report["errors"].append(
+            f"Godot 图集验收规则版本不匹配: expected={GODOT_SPRITE_VERIFY_RULE_VERSION} actual={report['rule_version']}"
+        )
     report["ok"] = bool(parsed.get("ok")) and result.returncode == 0
+    if report["rule_version"] != GODOT_SPRITE_VERIFY_RULE_VERSION:
+        report["ok"] = False
     if not report["ok"]:
         report["errors"].extend(str(x) for x in (parsed.get("failures") or ["Godot 图集验收失败"]))
     return report
@@ -329,6 +339,9 @@ def reverify_render_after_edit(
             report["source_manifest"] = reported_manifest
             report["render_id"] = manifest.get("render_id")
             report["godot_result"] = result_payload
+            godot_payload = report.get("godot") if isinstance(report.get("godot"), dict) else {}
+            report["rule_version"] = godot_payload.get("rule_version")
+            report["godot_version"] = godot_payload.get("godot_version")
             if manifest_path.read_bytes() != manifest_original_bytes:
                 raise RuntimeError("manifest.json 在 Godot 重验期间被其他操作修改，已取消写回")
             report_path = out_dir / report_filename
@@ -336,6 +349,8 @@ def reverify_render_after_edit(
             report_sha256 = hashlib.sha256(report_path.read_bytes()).hexdigest()
             manifest["godot"] = {
                 "ok": bool(report.get("ok")),
+                "rule_version": report.get("rule_version"),
+                "godot_version": report.get("godot_version"),
                 "result": result_payload,
                 "report": report_filename,
                 "report_sha256": report_sha256,

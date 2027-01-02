@@ -8,8 +8,10 @@ import ToggleSwitch from '../components/ToggleSwitch.vue'
 import {
   loadAssets,
   loadLibrary,
+  openAssetTab,
   pushToast,
   rememberBatch,
+  selectAsset,
   setStatusLeft,
   store,
   subscribeJobEvents,
@@ -135,14 +137,18 @@ function canRetryRow(row: BatchRow): boolean {
   )
 }
 
-function openRecovery(row: BatchRow): void {
+async function openRecovery(row: BatchRow): Promise<void> {
   const recovery = rowRecovery(row)
   if (!recovery) return
   if (recovery.action === 'refresh_precheck' || recovery.route === '/batch') {
     void refreshPrecheck()
     return
   }
-  void router.push(recovery.route)
+  if (recovery.route === '/model/inspect' || recovery.action === 'open_governance') {
+    await selectAsset(row.asset_id)
+    openAssetTab(row.asset_id)
+  }
+  await router.push(recovery.route)
 }
 
 const firstBlockedRow = computed(() => rows.value.find((row) => row.state === 'blocked') || null)
@@ -840,23 +846,23 @@ useTabGuard({
 .batch-error { flex: none; justify-content: space-between; }
 .batch-empty { flex: 1; }
 .batch-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 326px; gap: 12px; }
-.batch-center { min-height: 0; display: flex; flex-direction: column; gap: 9px; }
+.batch-center { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 9px; }
 .batch-toolbar { display: flex; align-items: center; gap: 7px; min-height: 30px; }
 .batch-table-wrap { flex: 1; min-height: 170px; overflow: auto; }
 .batch-table { min-width: 850px; }
 .batch-table tbody tr { cursor: pointer; }
 .batch-table tbody tr.excluded { opacity: .58; }
-.batch-asset { display: flex; align-items: center; gap: 8px; min-width: 180px; }
-.batch-asset > div { display: flex; flex-direction: column; gap: 1px; }
-.batch-asset b { font-size: 13px; }
+.batch-asset { display: flex; align-items: center; gap: 8px; min-width: 180px; max-width: 100%; }
+.batch-asset > div { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.batch-asset b { max-width: 260px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .batch-asset small { font-size: 10px; color: var(--text-muted); }
 .batch-thumb { width: 35px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 5px; background: var(--raised); color: var(--accent); flex: none; }
 .link-button { border: 0; background: transparent; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; }
 .row-reason { max-width: 290px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row-override { flex: none; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
 .override-head { display: flex; justify-content: space-between; align-items: center; gap: 9px; }
-.override-head > div { display: flex; flex-direction: column; gap: 2px; }
-.override-head b { font-size: 13px; }
+.override-head > div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.override-head b { max-width: 100%; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .override-head small { font-size: 11px; }
 .override-grid { display: grid; grid-template-columns: repeat(3, minmax(120px, 1fr)) auto; gap: 8px; align-items: end; }
 .override-grid label, .step-select { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--text-muted); }

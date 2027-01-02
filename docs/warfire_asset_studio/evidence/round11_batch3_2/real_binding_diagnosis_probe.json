@@ -1,0 +1,511 @@
+{
+  "ok": true,
+  "blender": "/Applications/Blender.app/Contents/MacOS/Blender",
+  "godot": "/Applications/Godot.app/Contents/MacOS/Godot",
+  "cases": [
+    {
+      "case": "skinned_mannequin",
+      "fixture": "mannequin_rig.glb",
+      "asset_id": "asset_14b2906d513d",
+      "version": "v0001",
+      "source_glb_sha256_before": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+      "source_glb_sha256_after": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+      "source_bytes": 173088,
+      "initial_governance": {
+        "ok": false,
+        "code": "sample_diagnostic_missing",
+        "policy": "binding_required"
+      },
+      "job": {
+        "id": "job_7d8545001362",
+        "type": "binding_diagnosis",
+        "state": "passed",
+        "params": {
+          "source_version": "v0001",
+          "asset_version": "v0001",
+          "expected_sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+          "expected_bytes": 173088,
+          "template_id": "standard_humanoid_18"
+        },
+        "events": [
+          {
+            "type": "started",
+            "message": "任务开始执行"
+          },
+          {
+            "type": "step_started",
+            "message": "开始：复制并检查源 GLB（只读原文件）"
+          },
+          {
+            "type": "step_completed",
+            "message": "完成：复制并检查源 GLB（只读原文件）"
+          },
+          {
+            "type": "step_started",
+            "message": "开始：真实 Blender 权重与骨骼形变验证"
+          },
+          {
+            "type": "step_completed",
+            "message": "完成：真实 Blender 权重与骨骼形变验证"
+          },
+          {
+            "type": "binding_diagnosis_issued",
+            "message": "已签发服务端绑定诊断 binddiag_69bb8b01267f"
+          },
+          {
+            "type": "completed",
+            "message": "任务已完成"
+          }
+        ]
+      },
+      "diagnosis_record": {
+        "id": "binddiag_69bb8b01267f",
+        "asset_id": "asset_14b2906d513d",
+        "asset_version": "v0001",
+        "content_sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+        "bytes": 173088,
+        "job_id": "job_7d8545001362",
+        "report_path": "jobs/job_7d8545001362/binding_diagnosis_report.json",
+        "report_sha256": "243cb65c252be5364c77c058d0da565ce2ad37c5d0ca48301d54111510c20e07",
+        "rule_version": "was-binding-diagnosis-v1",
+        "blender_version": "5.3.1",
+        "status": "passed",
+        "created_at": "2027-01-01T07:11:15Z",
+        "evidence": {
+          "binding_mode": "verify_existing_skin",
+          "joint_count": 18,
+          "armature_name": "ProbeSkeleton",
+          "skinned_mesh_count": 1,
+          "unweighted_vertices": 0,
+          "max_influences": 4,
+          "deformation_check": {
+            "bone": "forearm.R",
+            "axis": "x",
+            "angle_deg": 35.0,
+            "max_displacement": 0.207836,
+            "moved_vertices": 393
+          },
+          "verified_glb_sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+          "bound_output_sha256": null,
+          "bind_template_report": null
+        }
+      },
+      "report_path": "jobs/job_7d8545001362/binding_diagnosis_report.json",
+      "report_sha256": "243cb65c252be5364c77c058d0da565ce2ad37c5d0ca48301d54111510c20e07",
+      "report_file_sha256": "243cb65c252be5364c77c058d0da565ce2ad37c5d0ca48301d54111510c20e07",
+      "final_governance": {
+        "ok": true,
+        "code": "coverage_ready",
+        "coverage_eligible": true,
+        "binding_diagnosis": {
+          "status": "passed",
+          "valid": true,
+          "reason": "",
+          "record": {
+            "id": "binddiag_69bb8b01267f",
+            "asset_id": "asset_14b2906d513d",
+            "asset_version": "v0001",
+            "content_sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+            "bytes": 173088,
+            "job_id": "job_7d8545001362",
+            "report_path": "jobs/job_7d8545001362/binding_diagnosis_report.json",
+            "report_sha256": "243cb65c252be5364c77c058d0da565ce2ad37c5d0ca48301d54111510c20e07",
+            "rule_version": "was-binding-diagnosis-v1",
+            "blender_version": "5.3.1",
+            "status": "passed",
+            "created_at": "2027-01-01T07:11:15Z",
+            "evidence": {
+              "binding_mode": "verify_existing_skin",
+              "joint_count": 18,
+              "armature_name": "ProbeSkeleton",
+              "skinned_mesh_count": 1,
+              "unweighted_vertices": 0,
+              "max_influences": 4,
+              "deformation_check": {
+                "bone": "forearm.R",
+                "axis": "x",
+                "angle_deg": 35.0,
+                "max_displacement": 0.207836,
+                "moved_vertices": 393
+              },
+              "verified_glb_sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+              "bound_output_sha256": null,
+              "bind_template_report": null
+            }
+          },
+          "asset_id": "asset_14b2906d513d",
+          "asset_version": "v0001",
+          "content_sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+          "bytes": 173088
+        },
+        "binding_diagnostic": {
+          "status": "passed",
+          "server_verified": true,
+          "provenance": "server_binding_diagnosis",
+          "diagnosis_id": "binddiag_69bb8b01267f",
+          "job_id": "job_7d8545001362",
+          "report_path": "jobs/job_7d8545001362/binding_diagnosis_report.json",
+          "report_sha256": "243cb65c252be5364c77c058d0da565ce2ad37c5d0ca48301d54111510c20e07",
+          "content_sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+          "bytes": 173088,
+          "rule_version": "was-binding-diagnosis-v1",
+          "blender_version": "5.3.1",
+          "created_at": "2027-01-01T07:11:15Z",
+          "reason": "服务端 Blender 5.3.1 绑定诊断通过"
+        }
+      },
+      "diagnoses_endpoint": {
+        "asset_id": "asset_14b2906d513d",
+        "version": "v0001",
+        "latest": {
+          "status": "passed",
+          "valid": true,
+          "reason": "",
+          "record": {
+            "id": "binddiag_69bb8b01267f",
+            "asset_id": "asset_14b2906d513d",
+            "asset_version": "v0001",
+            "content_sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+            "bytes": 173088,
+            "job_id": "job_7d8545001362",
+            "report_path": "jobs/job_7d8545001362/binding_diagnosis_report.json",
+            "report_sha256": "243cb65c252be5364c77c058d0da565ce2ad37c5d0ca48301d54111510c20e07",
+            "rule_version": "was-binding-diagnosis-v1",
+            "blender_version": "5.3.1",
+            "status": "passed",
+            "created_at": "2027-01-01T07:11:15Z",
+            "evidence": {
+              "binding_mode": "verify_existing_skin",
+              "joint_count": 18,
+              "armature_name": "ProbeSkeleton",
+              "skinned_mesh_count": 1,
+              "unweighted_vertices": 0,
+              "max_influences": 4,
+              "deformation_check": {
+                "bone": "forearm.R",
+                "axis": "x",
+                "angle_deg": 35.0,
+                "max_displacement": 0.207836,
+                "moved_vertices": 393
+              },
+              "verified_glb_sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+              "bound_output_sha256": null,
+              "bind_template_report": null
+            }
+          },
+          "asset_id": "asset_14b2906d513d",
+          "asset_version": "v0001",
+          "content_sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+          "bytes": 173088
+        },
+        "diagnoses": [
+          {
+            "id": "binddiag_69bb8b01267f",
+            "asset_id": "asset_14b2906d513d",
+            "asset_version": "v0001",
+            "content_sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+            "bytes": 173088,
+            "job_id": "job_7d8545001362",
+            "report_path": "jobs/job_7d8545001362/binding_diagnosis_report.json",
+            "report_sha256": "243cb65c252be5364c77c058d0da565ce2ad37c5d0ca48301d54111510c20e07",
+            "rule_version": "was-binding-diagnosis-v1",
+            "blender_version": "5.3.1",
+            "status": "passed",
+            "created_at": "2027-01-01T07:11:15Z",
+            "evidence": {
+              "binding_mode": "verify_existing_skin",
+              "joint_count": 18,
+              "armature_name": "ProbeSkeleton",
+              "skinned_mesh_count": 1,
+              "unweighted_vertices": 0,
+              "max_influences": 4,
+              "deformation_check": {
+                "bone": "forearm.R",
+                "axis": "x",
+                "angle_deg": 35.0,
+                "max_displacement": 0.207836,
+                "moved_vertices": 393
+              },
+              "verified_glb_sha256": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+              "bound_output_sha256": null,
+              "bind_template_report": null
+            },
+            "valid_for_current_version": true,
+            "invalid_reason": ""
+          }
+        ]
+      },
+      "report_copy": "real_binding_diagnosis_skinned_mannequin_report.json"
+    },
+    {
+      "case": "fresh_bind_mannequin",
+      "fixture": "mannequin_static.glb",
+      "asset_id": "asset_8128f5eee92b",
+      "version": "v0001",
+      "source_glb_sha256_before": "907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a",
+      "source_glb_sha256_after": "907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a",
+      "source_bytes": 100220,
+      "initial_governance": {
+        "ok": false,
+        "code": "sample_diagnostic_missing",
+        "policy": "binding_required"
+      },
+      "job": {
+        "id": "job_10d7cdfacfd1",
+        "type": "binding_diagnosis",
+        "state": "passed",
+        "params": {
+          "source_version": "v0001",
+          "asset_version": "v0001",
+          "expected_sha256": "907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a",
+          "expected_bytes": 100220,
+          "template_id": "standard_humanoid_18"
+        },
+        "events": [
+          {
+            "type": "started",
+            "message": "任务开始执行"
+          },
+          {
+            "type": "step_started",
+            "message": "开始：复制并检查源 GLB（只读原文件）"
+          },
+          {
+            "type": "step_completed",
+            "message": "完成：复制并检查源 GLB（只读原文件）"
+          },
+          {
+            "type": "step_started",
+            "message": "开始：在临时副本上执行真实 Blender 绑定"
+          },
+          {
+            "type": "step_completed",
+            "message": "完成：在临时副本上执行真实 Blender 绑定"
+          },
+          {
+            "type": "step_started",
+            "message": "开始：真实 Blender 临时绑定产物验证"
+          },
+          {
+            "type": "step_completed",
+            "message": "完成：真实 Blender 临时绑定产物验证"
+          },
+          {
+            "type": "binding_diagnosis_issued",
+            "message": "已签发服务端绑定诊断 binddiag_6a4e9dd4d3f2"
+          },
+          {
+            "type": "completed",
+            "message": "任务已完成"
+          }
+        ]
+      },
+      "diagnosis_record": {
+        "id": "binddiag_6a4e9dd4d3f2",
+        "asset_id": "asset_8128f5eee92b",
+        "asset_version": "v0001",
+        "content_sha256": "907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a",
+        "bytes": 100220,
+        "job_id": "job_10d7cdfacfd1",
+        "report_path": "jobs/job_10d7cdfacfd1/binding_diagnosis_report.json",
+        "report_sha256": "eb519251c1743ce9e91e5ea0c7e942b4c60beca61b1c73f1d2f41056c2eb387e",
+        "rule_version": "was-binding-diagnosis-v1",
+        "blender_version": "5.3.1",
+        "status": "passed",
+        "created_at": "2027-01-01T07:11:17Z",
+        "evidence": {
+          "binding_mode": "fresh_bind",
+          "joint_count": 18,
+          "armature_name": "WAS_TemplateArmature",
+          "skinned_mesh_count": 1,
+          "unweighted_vertices": 0,
+          "max_influences": 4,
+          "deformation_check": {
+            "bone": "forearm.R",
+            "axis": "x",
+            "angle_deg": 35.0,
+            "max_displacement": 0.197096,
+            "moved_vertices": 393
+          },
+          "verified_glb_sha256": "5043ee33fbf8abf72b0b1108515180b1a41cddf6758b6279f90a97d0f1afb344",
+          "bound_output_sha256": "5043ee33fbf8abf72b0b1108515180b1a41cddf6758b6279f90a97d0f1afb344",
+          "bind_template_report": {
+            "path": "jobs/job_10d7cdfacfd1/bind_template_report.json",
+            "sha256": "008bfb48a9d61d05e923086f62e29b7398b7e7fb0e5afc137f27adf57bd0ea32",
+            "template_id": "standard_humanoid_18",
+            "template_version": "1.0.0",
+            "rest_record_sha256": "763c627c79b5ba04575ac61e2b0d658c42d4cc868ca4f6960de678bbbe38f8fd",
+            "output_glb_sha256": "5043ee33fbf8abf72b0b1108515180b1a41cddf6758b6279f90a97d0f1afb344"
+          }
+        }
+      },
+      "report_path": "jobs/job_10d7cdfacfd1/binding_diagnosis_report.json",
+      "report_sha256": "eb519251c1743ce9e91e5ea0c7e942b4c60beca61b1c73f1d2f41056c2eb387e",
+      "report_file_sha256": "eb519251c1743ce9e91e5ea0c7e942b4c60beca61b1c73f1d2f41056c2eb387e",
+      "final_governance": {
+        "ok": true,
+        "code": "coverage_ready",
+        "coverage_eligible": true,
+        "binding_diagnosis": {
+          "status": "passed",
+          "valid": true,
+          "reason": "",
+          "record": {
+            "id": "binddiag_6a4e9dd4d3f2",
+            "asset_id": "asset_8128f5eee92b",
+            "asset_version": "v0001",
+            "content_sha256": "907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a",
+            "bytes": 100220,
+            "job_id": "job_10d7cdfacfd1",
+            "report_path": "jobs/job_10d7cdfacfd1/binding_diagnosis_report.json",
+            "report_sha256": "eb519251c1743ce9e91e5ea0c7e942b4c60beca61b1c73f1d2f41056c2eb387e",
+            "rule_version": "was-binding-diagnosis-v1",
+            "blender_version": "5.3.1",
+            "status": "passed",
+            "created_at": "2027-01-01T07:11:17Z",
+            "evidence": {
+              "binding_mode": "fresh_bind",
+              "joint_count": 18,
+              "armature_name": "WAS_TemplateArmature",
+              "skinned_mesh_count": 1,
+              "unweighted_vertices": 0,
+              "max_influences": 4,
+              "deformation_check": {
+                "bone": "forearm.R",
+                "axis": "x",
+                "angle_deg": 35.0,
+                "max_displacement": 0.197096,
+                "moved_vertices": 393
+              },
+              "verified_glb_sha256": "5043ee33fbf8abf72b0b1108515180b1a41cddf6758b6279f90a97d0f1afb344",
+              "bound_output_sha256": "5043ee33fbf8abf72b0b1108515180b1a41cddf6758b6279f90a97d0f1afb344",
+              "bind_template_report": {
+                "path": "jobs/job_10d7cdfacfd1/bind_template_report.json",
+                "sha256": "008bfb48a9d61d05e923086f62e29b7398b7e7fb0e5afc137f27adf57bd0ea32",
+                "template_id": "standard_humanoid_18",
+                "template_version": "1.0.0",
+                "rest_record_sha256": "763c627c79b5ba04575ac61e2b0d658c42d4cc868ca4f6960de678bbbe38f8fd",
+                "output_glb_sha256": "5043ee33fbf8abf72b0b1108515180b1a41cddf6758b6279f90a97d0f1afb344"
+              }
+            }
+          },
+          "asset_id": "asset_8128f5eee92b",
+          "asset_version": "v0001",
+          "content_sha256": "907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a",
+          "bytes": 100220
+        },
+        "binding_diagnostic": {
+          "status": "passed",
+          "server_verified": true,
+          "provenance": "server_binding_diagnosis",
+          "diagnosis_id": "binddiag_6a4e9dd4d3f2",
+          "job_id": "job_10d7cdfacfd1",
+          "report_path": "jobs/job_10d7cdfacfd1/binding_diagnosis_report.json",
+          "report_sha256": "eb519251c1743ce9e91e5ea0c7e942b4c60beca61b1c73f1d2f41056c2eb387e",
+          "content_sha256": "907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a",
+          "bytes": 100220,
+          "rule_version": "was-binding-diagnosis-v1",
+          "blender_version": "5.3.1",
+          "created_at": "2027-01-01T07:11:17Z",
+          "reason": "服务端 Blender 5.3.1 绑定诊断通过"
+        }
+      },
+      "diagnoses_endpoint": {
+        "asset_id": "asset_8128f5eee92b",
+        "version": "v0001",
+        "latest": {
+          "status": "passed",
+          "valid": true,
+          "reason": "",
+          "record": {
+            "id": "binddiag_6a4e9dd4d3f2",
+            "asset_id": "asset_8128f5eee92b",
+            "asset_version": "v0001",
+            "content_sha256": "907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a",
+            "bytes": 100220,
+            "job_id": "job_10d7cdfacfd1",
+            "report_path": "jobs/job_10d7cdfacfd1/binding_diagnosis_report.json",
+            "report_sha256": "eb519251c1743ce9e91e5ea0c7e942b4c60beca61b1c73f1d2f41056c2eb387e",
+            "rule_version": "was-binding-diagnosis-v1",
+            "blender_version": "5.3.1",
+            "status": "passed",
+            "created_at": "2027-01-01T07:11:17Z",
+            "evidence": {
+              "binding_mode": "fresh_bind",
+              "joint_count": 18,
+              "armature_name": "WAS_TemplateArmature",
+              "skinned_mesh_count": 1,
+              "unweighted_vertices": 0,
+              "max_influences": 4,
+              "deformation_check": {
+                "bone": "forearm.R",
+                "axis": "x",
+                "angle_deg": 35.0,
+                "max_displacement": 0.197096,
+                "moved_vertices": 393
+              },
+              "verified_glb_sha256": "5043ee33fbf8abf72b0b1108515180b1a41cddf6758b6279f90a97d0f1afb344",
+              "bound_output_sha256": "5043ee33fbf8abf72b0b1108515180b1a41cddf6758b6279f90a97d0f1afb344",
+              "bind_template_report": {
+                "path": "jobs/job_10d7cdfacfd1/bind_template_report.json",
+                "sha256": "008bfb48a9d61d05e923086f62e29b7398b7e7fb0e5afc137f27adf57bd0ea32",
+                "template_id": "standard_humanoid_18",
+                "template_version": "1.0.0",
+                "rest_record_sha256": "763c627c79b5ba04575ac61e2b0d658c42d4cc868ca4f6960de678bbbe38f8fd",
+                "output_glb_sha256": "5043ee33fbf8abf72b0b1108515180b1a41cddf6758b6279f90a97d0f1afb344"
+              }
+            }
+          },
+          "asset_id": "asset_8128f5eee92b",
+          "asset_version": "v0001",
+          "content_sha256": "907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a",
+          "bytes": 100220
+        },
+        "diagnoses": [
+          {
+            "id": "binddiag_6a4e9dd4d3f2",
+            "asset_id": "asset_8128f5eee92b",
+            "asset_version": "v0001",
+            "content_sha256": "907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a",
+            "bytes": 100220,
+            "job_id": "job_10d7cdfacfd1",
+            "report_path": "jobs/job_10d7cdfacfd1/binding_diagnosis_report.json",
+            "report_sha256": "eb519251c1743ce9e91e5ea0c7e942b4c60beca61b1c73f1d2f41056c2eb387e",
+            "rule_version": "was-binding-diagnosis-v1",
+            "blender_version": "5.3.1",
+            "status": "passed",
+            "created_at": "2027-01-01T07:11:17Z",
+            "evidence": {
+              "binding_mode": "fresh_bind",
+              "joint_count": 18,
+              "armature_name": "WAS_TemplateArmature",
+              "skinned_mesh_count": 1,
+              "unweighted_vertices": 0,
+              "max_influences": 4,
+              "deformation_check": {
+                "bone": "forearm.R",
+                "axis": "x",
+                "angle_deg": 35.0,
+                "max_displacement": 0.197096,
+                "moved_vertices": 393
+              },
+              "verified_glb_sha256": "5043ee33fbf8abf72b0b1108515180b1a41cddf6758b6279f90a97d0f1afb344",
+              "bound_output_sha256": "5043ee33fbf8abf72b0b1108515180b1a41cddf6758b6279f90a97d0f1afb344",
+              "bind_template_report": {
+                "path": "jobs/job_10d7cdfacfd1/bind_template_report.json",
+                "sha256": "008bfb48a9d61d05e923086f62e29b7398b7e7fb0e5afc137f27adf57bd0ea32",
+                "template_id": "standard_humanoid_18",
+                "template_version": "1.0.0",
+                "rest_record_sha256": "763c627c79b5ba04575ac61e2b0d658c42d4cc868ca4f6960de678bbbe38f8fd",
+                "output_glb_sha256": "5043ee33fbf8abf72b0b1108515180b1a41cddf6758b6279f90a97d0f1afb344"
+              }
+            },
+            "valid_for_current_version": true,
+            "invalid_reason": ""
+          }
+        ]
+      },
+      "report_copy": "real_binding_diagnosis_fresh_bind_mannequin_report.json"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+WAS_BUNDLE_VERIFY_OK files=2414 macho=98 symlinks=0 sbom_packages=514 bytes=91456554
+WAS_RELOCATED_BLENDER_BIND_OK files=2414 digest=88c88463d02bf86ae1fc7a38a2fe04f0ca52bd7e6e833ebd9e101bd4caf0b4b5 pycache=0
+WAS_RELOCATED_SMOKE_OK

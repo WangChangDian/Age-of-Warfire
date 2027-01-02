@@ -1,0 +1,23 @@
+{
+  "catalog_paths": 9,
+  "total_records": 9,
+  "unique_sha256": 7,
+  "duplicate_groups": 2,
+  "duplicate_paths": 4,
+  "eligible_records": 0,
+  "blocked_records": 9,
+  "coverage_requirements_total": 9,
+  "coverage_requirements_covered": 0,
+  "coverage_requirements_blocked": 9,
+  "diagnostic_requirements_total": 3,
+  "diagnostic_requirements_completed": 3,
+  "delivery_ready": false,
+  "blocker_counts": {
+    "sample_authorization_missing": 14,
+    "sample_category_conflict": 6,
+    "sample_category_unconfirmed": 14,
+    "sample_duplicate_content": 6,
+    "sample_missing": 9,
+    "sample_source_missing": 14
+  }
+}

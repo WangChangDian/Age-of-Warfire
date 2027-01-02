@@ -232,7 +232,29 @@ def main() -> int:
         time.sleep(0.5)
         if not driver.click_text("button", "保存绑定"):
             raise RuntimeError("保存绑定 button not found")
-        wait_for(lambda: driver.js("document.body.innerText.includes('已绑定') && [...document.querySelectorAll('button')].some(b => b.textContent.includes('生成新绑定版本'))", await_promise=False), 75, "rig job complete")
+        # R11-B4.1: default save-bind opens the reviewable calibration overlay
+        # and never auto-publishes before an explicit human confirmation.
+        wait_for(lambda: driver.js("document.querySelector('.calibration-overlay') !== null", await_promise=False), 30, "calibration overlay after default save")
+        wait_for(lambda: driver.js("document.querySelector('.calibration-overlay')?.dataset.status === 'ready' && document.querySelector('[name=calibration-confirm]') && !document.querySelector('[name=calibration-confirm]').disabled", await_promise=False), 15, "calibration review ready")
+        smoke_asset_id = str(driver.js("localStorage.getItem('was-selected-asset') || ''", await_promise=False) or "")
+        if not smoke_asset_id:
+            raise RuntimeError("selected asset id missing during calibration UI smoke")
+        before_confirm = fetch_json(f"http://127.0.0.1:{API_PORT}/api/assets/{smoke_asset_id}", TOKEN)
+        if before_confirm.get("latest_version") != "v0001":
+            raise RuntimeError(f"default save-bind published before confirmation: {before_confirm.get('latest_version')}")
+        confirmed_box = driver.js("""(() => {
+          const el = document.querySelector('[name=calibration-confirm]');
+          if (!el || el.disabled) return false;
+          el.checked = true;
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+          return true;
+        })()""", await_promise=False)
+        if not confirmed_box:
+            raise RuntimeError("calibration confirmation checkbox unavailable")
+        wait_for(lambda: driver.js("[...document.querySelectorAll('.calibration-footer-actions button')].some(b => (b.textContent || '').includes('确认标记并绑定') && !b.disabled)", await_promise=False), 10, "calibration confirm button enabled")
+        if not driver.click_text(".calibration-footer-actions button", "确认标记并绑定"):
+            raise RuntimeError("确认标记并绑定 button not found")
+        wait_for(lambda: driver.js("document.body.innerText.includes('已绑定') && [...document.querySelectorAll('button')].some(b => b.textContent.includes('生成新绑定版本'))", await_promise=False), 90, "rig job complete")
         driver.screenshot(SCREEN_DIR / "03_rigging.png")
 
         if not driver.click_text("button", "进入动画制作"):

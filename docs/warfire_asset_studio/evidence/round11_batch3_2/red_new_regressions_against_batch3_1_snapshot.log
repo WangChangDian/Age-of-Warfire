@@ -1,0 +1,50 @@
+/Users/wangchangdian/Desktop/gitee/Age-of-Warfire/apps/warfire_asset_studio/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_forged_client_diagnostic_payload_is_ignored (was_b32_new_regressions.Round11Batch3GovernanceGateTests.test_forged_client_diagnostic_payload_is_ignored) ... FAIL
+test_real_blender_binding_diagnosis_unlocks_skinned_farmer (was_b32_new_regressions.Round11Batch3GovernanceGateTests.test_real_blender_binding_diagnosis_unlocks_skinned_farmer) ... ERROR
+test_real_blender_fresh_bind_diagnosis_for_unskinned_humanoid (was_b32_new_regressions.Round11Batch3GovernanceGateTests.test_real_blender_fresh_bind_diagnosis_for_unskinned_humanoid) ... FAIL
+test_server_binding_diagnosis_mismatches_are_blocked (was_b32_new_regressions.Round11Batch3GovernanceGateTests.test_server_binding_diagnosis_mismatches_are_blocked) ... ERROR
+
+======================================================================
+ERROR: test_real_blender_binding_diagnosis_unlocks_skinned_farmer (was_b32_new_regressions.Round11Batch3GovernanceGateTests.test_real_blender_binding_diagnosis_unlocks_skinned_farmer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/backend/tests/test_round11_batch3.py", line 1347, in test_real_blender_binding_diagnosis_unlocks_skinned_farmer
+    self.assertEqual(initial["binding_diagnosis"]["status"], "missing")
+                     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'binding_diagnosis'
+
+======================================================================
+ERROR: test_server_binding_diagnosis_mismatches_are_blocked (was_b32_new_regressions.Round11Batch3GovernanceGateTests.test_server_binding_diagnosis_mismatches_are_blocked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/backend/tests/test_round11_batch3.py", line 1472, in test_server_binding_diagnosis_mismatches_are_blocked
+    _seed_server_binding_diagnosis(self.settings, baseline_id)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/backend/tests/test_round11_batch3.py", line 160, in _seed_server_binding_diagnosis
+    rule = record_rule_version or governance.BINDING_DIAGNOSIS_RULE_VERSION
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'warfire_asset_studio.asset_governance' has no attribute 'BINDING_DIAGNOSIS_RULE_VERSION'
+
+======================================================================
+FAIL: test_forged_client_diagnostic_payload_is_ignored (was_b32_new_regressions.Round11Batch3GovernanceGateTests.test_forged_client_diagnostic_payload_is_ignored)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/backend/tests/test_round11_batch3.py", line 1313, in test_forged_client_diagnostic_payload_is_ignored
+    self.assertFalse(status["ok"], status)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : {'asset_id': 'asset_b6772515ca09', 'tracked': True, 'gate_applies': True, 'ok': True, 'status': 'ready', 'code': 'coverage_ready', 'message': '已登记为验收/交付覆盖样本：内容唯一、类别已确认、来源授权与所需诊断通过。', 'coverage_eligible': True, 'acceptance_eligible': True, 'diagnostic_eligible': True, 'blockers': [], 'blocker_details': [], 'recovery': None, 'sample': {'sample_id': 'probe.binding.forged', 'sha256': '308694018a42d2c2d6d4bf6710fea32bbc1e0d853a108534eff34a5a7df24c79', 'bytes': 180700, 'category': 'farmer', 'category_status': 'confirmed', 'role': 'wide_clothed_farmer', 'purpose': 'acceptance_coverage', 'source': {'status': 'verified', 'reference': 'probe://source', 'note': ''}, 'authorization': {'status': 'cleared', 'reference': 'probe://auth', 'note': ''}, 'diagnostic_policy': 'binding_required', 'diagnostic': {'status': 'completed', 'rule_version': 'was-test-asset-diagnostics-v1', 'content_sha256': '308694018a42d2c2d6d4bf6710fea32bbc1e0d853a108534eff34a5a7df24c79', 'bytes': 180700, 'inspection_ok': True, 'binding': {'status': 'passed', 'content_sha256': '308694018a42d2c2d6d4bf6710fea32bbc1e0d853a108534eff34a5a7df24c79', 'bytes': 180700, 'rule_version': 'was-test-asset-diagnostics-v1', 'reason': 'caller supplied string'}}, 'asset_id': 'asset_b6772515ca09', 'asset_version': 'v0001', 'origin': 'registration', 'path': 'workspace:assets/asset_b6772515ca09/source/source.glb', 'recorded_sha256': '308694018a42d2c2d6d4bf6710fea32bbc1e0d853a108534eff34a5a7df24c79', 'recorded_bytes': 180700, 'sha_matches_recorded': True, 'effective_category': 'farmer', 'requested_diagnostic_policy': 'binding_required', 'diagnostics_reused': True, 'blockers': [], 'coverage_eligible': True, 'link_kind': 'file', 'structural_blockers': [], 'purpose_blockers': [], 'diagnostic_eligible': True, 'acceptance_eligible': True, 'blocker_details': [], 'recovery': None, 'diagnostic_status': 'completed', 'binding_diagnostic': {'status': 'passed', 'content_sha256': '308694018a42d2c2d6d4bf6710fea32bbc1e0d853a108534eff34a5a7df24c79', 'bytes': 180700, 'rule_version': 'was-test-asset-diagnostics-v1', 'reason': 'caller supplied string'}, 'technical_metrics': {'summary': None, 'topology': None, 'rig': None, 'animations': None}}, 'coverage_tags': [], 'ledger_summary': {'catalog_paths': 9, 'total_records': 10, 'unique_sha256': 8, 'duplicate_groups': 2, 'duplicate_paths': 4, 'eligible_records': 1, 'acceptance_eligible_records': 1, 'diagnostic_eligible_records': 1, 'blocked_records': 9, 'coverage_requirements_total': 9, 'coverage_requirements_covered': 1, 'coverage_requirements_blocked': 8, 'diagnostic_requirements_total': 3, 'diagnostic_requirements_completed': 3, 'delivery_ready': False, 'blocker_counts': {'sample_authorization_missing': 14, 'sample_category_conflict': 6, 'sample_category_unconfirmed': 14, 'sample_diagnostic_missing': 3, 'sample_duplicate_content': 6, 'sample_missing': 8, 'sample_purpose_not_coverage': 5, 'sample_source_missing': 14}}, 'registration': {'asset_id': 'asset_b6772515ca09', 'sample_id': 'probe.binding.forged', 'category': 'farmer', 'role': 'wide_clothed_farmer', 'purpose': 'acceptance_coverage', 'diagnostic_policy': 'binding_required', 'asset_version': 'v0001', 'expected_sha256': '308694018a42d2c2d6d4bf6710fea32bbc1e0d853a108534eff34a5a7df24c79', 'expected_bytes': 180700, 'created_at': '2027-01-01T07:12:26Z', 'updated_at': '2027-01-01T07:12:26Z', 'source': {'status': 'verified', 'reference': 'probe://source', 'note': ''}, 'authorization': {'status': 'cleared', 'reference': 'probe://auth', 'note': ''}, 'diagnostic': {'status': 'completed', 'rule_version': 'was-test-asset-diagnostics-v1', 'content_sha256': '308694018a42d2c2d6d4bf6710fea32bbc1e0d853a108534eff34a5a7df24c79', 'bytes': 180700, 'inspection_ok': True, 'binding': {'status': 'passed', 'content_sha256': '308694018a42d2c2d6d4bf6710fea32bbc1e0d853a108534eff34a5a7df24c79', 'bytes': 180700, 'rule_version': 'was-test-asset-diagnostics-v1', 'reason': 'caller supplied string'}}}, 'version': 'v0001'}
+
+======================================================================
+FAIL: test_real_blender_fresh_bind_diagnosis_for_unskinned_humanoid (was_b32_new_regressions.Round11Batch3GovernanceGateTests.test_real_blender_fresh_bind_diagnosis_for_unskinned_humanoid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/backend/tests/test_round11_batch3.py", line 1435, in test_real_blender_fresh_bind_diagnosis_for_unskinned_humanoid
+    self.assertEqual(triggered.status_code, 200, triggered.text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 404 != 200 : {"detail":"Not Found"}
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.562s
+
+FAILED (failures=2, errors=2)

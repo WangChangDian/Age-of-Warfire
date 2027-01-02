@@ -64,6 +64,7 @@ const maskPreviewUrl = ref('')
 const framePreviewUrl = ref('')
 const previewFrame = ref(0)
 const errorText = ref('')
+const dualExportError = ref('')
 const directionSlots = [
   { dir: 'NW', label: '西北' }, { dir: 'N', label: '北' }, { dir: 'NE', label: '东北' },
   { dir: 'W', label: '西' }, { dir: 'center', label: '方向基准' }, { dir: 'E', label: '东' },
@@ -99,6 +100,17 @@ const anyOutputSelected = computed(() => {
   return outputs.glb || outputs.atlas || outputs.mask
 })
 const spriteRequested = computed(() => effectiveOutputs.value.atlas || effectiveOutputs.value.mask)
+const hasDualContract = computed(() => Boolean(activeRender.value?.manifest?.dual_export || activeRender.value?.manifest?.artifact_contract_version === 'was-dual-artifact-export-v1'))
+const dualReady = computed(() => Boolean(activeRender.value?.manifest?.dual_export?.complete && activeRender.value?.manifest?.glb_godot?.ok && activeRender.value?.godot?.ok))
+const dualSummary = computed(() => {
+  const render = activeRender.value
+  const manifest = render?.manifest || {}
+  const glb = manifest.source_glb || {}
+  const directions = Number(manifest.profile?.direction_count || 0)
+  const frames = Number(manifest.profile?.frame_count || 0)
+  const sha = String(glb.sha256 || '').slice(0, 12) || '—'
+  return render ? `版本 ${render.source_version} · GLB ${sha}… · ${frames} 帧/方向 × ${directions} 方向 · ${manifest.static ? '静态单帧' : `${manifest.profile?.fps || render.fps} FPS`}` : ''
+})
 const outputSummary = computed(() => {
   const outputs = effectiveOutputs.value
   return [outputs.glb ? 'GLB' : '', outputs.atlas ? '图集' : '', outputs.mask ? '遮罩' : ''].filter(Boolean).join(' + ') || '未选择'
@@ -635,7 +647,78 @@ async function exportOrPrepare(): Promise<void> {
   }
 }
 
+async function exportDualPackage(): Promise<void> {
+  if (!asset.value || busy.value || !activeRender.value) return
+  const targetAsset = asset.value
+  const epoch = selectionEpoch
+  const downloaded: string[] = []
+  dualExportError.value = ''
+  errorText.value = ''
+  let render: RenderRecord | null = activeRender.value
+  try {
+    if (!render) {
+      render = await createSpriteRender(false)
+      if (!render) return
+    }
+    if (!componentMounted || !componentActive) throw new Error('页面已失活，双产物导出已停止，请重试')
+    if (epoch !== selectionEpoch || asset.value?.id !== targetAsset.id) throw new Error('导出期间选择已变更，已停止，请重试')
+    busy.value = true
+    busyText.value = '校验同版本双产物…'
+    const status = await apiRequest<Record<string, any>>(`/api/renders/${encodeURIComponent(render.id)}/dual-export`)
+    if (!status || status.ok !== true) {
+      const reasons = Array.isArray(status?.errors) ? status.errors.join('；') : '同版本双产物校验失败'
+      throw new Error(`双产物校验失败：${reasons}`)
+    }
+    const manifest = render.manifest || {}
+    const base = `${targetAsset.name}_${render.source_version}_${render.action}`
+    const manifestSha = String(status.manifest_sha256 || '')
+    const glbSha = String(status.source_glb?.sha256 || manifest.source_glb?.sha256 || '')
+    if (!glbSha || !manifestSha) throw new Error('双产物校验结果缺少 manifest/GLB SHA-256')
+    await downloadVerifiedFile(`/api/renders/${encodeURIComponent(render.id)}/file?kind=manifest`, `${base}_manifest.json`, manifestSha)
+    downloaded.push('清单')
+    await downloadVerifiedFile(`/api/renders/${encodeURIComponent(render.id)}/file?kind=glb`, `${base}_model.glb`, glbSha)
+    downloaded.push('动态 GLB')
+    await downloadVerifiedFile(
+      `/api/renders/${encodeURIComponent(render.id)}/file?kind=atlas`,
+      `${base}_atlas.png`, String(manifest.atlas?.sha256 || ''),
+    )
+    downloaded.push('基础图集')
+    await downloadVerifiedFile(
+      `/api/renders/${encodeURIComponent(render.id)}/file?kind=mask_atlas`,
+      `${base}_mask_atlas.png`, String(manifest.mask_atlas?.sha256 || ''),
+    )
+    downloaded.push('遮罩图集')
+    await downloadVerifiedFile(
+      `/api/renders/${encodeURIComponent(render.id)}/file?kind=events`,
+      `${base}_events.json`, String(manifest.events_manifest_sha256 || ''),
+    )
+    downloaded.push('事件表')
+    for (const sound of manifest.sounds || []) {
+      const soundId = String(sound?.id || '')
+      if (!soundId) continue
+      const filename = String(sound?.path || '').split('/').pop() || `${soundId}.wav`
+      await downloadVerifiedFile(
+        `/api/renders/${encodeURIComponent(render.id)}/file?kind=sound&sound_id=${encodeURIComponent(soundId)}`,
+        `${base}_${filename}`, String(sound?.sha256 || ''),
+      )
+      downloaded.push(`音效 ${soundId}`)
+    }
+    pushToast(`已导出同版本双产物：${downloaded.join('、')}`, 'success', 5200)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    if (componentMounted) {
+      dualExportError.value = message
+      errorText.value = message
+    }
+    pushToast(message, 'error', 5200)
+  } finally {
+    busy.value = false
+    busyText.value = ''
+  }
+}
+
 watch(previewFrame, () => { if (activeRender.value) refreshFramePreview() })
+watch(() => activeRender.value?.id, () => { dualExportError.value = '' })
 
 watch(
   () => [asset.value?.name, version.value?.version, selectedAction.value, verified.value, activeRender.value?.id],
@@ -713,6 +796,7 @@ onBeforeUnmount(() => {
             <label class="export-check-row"><input v-model="includeAtlas" type="checkbox" /> <span>精灵图集（Beauty）</span><span class="badge badge-accent">散件</span></label>
             <label class="export-check-row" :class="{ disabled: !includeAtlas }"><input v-model="includeMask" type="checkbox" :disabled="!includeAtlas" /> <span>阵营色同位遮罩</span><span class="badge badge-accent">散件</span></label>
             <div class="export-scope-note">当前仅导出散件文件：GLB、Beauty 图集 PNG、阵营色遮罩 PNG。不包含 Godot 工程或验收配置、manifest.json、events.json、打包音效、SHA 清单。</div>
+            <div class="export-scope-note">右侧「导出双产物」会把同一版本的 GLB、Beauty 图集、遮罩、清单 manifest、events.json 与打包音效一起校验后下载。</div>
             <div class="export-summary">
               <span>动作</span><b class="mono">{{ isStatic ? '静态' : (selectedAction || '—') }}</b>
               <span>动作语义</span><b>{{ loopSummary }}<template v-if="!isStatic && loopSource === 'explicit'">（手动覆盖）</template></b>
@@ -812,6 +896,13 @@ onBeforeUnmount(() => {
             </div>
             <div v-if="exportPath" class="path-note"><span class="small muted">GLB 工作区输出</span><code class="mono">{{ exportPath }}</code></div>
           </div>
+          <div v-if="activeRender" class="dual-export-panel" data-dual-export-panel :data-dual-state="dualReady ? 'ready' : 'unverified'">
+            <div class="dual-export-head"><span>同版本双产物</span><span class="badge" :class="dualReady ? 'badge-accent' : 'badge-muted'">{{ dualReady ? '同版本绑定通过' : '待校验' }}</span></div>
+            <div class="small muted">{{ dualSummary }}</div>
+            <div class="small muted mono">Godot 图集规则 {{ activeRender.manifest?.godot?.rule_version || '未记录' }} · GLB 规则 {{ activeRender.manifest?.glb_godot?.rule_version || '未记录' }}</div>
+            <button class="btn btn-wide" type="button" data-dual-export-button :disabled="busy || !activeRender || !hasDualContract" @click="exportDualPackage">导出双产物（GLB+图集+遮罩+清单/事件/音效）</button>
+            <div v-if="dualExportError" class="phase-banner error compact-banner" data-dual-export-error="true" role="alert">{{ dualExportError }}</div>
+          </div>
           <div class="inspector-footer primary-stack">
             <div class="row export-buttons">
               <button class="btn" type="button" :disabled="!asset || busy || !spriteRequested || (!activeRender && !isStatic && !loopResolved)" @click="previewAtlas">{{ busy ? '处理中…' : '预览图集' }}</button>
@@ -881,6 +972,9 @@ onBeforeUnmount(() => {
 .ok-text { color: var(--accent) !important; }
 .path-note { display: flex; flex-direction: column; gap: 4px; margin-top: 11px; padding: 8px; border: 1px solid var(--stroke-soft); border-radius: 5px; background: var(--input-bg); }
 .path-note code { color: var(--text-secondary); font-size: 10px; word-break: break-all; }
+.dual-export-panel { flex: 0 0 auto; margin: 0 10px 8px; padding: 8px; border: 1px solid var(--stroke-soft); border-radius: 6px; background: var(--input-bg); display: flex; flex-direction: column; gap: 5px; }
+.dual-export-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 650; color: var(--text); }
+.dual-export-panel .btn { min-height: 30px; font-size: 11px; padding: 0 6px; white-space: normal; }
 .export-buttons { display: grid; grid-template-columns: 1fr 1.3fr; gap: 7px; }
 .export-buttons .btn { padding: 0 8px; }
 .full-empty { grid-column: 1 / -1; height: 100%; }

@@ -1,0 +1,24 @@
+{
+  "direct_retarget_gate": {
+    "ok": false,
+    "code": "retarget_mapping_missing"
+  },
+  "shared_retry_precondition": {
+    "ok": false,
+    "code": "retarget_mapping_missing"
+  },
+  "retry_api_status": 409,
+  "retry_api_body": {
+    "detail": "尚未保存骨架映射；请先分析并保存映射（PUT /retarget/mapping），再生成重定向预览"
+  },
+  "retry_created_job": false,
+  "jobs_before": 1,
+  "jobs_after": 1,
+  "new_job_states": [],
+  "retried_job_final": {
+    "state": "failed",
+    "attempt": 1,
+    "error_code": "retarget_mapping_missing",
+    "error_message": "retarget_mapping_missing: probe failed source job"
+  }
+}

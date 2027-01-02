@@ -1,0 +1,1349 @@
+{
+  "ok": true,
+  "pages": [
+    {
+      "mode": "dark_1440x849",
+      "slug": "01_library",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 849.0
+      },
+      "node_count": 144,
+      "visible_nodes": 144,
+      "interactive_enabled": 46,
+      "focused": "",
+      "long_name_nodes": 5,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_01_library_1440x849.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2880,
+        1698
+      ]
+    },
+    {
+      "mode": "dark_1440x849",
+      "slug": "09_batch",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 849.0
+      },
+      "node_count": 371,
+      "visible_nodes": 371,
+      "interactive_enabled": 59,
+      "focused": "",
+      "long_name_nodes": 5,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_09_batch_1440x849.png",
+      "texts_beyond_window": 2,
+      "raw_pixels": [
+        2880,
+        1698
+      ]
+    },
+    {
+      "mode": "dark_1440x849",
+      "slug": "02_generation",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 849.0
+      },
+      "node_count": 72,
+      "visible_nodes": 72,
+      "interactive_enabled": 16,
+      "focused": "",
+      "long_name_nodes": 1,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_02_generation_1440x849.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2880,
+        1698
+      ]
+    },
+    {
+      "mode": "dark_1440x849",
+      "slug": "13_inspect",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 849.0
+      },
+      "node_count": 152,
+      "visible_nodes": 152,
+      "interactive_enabled": 43,
+      "focused": "",
+      "long_name_nodes": 5,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_13_inspect_1440x849.png",
+      "texts_beyond_window": 11,
+      "raw_pixels": [
+        2880,
+        1698
+      ]
+    },
+    {
+      "mode": "dark_1440x849",
+      "slug": "03_rigging",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 849.0
+      },
+      "node_count": 183,
+      "visible_nodes": 183,
+      "interactive_enabled": 57,
+      "focused": "",
+      "long_name_nodes": 5,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_03_rigging_1440x849.png",
+      "texts_beyond_window": 2,
+      "raw_pixels": [
+        2880,
+        1698
+      ]
+    },
+    {
+      "mode": "dark_1440x849",
+      "slug": "04_equipment",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 849.0
+      },
+      "node_count": 111,
+      "visible_nodes": 111,
+      "interactive_enabled": 40,
+      "focused": "",
+      "long_name_nodes": 5,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_04_equipment_1440x849.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2880,
+        1698
+      ]
+    },
+    {
+      "mode": "dark_1440x849",
+      "slug": "05_mounts",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 849.0
+      },
+      "node_count": 119,
+      "visible_nodes": 119,
+      "interactive_enabled": 26,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_05_mounts_1440x849.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2880,
+        1698
+      ]
+    },
+    {
+      "mode": "dark_1440x849",
+      "slug": "12_compare",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 849.0
+      },
+      "node_count": 143,
+      "visible_nodes": 143,
+      "interactive_enabled": 39,
+      "focused": "",
+      "long_name_nodes": 6,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_12_compare_1440x849.png",
+      "texts_beyond_window": 5,
+      "raw_pixels": [
+        2880,
+        1698
+      ]
+    },
+    {
+      "mode": "dark_1440x849",
+      "slug": "06_animation",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 849.0
+      },
+      "node_count": 180,
+      "visible_nodes": 180,
+      "interactive_enabled": 23,
+      "focused": "",
+      "long_name_nodes": 5,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_06_animation_1440x849.png",
+      "texts_beyond_window": 4,
+      "raw_pixels": [
+        2880,
+        1698
+      ]
+    },
+    {
+      "mode": "dark_1440x849",
+      "slug": "08_export",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 849.0
+      },
+      "node_count": 172,
+      "visible_nodes": 172,
+      "interactive_enabled": 36,
+      "focused": "",
+      "long_name_nodes": 5,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_08_export_1440x849.png",
+      "texts_beyond_window": 7,
+      "raw_pixels": [
+        2880,
+        1698
+      ]
+    },
+    {
+      "mode": "dark_1440x849",
+      "slug": "07_team_color",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 849.0
+      },
+      "node_count": 131,
+      "visible_nodes": 131,
+      "interactive_enabled": 25,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_07_team_color_1440x849.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2880,
+        1698
+      ]
+    },
+    {
+      "mode": "dark_1440x849",
+      "slug": "10_tasks",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 849.0
+      },
+      "node_count": 127,
+      "visible_nodes": 127,
+      "interactive_enabled": 27,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_10_tasks_1440x849.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2880,
+        1698
+      ]
+    },
+    {
+      "mode": "dark_1440x849",
+      "slug": "11_settings",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 849.0
+      },
+      "node_count": 123,
+      "visible_nodes": 123,
+      "interactive_enabled": 43,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_11_settings_1440x849.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2880,
+        1698
+      ]
+    },
+    {
+      "mode": "dark_1024x768",
+      "slug": "01_library",
+      "window": {
+        "x": 200.0,
+        "y": 70.0,
+        "w": 1024.0,
+        "h": 768.0
+      },
+      "node_count": 156,
+      "visible_nodes": 156,
+      "interactive_enabled": 54,
+      "focused": "",
+      "long_name_nodes": 8,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_01_library_1024x768.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2048,
+        1536
+      ]
+    },
+    {
+      "mode": "dark_1024x768",
+      "slug": "09_batch",
+      "window": {
+        "x": 200.0,
+        "y": 70.0,
+        "w": 1024.0,
+        "h": 768.0
+      },
+      "node_count": 383,
+      "visible_nodes": 383,
+      "interactive_enabled": 67,
+      "focused": "",
+      "long_name_nodes": 8,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_09_batch_1024x768.png",
+      "texts_beyond_window": 2,
+      "raw_pixels": [
+        2048,
+        1536
+      ]
+    },
+    {
+      "mode": "dark_1024x768",
+      "slug": "02_generation",
+      "window": {
+        "x": 200.0,
+        "y": 70.0,
+        "w": 1024.0,
+        "h": 768.0
+      },
+      "node_count": 84,
+      "visible_nodes": 84,
+      "interactive_enabled": 24,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_02_generation_1024x768.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2048,
+        1536
+      ]
+    },
+    {
+      "mode": "dark_1024x768",
+      "slug": "13_inspect",
+      "window": {
+        "x": 200.0,
+        "y": 70.0,
+        "w": 1024.0,
+        "h": 768.0
+      },
+      "node_count": 161,
+      "visible_nodes": 161,
+      "interactive_enabled": 49,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_13_inspect_1024x768.png",
+      "texts_beyond_window": 16,
+      "raw_pixels": [
+        2048,
+        1536
+      ]
+    },
+    {
+      "mode": "dark_1024x768",
+      "slug": "03_rigging",
+      "window": {
+        "x": 200.0,
+        "y": 70.0,
+        "w": 1024.0,
+        "h": 768.0
+      },
+      "node_count": 192,
+      "visible_nodes": 192,
+      "interactive_enabled": 63,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_03_rigging_1024x768.png",
+      "texts_beyond_window": 9,
+      "raw_pixels": [
+        2048,
+        1536
+      ]
+    },
+    {
+      "mode": "dark_1024x768",
+      "slug": "04_equipment",
+      "window": {
+        "x": 200.0,
+        "y": 70.0,
+        "w": 1024.0,
+        "h": 768.0
+      },
+      "node_count": 120,
+      "visible_nodes": 120,
+      "interactive_enabled": 46,
+      "focused": "",
+      "long_name_nodes": 5,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_04_equipment_1024x768.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2048,
+        1536
+      ]
+    },
+    {
+      "mode": "dark_1024x768",
+      "slug": "05_mounts",
+      "window": {
+        "x": 200.0,
+        "y": 70.0,
+        "w": 1024.0,
+        "h": 768.0
+      },
+      "node_count": 128,
+      "visible_nodes": 128,
+      "interactive_enabled": 32,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_05_mounts_1024x768.png",
+      "texts_beyond_window": 1,
+      "raw_pixels": [
+        2048,
+        1536
+      ]
+    },
+    {
+      "mode": "dark_1024x768",
+      "slug": "12_compare",
+      "window": {
+        "x": 200.0,
+        "y": 70.0,
+        "w": 1024.0,
+        "h": 768.0
+      },
+      "node_count": 149,
+      "visible_nodes": 149,
+      "interactive_enabled": 43,
+      "focused": "",
+      "long_name_nodes": 6,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_12_compare_1024x768.png",
+      "texts_beyond_window": 13,
+      "raw_pixels": [
+        2048,
+        1536
+      ]
+    },
+    {
+      "mode": "dark_1024x768",
+      "slug": "06_animation",
+      "window": {
+        "x": 200.0,
+        "y": 70.0,
+        "w": 1024.0,
+        "h": 768.0
+      },
+      "node_count": 186,
+      "visible_nodes": 186,
+      "interactive_enabled": 27,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_06_animation_1024x768.png",
+      "texts_beyond_window": 12,
+      "raw_pixels": [
+        2048,
+        1536
+      ]
+    },
+    {
+      "mode": "dark_1024x768",
+      "slug": "08_export",
+      "window": {
+        "x": 200.0,
+        "y": 70.0,
+        "w": 1024.0,
+        "h": 768.0
+      },
+      "node_count": 178,
+      "visible_nodes": 178,
+      "interactive_enabled": 40,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_08_export_1024x768.png",
+      "texts_beyond_window": 19,
+      "raw_pixels": [
+        2048,
+        1536
+      ]
+    },
+    {
+      "mode": "dark_1024x768",
+      "slug": "07_team_color",
+      "window": {
+        "x": 200.0,
+        "y": 70.0,
+        "w": 1024.0,
+        "h": 768.0
+      },
+      "node_count": 137,
+      "visible_nodes": 137,
+      "interactive_enabled": 29,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_07_team_color_1024x768.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2048,
+        1536
+      ]
+    },
+    {
+      "mode": "dark_1024x768",
+      "slug": "10_tasks",
+      "window": {
+        "x": 200.0,
+        "y": 70.0,
+        "w": 1024.0,
+        "h": 768.0
+      },
+      "node_count": 130,
+      "visible_nodes": 130,
+      "interactive_enabled": 29,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_10_tasks_1024x768.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2048,
+        1536
+      ]
+    },
+    {
+      "mode": "dark_1024x768",
+      "slug": "11_settings",
+      "window": {
+        "x": 200.0,
+        "y": 70.0,
+        "w": 1024.0,
+        "h": 768.0
+      },
+      "node_count": 123,
+      "visible_nodes": 123,
+      "interactive_enabled": 43,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_11_settings_1024x768.png",
+      "texts_beyond_window": 1,
+      "raw_pixels": [
+        2048,
+        1536
+      ]
+    },
+    {
+      "mode": "dark_480x849",
+      "slug": "01_library",
+      "window": {
+        "x": 30.0,
+        "y": 33.0,
+        "w": 480.0,
+        "h": 848.0
+      },
+      "node_count": 133,
+      "visible_nodes": 133,
+      "interactive_enabled": 48,
+      "focused": "打开主导航",
+      "long_name_nodes": 7,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_01_library_480x849.png",
+      "texts_beyond_window": 20,
+      "raw_pixels": [
+        960,
+        1696
+      ]
+    },
+    {
+      "mode": "dark_480x849",
+      "slug": "09_batch",
+      "window": {
+        "x": 30.0,
+        "y": 33.0,
+        "w": 480.0,
+        "h": 848.0
+      },
+      "node_count": 360,
+      "visible_nodes": 360,
+      "interactive_enabled": 61,
+      "focused": "打开主导航",
+      "long_name_nodes": 7,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_09_batch_480x849.png",
+      "texts_beyond_window": 76,
+      "raw_pixels": [
+        960,
+        1696
+      ]
+    },
+    {
+      "mode": "dark_480x849",
+      "slug": "02_generation",
+      "window": {
+        "x": 30.0,
+        "y": 33.0,
+        "w": 480.0,
+        "h": 848.0
+      },
+      "node_count": 61,
+      "visible_nodes": 61,
+      "interactive_enabled": 18,
+      "focused": "打开主导航",
+      "long_name_nodes": 3,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_02_generation_480x849.png",
+      "texts_beyond_window": 4,
+      "raw_pixels": [
+        960,
+        1696
+      ]
+    },
+    {
+      "mode": "dark_480x849",
+      "slug": "13_inspect",
+      "window": {
+        "x": 30.0,
+        "y": 33.0,
+        "w": 480.0,
+        "h": 848.0
+      },
+      "node_count": 138,
+      "visible_nodes": 138,
+      "interactive_enabled": 43,
+      "focused": "打开主导航",
+      "long_name_nodes": 3,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_13_inspect_480x849.png",
+      "texts_beyond_window": 24,
+      "raw_pixels": [
+        960,
+        1696
+      ]
+    },
+    {
+      "mode": "dark_480x849",
+      "slug": "03_rigging",
+      "window": {
+        "x": 30.0,
+        "y": 33.0,
+        "w": 480.0,
+        "h": 848.0
+      },
+      "node_count": 169,
+      "visible_nodes": 169,
+      "interactive_enabled": 57,
+      "focused": "",
+      "long_name_nodes": 3,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_03_rigging_480x849.png",
+      "texts_beyond_window": 29,
+      "raw_pixels": [
+        960,
+        1696
+      ]
+    },
+    {
+      "mode": "dark_480x849",
+      "slug": "04_equipment",
+      "window": {
+        "x": 30.0,
+        "y": 33.0,
+        "w": 480.0,
+        "h": 848.0
+      },
+      "node_count": 97,
+      "visible_nodes": 97,
+      "interactive_enabled": 40,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_04_equipment_480x849.png",
+      "texts_beyond_window": 14,
+      "raw_pixels": [
+        960,
+        1696
+      ]
+    },
+    {
+      "mode": "dark_480x849",
+      "slug": "05_mounts",
+      "window": {
+        "x": 30.0,
+        "y": 33.0,
+        "w": 480.0,
+        "h": 848.0
+      },
+      "node_count": 105,
+      "visible_nodes": 105,
+      "interactive_enabled": 26,
+      "focused": "",
+      "long_name_nodes": 3,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_05_mounts_480x849.png",
+      "texts_beyond_window": 22,
+      "raw_pixels": [
+        960,
+        1696
+      ]
+    },
+    {
+      "mode": "dark_480x849",
+      "slug": "12_compare",
+      "window": {
+        "x": 30.0,
+        "y": 33.0,
+        "w": 480.0,
+        "h": 848.0
+      },
+      "node_count": 126,
+      "visible_nodes": 126,
+      "interactive_enabled": 37,
+      "focused": "",
+      "long_name_nodes": 5,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_12_compare_480x849.png",
+      "texts_beyond_window": 32,
+      "raw_pixels": [
+        960,
+        1696
+      ]
+    },
+    {
+      "mode": "dark_480x849",
+      "slug": "06_animation",
+      "window": {
+        "x": 30.0,
+        "y": 33.0,
+        "w": 480.0,
+        "h": 848.0
+      },
+      "node_count": 163,
+      "visible_nodes": 163,
+      "interactive_enabled": 21,
+      "focused": "打开主导航",
+      "long_name_nodes": 3,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_06_animation_480x849.png",
+      "texts_beyond_window": 23,
+      "raw_pixels": [
+        960,
+        1696
+      ]
+    },
+    {
+      "mode": "dark_480x849",
+      "slug": "08_export",
+      "window": {
+        "x": 30.0,
+        "y": 33.0,
+        "w": 480.0,
+        "h": 848.0
+      },
+      "node_count": 155,
+      "visible_nodes": 155,
+      "interactive_enabled": 34,
+      "focused": "打开主导航",
+      "long_name_nodes": 3,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_08_export_480x849.png",
+      "texts_beyond_window": 27,
+      "raw_pixels": [
+        960,
+        1696
+      ]
+    },
+    {
+      "mode": "dark_480x849",
+      "slug": "07_team_color",
+      "window": {
+        "x": 30.0,
+        "y": 33.0,
+        "w": 480.0,
+        "h": 848.0
+      },
+      "node_count": 114,
+      "visible_nodes": 114,
+      "interactive_enabled": 23,
+      "focused": "",
+      "long_name_nodes": 3,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_07_team_color_480x849.png",
+      "texts_beyond_window": 13,
+      "raw_pixels": [
+        960,
+        1696
+      ]
+    },
+    {
+      "mode": "dark_480x849",
+      "slug": "10_tasks",
+      "window": {
+        "x": 30.0,
+        "y": 33.0,
+        "w": 480.0,
+        "h": 848.0
+      },
+      "node_count": 107,
+      "visible_nodes": 107,
+      "interactive_enabled": 23,
+      "focused": "打开主导航",
+      "long_name_nodes": 3,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_10_tasks_480x849.png",
+      "texts_beyond_window": 1,
+      "raw_pixels": [
+        960,
+        1696
+      ]
+    },
+    {
+      "mode": "dark_480x849",
+      "slug": "11_settings",
+      "window": {
+        "x": 30.0,
+        "y": 33.0,
+        "w": 480.0,
+        "h": 848.0
+      },
+      "node_count": 93,
+      "visible_nodes": 93,
+      "interactive_enabled": 37,
+      "focused": "打开主导航",
+      "long_name_nodes": 3,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_11_settings_480x849.png",
+      "texts_beyond_window": 17,
+      "raw_pixels": [
+        960,
+        1696
+      ]
+    },
+    {
+      "mode": "light_1440x849",
+      "slug": "01_library",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 848.0
+      },
+      "node_count": 156,
+      "visible_nodes": 156,
+      "interactive_enabled": 54,
+      "focused": "",
+      "long_name_nodes": 8,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_01_library_1440x849_light.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2880,
+        1696
+      ]
+    },
+    {
+      "mode": "light_1440x849",
+      "slug": "09_batch",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 848.0
+      },
+      "node_count": 383,
+      "visible_nodes": 383,
+      "interactive_enabled": 67,
+      "focused": "",
+      "long_name_nodes": 8,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_09_batch_1440x849_light.png",
+      "texts_beyond_window": 2,
+      "raw_pixels": [
+        2880,
+        1696
+      ]
+    },
+    {
+      "mode": "light_1440x849",
+      "slug": "02_generation",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 848.0
+      },
+      "node_count": 84,
+      "visible_nodes": 84,
+      "interactive_enabled": 24,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_02_generation_1440x849_light.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2880,
+        1696
+      ]
+    },
+    {
+      "mode": "light_1440x849",
+      "slug": "13_inspect",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 848.0
+      },
+      "node_count": 161,
+      "visible_nodes": 161,
+      "interactive_enabled": 49,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_13_inspect_1440x849_light.png",
+      "texts_beyond_window": 11,
+      "raw_pixels": [
+        2880,
+        1696
+      ]
+    },
+    {
+      "mode": "light_1440x849",
+      "slug": "03_rigging",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 848.0
+      },
+      "node_count": 192,
+      "visible_nodes": 192,
+      "interactive_enabled": 63,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_03_rigging_1440x849_light.png",
+      "texts_beyond_window": 2,
+      "raw_pixels": [
+        2880,
+        1696
+      ]
+    },
+    {
+      "mode": "light_1440x849",
+      "slug": "04_equipment",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 848.0
+      },
+      "node_count": 120,
+      "visible_nodes": 120,
+      "interactive_enabled": 46,
+      "focused": "",
+      "long_name_nodes": 5,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_04_equipment_1440x849_light.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2880,
+        1696
+      ]
+    },
+    {
+      "mode": "light_1440x849",
+      "slug": "05_mounts",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 848.0
+      },
+      "node_count": 128,
+      "visible_nodes": 128,
+      "interactive_enabled": 32,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_05_mounts_1440x849_light.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2880,
+        1696
+      ]
+    },
+    {
+      "mode": "light_1440x849",
+      "slug": "12_compare",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 848.0
+      },
+      "node_count": 149,
+      "visible_nodes": 149,
+      "interactive_enabled": 43,
+      "focused": "",
+      "long_name_nodes": 6,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_12_compare_1440x849_light.png",
+      "texts_beyond_window": 5,
+      "raw_pixels": [
+        2880,
+        1696
+      ]
+    },
+    {
+      "mode": "light_1440x849",
+      "slug": "06_animation",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 848.0
+      },
+      "node_count": 186,
+      "visible_nodes": 186,
+      "interactive_enabled": 27,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_06_animation_1440x849_light.png",
+      "texts_beyond_window": 4,
+      "raw_pixels": [
+        2880,
+        1696
+      ]
+    },
+    {
+      "mode": "light_1440x849",
+      "slug": "08_export",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 848.0
+      },
+      "node_count": 178,
+      "visible_nodes": 178,
+      "interactive_enabled": 40,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_08_export_1440x849_light.png",
+      "texts_beyond_window": 7,
+      "raw_pixels": [
+        2880,
+        1696
+      ]
+    },
+    {
+      "mode": "light_1440x849",
+      "slug": "07_team_color",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 848.0
+      },
+      "node_count": 137,
+      "visible_nodes": 137,
+      "interactive_enabled": 29,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_07_team_color_1440x849_light.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2880,
+        1696
+      ]
+    },
+    {
+      "mode": "light_1440x849",
+      "slug": "10_tasks",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 848.0
+      },
+      "node_count": 130,
+      "visible_nodes": 130,
+      "interactive_enabled": 29,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_10_tasks_1440x849_light.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2880,
+        1696
+      ]
+    },
+    {
+      "mode": "light_1440x849",
+      "slug": "11_settings",
+      "window": {
+        "x": 15.0,
+        "y": 33.0,
+        "w": 1440.0,
+        "h": 848.0
+      },
+      "node_count": 86,
+      "visible_nodes": 86,
+      "interactive_enabled": 32,
+      "focused": "",
+      "long_name_nodes": 4,
+      "long_name_out_of_bounds": 0,
+      "screenshot": "screenshots/wkwebview_11_settings_1440x849_light.png",
+      "texts_beyond_window": 0,
+      "raw_pixels": [
+        2880,
+        1696
+      ]
+    }
+  ],
+  "screenshots": [
+    "screenshots/wkwebview_01_library_1440x849.png",
+    "screenshots/wkwebview_09_batch_1440x849.png",
+    "screenshots/wkwebview_02_generation_1440x849.png",
+    "screenshots/wkwebview_13_inspect_1440x849.png",
+    "screenshots/wkwebview_03_rigging_1440x849.png",
+    "screenshots/wkwebview_04_equipment_1440x849.png",
+    "screenshots/wkwebview_05_mounts_1440x849.png",
+    "screenshots/wkwebview_12_compare_1440x849.png",
+    "screenshots/wkwebview_06_animation_1440x849.png",
+    "screenshots/wkwebview_08_export_1440x849.png",
+    "screenshots/wkwebview_07_team_color_1440x849.png",
+    "screenshots/wkwebview_10_tasks_1440x849.png",
+    "screenshots/wkwebview_11_settings_1440x849.png",
+    "screenshots/wkwebview_01_library_1024x768.png",
+    "screenshots/wkwebview_09_batch_1024x768.png",
+    "screenshots/wkwebview_02_generation_1024x768.png",
+    "screenshots/wkwebview_13_inspect_1024x768.png",
+    "screenshots/wkwebview_03_rigging_1024x768.png",
+    "screenshots/wkwebview_04_equipment_1024x768.png",
+    "screenshots/wkwebview_05_mounts_1024x768.png",
+    "screenshots/wkwebview_12_compare_1024x768.png",
+    "screenshots/wkwebview_06_animation_1024x768.png",
+    "screenshots/wkwebview_08_export_1024x768.png",
+    "screenshots/wkwebview_07_team_color_1024x768.png",
+    "screenshots/wkwebview_10_tasks_1024x768.png",
+    "screenshots/wkwebview_11_settings_1024x768.png",
+    "screenshots/wkwebview_01_library_480x849.png",
+    "screenshots/wkwebview_09_batch_480x849.png",
+    "screenshots/wkwebview_02_generation_480x849.png",
+    "screenshots/wkwebview_13_inspect_480x849.png",
+    "screenshots/wkwebview_03_rigging_480x849.png",
+    "screenshots/wkwebview_04_equipment_480x849.png",
+    "screenshots/wkwebview_05_mounts_480x849.png",
+    "screenshots/wkwebview_12_compare_480x849.png",
+    "screenshots/wkwebview_06_animation_480x849.png",
+    "screenshots/wkwebview_08_export_480x849.png",
+    "screenshots/wkwebview_07_team_color_480x849.png",
+    "screenshots/wkwebview_10_tasks_480x849.png",
+    "screenshots/wkwebview_11_settings_480x849.png",
+    "screenshots/wkwebview_01_library_1440x849_light.png",
+    "screenshots/wkwebview_09_batch_1440x849_light.png",
+    "screenshots/wkwebview_02_generation_1440x849_light.png",
+    "screenshots/wkwebview_13_inspect_1440x849_light.png",
+    "screenshots/wkwebview_03_rigging_1440x849_light.png",
+    "screenshots/wkwebview_04_equipment_1440x849_light.png",
+    "screenshots/wkwebview_05_mounts_1440x849_light.png",
+    "screenshots/wkwebview_12_compare_1440x849_light.png",
+    "screenshots/wkwebview_06_animation_1440x849_light.png",
+    "screenshots/wkwebview_08_export_1440x849_light.png",
+    "screenshots/wkwebview_07_team_color_1440x849_light.png",
+    "screenshots/wkwebview_10_tasks_1440x849_light.png",
+    "screenshots/wkwebview_11_settings_1440x849_light.png",
+    "screenshots/wkwebview_camera_before_1440x849.png",
+    "screenshots/wkwebview_camera_moved_1440x849.png",
+    "screenshots/wkwebview_camera_reset_1440x849.png",
+    "screenshots/wkwebview_notifications_stack_1440x849.png",
+    "screenshots/wkwebview_toast_action_help_1440x849.png",
+    "screenshots/wkwebview_help_terms_1440x849.png",
+    "screenshots/wkwebview_help_terms_popup_1440x849.png",
+    "screenshots/wkwebview_error_state_1440x849.png"
+  ],
+  "interactions": {
+    "batch_tab": {
+      "opened": true,
+      "row_summary": "选中 1 / 4 · 预检就绪 0 · 待处理 1 · 旁路 0"
+    },
+    "native_480_drawer": {
+      "mouse_opened": true,
+      "traffic_light_overlap": false,
+      "mouse_navigated": "动作库",
+      "toggle": {
+        "x": 122,
+        "y": 32,
+        "w": 48,
+        "h": 49
+      },
+      "traffic_lights": [
+        {
+          "x": 38,
+          "y": 41,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 61,
+          "y": 41,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "light_theme": {
+      "dark_mean": 39.4103326898748,
+      "light_mean": 239.10652865026393
+    },
+    "preprocess": {
+      "inspect_text_boundary": "预处理设置 · 当前页只读",
+      "center_button_enabled": true,
+      "orbit_image_diff": 0.9076,
+      "reset_image_diff": 0.0378,
+      "orientation_reason_visible": true,
+      "locator_reason_visible": true
+    },
+    "notifications": {
+      "stacked_count": 3,
+      "individual_close": true,
+      "action_label": "查看快捷键",
+      "action_opened_help": true,
+      "modal_focus_after_toast_close": "关闭帮助"
+    },
+    "keyboard_focus": {
+      "initial": "关闭帮助",
+      "tab_sequence": [
+        "术语提示：展开 54 条；悬停、Tab 聚焦或回车查看，Esc 或点击外部关闭",
+        "术语提示：展开 54 条；悬停、Tab 聚焦或回车查看，Esc 或点击外部关闭",
+        "术语提示：展开 54 条；悬停、Tab 聚焦或回车查看，Esc 或点击外部关闭",
+        "术语提示：展开 54 条；悬停、Tab 聚焦或回车查看，Esc 或点击外部关闭",
+        "术语提示：展开 54 条；悬停、Tab 聚焦或回车查看，Esc 或点击外部关闭",
+        "术语提示：展开 54 条；悬停、Tab 聚焦或回车查看，Esc 或点击外部关闭",
+        "术语提示：展开 54 条；悬停、Tab 聚焦或回车查看，Esc 或点击外部关闭",
+        "术语提示：展开 54 条；悬停、Tab 聚焦或回车查看，Esc 或点击外部关闭",
+        "术语提示：展开 54 条；悬停、Tab 聚焦或回车查看，Esc 或点击外部关闭",
+        "术语提示：展开 54 条；悬停、Tab 聚焦或回车查看，Esc 或点击外部关闭"
+      ],
+      "escape_return": "打开帮助与快捷键"
+    },
+    "terms": {
+      "count": 54,
+      "all_54_buttons_match_terms_ts": true,
+      "native_hover_pixel_diff": 1.4666,
+      "native_popup_pixel_diff": 1.4666,
+      "native_second_popup_diff": 1.5015,
+      "outside_close_diff": 0.6255,
+      "escape_popup_diff": 0.9828,
+      "outside_click_closes": true,
+      "modal_kept": true,
+      "note": "WKWebView does not expose role=tooltip nodes to AX; native visibility is pixel-verified here, while all 54 exact tooltip texts are DOM-verified in round11_batch10_ui.py."
+    },
+    "error_state": {
+      "retry_enabled": true,
+      "alert_text_present": true,
+      "retry_clicked": true
+    }
+  },
+  "environment": {
+    "macos_product": "27.3.1",
+    "macos_build": "26C91",
+    "arch": "arm64",
+    "webkit_cfbundle_short_version": "22626",
+    "webkit_linked_current_version": "/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit (compatibility version 1.0.0, current version 626.1.17)",
+    "tauri_crate": "2",
+    "chosen_renderer": "WKWebView",
+    "audit_bundle_identifier": "com.warfire.assetstudio.batch10.071148e1c4",
+    "dist_app": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0/apps/warfire_asset_studio/dist/Warfire Asset Studio.app",
+    "dist_app_main_binary_sha256": "b2193382817d6f5a0336f45cc5cc61088a6a4046cb50fa5995899b2a4977f00e",
+    "audit_app_copy_sha256": "12dd34736ccb7ee8fbe6c468e4e64465e843de3bc7969716a8a7de9b1500abde",
+    "frontend_index_sha256": "9f661055e101be7e6ad9bed75a038d5e6dcf3020c67a82f8d3485095453de820",
+    "source_head": "1d0cc46c36886d3a2a9d51ae9765d3b4595ce976",
+    "source_dirty_count": 110,
+    "note": "Release .app copied to a temporary path; only the temporary copy's CFBundleIdentifier was changed and ad-hoc re-signed for isolated WKWebView storage."
+  },
+  "isolation": {
+    "backend_pid": 29191,
+    "workspace": "/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_batch10_wkwebview_z3panws4/workspace",
+    "run_dir": "/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_batch10_wkwebview_z3panws4/run",
+    "registration": {
+      "parent_pid": 29186,
+      "pgid": 29191,
+      "pid": 29191,
+      "started_at": 1798892541,
+      "workspace": "/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_batch10_wkwebview_z3panws4/workspace"
+    },
+    "home": "/var/folders/h4/d71f5pn57cx6zbmv5s6xgjrr0000gn/T/was_batch10_wkwebview_z3panws4/home",
+    "backend_uses_bundled_python": true,
+    "health_ok": true,
+    "asset_ids": {
+      "humanoid": "asset_2da7008d52d2",
+      "equipment": "asset_d750fb5bd8b8",
+      "mount": "asset_cfa6e71ba386",
+      "building": "asset_1ce3dda63857"
+    }
+  },
+  "original_sha256": {
+    "before": {
+      "user_textured_mesh": "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8",
+      "user_white_mesh": "22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291",
+      "mannequin_static": "907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a",
+      "mannequin_rig": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+      "test_asset_ledger": "aec0ef60e0f83fb70c7eadc92105584f26080b4ef19db347a1a21952086ec82a"
+    },
+    "after": {
+      "user_textured_mesh": "31ba67149709859a8470984d0936b4446fe70bc24fc94084f236903aeb58efe8",
+      "user_white_mesh": "22699fb85c9fa0d73fc97c8bddc0f9bed98b0a2cae813a76c23ec31179af1291",
+      "mannequin_static": "907763b864b4e4220b2671b32eaafba38e73ea18be0c5c1cbb7c28d18144e25a",
+      "mannequin_rig": "465e5fb09d6f90be73cf11f266720b36601cb140e098984e8558ea2f82b1373e",
+      "test_asset_ledger": "aec0ef60e0f83fb70c7eadc92105584f26080b4ef19db347a1a21952086ec82a"
+    },
+    "unchanged": true
+  }
+}

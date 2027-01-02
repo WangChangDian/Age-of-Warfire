@@ -1,0 +1,43 @@
+{
+  "phase": "consume",
+  "repo_used": "/Users/wangchangdian/Desktop/gitee/Age-of-Warfire-was-batch0",
+  "legacy_draft_from_4_0": {
+    "assessment_status": "ready",
+    "assessment_can_bind": true,
+    "assessment_user_confirmed": false,
+    "stored_user_confirmed": 0,
+    "stored_views_reviewed": []
+  },
+  "current_stored": {
+    "user_confirmed": 0,
+    "assessment_can_bind": true,
+    "assessment_user_confirmed": false
+  },
+  "operation_precondition": {
+    "ok": false,
+    "code": "prebind_confirmation_required",
+    "message": "绑前校准草稿尚未完成人工确认；请核对正侧视图与关节标记并勾选人工确认"
+  },
+  "post_status": 409,
+  "post_headers": {
+    "x-was-precondition-code": "prebind_confirmation_required",
+    "x-was-recovery-route": "/model/rigging",
+    "x-was-recovery-action": "confirm_prebind_calibration"
+  },
+  "post_body": {
+    "detail": "绑前校准草稿尚未完成人工确认；请核对正侧视图与关节标记并勾选人工确认"
+  },
+  "jobs_before": 0,
+  "jobs_after_post": 0,
+  "jobs_after": [],
+  "final_job": null,
+  "latest_before": "v0001",
+  "latest_after": "v0001",
+  "versions_after": [
+    {
+      "version": "v0001",
+      "state": "imported",
+      "operation": "import"
+    }
+  ]
+}

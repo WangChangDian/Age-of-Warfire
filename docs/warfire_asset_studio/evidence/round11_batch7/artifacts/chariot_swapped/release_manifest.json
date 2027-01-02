@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "combination_id": "combo_1e8725831781",
+  "job_id": "job_80d91d0ddf9c",
+  "release_id": "job_80d91d0ddf9c-c9465852d0b4",
+  "files": [
+    {
+      "name": "compose_report.json",
+      "source_name": "compose_report.json",
+      "sha256": "af20f22f9fb889e1beadcbac80d29b89e1b57d4dfca97aca0a6c62a5cd8adf0f",
+      "bytes": 33281
+    },
+    {
+      "name": "composed.glb",
+      "source_name": "composed.glb",
+      "sha256": "320c68c3b487feee68a37899fb80792bdd4df0a8cb22b5cf51edfb695871ab75",
+      "bytes": 196268
+    },
+    {
+      "name": "godot_report.json",
+      "source_name": "godot_mount_report.json",
+      "sha256": "d5d589699372ef340c91f766ec0a7348ed5c8702da2b83cbe3a764995d9f5f9a",
+      "bytes": 32698
+    },
+    {
+      "name": "inspect_report.json",
+      "source_name": "inspect_result.json",
+      "sha256": "cb5ac8abc2bab2a13a6a3f35693c8e6c8a2f1c4468b24739d24007a43e794ed3",
+      "bytes": 5435
+    }
+  ],
+  "created_at": "2027-01-02T02:57:02Z"
+}
